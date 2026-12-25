@@ -2,7 +2,13 @@
 
 **[Play in your browser](https://mefforts.github.io/idleordungeoneer/)** · **[Download the latest ZIP](https://github.com/mefforts/idleordungeoneer/raw/refs/heads/main/downloads/Idle_or_Dungeoneer_Latest.zip)**
 
-**Current build: 12.3.0 The Crafted Company preview.** A standalone fantasy RPG about delving, gathering and crafting. Extract the ZIP and open `index.html` in a modern browser. The game, artwork and environments are embedded; the download needs no installation or internet connection.
+**Current build: 12.4.0 Blackglass Sculpture preview.** A standalone fantasy RPG about delving, gathering and crafting. Extract the ZIP and open `index.html` in a modern browser. The game, artwork and environments are embedded; the download needs no installation or internet connection.
+
+**Blackglass Sculpture:** The default detailed 3D combat view uses an original sculpted adventurer with individually rigged hands, articulated cloth, modular gear, painted material maps and six animation clips. The Pale Sovereign now uses the Mourning Regent model with three authored clips. The Crypt uses sculpted arches, carved columns, broken masonry, sarcophagi, braziers and baked cathedral stonework; the Rift also gets glacial crystal detail. Existing encounter geometry and progression remain unchanged.
+
+In combat, tap **HD / Lite** to switch between the detailed and lightweight classic 3D views, and **3D / 2D** to switch renderers. The classic view preserves all original cosmetic geometry options. Detailed 3D supports all nine existing armor kits using combinations of three modular sculpted wardrobes, palette variations and the original six weapon classes (the bow retains its previous mesh). If a detailed asset is unavailable, the game retains the classic renderer. The new detailed assets are compressed and loaded on demand from the standalone game; no new network requests are needed.
+
+The preview does not claim final production artwork or verified performance on all phones. See [Sculpture integration](SCULPTURE_ART.md) for asset budgets, validation and remaining limitations.
 
 **The Crafted Company:** The 3D combat adventurer now reflects saved appearance, travel clothes or any of the nine existing armor sets, and all six weapon classes at three material tiers. The four ultimate guardians have distinct silhouettes and anatomy; all 24 regular species received themed detail work. Gameplay, hitboxes, 2D combat and workstation art remain unchanged.
 

@@ -4,9 +4,11 @@ const {parse}=require('acorn');
 const root=path.resolve(__dirname,'..');
 const walk=(n,fn)=>{if(!n||typeof n!=='object')return;fn(n);for(const v of Object.values(n)){if(Array.isArray(v))v.forEach(x=>walk(x,fn));else if(v&&typeof v==='object')walk(v,fn)}};
 let html=fs.readFileSync(path.join(root,'index.html'),'utf8');
+const releaseVersion=JSON.parse(fs.readFileSync(path.join(root,'package.json'),'utf8')).version;
+html=html.replace(/<meta name="idle-dungeoneer-build"[^>]*>\n?/,'').replace('</head>','<meta name="idle-dungeoneer-build" content="'+releaseVersion+'">\n</head>');
 // Apply legacy inline anchors when building on the original 2D revision.
 html=html.replace("const canvas = $('gameCanvas'), ctx = canvas.getContext('2d', {alpha:false});","const canvas = $('gameCanvas'), ctx = canvas.getContext('2d', {alpha:true});").replace("if(game.scene==='combat')drawCombat(w,h);else drawWorkstationScene(w,h,game.scene);","if(game.scene==='combat')drawCombat(w,h);else{hideDelve3D();drawWorkstationScene(w,h,game.scene);}");
-html=html.replace(/<script id="combatThreeLibrary">[\s\S]*?<\/script>\n?/,'');
+html=html.replace(/<script id="(?:combatThreeLibrary|sculptureVendor|sculptureAssets)"[^>]*>[\s\S]*?<\/script>\n?/g,'');
 html=html.replace(/<!-- BEGIN LOADING SCREEN -->[\s\S]*?<!-- END LOADING SCREEN -->\n?/,'').replace(/<style id="loadingStyles">[\s\S]*?<\/style>\n?/,'');
 const scripts=[...html.matchAll(/<script>([\s\S]*?)<\/script>/g)],main=scripts.at(-1);
 let source=main[1].replace(/\/\* BEGIN LIVING SKILLS \*\/[\s\S]*?\/\* END LIVING SKILLS \*\/\n?/,'');
@@ -14,7 +16,7 @@ const ast=parse(source,{ecmaVersion:'latest'}),functions=new Map();walk(ast,n=>{
 const gameData=JSON.parse(fs.readFileSync(path.join(root,'src/game-data.json'),'utf8'));
 const balanceConfig=JSON.parse(fs.readFileSync(path.join(root,'src/balance-config.json'),'utf8'));
 require('./validate-balance.cjs').validateBalance(balanceConfig,JSON.parse(fs.readFileSync(path.join(root,'src/game-data.json'),'utf8')));
-const incoming=['balance','mechanic-contracts','player-art','zone-layout','systems','arena','equipment-regions','equipment','economy','dungeoneering','zone-progression','testing','presentation','codex','zone-shop','zone-shop-ui','environment-art','environments','encounter-art','encounters','mobile','zone-abilities','loading','ammunition','workshop-art','workshop','restoration','delve-travel','rare-elite-art','bestiary-art','rare-elites','deep-encounters','combat-expansion','ability-effects','ability-conveyance','ability-artwork','combat-fx-assets','combat-fx-art','support-art-assets','support-art','time-progression','preparation','preparation-economy','loot','temporary-buffs','skilling-bonuses','progression-guidance','zone-materials','ground-loot','delve-update','reflect-wards','crafting-update','specific-vouchers','blessing-shop','zone-challenge','skill-progression','work-navigation','encounter-health','tier-three','refinement-economy','themed-effect-assets','themed-encounters','themed-encounter-art','encounter-damage','uncommon-enemies','siphon-tethers','dash-counters','elite-behaviors','elite-task-art','travelling-mechanics','travelling-art-assets','mechanic-presentation','player-hitbox','enemy-positioning','released-attacks','offscreen-threats','guide-rules','auto-battle','combat-3d','combat-models','combat-environment-3d'].map(name=>fs.readFileSync(path.join(root,'src/'+name+'.js'),'utf8')).join('\n'),incomingAst=parse(incoming,{ecmaVersion:'latest'}),patches=[],helpers=['const BALANCE_CONFIG='+JSON.stringify(balanceConfig)+';','const BALANCE_CATALOG='+JSON.stringify({resourceKeys:[...Object.keys(gameData.RESOURCE_SOURCE),'gold','essence','sigils'],tierResourceKeys:Object.entries(gameData.RESOURCE_SOURCE).filter(([,key])=>(gameData.SKILLS[key]?.tier||1)>1).map(([key])=>key),themeCount:gameData.BIOMES.length})+';'],overrides=new Map();
+const incoming=['balance','mechanic-contracts','player-art','zone-layout','systems','arena','equipment-regions','equipment','economy','dungeoneering','zone-progression','testing','presentation','codex','zone-shop','zone-shop-ui','environment-art','environments','encounter-art','encounters','mobile','zone-abilities','loading','ammunition','workshop-art','workshop','restoration','delve-travel','rare-elite-art','bestiary-art','rare-elites','deep-encounters','combat-expansion','ability-effects','ability-conveyance','ability-artwork','combat-fx-assets','combat-fx-art','support-art-assets','support-art','time-progression','preparation','preparation-economy','loot','temporary-buffs','skilling-bonuses','progression-guidance','zone-materials','ground-loot','delve-update','reflect-wards','crafting-update','specific-vouchers','blessing-shop','zone-challenge','skill-progression','work-navigation','encounter-health','tier-three','refinement-economy','themed-effect-assets','themed-encounters','themed-encounter-art','encounter-damage','uncommon-enemies','siphon-tethers','dash-counters','elite-behaviors','elite-task-art','travelling-mechanics','travelling-art-assets','mechanic-presentation','player-hitbox','enemy-positioning','released-attacks','offscreen-threats','guide-rules','auto-battle','combat-3d','combat-models','combat-environment-3d','combat-sculpture'].map(name=>fs.readFileSync(path.join(root,'src/'+name+'.js'),'utf8')).join('\n'),incomingAst=parse(incoming,{ecmaVersion:'latest'}),patches=[],helpers=['const BALANCE_CONFIG='+JSON.stringify(balanceConfig)+';','const BALANCE_CATALOG='+JSON.stringify({resourceKeys:[...Object.keys(gameData.RESOURCE_SOURCE),'gold','essence','sigils'],tierResourceKeys:Object.entries(gameData.RESOURCE_SOURCE).filter(([,key])=>(gameData.SKILLS[key]?.tier||1)>1).map(([key])=>key),themeCount:gameData.BIOMES.length})+';'],overrides=new Map();
 for(const n of incomingAst.body){const code=incoming.slice(n.start,n.end);if(n.type==='FunctionDeclaration'){if(overrides.has(n.id.name))throw Error('Duplicate source function: '+n.id.name);overrides.set(n.id.name,{node:n,code});}else helpers.push(code)}
 for(const [name,{code}] of overrides){if(functions.has(name)){const old=functions.get(name);patches.push({start:old.start,end:old.end,code});}else helpers.push(code)}
 const artFile=path.join(root,'src/equipment-art.json');
@@ -70,4 +72,24 @@ html=html.replace(/<body>\s*/,'<body>\n<!-- BEGIN LOADING SCREEN -->\n'+loading+
 html=html.replace('<div class="app" id="app">','<div class="app" id="app" inert aria-hidden="true">');
 const three=fs.readFileSync(path.join(root,'node_modules/three/build/three.min.js'),'utf8'),threeLicense=fs.readFileSync(path.join(root,'node_modules/three/LICENSE'),'utf8');
 html=html.replace('</head>',()=>'<script id="combatThreeLibrary">/*\n'+threeLicense+'\n*/\n'+three+'<\/script>\n</head>');
+// Embed the MIT-licensed Three.js loader and skeleton utilities without module
+// imports, CDNs, workers or external runtime files. Keep assets lazy and offline.
+const vendor=(file,returns,extra='')=>{
+ const src=fs.readFileSync(path.join(root,'node_modules/three/examples/jsm',file),'utf8')
+  .replace(/import\s*\{([\s\S]*?)\}\s*from 'three';/,(_,names)=>'const {'+names+'}=THREE;')
+  .replace(/import \{ toTrianglesDrawMode \} from '[^']+';/,'const {toTrianglesDrawMode}=THREE.SculptureGeometry;')
+  .replace(/export function /g,'function ')
+  .replace(/export\s*\{[\s\S]*?\};\s*$/,'');
+ return '(function(){\n'+extra+src+'\n'+returns+'\n})();';
+};
+const sculptureVendor=[
+ vendor('utils/BufferGeometryUtils.js','THREE.SculptureGeometry={toTrianglesDrawMode};'),
+ vendor('utils/SkeletonUtils.js','THREE.SculptureClone=clone;'),
+ vendor('loaders/GLTFLoader.js','THREE.SculptureLoader=GLTFLoader;')
+].join('\n');
+parse(sculptureVendor,{ecmaVersion:'latest'});
+const sculptureAssets=Object.fromEntries(['hero','regent','landmarks'].map(name=>[name,fs.readFileSync(path.join(root,'assets/sculpture/'+name+'.glb.gz')).toString('base64')]));
+html=html.replace('</head>',()=>'<script id="sculptureVendor">/*\n'+threeLicense+'\n*/\n'+sculptureVendor+'</script>\n</head>');
+for(const name of ['crypt-stone','crypt-court'])sculptureAssets[name]=fs.readFileSync(path.join(root,'assets/sculpture/'+name+'.jpg')).toString('base64');
+const gameScripts=[...html.matchAll(/<script>[\s\S]*?<\/script>/g)],gameMain=gameScripts.at(-1);html=html.slice(0,gameMain.index)+'<script id="sculptureAssets" type="application/json">'+JSON.stringify(sculptureAssets)+'</script>\n'+html.slice(gameMain.index);
 fs.writeFileSync(path.join(root,'index.html'),html);console.log('Synced Living Skills:',patches.length,'replacements; standalone HTML',Buffer.byteLength(html),'bytes');

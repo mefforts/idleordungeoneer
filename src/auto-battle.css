@@ -18,3 +18,8 @@
 #delveWorld3D.hidden{display:none!important}
 #gameCanvas.delve-3d-overlay{position:relative;z-index:1;background:transparent}
 @media(max-width:360px){.auto-battle-controls{left:8px;transform:none;max-width:calc(100% - 76px)}.auto-battle-info{min-width:0;flex:1}.auto-battle-info small{overflow:hidden;text-overflow:ellipsis;max-width:87px}}
+
+#sculptureViewToggle{font-weight:800;color:#a7bfb8;padding:2px 5px}
+#sculptureViewToggle[aria-pressed=true]{color:#c9f2e3;border-color:#82c4b0a8}
+#sculptureViewToggle.hidden{display:none!important}
+@media(max-width:600px){.auto-battle-controls{gap:4px}.auto-battle-info{min-width:0;flex:1;overflow:hidden}.auto-battle-info small{overflow:hidden;text-overflow:ellipsis}#combatViewToggle,#sculptureViewToggle{min-width:44px;padding:2px 4px}.auto-orbit{display:none}}

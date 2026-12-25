@@ -138,10 +138,11 @@ function autoBattleChooseBoon(drop){
 }
 function installAutoBattleUI(){
  const stage=$('stageWrap');if($('autoBattleControls'))return;
- stage.insertAdjacentHTML('beforeend','<div id="autoBattleControls" class="auto-battle-controls hidden"><button type="button" id="autoBattleToggle" aria-pressed="false"><span class="auto-orbit" aria-hidden="true">◉</span><span><b>Auto delve</b><small id="autoBattleRate">0.5×</small></span></button><div class="auto-battle-info"><b id="autoBattleStatus">Manual</b><small id="autoBattleNext"></small></div><button type="button" id="combatViewToggle" aria-label="Toggle 3D combat view" aria-pressed="true">3D</button></div>');
+ stage.insertAdjacentHTML('beforeend','<div id="autoBattleControls" class="auto-battle-controls hidden"><button type="button" id="autoBattleToggle" aria-pressed="false"><span class="auto-orbit" aria-hidden="true">◉</span><span><b>Auto delve</b><small id="autoBattleRate">0.5×</small></span></button><div class="auto-battle-info"><b id="autoBattleStatus">Manual</b><small id="autoBattleNext"></small></div><button type="button" id="combatViewToggle" aria-label="Toggle 3D combat view" aria-pressed="true">3D</button><button type="button" id="sculptureViewToggle" aria-label="Toggle detailed 3D character models" aria-pressed="true">HD</button></div>');
  $('autoBattleToggle').onclick=()=>{data.autoBattle=data.autoBattle!==true;game.autoDecision=null;if(!data.autoBattle)cancelAutoInterlude();else{game.autoManualUntil=0;toast('Auto delve enabled','Move or dash to take over. Idle combat uses '+autoBattleRate()+'× speed.');}save();refreshAutoBattleUI();};
  $('combatViewToggle').onclick=()=>{data.combatView3D=data.combatView3D===false;save();refreshAutoBattleUI();};
- for(const id of ['autoBattleToggle','combatViewToggle'])bindTouchNavigation($(id));
+ $('sculptureViewToggle').onclick=()=>{data.sculptureDetail=data.sculptureDetail===false;save();refreshAutoBattleUI();};
+ for(const id of ['autoBattleToggle','combatViewToggle','sculptureViewToggle'])bindTouchNavigation($(id));
  for(const id of ['dashButton','gameCanvas','joystickZone'])$(id)?.addEventListener('pointerdown',autoBattleInput,true);
  document.addEventListener('keydown',e=>{if(['KeyW','KeyA','KeyS','KeyD','ArrowUp','ArrowDown','ArrowLeft','ArrowRight','Space'].includes(e.code))autoBattleInput();},true);
 }
@@ -155,5 +156,5 @@ function refreshAutoBattleUI(){
  const status=game.manualPaused?'Paused':pending?(pending.kind==='retry'?'Retry wave '+(pending.phase+1):'Next floor')+' · '+Math.ceil(pending.left)+'s':engaged&&autoBattleOutOfAmmo()?'Waiting for ammo':engaged?(game.autoDecision?.label||'Auto battling'):manual?'Manual control':active?'Standby':'Manual combat';
  $('autoBattleStatus').textContent=status;
  $('autoBattleNext').textContent=next?'Next: '+next.rate+'× after floor '+next.floor:'Max auto speed';
- const view=$('combatViewToggle');view.textContent=data.combatView3D===false||delve3DFailed?'2D':'3D';view.setAttribute('aria-pressed',String(data.combatView3D!==false&&!delve3DFailed));view.title=delve3DFailed?'3D unavailable on this device; classic renderer is active':'Switch between new 3D and classic 2D combat';
+ const view=$('combatViewToggle');view.textContent=data.combatView3D===false||delve3DFailed?'2D':'3D';view.setAttribute('aria-pressed',String(data.combatView3D!==false&&!delve3DFailed));const quality=$('sculptureViewToggle'),failed=!!delve3D?.sculptureFailed||D3_SCULPTURE_ASSETS.hero.state==='failed',hd=data.sculptureDetail!==false&&!failed;quality.disabled=failed;quality.classList.toggle('hidden',data.combatView3D===false||delve3DFailed);quality.textContent=hd?'HD':'Lite';quality.setAttribute('aria-pressed',String(hd));quality.title=failed?'Detailed models unavailable on this device; classic 3D remains active':hd?'Detailed 3D models; switch to lightweight classic 3D':'Classic 3D models; switch to detailed sculpture';view.title=delve3DFailed?'3D unavailable on this device; classic renderer is active':'Switch between new 3D and classic 2D combat';
 }

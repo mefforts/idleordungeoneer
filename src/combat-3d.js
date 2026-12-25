@@ -54,6 +54,7 @@ function d3FadeScenery(model,fade){
 function d3SetPosition(g,x,y){g.position.set(x,0,y*DELVE_3D_Z);}
 function d3ActorPosition(g,e,isPlayer=false){
  const foot=isPlayer?e.y+13:e.y+(e.rad||12)*.65;d3SetPosition(g,e.x,foot);
+ if(g.userData.sculpture){d3SculpturePosition(g,e,isPlayer);return;}
  const u=g.userData,body=u.body,still=reducedMotion(),t=game.frame,walking=isPlayer?Math.hypot(e.vx,e.vy)>.1:!e.cast&&!e.stagger;
  if(isPlayer){
   d3EquipHero(g,data.weaponType,typeof weaponArtTier==='function'?weaponArtTier():1);const moving=Math.hypot(e.vx,e.vy)>.08,attack=clamp(e.attackPose/.38,0,1);
@@ -82,14 +83,24 @@ function renderDelve3D(w,h){
  const d=initDelve3D();if(!d)return false;
  try{
   const kind=biomeIndex(),stage=zoneVisualBand(),pal=D3_ENV_PALETTES[kind][stage-1],camera=d.camera,scene=d.scene;
-  const pixel=Math.min(1.5,window.devicePixelRatio||1),width=Math.max(1,Math.round(canvas.clientWidth*pixel)),height=Math.max(1,Math.round(canvas.clientHeight*pixel)),size=width+'x'+height;
+  const detail=d3SculptureEnabled();if(detail){d3SculptureRequest('hero');if(kind===2||kind===3)d3SculptureRequest('landmarks');if(kind===2)d3SculptureRequestFloor();if(game.enemies.some(e=>d3SculptureRegent(e,kind)))d3SculptureRequest('regent');}
+  const sculptHero=detail&&d3SculptureReady('hero'),sculptLandmarks=detail&&d3SculptureReady('landmarks'),sculptRegent=detail&&d3SculptureReady('regent');
+  if((sculptHero||sculptLandmarks||sculptRegent)&&!d.sculptureLighting)d3SculptureLighting(d);
+  scene.environment=detail&&d.sculptureLighting?d.sculptureLighting.texture:null;
+  const pixel=Math.min(detail&&window.innerWidth<=600?1.25:1.5,window.devicePixelRatio||1),width=Math.max(1,Math.round(canvas.clientWidth*pixel)),height=Math.max(1,Math.round(canvas.clientHeight*pixel)),size=width+'x'+height;
   if(d.size!==size){d.renderer.setSize(width,height,false);d.groundViewport.value.set(width,height);d.size=size;}
   camera.left=-w/2;camera.right=w/2;camera.top=h/2;camera.bottom=-h/2;camera.updateProjectionMatrix();
   const z=game.camY*DELVE_3D_Z,elevation=DELVE_3D_ELEVATION,D=900;camera.position.set(game.camX,Math.sin(elevation)*D,z+Math.cos(elevation)*D);camera.lookAt(game.camX,0,z);
   if(d.zone!==kind||d.view!==kind+':'+stage){
-   d.zone=kind;d.view=kind+':'+stage;scene.background=new THREE.Color(pal.floor);d.hemi.color.set(pal.sky);d.hemi.groundColor.set(pal.shade);d.hemi.intensity=1.22;d.sun.color.set(pal.light);d.sun.intensity=1.65;d.rim.color.set(pal.rim);d.rim.intensity=.72;d.floor.material.map=d3GroundTexture(kind,stage);d.floor.material.needsUpdate=true;
+   d.zone=kind;d.view=kind+':'+stage;scene.background=new THREE.Color(pal.floor);d.hemi.color.set(pal.sky);d.hemi.groundColor.set(pal.shade);d.hemi.intensity=1.22;d.sun.color.set(pal.light);d.sun.intensity=1.65;d.rim.color.set(pal.rim);d.rim.intensity=.72;d.groundTag='';
    for(const m of [...d.dressing.children])if(m.isInstancedMesh)m.dispose();d.dressing.clear();d.dressingMap.clear();d3SetupAtmosphere(d,kind,stage);
    for(const m of d.propMap.values())for(const q of m.userData.faded||[])q.fade.dispose();d.props.clear();d.propMap.clear();
+  }
+  const floorArt=detail&&kind===2?d3SculptureFloor(stage):null,groundTag=kind+':'+stage+':'+!!floorArt;
+  if(d.groundTag!==groundTag){
+   d.groundTag=groundTag;d.floor.material.map=floorArt||d3GroundTexture(kind,stage);
+   d.floor.material.color.set(floorArt?[0xa9b1ba,0xb6b7c5,0xaaaabd][stage-1]:0xffffff);
+   d.floor.material.roughness=floorArt?.97:1;d.floor.material.needsUpdate=true;
   }
   // World-locked pattern; compensating z-axis keeps pavers and arrows aligned.
   const span=Math.max(w,h*DELVE_3D_Z)+600,tex=d.floor.material.map;
@@ -98,19 +109,19 @@ function renderDelve3D(w,h){
   d3WorldDressing(d,kind,stage,w,h);d3UpdateAtmosphere(d,w,h);
   const visibleProps=worldScenery(kind,game.camX,game.camY,w,h).filter(o=>Math.abs(o.x-game.camX)<w/2+115&&Math.abs(o.y-game.camY)<h/2+160);
   const present=new Set();
-  for(const o of visibleProps){const key=kind+':'+o.x+':'+o.y+':'+o.index+':'+!!o.decal;present.add(key);let model=d.propMap.get(key);if(!model){model=o.decal?d3CachedDecal(kind,o):d3CachedScenery(kind,o);d3SetPosition(model,o.x,o.y);d.propMap.set(key,model);d.props.add(model);}model.visible=true;d3FadeScenery(model,!o.decal&&d3SceneryOccludes(model,o,game.player,game.enemies));}
+  for(const o of visibleProps){const hd=sculptLandmarks&&!o.decal&&!!d3SculptureLandmarkName(kind,o.index),key=kind+':'+o.x+':'+o.y+':'+o.index+':'+!!o.decal+':'+hd;present.add(key);let model=d.propMap.get(key);if(!model){model=o.decal?d3CachedDecal(kind,o):hd?d3SculptureScenery(kind,o):d3CachedScenery(kind,o);d3SetPosition(model,o.x,o.y);d.propMap.set(key,model);d.props.add(model);}model.visible=true;d3FadeScenery(model,!o.decal&&d3SceneryOccludes(model,o,game.player,game.enemies));}
   for(const [key,m] of d.propMap)if(!present.has(key)){for(const q of m.userData.faded||[])q.fade.dispose();d.props.remove(m);d.propMap.delete(key);}
-  const heroSpec=d3HeroSpec(data);if(!d.player||d.player.userData.lookKey!==heroSpec.key){if(d.player)d.actors.remove(d.player);d.player=d3Hero(data);d.actors.add(d.player);}d3ActorPosition(d.player,game.player,true);
+  const heroSpec=d3HeroSpec(data),heroTag=heroSpec.key+":"+sculptHero;if(!d.player||d.player.userData.renderTag!==heroTag){if(d.player){d3SculptureDispose(d.player);d.actors.remove(d.player);}d.player=sculptHero?d3SculptureHero(heroSpec):d3Hero(data);d.player.userData.renderTag=heroTag;d.actors.add(d.player);}d3ActorPosition(d.player,game.player,true);
   const live=new Set();
   for(const e of game.enemies){
    if(Math.abs(e.x-game.camX)>w/2+140||Math.abs(e.y-game.camY)>h/2+140)continue;
-   live.add(e);const identity=[e.biome??kind,e.visualType||0,e.boss||e.bossElite||e.elite&&!e.champion?(e.bossIndex||0)+1:0,!!e.champion].join(':');let model=d.actorMap.get(e);
-   if(!model||model.userData.identity!==identity){if(model)d.actors.remove(model);model=d3CachedCreature(e.biome??kind,e.visualType||0,e.boss||e.bossElite||e.elite&&!e.champion?(e.bossIndex||0)+1:0,!!e.champion);model.userData.identity=identity;d.actorMap.set(e,model);d.actors.add(model);}
+   live.add(e);const identity=[e.biome??kind,e.visualType||0,e.boss||e.bossElite||e.elite&&!e.champion?(e.bossIndex||0)+1:0,!!e.champion].join(':'),hd=sculptRegent&&d3SculptureRegent(e,kind),tag=identity+':'+hd;let model=d.actorMap.get(e);
+   if(!model||model.userData.renderTag!==tag){if(model){d3SculptureDispose(model);d.actors.remove(model);}model=hd?d3SculptureActor("regent"):d3CachedCreature(e.biome??kind,e.visualType||0,e.boss||e.bossElite||e.elite&&!e.champion?(e.bossIndex||0)+1:0,!!e.champion);model.userData.identity=identity;model.userData.renderTag=tag;d.actorMap.set(e,model);d.actors.add(model);}
    d3ActorPosition(model,e);
   }
-  for(const [e,m] of d.actorMap)if(!live.has(e)){d.actors.remove(m);d.actorMap.delete(e);}
+  for(const [e,m] of d.actorMap)if(!live.has(e)){d3SculptureDispose(m);d.actors.remove(m);d.actorMap.delete(e);}
   d.renderer.domElement.classList.remove('hidden');canvas.classList.add('delve-3d-overlay');d.renderer.render(scene,camera);return true;
- }catch(_){delve3DFailed=true;hideDelve3D();return false;}
+ }catch(_){if(d3SculptureEnabled()){d.sculptureFailed=true;return renderDelve3D(w,h);}delve3DFailed=true;hideDelve3D();return false;}
 }
 function hideDelve3D(){delve3D?.renderer.domElement.classList.add('hidden');canvas.classList.remove('delve-3d-overlay');}
 function paint3DCombatLabels(e){

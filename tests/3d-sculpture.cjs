@@ -1,0 +1,74 @@
+/* Test the exact standalone payload and loader, not just the authoring exports.
+   Node reads image dimensions but cannot verify GPU pixels or mobile frame time. */
+const fs=require('node:fs'),vm=require('node:vm'),assert=require('node:assert/strict'),zlib=require('node:zlib'),crypto=require('node:crypto'),THREE=require('three');
+global.self=global;global.createImageBitmap=async(blob)=>{
+ const d=new Uint8Array(await blob.arrayBuffer());
+ if(d[0]===137&&d[1]===80){const v=new DataView(d.buffer);return {width:v.getUint32(16),height:v.getUint32(20),close(){}}}
+ if(d[0]===255&&d[1]===216){let p=2;while(p+8<d.length){const marker=d[p+1],s=d[p+2]*256+d[p+3];if([0xc0,0xc1,0xc2,0xc3].includes(marker))return {width:d[p+7]*256+d[p+8],height:d[p+5]*256+d[p+6],close(){}};if(s<2)break;p+=2+s;}}
+ throw Error('Unrecognized texture');
+};
+const html=fs.readFileSync('index.html','utf8'),payload=JSON.parse(html.match(/<script id="sculptureAssets" type="application\/json">([^<]+)<\/script>/)[1]),manifest=JSON.parse(fs.readFileSync('assets/sculpture/manifest.json'));
+const env={THREE,console,Map,Set,Math,ArrayBuffer,Uint8Array,TextDecoder,Blob,URL,Response,DecompressionStream,atob,self:global,createImageBitmap:global.createImageBitmap,fetch,performance,navigator:global.navigator,document:{getElementById:()=>({textContent:JSON.stringify(payload)})}};
+vm.createContext(env);vm.runInContext(html.match(/<script id="sculptureVendor">([\s\S]*?)<\/script>/)[1],env);
+for(const n of ['combat-3d','combat-models','combat-environment-3d','combat-sculpture'])vm.runInContext(fs.readFileSync('src/'+n+'.js','utf8'),env);
+(async()=>{
+ for(const name of Object.keys(manifest)){
+  const bytes=Buffer.from(payload[name],'base64');assert.deepEqual(bytes,fs.readFileSync('assets/sculpture/'+name+'.glb.gz'));assert.equal(crypto.createHash('sha256').update(bytes).digest('hex'),manifest[name].sha256);
+  const bin=zlib.gunzipSync(bytes);assert.equal(bin.length,manifest[name].glbBytes);assert.equal(bin.subarray(0,4).toString(),'glTF');
+  const j=JSON.parse(bin.subarray(20,20+bin.readUInt32LE(12)));
+  assert(j.images.every(im=>!im.uri&&Number.isInteger(im.bufferView)));assert(j.buffers.every(b=>!b.uri));
+ }
+ for(const name of ['crypt-stone','crypt-court']){const bytes=Buffer.from(payload[name],'base64');assert.deepEqual(bytes,fs.readFileSync('assets/sculpture/'+name+'.jpg'));assert.equal(bytes.readUInt16BE(0),0xffd8);}
+ for(const key of ['hero','regent','landmarks']){await vm.runInContext('d3SculptureRequest('+JSON.stringify(key)+')',env);assert.equal(vm.runInContext('D3_SCULPTURE_ASSETS.'+key+'.state',env),'ready',vm.runInContext('D3_SCULPTURE_ASSETS.'+key+'.error',env));}
+ const result=vm.runInContext(`
+ delve3D={geo:d3Geometries(),mats:new Map(),models:new Map(),shadowMat:new THREE.MeshBasicMaterial()};
+ const fail=m=>{throw Error(m)},assert=(ok,msg)=>{if(!ok)fail(msg)};
+ const active=g=>{let tris=0,meshes=0;g.traverseVisible(o=>{if(o.isMesh){meshes++;tris+=(o.geometry.index?.count||o.geometry.attributes.position.count)/3;}});return {tris,meshes}};
+ const signatures=new Set(),stats=[];
+ for(const kit of ['',...Object.keys(D3_KITS)]){
+  const g=d3SculptureHero(d3HeroSpec({equippedArmor:kit})),u=g.userData;
+  const visible=u.slots.filter(o=>o.visible&&D3_SCULPTURE_WARDROBES.includes(o.userData.asset_set));
+  assert(visible.length===(kit?13:12),'wardrobe slot count: '+kit+' '+visible.length);
+  assert(new Set(visible.map(o=>o.userData.equip_slot)).size===visible.length,'duplicate slot');
+  const sig=[];u.rig.traverseVisible(o=>{if(o.isMesh)sig.push([o.name,o.material.color.toArray()]);});signatures.add(JSON.stringify(sig));
+  for(const weapon of ['sword','greatsword','polearm','shield','bow','staff'])for(let tier=1;tier<=3;tier++){
+   d3SculptureEquip(g,weapon,tier);const slots=u.slots.filter(o=>o.visible&&o.userData.asset_set==='weapons').map(o=>o.userData.equip_slot);
+   assert(slots.length===(weapon==='bow'?0:weapon==='shield'?2:1),'wrong weapons '+weapon);
+   assert(u.bow.visible===(weapon==='bow'),'wrong bow');
+   if(weapon==='bow')assert(u.bow.parent?.isBone&&u.bow.children.length>0,'bow not attached');
+  }
+  d3SculptureEquip(g,'sword',1);stats.push({kit,...active(g)});
+  d3SculptureDispose(g);
+ }
+ assert(signatures.size===10,'kit appearance not distinct');
+ const hero=d3SculptureHero(d3HeroSpec({})),second=d3SculptureHero(d3HeroSpec({})),boss=d3SculptureActor('regent'),anim=[];
+ assert(hero.userData.rig!==second.userData.rig,'shared rig');
+ const oneBones=[],twoBones=[];hero.userData.rig.traverse(o=>{if(o.isBone)oneBones.push(o);});second.userData.rig.traverse(o=>{if(o.isBone)twoBones.push(o);});assert(oneBones.every((b,i)=>b!==twoBones[i]),'shared bone objects');d3SculptureDispose(second);
+ for(const g of [hero,boss]){
+  const u=g.userData,bones=[];u.rig.traverse(o=>{if(o.isBone)bones.push(o);});
+  assert(bones.filter(o=>o.name.startsWith('cloth')).length>=70,'cloth rig missing');
+  assert(bones.filter(o=>/^(thumb|index|middle|ring|little)/.test(o.name)).length>=30,'finger rig missing');
+  for(const [name,action] of u.clips){
+   const sig=new Set();for(const phase of [0,.15,.36,.55,.78,.95]){
+    d3SculpturePose(g,name,phase,false);g.updateMatrixWorld(true);
+    sig.add(JSON.stringify(bones.map(b=>b.quaternion.toArray())));
+    u.rig.traverseVisible(o=>{if(o.isSkinnedMesh){o.skeleton.update();for(const i of [0,Math.floor(o.geometry.attributes.position.count/2),o.geometry.attributes.position.count-1]){const v=o.getVertexPosition(i,new THREE.Vector3());assert(v.toArray().every(Number.isFinite),'invalid skin point');}}});
+   }
+   assert(sig.size>1,'clip did not animate '+name);anim.push(name);
+  }
+  d3SculpturePose(g,u.clips.keys().next().value,0);const a=bones.map(b=>b.quaternion.toArray());d3SculpturePose(g,u.clips.keys().next().value,0);assert(JSON.stringify(a)===JSON.stringify(bones.map(b=>b.quaternion.toArray())),'non-deterministic reduced motion');
+ }
+ assert(anim.length===9,'wrong clip count');
+ const landmarks=[];for(const [kind,indices] of Object.entries(D3_SCULPTURE_LANDMARKS))for(const index of Object.keys(indices)){
+  const o={index:Number(index),x:0,y:0,s:1};const classic=d3CachedScenery(+kind,o),hd=d3SculptureScenery(+kind,o);
+  assert(hd.userData.sculptureLandmark===indices[index],'landmark fallback');
+  for(const k of ['height','width','depth'])assert(hd.userData[k]===classic.userData[k],'footprint changed');
+  hd.updateMatrixWorld(true);const b=new THREE.Box3().setFromObject(hd);assert(b.min.toArray().concat(b.max.toArray()).every(Number.isFinite),'invalid landmark');
+  landmarks.push({name:hd.userData.sculptureLandmark,...active(hd)});
+ }
+ assert(d3SculptureRegent({biome:2,boss:true,bossIndex:2},2),'wrong boss mapping');
+ assert(!d3SculptureRegent({biome:1,boss:true,bossIndex:2},1)&&!d3SculptureRegent({biome:2,boss:true,bossIndex:1},2),'other bosses changed');
+ ({stats,anim,landmarks,boss:active(boss)})
+ `,env);
+ console.log('Blackglass standalone asset loading, all ten outfits, eighteen weapon states per outfit, nine animation clips, cloth/finger skinning, and landmark footprints passed.',JSON.stringify(result));
+})().catch(e=>{console.error(e);process.exit(1)});

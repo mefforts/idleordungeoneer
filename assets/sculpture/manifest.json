@@ -1,0 +1,40 @@
+{
+  "hero": {
+    "sourceSha256": "401565a25c272c396cb72a5dcb2cf8a1b2a2d57f322ebabe98a2201af0fc91af",
+    "sha256": "3568ba1f35758915903fa419a5539a06eab55c2b380410f9f22a0ed3d106348d",
+    "bytes": 6192487,
+    "glbBytes": 11008812,
+    "images": 33,
+    "clips": [
+      "Attack \u2022 crescent slash",
+      "Defeat \u2022 collapse",
+      "Evade \u2022 sidestep",
+      "Guard \u2022 brace",
+      "Idle \u2022 drawn weapon",
+      "Run \u2022 forward"
+    ],
+    "triangles": 215459
+  },
+  "regent": {
+    "sourceSha256": "b7913f354109de6941775ec84b536bc71c42eb2e76713c62cd6bb6fc180999f8",
+    "sha256": "0fc5a90d927f52c0be63c3438f80f760c8b70eb78d0b7d778ba811458f4ad478",
+    "bytes": 3141193,
+    "glbBytes": 5007492,
+    "images": 27,
+    "clips": [
+      "Regent \u2022 float",
+      "Regent \u2022 invocation",
+      "Regent \u2022 oath cleave"
+    ],
+    "triangles": 73881
+  },
+  "landmarks": {
+    "sourceSha256": "6a8f83a476afa7c5123d2acbc9df7efc882c49bc158a55490d84c89ec9964f66",
+    "sha256": "5bf52aa9385af47ce373a6ae9655c3d6ee0bdf349c16f57dde38808dafae678b",
+    "bytes": 1296104,
+    "glbBytes": 1792656,
+    "images": 18,
+    "clips": [],
+    "triangles": 26954
+  }
+}
