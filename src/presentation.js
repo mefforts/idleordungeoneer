@@ -91,7 +91,7 @@ function refreshArenaUI(){
  const side=data.hudLayout?.side||'right';if($('stageWrap').dataset.hudSide!==side||document.querySelector('.hud-actions').dataset.order!==data.hudLayout.order.join(','))applyHudLayout();
  $('speedControl').classList.toggle('hidden',!speedControlVisible());refreshSpeedChoices();
  const speed=$('speedToggle'),rate=displayedSceneSpeed();speed.dataset.tooltip=speedControlName()+' · '+rate+'×';speed.setAttribute('aria-label',speedControlName()+' '+rate+' times. Adjust Delving and Skilling.');speed.querySelector('.speed-badge').textContent=rate+'×';$('quickPause').dataset.tooltip=game.manualPaused?'Resume':'Pause';
- refreshEquipmentUI();refreshDungeoneeringUI();const host=$('combatReadiness'),signature=equipmentUIState();if(host&&drawerKind==='gear'&&host.dataset.signature!==signature){host.innerHTML=pacingReadinessHtml();host.dataset.signature=signature;}
+ refreshEquipmentUI();refreshDungeoneeringUI();refreshAutoBattleUI();const host=$('combatReadiness'),signature=equipmentUIState();if(host&&drawerKind==='gear'&&host.dataset.signature!==signature){host.innerHTML=pacingReadinessHtml();host.dataset.signature=signature;}
 }
 function pacingReadinessHtml(){
  const stats=[['sword',weaponDps(data.weaponType,{run:true}).toFixed(1),'Damage per second','DPS'],['heart',maxHp()+waveVitality(),'Maximum health','HP'],['speed',(1/attackCooldown()).toFixed(2),'Attacks per second','/s'],['reach',Math.round(attackReach()),'Attack range','']];
@@ -186,7 +186,7 @@ function showDeathAgain(){
  showOverlay('<div class="floor-result"><div class="overlay-sigil"></div><h2>Defeated</h2><p>Equipment, loot and training kept.</p><button type="button" class="primary-cta" id="repeatFloor">Retry Floor '+zoneStage()+uiIcon('arrow')+'</button><button type="button" class="secondary-cta" id="deathSkills">'+uiIcon('craft')+'Go skilling</button></div>');$('repeatFloor').onclick=startFloor;$('deathSkills').onclick=skillAfterDefeat;$('overlayCard').querySelectorAll('button').forEach(bindTouchNavigation);
 }
 function die(){
- game.status='dead';clearEncounterState();syncZone();save();showDeathAgain();$('repeatFloor').id='retryFloor';refreshUI();
+ const auto=game.autoBattleDriving&&data.autoBattle===true,phase=autoBattleRetryPhase();game.status='dead';clearEncounterState();syncZone();save();if(auto){scheduleAutoInterlude('retry',phase);refreshUI();return;}showDeathAgain();$('repeatFloor').id='retryFloor';refreshUI();
 }
 function showClearAgain(){
  const floor=game.lastClearedFloor??Math.max(1,data.floor-1),zone=zoneForFloor(floor),stage=floorStage(floor);
@@ -277,7 +277,7 @@ function installPresentationUI(){
  document.addEventListener('pointerover',e=>{if(e.pointerType==='touch')return;const target=e.target.closest('[data-hint]');if(target){clearTimeout(uiTooltipTimer);uiTooltipTimer=setTimeout(()=>showUiTooltip(target),350);}});
  document.addEventListener('pointerout',e=>{if(e.target.closest('[data-hint]'))hideUiTooltip();});document.addEventListener('focusin',e=>{const target=e.target.closest('[data-hint]');if(target)showUiTooltip(target);});document.addEventListener('focusout',hideUiTooltip);document.addEventListener('scroll',hideUiTooltip,true);window.addEventListener('resize',hideUiTooltip);
  const armorPlans=CODEX_ITEMS.find(e=>e.id==='permanent_armor');if(armorPlans){armorPlans.name='Armor';armorPlans.cat='Armor';armorPlans.desc='Craft, equip and reinforce armor sets.';}
- installMobileUI();installWorkshopUI();installRestorationUI();installDelveTravelUI();installRareEliteUI();installProgressionGuidance();installCurrentGuides();refreshPresentationUI();
+ installMobileUI();installAutoBattleUI();installWorkshopUI();installRestorationUI();installDelveTravelUI();installRareEliteUI();installProgressionGuidance();installCurrentGuides();refreshPresentationUI();
 }
 function drawAvatarPreview(){
  const preview=$('avatarPreview');if(!preview)return;const c=preview.getContext('2d'),r=preview.getBoundingClientRect(),dpr=Math.min(2,devicePixelRatio||1),w=Math.max(1,Math.round(r.width*dpr)),h=Math.max(1,Math.round(r.height*dpr));if(preview.width!==w||preview.height!==h){preview.width=w;preview.height=h;}c.setTransform(w/220,0,0,h/190,0,0);c.clearRect(0,0,220,190);DeepwellAvatar.render(c,{x:84,y:177,scale:DeepwellAvatar.appearance(data).head==='hair'?1.30:1.20,time:game.frame,pose:'idle',data});

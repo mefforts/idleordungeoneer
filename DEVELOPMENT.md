@@ -41,6 +41,14 @@ Prefer changing the owning `src/` module. Do not edit only the compiled copy of 
 
 Shared descriptions read rule values such as `SUMMON_BUMPS`, `JEWELRY_REFINEMENT` and `TOTEM_SUPPORT`; use those values rather than copying outdated percentages into another guide. Guardian Codex libraries use the guardian's own theme instead of the player's current Zone. General Guides remain readable; collection discovery remains separate.
 
+## 12.0 development preview: auto-delving and 3D
+
+- `src/auto-battle.js` contains deterministic steering, mechanic-aware risk scoring, manual handoff, retry/advance scheduling, speed milestones and the compact mobile control. The controller uses the existing simulation rather than a separate reward formula. Only fully completed encounters are skipped on retry.
+- `src/combat-3d.js` contains the original low-poly models, terrain textures, materials, scene setup and orthographic projection. Simulation y is mapped onto the ground plane with an elevation compensation; the original 2D warning/hitbox layer remains above WebGL. No separate hitboxes are introduced. WebGL failure gracefully uses the old renderer, and a player may switch views.
+- Three.js is pinned as a build dependency and embedded with its MIT license; a downloaded game does not require a CDN. The model recipes, not a third-party game's assets or meshes, are the editable model source.
+- `npm run test:auto` verifies real browser auto movement, input override, clock rates, encounter retry, floor advance, ammo waiting, menus, viewport control fit and projection correspondence. Render on a real iPhone/Android during the next iteration to evaluate hardware speed and battery drain.
+- Asset and upgrade-path expansion are continuing design work; this preview does not rebalance existing combat content or replace the camp presentation.
+
 ## Validation
 
 ```sh

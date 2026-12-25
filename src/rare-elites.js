@@ -140,5 +140,5 @@ function eliteBoonActive(id){return activeEliteBoons().some(b=>b.id===id);}
 function tickEliteSpoils(){
  if(game.scene!=='combat'||game.status!=='running'||game.menuPaused||game.manualPaused||drawerKind||!$('overlay').classList.contains('hidden'))return false;
  const drop=(data.eliteSpoils||[]).filter(d=>d.zone===zoneNumber()).sort((a,b)=>Math.hypot(a.x-game.player.x,a.y-game.player.y)-Math.hypot(b.x-game.player.x,b.y-game.player.y))[0];
- return !!drop&&Math.hypot(drop.x-game.player.x,drop.y-game.player.y)<30?openEliteReward(drop.id):false;
+ return !!drop&&Math.hypot(drop.x-game.player.x,drop.y-game.player.y)<30?(game.autoBattleDriving?autoBattleChooseBoon(drop):openEliteReward(drop.id)):false;
 }

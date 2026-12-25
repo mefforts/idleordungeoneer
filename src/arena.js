@@ -102,6 +102,7 @@ function installArenaUI(){installZoneShopPin();
   window.addEventListener('resize',positionSpeedChoices);
 }
 function resetRun(){
+ game.autoDecision=null;game.autoInterlude=null;game.autoBattleDriving=false;
  checkpointGroundLoot();
  game.healthDrops=[];game.lootDrops=[];game.rareEliteSpawned=false;game.rareEliteCount=0;game.workBonusReaction=null;
  resetArenaTouch();

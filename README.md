@@ -2,9 +2,31 @@
 
 **[Play in your browser](https://mefforts.github.io/idleordungeoneer/)** · **[Download the latest ZIP](https://github.com/mefforts/idleordungeoneer/raw/refs/heads/main/downloads/Idle_or_Dungeoneer_Latest.zip)**
 
-**Current build: 11.21.0.** A standalone fantasy RPG about delving, gathering and crafting. Extract the ZIP and open `index.html` in a modern browser. The game, artwork and environments are embedded; the download needs no installation or internet connection.
+**Current build: 12.1.0 bestiary preview.** A standalone fantasy RPG about delving, gathering and crafting. Extract the ZIP and open `index.html` in a modern browser. The game, artwork and environments are embedded; the download needs no installation or internet connection.
 
-This update expands the support library with 40 illustrations: three healing/damage totem silhouettes in four material traditions, plus distinct instruments for Ascendance, Rare Awakening, Living Conduit and Siege Channel. Disabled totems quiet down, Awakening carries crowns toward its recruit, and channel props disappear on interruption. [New asset library](preview-support-library.png) · [Elite instruments](preview-elite-instruments.png) · [Motion review](preview-support-library.mp4) · [Authoring guide](ASSET_LIBRARY.md). Combat rules and progression remain intact. [Measured progression](PROGRESSION.md) · [Exact current rules](BALANCE.md).
+This preview introduces an optional auto-delving controller and an original 3D combat presentation. Auto delve is opt-in; the normal active controls remain available at full selected Delving speed. The 3D view is the default where WebGL works, with a classic 2D switch in the combat controls. The models use original geometry informed by the four existing biome identities; artwork and work scenes outside combat retain the established presentation.
+
+The v12.1 art pass gives all 24 ordinary species and 12 bosses individual silhouettes, cel-shaded materials and articulated anatomy; six adventurer weapon loadouts and eight scenery designs per biome share the same visual language. Static meshes are batched by material and cached to reduce repeated construction during combat. The editable Blender library can be generated from the exact browser models with the export/import scripts; npm run review:3d-models renders a model contact sheet using the browser renderer.
+
+## Auto delve
+
+- Tap **Auto delve** in the arena to enable it. With no movement inputs, it approaches or kites enemies, avoids known hazards, attempts reflect runes, bumps summoning spires, collects nearby materials and healing motes, and chooses a blessing. Move or dash to take manual control immediately; release to resume after a short grace period.
+- Auto mode uses the same enemy attack, damage, gear, ammunition, drop and progression rules. It begins at 0.50× the selected Delving speed, and increases with completed frontier floors.
+
+| Highest completed floor | Auto multiplier |
+| ---: | ---: |
+| 0 | 0.50× |
+| 1 | 0.55× |
+| 5 | 0.60× |
+| 15 | 0.65× |
+| 35 | 0.70× |
+| 75 | 0.75× |
+| 155 | 0.80× |
+| 315 | 0.85× |
+
+- A defeat during auto control restarts the failed encounter after four real seconds, preserving earned loot and skill progress. A completely finished encounter advances instead. Clearing a floor proceeds through the normal clear/reward pathway and starts the next floor four seconds later. Turn off Auto delve to return to the normal defeat/clear result screen.
+- Menus, manual pause, hidden browser tabs and a lack of required arrows or runes stop automatic combat. Idle combat is foreground-only; the existing offline skilling simulation is unchanged.
+- The first controller is deliberately imperfect: specialized mechanic sequences, dense threats and advanced gear decisions can still overwhelm it. Active play is the faster, more capable path.
 
 ## Play, prepare, return
 
