@@ -10,6 +10,9 @@ images, not game renders or borrowed models.
 - `native/Overgrowth-Bestiary.blend`: six separate rigged sculpt collections,
   high-resolution surface meshes, painted pigments, packed materials and
   eighteen named action tracks. The gallery is arranged for inspection.
+- `native/Overgrowth-Guardians.blend`: the three existing bosses, high-resolution
+  anatomy, individually weighted roots, hands, jaws, canopy and fifteen action
+  tracks. The sculpted Elder Grove canopy contains real folded leaf geometry.
 - `native/Overgrowth-Landmarks.blend`: twelve editable landmark collections,
   individual molded bark/stone surfaces, sculpted foliage, carved wood cavity,
   root details, growth rings, layered ferns and fungi.
@@ -27,12 +30,13 @@ Requires Blender 4.3+, Python with Pillow and NumPy. From the repository root:
 python art/overgrowth/make_materials.py art/overgrowth/reference/material-source.png art/overgrowth/materials
 blender -b -P art/overgrowth/export_creatures.py -- /tmp/overgrowth-creatures
 blender -b -P art/overgrowth/export_grove.py -- /tmp/overgrowth-grove
-python scripts/pack-sculpture.py --add forest /tmp/overgrowth-creatures.glb grove /tmp/overgrowth-grove.glb
+blender -b -P art/overgrowth/guardians/export_guardians.py -- /tmp/overgrowth-guardians
+python scripts/pack-sculpture.py --add forest /tmp/overgrowth-creatures.glb grove /tmp/overgrowth-grove.glb guardians /tmp/overgrowth-guardians.glb
 python art/overgrowth/make_floor.py art/overgrowth/reference/floor-source.png assets/sculpture
 npm run build
 ```
 
-The two exporter scripts save a high-resolution master and a game-space GLB with
+The three exporter scripts save a high-resolution master and a game-space GLB with
 all modules at origin. `arrange_master.py` creates the arranged, packed native
 gallery copies. The `assets/sculpture/manifest.json` receipt verifies the
 actual compressed runtime GLBs. Blender master files and references are not part

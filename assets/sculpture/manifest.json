@@ -73,5 +73,30 @@
     "images": 10,
     "clips": [],
     "triangles": 146826
+  },
+  "guardians": {
+    "sourceSha256": "8e308ef13995140173288354d6cc9cee09ce7f1bd398eb173bd4f00c3123a8ac",
+    "sha256": "ae63a46c0371ea1b23c8e3497cbfaab0bc37e4a3de980e42d4d87a22ff33fc4b",
+    "bytes": 5192241,
+    "glbBytes": 9439056,
+    "images": 10,
+    "clips": [
+      "root_sentinel \u2022 attack",
+      "root_sentinel \u2022 idle",
+      "root_sentinel \u2022 invocation",
+      "root_sentinel \u2022 stagger",
+      "root_sentinel \u2022 travel",
+      "bramble_warden \u2022 attack",
+      "bramble_warden \u2022 idle",
+      "bramble_warden \u2022 invocation",
+      "bramble_warden \u2022 stagger",
+      "bramble_warden \u2022 travel",
+      "elder_grove \u2022 attack",
+      "elder_grove \u2022 idle",
+      "elder_grove \u2022 invocation",
+      "elder_grove \u2022 stagger",
+      "elder_grove \u2022 travel"
+    ],
+    "triangles": 154100
   }
 }

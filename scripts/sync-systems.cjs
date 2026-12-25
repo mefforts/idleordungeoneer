@@ -88,7 +88,7 @@ const sculptureVendor=[
  vendor('loaders/GLTFLoader.js','THREE.SculptureLoader=GLTFLoader;')
 ].join('\n');
 parse(sculptureVendor,{ecmaVersion:'latest'});
-const sculptureAssets=Object.fromEntries(['hero','regent','landmarks','forest','grove'].map(name=>[name,fs.readFileSync(path.join(root,'assets/sculpture/'+name+'.glb.gz')).toString('base64')]));
+const sculptureAssets=Object.fromEntries(['hero','regent','landmarks','forest','grove','guardians'].map(name=>[name,fs.readFileSync(path.join(root,'assets/sculpture/'+name+'.glb.gz')).toString('base64')]));
 html=html.replace('</head>',()=>'<script id="sculptureVendor">/*\n'+threeLicense+'\n*/\n'+sculptureVendor+'</script>\n</head>');
 for(const name of ['crypt-stone','crypt-court','grove-earth','grove-stone','grove-moss','grove-autumn','grove-earth-normal','grove-stone-normal','grove-moss-normal','grove-autumn-normal'])sculptureAssets[name]=fs.readFileSync(path.join(root,'assets/sculpture/'+name+'.jpg')).toString('base64');
 const gameScripts=[...html.matchAll(/<script>[\s\S]*?<\/script>/g)],gameMain=gameScripts.at(-1);html=html.slice(0,gameMain.index)+'<script id="sculptureAssets" type="application/json">'+JSON.stringify(sculptureAssets)+'</script>\n'+html.slice(gameMain.index);

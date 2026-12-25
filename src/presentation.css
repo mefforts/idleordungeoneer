@@ -88,3 +88,20 @@ body.codex-modal-open .stage-wrap,body.mastery-modal-open .stage-wrap{z-index:20
 .inventory-search-status{margin:6px 0 12px;color:#c4b89f;font:11px/1.5 system-ui}
 .inventory-search-empty{padding:16px 8px;color:#d5c7ac;font:13px/1.7 system-ui}
 .player-ui .craft-tile .recipe-effects>.refinement-dps{font-size:12px;line-height:1.5;font-variant-numeric:tabular-nums;color:#d9e3bd}
+
+/* Actual equipment model, not a pre-rendered inventory icon. */
+.loadout-avatar{position:relative;overflow:visible}
+.gear-inspect-open{position:absolute;bottom:0;left:50%;transform:translateX(-50%);font:600 11px system-ui;min-height:27px;padding:4px 10px;background:#141d25f0;border:1px solid #8e7957;color:#ece1c9;border-radius:5px;cursor:pointer;z-index:2}
+.gear-inspect-open[hidden]{display:none}
+.loadout-avatar #avatarPreview[data-render-mode="sculpture"]{height:108px;background:radial-gradient(ellipse at 50% 62%,#9eb0b52a,transparent 68%);border-radius:9px}
+.gear-inspection{width:min(92vw,480px);max-height:92dvh;box-sizing:border-box;padding:18px;border:1px solid #77694e;border-radius:12px;background:linear-gradient(155deg,#26313d,#111a25 62%);color:#f0e8d7;box-shadow:0 20px 65px #03060ac0;overflow:auto}
+.gear-inspection::backdrop{background:#080d14c9;backdrop-filter:blur(4px)}
+.gear-inspection header{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:12px}
+.gear-inspection h2{font:500 22px Georgia,serif;margin:0}
+.gear-inspection header button{font-size:24px;width:42px;height:42px;flex:0 0 42px}
+#gearInspectCanvas{width:100%;height:min(59dvh,465px);display:block;touch-action:none;background:radial-gradient(ellipse at 49% 40%,#7181922c,transparent 58%),radial-gradient(ellipse at 50% 88%,#02050a80,transparent 38%);border:1px solid #a6987d24;border-radius:9px;cursor:grab}
+#gearInspectCanvas:active{cursor:grabbing}
+.gear-inspection-controls{display:flex;align-items:center;justify-content:space-between;gap:9px;margin-top:12px}
+.gear-inspection-controls button{min-width:46px;min-height:44px;font:20px system-ui}
+.gear-inspection-controls p{font:12px/1.4 system-ui;text-align:center;color:#c6c3ba;margin:0}
+@media(max-width:360px){.gear-inspection{padding:12px}.gear-inspection h2{font-size:19px}}

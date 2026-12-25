@@ -90,9 +90,30 @@ for(const n of ['combat-3d','combat-models','combat-environment-3d','combat-scul
   forest.push({species:u.species,bones:bones.length,high,low});
   d3SculptureDispose(g);d3SculptureDispose(clone);
  }
+ const guardians=[];
+ for(let i=0;i<3;i++){
+  const e={biome:0,boss:true,elite:true,bossIndex:i,rad:32},g=d3SculptureGuardian(e),u=g.userData,echo=d3SculptureGuardian({...e,boss:false,bossElite:true});
+  assert(u.species===D3_GUARDIANS[i]&&u.clips.size===5&&u.near.length===(i===2?2:1)&&u.far.length===u.near.length,'wrong guardian catalog or LOD '+i);
+  assert(u.near.every(o=>o.visible)&&u.far.every(o=>!o.visible)&&echo.userData.far.every(o=>o.visible),'guardian LOD not selected by role');
+  const high=active(g),low=active(echo);
+  assert(high.tris>low.tris&&high.tris<60000&&low.tris<34000,'guardian triangle budget '+JSON.stringify({high,low}));
+  const bones=[],other=[];u.rig.traverse(o=>{if(o.isBone)bones.push(o);});echo.userData.rig.traverse(o=>{if(o.isBone)other.push(o);});
+  assert(bones.length>30&&bones.every((b,j)=>b!==other[j]),'missing independent guardian bones');
+  const before=JSON.stringify(other.map(b=>b.quaternion.toArray()));
+  for(const [name,action] of u.clips){
+   const poses=new Set();for(const phase of [0,.17,.39,.61,.86]){
+    d3SculpturePose(g,name,phase,false);g.updateMatrixWorld(true);poses.add(JSON.stringify(bones.map(b=>b.quaternion.toArray())));
+    u.rig.traverseVisible(o=>{if(o.isSkinnedMesh){o.skeleton.update();for(const n of [0,Math.floor(o.geometry.attributes.position.count/2),o.geometry.attributes.position.count-1])assert(o.getVertexPosition(n,new THREE.Vector3()).toArray().every(Number.isFinite),'invalid guardian skin '+u.species);}});
+   }
+   assert(poses.size>1,'static guardian clip '+u.species+' '+name);
+  }
+  assert(before===JSON.stringify(other.map(b=>b.quaternion.toArray())),'guardian clone action leaked');
+  assert(d3SculptureGuardianEligible(e,0)&&d3SculptureGuardianEligible({...e,boss:false,bossElite:true},0)&&!d3SculptureGuardianEligible({...e,biome:1},1)&&!d3SculptureGuardianEligible({...e,boss:false,elite:true,champion:true},0),'guardian eligibility');
+  guardians.push({species:u.species,bones:bones.length,high,low});d3SculptureDispose(g);d3SculptureDispose(echo);
+ }
  assert(d3SculptureRegent({biome:2,boss:true,bossIndex:2},2),'wrong boss mapping');
  assert(!d3SculptureRegent({biome:1,boss:true,bossIndex:2},1)&&!d3SculptureRegent({biome:2,boss:true,bossIndex:1},2),'other bosses changed');
- ({stats,anim,landmarks,forest,boss:active(boss)})
+ ({stats,anim,landmarks,forest,guardians,boss:active(boss)})
  `,env);
- console.log('Blackglass standalone asset loading, all ten outfits, eighteen weapon states per outfit, nine hero/regent clips, cloth/finger skinning, six independently animated forest creatures with near/far LOD, and landmark footprints passed.',JSON.stringify(result));
+ console.log('Blackglass standalone asset loading, all ten outfits, eighteen weapon states per outfit, nine hero/regent clips, cloth/finger skinning, six independently animated forest creatures with near/far LOD, three independently rigged guardian models with fifteen clips, and landmark footprints passed.',JSON.stringify(result));
 })().catch(e=>{console.error(e);process.exit(1)});

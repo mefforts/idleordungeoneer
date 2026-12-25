@@ -83,9 +83,9 @@ function renderDelve3D(w,h){
  const d=initDelve3D();if(!d)return false;
  try{
   const kind=biomeIndex(),stage=zoneVisualBand(),pal=D3_ENV_PALETTES[kind][stage-1],camera=d.camera,scene=d.scene;
-  const detail=d3SculptureEnabled();if(detail){d3SculptureRequest('hero');if(kind===2||kind===3)d3SculptureRequest('landmarks');if(kind===0){d3SculptureRequest('grove');d3SculptureRequest('forest');d3SculptureRequestFloor(0);}if(kind===2)d3SculptureRequestFloor(2);if(game.enemies.some(e=>d3SculptureRegent(e,kind)))d3SculptureRequest('regent');}
-  const sculptHero=detail&&d3SculptureReady('hero'),sculptLandmarks=detail&&d3SculptureReady('landmarks'),sculptRegent=detail&&d3SculptureReady('regent'),sculptForest=detail&&d3SculptureReady('forest'),sculptGrove=detail&&d3SculptureReady('grove');
-  if((sculptHero||sculptLandmarks||sculptRegent||sculptForest||sculptGrove)&&!d.sculptureLighting)d3SculptureLighting(d);
+  const detail=d3SculptureEnabled();if(detail){d3SculptureRequest('hero');if(kind===2||kind===3)d3SculptureRequest('landmarks');if(kind===0){d3SculptureRequest('grove');d3SculptureRequest('forest');d3SculptureRequestFloor(0);}if(kind===2)d3SculptureRequestFloor(2);if(game.enemies.some(e=>d3SculptureRegent(e,kind)))d3SculptureRequest('regent');if(game.enemies.some(e=>d3SculptureGuardianEligible(e,kind)))d3SculptureRequest('guardians');}
+  const sculptHero=detail&&d3SculptureReady('hero'),sculptLandmarks=detail&&d3SculptureReady('landmarks'),sculptRegent=detail&&d3SculptureReady('regent'),sculptForest=detail&&d3SculptureReady('forest'),sculptGrove=detail&&d3SculptureReady('grove'),sculptGuardians=detail&&d3SculptureReady('guardians');
+  if((sculptHero||sculptLandmarks||sculptRegent||sculptForest||sculptGrove||sculptGuardians)&&!d.sculptureLighting)d3SculptureLighting(d);
   scene.environment=detail&&d.sculptureLighting?d.sculptureLighting.texture:null;
   const pixel=Math.min(detail&&window.innerWidth<=600?1.25:1.5,window.devicePixelRatio||1),width=Math.max(1,Math.round(canvas.clientWidth*pixel)),height=Math.max(1,Math.round(canvas.clientHeight*pixel)),size=width+'x'+height;
   if(d.size!==size){d.renderer.setSize(width,height,false);d.groundViewport.value.set(width,height);d.size=size;}
@@ -118,8 +118,8 @@ function renderDelve3D(w,h){
   const live=new Set();
   for(const e of game.enemies){
    if(Math.abs(e.x-game.camX)>w/2+140||Math.abs(e.y-game.camY)>h/2+140)continue;
-   live.add(e);const identity=[e.biome??kind,e.visualType||0,e.boss||e.bossElite||e.elite&&!e.champion?(e.bossIndex||0)+1:0,!!e.champion].join(':'),hd=sculptRegent&&d3SculptureRegent(e,kind)?'regent':sculptForest&&d3SculptureForestEligible(e,kind)?'forest':'',tag=identity+':'+hd;let model=d.actorMap.get(e);
-   if(!model||model.userData.renderTag!==tag){if(model){d3SculptureDispose(model);d.actors.remove(model);}model=hd==='regent'?d3SculptureActor('regent'):hd==='forest'?d3SculptureForest(e):d3CachedCreature(e.biome??kind,e.visualType||0,e.boss||e.bossElite||e.elite&&!e.champion?(e.bossIndex||0)+1:0,!!e.champion);model.userData.identity=identity;model.userData.renderTag=tag;d.actorMap.set(e,model);d.actors.add(model);}
+   live.add(e);const identity=[e.biome??kind,e.visualType||0,e.boss||e.bossElite||e.elite&&!e.champion?(e.bossIndex||0)+1:0,!!e.champion,!!e.boss].join(':'),hd=sculptRegent&&d3SculptureRegent(e,kind)?'regent':sculptGuardians&&d3SculptureGuardianEligible(e,kind)?'guardian':sculptForest&&d3SculptureForestEligible(e,kind)?'forest':'',tag=identity+':'+hd;let model=d.actorMap.get(e);
+   if(!model||model.userData.renderTag!==tag){if(model){d3SculptureDispose(model);d.actors.remove(model);}model=hd==='regent'?d3SculptureActor('regent'):hd==='guardian'?d3SculptureGuardian(e):hd==='forest'?d3SculptureForest(e):d3CachedCreature(e.biome??kind,e.visualType||0,e.boss||e.bossElite||e.elite&&!e.champion?(e.bossIndex||0)+1:0,!!e.champion);model.userData.identity=identity;model.userData.renderTag=tag;d.actorMap.set(e,model);d.actors.add(model);}
    d3ActorPosition(model,e);
   }
   for(const [e,m] of d.actorMap)if(!live.has(e)){d3SculptureDispose(m);d.actors.remove(m);d.actorMap.delete(e);}
