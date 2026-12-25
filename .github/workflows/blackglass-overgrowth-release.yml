@@ -22,7 +22,7 @@ jobs:
           test "$(git rev-parse reviewed-overgrowth-12-5)" = "985b804d89cf196c22bd99b53eb3fe69526d938c"
           test "$(git rev-parse reviewed-overgrowth-12-5^)" = "1aed2890da828f5ce86c5a93282b9e26358d4914"
           cat release-transport/fix-* > /tmp/overgrowth-fix.bundle
-          echo '619e670610ebf751230c487d0029e666be1ce0f111f393d01b2550ad7161a15a  /tmp/idle-dungeoneer-12-5-patch.bundle' | sha256sum -c -
+          echo '619e670610ebf751230c487d0029e666be1ce0f111f393d01b2550ad7161a15a  /tmp/overgrowth-fix.bundle' | sha256sum -c -
           git bundle verify /tmp/overgrowth-fix.bundle
           git fetch /tmp/overgrowth-fix.bundle HEAD:refs/heads/reviewed-overgrowth-12-5-fix
           test "$(git rev-parse reviewed-overgrowth-12-5-fix)" = "71971dff4f974a8834adc6aff1c394e84b5a7043"
