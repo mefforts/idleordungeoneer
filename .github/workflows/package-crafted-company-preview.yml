@@ -1,0 +1,30 @@
+name: Package verified Crafted Company release
+on:
+  push:
+    branches: [preview/crafted-company-build-12-3]
+permissions:
+  contents: write
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm ci --ignore-scripts
+      - run: npm run test:models
+      - run: npm run build
+      - run: npm run package
+      - name: Verify identical reviewed build
+        run: |
+          echo 'f4d589a9cfaab13f293fefbdc30a429d7f173f4550991cfd3bea61e67fdbf5fe  index.html' | sha256sum -c -
+          echo '564487d8044a80876b5c31667353c51345a847ddfb62297c563d542b7f9efc4a  downloads/Idle_or_Dungeoneer_Latest.zip' | sha256sum -c -
+      - name: Commit only verified generated files to preview branch
+        run: |
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add index.html downloads/Idle_or_Dungeoneer_Latest.zip
+          git diff --cached --stat
+          git commit -m 'Package verified v12.3 Crafted Company build'
+          git push origin HEAD:preview/crafted-company-build-12-3

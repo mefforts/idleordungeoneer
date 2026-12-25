@@ -5,7 +5,7 @@ const fs=require('fs'),path=require('path'),{chromium}=require('playwright');
  try{const page=await browser.newPage({viewport:{width:1680,height:1380},deviceScaleFactor:1}),errors=[];page.on('pageerror',e=>errors.push(e.message));
  const html=`<!doctype html><html><head><meta charset="utf-8"><style>
  *{box-sizing:border-box}body{margin:0;background:#18232b;color:#f3e7ce;font-family:system-ui,sans-serif;padding:26px 32px;}h1{font-weight:650;font-size:36px;letter-spacing:-1px;margin:0 0 3px}header p{color:#afb9bc;margin:0 0 18px;font-size:16px}section{margin:0 0 12px;}h2{font-size:18px;font-weight:650;letter-spacing:1.4px;text-transform:uppercase;margin:0 0 6px;color:var(--accent)}.grid{display:grid;grid-template-columns:repeat(6,1fr) repeat(3,1.12fr);gap:6px}.card{min-width:0;border:1px solid #ffffff14;background:linear-gradient(145deg,var(--back),#202a32);border-radius:6px;overflow:hidden}.card.boss{border-color:var(--accent)}.card img{display:block;width:100%;height:181px;object-fit:contain}.name{font-size:14px;font-weight:600;min-height:37px;display:flex;align-items:center;justify-content:center;text-align:center;padding:3px 6px;color:#f5eacb}.footer{display:flex;align-items:center;gap:12px;margin-top:16px}.footer img{width:128px;height:128px;background:#33454a;border:1px solid #ffffff22;border-radius:6px}.footer div{max-width:190px;color:#adbdc1;font-size:14px}.footer b{display:block;color:#f3e7ce;font-size:17px}
- </style></head><body><header><h1>Idle or Dungeoneer — Bestiary</h1><p>3D art direction / v12.1 · actual in-game meshes · six species and three guardians per biome</p></header><main></main><footer class="footer"><div><b>The Dungeoneer</b>Equipment silhouettes</div></footer></body></html>`;
+ </style></head><body><header><h1>Idle or Dungeoneer — Bestiary</h1><p>3D art direction / v12.3 · actual in-game meshes · six species and three guardians per biome</p></header><main></main><footer class="footer"><div><b>The Dungeoneer</b>Equipment silhouettes</div></footer></body></html>`;
  await page.setContent(html);
  await page.addScriptTag({path:path.resolve('node_modules/three/build/three.min.js')});
  await page.addScriptTag({content:fs.readFileSync('src/combat-3d.js','utf8')+'\n'+fs.readFileSync('src/combat-models.js','utf8')+'\n'+fs.readFileSync('src/combat-environment-3d.js','utf8')});
@@ -24,7 +24,7 @@ const fs=require('fs'),path=require('path'),{chromium}=require('playwright');
    const cached=d3CachedCreature(k,i%6,rank,false);let count=0;cached.traverse(o=>{if(o.isMesh)count++;});pieces+=count;peak=Math.max(peak,count);
   }
  }
- for(const w of ['sword','greatsword','polearm','shield','bow','staff']){const h=d3Hero();d3EquipHero(h,w);const im=document.createElement('img');im.src=snap(h);im.alt=w;document.querySelector('footer').append(im);}
+ for(const [w,kit] of [['sword','melee_1'],['greatsword','melee_3'],['polearm','melee_2'],['shield','ranged_1'],['bow','ranged_3'],['staff','magic_3']]){const h=d3Hero({equippedArmor:kit});d3EquipHero(h,w,3);const im=document.createElement('img');im.src=snap(h);im.alt=w;document.querySelector('footer').append(im);}
  return {models:36,meanDrawCalls:Math.round(pieces/36),peakDrawCalls:peak};});
  await page.waitForTimeout(250);await page.screenshot({path:process.argv[2]||'test-results/bestiary.png',fullPage:true});if(errors.length)throw Error(errors.join('\n'));console.log(metrics);
  }finally{await browser.close();}

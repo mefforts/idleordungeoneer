@@ -2,7 +2,9 @@
 
 **[Play in your browser](https://mefforts.github.io/idleordungeoneer/)** · **[Download the latest ZIP](https://github.com/mefforts/idleordungeoneer/raw/refs/heads/main/downloads/Idle_or_Dungeoneer_Latest.zip)**
 
-**Current build: 12.2.0 Living Delve preview.** A standalone fantasy RPG about delving, gathering and crafting. Extract the ZIP and open `index.html` in a modern browser. The game, artwork and environments are embedded; the download needs no installation or internet connection.
+**Current build: 12.3.0 The Crafted Company preview.** A standalone fantasy RPG about delving, gathering and crafting. Extract the ZIP and open `index.html` in a modern browser. The game, artwork and environments are embedded; the download needs no installation or internet connection.
+
+**The Crafted Company:** The 3D combat adventurer now reflects saved appearance, travel clothes or any of the nine existing armor sets, and all six weapon classes at three material tiers. The four ultimate guardians have distinct silhouettes and anatomy; all 24 regular species received themed detail work. Gameplay, hitboxes, 2D combat and workstation art remain unchanged.
 
 This preview introduces an optional auto-delving controller and an original 3D combat presentation. Auto delve is opt-in; the normal active controls remain available at full selected Delving speed. The 3D view is the default where WebGL works, with a classic 2D switch in the combat controls. The models use original geometry informed by the four existing biome identities; artwork and work scenes outside combat retain the established presentation.
 
