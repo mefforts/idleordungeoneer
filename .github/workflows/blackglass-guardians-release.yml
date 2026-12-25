@@ -1,0 +1,50 @@
+name: Guardian and equipment inspection validation
+on:
+  push:
+    branches: [release-transport-12-6]
+    paths: [release-transport/READY]
+permissions:
+  contents: write
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Restore exact reviewed build
+        run: |
+          cat release-transport/part-* > /tmp/guardians.bundle
+          echo '68f7ede5e151879aa6b78c32be7d3ee0fc2e89dd07844db560497d859399f972  /tmp/guardians.bundle' | sha256sum -c -
+          git bundle verify /tmp/guardians.bundle
+          git fetch /tmp/guardians.bundle HEAD:refs/heads/reviewed-guardians-12-6
+          test "$(git rev-parse reviewed-guardians-12-6)" = "6c8e19bc31b09e18282b554a93e1e85180183185"
+          test "$(git rev-parse reviewed-guardians-12-6^)" = "71971dff4f974a8834adc6aff1c394e84b5a7043"
+          git checkout --detach reviewed-guardians-12-6
+          echo '952f02728d4bb0f45b304aa7d4de7230a3fd551fa3042237a6c988bc38015f67  index.html' | sha256sum -c -
+          echo '680acb3c70e23e6483dc2740f8d9499dee9ebcba589ed5ca3e51f6b68fe1e1ca  downloads/Idle_or_Dungeoneer_Latest.zip' | sha256sum -c -
+          unzip -t downloads/Idle_or_Dungeoneer_Latest.zip
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm ci
+      - run: npx playwright install --with-deps chromium
+      - name: Validate sculpted rig, browser, portrait, equipment and combat
+        run: |
+          export CHROMIUM_PATH="$(node -p "require('playwright').chromium.executablePath()")"
+          node tests/3d-sculpture.cjs
+          node tests/3d-models.cjs
+          npm run check:balance
+          node tests/3d-sculpture-browser.cjs
+          node tests/3d-wardrobe.cjs
+          node tests/auto-battle.cjs
+          node tests/environments.cjs
+      - name: Publish only tested commit to release-ready
+        run: git push origin "6c8e19bc31b09e18282b554a93e1e85180183185:refs/heads/release-ready-12-6"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: guardian-browser-review
+          path: test-results/blackglass-*.png
+          if-no-files-found: ignore
