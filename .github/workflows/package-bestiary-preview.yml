@@ -1,0 +1,30 @@
+name: Package verified bestiary preview
+on:
+  push:
+    branches: [preview/bestiary-build-12-1]
+permissions:
+  contents: write
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm ci --ignore-scripts
+      - run: npm run test:models
+      - run: npm run build
+      - run: npm run package
+      - name: Verify identical reviewed build
+        run: |
+          echo '6d373e1a0b15b2adbd5debf423df64011a9fcc472b16503f6b180c4df2c06239  index.html' | sha256sum -c -
+          echo '786e587f46e852a6a88662520ae8ad4a3c003350848ea7f5bdb0d30d29baba56  downloads/Idle_or_Dungeoneer_Latest.zip' | sha256sum -c -
+      - name: Commit only generated release files to preview branch
+        run: |
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add index.html downloads/Idle_or_Dungeoneer_Latest.zip
+          git diff --cached --stat
+          git commit -m 'Package verified v12.1 bestiary build'
+          git push origin HEAD:preview/bestiary-build-12-1

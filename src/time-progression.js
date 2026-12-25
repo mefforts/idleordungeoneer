@@ -30,7 +30,7 @@ function timeRateForRank(kind,rank){const m=BALANCE_CONFIG.mastery;return rank<=
 function earnedTimeRate(kind){return timeRateForRank(kind,timeRank(kind));}
 function timeRateChoices(kind){return [...(kind==='delve'?[.25,.5,.75]:[]),...Array.from({length:timeRank(kind)+1},(_,rank)=>timeRateForRank(kind,rank))];}
 function selectedTimeRate(kind){const value=Number(data.timeRates?.[kind]);return timeRateChoices(kind).includes(value)?value:earnedTimeRate(kind);}
-function delvingTimeMultiplier(){return selectedTimeRate('delve')*(data.devSpeedUnlocked?(game.devSpeed||1):1);}
+function delvingTimeMultiplier(){return selectedTimeRate('delve')*(data.devSpeedUnlocked?(game.devSpeed||1):1)*autoBattleClock();}
 function settleIdleTime(){
  const now=Date.now(),seconds=Math.max(0,(now-game.lastJobsAt)/1000);game.lastJobsAt=now;
  if(seconds)advanceProduction(seconds,skillingTimeMultiplier());

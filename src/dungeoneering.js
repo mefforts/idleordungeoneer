@@ -118,6 +118,7 @@ function playerMoveSpeed(){return 175*(1+trinketBonus('speed'))*(1+styleStats().
 function tickCombat(dt){if(eliteRewardOpen())return;const p=game.player,playerFrom=encounterFoot(p),dashing=p.dashTime>0;game.frame+=dt;game.phaseTime+=dt;game.runSeconds+=dt;p.invuln=Math.max(0,p.invuln-dt);p.hitInvuln=Math.max(0,(p.hitInvuln||0)-dt);p.dashCooldown=Math.max(0,p.dashCooldown-dt);p.dashGuard=Math.max(0,(p.dashGuard||0)-dt);
  tickMechanicDirector();tickEliteBoon(dt);tickEliteLinks(dt);p.attackPose=Math.max(0,p.attackPose-dt);p.hitPose=Math.max(0,p.hitPose-dt);let dx=(game.keys.KeyD||game.keys.ArrowRight?1:0)-(game.keys.KeyA||game.keys.ArrowLeft?1:0),dy=(game.keys.KeyS||game.keys.ArrowDown?1:0)-(game.keys.KeyW||game.keys.ArrowUp?1:0);
  if(game.joystick.pointer!==null){dx=game.joystick.x;dy=game.joystick.y;}else if(game.mouseMove.active){dx=game.mouseMove.x;dy=game.mouseMove.y}
+ if(game.autoBattleDriving){const v=autoBattleSteering(dt);dx=v.x;dy=v.y;}
  const norm=Math.hypot(dx,dy)||1;dx/=norm;dy/=norm;p.vx=dx;p.vy=dy;if(Math.abs(dx)>.15)p.facing=dx<0?-1:1;const spd=playerMoveSpeed();if(p.dashTime>0){p.x+=p.dashDX*650*dt;p.y+=p.dashDY*650*dt;p.dashTime-=dt;burst(p.x,p.y,1,'#a4e2b2')}else{p.x+=dx*spd*dt;p.y+=dy*spd*dt}
  resolveWorldCollisions(p);game.dashSweep={frame:game.frame,active:dashing,serial:p.dashSerial||0};if(tickEliteSpoils())return;tickEncounterObjects(dt,playerFrom,dashing);tickThemedMechanics(dt,{x:playerFrom.x,y:playerFrom.y-13},dashing);if(game.status!=='running')return;tickDashStuns(playerFrom,dashing);tickEliteTasks(dt);tickEnemyRetreats(dt);updateCombatAim();
  if(game.upgrades.regen)p.hp=Math.min(p.maxHp,p.hp+(waveRank('regen')*.08)*dt);
@@ -169,15 +170,15 @@ function tickCombat(dt){if(eliteRewardOpen())return;const p=game.player,playerFr
  game.shake=Math.max(0,game.shake-dt*19);
 }
 
-function drawCombat(w,h){const b=biome();drawTiles(b,w,h);ctx.save();const jitter=game.shake>0&&!reducedMotion()?rand(-game.shake,game.shake):0;ctx.translate(w/2-game.camX+jitter,h/2-game.camY+jitter);
+function drawCombat(w,h){const b=biome(),view3D=renderDelve3D(w,h);if(!view3D)drawTiles(b,w,h);ctx.save();const jitter=!view3D&&game.shake>0&&!reducedMotion()?rand(-game.shake,game.shake):0;ctx.translate(w/2-game.camX+jitter,h/2-game.camY+jitter);
  const kind=biomeIndex();
- const worldObjects=worldScenery(kind,game.camX,game.camY,w,h);drawEnvironmentDecals(worldObjects);paintEncounterGround();paintGraveEchoes();
+ const worldObjects=worldScenery(kind,game.camX,game.camY,w,h);if(!view3D)drawEnvironmentDecals(worldObjects);paintEncounterGround();paintGraveEchoes();
  const entries=game.enemies.map(e=>({y:e.y+e.rad*.65,enemy:e}));
  entries.push({y:game.player.y+15,player:true});
  for(const t of game.totems||[])entries.push({y:t.y+18,totem:t});
  for(const o of worldObjects)if(!o.decal)entries.push({y:o.y,scenery:o});
  entries.sort((a,b)=>a.y-b.y);
- for(const item of entries){if(item.player){paintEliteBoonAura(game.player);drawPlayer(game.player);}else if(item.totem)paintTotem(item.totem);else if(item.scenery)scenerySprite(item.scenery,kind);else if(item.enemy.boss||item.enemy.elite)drawBoss(item.enemy,b);else drawMob(item.enemy,b)}
+ for(const item of entries){if(item.player){paintEliteBoonAura(game.player);if(!view3D)drawPlayer(game.player);}else if(item.totem)paintTotem(item.totem);else if(item.scenery){if(!view3D)scenerySprite(item.scenery,kind);}else if(view3D)paint3DCombatLabels(item.enemy);else if(item.enemy.boss||item.enemy.elite)drawBoss(item.enemy,b);else drawMob(item.enemy,b)}
  paintThreatTelegraphs();paintThemedAir();paintEncounterLinks();paintRetreatHealing();paintEliteLinks();for(const enemy of game.enemies)paintBurningEnemy(enemy);
  for(const sw of game.swings){
   ctx.save();const fade=sw.life/sw.max;ctx.translate(sw.x,sw.y);ctx.rotate(sw.angle);
@@ -239,6 +240,7 @@ function dealDamage(enemy,base,fromX,fromY,sourceStyle=combatStyle()){
 }
 
 function update(dt){
+ game.autoBattleDriving=autoBattleEngaged();
  const simDt=dt*delvingTimeMultiplier(),skillSpeed=skillingTimeMultiplier();
  game.tipClock=(game.tipClock||0)+dt;tickLootReceipts(dt);
  const visualBoost=game.holdSkill===game.scene&&SKILLS[game.scene]?skillBuffMultiplier(game.scene):1;
@@ -250,7 +252,8 @@ function update(dt){
  game.frame+=game.status==='running'?0:dt;
  const realNow=Date.now(),jobsDelta=Math.min(BALANCE_CONFIG.production.offlineHours*3600,Math.max(0,(realNow-game.lastJobsAt)/1000));game.lastJobsAt=realNow;
  if(jobsDelta>0)advanceProduction(jobsDelta,skillSpeed);
- if(!game.customizing&&!game.menuPaused&&$('overlay').classList.contains('hidden')&&game.scene==='combat'&&game.status==='running'){
+ updateAutoBattleInterlude(dt);
+ if(!game.customizing&&!game.menuPaused&&!(data.autoBattle===true&&document.hidden)&&(!game.autoBattleDriving||!autoBattleOutOfAmmo())&&$('overlay').classList.contains('hidden')&&game.scene==='combat'&&game.status==='running'){
   let left=simDt,steps=0;
   while(left>0&&steps<175&&game.status==='running'&&!game.menuPaused&&$('overlay').classList.contains('hidden')){
    const step=Math.min(.09,left);tickCombat(step);animateEffects(step);left-=step;steps++;
