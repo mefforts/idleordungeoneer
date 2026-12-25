@@ -36,7 +36,7 @@ function d3Material(color,emissive=false,double=false){
  return d.mats.get(key);
 }
 function d3Part(parent,geo,color,x,y,z,sx,sy,sz,rot=0,glow=false){
- const m=new THREE.Mesh(delve3D.geo[geo],d3Material(color,glow,geo==='leaf'||geo==='blade'));m.position.set(x,y,z);m.scale.set(sx,sy,sz);m.rotation.z=rot;parent.add(m);return m;
+ const m=new THREE.Mesh(delve3D.geo[geo],d3Material(color,glow,geo==='leaf'||geo==='blade'||geo==='cape'||geo==='capeBorder'));m.position.set(x,y,z);m.scale.set(sx,sy,sz);m.rotation.z=rot;parent.add(m);return m;
 }
 function d3Shadow(parent,w=46,h=34){
  const shadow=new THREE.Mesh(delve3D.geo.plane,delve3D.shadowMat);shadow.rotation.x=-Math.PI/2;shadow.position.y=.17;shadow.scale.set(w,h,1);parent.add(shadow);
@@ -56,19 +56,22 @@ function d3ActorPosition(g,e,isPlayer=false){
  const foot=isPlayer?e.y+13:e.y+(e.rad||12)*.65;d3SetPosition(g,e.x,foot);
  const u=g.userData,body=u.body,still=reducedMotion(),t=game.frame,walking=isPlayer?Math.hypot(e.vx,e.vy)>.1:!e.cast&&!e.stagger;
  if(isPlayer){
-  d3EquipHero(g,data.weaponType);const moving=Math.hypot(e.vx,e.vy)>.08,attack=clamp(e.attackPose/.38,0,1);
+  d3EquipHero(g,data.weaponType,typeof weaponArtTier==='function'?weaponArtTier():1);const moving=Math.hypot(e.vx,e.vy)>.08,attack=clamp(e.attackPose/.38,0,1);
   const aim=e.aimTarget?e.aimAngle: moving?Math.atan2(e.vy,e.vx):e.facing<0?Math.PI:0;
   body.rotation.y=Math.atan2(Math.cos(aim),Math.sin(aim));
   body.position.y=still?0:Math.abs(Math.sin(t*10))*(moving?2:0);
   u.legs.forEach((l,i)=>l.rotation.x=still?0:Math.sin(t*11+i*Math.PI)*(moving?.49:.02));
-  u.arms.forEach((a,i)=>{a.rotation.x=(still?0:Math.sin(t*11+i*Math.PI)*.3*(moving?1:0))+(i===1?-Math.sin(attack*Math.PI)*1.45:0);a.rotation.z=i===0?-.12:.23+attack*.9;});
-  u.cloak.rotation.x=-.26-(moving?.15:0);
+  const swing=still?0:Math.sin(attack*Math.PI),ranged=data.weaponType==='bow',staff=data.weaponType==='staff',heavy=['greatsword','polearm'].includes(data.weaponType);
+  u.arms.forEach((a,i)=>{const right=i===1;a.rotation.x=(still?0:Math.sin(t*11+i*Math.PI)*.26*(moving?1:0))+(right?(ranged?-1.2:staff?-.24:0)-swing*(staff?.68:1.22):ranged?-1.03:heavy?-swing*.75:data.weaponType==='shield'?-.7:0);a.rotation.z=right?(ranged?.85:.27+swing*(staff?.32:.9)):(ranged?-.55:heavy?.18+swing*.3:-.16);});
+  body.rotation.x=still?0:(moving?.04:0)+(e.dashTime>0?.10:0);u.head.rotation.x=still?0:Math.sin(t*2.2)*.018;
+  u.cloak.rotation.x=-.26-(moving?.18:0)+(still?0:Math.sin(t*(moving?10:3))*(moving?.06:.025));u.cloak.rotation.z=still?0:Math.sin(t*5)*.04;
   g.visible=!(e.invuln>0&&!still&&!game.menuPaused&&Math.sin(t*38)>0);
  }else{
   const p=game.player,angle=Math.atan2(p.y-e.y,p.x-e.x);body.rotation.y=Math.atan2(Math.cos(angle),Math.sin(angle));
-  body.position.y=still?0:Math.abs(Math.sin(t*(u.large?5:8)+(e.wobble||0)))*(u.motion==='float'?5:walking?(u.large?2:2.4):.5);
-  body.rotation.z=still?0:Math.sin(t*5+(e.wobble||0))*.025;
-  for(let i=0;i<u.limbs.length;i++){const l=u.limbs[i],s=i%2?1:-1;if(u.motion==='wing')l.rotation.y=still?0:s*Math.sin(t*15)*.40;else l.rotation.x=still?0:Math.sin(t*9+i*Math.PI)*.26*(walking?1:0);}
+  const phase=e.wobble||0,cast=e.cast,windup=cast?Math.max(0,Math.min(1,1-(cast.windup||0)/Math.max(.01,cast.total||1))):0,tense=still?0:Math.sin(windup*Math.PI),float=u.motion==='float'||u.motion==='orbit';
+  body.position.y=still?0:float?2.5+Math.sin(t*3+phase)*3.3:Math.abs(Math.sin(t*(u.large?5:8)+phase))*(walking?(u.large?2:2.4):.5);
+  body.rotation.z=still?0:Math.sin(t*5+phase)*.025;body.rotation.x=still?0:(e.charge?.remaining>0?.09:0)-tense*.06;
+  for(let i=0;i<u.limbs.length;i++){const l=u.limbs[i],s=i%2?1:-1;if(!l.userData.rest)l.userData.rest=l.rotation.clone();const r=l.userData.rest;l.rotation.copy(r);if(still)continue;if(u.motion==='wing')l.rotation.y+=s*Math.sin(t*15+phase)*.45;else if(u.motion==='orbit'&&i<6){l.rotation.y+=Math.sin(t*1.8+i)*.24;l.rotation.z+=Math.sin(t*2.3+i)*.14;}else if(float)l.rotation.x+=Math.sin(t*3+i*.7)*.08+tense*.09;else l.rotation.x+=Math.sin(t*(u.large?5:9)+i*Math.PI+phase)*.24*(walking?1:0)-tense*.18;}
   if(e.hitPose>0)body.rotation.z=.15;
   const scale=u.large?(e.boss?1.18+(e.bossIndex||0)*.20:.85):Math.max(.9,(e.rad||13)/13)*1.08;
   g.scale.setScalar(scale);
@@ -97,7 +100,7 @@ function renderDelve3D(w,h){
   const present=new Set();
   for(const o of visibleProps){const key=kind+':'+o.x+':'+o.y+':'+o.index+':'+!!o.decal;present.add(key);let model=d.propMap.get(key);if(!model){model=o.decal?d3CachedDecal(kind,o):d3CachedScenery(kind,o);d3SetPosition(model,o.x,o.y);d.propMap.set(key,model);d.props.add(model);}model.visible=true;d3FadeScenery(model,!o.decal&&d3SceneryOccludes(model,o,game.player,game.enemies));}
   for(const [key,m] of d.propMap)if(!present.has(key)){for(const q of m.userData.faded||[])q.fade.dispose();d.props.remove(m);d.propMap.delete(key);}
-  if(!d.player){d.player=d3Hero();d.actors.add(d.player);}d3ActorPosition(d.player,game.player,true);
+  const heroSpec=d3HeroSpec(data);if(!d.player||d.player.userData.lookKey!==heroSpec.key){if(d.player)d.actors.remove(d.player);d.player=d3Hero(data);d.actors.add(d.player);}d3ActorPosition(d.player,game.player,true);
   const live=new Set();
   for(const e of game.enemies){
    if(Math.abs(e.x-game.camX)>w/2+140||Math.abs(e.y-game.camY)>h/2+140)continue;

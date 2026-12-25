@@ -2740,6 +2740,15 @@ const DELVE_3D_PALETTES=[
  {floor:'#34495b',stone:'#65768f',accent:'#79e5dc',dark:'#273543',trim:'#789aa2',light:0xc8f2ff,enemy:'#75adc9',secondary:'#425378'}
 ];
 
+const D3_BASE_LOOK={hair:0,eyes:0,chest:0,legs:0,boots:0,hairColor:'#74513b',eyeColor:'#2387aa',chestColor:'#72937c',legsColor:'#705b48',bootsColor:'#93704f',skinColor:'#e3b18a'};
+
+const D3_KITS={
+ melee_1:['#819292','#c9d4cf','#465b60','#a7a18a','#435559','#725539'],melee_2:['#91aab7','#e0e9df','#466273','#c4bd94','#3e535e','#654f3b'],melee_3:['#6494ad','#c1ddea','#34546d','#c5d2c6','#344c62','#594a39'],
+ ranged_1:['#886447','#b69a65','#513f31','#c3ac78','#65774f','#745238'],ranged_2:['#536c4e','#91a174','#304b3b','#b5a276','#3f5e46','#634b36'],ranged_3:['#49759d','#9abbcf','#283f61','#c6b98b','#385a82','#604a36'],
+ magic_1:['#c5bca3','#eee5c9','#897e66','#a89c7f','#c5bca3','#75583c'],magic_2:['#526f9b','#9bb2cf','#2c4367','#b5c2c9','#526f9b','#68513c'],magic_3:['#537f61','#a5c7a3','#2c503d','#d0c393','#537f61','#645039']};
+
+const D3_WEAPON_MATERIALS=[['#b2bbb6','#e0dfc9','#9f8058','#684b39','#8ed9c2'],['#a4c3d2','#eff0da','#c2a371','#4f5155','#a0d3f4'],['#77abc5','#d0f3ee','#d7c99b','#314f5b','#d5f6c6']];
+
 const D3_SPECIES=[['Mossling','Moss Beetle','Walking Sapling','Capling','Bramble Hound','Root Crawler'],['Emberling','Ash Imp','Slag Beetle','Soot Wisp','Furnace Hound','Obsidian Crawler'],['Shade','Bone Thrall','Grave Moth','Bone Scarab','Shroudling','Grave Crawler'],['Riftling','Shard Crawler','Astral Jelly','Star Moth','Void Hound','Rift Wisp']];
 
 const D3_BOSSES=[['Root Sentinel','Bramble Warden','The Elder Grove'],['Cinder Guard','Ash Knight','The Magma Heart'],['Crypt Keeper','Spectral Knight','The Pale Sovereign'],['Rift Watcher','Star Eater','The Unmade']];
@@ -8281,7 +8290,7 @@ function d3Material(color,emissive=false,double=false){
 }
 
 function d3Part(parent,geo,color,x,y,z,sx,sy,sz,rot=0,glow=false){
- const m=new THREE.Mesh(delve3D.geo[geo],d3Material(color,glow,geo==='leaf'||geo==='blade'));m.position.set(x,y,z);m.scale.set(sx,sy,sz);m.rotation.z=rot;parent.add(m);return m;
+ const m=new THREE.Mesh(delve3D.geo[geo],d3Material(color,glow,geo==='leaf'||geo==='blade'||geo==='cape'||geo==='capeBorder'));m.position.set(x,y,z);m.scale.set(sx,sy,sz);m.rotation.z=rot;parent.add(m);return m;
 }
 
 function d3Shadow(parent,w=46,h=34){
@@ -8307,19 +8316,22 @@ function d3ActorPosition(g,e,isPlayer=false){
  const foot=isPlayer?e.y+13:e.y+(e.rad||12)*.65;d3SetPosition(g,e.x,foot);
  const u=g.userData,body=u.body,still=reducedMotion(),t=game.frame,walking=isPlayer?Math.hypot(e.vx,e.vy)>.1:!e.cast&&!e.stagger;
  if(isPlayer){
-  d3EquipHero(g,data.weaponType);const moving=Math.hypot(e.vx,e.vy)>.08,attack=clamp(e.attackPose/.38,0,1);
+  d3EquipHero(g,data.weaponType,typeof weaponArtTier==='function'?weaponArtTier():1);const moving=Math.hypot(e.vx,e.vy)>.08,attack=clamp(e.attackPose/.38,0,1);
   const aim=e.aimTarget?e.aimAngle: moving?Math.atan2(e.vy,e.vx):e.facing<0?Math.PI:0;
   body.rotation.y=Math.atan2(Math.cos(aim),Math.sin(aim));
   body.position.y=still?0:Math.abs(Math.sin(t*10))*(moving?2:0);
   u.legs.forEach((l,i)=>l.rotation.x=still?0:Math.sin(t*11+i*Math.PI)*(moving?.49:.02));
-  u.arms.forEach((a,i)=>{a.rotation.x=(still?0:Math.sin(t*11+i*Math.PI)*.3*(moving?1:0))+(i===1?-Math.sin(attack*Math.PI)*1.45:0);a.rotation.z=i===0?-.12:.23+attack*.9;});
-  u.cloak.rotation.x=-.26-(moving?.15:0);
+  const swing=still?0:Math.sin(attack*Math.PI),ranged=data.weaponType==='bow',staff=data.weaponType==='staff',heavy=['greatsword','polearm'].includes(data.weaponType);
+  u.arms.forEach((a,i)=>{const right=i===1;a.rotation.x=(still?0:Math.sin(t*11+i*Math.PI)*.26*(moving?1:0))+(right?(ranged?-1.2:staff?-.24:0)-swing*(staff?.68:1.22):ranged?-1.03:heavy?-swing*.75:data.weaponType==='shield'?-.7:0);a.rotation.z=right?(ranged?.85:.27+swing*(staff?.32:.9)):(ranged?-.55:heavy?.18+swing*.3:-.16);});
+  body.rotation.x=still?0:(moving?.04:0)+(e.dashTime>0?.10:0);u.head.rotation.x=still?0:Math.sin(t*2.2)*.018;
+  u.cloak.rotation.x=-.26-(moving?.18:0)+(still?0:Math.sin(t*(moving?10:3))*(moving?.06:.025));u.cloak.rotation.z=still?0:Math.sin(t*5)*.04;
   g.visible=!(e.invuln>0&&!still&&!game.menuPaused&&Math.sin(t*38)>0);
  }else{
   const p=game.player,angle=Math.atan2(p.y-e.y,p.x-e.x);body.rotation.y=Math.atan2(Math.cos(angle),Math.sin(angle));
-  body.position.y=still?0:Math.abs(Math.sin(t*(u.large?5:8)+(e.wobble||0)))*(u.motion==='float'?5:walking?(u.large?2:2.4):.5);
-  body.rotation.z=still?0:Math.sin(t*5+(e.wobble||0))*.025;
-  for(let i=0;i<u.limbs.length;i++){const l=u.limbs[i],s=i%2?1:-1;if(u.motion==='wing')l.rotation.y=still?0:s*Math.sin(t*15)*.40;else l.rotation.x=still?0:Math.sin(t*9+i*Math.PI)*.26*(walking?1:0);}
+  const phase=e.wobble||0,cast=e.cast,windup=cast?Math.max(0,Math.min(1,1-(cast.windup||0)/Math.max(.01,cast.total||1))):0,tense=still?0:Math.sin(windup*Math.PI),float=u.motion==='float'||u.motion==='orbit';
+  body.position.y=still?0:float?2.5+Math.sin(t*3+phase)*3.3:Math.abs(Math.sin(t*(u.large?5:8)+phase))*(walking?(u.large?2:2.4):.5);
+  body.rotation.z=still?0:Math.sin(t*5+phase)*.025;body.rotation.x=still?0:(e.charge?.remaining>0?.09:0)-tense*.06;
+  for(let i=0;i<u.limbs.length;i++){const l=u.limbs[i],s=i%2?1:-1;if(!l.userData.rest)l.userData.rest=l.rotation.clone();const r=l.userData.rest;l.rotation.copy(r);if(still)continue;if(u.motion==='wing')l.rotation.y+=s*Math.sin(t*15+phase)*.45;else if(u.motion==='orbit'&&i<6){l.rotation.y+=Math.sin(t*1.8+i)*.24;l.rotation.z+=Math.sin(t*2.3+i)*.14;}else if(float)l.rotation.x+=Math.sin(t*3+i*.7)*.08+tense*.09;else l.rotation.x+=Math.sin(t*(u.large?5:9)+i*Math.PI+phase)*.24*(walking?1:0)-tense*.18;}
   if(e.hitPose>0)body.rotation.z=.15;
   const scale=u.large?(e.boss?1.18+(e.bossIndex||0)*.20:.85):Math.max(.9,(e.rad||13)/13)*1.08;
   g.scale.setScalar(scale);
@@ -8349,7 +8361,7 @@ function renderDelve3D(w,h){
   const present=new Set();
   for(const o of visibleProps){const key=kind+':'+o.x+':'+o.y+':'+o.index+':'+!!o.decal;present.add(key);let model=d.propMap.get(key);if(!model){model=o.decal?d3CachedDecal(kind,o):d3CachedScenery(kind,o);d3SetPosition(model,o.x,o.y);d.propMap.set(key,model);d.props.add(model);}model.visible=true;d3FadeScenery(model,!o.decal&&d3SceneryOccludes(model,o,game.player,game.enemies));}
   for(const [key,m] of d.propMap)if(!present.has(key)){for(const q of m.userData.faded||[])q.fade.dispose();d.props.remove(m);d.propMap.delete(key);}
-  if(!d.player){d.player=d3Hero();d.actors.add(d.player);}d3ActorPosition(d.player,game.player,true);
+  const heroSpec=d3HeroSpec(data);if(!d.player||d.player.userData.lookKey!==heroSpec.key){if(d.player)d.actors.remove(d.player);d.player=d3Hero(data);d.actors.add(d.player);}d3ActorPosition(d.player,game.player,true);
   const live=new Set();
   for(const e of game.enemies){
    if(Math.abs(e.x-game.camX)>w/2+140||Math.abs(e.y-game.camY)>h/2+140)continue;
@@ -8374,8 +8386,12 @@ function paint3DCombatLabels(e){
 function d3Geometries(){
  const lathe=p=>new THREE.LatheGeometry(p.map(([r,y])=>new THREE.Vector2(r,y)),20);
  const leaf=(()=>{const g=new THREE.BufferGeometry(),v=[],f=[];for(let i=0;i<=8;i++){const t=i/8,w=Math.sin(Math.PI*t)**.8;for(let j=-1;j<=1;j++)v.push(j*w,2*t-1,(1-Math.abs(j))*.22*w+.36*t*t);}for(let i=0;i<8;i++)for(let j=0;j<2;j++){let a=i*3+j;f.push(a,a+1,a+3,a+1,a+4,a+3);}g.setAttribute('position',new THREE.Float32BufferAttribute(v,3));g.setIndex(f);g.computeVertexNormals();return g;})();
+ const facet=(pts,bevel=.08)=>{const shape=new THREE.Shape();pts.forEach(([x,y],i)=>i?shape.lineTo(x,y):shape.moveTo(x,y));shape.closePath();const g=new THREE.ExtrudeGeometry(shape,{depth:.4,bevelEnabled:true,bevelSize:bevel,bevelThickness:.12,bevelSegments:1,steps:1,curveSegments:1});g.translate(0,0,-.2);return g;};
+ const cape=(border=false)=>{const v=[],f=[],rows=10,cols=12;for(let i=0;i<=rows;i++){const t=i/rows,w=.66+.32*t;for(let j=0;j<=cols;j++){const u=j/cols*2-1;v.push(u*w,1-2*t+(t**6)*(.08*Math.cos(u*Math.PI*3)),.1*Math.cos(u*Math.PI*2)*t-.35*t*t-(border?.022:0));}}for(let i=0;i<rows;i++)for(let j=0;j<cols;j++){if(border&&j!==0&&j!==cols-1&&i!==rows-1)continue;const a=i*(cols+1)+j;f.push(a,a+1,a+cols+1,a+1,a+cols+2,a+cols+1);}const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(v,3));g.setIndex(f);g.computeVertexNormals();return g;};
  const bevel=lathe([[0,-.5],[.7,-.5],[.92,-.41],[1,-.26],[1,.26],[.92,.41],[.7,.5],[0,.5]]);
- return {box:new THREE.BoxGeometry(1,1,1),orb:new THREE.SphereGeometry(1,18,12),rock:new THREE.IcosahedronGeometry(1,1),gem:new THREE.OctahedronGeometry(1,0),cyl:new THREE.CylinderGeometry(1,1,1,12),cone:new THREE.ConeGeometry(1,1,10),taper:new THREE.CylinderGeometry(.56,1,1,12),torus:new THREE.TorusGeometry(1,.075,6,24),plane:new THREE.PlaneGeometry(1,1),bevel,leaf,
+ return {box:new THREE.BoxGeometry(1,1,1),orb:new THREE.SphereGeometry(1,18,12),rock:new THREE.IcosahedronGeometry(1,1),gem:new THREE.OctahedronGeometry(1,0),cyl:new THREE.CylinderGeometry(1,1,1,12),cone:new THREE.ConeGeometry(1,1,10),taper:new THREE.CylinderGeometry(.56,1,1,12),torus:new THREE.TorusGeometry(1,.075,6,24),plane:new THREE.PlaneGeometry(1,1),bevel,leaf,cape:cape(),capeBorder:cape(true),
+  plate:facet([[-.82,-.9],[-1,-.12],[-.72,.72],[0,1],[.72,.72],[1,-.12],[.82,-.9],[0,-1]]),shield:facet([[-.92,.72],[-.5,1],[.5,1],[.92,.72],[.78,-.33],[0,-1],[-.78,-.33]]),blade:facet([[-.72,-1],[-.82,-.75],[-.65,.58],[0,1],[.65,.58],[.82,-.75],[.72,-1]],.055),axe:facet([[-.95,-.5],[-.18,-.6],[.32,-.96],[.87,-.5],[1,.2],[.68,.82],[.17,.92],[-.2,.54],[-.95,.5]],.055),cloth:facet([[-.86,-1],[-1,.52],[-.55,.95],[0,.8],[.5,1],[.9,.55],[.85,-1],[0,-.83]],.025),
+  curl:(()=>{const p=[[.78,-1],[.96,-.72],[.79,-.3],[.56,.14],[.32,.53],[.15,.81],[0,1]],v=[],f=[];for(let i=0;i<p.length;i++){const [r,y]=p[i],bend=.7*((y+1)/2)**2;for(let j=0;j<12;j++){const a=j*Math.PI/6;v.push(Math.cos(a)*r+bend,y,Math.sin(a)*r);}}for(let i=0;i<p.length-1;i++)for(let j=0;j<12;j++){let a=i*12+j,b=i*12+(j+1)%12;f.push(a,a+12,b,b,a+12,b+12);}const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(v,3));g.setIndex(f);g.computeVertexNormals();return g;})(),
   cap:lathe([[0,-.32],[.27,-.32],[.78,-.29],[.98,-.18],[1,-.04],[.97,.18],[.81,.49],[.58,.74],[.26,.91],[0,1]]),
   drop:lathe([[0,-1],[.48,-.9],[.85,-.64],[1,-.22],[.94,.18],[.66,.55],[.29,.84],[0,1.18]]),
   bell:lathe([[0,-.9],[.27,-.74],[.72,-.63],[1,-.43],[.93,.13],[.65,.57],[.3,.8],[0,.87]]),
@@ -8434,43 +8450,75 @@ function d3Mushroom(g,x,y,z,s,cap='#994d56',stem='#f0d3a2'){
  return a;
 }
 
-function d3Hero(){
- const root=new THREE.Group();d3Shadow(root,62,45);root.scale.setScalar(1.17);const body=d3Body(root),arms=[],legs=[];
- const steel='#afc9c8',edge='#e4d7a7',teal='#245853',dark='#25363d',leather='#624736',skin='#e8b58a',hair='#44312f',scarf='#d16c50';
+function d3Shade(c,f){return '#'+c.slice(1).match(/../g).map(x=>Math.max(0,Math.min(255,Math.round(parseInt(x,16)*f))).toString(16).padStart(2,'0')).join('');}
+
+function d3HeroSpec(d={}){const look=typeof DeepwellAvatar!=='undefined'?DeepwellAvatar.normalizeCustom(d.custom):{...D3_BASE_LOOK,...d.custom};const kit=Object.hasOwn(D3_KITS,d.equippedArmor)?d.equippedArmor:'';return {look,kit,key:JSON.stringify([kit,look])};}
+
+function d3Hero(data={}){
+ const root=new THREE.Group();d3Shadow(root,58,40);root.scale.setScalar(1.17);const body=d3Body(root),arms=[],legs=[];
+ const spec=d3HeroSpec(data),look=spec.look,kit=spec.kit,style=kit.split('_')[0]||'travel',tier=Number(kit.split('_')[1])||0;
+ const [mid,light,dark,trim,cloth,leather]=D3_KITS[kit]||[look.chestColor,d3Shade(look.chestColor,1.27),d3Shade(look.chestColor,.63),d3Shade(look.bootsColor,1.42),look.chestColor,look.bootsColor];
+ const skin=look.skinColor,hair=look.hairColor,hairHi=d3Shade(hair,1.32),skinShadow=d3Shade(skin,.82),metal=style==='melee',ranger=style==='ranged',mage=style==='magic';
+ // Long boots, articulated shoulders, distinctive asymmetric details and layered hems.
  for(const s of [-1,1]){
-  const l=d3Body(body);l.position.set(s*7,24,0);d3O(l,teal,0,-6,0,6,9,6);d3P(l,'bevel',leather,0,-15,0,6,10,6);d3O(l,dark,0,-21,3,6.1,4.3,10);d3P(l,'bevel',edge,0,-17,3,5.8,2,6.4);legs.push(l);
-  const a=d3Body(body);a.position.set(s*13,45,0);d3O(a,dark,0,-8,0,5.5,10,5.6);d3O(a,steel,s*1,0,0,8.2,6.5,8);d3O(a,edge,s*2,1,1,7.5,3.4,7.7,s*.1);d3P(a,'bevel',steel,0,-17,0,5.6,9,5.8);d3O(a,leather,0,-24,0,4.8,4.4,4.8);arms.push(a);
+  const l=d3Body(body);l.position.set(s*6.5,26,0);d3O(l,tier?dark:look.legsColor,0,-8,0,5.6,10,5.8);d3P(l,'bevel',tier?leather:look.bootsColor,0,-18,0,5.3,11+(look.boots%2)*2,6);d3P(l,'bevel',dark,0,-23,3.1,6.5,4,8.9);d3O(l,leather,0,-21.2,4.4,6,4,8.2);d3P(l,'bevel',trim,0,-13.3,0,5.8,2.1,6.3);
+  if(!tier){if(look.legs===1)d3P(l,'bevel',d3Shade(look.legsColor,1.24),0,-9.7,0,6.1,3,6.2);else if(look.legs===2)d3O(l,look.legsColor,0,-6,0,6.7,8.4,6.6);if(look.boots===1)d3P(l,'bevel',d3Shade(look.bootsColor,1.24),0,-12.3,0,6.4,3.8,6.9);if(look.boots===3)d3P(l,'plate',d3Shade(look.bootsColor,1.35),0,-18,5.8,4.6,5.7,1.8);}
+  if(metal){d3P(l,'plate',mid,0,-15,5.6,4.8,8,1.3);d3P(l,'plate',light,0,-15,6.8,2.7,6.4,.8);if(tier>1)d3P(l,'gem',trim,0,-5,5,3.4,3.2,1.5);}
+  else if(ranger||look.boots>=2){for(let i=0;i<2;i++)d3P(l,'bevel',trim,0,-16-i*3.8,0,5.5,1,6.2);}
+  legs.push(l);
+  const a=d3Body(body);a.position.set(s*12.4,46,0);d3O(a,cloth,0,-8,0,5,10,5);d3P(a,'bevel',tier?leather:dark,0,-17,0,4.5,9,5);d3O(a,skin,0,-23.5,.6,4.1,4.1,4.3);
+  if(metal){d3P(a,'plate',dark,s*1.2,0,0,8.6,8.8,8.2,s*-.14);d3P(a,'plate',mid,s*1.8,1,2,7.7,7.8,7.1,s*-.18);d3P(a,'plate',light,s*1.2,2.2,4.4,5.5,4.5,3.7,s*-.2);d3P(a,'plate',mid,0,-16,4.1,4.9,6.5,2.1);if(tier>=2)d3P(a,'gem',trim,s*6,3,3,3.4,6.2,3,s*-.4);if(tier===3)d3P(a,'gem','#a7e1e3',0,2,9,2,3.4,1,0,true);}
+  else if(ranger){d3P(a,'plate',mid,s*1.5,-.5,1,6.2,5.3,6.4,s*-.24);d3P(a,'plate',light,s*1.6,-.2,5,5,3.8,1.5,s*-.24);d3P(a,'bevel',trim,0,-15,0,4.8,1.5,5.4);d3P(a,'bevel',trim,0,-19,0,4.8,1.5,5.4);if(s===-1&&tier>1)d3P(a,'plate',light,-2,3,-1,8.2,7,7.5,.25);}
+  else if(mage){d3P(a,'bell',mid,0,-15,0,6,7,6,Math.PI);d3P(a,'bevel',trim,0,-19,0,6.1,1.9,6.4);d3P(a,'gem',light,0,-12,5.5,2.5,4,1.3);}
+  else{d3P(a,'bevel',light,0,-2,0,5.2,3,5.2);d3P(a,'bevel',trim,0,-19,0,4.8,1.6,5.3);}
+  arms.push(a);
  }
- d3O(body,leather,0,29,0,13,7,9.5);d3P(body,'bevel',teal,0,39,0,13.5,23,9.5);
- d3O(body,steel,0,42,4,11,10,7.5);d3P(body,'gem',edge,0,43,10,4,5.5,2);
- d3P(body,'bevel',leather,0,29,0,14,4.8,10.8);d3P(body,'bevel',edge,0,29,10,3.7,4.5,1.5);d3O(body,'#945b40',-11,26,5,4,6,5);
- const cloak=d3Body(body);cloak.position.set(0,44,-8);d3P(cloak,'leaf',scarf,0,-15,0,13,17,5,Math.PI);d3L(cloak,'#ef9a6d',0,-15,2,9,14,Math.PI);
- d3O(body,scarf,0,50,0,12.5,4.5,10);d3O(body,skin,0,61,1,11.8,12,10.5);
- for(const s of [-1,1]){d3O(body,skin,s*11.5,60,1,2.8,4,3.1);d3Eye(body,s*4.7,61,10,2.9,3.8,'#fff0d7','#2e686a',s*-.1);d3O(body,'#cb785e',s*7.7,56.7,9.5,2.5,1.15,.8);}
- d3O(body,'#d89973',0,57,11.5,2.2,2.2,1.7);d3O(body,'#673c3d',0,54.1,10.3,2.2,.65,.65);
- d3O(body,hair,0,67,-1.5,12.1,8,10.5);d3O(body,hair,-8,64,5,5.8,9,6,-.38);d3O(body,hair,6,67,7,6.5,5.2,5.5,-.4);
- d3L(body,'#85624a',-3,72,6,4.7,9,-.7,-.30);d3L(body,hair,2,73,1,4,9,.6,-.5);
- d3O(body,teal,0,68,-4,13,6.8,9.5);d3P(body,'bevel',edge,0,65,-4,13.1,2.5,9.5);d3O(body,edge,-10,67,4,2.4,3.2,2);
- const weapons=d3Body(arms[1]);weapons.position.set(0,-24,0);const offhand=d3Body(arms[0]);offhand.position.set(0,-18,4);
- root.userData={body,legs,arms,weapons,offhand,weapon:'',cloak};return root;
+ d3P(body,'bevel',dark,0,30,0,11.5,9,8.5);d3P(body,'taper',cloth,0,39,0,13,22,8.7,Math.PI);d3P(body,'bevel',leather,0,29.5,0,13,4.5,9.7);d3P(body,'plate',trim,0,29.5,9.4,3.8,3.3,1.4);d3P(body,'plate',dark,0,29.5,10.4,2.1,1.6,.7);
+ // Each armor discipline has a recognizably different silhouette from behind, too.
+ if(metal){d3P(body,'plate',dark,0,40,8,11.9,12,4);d3P(body,'plate',mid,0,41,10.2,11.5,10.7,2.4);d3P(body,'plate',light,0,43,12.1,8.9,6,1.5);for(const s of [-1,1]){d3P(body,'plate',mid,s*7.8,25,5,5.8,7.2,5.1,s*.12);d3P(body,'plate',trim,s*7.8,24,9.5,4.4,5.4,1,s*.12);}if(tier>1){d3P(body,'gem',trim,0,40,13.6,3.8,5.8,1.6);d3P(body,'gem',tier===3?'#b3f0f0':'#d8c98c',0,40,15.1,2.1,3.7,1,0,tier===3);}}
+ else if(ranger){d3P(body,'plate',mid,0,40,8,10.8,10,3.1);d3Bone(body,leather,[-9,48,11],[9,31,10],2.1);d3P(body,'plate',trim,0,39,12.2,3,2.9,1.4,.65);d3P(body,'taper',dark,9,43,-14,4.5,29,4.5,-.31);d3P(body,'bevel',trim,13,57,-14,4.8,2.3,4.8);for(let i=0;i<4;i++){const a=d3P(body,'cyl','#b89c70',11+i*1.2,59+i%2*2,-15+i*.8,.65,8,.65,-.25);d3L(body,light,12+i*1.2,63+i%2*2,-15+i*.8,1.4,3.3,-.25);}}
+ else if(mage){d3P(body,'bell',mid,0,25,0,14.5,16,9.5,0);d3P(body,'bevel',trim,0,12,0,14.2,2.2,9.8);d3P(body,'plate',dark,0,26,8,6.4,15,2.3);d3P(body,'plate',trim,0,28,10,3.7,11,.9);d3P(body,'gem',tier===3?'#a9ebbd':light,0,44,10.2,4.6,4.6,2,0,tier>1);for(const s of [-1,1])d3P(body,'plate',light,s*6,20,8,2,6,1,s*.15);}
+ else{for(const s of [-1,1]){d3P(body,'plate',mid,s*7.1,25,3.8,5.5,8,5.5,s*.16);d3P(body,'plate',light,s*6.7,24,8.6,3.8,6.6,.75,s*.16);}if(look.chest===1){d3Bone(body,leather,[-8,47,9],[8,32,9],2);d3P(body,'plate',light,-6,43,10,4.5,5.5,.8,.2);}else if(look.chest===2){d3P(body,'plate',dark,0,39,9,8.9,8.6,2);d3P(body,'plate',light,0,40,10.5,6.8,6.3,1);d3P(body,'gem',trim,0,40,12.1,2.1,2.7,.8);}else if(look.chest===3){for(const s of [-1,1])d3Bone(body,leather,[s*8,47,9],[-s*8,32,9],1.8);d3P(body,'plate',trim,0,39.5,11,2.4,2.6,1);}else for(let i=0;i<3;i++)d3O(body,trim,0,34+i*5,9,1.1,1.2,.85);}
+ d3P(body,'bevel',leather,-10,27,5.3,4,7,4);d3P(body,'plate',trim,-10,28.5,9,3.6,2.7,1.2);
+ const cloak=d3Body(body);cloak.position.set(0,48,-7.5);const clothAccent=metal?'#a84e48':ranger?dark:mage?mid:d3Shade(look.chestColor,.77);
+ if(metal&&tier>1||mage||ranger&&tier>=2){d3P(cloak,'cape',clothAccent,0,-18,-3,style==='magic'?16:14,20,7);d3P(cloak,'capeBorder',trim,0,-18,-3,style==='magic'?16:14,20,7);}
+ else{d3P(cloak,'cape',clothAccent,0,-9,-2,10,11,5);}
+ d3O(body,clothAccent,0,49,0,11.3,3.2,9.4);
+ const head=d3Body(body);head.position.set(0,60,1);
+ d3O(head,skin,0,0,0,11.2,11.5,10.1);d3O(head,skin,0,-4,2.2,10,7.1,8.7);
+ for(const s of [-1,1]){d3O(head,skin,s*11.1,-1,0,2.5,3.8,2.8);d3O(head,skinShadow,s*11.2,-1,2,1.25,2.1,.9);const eh=[3.5,2.7,4.2,2.8][look.eyes]||3.5;d3Eye(head,s*4.5,.5,8.8,2.85,eh,'#fff4dd',look.eyeColor,s*(look.eyes===1?.24:-.05));d3O(head,hair,s*4.6,4.8,9,3.3,.8,1.1,s*(look.eyes===3?.25:-.08));d3O(head,skinShadow,s*7.3,-3.9,8.4,2.1,.9,.6);}
+ d3O(head,skinShadow,0,-3.5,10.1,1.65,1.6,1.5);d3O(head,'#70484a',0,-6.4,9,2.3,.67,.8);
+ d3O(head,hair,0,5,-2.2,11.2,6,9.3);
+ if(kit){for(const s of [-1,1])d3L(head,hair,s*8.7,1.4,5,2.8,5.3,s*-.12);d3L(head,hairHi,-2.8,4.1,8.7,3.3,3.9,-.53);}
+ else if(look.hair===4){for(let i=0;i<9;i++){let t=i*2.399;d3O(head,i%3===0?hairHi:hair,Math.cos(t)*7.6,7.3+i%3*1.5,Math.sin(t)*6.8,5,5.4,4.7);}}
+ else if(look.hair===2){d3O(head,hair,0,7,-.9,11.3,4.4,10);}
+ else if(look.hair===5){d3O(head,hair,0,10,-5.4,6,7,6);d3O(head,trim,0,8.3,-5.2,5.9,1.3,5.9);for(const s of [-1,1])d3L(head,hair,s*7,3,4,4,6,s*.45);}
+ else{const sweep=look.hair===1?1:look.hair===3?-1:0;for(let i=0;i<5;i++)d3P(head,'curl',i===1||i===3?hairHi:hair,(i-2)*3.9,7+(i%2)*1.5,4+(i%3),3.7,7.2,4,(i-2)*.18+sweep*.48);d3L(head,hair,-8,1,4,3.5,7,.36);d3L(head,hair,8,1,4,3.5,7,-.36);}
+ if(metal){d3P(head,'cap',dark,0,5,-1.6,13,11,12);d3P(head,'cap',mid,0,6,-2,12.4,11.2,11.7);d3P(head,'bevel',light,0,4,-2,12.8,2.8,11.9);for(const s of [-1,1]){d3P(head,'plate',mid,s*10,-2,3,4.2,8.4,5,s*.13);d3P(head,'plate',trim,s*10.3,-2,7.2,2.8,5.6,1,s*.13);}d3P(head,'gem',trim,0,9,10.3,2.9,4,1.8);if(tier>=2){d3P(head,'curl',clothAccent,0,13,-5,5.2,12,4.3,-.18);d3P(head,'curl',light,0,11,-6,2.1,10,3,-.2);}if(tier===3){for(const s of [-1,1])d3P(head,'plate',light,s*12,8,-2,3.5,7,5,s*-.5);}}
+ else if(ranger){d3P(head,'cap',dark,0,6,-2,13,10,11);d3P(head,'bevel',mid,0,5,-1,15,2.8,12.2,-.13);d3P(head,'plate',light,0,7,9,6.5,2,2,-.13);d3P(head,'curl',tier===3?'#b5dcdf':'#d2c592',10,12,-3,4.2,12,3,-.56);d3P(head,'gem',trim,10,6,4,2.8,3.3,2);}
+ else if(mage){d3P(head,'bevel',dark,0,8,-1,17,3.5,14,.10);d3P(head,'bevel',trim,0,9.4,-1,15.4,1.6,13,.10);d3P(head,'curl',mid,0,17,-3,11,13,10,.14);d3P(head,'bevel',dark,0,10,-1,12,2.5,11,.1);d3P(head,'gem',tier===3?'#d7eebc':'#d8caae',0,11,10.4,3.3,4.5,2,0,tier>1);}
+ const weapons=d3Body(arms[1]);weapons.position.set(0,-23,0);const offhand=d3Body(arms[0]);offhand.position.set(0,-18,4);
+ root.userData={body,head,legs,arms,weapons,offhand,weapon:'',cloak,lookKey:spec.key,kit};return root;
 }
 
-function d3EquipHero(root,weapon){
- const u=root.userData;if(u.weapon===weapon)return;u.weapon=weapon;u.weapons.clear();u.offhand.clear();const h=u.weapons,off=u.offhand,m='#dde9df',gold='#d8ad63',wood='#674938',dark='#355452';
+function d3EquipHero(root,weapon,tier=1){
+ tier=Math.max(1,Math.min(3,Number(tier)||1));const u=root.userData,key=weapon+':'+tier;if(u.weapon===key)return;u.weapon=key;u.weapons.clear();u.offhand.clear();const h=u.weapons,off=u.offhand,[m,edge,gold,wood,gem]=D3_WEAPON_MATERIALS[tier-1],dark=d3Shade(wood,.75);
+ const grip=(g,y=0,l=11)=>{d3P(g,'bevel',wood,0,y,0,2.3,l,2.4);for(let i=0;i<3;i++)d3P(g,'bevel',gold,0,y-l*.32+i*l*.32,0,2.5,1,2.6);};
  if(weapon==='staff'||weapon==='polearm'){
- d3P(h,'cyl',wood,0,10,0,2.2,69,2.2);d3P(h,'bevel',gold,0,39,0,4,8,4);
- if(weapon==='staff'){for(const s of [-1,1])d3Chain(h,gold,[[0,40,0],[s*10,47,0],[s*12,58,0],[s*6,64,0]],2.8);d3P(h,'gem','#88e4cf',0,55,0,7.5,12,7.5,.12,true);d3P(h,'torus',gold,0,55,0,13,13,13);}
- else{d3P(h,'gem',m,0,52,0,6.8,19,4);d3P(h,'gem',dark,0,47,3,2.8,9,1.5);}
- }else if(weapon==='bow'){const p=[];for(let i=0;i<=8;i++){const a=(i/8-.5)*2.5;p.push([Math.cos(a)*21-9,Math.sin(a)*29,0]);}d3Chain(h,gold,p,3);d3Bone(h,'#f5e7c2',p[0],p[8],.5);d3O(h,dark,12,0,0,4,6,4);}
- else{const l=weapon==='greatsword'?54:35,w=weapon==='greatsword'?7:4.2;d3P(h,'bevel',wood,0,0,0,2.6,10,2.6);d3O(h,gold,0,-6,0,3,3,3);d3O(h,gold,0,6,0,10,2.5,3);d3P(h,'gem',m,0,8+l*.48,0,w,l*.58,2.6);d3P(h,'gem','#8fb4b9',0,8+l*.48,2,w*.48,l*.45,1);if(weapon==='shield'||weapon==='sword'){d3O(off,wood,0,0,4,11,15,3);d3O(off,steelShield(),0,0,6,9.6,13.4,2.9);d3P(off,'gem',dark,0,0,9,7,11,1.6);d3P(off,'gem',gold,0,0,11,3.5,5.5,2);}}
+  d3P(h,'cyl',wood,0,13,0,2.2,70,2.2);grip(h,0,18);d3P(h,'bevel',gold,0,44,0,3.6,7,3.6);d3P(h,'gem',m,0,-24,0,2.2,6,2.2);
+  if(weapon==='staff'){for(const s of [-1,1]){d3P(h,'curl',gold,s*8,54,0,4.1,14,3.8,s*-.55);d3P(h,'gem',m,s*10,49,0,3.3,7,3,s*-.36);}d3P(h,'gem',gem,0,58,0,8,12,7.8,.12,true);if(tier>1){const r=d3P(h,'torus',gold,0,58,0,13,13,13);r.rotation.y=.4;}if(tier===3)d3P(h,'gem',edge,0,72,0,3.1,5,3.1,0,true);}
+  else {d3P(h,'blade',edge,0,57,0,4.6,17,2.4);d3P(h,'blade',m,0,57,1.5,2.7,16,1.4);d3P(h,'axe',edge,7,49,0,10,12,2.8,-.05);d3P(h,'axe',m,5.5,49,2,6.7,8.8,1.1,-.05);d3P(h,'curl',gold,-5.5,46,0,3.7,8,3.3,.5);}
+ }else if(weapon==='bow'){
+  const p=[];for(let i=0;i<=10;i++){const a=(i/10-.5)*2.54;p.push([Math.cos(a)*21-8,Math.sin(a)*29,0]);}d3Chain(h,wood,p,3.1);d3Bone(h,edge,p[0],p[10],.55);for(const s of [-1,1]){d3P(h,'curl',gold,4,s*24,0,3.1,9,3,s*.65+(s<0?Math.PI:0));d3P(h,'gem',gem,7,s*18,2.7,2.7,4.5,1.2,0,tier===3);}d3P(h,'bevel',dark,12,0,0,3.5,10,3.4);
+ }else{const l=weapon==='greatsword'?54:35,w=weapon==='greatsword'?6.8:4.2;grip(h,0,11);d3P(h,'gem',gold,0,-7,0,3.2,3.5,2.9);for(const s of [-1,1])d3P(h,'curl',gold,s*5,6,0,2.7,6,2.5,s*-1.23);d3P(h,'gem',m,0,7,0,3.9,5,3.8);d3P(h,'blade',edge,0,7+l*.5,0,w,l*.5,2.4);d3P(h,'blade',m,0,7+l*.47,1.8,w*.68,l*.43,1.25);if(tier>1)d3P(h,'blade',dark,0,7+l*.43,2.45,w*.15,l*.35,.35);if(tier===3)d3P(h,'gem',gem,0,13,3,2,3,1,0,true);
+  if(weapon==='shield'){d3P(off,'shield',wood,0,-1,3,12.5,16.7,4);d3P(off,'shield',gold,0,-1,5.7,12.2,16.3,2.5);d3P(off,'shield',m,0,-1,7.3,10.3,13.7,1.6);d3P(off,'shield',dark,0,-1,8.5,7.7,10.8,1);d3P(off,'gem',gem,0,1,10,4.2,6.6,2.1,0,tier===3);for(const s of [-1,1])for(let i=0;i<2;i++)d3O(off,gold,s*(8-i*1.5),7-i*14,9,1.2,1.2,1);}
+ }
 }
-
-function steelShield(){return '#d6c29a';}
 
 function d3Moss(g,l,v){
  const bark='#725039',wood='#b58a54',green='#558447',moss='#83ac56',lime='#bed477',deep='#354d38';
  if(v===0){d3O(g,deep,0,15,0,19,14,15);d3O(g,moss,0,21,0,19,14,15);for(let i=0;i<9;i++){let a=i*2.399;d3O(g,i%2?green:lime,Math.cos(a)*13,24+(i%3)*3,Math.sin(a)*10,7,5,7);}d3L(g,lime,-4,39,0,6,11,.8,-.3);d3L(g,'#dce392',4,42,-2,5,9,-.7,-.4);d3Face(g,20,14,4.6,5.1,6.6,{iris:'#416442',cheek:'#d6bc7a'});for(const s of [-1,1]){d3O(g,bark,s*10,3,3,5.2,3.4,7.5);d3O(g,green,s*17,12,1,4.5,5,4.5);}}
- else if(v===1){d3O(g,deep,0,12,0,16.8,11,22);d3O(g,moss,0,19,-4,18,10,19);d3O(g,green,0,16,17,11,9,10);d3O(g,deep,0,22,-3,1.2,7.3,16);for(const s of [-1,1]){for(let i=0;i<3;i++)d3Leg(g,l,bark,s*12,10,-12+i*12,s*11,4,2.7,'#bda36b');for(let i=0;i<3;i++)d3O(g,lime,s*(7+i*2),25-(i===2?2:0),-11+i*9,3,1.5,4);d3Chain(g,wood,[[s*6,23,18],[s*11,32,22],[s*15,36,20]],2);d3L(g,lime,s*13,33,20,3.4,6,s*-.6);}d3Face(g,18,25,3.5,3.5,5.8,{white:'#e5edb1',iris:deep});}
+ else if(v===1){d3O(g,deep,0,12,0,16.8,11,22);d3O(g,moss,0,19,-4,18,10,19);d3O(g,green,0,16,17,11,9,10);d3O(g,deep,0,22,-3,1.2,7.3,16);for(const s of [-1,1]){for(let i=0;i<3;i++)d3Leg(g,l,bark,s*12,10,-12+i*12,s*11,4,2.7,'#bda36b');for(let i=0;i<3;i++)d3O(g,lime,s*(7+i*2),25-(i===2?2:0),-11+i*9,3,1.5,4);d3Chain(g,wood,[[s*6,23,18],[s*11,32,22],[s*15,36,20]],2);d3L(g,lime,s*13,33,20,3.4,6,s*-.6);}for(const s of [-1,1]){d3O(g,deep,s*7,19,25,4.1,3.8,2.5,s*.3);d3P(g,'gem','#d9e6a0',s*7,19,27,2.7,3.1,1.5,s*.22);d3O(g,'#456a3c',s*7,19,28.2,1.1,2.1,.7,s*.22);}d3O(g,bark,0,14,26,4,1.4,1.4);}
  else if(v===2){d3P(g,'taper',bark,0,22,0,12,37,10);d3O(g,wood,0,33,5,10,15,8);for(let i=0;i<4;i++)d3O(g,deep,0,12+i*7,9,.75,3,1);d3Face(g,33,12.5,3.7,4.2,4.7,{white:'#f4e8b4',iris:deep});for(const s of [-1,1]){d3Leg(g,l,bark,s*6,12,0,s*8,6,4,wood);const a=d3Body(g);a.position.set(s*9,24,0);d3Chain(a,bark,[[0,0,0],[s*10,-2,2],[s*14,7,4]],3.2);d3L(a,moss,s*13,8,4,4,7,s*-.6);l.push(a);}for(let i=0;i<6;i++){let a=i*1.05;d3L(g,i%2?lime:green,Math.cos(a)*9,46+(i%3)*2,Math.sin(a)*7,6.1,11,-Math.cos(a)*.7,-Math.sin(a)*.65);}}
  else if(v===3){d3O(g,'#d4b28a',0,13,0,11,14,9);d3O(g,'#e8cba0',0,21,0,13,3.3,13);d3P(g,'cap','#b54f63',0,25,0,23,13,21,-.08);d3P(g,'cap','#d77c75',-2,27,-2,17,12,15,-.08);for(let i=0;i<10;i++){let a=i*2.399,r=6+i%3*5;d3O(g,'#f5dfb9',Math.cos(a)*r,36-r*.31,Math.sin(a)*r,2.8+i%2,1.4,2.5+i%2);}d3Face(g,15,9.5,3.7,4.4,4.6,{iris:'#753a53',cheek:'#db887d'});for(const s of [-1,1]){d3O(g,'#bd9473',s*8,3,4,5.5,3,6);d3O(g,'#e8cba0',s*10,12,0,4,6,3,s*.35);}}
  else if(v===4){d3O(g,bark,0,17,-6,12,12,20);for(let i=0;i<5;i++)d3L(g,i%2?moss:green,0,27,-15+i*6,9,10,i%2?.4:-.4,1);d3O(g,deep,0,22,15,12,12,11);d3O(g,wood,0,17,24,9,7,9);d3O(g,'#342b2c',0,20,31,5,3,3);for(const s of [-1,1]){d3L(g,green,s*9,34,14,5,10,s*-.5,-.3);d3Eye(g,s*5.8,24,24,3.3,2.1,'#dfecaa',deep,s*.4);d3O(g,deep,s*5.8,26,24.5,4,1.6,2.2,s*.35);for(let i=0;i<2;i++)d3Leg(g,l,bark,s*8,16,-16+i*25,s*5,3,3.6,wood);}d3Chain(g,bark,[[0,20,-23],[0,29,-31],[5,38,-36]],3.2);d3L(g,moss,5,40,-38,4.2,9,-.5);}
@@ -8480,7 +8528,7 @@ function d3Moss(g,l,v){
 function d3Ember(g,l,v){
  const coal='#34313e',ash='#64505b',lava='#ff864b',hot='#ffe492',red='#c34f43',iron='#845b4e';
  if(v===0){d3P(g,'drop',red,0,20,0,16,22,14,.13);d3P(g,'drop',lava,0,21,5,12.5,17,10,-.17,true);d3P(g,'drop',hot,1,14,9,8,10,5,.19,true);d3H(g,lava,7,41,0,6,13,-.52,true);d3Face(g,18,14,4.2,5,5.6,{white:'#fff5d0',iris:'#663541',cheek:'#ffac63'});for(const s of [-1,1])d3O(g,coal,s*9,3,2,5.5,3,7);}
- else if(v===1){d3O(g,coal,0,15,0,10,11,9);d3O(g,ash,0,29,2,15,13,12);d3O(g,red,0,25,8,9,7,6);d3Face(g,29,12,4.2,3.5,6,{white:hot,iris:'#742f3d'},.31);for(const s of [-1,1]){d3H(g,iron,s*10,43,-1,4.8,11,s*-.46);d3L(g,red,s*12,34,0,4.4,8,s*-.95);d3Leg(g,l,coal,s*7,12,1,s*4,5,3.5,ash);let a=d3Body(g);a.position.set(s*9,17,0);d3Chain(a,ash,[[0,0,0],[s*8,-4,1],[s*9,-8,7]],3.7);d3Claw(a,hot,s*9,-8,7,.7);l.push(a);}d3Chain(g,red,[[0,9,-7],[8,9,-17],[10,17,-21]],2.8);d3P(g,'gem',lava,10,20,-22,4,6,3,0,true);}
+ else if(v===1){d3O(g,coal,0,15,0,10,11,9);d3O(g,ash,0,29,2,15,13,12);d3O(g,red,0,25,8,9,7,6);for(const s of [-1,1]){d3Eye(g,s*6,29,12,3.9,2.9,hot,'#742f3d',s*.34);d3P(g,'plate',coal,s*6,33,13,4.7,1.4,1.5,s*.36);}d3O(g,red,0,23,13,5.5,2.8,2.3);for(const s of [-1,1])d3P(g,'curl',hot,s*3,24,15,1.2,2.4,1,Math.PI+s*.2);for(const s of [-1,1]){d3H(g,iron,s*10,43,-1,4.8,11,s*-.46);d3L(g,red,s*12,34,0,4.4,8,s*-.95);d3Leg(g,l,coal,s*7,12,1,s*4,5,3.5,ash);let a=d3Body(g);a.position.set(s*9,17,0);d3Chain(a,ash,[[0,0,0],[s*8,-4,1],[s*9,-8,7]],3.7);d3Claw(a,hot,s*9,-8,7,.7);l.push(a);}d3Chain(g,red,[[0,9,-7],[8,9,-17],[10,17,-21]],2.8);d3P(g,'gem',lava,10,20,-22,4,6,3,0,true);}
  else if(v===2){d3O(g,red,0,13,-2,18,13,22);d3O(g,lava,0,21,-2,18,7.5,19,0,true);for(let i=0;i<7;i++){let a=2.399*i;d3P(g,'rock',i%2?coal:ash,Math.cos(a)*12,22+(i%3)*2,Math.sin(a)*15,8.7,6,9,a*.2);}d3O(g,coal,0,12,18,11,10,10);d3Face(g,14,26,3.9,3.8,5.3,{white:hot,iris:'#68333b'});for(const s of [-1,1])for(let i=0;i<3;i++)d3Leg(g,l,coal,s*13,11,-13+i*12,s*10,3,3.3,iron);}
  else if(v===3){d3P(g,'drop',coal,0,22,0,16,18,14,Math.PI);for(let i=0;i<6;i++){const a=i*2.4;d3O(g,i%2?ash:coal,Math.cos(a)*11,27+i%3*3,Math.sin(a)*9,8,7,7);}d3P(g,'drop',ash,7,12,-1,7,15,7,2.8);d3Face(g,29,13,4.3,5.1,6.0,{white:hot,iris:'#9c3f41',glow:true});for(let i=0;i<4;i++)d3O(g,lava,Math.cos(i*2.4)*18,14+i*6,Math.sin(i*2.4)*12,1.8,2.4,1.8,0,true);}
  else if(v===4){d3O(g,coal,0,17,-5,13,13,21);d3O(g,red,0,23,-3,12,9,18);for(let i=0;i<5;i++)d3P(g,'rock',iron,0,29,-17+i*7,7,5,6);d3O(g,coal,0,22,16,13,11,11);d3O(g,iron,0,17,25,9,7,9);d3O(g,lava,0,15,31,7,1.8,3,0,true);for(const s of [-1,1]){d3Eye(g,s*6,24,24,3.8,2.3,hot,'#873e3e',s*.36,true);d3O(g,coal,s*6,26.5,25,5,1.8,2,s*.4);d3H(g,ash,s*9,34,15,4,9,s*-.46);for(let i=0;i<2;i++){d3Leg(g,l,coal,s*9,17,-15+i*25,s*5,4,4.4,iron);d3O(g,lava,s*12,18,-15+i*25,1.6,4,3,0,true);}}d3Chain(g,coal,[[0,18,-23],[0,26,-35],[3,34,-40]],4);d3P(g,'drop',lava,3,38,-41,4.5,8,4,.2,true);}
@@ -8509,7 +8557,62 @@ function d3Rift(g,l,v){
  else{d3O(g,navy,0,27,0,12,13,11);d3O(g,aqua,0,29,6,11,11,7,0,true);d3Face(g,29,12,3.8,4.1,5.1,{white:light,iris:voidc});for(let i=0;i<3;i++){const a=i*2.09;let p=d3P(g,'torus',i%2?pink:blue,0,26,0,19+i*3,19+i*3,19+i*3,a);p.rotation.set(a,.8+a*.3,a);d3Star(g,i%2?pink:aqua,Math.cos(a)*20,26+Math.sin(a)*20,0,3.7);}d3P(g,'drop',blue,1,12,-5,7,16,6,Math.PI*.85);}
 }
 
+function d3GuardianBranch(g,c,points,r){for(let i=1;i<points.length;i++)d3Link(g,c,points[i-1],points[i],r*(1-(i-1)/points.length*.7));}
+
+function d3ElderGrove(g,l){
+ const bark='#5c4534',barkHi='#9e784c',wood='#c1a472',dark='#304734',fern='#75954d',moss='#a7b85f',bud='#e7ca82';
+ // Gnarled tree creature: broad root skirt, crooked hollow trunk, crown of individual growths.
+ for(let i=0;i<7;i++){const a=i*2*Math.PI/7,root=d3Body(g);root.position.set(Math.cos(a)*12,19,Math.sin(a)*11);d3GuardianBranch(root,bark,[[0,0,0],[Math.cos(a)*15,-7,Math.sin(a)*15],[Math.cos(a)*30,-14,Math.sin(a)*28],[Math.cos(a)*37,-17,Math.sin(a)*37]],9);d3O(root,barkHi,Math.cos(a)*29,-14,Math.sin(a)*25,7,4,7);l.push(root);}
+ d3P(g,'curl',bark,0,44,0,29,43,23,-.24);d3P(g,'curl',barkHi,-13,51,0,10,43,12,.27);d3P(g,'curl',barkHi,13,52,-2,10,39,11,-.37);d3O(g,dark,0,65,10,21,26,15);
+ d3O(g,bark,0,65,16,23,23,13);d3P(g,'plate',wood,0,67,25,17,21,5.8);d3P(g,'plate',barkHi,0,70,28,13,16,4);
+ for(const s of [-1,1]){d3Eye(g,s*8.3,76,30,6.2,3.4,'#f2e4a2','#446644',s*.30,true);d3P(g,'curl',bark,s*10,82,29,4,9,3,s*-.82);d3GuardianBranch(g,bark,[[s*8,62,30],[s*12,49,28],[s*7,41,21]],3);}
+ d3P(g,'gem',dark,0,69,33,3.8,6,2);d3GuardianBranch(g,dark,[[-9,58,30],[-3,55,33],[4,55,33],[9,58,30]],2.1);d3P(g,'gem',bud,0,35,23,7,10,5,0,true);
+ for(const s of [-1,1]){const arm=d3Body(g);arm.position.set(s*25,72,0);d3GuardianBranch(arm,bark,[[0,0,0],[s*16,-6,0],[s*20,-29,6],[s*30,-40,15]],10.2);d3O(arm,barkHi,s*30,-40,15,11,8,12);for(let i=0;i<4;i++)d3P(arm,'curl',wood,s*30+(i-1.5)*5,-46,20,2.9,8,3,Math.PI+(i-1.5)*.16);d3O(arm,fern,s*9,4,-1,14,10,12);d3L(arm,moss,s*20,3,6,6,12,s*-.8,-.5);d3Mushroom(arm,s*8,5,8,.42,'#b96850');l.push(arm);}
+ // The canopy is a visible asymmetrical crown, not a humanoid helmet.
+ for(let i=0;i<7;i++){const a=i*2.399,x=Math.cos(a)*(23+i%2*7),z=Math.sin(a)*20,y=98+(i%3)*8;d3GuardianBranch(g,bark,[[0,79,0],[x*.65,y-10,z*.65],[x,y,z]],5.8);d3O(g,dark,x,y,z,16,10.5,13);d3O(g,fern,x-3,y+4,z+1,13,10,11);d3O(g,moss,x+4,y+7,z-4,9,6.5,8);for(let j=0;j<3;j++)d3L(g,j===0?moss:fern,x+(j-1)*9,y-7,z+8,4.6,11,(j-1)*.45+.25,.3);}
+ d3GuardianBranch(g,wood,[[0,86,-4],[-9,111,-8],[-6,126,-12],[4,132,-8]],4.8);d3L(g,moss,8,129,-7,7,12,-.65,-.35);d3Mushroom(g,-21,18,16,.55,'#b95e58');d3Mushroom(g,21,59,2,.40,'#b95e58');
+ return 148;
+}
+
+function d3MagmaHeart(g,l){
+ const coal='#382b35',stone='#5d4141',iron='#926052',copper='#d1a177',lava='#ff793d',hot='#ffe6a3';
+ // A living volcanic foundry: molten core, dark angular containment shell, segmented hammer arms.
+ d3O(g,coal,0,48,0,31,36,27);d3P(g,'drop',lava,0,56,6,26,34,24,.06,true);d3P(g,'drop',hot,0,51,22,18,26,12,-.04,true);
+ for(let i=1;i<7;i++){const a=i*2*Math.PI/7,seg=d3Body(g);seg.position.set(Math.sin(a)*28,52+4*Math.sin(i*2),Math.cos(a)*20);seg.rotation.y=a;seg.rotation.z=Math.sin(a)*.22;d3P(seg,'plate',coal,0,0,0,12,31,8);d3P(seg,'plate',stone,0,4,4,10,24,4);d3P(seg,'plate',iron,0,13,6.3,8,10,2);d3P(seg,'gem',lava,0,-9,7,3,12,1.4,0,true);}
+ d3O(g,coal,0,86,6,22,17,17);d3P(g,'plate',stone,0,89,18,19,15,5);d3P(g,'plate',iron,0,97,20,16,5,3);d3P(g,'gem',hot,0,87,24,13,4,3,0,true);d3P(g,'plate',coal,0,81,22,12,4,4);
+ for(const s of [-1,1]){d3P(g,'curl',coal,s*14,107,1,8,17,6,s*-.55);d3P(g,'gem',lava,s*16,101,13,4.7,8,3,s*.2,true);d3Leg(g,l,coal,s*15,25,0,s*12,10,10,iron);const arm=d3Body(g);arm.position.set(s*33,65,0);d3P(arm,'rock',coal,s*2,0,0,18,16,15);d3P(arm,'plate',iron,s*4,7,7,14,10,7,s*-.3);d3GuardianBranch(arm,coal,[[s*4,0,0],[s*15,-15,0],[s*20,-25,7]],10);d3O(arm,hot,s*21,-26,10,11,11,11,0,true);d3P(arm,'bevel',coal,s*22,-34,11,16,18,14);d3P(arm,'plate',iron,s*22,-34,22,13,11,5);for(let i=0;i<3;i++)d3P(arm,'gem',lava,s*22+(i-1)*7,-34,27,2.6,6.5,1.4,0,true);l.push(arm);}
+ // Three exhaust chimneys differentiate side/rear views.
+ for(let i=0;i<3;i++){const x=(i-1)*15,y=91+(i===1?8:0);d3P(g,'cyl',coal,x,y,-18,5.5,28,5.5,-.18*(i-1));d3P(g,'bevel',iron,x,y+12,-18,7,4.4,7);d3O(g,lava,x,y+15,-18,4.5,1.8,4.5,0,true);d3P(g,'drop',hot,x,y+24,-18,3.3,6,3.3,.12*i,true);}
+ return 131;
+}
+
+function d3PaleSovereign(g,l){
+ const ink='#29263c',royal='#554667',velvet='#80638d',bone='#dccdb4',old='#a89e9e',gold='#c6b58a',spirit='#abe7d5';
+ // Floating crown regalia, broad mantle and shredded funeral vestment. No knight silhouette.
+ d3P(g,'bell',ink,0,38,0,32,37,21,Math.PI);d3P(g,'taper',royal,0,50,0,25,47,18,Math.PI);d3P(g,'plate',velvet,0,38,17,19,30,5);d3P(g,'plate',gold,0,38,21,11,28,1.4);d3P(g,'plate',royal,0,39,22,8.5,24,1);d3P(g,'gem',spirit,0,52,25,5,9,3,0,true);
+ for(let i=0;i<8;i++){const a=i*.785;const t=d3Body(g);t.position.set(Math.sin(a)*20,23,Math.cos(a)*14);t.rotation.y=a;d3P(t,'cloth',i%2?velvet:royal,0,-5,0,8,16,4,Math.PI);d3P(t,'curl',ink,0,-17,0,4,11,3,Math.PI);l.push(t);}
+ for(const s of [-1,1]){d3P(g,'plate',ink,s*24,76,-3,15,20,10,s*-.55);d3P(g,'plate',velvet,s*25,80,2,12,15,8,s*-.58);d3P(g,'plate',gold,s*26,82,8,9,10,2,s*-.6);d3Skull(g,s*25,73,13,.62,bone,spirit,s*.2);d3P(g,'cloth',royal,s*22,44,-16,15,38,5,Math.PI+s*.1);}
+ d3Skull(g,0,89,5,1.65,bone,spirit);d3P(g,'plate',gold,0,104,4,17,6,12);d3P(g,'bevel',ink,0,101,3,18,4,13);for(let i=0;i<7;i++){const a=(i-3)*.47;d3P(g,'curl',gold,Math.sin(a)*16,108+Math.cos(a)*5,Math.cos(a)*9,3.3,12+(i===3?4:0),3.1,-a);d3P(g,'gem',spirit,Math.sin(a)*18,119+Math.cos(a)*5,Math.cos(a)*9,2.7,4.6,2.4,0,true);}d3P(g,'gem',spirit,0,104,18,4.1,5.8,2,0,true);
+ for(const s of [-1,1]){const a=d3Body(g);a.position.set(s*29,66,0);d3P(a,'cloth',royal,s*4,-9,0,10,17,7,s*.25+Math.PI);d3GuardianBranch(a,old,[[0,0,0],[s*8,-15,5],[s*17,-20,13]],4.6);d3O(a,bone,s*17,-20,13,5.6,5,5.6);for(let i=0;i<4;i++)d3P(a,'curl',bone,s*17+(i-1.5)*2.6,-23,17,1.4,4,1.5,2.4);l.push(a);
+ if(s===1){d3P(a,'cyl',gold,s*17,0,13,2,100,2);d3P(a,'gem',bone,s*17,50,13,6,10,6);d3P(a,'torus',gold,s*17,58,13,12,12,12);d3P(a,'gem',spirit,s*17,59,13,6,11,5.5,0,true);for(let i=0;i<3;i++)d3P(a,'gem',gold,s*17+(i-1)*9,60+(i===1?11:2),13,2.7,5,2.7);}
+ else{d3P(a,'gem',spirit,s*19,-10,18,6,9,6,0,true);const r=d3P(a,'torus',gold,s*19,-10,18,10,10,10);r.rotation.y=.45;}}
+ return 133;
+}
+
+function d3Unmade(g,l){
+ const black='#242b4b',navy='#4a5584',violet='#7e6bb4',aqua='#91e7df',pink='#e3a8e3',gold='#eee9bb';
+ // Void entity: a detached constellation of fractured mask segments and orbiting blades.
+ d3P(g,'gem',black,0,62,0,24,31,20);d3P(g,'gem',violet,0,64,5,18,26,17,.06);d3P(g,'gem',aqua,0,63,13,13,20,13,.10,true);
+ d3P(g,'plate',black,0,92,8,18,15,9);d3P(g,'plate',navy,0,94,15,16,13.2,5);d3P(g,'gem',aqua,0,105,18,5,9,3,0,true);d3O(g,black,0,91,19,12,8,5);d3Eye(g,0,92,22,9.4,5.9,gold,black,0,true);
+ for(const s of [-1,1]){d3P(g,'gem',violet,s*17,96,5,6,18,6,s*-.36);d3P(g,'gem',pink,s*19,100,9,3,13,3,s*-.38,true);d3P(g,'gem',navy,s*12,78,14,4,11,4,s*.46);}
+ for(let i=0;i<2;i++){const r=d3P(g,'torus',i?pink:aqua,0,61,-3,34+i*11,34+i*11,34+i*11,0,true);r.rotation.set(.35+i*.63,.28-i*.7,i*.52);}
+ for(let i=0;i<6;i++){const a=i*Math.PI/3,seg=d3Body(g);seg.position.set(Math.sin(a)*40,61+Math.cos(a)*41,Math.cos(a*2)*8);seg.rotation.z=-a;d3P(seg,'gem',black,0,0,0,9,18,9);d3P(seg,'gem',navy,0,2,5,7.3,13,5.1);d3P(seg,'gem',i%2?pink:aqua,0,0,9,4.1,11,2.3,0,true);d3P(seg,'gem',gold,0,20,0,2.7,5.7,2.7,0,true);l.push(seg);}
+ for(const s of [-1,1]){const a=d3Body(g);a.position.set(s*36,67,0);d3P(a,'gem',navy,s*4,0,-4,8,18,9,s*.31);d3P(a,'gem',violet,s*13,-23,2,7,14,7,s*-.4);d3P(a,'gem',aqua,s*15,-40,8,5.7,11,5,s*.20,true);for(let j=0;j<3;j++)d3P(a,'gem',j%2?pink:gold,s*15+(j-1)*5,-49,7,2,6,2,(j-1)*.23,true);l.push(a);}
+ d3P(g,'gem',violet,0,23,0,8,14,8,.2);d3P(g,'gem',aqua,0,7,0,4,9,4,.2,true);return 131;
+}
+
 function d3Boss(g,l,k,rank){
+ if(rank===3)return [d3ElderGrove,d3MagmaHeart,d3PaleSovereign,d3Unmade][k](g,l);
  const p=DELVE_3D_PALETTES[k],v=rank-1;
  if(k===0){const bark='#634936',wood='#ac8050',leaf='#719b52',moss='#9db968',deep='#3e583a',glow='#e3df9c';
  if(v===1){d3Moss(g,l,4);g.scale.set(2.1,2.2,2.45);
@@ -8542,11 +8645,43 @@ function d3Boss(g,l,k,rank){
  }
 }
 
+function d3SpeciesFinish(g,l,k,v){
+ if(k===0){const bark='#624b34',wood='#b59260',leaf='#75974b',lime='#c1d282';
+  if(v===0){for(const s of [-1,1]){d3L(g,leaf,s*15,28,-4,5,9,s*-.7,-.35);d3L(g,lime,s*12,31,-1,3,5,s*.4,-.75);}d3Mushroom(g,-9,29,-8,.24,'#d08064');}
+  if(v===1){for(const s of [-1,1]){d3P(g,'plate',bark,s*8,22,-2,9,4.6,15,s*-.10);d3P(g,'plate',leaf,s*9,25,-2,7.8,3.5,12,s*-.12);d3P(g,'gem',lime,s*11,27,-3,2.7,2,7,s*-.18);}d3P(g,'plate',wood,0,18,21,6,4.8,6);}
+  if(v===2){for(const s of [-1,1])d3P(g,'curl',wood,s*8,15,5,2.7,13,2.8,s*.28);d3P(g,'gem','#e5c68b',0,20,10,3.5,5.2,2);}
+  if(v===3){for(let i=0;i<12;i++){const a=i*Math.PI/6;let q=d3P(g,'plate','#cfab8b',Math.cos(a)*13,23,Math.sin(a)*12,2.1,.65,8);q.rotation.y=-a+Math.PI/2;}d3Mushroom(g,8,25,-10,.23,'#c76b62');}
+  if(v===4){for(const s of [-1,1]){d3P(g,'curl',wood,s*11,30,10,3.4,10,3.2,s*-.6);d3P(g,'plate',leaf,s*10,19,-4,5.6,5.7,11,s*.1);}}
+  if(v===5){for(let i=0;i<4;i++)d3P(g,'plate',leaf,Math.sin(i*.8)*4,17,-21+i*11,7.8,4.1,6.5);}
+ }else if(k===1){const coal='#44323b',copper='#b58057',lava='#ff884e',hot='#ffdfa0';
+  if(v===0){for(const s of [-1,1])d3P(g,'curl',hot,s*9,29,0,4,11,4,s*-.65,true);d3P(g,'gem',coal,0,7,13,5.6,4,3.7);}
+  if(v===1){for(const s of [-1,1]){d3P(g,'curl',coal,s*10,45,-4,4,9,4,s*-.6);d3L(g,copper,s*12,29,3,3,6,s*.6);}}
+  if(v===2){for(let i=0;i<4;i++)d3P(g,'gem',lava,0,27,-13+i*8,2.8,3.4,3.7,0,true);}
+  if(v===3){for(let i=0;i<3;i++){const a=i*2.399;d3P(g,'curl',i===1?lava:coal,Math.cos(a)*11,35+i%2*4,Math.sin(a)*9,5.5,10,4.8,(i-1)*.4,i===1);}}
+  if(v===4){for(const s of [-1,1])d3P(g,'plate',copper,s*9,21,-3,7,6,10,s*.2);d3P(g,'gem',hot,0,23,28,2.4,3,2,0,true);}
+  if(v===5){for(const s of [-1,1])d3P(g,'blade',copper,s*22,10,34,3.4,7.6,3.7,s*-.54);d3P(g,'gem',lava,0,32,-21,3,8,3,0,true);}
+ }else if(k===2){const bone='#d6c8ad',ink='#39334a',spirit='#b5e1d4',velvet='#87799a';
+  if(v===0){for(const s of [-1,1])d3P(g,'cloth',velvet,s*8,12,-5,5,13,2,Math.PI+s*.25);d3P(g,'gem',spirit,0,20,14,2.8,5.4,1.4,0,true);}
+  if(v===1){for(const s of [-1,1]){d3P(g,'plate',velvet,s*10,28,2,4,4.5,4,s*-.3);d3P(g,'gem',bone,s*10,30,5,2.5,3.5,1.4);}d3P(g,'plate',ink,0,12,4,6,4,2);}
+  if(v===2){for(let i=0;i<l.length;i++){const a=l[i],s=i===0?-1:1;for(let j=0;j<3;j++)d3L(a,j===1?bone:ink,s*(10+j*5),5+j*5,6,1.7,8,s*-.76,-.65);}}
+  if(v===3){for(const s of [-1,1])d3P(g,'curl',bone,s*11,16,20,3.6,10,3.6,s*.75);d3P(g,'gem',spirit,0,28,-5,4.3,4.7,3,0,true);}
+  if(v===4){for(const s of [-1,1])d3P(g,'plate',bone,s*11,29,6,4,10,3,s*.2);d3P(g,'gem',spirit,0,14,10,3,7,2,0,true);}
+  if(v===5){for(let i=0;i<3;i++)d3P(g,'curl',bone,0,18,-13+i*8,2.7,7,3.2,.1);}
+ }else{const navy='#414c82',light='#f0e7bd',aqua='#9ee8df',pink='#dca9db';
+  if(v===0){for(const s of [-1,1])d3P(g,'gem',pink,s*13,30,5,3.3,6,4,s*.65,true);d3P(g,'gem',aqua,0,10,11,4,5,2,0,true);}
+  if(v===1){for(const s of [-1,1])d3P(g,'gem',navy,s*13,17,-7,7,6,9,s*.25);d3P(g,'gem',light,0,18,22,2.1,3.9,1.3,0,true);}
+  if(v===2){for(let j=0;j<8;j++){const a=j*.785;d3P(g,'gem',j%2?aqua:pink,Math.cos(a)*15,23,Math.sin(a)*15,2.1,4.5,2.1,0,true);}for(let i=0;i<5;i++){const a=i*1.257;d3Star(g,light,Math.sin(a)*14,38,Math.cos(a)*11,1.8,1);}}
+  if(v===3){for(let i=0;i<l.length;i++){const a=l[i],s=i===0?-1:1;for(let j=0;j<4;j++)d3P(a,'gem',j%2?pink:aqua,s*(10+j*4.5),j*4.7,7,1.5,2.8,1.2,s*.35,true);}}
+  if(v===4){for(const s of [-1,1])d3P(g,'gem',pink,s*9,24,-8,3.8,5,6,s*.4,true);}
+  if(v===5){d3P(g,'gem',aqua,0,46,0,4.5,6,4.5,0,true);d3P(g,'gem',pink,0,6,0,2.5,5.5,3,0,true);}
+ }
+}
+
 function d3Creature(kind,variant,rank=0,champion=false){
  const root=new THREE.Group(),large=rank>0;d3Shadow(root,large?104:55,large?76:39);
  const body=d3Body(root),limbs=[];variant=((variant%6)+6)%6;let height=48,motion='walk';
- if(large){height=d3Boss(body,limbs,kind,Number(rank));if(kind===3)motion=rank===2?'wing':'float';}
- else {([d3Moss,d3Ember,d3Crypt,d3Rift][kind])(body,limbs,variant);if(kind===2&&variant===2||kind===3&&variant===3)motion='wing';else if(kind===1&&variant===3||kind===2&&[0,4].includes(variant)||kind===3&&[0,2,5].includes(variant))motion='float';}
+ if(large){height=d3Boss(body,limbs,kind,Number(rank));if(kind===3)motion=rank===2?'wing':rank===3?'orbit':'float';else if(kind===2&&rank===3)motion='float';}
+ else {([d3Moss,d3Ember,d3Crypt,d3Rift][kind])(body,limbs,variant);d3SpeciesFinish(body,limbs,kind,variant);if(kind===2&&variant===2||kind===3&&variant===3)motion='wing';else if(kind===1&&variant===3||kind===2&&[0,4].includes(variant)||kind===3&&[0,2,5].includes(variant))motion='float';}
  if(champion){const crown=d3P(body,'torus','#e7bf73',0,height+6,0,13,13,13,0,true);crown.rotation.x=Math.PI/2;for(let i=0;i<3;i++)d3H(body,'#e7bf73',(i-1)*9,height+9,0,2,5,0,true);height+=12;}
  root.userData={body,limbs,large,kind,variant,height,motion};return root;
 }
@@ -8561,7 +8696,7 @@ function d3Batch(g){
 }
 
 function d3CloneModel(source){const map=new Map();function copy(o){const c=o.isMesh?new THREE.Mesh(o.geometry,o.material):new THREE.Group();c.position.copy(o.position);c.quaternion.copy(o.quaternion);c.scale.copy(o.scale);map.set(o,c);for(const child of o.children)c.add(copy(child));return c;}
- const root=copy(source);root.userData={...source.userData};for(const key of ['body','cloak','weapons','offhand'])if(source.userData[key])root.userData[key]=map.get(source.userData[key]);for(const key of ['limbs','arms','legs'])if(source.userData[key])root.userData[key]=source.userData[key].map(o=>map.get(o));return root;}
+ const root=copy(source);root.userData={...source.userData};for(const key of ['body','head','cloak','weapons','offhand'])if(source.userData[key])root.userData[key]=map.get(source.userData[key]);for(const key of ['limbs','arms','legs'])if(source.userData[key])root.userData[key]=source.userData[key].map(o=>map.get(o));return root;}
 
 function d3CachedCreature(k,v,r,c){const key='mob:'+k+':'+v+':'+r+':'+c,d=delve3D;if(!d.models.has(key)){const model=d3Creature(k,v,r,c);d3Batch(model);d.models.set(key,model);}return d3CloneModel(d.models.get(key));}
 

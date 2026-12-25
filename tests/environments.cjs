@@ -2,7 +2,7 @@ const assert=require('node:assert/strict'),fs=require('node:fs'),path=require('n
 const {createRuntime,balanceHashes}=require('./runtime.cjs');
 function instrumentation(){
  function fresh(kind=0,stage=1){
-  if(codexSession)closeCodex();closeDrawer();hideOverlay();data=defaults();data.floor=floorAtZone(kind,sampleFloorStage(kind,stage));data.cleared=data.floor-1;data.onboardingDone=data.tutorialSeen=data.masteryIntroSeen=data.zone2SkillsAnnounced=true;
+  if(codexSession)closeCodex();closeDrawer();hideOverlay();data=defaults();data.combatView3D=false;data.floor=floorAtZone(kind,sampleFloorStage(kind,stage));data.cleared=data.floor-1;data.onboardingDone=data.tutorialSeen=data.masteryIntroSeen=data.zone2SkillsAnnounced=true;
   normalizeProgression();normalizeZone();ensureJobs();resetRun();game.scene='combat';game.status='running';game.menuPaused=game.manualPaused=true;game.phase=0;game.phaseTarget=1e9;game.eliteAt=1e9;game.player.x=game.player.y=0;game.enemies=[];game.frame=2;setScene('combat',false);refreshUI();
  }
  function stats(e){return {x:e.x,y:e.y,rad:e.rad,hp:e.hp,maxHp:e.maxHp,speed:e.speed,contact:e.contact,boss:e.boss,bossIndex:e.bossIndex};}
