@@ -158,32 +158,6 @@ function d3Creature(kind,variant,rank=0,champion=false){
  if(champion){const crown=d3P(body,'torus','#e7bf73',0,height+6,0,13,13,13,0,true);crown.rotation.x=Math.PI/2;for(let i=0;i<3;i++)d3H(body,'#e7bf73',(i-1)*9,height+9,0,2,5,0,true);height+=12;}
  root.userData={body,limbs,large,kind,variant,height,motion};return root;
 }
-function d3Scenery(kind,o){
- const root=new THREE.Group(),g=d3Body(root),i=o.index%8,p=DELVE_3D_PALETTES[kind];d3Shadow(root,83,62);
- if(kind===0){const bark='#72543d',green='#43694d',leaf='#739b5f';
- if(i===0||i===4){d3Chain(g,bark,[[0,0,0],[-5,27,0],[2,52,0],[-5,82,0]],13);for(let j=0;j<5;j++){let a=j*1.257;d3Chain(g,bark,[[0,12,0],[Math.cos(a)*16,3,Math.sin(a)*16],[Math.cos(a)*29,1,Math.sin(a)*26]],5);d3Chain(g,bark,[[0,42,0],[Math.cos(a)*18,65,Math.sin(a)*19],[Math.cos(a)*29,78,Math.sin(a)*26]],6);d3O(g,j%2?leaf:green,Math.cos(a)*26,83+(j%2)*11,Math.sin(a)*21,24,18,22);d3O(g,'#92ae72',Math.cos(a)*22,98+(j%2)*10,Math.sin(a)*18,17,12,15);}d3O(g,leaf,-5,111,0,26,18,21);}
- else if(i===1||i===5){for(let j=0;j<5;j++){const a=j*2.399,r=7+j*4;d3Mushroom(g,Math.cos(a)*r,0,Math.sin(a)*r,.65+(j%3)*.43,i===1?'#ae5c64':'#bd8a52');}for(let j=0;j<8;j++){let a=j*2.399;d3L(g,leaf,Math.cos(a)*22,7,Math.sin(a)*21,4,9,-Math.cos(a)*.7);}}
- else if(i===2||i===6){for(let j=0;j<4;j++){let a=j*1.57;d3P(g,'rock','#6c7863',Math.cos(a)*16,9,Math.sin(a)*13,15,12,13,a*.2);d3O(g,green,Math.cos(a)*16,17,Math.sin(a)*13,12,4,10);}d3P(g,'rock','#969b77',0,37,0,16,34,13,.12);d3L(g,leaf,-11,31,9,5,18,.3);d3P(g,'gem','#d0dc89',0,46,12,3,8,2,0,true);}
- else{let a=d3P(g,'cyl',bark,0,9,0,11,62,11);a.rotation.z=Math.PI*.46;d3O(g,'#ba9765',29,9,0,3,9,9);for(let j=0;j<5;j++){d3O(g,green,-22+j*11,14,0,10,5,10);d3Mushroom(g,-22+j*10,1,11,.32+(j%3)*.16,'#db9c66');}}
- }else if(kind===1){const coal='#40343b',iron='#8d5e4d',copper='#c08e62',lava='#f69a4f';
- if(i===0||i===4){d3P(g,'bevel',coal,0,8,0,28,16,23);d3P(g,'bevel',iron,0,35,0,24,43,22);d3O(g,coal,0,31,18,16,17,6);d3O(g,lava,0,29,22,12,13,4,0,true);for(let j=0;j<4;j++)d3P(g,'bevel',coal,0,18+j*8,25,15,3.2,1.8);for(const s of [-1,1]){d3P(g,'cyl',coal,s*16,65,0,6.5,28,6.5);d3P(g,'bevel',copper,s*16,81,0,8,5,8);}}
- else if(i===1||i===5){for(let j=0;j<6;j++){let a=j*2.399;d3P(g,'rock',j%2?coal:iron,Math.cos(a)*18,9+j%3*6,Math.sin(a)*13,12,10+j%3*3,10);d3O(g,lava,Math.cos(a)*15,4,Math.sin(a)*15,8,2,7,0,true);}}
- else if(i===2||i===6){d3P(g,'bevel',coal,0,13,0,24,20,15);d3P(g,'bevel',iron,0,25,0,27,6,18);for(const s of [-1,1]){const a=d3P(g,'torus',copper,s*21,8,11,9,9,9);a.rotation.y=s*.08;d3O(g,coal,s*21,8,11,6,6,2);d3P(g,'rock',lava,s*11,34,0,12,9,10,0,true);}d3Bone(g,copper,[-23,17,0],[-46,12,1],3);}
- else{for(let j=0;j<5;j++){let a=j*2.399;d3P(g,'bevel',coal,Math.cos(a)*18,12+(j%3)*10,Math.sin(a)*16,9,24+j%3*20,9);d3P(g,'gem',iron,Math.cos(a)*18,24+(j%3)*20,Math.sin(a)*16,8,9,8);}}
- }else if(kind===2){const stone='#686579',old='#9a939f',shadow='#3d384e',bone='#d3c6af';
- if(i===0||i===4){d3P(g,'bevel',shadow,0,6,0,27,12,23);d3P(g,'bevel',stone,0,29,0,20,45,11);d3O(g,stone,0,52,0,20,16,11);d3O(g,shadow,0,45,9,14,14,3);d3Skull(g,0,47,12,.7,bone,'#a3d6c7');d3P(g,'gem','#c3b3df',0,66,0,5,8,4,0,true);}
- else if(i===1||i===5){d3P(g,'bevel',shadow,0,6,0,25,12,18);d3P(g,'bevel',old,0,15,0,23,10,16);d3Skull(g,0,20,2,.68,bone,'#8cc9c4');for(let j=0;j<4;j++){let a=j*1.57;d3P(g,'cyl',bone,Math.cos(a)*22,8,Math.sin(a)*17,2.5,15,2.5);d3P(g,'drop','#c7aafa',Math.cos(a)*22,18,Math.sin(a)*17,2.3,5,2.3,0,true);}}
- else if(i===2||i===6){d3Chain(g,shadow,[[0,0,0],[3,24,0],[-3,44,0],[4,67,0]],7);for(const s of [-1,1]){d3Chain(g,stone,[[0,32,0],[s*18,51,0],[s*29,47,2]],4);d3H(g,old,s*20,59,1,2.4,10,s*-.36);}}
- else{for(let j=0;j<5;j++){let a=j*2.399;d3P(g,'rock',stone,Math.cos(a)*21,6,Math.sin(a)*15,11,6,10);d3Bone(g,bone,[Math.cos(a)*20,9,Math.sin(a)*14],[Math.cos(a)*12,9,Math.sin(a)*7],2.1);}d3Skull(g,0,7,3,.6,bone,'#7a7c9e');}
- }else{const dark='#3c4866',stone='#6a8298',aqua='#89ddd7',pink='#b6a9da';
- if(i===0||i===4){for(let j=0;j<5;j++){let a=j*2.399;d3P(g,'gem',j%2?pink:aqua,Math.cos(a)*15,21+j%3*12,Math.sin(a)*12,9,25+j%3*9,8,(j-2)*.2,true);}d3P(g,'rock',dark,0,6,0,30,9,24);}
- else if(i===1||i===5){for(const s of [-1,1]){d3P(g,'bevel',dark,s*21,23,0,8,46,8);d3P(g,'gem',aqua,s*21,55,0,6,10,6,0,true);}const r=d3P(g,'torus',stone,0,37,0,22,22,22);d3P(g,'gem',pink,0,38,0,9,15,9,0,true);d3P(g,'bevel',dark,0,4,0,29,8,21);}
- else if(i===2||i===6){d3P(g,'bevel',dark,0,7,0,22,14,18);d3P(g,'bevel',stone,0,23,0,14,25,14);d3O(g,dark,0,41,0,12,12,12);d3O(g,aqua,0,41,0,8,8,8,0,true);for(let j=0;j<3;j++){const a=d3P(g,'torus',pink,0,41,0,18+j*4,18+j*4,18+j*4,0,true);a.rotation.set(j, j*.5,j*.7);}}
- else{for(let j=0;j<5;j++){let a=j*1.257;d3P(g,'rock',stone,Math.cos(a)*20,6,Math.sin(a)*17,10,6,9);d3P(g,'gem',j%2?pink:aqua,Math.cos(a)*20,15,Math.sin(a)*17,4,7,4,.1,true);}d3Star(g,aqua,0,6,0,8,1);}
- }
- root.scale.setScalar(o.s*(i===1?.85:1));root.rotation.y=(o.index*1.7+o.x*.003)%6.28;return root;
-}
-function d3Decal(k,o){const root=new THREE.Group(),p=DELVE_3D_PALETTES[k];for(let i=0;i<5;i++){const a=i*2.399+o.angle,r=7+i*3,x=Math.cos(a)*r,z=Math.sin(a)*r;if(k===0){d3L(root,i%2?'#77975e':'#43694d',x,4,z,2.5,5.5,Math.sin(a)*.8);if(i===2)d3Mushroom(root,x,0,z,.23,'#b6765d');}else if(k===3)d3P(root,'gem',i%2?p.trim:p.accent,x,4,z,3,5,3,a*.15,i%2===0);else d3P(root,'rock',i%2?p.stone:p.trim,x,2,z,5,2.5,4);}return root;}
 /* Merge static parts within each articulation by material; models are cached and
    reused by independent animation groups, not rebuilt for every spawned mob. */
 function d3Batch(g){
@@ -197,4 +171,3 @@ function d3Batch(g){
 function d3CloneModel(source){const map=new Map();function copy(o){const c=o.isMesh?new THREE.Mesh(o.geometry,o.material):new THREE.Group();c.position.copy(o.position);c.quaternion.copy(o.quaternion);c.scale.copy(o.scale);map.set(o,c);for(const child of o.children)c.add(copy(child));return c;}
  const root=copy(source);root.userData={...source.userData};for(const key of ['body','cloak','weapons','offhand'])if(source.userData[key])root.userData[key]=map.get(source.userData[key]);for(const key of ['limbs','arms','legs'])if(source.userData[key])root.userData[key]=source.userData[key].map(o=>map.get(o));return root;}
 function d3CachedCreature(k,v,r,c){const key='mob:'+k+':'+v+':'+r+':'+c,d=delve3D;if(!d.models.has(key)){const model=d3Creature(k,v,r,c);d3Batch(model);d.models.set(key,model);}return d3CloneModel(d.models.get(key));}
-function d3CachedScenery(k,o){const key='prop:'+k+':'+o.index%8,d=delve3D;if(!d.models.has(key)){const model=d3Scenery(k,{index:o.index%8,s:1,x:0});d3Batch(model);d.models.set(key,model);}const model=d3CloneModel(d.models.get(key));model.scale.setScalar(o.s*(o.index%8===1?.85:1));model.rotation.y=(o.index*1.7+o.x*.003)%6.28;return model;}

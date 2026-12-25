@@ -1,0 +1,351 @@
+/* The Living Delve. Browser-authored illustrated terrain and geometry.
+   All decoration is render-only. The original environmentCell/resolveWorldCollisions
+   contract remains the single source of truth for gameplay. */
+const D3_GROUND_PERIOD=640;
+const D3_ENV_NAMES=[
+ ['Ancient Oak','Weathered Shrine','Standing Stone','Moss Boulder','Twisted Oak','Hollow Stump','Fallen Log','Rooted Menhir','Woodland Ferns','Toadstool Colony','Root Tangle','Moss Plinth'],
+ ['Iron Furnace','Foundry Arch','Obsidian Pillar','Coal Boulder','Smelting Furnace','Coal Cart','Iron Pipework','Basalt Columns','Slag Heap','Chimney','Foundry Wall','Ember Monolith'],
+ ['Grave Marker','Burial Arch','Tomb Obelisk','Broken Tomb','Sarcophagus','Mausoleum','Dead Tree','Grave Cluster','Bone Heap','Votive Candles','Fallen Effigy','Soul Urn'],
+ ['Crystal Pinnacle','Astral Gateway','Split Spire','Shard Boulder','Crystal Arch','Armillary','Astral Obelisk','Shard Cluster','Star Dais','Broken Bridge','Split Column','Moon Marker']
+];
+const D3_ENV_PALETTES=[
+ [{floor:'#51684d',dark:'#344739',trim:'#879269',stone:'#7c866b',sky:0xe4f0d0,shade:0x53604c,light:0xffe4b3,rim:0x9acbbd},
+  {floor:'#4b604d',dark:'#35483e',trim:'#8e9272',stone:'#7d8876',sky:0xd0e5ce,shade:0x485747,light:0xffdbad,rim:0x9bc9b8},
+  {floor:'#3c5445',dark:'#283c35',trim:'#809a71',stone:'#7c957e',sky:0xd0e8ce,shade:0x455747,light:0xf4e2b5,rim:0xadd8c5}],
+ [{floor:'#51403a',dark:'#302c32',trim:'#927661',stone:'#766058',sky:0xeacaba,shade:0x54404a,light:0xffca8b,rim:0xce9e9b},
+  {floor:'#4a423e',dark:'#302e35',trim:'#9e806a',stone:'#786b64',sky:0xe4cbbb,shade:0x4b4147,light:0xffba7d,rim:0xa9b9c1},
+  {floor:'#46373a',dark:'#32262c',trim:'#986b50',stone:'#76534b',sky:0xffd4b3,shade:0x60413f,light:0xffa85d,rim:0xdf8279}],
+ [{floor:'#444650',dark:'#2c303d',trim:'#9290a0',stone:'#747585',sky:0xdbddeb,shade:0x46435d,light:0xd7daf4,rim:0xadd5df},
+  {floor:'#454051',dark:'#2c293b',trim:'#8c859e',stone:'#736b84',sky:0xd7ceeb,shade:0x49415b,light:0xddd1f6,rim:0xa7cbd7},
+  {floor:'#3d3b50',dark:'#29263a',trim:'#9b8ea9',stone:'#7d758e',sky:0xe5d5ed,shade:0x4b3d59,light:0xece0ff,rim:0x9ed8d4}],
+ [{floor:'#344a60',dark:'#26364c',trim:'#7e9cb3',stone:'#5d7291',sky:0xc6d9ff,shade:0x484772,light:0xc9e9ff,rim:0xb1a6ea},
+  {floor:'#3d4b68',dark:'#2b334f',trim:'#889cb1',stone:'#65779a',sky:0xd6dbff,shade:0x494374,light:0xc6e8ff,rim:0xd1b5f0},
+  {floor:'#343b5a',dark:'#22273f',trim:'#8993b7',stone:'#616d94',sky:0xd4d5ff,shade:0x413b6b,light:0xd6d4ff,rim:0x9ef2ed}]
+];
+function d3Hash(x,y=0,z=0){const n=Math.sin(x*127.1+y*311.7+z*74.7)*43758.5453123;return n-Math.floor(n);}
+function d3EnvGeo(){
+ const d=delve3D;if(d.geo.masonry)return;
+ // Bevelled rectangular blocks, flat stone shards, and a pointed crystal prism.
+ const shape=new THREE.Shape();shape.moveTo(-.43,-.5);shape.lineTo(.43,-.5);shape.lineTo(.5,-.43);shape.lineTo(.5,.43);shape.lineTo(.43,.5);shape.lineTo(-.43,.5);shape.lineTo(-.5,.43);shape.lineTo(-.5,-.43);shape.closePath();
+ const box=new THREE.ExtrudeGeometry(shape,{depth:.86,bevelEnabled:true,bevelThickness:.07,bevelSize:.055,bevelSegments:1,steps:1});box.center();d.geo.masonry=box;
+ const points=[[0,-.6],[.7,-.68],[.9,-.48],[.85,.55],[0,1]].map(([r,y])=>new THREE.Vector2(r,y));d.geo.prism=new THREE.LatheGeometry(points,6);
+ d.geo.envOrb=new THREE.SphereGeometry(1,10,6);d.geo.column=new THREE.CylinderGeometry(.91,1,1,8);d.geo.disc=new THREE.CylinderGeometry(1,1,1,12);
+ // Five-sided angular brush blade, no separate leaf texture needed.
+ const blade=new THREE.BufferGeometry();blade.setAttribute('position',new THREE.Float32BufferAttribute([-.23,0,0,.23,0,0,.4,.48,.07,0,1,.22,-.39,.57,.09,0,.5,.22],3));blade.setIndex([0,1,5,1,2,5,2,3,5,3,4,5,4,0,5]);blade.computeVertexNormals();d.geo.blade=blade;
+}
+function d3EnvOrb(g,c,x,y,z,a,b,d,r=0,glow=false){d3EnvGeo();return d3P(g,'envOrb',c,x,y,z,a,b,d,r,glow);}
+function d3EnvMushroom(g,x,y,z,s,cap='#a75c57',stem='#e4c49b'){
+ const a=d3Body(g);a.position.set(x,y,z);a.scale.setScalar(s);d3P(a,'taper',stem,0,8,0,5,16,5);d3EnvOrb(a,'#ac9274',0,14,0,11,2.3,11);d3P(a,'cap',cap,0,17,0,14,9,14);
+ for(let i=0;i<6;i++){const t=i*2.399,r=5+i%2*4;d3EnvOrb(a,'#e7c9a6',Math.cos(t)*r,23-i%2*2,Math.sin(t)*r,2.0,1.1,2.2);}
+ return a;
+}
+function d3Block(g,c,x,y,z,w,h,d,a=0){d3EnvGeo();return d3P(g,'masonry',c,x,y,z,w,h,d,a);}
+function d3Prism(g,c,x,y,z,w,h,d,a=0,glow=false){d3EnvGeo();const m=d3P(g,'prism',c,x,y,z,w,h,d,a,glow);m.rotation.y=d3Hash(x,z,4)*6.28;return m;}
+function d3Blade(g,c,x,y,z,w,h,a,lean=.25){d3EnvGeo();const m=d3P(g,'blade',c,x,y,z,w,h,w);m.rotation.set(lean,a,0);return m;}
+function d3Axis(g,c,a,b,r,type='cyl'){const v=new THREE.Vector3(b[0]-a[0],b[1]-a[1],b[2]-a[2]),m=d3P(g,type,c,(a[0]+b[0])/2,(a[1]+b[1])/2,(a[2]+b[2])/2,r,v.length(),r);m.quaternion.setFromUnitVectors(new THREE.Vector3(0,1,0),v.normalize());return m;}
+function d3Branch(g,c,points,r,accent){
+ for(let j=1;j<points.length;j++){const s=r*(1-(j-1)/points.length*.69);d3Axis(g,c,points[j-1],points[j],s,'taper');if(accent){const a=points[j-1],b=points[j];d3Axis(g,accent,[a[0]-s*.42,a[1],a[2]+s*.7],[b[0]-s*.26,b[1],b[2]+s*.43],Math.max(.55,s*.19),'taper');}}
+}
+function d3Arch(g,stone,edge,x,z,w,h,depth,open=false){
+ const r=w/2-8,y=h-r,cols=[stone,edge,stone,stone];
+ for(const s of [-1,1]){
+  for(let j=0;j<4;j++){const height=y/4;d3Block(g,cols[j],x+s*r,(j+.5)*height,z,16+(j===0?7:0),height-1,depth);}
+  d3Block(g,edge,x+s*r,y-3,z,21,7,depth+5);
+ }
+ for(let i=0;i<8;i++){if(open&&(i===2||i===3))continue;const a=i*Math.PI/7;d3Block(g,i===3||i===4?edge:stone,x+Math.cos(a)*r,y+Math.sin(a)*r,z,16,Math.PI*r/7+2,depth,-a);}
+}
+function d3MossPatch(g,x,y,z,s=1){for(let j=0;j<4;j++){const a=j*2.399,r=(j%3)*6*s;d3EnvOrb(g,['#466748','#63834e','#819953'][j%3],x+Math.cos(a)*r,y+d3Hash(j,2)*2*s,z+Math.sin(a)*r,8*s,2.2*s,6*s);}}
+function d3Fern(g,x,z,s=1,hue=0){
+ const colors=hue?['#77975e','#9db376','#516f4e']:['#3c754f','#78a654','#9eb963'];
+ for(let j=0;j<5;j++){const a=j*2.399,dx=Math.cos(a),dz=Math.sin(a),len=(13+j%3*4)*s;d3Axis(g,colors[0],[x,1,z],[x+dx*len,8*s,z+dz*len],.6*s,'taper');
+ for(let i=1;i<5;i++){const k=i/5,yy=(Math.sin(k*Math.PI)*8+4)*s;for(const side of [-1,1]){const m=d3L(g,colors[(i+j)%3],x+dx*len*k+dz*side*2.5*s,yy,z+dz*len*k-dx*side*2.5*s,2.4*s*(1-k*.35),5.5*s*(1-k*.35),side*.95,-.64);m.rotation.y=a;}}}
+}
+function d3Grass(g,x,z,s=1,kind=0){const cs=kind===0?['#5e824d','#809b56','#a0ab6b']:kind===2?['#6c6579','#8b8497','#565a68']:['#726050','#8b755d','#927a5b'];for(let j=0;j<7;j++){let a=j*2.399;d3Blade(g,cs[j%3],x+Math.cos(a)*3*s,0.3,z+Math.sin(a)*3*s,3.6*s,(7+j%3*4)*s,a,.35+j%2*.2);}}
+function d3Flower(g,x,z,s=1,color='#e7c778'){
+ d3Axis(g,'#628648',[x,0,z],[x+1*s,9*s,z],.65*s,'taper');for(let i=0;i<5;i++){const a=i*1.257;d3EnvOrb(g,color,x+1*s+Math.cos(a)*2*s,9*s,z+Math.sin(a)*2*s,1.7*s,.9*s,1.7*s);}d3EnvOrb(g,'#bd804c',x+s,9.7*s,z,1.4*s,1.1*s,1.4*s);
+}
+function d3Oak(g,twist=0){
+ const bark='#72513c',dark='#523e36',hl='#b28b66',green=['#426b4b','#5f894d','#7b9f56','#a4b66c'];
+ // Tapered tilted trunk, individual root spurs and bark ridges.
+ const curve=twist?[[0,0,0],[-8,22,2],[-14,49,-4],[5,81,0],[32,108,-4]]:[[0,0,0],[-3,24,2],[3,52,-4],[-4,83,0],[-12,113,0]];
+ d3Branch(g,bark,curve,twist?12:18,hl);
+ for(let j=0;j<6;j++){let a=j*1.047;d3Branch(g,dark,[[0,15,0],[Math.cos(a)*15,4,Math.sin(a)*12],[Math.cos(a)*32,1,Math.sin(a)*24]],5.8,hl);}
+ for(let i=0;i<6;i++){const a=i*2.399,y=twist?48+i%3*17:57+i%3*9,x=Math.cos(a)*(twist?25:34)+(twist?15:0),z=Math.sin(a)*(twist?20:25);d3Branch(g,bark,[[twist?-8:2,y-8,0],[x*.7,y+15,z*.7],[x,y+33,z]],twist?5:7,hl);for(let j=0;j<4;j++){const b=j*2.399,px=x+Math.cos(b)*(twist?10:15),pz=z+Math.sin(b)*10;d3P(g,'rock',green[(i+j)%3],px,y+36+j%2*9,pz,(twist?17:25)+j%2*5,17,19,b*.1);d3EnvOrb(g,green[2+j%2],px-5,y+48+j%2*7,pz-6,14,6,13);}}
+ d3EnvOrb(g,dark,2,25,10,5,9,2,.23);d3EnvOrb(g,hl,2,24,12,2.2,5,1,.23);
+ for(let j=0;j<4;j++)d3MossPatch(g,-19+j*11,3,11, .7);
+ if(twist){for(let j=0;j<4;j++){const x=17+j*9,h=93+j%2*10;d3Branch(g,'#3d6749',[[x,h,6],[x+2,h-13,11],[x-3,h-27,14],[x+1,h-38,13]],.9);for(let t=0;t<3;t++)d3L(g,'#80a461',x-2+t%2*3,h-15-t*8,14,2.6,4.3,(t%2?1:-1)*.65);}}else{d3Branch(g,bark,[[-8,5,8],[-11,34,8],[-4,62,1]],8,hl);d3EnvOrb(g,dark,1,24,15,5,9,2);d3MossPatch(g,0,2,-10,1.35);}d3Fern(g,23,4,.64);d3Grass(g,-20,18,.85);
+}
+function d3Stump(g){
+ const bark='#74523d',wood='#d2a77c',core='#997352';
+ d3P(g,'column',bark,0,19,0,17,38,15).rotation.z=.13;
+ d3EnvOrb(g,wood,2,36,0,15,3.4,13,.13);d3EnvOrb(g,core,2,37,0,10,1.3,8);d3EnvOrb(g,'#4a382f',2,38,0,6,1,5);
+ for(let i=0;i<6;i++){const a=i*1.047;d3Branch(g,bark,[[Math.cos(a)*12,24,Math.sin(a)*10],[Math.cos(a)*16,7,Math.sin(a)*13],[Math.cos(a)*28,1,Math.sin(a)*19]],3.5,'#ac7c58');const r=d3P(g,'torus',i%2?wood:core,2,38.4,0,4+i*1.6,4+i*1.6,4+i*1.6);r.rotation.x=Math.PI/2;}
+ for(let i=0;i<3;i++)d3EnvMushroom(g,-20+i*7,0,13,.3+i*.12,'#c66b4f');d3Fern(g,16,-11,.62);
+}
+function d3Log(g){const bark='#76563c',inside='#d7a675';
+ d3Axis(g,bark,[-39,12,-4],[34,14,4],11,'cyl');d3Axis(g,inside,[34,14,4],[36,14,4],10,'cyl');
+ for(let i=0;i<4;i++){const r=d3P(g,'torus',i%2?'#ac7854':'#8a5b44',36.2,14,4,3+i*1.9,3+i*1.9,3+i*1.9);r.rotation.y=Math.PI/2;}
+ for(let j=0;j<4;j++){const x=-26+j*18;d3MossPatch(g,x,23,-2,.8);d3Branch(g,bark,[[x,17,4],[x+6,29,7]],2.2,'#9c7151');}
+ for(let j=0;j<3;j++)d3EnvMushroom(g,-21+j*16,0,13,.33+j*.1,j%2?'#b56852':'#cb985b');
+}
+function d3Overgrowth(g,i){
+ const stone='#777f6f',edge='#a6ad91',dark='#485b52';
+ if(i===0||i===4)d3Oak(g,i===4?1:0);
+ else if(i===1){d3Arch(g,stone,edge,0,0,71,100,19,true);d3Block(g,dark,0,5,0,78,8,29);d3Block(g,edge,-26,18,2,22,10,22);for(let j=0;j<4;j++)d3MossPatch(g,-28+j*17,8,10,.86);d3Branch(g,'#65513f',[[-31,1,7],[-24,27,12],[-30,51,9],[-24,68,8]],3,'#9b835d');}
+ else if(i===2||i===7){const large=i===7;d3Block(g,dark,0,7,0,49,13,39);const m=d3Block(g,stone,0,large?55:42,0,large?32:27,large?95:69,23,large?-.13:.08);d3P(g,'rock',edge,-4,large?105:79,0,16,13,11,.3);
+  for(let j=0;j<4;j++)d3Block(g,edge,-5+j%2*10,28+j*12,13,3,8,2,.4-j*.2);
+  d3P(g,'gem','#9eae78',0,large?74:59,14,6,10,2,.14);
+  for(const s of [-1,1])d3Branch(g,'#795f43',[[s*25,1,11],[s*15,9,8],[s*18,32,10],[s*9,49,12]],4,'#ae9265');if(large){d3Branch(g,'#7c6142',[[26,0,16],[5,11,20],[-9,39,16],[2,67,13],[1,89,7]],3.6,'#b09063');for(let j=0;j<5;j++)d3L(g,'#76985d',-9+j*3,61+j*6,14,3,6,j%2?.7:-.6);d3P(g,'gem','#c3d4a2',0,75,16,4,7,2,0,true);}d3MossPatch(g,0,14,15,1.1);d3Fern(g,19,10,.65);}
+ else if(i===3){for(let j=0;j<6;j++){let a=j*2.399;d3P(g,'rock',j%2?stone:dark,Math.cos(a)*17,8+j%3*5,Math.sin(a)*11,14,10+j%3*3,10,a*.1);}d3MossPatch(g,3,23,0,1.25);d3Fern(g,-20,6,.6);}
+ else if(i===5)d3Stump(g);
+ else if(i===6)d3Log(g);
+ else if(i===8){d3Fern(g,0,0,1.5);d3Fern(g,-24,7,1);d3Fern(g,21,11,1.15,1);for(let j=0;j<3;j++)d3Grass(g,-9+j*12,18,.75);}
+ else if(i===9){for(let j=0;j<7;j++){let a=j*2.399,r=7+j%3*12;d3EnvMushroom(g,Math.cos(a)*r,0,Math.sin(a)*r,.54+j%3*.58,['#b45c65','#c77d65','#d6a16c'][j%3]);}d3Fern(g,-20,-12,.65);}
+ else if(i===10){for(let j=0;j<5;j++){const a=j*1.257;d3Branch(g,'#70533d',[[Math.cos(a)*31,1,Math.sin(a)*21],[Math.cos(a)*22,14,Math.sin(a)*17],[Math.cos(a)*13,33+j%2*13,Math.sin(a)*7],[0,11,0]],5.5,'#a17b50');}d3MossPatch(g,0,7,0,1.3);d3Fern(g,18,12,.75);}
+ else{d3Block(g,dark,0,7,0,55,13,39);d3Block(g,stone,0,26,0,42,26,30);d3Block(g,edge,0,42,0,50,9,37);d3Block(g,dark,0,26,16,27,14,2);d3P(g,'gem','#aeb98a',0,26,18,4,7,1.5);for(let j=0;j<5;j++){d3MossPatch(g,-18+j*9,48,0,.8);d3L(g,'#73975a',-20+j*9,38+j%2*3,18,3.5,8,(j-2)*.23);}d3EnvMushroom(g,22,0,13,.6,'#bd7857');}
+}
+function d3Pipe(g,points,r,c='#765149'){
+ for(let i=1;i<points.length;i++){const a=points[i-1],b=points[i];d3Axis(g,c,a,b,r);d3EnvOrb(g,c,...a,r,r,r);if(i===1||i===points.length-1){const v=new THREE.Vector3(...b).sub(new THREE.Vector3(...a)).normalize();d3Axis(g,'#aa7d5c',a,[a[0]+v.x*4,a[1]+v.y*4,a[2]+v.z*4],r*1.22);}}
+}
+function d3LavaRock(g,x,y,z,s=1,lit=true){d3P(g,'rock','#41373e',x,y,z,10*s,7*s,9*s,.14);d3P(g,'rock','#78574a',x-3*s,y+4*s,z-2*s,7*s,4*s,7*s,.3);if(lit)d3P(g,'gem','#d17941',x+2*s,y+2*s,z+6*s,2.8*s,3.5*s,1.8*s,.5,true);}
+function d3Furnace(g,large){
+ const iron='#614a46',dark='#372f35',edge='#9e775e',rust='#875c46',hot='#ffb55e',s=large?1.12:.92;
+ const a=d3Body(g);a.scale.setScalar(s);
+ d3Block(a,dark,0,6,0,64,12,48);d3Block(a,iron,0,33,0,52,49,40);d3Block(a,rust,0,62,0,57,16,45);
+ d3Block(a,dark,0,34,20,38,39,5);d3EnvOrb(a,dark,0,45,21,19,18,4);d3EnvOrb(a,hot,0,36,24,14,13,2,0,true);
+ for(let i=0;i<4;i++)d3Block(a,'#4c3634',0,23+i*8,27,31,2.5,2.7);
+ d3Arch(a,edge,edge,0,25,53,63,5,false);
+ for(const sign of [-1,1]){d3Pipe(a,[[sign*21,53,0],[sign*30,63,0],[sign*30,78,0]],4.8);d3Block(a,edge,sign*22,12,21,6,6,3);}
+ d3Pipe(a,[[0,67,-8],[0,94,-8],[0,106,-8]],10,rust);d3P(a,'bevel',dark,0,108,-8,12,6,12);d3EnvOrb(a,'#73514a',0,111,-8,9,1.4,8);d3EnvOrb(a,'#e49558',0,112,-8,5,1.3,5,0,true);
+ if(large){d3Block(a,rust,0,77,0,51,10,41);for(const t of [-1,1]){d3Pipe(a,[[t*20,74,-4],[t*27,89,-4],[t*27,108,-4]],5.4,rust);d3P(a,'bevel',edge,t*27,109,-4,7,5,7);d3Pipe(a,[[t*23,39,7],[t*31,44,7],[t*31,12,11]],4.0,edge);}d3Block(a,dark,0,14,27,22,6,8);d3Block(a,hot,0,15,30,14,2,3);}else{d3P(a,'bevel',edge,0,65,0,22,5,19);for(let j=0;j<3;j++)d3EnvOrb(a,edge,-15+j*15,55,23,1.5,1.5,1.5);}
+ for(let i=0;i<4;i++)d3LavaRock(a,-21+i*14,3,26,.43,i%2===0);
+}
+function d3Embervault(g,i){
+ const dark='#3f353a',iron='#6e5150',edge='#aa805e',rust='#986846',hot='#e69a55',stone='#54484d';
+ if(i===0||i===4)d3Furnace(g,i===4);
+ else if(i===1){d3Block(g,dark,0,4,0,87,8,31);for(const s of [-1,1]){d3Block(g,iron,s*33,46,0,15,82,18);d3Block(g,edge,s*33,76,0,21,7,24);d3Block(g,edge,s*33,11,0,25,9,24);d3Pipe(g,[[s*31,11,10],[s*31,63,10],[s*18,76,10]],3.3);d3Block(g,edge,s*30,45,13,8,14,3);for(let j=0;j<4;j++)d3EnvOrb(g,dark,s*33,23+j*15,10.3,2,2,1.4);}d3Block(g,rust,-12,87,0,54,13,21,.06);d3Block(g,dark,32,91,0,18,11,20,-.34);const gear=d3P(g,'torus',edge,-9,88,14,13,13,13);for(let j=0;j<8;j++){let a=j*.785;d3Block(g,edge,-9+Math.cos(a)*14,88+Math.sin(a)*14,14,4,5,3,a);}}
+ else if(i===2||i===7){let n=i===2?3:6;for(let j=0;j<n;j++){const t=j*2.399,x=Math.cos(t)*18,z=Math.sin(t)*13,h=i===2?75+j%3*12:39+j%3*24;if(i===2){d3Prism(g,j%2?'#474457':'#33313d',x,h*.55,z,10+j%2*3,h*.7,9,.12*(j-1));d3Prism(g,'#8f6d6a',x-2,h*.72,z+4,2,h*.24,2,.12);}else{d3P(g,'column',j%2?stone:dark,x,h*.5,z,8+j%2*3,h,8+j%2*2,.09*(j%3-1));d3P(g,'rock',iron,x,h,z,8,7,8,.2);}d3P(g,'gem',hot,x+3,8+j%2*12,z+7,2,5,2,.1,true);}}
+ else if(i===3||i===8){if(i===3){d3P(g,'rock','#39333a',0,14,0,26,17,18,.14);d3P(g,'rock','#57505a',-8,22,-6,17,9,12,.21);}for(let j=0;j<(i===3?5:10);j++){let a=j*2.399,r=5+j%3*10;d3LavaRock(g,Math.cos(a)*r,5+j%3*4,Math.sin(a)*r,.85+j%2*.48,j%3===0);}if(i===8){d3Block(g,iron,-9,3,19,24,5,7,.16);d3Pipe(g,[[-14,5,-5],[3,7,1],[15,4,9]],2.4,edge);}}
+ else if(i===5){d3Block(g,dark,0,12,0,56,9,31);d3Block(g,iron,0,28,0,51,22,32);
+ for(const s of [-1,1]){d3Block(g,edge,s*23,27,0,5,23,36);d3Block(g,edge,0,39,s*16,53,4,4);for(let j=0;j<2;j++){const x=s*19,z=(j-.5)*34;const t=d3P(g,'torus',rust,x,10,z,9,9,9);t.rotation.y=Math.PI/2;d3Axis(g,dark,[x-3,10,z],[x+3,10,z],7);for(let a=0;a<4;a++)d3Axis(g,edge,[x,10-Math.cos(a*1.57)*6,z-Math.sin(a*1.57)*6],[x,10+Math.cos(a*1.57)*6,z+Math.sin(a*1.57)*6],.9);}}for(let j=0;j<6;j++){const t=j*2.399;d3LavaRock(g,Math.cos(t)*17,40+j%2*5,Math.sin(t)*10,.8,j%3===0);}d3Pipe(g,[[-26,18,0],[-39,12,0],[-43,8,0]],2.8,edge);}
+ else if(i===6){d3Block(g,dark,0,5,0,55,10,40);d3Pipe(g,[[-22,10,0],[-22,58,0],[-12,70,0],[20,70,0],[20,16,0]],9,iron);d3Pipe(g,[[-14,12,15],[-14,43,15],[16,43,15],[16,12,15]],4.8,rust);d3P(g,'bevel',edge,-22,28,0,11,8,11);const v=d3P(g,'torus',edge,18,43,23,12,12,12);for(let j=0;j<4;j++){let a=j*Math.PI/2;d3Axis(g,edge,[18,43,23],[18+Math.cos(a)*12,43+Math.sin(a)*12,23],1.6);}d3EnvOrb(g,dark,18,43,24,3,3,2);}
+ else if(i===9){d3Block(g,stone,0,7,0,54,14,43);d3P(g,'column',iron,0,57,0,15,100,15,.06);for(let j=0;j<4;j++)d3P(g,'bevel',edge,0,19+j*22,0,17,5,17);d3P(g,'bevel',dark,0,107,0,20,9,20);d3EnvOrb(g,hot,0,113,0,9,2,9,0,true);d3Pipe(g,[[0,40,0],[23,40,0],[30,26,0],[30,10,0]],5,rust);}
+ else if(i===10){for(let y=0;y<3;y++)for(let j=0;j<4;j++){if(y===2&&j>=2)continue;d3Block(g,(y+j)%2?stone:iron,(j-1.5)*19+(y%2)*5,8+y*15,0,18,14,14);}d3Block(g,edge,-5,52,0,45,6,21);d3Pipe(g,[[-29,17,12],[-1,17,12],[12,28,12],[30,28,12]],4,rust);for(let j=0;j<3;j++)d3LavaRock(g,-18+j*18,3,15,.55,false);}
+ else{d3Block(g,dark,0,7,0,47,14,37);d3Prism(g,stone,0,55,0,19,56,15,-.05);d3Prism(g,iron,-4,86,0,12,30,10,.13);for(const s of [-1,1]){d3P(g,'gem',hot,s*12,52,12,3.2,11,2,.1,true);d3Block(g,edge,s*10,24,11,8,7,3,.5);}d3P(g,'gem',hot,0,78,14,5,12,3,0,true);for(let j=0;j<3;j++)d3LavaRock(g,-20+j*18,5,16,.63,true);}
+}
+function d3Candle(g,x,z,h,color='#e3d3ad',fire='#c2bee9'){
+ d3P(g,'cyl',color,x,h/2,z,2.1,h,2.1);d3EnvOrb(g,color,x+.4,h-2,z+1,2.1,2.4,2);d3P(g,'drop',fire,x,h+3,z,1.8,3.8,1.7,0,true);
+}
+function d3Grave(g,x,z,h,tilt=0){const stone='#777788',edge='#a09ba9',dark='#454453';
+ const a=d3Body(g);a.position.set(x,0,z);a.rotation.z=tilt;d3Block(a,dark,0,4,0,25,8,17);d3Block(a,stone,0,h*.49,0,22,h*.8,9);d3EnvOrb(a,stone,0,h*.89,0,11,9,4.7);d3EnvOrb(a,dark,0,h*.78,4.6,7,8,1.2);d3Block(a,edge,0,h*.77,6,2,9,1.4);d3Block(a,edge,0,h*.82,6,7,2,1.4);for(let j=0;j<3;j++)d3Block(a,dark,0,h*.37+j*4,5,9-j*2,1,1);
+}
+function d3CryptScenery(g,i){
+ const stone='#777687',edge='#a39dad',dark='#444354',bone='#c5bca8',spirit='#99c5c6';
+ if(i===0){d3Grave(g,0,0,67,.04);d3Candle(g,-19,13,9);d3Candle(g,15,11,14);}
+ else if(i===1||i===5){const large=i===5;d3Block(g,dark,0,6,0,85,12,47);d3Arch(g,stone,edge,0,8,78,116,19,!large);if(large){d3Block(g,stone,0,38,-12,58,65,14);d3Block(g,dark,0,34,9,32,50,2);for(let j=0;j<6;j++)d3Block(g,'#565064',-13+j*5,34,11,1.4,45,2);d3Block(g,edge,0,79,-6,63,9,29);d3Block(g,edge,0,115,-3,68,9,25);d3P(g,'gem','#b9a6c6',0,127,0,6,10,5);}for(const s of [-1,1]){d3Block(g,edge,s*32,7,14,23,6,19);d3Candle(g,s*28,24,15,'#d0c3ac','#b7c4ed');}}
+ else if(i===2){d3Block(g,dark,0,8,0,43,16,35);d3Block(g,edge,0,22,0,36,12,30);d3Prism(g,stone,0,61,0,17,55,14);d3P(g,'gem','#bfc0be',0,99,0,8,15,8);for(let j=0;j<4;j++)d3Block(g,edge,0,36+j*10,13,11-j,1.5,1.5,.04);}
+ else if(i===3||i===4){const large=i===4;d3Block(g,dark,0,5,0,large?78:60,10,38);d3Block(g,stone,0,17,0,large?71:53,16,34);d3Block(g,edge,0,31,0,large?72:53,10,36,i===3?.14:0);d3Block(g,stone,0,38,0,large?61:46,8,28,i===3?.14:0);if(large){d3EnvOrb(g,edge,-20,46,0,9,6,9);d3EnvOrb(g,stone,4,45,0,17,4,9);d3Block(g,dark,10,33,18,40,8,1.9);}else{d3Block(g,dark,20,23,10,15,10,18,.35);d3P(g,'rock',edge,29,8,15,10,6,8,.45);}for(let j=0;j<3;j++)d3Block(g,dark,-17+j*15,17,18,8,3,1,.1);}
+ else if(i===6){const wood='#56505b',hl='#928281';d3Branch(g,wood,[[0,0,0],[-6,27,0],[4,59,-2],[-9,97,0],[0,135,-5]],10,hl);for(let j=0;j<5;j++){const a=j*2.399,x=Math.cos(a)*26,z=Math.sin(a)*17,y=67+j%3*17;d3Branch(g,wood,[[0,y-16,0],[x*.5,y+7,z*.5],[x,y+30,z]],4,hl);d3Branch(g,wood,[[x*.5,y+8,z*.5],[x*1.25,y+12,z*.7],[x*1.5,y+16,z]],2,hl);}for(let j=0;j<5;j++){const a=j*1.26;d3Branch(g,wood,[[0,14,0],[Math.cos(a)*16,4,Math.sin(a)*12],[Math.cos(a)*26,0,Math.sin(a)*19]],4,hl);}d3Grass(g,15,9,.8,2);}
+ else if(i===7){d3Grave(g,-25,-5,47,.11);d3Grave(g,5,1,64,-.07);d3Grave(g,23,15,36,-.18);d3Candle(g,-12,21,8);d3Grass(g,18,-14,.7,2);}
+ else if(i===8){for(let j=0;j<8;j++){const a=j*2.399,x=Math.cos(a)*22,z=Math.sin(a)*14;d3Axis(g,bone,[x-5,2,z-2],[x+5,4,z+3],1.9);d3EnvOrb(g,bone,x-5,2,z-2,2.5,2.5,2.6);d3EnvOrb(g,bone,x+5,4,z+3,2.5,2.5,2.6);}d3Skull(g,-10,8,2,.72,bone,'#535160',.14);d3Skull(g,15,5,1,.58,bone,'#535160',-.4);}
+ else if(i===9){d3Block(g,dark,0,5,0,34,10,34);d3P(g,'bevel',stone,0,20,0,10,25,10);d3Block(g,edge,0,35,0,29,5,24);for(let j=0;j<7;j++){const a=j*2.399;d3Candle(g,Math.cos(a)*11,Math.sin(a)*8,17+j%3*9,'#e0d3b6','#c1bdeb');}d3P(g,'gem',spirit,0,64,0,5,8,5,0,true);}
+ else if(i===10){d3Block(g,dark,0,5,0,65,10,37);const a=d3Body(g);a.position.set(-10,13,0);a.rotation.z=-1.15;d3Block(a,stone,0,20,0,23,39,15);d3EnvOrb(a,edge,0,46,0,12,13,9);d3Block(a,dark,0,45,8,13,4,2);d3Block(a,edge,0,31,7,19,6,5);d3P(g,'rock',stone,22,9,11,13,8,10);d3Candle(g,-17,15,7);}
+ else{d3Block(g,dark,0,6,0,42,12,35);d3P(g,'bevel',stone,0,19,0,17,14,16);d3P(g,'bell','#796f86',0,46,0,21,27,19,Math.PI);d3P(g,'bevel',edge,0,66,0,19,6,17);d3P(g,'cap',stone,0,73,0,18,13,16);d3P(g,'gem',spirit,0,88,0,5,10,5,0,true);d3P(g,'gem',spirit,0,47,16,5,8,2,0,true);for(const s of [-1,1])d3Candle(g,s*19,13,9,'#cfc4b1','#96c8d1');}
+}
+function d3CrystalCluster(g,x,z,s=1,n=5){const c=['#536f9c','#719cb6','#95c5cc','#ae9bcc'];
+ d3P(g,'rock','#3f4964',x,5*s,z,22*s,6*s,17*s,.1);
+ for(let j=0;j<n;j++){const a=j*2.399,r=(j===0?0:8+j%3*3)*s,h=(j===0?49:15+j%3*11)*s;d3Prism(g,c[j%4],x+Math.cos(a)*r,h*.56,z+Math.sin(a)*r,(j===0?9:5+j%2)*s,h*.6,(j===0?9:5)*s,(j-2)*.15);if(j%2===0)d3Prism(g,'#c6dfe0',x+Math.cos(a)*r-2*s,h*.76,z+Math.sin(a)*r+3*s,2.1*s,h*.32,2.1*s,(j-2)*.15,true);}
+}
+function d3RiftScenery(g,i){
+ const stone='#5f708d',dark='#394661',edge='#99a8c1',aqua='#91d3d5',pink='#b6a1d8',gold='#bdb7a5';
+ if(i===0||i===7){d3CrystalCluster(g,0,0,i===0?1.75:1.2,i===0?6:7);if(i===0)d3Prism(g,'#7b9fc0',-10,64,-8,10,54,8,.23);}
+ else if(i===1||i===4){d3Block(g,dark,0,5,0,89,10,42);d3Arch(g,stone,edge,0,0,82,116,16,i===1);for(const s of [-1,1]){d3Block(g,dark,s*35,7,0,30,11,32);d3Prism(g,aqua,s*35,46,10,5,22,5,s*.15,true);d3Prism(g,pink,s*34,99,0,6,20,6,s*-.32);d3Prism(g,stone,s*44,21,4,7,23,6,s*-.20);}if(i===4){d3Prism(g,aqua,0,119,0,8,18,7,0,true);}}
+ else if(i===2||i===6){d3Block(g,dark,0,6,0,40,12,32);d3Block(g,edge,0,15,0,31,7,26);if(i===2){d3Prism(g,stone,-5,41,0,13,36,12,-.2);d3Prism(g,edge,6,77,0,10,25,10,.32);d3Prism(g,aqua,-2,113,0,5,16,5,-.35,true);d3Prism(g,pink,18,55,2,3,10,3,.51);}else{d3Prism(g,stone,0,57,0,15,55,13,.06);d3Prism(g,pink,0,102,0,7,23,7,.12,true);}for(let j=0;j<3;j++){d3Block(g,edge,0,36+j*16,12,12-j*2,2,2,.4);d3P(g,'gem',aqua,0,42+j*16,13,2.6,5,1.4,0,true);}}
+ else if(i===3){d3CrystalCluster(g,0,0,.72,5);d3P(g,'rock',stone,12,7,3,15,9,12,.22);}
+ else if(i===5){d3Block(g,dark,0,6,0,44,12,37);d3P(g,'column',stone,0,26,0,12,31,12);d3P(g,'bevel',edge,0,43,0,18,7,18);d3EnvOrb(g,dark,0,74,0,16,16,16);d3EnvOrb(g,'#a3c9dc',0,74,0,10,10,10,0,true);
+ for(let j=0;j<3;j++){const r=d3P(g,'torus',j===1?gold:edge,0,74,0,25+j*6,25+j*6,25+j*6);r.rotation.set(.46+j*.67,.32+j*.80,.5+j*.68);for(let t=0;t<4;t++){let a=t*1.57+j*.2;d3P(g,'gem',j%2?pink:aqua,Math.cos(a)*(22+j*5),74+Math.sin(a)*(22+j*5),0,2.3,4,2.3,0,false);}}}
+ else if(i===8){d3P(g,'column',dark,0,5,0,35,10,30);d3P(g,'column',stone,0,12,0,30,6,27);const ring=d3P(g,'torus',edge,0,16,0,23,23,23);ring.rotation.x=Math.PI/2;for(let j=0;j<6;j++){let a=j*Math.PI/3;d3Prism(g,stone,Math.cos(a)*24,25,Math.sin(a)*20,4,15,4,.1);d3P(g,'gem',aqua,Math.cos(a)*24,37,Math.sin(a)*20,3,5,3,0,true);}d3Prism(g,pink,0,26,0,9,17,9,0,true);}
+ else if(i===9){for(let j=0;j<4;j++){const x=-25+j*17;d3Block(g,j%2?stone:dark,x,7+j*6,0,17,9,44,-.05);}for(const s of [-1,1]){d3Block(g,edge,-30,23,s*20,36,5,5);d3Prism(g,stone,-42,23,s*20,5,16,5);d3P(g,'rock',dark,31,8,s*10,13,7,11,.3);}d3CrystalCluster(g,26,3,.48,3);}
+ else if(i===10){for(const s of [-1,1]){d3Block(g,dark,s*17,6,0,29,12,29);d3P(g,'column',stone,s*17,33,0,11,47,11,s*.05);d3P(g,'bevel',edge,s*17,59,0,14,8,14);d3Prism(g,stone,s*17,80,0,11,18,11,s*.16);}d3Prism(g,aqua,0,74,0,5,18,5,.08,true);d3Prism(g,pink,-12,113,0,5,12,5,.44);}
+ else{d3Block(g,dark,0,6,0,45,12,40);d3Block(g,stone,0,25,0,24,29,20);d3P(g,'bevel',edge,0,44,0,17,8,15);for(let j=0;j<9;j++){const a=(-1.25+j*.28)*Math.PI;d3Prism(g,j%3?stone:edge,Math.cos(a)*25,79+Math.sin(a)*25,0,7,13,7,-a+Math.PI/2);}d3Prism(g,aqua,0,82,4,7,17,7,0,true);d3P(g,'gem',pink,0,55,10,3,7,3,0,true);}
+}
+/* Static model grouping: flatten every immobile part to its root and merge
+   by material. Preserve shadow as its own transparent draw. */
+function d3FlattenScenery(root){
+ root.updateMatrixWorld(true);const inv=root.matrixWorld.clone().invert(),buckets=new Map(),p=new THREE.Vector3(),n=new THREE.Vector3(),normal=new THREE.Matrix3(),matrix=new THREE.Matrix4();
+ root.traverse(o=>{if(!o.isMesh||o.material===delve3D.shadowMat)return;let bucket=buckets.get(o.material);if(!bucket){bucket={pos:[],norm:[]};buckets.set(o.material,bucket);}
+ matrix.multiplyMatrices(inv,o.matrixWorld);normal.getNormalMatrix(matrix);const geo=o.geometry,v=geo.attributes.position,ns=geo.attributes.normal,idx=geo.index,count=idx?idx.count:v.count;
+ for(let j=0;j<count;j++){const i=idx?idx.getX(j):j;p.fromBufferAttribute(v,i).applyMatrix4(matrix);n.fromBufferAttribute(ns,i).applyMatrix3(normal).normalize();bucket.pos.push(p.x,p.y,p.z);bucket.norm.push(n.x,n.y,n.z);}
+ });
+ for(const child of [...root.children])if(!(child.isMesh&&child.material===delve3D.shadowMat))root.remove(child);
+ for(const [mat,b] of buckets){const geo=new THREE.BufferGeometry();geo.setAttribute('position',new THREE.Float32BufferAttribute(b.pos,3));geo.setAttribute('normal',new THREE.Float32BufferAttribute(b.norm,3));geo.computeBoundingSphere();root.add(new THREE.Mesh(geo,mat));}
+ return root;
+}
+function d3Scenery(k,o){
+ d3EnvGeo();const root=new THREE.Group(),i=Math.max(0,Math.min(11,o.index|0));d3Shadow(root,91,63);const g=d3Body(root);
+ [d3Overgrowth,d3Embervault,d3CryptScenery,d3RiftScenery][k](g,i);
+ // The landmark's immediate context connects it to the terrain. Keep all
+ // auxiliary geometry low so the existing obstacle silhouette remains clear.
+ for(let j=0;j<4;j++){const a=j*2.399+i*.64,r=24+j%2*7,x=Math.cos(a)*r,z=Math.sin(a)*r*.73;
+  if(k===0){d3MossPatch(g,x,.4,z,.52);if(j%2===0)d3Grass(g,x,z,.72);else d3Flower(g,x,z,.62,'#d4b778');}
+  else if(k===1)d3LavaRock(g,x,2,z,.33,j===0&&[0,4,8,11].includes(i));
+  else if(k===2){if(j%2===0)d3P(g,'rock','#666574',x,2,z,6,3,5,.2);else d3Block(g,'#8c8797',x,1.5,z,8,2.5,6,.3);}
+  else d3Prism(g,j%2?'#8497b9':'#8dafc1',x,3+j%2*2,z,3,5+j%2*3,3,.17*(j-1));
+ }
+ const b=new THREE.Box3().setFromObject(g,true),size=b.getSize(new THREE.Vector3());const tall=b.max.y>65,hFactor=tall?1.20:1.0;
+ g.scale.y=hFactor;root.userData={name:D3_ENV_NAMES[k][i],height:b.max.y*hFactor,width:size.x,depth:size.z,kind:k,index:i};
+
+ root.scale.setScalar(o.s||1);root.rotation.y=(i*1.7+(o.x||0)*.003)%6.28;return root;
+}
+function d3CachedScenery(k,o){const i=Math.max(0,Math.min(11,o.index|0)),key='landmark:'+k+':'+i,d=delve3D;
+ if(!d.models.has(key)){const m=d3Scenery(k,{index:i,s:1,x:0});m.rotation.y=0;d3FlattenScenery(m);d.models.set(key,m);}
+ const model=d3CloneModel(d.models.get(key));model.scale.setScalar(o.s||1);model.rotation.y=(i*1.7+(o.x||0)*.003)%6.28;d3LandmarkPool(model,k,i);return model;
+}
+function d3LandmarkPool(model,k,i){
+ const d=delve3D;if(!d.renderer||typeof document==='undefined')return;
+ const luminous=[[],[0,4,9,11],[5,9,11],[0,4,5,6,7,8,11]][k];if(!luminous.includes(i))return;
+ if(!d.lightTexture){const c=document.createElement('canvas');c.width=c.height=64;const g=c.getContext('2d'),r=g.createRadialGradient(32,32,1,32,32,32);r.addColorStop(0,'rgba(255,255,255,.8)');r.addColorStop(.35,'rgba(255,255,255,.3)');r.addColorStop(1,'rgba(255,255,255,0)');g.fillStyle=r;g.fillRect(0,0,64,64);d.lightTexture=new THREE.CanvasTexture(c);d.lightMats=new Map();}
+ if(!d.lightMats.has(k))d.lightMats.set(k,new THREE.MeshBasicMaterial({map:d.lightTexture,color:[0xc8df9b,0xff994d,0x9bc6e4,0x93c6dc][k],transparent:true,depthWrite:false,blending:THREE.AdditiveBlending,opacity:k===1?.26:.17}));
+ const m=new THREE.Mesh(d.geo.plane,d.lightMats.get(k));m.rotation.x=-Math.PI/2;m.position.y=.07;m.scale.set(111,84,1);model.add(m);
+}
+function d3Decal(k,o){
+ d3EnvGeo();const g=new THREE.Group(),i=o.index%3;
+ if(k===0){if(i===0){for(let j=0;j<5;j++){let a=j*2.399;d3Branch(g,'#725b43',[[0,1,0],[Math.cos(a)*12,3,Math.sin(a)*10],[Math.cos(a)*24,0.9,Math.sin(a)*17]],2,'#a28c62');}}else if(i===1){for(let j=0;j<5;j++){let a=j*2.399;d3Grass(g,Math.cos(a)*15,Math.sin(a)*12,.6+j%2*.3);if(j%2===0)d3Flower(g,Math.cos(a)*17,Math.sin(a)*13,.62,'#d4bd79');}}else{d3MossPatch(g,0,1,0,1.1);d3Fern(g,-12,3,.7);d3Fern(g,14,1,.6,1);}}
+ else if(k===1){for(let j=0;j<7;j++){let a=j*2.399,r=8+j%3*6;if(i===2)d3Block(g,j%2?'#7f6455':'#615353',Math.cos(a)*r,1.6,Math.sin(a)*r,9,3,7,a*.12);else d3LavaRock(g,Math.cos(a)*r,2.6,Math.sin(a)*r,.3+j%2*.13,i===1&&j%4===0);}}
+ else if(k===2){for(let j=0;j<5;j++){const a=j*2.399,x=Math.cos(a)*17,z=Math.sin(a)*13;if(i===0){d3Axis(g,'#c0b29e',[x-3,1.5,z-3],[x+4,2,z+3],1.15);d3EnvOrb(g,'#c0b29e',x-3,1.5,z-3,1.8,1.5,1.8);}else if(i===1)d3Block(g,'#7c7787',x,1.2,z,9,2,6,.1);else d3Grass(g,x,z,.5,2);}}
+ else{for(let j=0;j<6;j++){const a=j*2.4,r=9+j%3*6;if(i===1)d3Block(g,j%2?'#7686a3':'#596d8c',Math.cos(a)*r,1.3,Math.sin(a)*r,9,2,7,a*.2);else d3Prism(g,['#768eb3','#a198bf','#82a9be'][j%3],Math.cos(a)*r,3+j%2*2,Math.sin(a)*r,2.5,4+j%2*2,2.5,a*.3);}}
+ return g;
+}
+function d3CachedDecal(k,o){const d=delve3D,key='decal:'+k+':'+o.index;if(!d.models.has(key)){let m=d3Decal(k,o);d3FlattenScenery(m);d.models.set(key,m);}const m=d3CloneModel(d.models.get(key));m.rotation.y=o.angle||0;m.scale.setScalar(o.s||1);return m;}
+function d3SceneryOccludes(model,o,p,enemies){
+ if(!model.userData.height)return false;
+ const height=model.userData.height*model.scale.y*Math.cos(DELVE_3D_ELEVATION),width=Math.max(model.userData.width,model.userData.depth)*model.scale.x;
+ if(height<28)return false;
+ const covers=a=>{const foot=a===p?a.y+13:a.y+(a.rad||12)*.65;return foot<o.y+8&&foot>o.y-height-16&&Math.abs(a.x-o.x)<width*.44+8;};
+ return covers(p)||enemies.some(covers);
+}
+/* Low visual-only clusters fill the positive space between landmarks. A sparse
+   grid has a finite active window and never participates in collision queries. */
+function d3DressingModel(k,variant,stage){
+ const g=new THREE.Group(),s=.87+variant%3*.20;d3EnvGeo();
+ if(k===0){
+  if(variant===0){for(let j=0;j<4;j++)d3Grass(g,-12+j*8,Math.sin(j*1.5)*7,s*.92);for(let j=0;j<4;j++)d3Flower(g,-10+j*7,7*Math.cos(j),s*.82,j%2?'#e8d6a2':'#d1ab69');}
+  else if(variant===1){d3Fern(g,-6,0,s*.8,stage===3?1:0);d3Fern(g,8,7,s*.67);d3MossPatch(g,0,1,2,s*.85);}
+  else if(variant===2){for(let j=0;j<3;j++)d3P(g,'rock','#72806a',-9+j*8,4-j%2,2+j%2*6,6*s,4*s,5*s,.2);d3Grass(g,6,4,s*.8);d3EnvMushroom(g,-6,0,-4,s*.45,stage===3?'#b98c6e':'#c27d62');}
+  else if(variant===3){for(let j=0;j<6;j++){const a=j*2.399,r=6+j%2*8;d3P(g,'rock',['#4e754d','#759751','#8da961'][j%3],Math.cos(a)*r,5+j%2*4,Math.sin(a)*r,7*s,5*s,6*s,.2);}d3Grass(g,12,4,.8);}
+  else if(variant===4){for(let j=0;j<4;j++){const a=j*2.399,r=5+j%2*6;d3EnvMushroom(g,Math.cos(a)*r,0,Math.sin(a)*r,.45+j%3*.16,['#b85f5a','#c68d65','#d0aa70'][j%3]);}d3Grass(g,-12,8,.8);}
+  else{d3Fern(g,0,0,.9,1);for(let j=0;j<3;j++)d3Flower(g,Math.cos(j*2.4)*8,Math.sin(j*2.4)*9,.9,'#c9c9ab');}
+ }else if(k===1){
+  if(variant===0){for(let i=0;i<6;i++){let a=i*2.4;d3LavaRock(g,Math.cos(a)*13,2,Math.sin(a)*9,s*.38+i%2*.2,false);}}
+  else if(variant===1){for(let i=0;i<4;i++)d3Block(g,i%2?'#8c6b58':'#635152',-12+i*8,1.8,2-i*3,10*s,3.4*s,8*s,.17);d3Grass(g,4,6,s*.55,1);}
+  else if(variant===2){d3LavaRock(g,-6,4,0,s*.59,stage===3);d3P(g,'rock','#7a5d57',8,3,-4,8,3,6,.2);d3LavaRock(g,3,3,9,.45,false);}
+  else if(variant===3){d3Block(g,'#4c4040',0,3,0,26,6,18);for(let j=0;j<5;j++)d3Block(g,'#9a745d',-10+j*5,6,0,2,2,17);d3LavaRock(g,14,4,-3,.38,false);}
+  else if(variant===4){for(let j=0;j<4;j++){const x=-12+j*8;d3P(g,'column','#4c4148',x,4+j%3*3,0,4,8+j%3*6,4,.08);d3P(g,'rock','#a17d61',x,8+j%3*6,0,4,2,4);}}
+  else{d3Pipe(g,[[-12,4,-4],[2,4,-4],[8,7,4],[15,7,4]],2.5,'#96705a');d3LavaRock(g,-4,3,7,.48,false);}
+ }else if(k===2){
+  if(variant===0){d3Grass(g,-6,0,s*.85,2);d3Grass(g,7,6,s*.58,2);d3P(g,'rock','#686778',7,3,4,7*s,3*s,5*s);}
+  else if(variant===1){for(let j=0;j<3;j++){const x=-8+j*8,z=j%2*6;d3Axis(g,'#aa9f91',[x-5,1.5,z-3],[x+5,2,z+5],1.5*s);d3EnvOrb(g,'#bbae9c',x-5,2,z-3,2,2,2);}}
+  else if(variant===2){for(let j=0;j<4;j++)d3Block(g,j%2?'#847c91':'#5d5c70',-12+j*9,2.8,j%2*5,10*s,4*s,8*s,.1*j);}
+  else if(variant===3){d3Block(g,'#535263',0,2,0,23,4,18);for(let j=0;j<4;j++)d3Candle(g,-8+j*5,j%2*4,5+j%3*3,'#c7bda8','#b7c7da');}
+  else if(variant===4){d3Block(g,'#565668',0,3,0,21,6,17);const b=d3Block(g,'#828092',0,10,0,13,16,8,-.35);d3Block(g,'#a19bac',-2,15,5,8,2,1,-.35);d3Grass(g,10,4,.7,2);}
+  else{d3Skull(g,-4,4,0,.38,'#c1b59f','#514b64',.3);d3Grass(g,8,1,s*.66,2);}
+ }else{
+  if(variant===0){for(let j=0;j<3;j++)d3Prism(g,['#799ab9','#8791b0','#b0a4c6'][j],-9+j*9,5+j%2*3,3-j%2*5,3*s,8*s+j%2*4,3*s,.11*(j-1));}
+  else if(variant===1){for(let j=0;j<4;j++)d3Block(g,j%2?'#7b91ac':'#5c7395',-12+j*8,2.5,2-j*3,10*s,4,8*s,.12*j);}
+  else if(variant===2){d3P(g,'rock','#566c88',-4,3,0,8,4,6,.2);d3Prism(g,'#94b9ce',8,5,-2,3.8*s,8*s,3.8*s,.24);d3Prism(g,'#8e88b5',-8,4,7,3,6,3,-.2);}
+  else if(variant===3){d3CrystalCluster(g,0,0,.46,4);}
+  else if(variant===4){d3Block(g,'#465871',0,2,0,25,4,20);d3Block(g,'#8494ad',0,6,0,19,4,15);d3Prism(g,'#9ea7cd',0,11,0,4,8,4,.14);}
+  else{for(let j=0;j<4;j++){const a=j*2.399;d3Prism(g,j%2?'#9ca9c9':'#7a94b5',Math.cos(a)*9,5+j%2*4,Math.sin(a)*7,3.1,7+j%2*4,3.1,.25);}}
+ }
+ d3FlattenScenery(g);return g;
+}
+/* Instanced world detail. Each variant/material is submitted once for the active
+   viewport, rather than once per tuft. Rebuild only when the visible grid changes. */
+function d3RebuildDressingInstances(d){
+ for(const m of [...d.dressing.children]){d.dressing.remove(m);if(m.isInstancedMesh)m.dispose();}
+ const buckets=new Map();
+ for(const model of d.dressingMap.values()){model.updateMatrixWorld(true);model.traverse(o=>{if(!o.isMesh)return;const key=o.geometry.uuid+':'+o.material.uuid;let b=buckets.get(key);if(!b){b={geo:o.geometry,mat:o.material,matrices:[]};buckets.set(key,b);}b.matrices.push(o.matrixWorld.clone());});}
+ for(const b of buckets.values()){const m=new THREE.InstancedMesh(b.geo,b.mat,b.matrices.length);b.matrices.forEach((matrix,i)=>m.setMatrixAt(i,matrix));m.instanceMatrix.needsUpdate=true;m.computeBoundingSphere();d.dressing.add(m);}
+}
+function d3WorldDressing(d,k,stage,w,h){
+ const step=111,west=Math.floor((game.camX-w/2-36)/step),east=Math.floor((game.camX+w/2+36)/step),north=Math.floor((game.camY-h/2-38)/step),south=Math.floor((game.camY+h/2+38)/step),active=new Set();let dirty=false;
+ for(let x=west;x<=east;x++)for(let y=north;y<=south;y++){
+  // Ground cover is intentionally absent from the spawn clearing. Small tufts
+  // may be crossed freely; never a new invisible obstacle.
+  const id=x+':'+y,rx=d3Hash(x,y,k*11+stage),ry=d3Hash(y,x,k*31+stage),wx=(x+.22+rx*.56)*step,wy=(y+.18+ry*.64)*step;
+  if(d3Hash(x,y,k*13+stage)<.29||Math.hypot(wx,wy)<77)continue;active.add(id);
+  let model=d.dressingMap.get(id);if(!model){const v=Math.floor(d3Hash(x,y,stage*11+k)*6),key='dressing:'+k+':'+stage+':'+v;if(!d.models.has(key))d.models.set(key,d3DressingModel(k,v,stage));model=d3CloneModel(d.models.get(key));d3SetPosition(model,wx,wy);model.rotation.y=d3Hash(x,y,13)*6.28;d.dressingMap.set(id,model);dirty=true;}
+ }
+ for(const [id,m] of d.dressingMap)if(!active.has(id)){d.dressingMap.delete(id);dirty=true;}
+ if(dirty)d3RebuildDressingInstances(d);
+}
+/* World-locked painterly floor. The cellular stone shapes are periodic so no
+   seams flash as the camera moves. Hand-authored material treatments differ
+   across all twelve depth bands; all highlights stay beneath mechanic contrast. */
+function d3GroundTexture(kind,stage){
+ const d=delve3D,key='ground:'+kind+':'+stage;if(d.textures.has(key))return d.textures.get(key);
+ const p=D3_ENV_PALETTES[kind][stage-1],S=768,c=document.createElement('canvas');c.width=c.height=S;const g=c.getContext('2d'),seed=(x,y,z=0)=>d3Hash(x,y,z+kind*87+stage*31);
+ const color=h=>[1,3,5].map(i=>parseInt(h.slice(i,i+2),16)),rgb=a=>'rgb('+a.map(x=>Math.round(x)).join(',')+')',mix=(a,b,t)=>a.map((v,i)=>v+(b[i]-v)*t),low=color(p.dark),mid=color(p.floor),high=color(p.stone),N=8;
+ const periodic=(x,y,n)=>{let a=Math.floor(x),b=Math.floor(y),u=x-a,v=y-b;u=u*u*(3-2*u);v=v*v*(3-2*v);let f=(i,j)=>seed((i%n+n)%n,(j%n+n)%n,n);return (1-v)*(f(a,b)*(1-u)+f(a+1,b)*u)+v*(f(a,b+1)*(1-u)+f(a+1,b+1)*u);};
+ const img=g.createImageData(S,S);
+ for(let y=0;y<S;y++)for(let x=0;x<S;x++){
+  let n=periodic(x/S*8,y/S*8,8)*.58+periodic(x/S*32,y/S*32,32)*.25+periodic(x/S*128,y/S*128,128)*.10+seed(x,y,3)*.07;
+  let f=Math.max(0,Math.min(1,(n-.18)/.67)),k=(y*S+x)*4,t=f<.48?mix(low,mid,f/.48):mix(mid,high,(f-.48)/.52*.68);
+  if(kind===0&&stage===1){const path=.5+.5*Math.sin(x/S*Math.PI*2+Math.sin(y/S*6.283)*1.6);t=mix(t,[129,117,88],Math.max(0,(path-.77)*2.4));}
+  for(let i=0;i<3;i++)img.data[k+i]=t[i];img.data[k+3]=255;
+ }
+ g.putImageData(img,0,0);
+ // Native tile vertices, with periodic Voronoi cells: no repetitive ruler grid.
+ function clip(poly,nx,ny,b){const out=[];for(let j=0;j<poly.length;j++){const a=poly[j],z=poly[(j+1)%poly.length],da=nx*a[0]+ny*a[1]-b,dz=nx*z[0]+ny*z[1]-b;if(da<=0)out.push(a);if((da<=0)!==(dz<=0)){const t=da/(da-dz);out.push([a[0]+(z[0]-a[0])*t,a[1]+(z[1]-a[1])*t]);}}return out;}
+ function cell(x,y,n){const a=(x%n+n)%n,b=(y%n+n)%n,q=S/n;return [(x+.12+seed(a,b,22)*.76)*q,(y+.12+seed(a,b,23)*.76)*q];}
+ function polyPath(poly){g.beginPath();poly.forEach((a,j)=>j?g.lineTo(...a):g.moveTo(...a));g.closePath();}
+ function strokeEdge(poly,stroke,alpha,width){g.strokeStyle=stroke;g.globalAlpha=alpha;g.lineWidth=width;polyPath(poly);g.stroke();}
+ function stone(poly,cx,cy,r,key){
+  if(poly.length<3)return;
+  const shrink=poly.map(v=>[cx+(v[0]-cx)*.94,cy+(v[1]-cy)*.94]);g.globalAlpha=.70;g.fillStyle=p.dark;polyPath(poly);g.fill();
+  const base=mix(mid,high,.24+r*.39);g.fillStyle=rgb(base);g.globalAlpha=.91;polyPath(shrink);g.fill();
+  // Sparse interior gradient, darker lower edge, hand-painted planes.
+  const grad=g.createLinearGradient(cx-40,cy-40,cx+40,cy+45);grad.addColorStop(0,'rgba(255,242,217,.10)');grad.addColorStop(.52,'rgba(255,255,255,0)');grad.addColorStop(1,'rgba(20,20,36,.24)');g.fillStyle=grad;polyPath(shrink);g.fill();
+  g.save();polyPath(shrink);g.clip();g.globalAlpha=.13;g.lineWidth=1.2;g.strokeStyle=p.trim;
+  for(let i=0;i<9;i++){const xx=cx+(seed(key,i,90)-.5)*80,yy=cy+(seed(i,key,91)-.5)*70;g.beginPath();g.moveTo(xx,yy);g.lineTo(xx+3+seed(i,key,93)*11,yy+seed(key,i,94)*3);g.stroke();}
+  g.restore();
+  strokeEdge(shrink,p.trim,.29,1.6);if(r<.58){const a=shrink[Math.floor(r*shrink.length)],b=shrink[(Math.floor(r*shrink.length)+2)%shrink.length];g.lineWidth=1.4;g.strokeStyle=p.dark;g.globalAlpha=.62;g.beginPath();g.moveTo(...a);g.lineTo(cx*.65+a[0]*.35,cy*.6+a[1]*.4);g.lineTo(cx+(b[0]-cx)*.18,cy+(b[1]-cy)*.19);g.stroke();}
+ }
+ if(kind===1&&stage!==2||kind===3||kind===0&&stage>1){
+  const n=kind===3?(stage===3?4:5):kind===0?8:stage===3?7:8,q=S/n;
+  for(let y=-1;y<=n;y++)for(let x=-1;x<=n;x++){const [cx,cy]=cell(x,y,n),key=((x%n+n)%n)+n*((y%n+n)%n),r=seed(key,2,31);if(kind===0&&r<(stage===2?.49:.31))continue;let poly=[[cx-2*q,cy-2*q],[cx+2*q,cy-2*q],[cx+2*q,cy+2*q],[cx-2*q,cy+2*q]];
+   for(let dy=-2;dy<=2;dy++)for(let dx=-2;dx<=2;dx++){if(!dx&&!dy)continue;const [px,py]=cell(x+dx,y+dy,n),nx=px-cx,ny=py-cy;poly=clip(poly,nx,ny,(px*px+py*py-cx*cx-cy*cy)/2);}
+   stone(poly,cx,cy,r,key);
+   if(kind===1&&stage===3&&r>.69&&poly.length>2){const a=poly[0],b=poly[1],m=[(a[0]+b[0])*.5,(a[1]+b[1])*.5];g.globalAlpha=.45;g.strokeStyle='#a46648';g.lineWidth=2.8;g.beginPath();g.moveTo(...a);g.lineTo(...m);g.lineTo(m[0]+(cx-m[0])*.18,m[1]+(cy-m[1])*.18);g.stroke();}
+   if(kind===3&&r>.36){g.globalAlpha=.22;g.strokeStyle='#b7b6d0';g.lineWidth=1.4;g.beginPath();g.moveTo(cx-17,cy);g.lineTo(cx,cy-20);g.lineTo(cx+17,cy);g.lineTo(cx,cy+20);g.closePath();g.stroke();g.globalAlpha=.16;g.beginPath();g.moveTo(cx-8,cy);g.lineTo(cx+8,cy);g.moveTo(cx,cy-10);g.lineTo(cx,cy+10);g.stroke();}
+  }
+ }else if(kind===2||kind===1&&stage===2){
+  const rows=kind===2&&stage===3?8:12,cols=kind===2&&stage===3?6:8,cw=S/cols,ch=S/rows;
+  for(let y=-1;y<=rows;y++)for(let x=-1;x<=cols;x++){const idx=((y%rows+rows)%rows)*cols+(x%cols+cols)%cols,r=seed(idx,5),px=x*cw+(y%2)*cw/2,py=y*ch;if(kind===2&&stage===1&&r<.26)continue;
+   const poly=[[px+3,py+8],[px+cw-8,py+3],[px+cw-2,py+12],[px+cw-4,py+ch-5],[px+5,py+ch-3],[px+2,py+ch-12]];
+   stone(poly,px+cw/2,py+ch/2,r,idx);if(kind===1&&r>.73){for(let j=0;j<6;j++){g.globalAlpha=.45;g.fillStyle=p.dark;g.fillRect(px+19+j*9,py+17,4,30);}g.globalAlpha=.34;g.strokeStyle=p.trim;g.strokeRect(px+14,py+12,66,41);}
+   if(kind===2&&stage===3&&r>.66){g.strokeStyle='#a398b0';g.globalAlpha=.24;g.lineWidth=2;g.strokeRect(px+13,py+12,cw-27,ch-24);g.beginPath();g.moveTo(px+cw/2,py+12);g.lineTo(px+cw-14,py+ch/2);g.lineTo(px+cw/2,py+ch-12);g.lineTo(px+13,py+ch/2);g.closePath();g.stroke();}
+  }
+ }
+ if(kind===0){
+  // Painted moss groups, leaves and little fern strokes: not photo-noise.
+  for(let i=0;i<320;i++){const x=seed(i,8)*S,y=seed(i,9)*S,n=periodic(x/S*N,y/S*N,N);if(n<.47)continue;const r=4+seed(i,12)*14;g.globalAlpha=.28;g.fillStyle=['#4f7248','#6c8c50','#8b9a5f','#3c593d'][i%4];g.beginPath();for(let j=0;j<8;j++){let a=j*Math.PI/4,t=r*(.65+seed(i,j,37)*.5);const xx=x+Math.cos(a)*t,yy=y+Math.sin(a)*t*.61;j?g.lineTo(xx,yy):g.moveTo(xx,yy);}g.closePath();g.fill();}
+  for(let i=0;i<380;i++){const x=seed(i,41)*S,y=seed(i,42)*S,a=seed(i,43)*6.28;g.save();g.translate(x,y);g.rotate(a);g.globalAlpha=.46;g.fillStyle=['#7c9157','#b8a16d','#526b43','#96965c'][i%4];g.beginPath();g.moveTo(-3,0);g.quadraticCurveTo(1,-3.8,7,0);g.quadraticCurveTo(2,3.8,-3,0);g.fill();g.globalAlpha=.26;g.strokeStyle='#3c4a35';g.lineWidth=.7;g.beginPath();g.moveTo(-2,0);g.lineTo(6,0);g.stroke();g.restore();}
+ }else{
+  for(let i=0;i<740;i++){const x=seed(i,51)*S,y=seed(i,52)*S;g.globalAlpha=.13+seed(i,54)*.15;g.fillStyle=i%4?p.trim:p.dark;const r=1+seed(i,55)*2.3;g.beginPath();g.moveTo(x-r,y);g.lineTo(x,y-r*.75);g.lineTo(x+r,y+.5);g.lineTo(x+.4,y+r*.7);g.closePath();g.fill();}
+ }
+ if(kind===3){for(let i=0;i<190;i++){const x=seed(i,73)*S,y=seed(i,74)*S;g.globalAlpha=.16;g.fillStyle=i%3?'#b2c5da':'#a9a2cd';g.fillRect(x,y,1.5,1.5);}}
+ g.globalAlpha=1;const tex=new THREE.CanvasTexture(c);tex.wrapS=tex.wrapT=THREE.RepeatWrapping;tex.colorSpace=THREE.SRGBColorSpace;tex.anisotropy=2;d.textures.set(key,tex);return tex;
+}
+/* Subtle atmospheric drifting particles. Never bright, large, or interactive. */
+function d3SetupAtmosphere(d,k,stage){
+ if(d.air){d.scene.remove(d.air);d.air.geometry.dispose();d.air.material.dispose();}
+ const count=42,pos=new Float32Array(count*3),q=new THREE.BufferGeometry();q.setAttribute('position',new THREE.BufferAttribute(pos,3));
+ if(!d.airTexture){const c=document.createElement('canvas');c.width=c.height=32;const ctx=c.getContext('2d'),r=ctx.createRadialGradient(16,16,1,16,16,15);r.addColorStop(0,'rgba(255,255,255,.90)');r.addColorStop(.32,'rgba(255,255,255,.55)');r.addColorStop(1,'rgba(255,255,255,0)');ctx.fillStyle=r;ctx.fillRect(0,0,32,32);d.airTexture=new THREE.CanvasTexture(c);}
+ const mat=new THREE.PointsMaterial({color:[0xd6e6a7,0xe9a06f,0xb7c0d5,0xa9cbdc][k],size:[3.5,3.8,3.1,3.2][k],map:d.airTexture,opacity:.28+stage*.035,transparent:true,depthWrite:false,sizeAttenuation:false});d.air=new THREE.Points(q,mat);d.air.frustumCulled=false;d.scene.add(d.air);
+}
+function d3UpdateAtmosphere(d,w,h){
+ if(!d.air)return;const t=reducedMotion()?0:game.frame,a=d.air.geometry.attributes.position,rangeX=w+110,rangeZ=(h+170)*DELVE_3D_Z,wrap=(v,r)=>((v%r)+r)%r-r/2;
+ for(let i=0;i<a.count;i++){const x=game.camX+wrap(d3Hash(i,4)*rangeX+t*(2+i%4)*.47,rangeX),z=game.camY*DELVE_3D_Z+wrap(d3Hash(i,8)*rangeZ+t*(i%3-1)*.36,rangeZ);a.setXYZ(i,x,5+d3Hash(i,13)*35+Math.sin(t*.42+i)*3,z);}
+ a.needsUpdate=true;
+}

@@ -4,21 +4,24 @@
 const fs=require('node:fs'),path=require('node:path'),vm=require('node:vm'),THREE=require('three');
 const filename=process.argv[2];if(!filename)throw Error('Specify an output JSON path');
 const root=path.resolve(__dirname,'..');
-const context={THREE,Math,Map,Set,console};vm.createContext(context);
-for(const source of ['combat-3d','combat-models'])vm.runInContext(fs.readFileSync(path.join(root,'src/'+source+'.js'),'utf8'),context);
+const context={THREE,Math,Map,Set,console,environmentOnly:process.argv.includes('--environment-only')};vm.createContext(context);
+for(const source of ['combat-3d','combat-models','combat-environment-3d'])vm.runInContext(fs.readFileSync(path.join(root,'src/'+source+'.js'),'utf8'),context);
 const models=vm.runInContext(`delve3D={
  geo:d3Geometries(),
  mats:new Map(),shadowMat:new THREE.MeshBasicMaterial({transparent:true})
 };
 const entries=[]; const labels=['Overgrowth','Embervault','Crypt','Rift'];
-for(const weapon of ['sword','greatsword','polearm','shield','bow','staff']){
+if(!environmentOnly)for(const weapon of ['sword','greatsword','polearm','shield','bow','staff']){
  const model=d3Hero();d3EquipHero(model,weapon);entries.push({name:'Hero · '+weapon,category:'Adventurers',model});
 }
 for(let kind=0;kind<4;kind++){
+ if(!environmentOnly){
  for(let variant=0;variant<6;variant++)entries.push({name:D3_SPECIES[kind][variant],category:labels[kind],model:d3Creature(kind,variant,false,false)});
  for(let rank=1;rank<=3;rank++)entries.push({name:D3_BOSSES[kind][rank-1],category:labels[kind]+' bosses',model:d3Creature(kind,0,rank,false)});
  entries.push({name:labels[kind]+' · Rare',category:labels[kind],model:d3Creature(kind,0,false,true)});
- for(let i=0;i<8;i++)entries.push({name:labels[kind]+' · Scenery '+(i+1),category:labels[kind]+' scenery',model:d3Scenery(kind,{index:i,s:1,x:i*100})});
+ }
+ for(let i=0;i<12;i++)entries.push({name:D3_ENV_NAMES[kind][i],category:labels[kind]+' scenery',model:d3Scenery(kind,{index:i,s:1,x:0})});
+ if(environmentOnly){for(let i=0;i<3;i++)entries.push({name:labels[kind]+' · Ground detail '+(i+1),category:labels[kind]+' decals',model:d3Decal(kind,{index:i,s:1,angle:0})});for(let i=0;i<6;i++)entries.push({name:labels[kind]+' · Dressing '+(i+1),category:labels[kind]+' dressing',model:d3DressingModel(kind,i,2)});}
 }
 entries.map(({name,category,model})=>{
  model.updateMatrixWorld(true);const parts=[];model.traverse(o=>{
@@ -30,5 +33,5 @@ entries.map(({name,category,model})=>{
   const m=o.material;parts.push({name:o.geometry.type,verts,faces,smooth:!['BoxGeometry','OctahedronGeometry','IcosahedronGeometry'].includes(o.geometry.type),color:'#'+m.color.getHexString(),glow:m.emissiveIntensity>0});
  });return {name,category,parts};
 })`,context);
-fs.writeFileSync(filename,JSON.stringify({version:1,description:'Exact editable mesh studies from Idle or Dungeoneer v12.1 bestiary',models}));
+fs.writeFileSync(filename,JSON.stringify({version:1,description:'Exact editable mesh studies from Idle or Dungeoneer v12.2 Living Delve',models}));
 console.log('Exported',models.length,'models to',filename);

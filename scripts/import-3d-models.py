@@ -36,7 +36,7 @@ for row in data['models']:
     count=counts.get(cat,0);counts[cat]=count+1
     root=bpy.data.objects.new(row['name'],None);collection.objects.link(root)
     root.empty_display_size=.45;root.location=(count*4.9,-categories.index(cat)*5.8,0)
-    root['source']='Idle or Dungeoneer / original v12.1 3D browser geometry'
+    root['source']='Idle or Dungeoneer / original 3D browser geometry'
     for i,part in enumerate(row['parts']):
         name=f"{row['name']} · {part['name']} {i+1:02d}"
         mesh=bpy.data.meshes.new(name)

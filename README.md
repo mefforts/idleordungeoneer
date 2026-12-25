@@ -2,11 +2,17 @@
 
 **[Play in your browser](https://mefforts.github.io/idleordungeoneer/)** · **[Download the latest ZIP](https://github.com/mefforts/idleordungeoneer/raw/refs/heads/main/downloads/Idle_or_Dungeoneer_Latest.zip)**
 
-**Current build: 12.1.0 bestiary preview.** A standalone fantasy RPG about delving, gathering and crafting. Extract the ZIP and open `index.html` in a modern browser. The game, artwork and environments are embedded; the download needs no installation or internet connection.
+**Current build: 12.2.0 Living Delve preview.** A standalone fantasy RPG about delving, gathering and crafting. Extract the ZIP and open `index.html` in a modern browser. The game, artwork and environments are embedded; the download needs no installation or internet connection.
 
 This preview introduces an optional auto-delving controller and an original 3D combat presentation. Auto delve is opt-in; the normal active controls remain available at full selected Delving speed. The 3D view is the default where WebGL works, with a classic 2D switch in the combat controls. The models use original geometry informed by the four existing biome identities; artwork and work scenes outside combat retain the established presentation.
 
-The v12.1 art pass gives all 24 ordinary species and 12 bosses individual silhouettes, cel-shaded materials and articulated anatomy; six adventurer weapon loadouts and eight scenery designs per biome share the same visual language. Static meshes are batched by material and cached to reduce repeated construction during combat. The editable Blender library can be generated from the exact browser models with the export/import scripts; npm run review:3d-models renders a model contact sheet using the browser renderer.
+The v12.1 art pass gives all 24 ordinary species and 12 bosses individual silhouettes, cel-shaded materials and articulated anatomy; six adventurer weapon loadouts share the same visual language. Static meshes are batched by material and cached to reduce repeated construction during combat. The editable Blender library can be generated from the exact browser models with the export/import scripts; npm run review:3d-models renders a model contact sheet using the browser renderer.
+
+### The Living Delve (12.2)
+
+All four biomes now have twelve authored 3D landmark designs each, three depth-specific illustrated ground treatments, additional low-relief ground details, biome lighting and subtle drifting atmosphere. The new clusters are render-only; existing procedural obstacle positions, collision footprints, encounter rules and saves are unchanged. Taller scenery fades when it would cover an adventurer or enemy. World dressing is instanced and shares reusable mesh buffers rather than building new objects for every frame.
+
+Run `npm run review:3d-environments` for the twelve in-game depth variants, or `npm run review:3d-landmarks` for the environment mesh catalogue. The export/import scripts can also generate an editable Blender model collection with the `--environment-only` export flag.
 
 ## Auto delve
 

@@ -8,7 +8,7 @@ const fs=require('fs'),path=require('path'),{chromium}=require('playwright');
  </style></head><body><header><h1>Idle or Dungeoneer — Bestiary</h1><p>3D art direction / v12.1 · actual in-game meshes · six species and three guardians per biome</p></header><main></main><footer class="footer"><div><b>The Dungeoneer</b>Equipment silhouettes</div></footer></body></html>`;
  await page.setContent(html);
  await page.addScriptTag({path:path.resolve('node_modules/three/build/three.min.js')});
- await page.addScriptTag({content:fs.readFileSync('src/combat-3d.js','utf8')+'\n'+fs.readFileSync('src/combat-models.js','utf8')});
+ await page.addScriptTag({content:fs.readFileSync('src/combat-3d.js','utf8')+'\n'+fs.readFileSync('src/combat-models.js','utf8')+'\n'+fs.readFileSync('src/combat-environment-3d.js','utf8')});
  const metrics=await page.evaluate(()=>{
  const renderer=new THREE.WebGLRenderer({antialias:true,alpha:true,preserveDrawingBuffer:true});renderer.setSize(320,320);renderer.setClearColor(0,0);renderer.outputColorSpace=THREE.SRGBColorSpace;renderer.toneMapping=THREE.NoToneMapping;
  const hemi=new THREE.HemisphereLight(0xd1e3ff,0x59445c,1.35),sun=new THREE.DirectionalLight(0xffe1bc,1.65),rim=new THREE.DirectionalLight(0x85c5d9,.7);sun.position.set(-360,600,-250);rim.position.set(180,150,500);

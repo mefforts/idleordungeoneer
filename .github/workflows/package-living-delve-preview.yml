@@ -1,0 +1,30 @@
+name: Package verified Living Delve release
+on:
+  push:
+    branches: [preview/living-delve-build-12-2]
+permissions:
+  contents: write
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm ci --ignore-scripts
+      - run: npm run test:models
+      - run: npm run build
+      - run: npm run package
+      - name: Verify identical reviewed build
+        run: |
+          echo 'd9780f696edd0b15af5f87d87e4f5173e67b6c7d01683d61b2544c1c36cf23b6  index.html' | sha256sum -c -
+          echo 'fa89c7097aef47561a65c9d2d6491da00b4a6a80c68932d4ec15b9a2dcd75cf0  downloads/Idle_or_Dungeoneer_Latest.zip' | sha256sum -c -
+      - name: Commit only verified generated files to preview branch
+        run: |
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add index.html downloads/Idle_or_Dungeoneer_Latest.zip
+          git diff --cached --stat
+          git commit -m 'Package verified v12.2 Living Delve build'
+          git push origin HEAD:preview/living-delve-build-12-2
