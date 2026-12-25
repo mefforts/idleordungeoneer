@@ -1,11 +1,15 @@
 /* Blackglass: original rigged, textured sculpture assets. This layer never writes
    simulation coordinates or stats. Classic models remain available while loading,
    for older devices, and for the full selection of classic appearance shapes. */
-const D3_SCULPTURE_ASSETS={hero:{state:'idle'},regent:{state:'idle'},landmarks:{state:'idle'}};
+const D3_SCULPTURE_ASSETS={hero:{state:'idle'},regent:{state:'idle'},landmarks:{state:'idle'},forest:{state:'idle'},grove:{state:'idle'}};
 const D3_SCULPTURE_WARDROBES=['wayfarer','oathbound','riftwarden'];
-const D3_SCULPTURE_LANDMARKS={2:{1:'arch',2:'column',3:'ruin',4:'tomb',7:'tomb',9:'brazier',11:'brazier'},3:{7:'rime'}};
+const D3_SCULPTURE_LANDMARKS={0:{0:'ancient_oak',1:'weathered_shrine',2:'standing_stone',3:'moss_boulder',4:'twisted_oak',5:'hollow_stump',6:'fallen_log',7:'rooted_menhir',8:'woodland_ferns',9:'toadstool_colony',10:'root_tangle',11:'moss_plinth'},2:{1:'arch',2:'column',3:'ruin',4:'tomb',7:'tomb',9:'brazier',11:'brazier'},3:{7:'rime'}};
 let d3SculpturePayload=null;
-const D3_SCULPTURE_FLOORS={state:'idle',textures:{}};
+const D3_SCULPTURE_FLOORS={state:'idle',groveState:'idle',textures:{}};
+const D3_FOREST_SPECIES=['mossling','moss_beetle','walking_sapling','capling','bramble_hound','root_crawler'];
+// World units are calibrated to the classic species' physical dimensions.
+// The combat simulation, effective radius and spawn coordinates stay unchanged.
+const D3_FOREST_SCALES=[40,42,35,39,34,35];
 function d3SculptureEnabled(){return data.sculptureDetail!==false&&!delve3D?.sculptureFailed;}
 function d3SculptureRequest(key){
  const a=D3_SCULPTURE_ASSETS[key];if(a.state!=='idle')return a.promise;
@@ -17,10 +21,10 @@ function d3SculptureRequest(key){
   for(let i=0;i<binary.length;i++)bytes[i]=binary.charCodeAt(i);
   const stream=new Blob([bytes]).stream().pipeThrough(new DecompressionStream('gzip'));
   const gltf=await new THREE.SculptureLoader().parseAsync(await new Response(stream).arrayBuffer(),'');
-  if(key==='landmarks'){
+  if(key==='landmarks'||key==='grove'||key==='forest'){
    a.modules=new Map();gltf.scene.updateMatrixWorld(true);
-   gltf.scene.traverse(o=>{if(o.userData.landmark){const box=new THREE.Box3().setFromObject(o),size=box.getSize(new THREE.Vector3());a.modules.set(o.userData.landmark,{object:o,box,size});}});
-   if(!a.modules.size)throw Error('Landmark catalog empty');
+   gltf.scene.traverse(o=>{const id=key==='forest'?o.userData.creature:o.userData.landmark;if(id){const box=new THREE.Box3().setFromObject(o),size=box.getSize(new THREE.Vector3());a.modules.set(id,{object:o,box,size});}});
+   if(!a.modules.size)throw Error('Sculpture catalog empty: '+key);
   }
   a.gltf=gltf;a.state='ready';delete d3SculpturePayload[key];return gltf;
  })().catch(error=>{a.state='failed';a.error=String(error);return null;});
@@ -100,9 +104,37 @@ function d3SculptureActor(key){
  for(const c of a.gltf.animations){const label=c.name.split(' • ')[1];if(label)clips.set(label,mixer.clipAction(c));}
  // Per-frame skinned bounding boxes are not needed: the simulation already
  // culls the actor group using world coordinates. Avoid clipping animated cloth.
- rig.traverse(o=>{if(o.isSkinnedMesh)o.frustumCulled=false;});
- root.userData={sculpture:key,body,rig,mixer,clips,action:null,animation:'',height:hero?78:98,large:!hero};
+ const shadowMeshes=[];rig.traverse(o=>{if(o.isSkinnedMesh)o.frustumCulled=false;if(o.isMesh){shadowMeshes.push(o);o.receiveShadow=true;}});
+ root.userData={sculpture:key,body,rig,mixer,clips,action:null,animation:'',height:hero?78:98,large:!hero,shadowMeshes};
  return root;
+}
+function d3SculptureForest(e){
+ const v=((Number(e.visualType||0)%6)+6)%6,id=D3_FOREST_SPECIES[v],a=D3_SCULPTURE_ASSETS.forest,mod=a.modules.get(id);
+ const root=new THREE.Group(),body=d3Body(root),rig=THREE.SculptureClone(mod.object),scale=D3_FOREST_SCALES[v];
+ d3Shadow(root,Math.max(43,mod.size.x*scale*1.16),Math.max(34,mod.size.z*scale*.85));
+ body.add(rig);rig.scale.setScalar(scale);rig.position.y=-mod.box.min.y*scale;
+ const mixer=new THREE.AnimationMixer(rig),clips=new Map(),near=[],far=[],shadowMeshes=[];
+ for(const c of a.gltf.animations){const [species,label]=c.name.split(' • ');if(species===id&&label)clips.set(label,mixer.clipAction(c));}
+ rig.traverse(o=>{const lod=o.userData.sculpture_lod;if(lod==='near')near.push(o);else if(lod==='far'){far.push(o);o.visible=false;}
+  if(o.isSkinnedMesh)o.frustumCulled=false;if(o.isMesh){shadowMeshes.push(o);o.receiveShadow=true;}
+ });
+ let height=mod.size.y*scale;
+ if(e.champion){
+  const crown=d3P(body,'torus','#e7bf73',0,height+6,0,13,13,13,0,true);crown.rotation.x=Math.PI/2;
+  for(let i=0;i<3;i++)d3H(body,'#e7bf73',(i-1)*9,height+9,0,2,5,0,true);height+=12;
+ }
+ root.userData={sculpture:'forest',species:id,body,rig,mixer,clips,action:null,animation:'',height,large:false,near,far,lod:'near',shadowMeshes};
+ return root;
+}
+function d3SculptureForestEligible(e,kind){
+ return (e.biome??kind)===0&&!e.boss&&!e.bossElite&&!(e.elite&&!e.champion);
+}
+function d3SculptureForestLOD(root,e){
+ const u=root.userData,distance=Math.hypot(e.x-game.player.x,e.y-game.player.y);
+ // Both LODs share the same rig, silhouette, materials, and eye meshes.
+ const far=u.far.length&&(distance>(game.enemies.length>18?120:215)||game.enemies.length>30&&distance>75),lod=far?'far':'near';
+ if(u.lod!==lod){u.lod=lod;for(const o of u.near)o.visible=!far;for(const o of u.far)o.visible=!!far;}
+ return lod;
 }
 function d3SculptureEquip(root,weapon,tier=1){
  const u=root.userData,key=weapon+':'+tier;if(key===u.weapon)return;
@@ -134,6 +166,22 @@ function d3SculpturePosition(g,e,isPlayer){
   else if(move)d3SculpturePose(g,'forward',t*1.25);
   else d3SculpturePose(g,data.weaponType==='shield'?'brace':'drawn weapon',t);
   g.visible=!(e.invuln>0&&!still&&!game.menuPaused&&Math.sin(t*38)>0);
+ }else if(u.sculpture==='forest'){
+  body.rotation.y=Math.atan2(game.player.x-e.x,game.player.y-e.y);
+  const cast=e.cast,progress=cast?1-clamp((cast.windup||0)/Math.max(.01,cast.total||1),0,1):0;
+  const phase=t+(e.wobble||0)*.18,lod=d3SculptureForestLOD(g,e);
+  if(still)d3SculpturePose(g,'idle',0);
+  else if(cast)d3SculpturePose(g,'attack',progress,false);
+  else if(e.charge?.remaining>0)d3SculpturePose(g,'attack',phase*1.6);
+  else if(e.stagger>0)d3SculpturePose(g,'idle',phase*.65);
+  else {
+   // Only use the contact animation when contact damage has just actually
+   // occurred, rather than replacing walking on every player hit.
+   const contact=e.contact>0&&Math.hypot(game.player.x-e.x,game.player.y-e.y)<(e.rad||13)+20;
+   if(contact)d3SculpturePose(g,'attack',clamp(1-e.contact/.60,0,.99),false);
+   else if(lod==='near'||u.animation!=='travel'||Math.abs(phase-(u.lastPosePhase||0))>.065){d3SculpturePose(g,'travel',phase*1.35);u.lastPosePhase=phase;}
+  }
+  g.scale.setScalar(Math.max(.9,(e.rad||13)/13)*1.08);
  }else{
   body.rotation.y=Math.atan2(game.player.x-e.x,game.player.y-e.y);
   const cast=e.cast,progress=cast?1-clamp((cast.windup||0)/Math.max(.01,cast.total||1),0,1):0;
@@ -154,22 +202,50 @@ function d3SculptureDispose(g){
 function d3SculptureLandmarkName(kind,index){return D3_SCULPTURE_LANDMARKS[kind]?.[index]||'';}
 function d3SculptureScenery(kind,o){
  const legacy=d3CachedScenery(kind,o),name=d3SculptureLandmarkName(kind,o.index);
- const mod=D3_SCULPTURE_ASSETS.landmarks.modules?.get(name);
+ const mod=D3_SCULPTURE_ASSETS[kind===0?'grove':'landmarks'].modules?.get(name);
  if(!mod)return legacy;
  const root=new THREE.Group(),detail=mod.object.clone(true),meta=legacy.userData;
  const sx=meta.width/Math.max(.001,mod.size.x),sy=meta.height/Math.max(.001,mod.size.y),sz=meta.depth/Math.max(.001,mod.size.z);
  detail.scale.set(sx,sy,sz);detail.position.set(-(mod.box.min.x+mod.box.max.x)*.5*sx,-mod.box.min.y*sy,-(mod.box.min.z+mod.box.max.z)*.5*sz);
- root.add(detail);d3Shadow(root,91,63);root.userData={...meta,sculptureLandmark:name};root.rotation.copy(legacy.rotation);root.scale.copy(legacy.scale);d3LandmarkPool(root,kind,o.index);return root;
+ const shadowMeshes=[];detail.traverse(o=>{if(o.isMesh){o.receiveShadow=true;shadowMeshes.push(o);}});root.add(detail);d3Shadow(root,91,63);root.userData={...meta,sculptureLandmark:name,shadowMeshes};root.rotation.copy(legacy.rotation);root.scale.copy(legacy.scale);d3LandmarkPool(root,kind,o.index);return root;
 }
 function d3SculptureRegent(e,kind){return (e.biome??kind)===2&&e.boss===true&&(e.bossIndex||0)===2;}
 
-function d3SculptureRequestFloor(){
- const a=D3_SCULPTURE_FLOORS;if(a.state!=='idle')return;
- a.state='loading';
+function d3SculptureRequestFloor(kind=2){
+ const a=D3_SCULPTURE_FLOORS,property=kind===0?'groveState':'state';if(a[property]!=='idle')return;
+ a[property]='loading';
  if(!d3SculpturePayload)d3SculpturePayload=JSON.parse(document.getElementById('sculptureAssets').textContent);
- Promise.all(['crypt-stone','crypt-court'].map(async key=>{
+ const keys=kind===0?['grove-earth','grove-stone','grove-moss','grove-autumn','grove-earth-normal','grove-stone-normal','grove-moss-normal','grove-autumn-normal']:['crypt-stone','crypt-court'];
+ Promise.all(keys.map(async key=>{
   const tex=await new THREE.TextureLoader().loadAsync('data:image/jpeg;base64,'+d3SculpturePayload[key]);
-  tex.wrapS=tex.wrapT=THREE.MirroredRepeatWrapping;tex.colorSpace=THREE.SRGBColorSpace;tex.anisotropy=2;a.textures[key]=tex;delete d3SculpturePayload[key];
- })).then(()=>a.state='ready').catch(()=>a.state='failed');
+  tex.wrapS=tex.wrapT=THREE.MirroredRepeatWrapping;tex.colorSpace=key.endsWith('-normal')?THREE.NoColorSpace:THREE.SRGBColorSpace;tex.anisotropy=2;a.textures[key]=tex;delete d3SculpturePayload[key];
+ })).then(()=>a[property]='ready').catch(()=>a[property]='failed');
 }
-function d3SculptureFloor(stage){return D3_SCULPTURE_FLOORS.state==='ready'?D3_SCULPTURE_FLOORS.textures[stage===3?'crypt-court':'crypt-stone']:null;}
+function d3SculptureGroveFloorName(stage){return ['grove-earth','grove-moss','grove-stone'][stage-1]||'grove-earth';}
+function d3SculptureFloor(stage,kind=2){
+ const a=D3_SCULPTURE_FLOORS;
+ return kind===0?(a.groveState==='ready'?a.textures[d3SculptureGroveFloorName(stage)]:null):a.state==='ready'?a.textures[stage===3?'crypt-court':'crypt-stone']:null;
+}
+function d3SculptureFloorNormal(stage,kind){return kind===0&&D3_SCULPTURE_FLOORS.groveState==='ready'?D3_SCULPTURE_FLOORS.textures[d3SculptureGroveFloorName(stage)+'-normal']:null;}
+function d3SculptureGroveAlt(stage,normal=false){return D3_SCULPTURE_FLOORS.groveState==='ready'?D3_SCULPTURE_FLOORS.textures[(stage===1?'grove-autumn':'grove-earth')+(normal?'-normal':'')]:null;}
+// A bounded directional shadow map. Real silhouettes anchor the new scenery
+// and actors; only the nearest visible casters participate in the shadow pass.
+function d3SculptureShadowPass(d,w,h,active){
+ const on=!!active;
+ if(d.sculptureShadows!==on){
+  d.sculptureShadows=on;d.renderer.shadowMap.enabled=on;d.renderer.shadowMap.type=THREE.PCFSoftShadowMap;
+  d.sun.castShadow=on;d.floor.receiveShadow=on;d.floor.material.needsUpdate=true;
+  if(on){d.sun.shadow.mapSize.set(1024,1024);d.sun.shadow.bias=-.0004;d.sun.shadow.normalBias=1.25;d.sun.shadow.radius=1.3;d.scene.add(d.sun.target);}
+  else {d.sun.position.set(-360,600,-250);d.sun.target.position.set(0,0,0);}
+ }
+ if(!on)return;
+ const z=game.camY*DELVE_3D_Z,span=Math.max(w,h*DELVE_3D_Z)*.66+115,cam=d.sun.shadow.camera;
+ d.sun.position.set(game.camX-290,640,z+255);d.sun.target.position.set(game.camX,0,z);d.sun.target.updateMatrixWorld();
+ if(cam.left!==-span){cam.left=-span;cam.right=span;cam.top=span;cam.bottom=-span;cam.near=20;cam.far=1250;cam.updateProjectionMatrix();}
+ const closest=(models,n)=>new Set([...models].filter(m=>m.userData.shadowMeshes?.length&&!m.userData.occluding).sort((a,b)=>a.position.distanceToSquared(d.player.position)-b.position.distanceToSquared(d.player.position)).slice(0,n));
+ const actors=closest(d.actorMap.values(),7),props=closest(d.propMap.values(),7);
+ for(const m of [d.player,...d.actorMap.values(),...d.propMap.values()]){
+  if(!m)continue;const cast=m===d.player||actors.has(m)||props.has(m);
+  for(const o of m.userData.shadowMeshes||[])o.castShadow=cast;
+ }
+}

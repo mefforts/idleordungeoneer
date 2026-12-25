@@ -18,8 +18,8 @@ for(const n of ['combat-3d','combat-models','combat-environment-3d','combat-scul
   const j=JSON.parse(bin.subarray(20,20+bin.readUInt32LE(12)));
   assert(j.images.every(im=>!im.uri&&Number.isInteger(im.bufferView)));assert(j.buffers.every(b=>!b.uri));
  }
- for(const name of ['crypt-stone','crypt-court']){const bytes=Buffer.from(payload[name],'base64');assert.deepEqual(bytes,fs.readFileSync('assets/sculpture/'+name+'.jpg'));assert.equal(bytes.readUInt16BE(0),0xffd8);}
- for(const key of ['hero','regent','landmarks']){await vm.runInContext('d3SculptureRequest('+JSON.stringify(key)+')',env);assert.equal(vm.runInContext('D3_SCULPTURE_ASSETS.'+key+'.state',env),'ready',vm.runInContext('D3_SCULPTURE_ASSETS.'+key+'.error',env));}
+ for(const name of ['crypt-stone','crypt-court','grove-earth','grove-stone','grove-moss','grove-autumn','grove-earth-normal','grove-stone-normal','grove-moss-normal','grove-autumn-normal']){const bytes=Buffer.from(payload[name],'base64');assert.deepEqual(bytes,fs.readFileSync('assets/sculpture/'+name+'.jpg'));assert.equal(bytes.readUInt16BE(0),0xffd8);}
+ for(const key of Object.keys(manifest)){await vm.runInContext('d3SculptureRequest('+JSON.stringify(key)+')',env);assert.equal(vm.runInContext('D3_SCULPTURE_ASSETS.'+key+'.state',env),'ready',vm.runInContext('D3_SCULPTURE_ASSETS.'+key+'.error',env));}
  const result=vm.runInContext(`
  delve3D={geo:d3Geometries(),mats:new Map(),models:new Map(),shadowMat:new THREE.MeshBasicMaterial()};
  const fail=m=>{throw Error(m)},assert=(ok,msg)=>{if(!ok)fail(msg)};
@@ -66,9 +66,33 @@ for(const n of ['combat-3d','combat-models','combat-environment-3d','combat-scul
   hd.updateMatrixWorld(true);const b=new THREE.Box3().setFromObject(hd);assert(b.min.toArray().concat(b.max.toArray()).every(Number.isFinite),'invalid landmark');
   landmarks.push({name:hd.userData.sculptureLandmark,...active(hd)});
  }
+
+ const forest=[];
+ for(let i=0;i<6;i++){
+  const e={visualType:i,biome:0,rad:13,champion:false},g=d3SculptureForest(e),u=g.userData,clone=d3SculptureForest(e);
+  assert(u.species===D3_FOREST_SPECIES[i]&&u.clips.size===3&&u.near.length===1&&u.far.length===1,'wrong forest asset or LOD '+i);
+  assert(u.far.every(o=>!o.visible)&&u.near.every(o=>o.visible),'incorrect default forest LOD');
+  const high=active(g);u.near.forEach(o=>o.visible=false);u.far.forEach(o=>o.visible=true);const low=active(g);
+  assert(high.tris>low.tris&&high.tris<20000&&low.tris<10000,'forest LOD budget '+i+' '+JSON.stringify({high,low}));
+  u.near.forEach(o=>o.visible=true);u.far.forEach(o=>o.visible=false);
+  const bones=[],other=[];u.rig.traverse(o=>{if(o.isBone)bones.push(o);});clone.userData.rig.traverse(o=>{if(o.isBone)other.push(o);});
+  assert(bones.length>8&&bones.every((b,j)=>b!==other[j]),'shared forest rig');
+  const before=JSON.stringify(other.map(b=>b.quaternion.toArray()));
+  for(const [name,action] of u.clips){
+   const poses=new Set();for(const phase of [0,.18,.39,.64,.88]){
+    d3SculpturePose(g,name,phase,false);g.updateMatrixWorld(true);poses.add(JSON.stringify(bones.map(b=>b.quaternion.toArray())));
+    u.rig.traverseVisible(o=>{if(o.isSkinnedMesh){o.skeleton.update();for(const n of [0,Math.floor(o.geometry.attributes.position.count/2),o.geometry.attributes.position.count-1])assert(o.getVertexPosition(n,new THREE.Vector3()).toArray().every(Number.isFinite),'invalid forest skin');}});
+   }
+   assert(poses.size>1,'static forest animation '+u.species+' '+name);
+  }
+  assert(before===JSON.stringify(other.map(b=>b.quaternion.toArray())),'forest clone action leaked');
+  assert(d3SculptureForestEligible(e,0)&&!d3SculptureForestEligible({...e,boss:true},0)&&!d3SculptureForestEligible({...e,biome:1},0),'forest eligibility');
+  forest.push({species:u.species,bones:bones.length,high,low});
+  d3SculptureDispose(g);d3SculptureDispose(clone);
+ }
  assert(d3SculptureRegent({biome:2,boss:true,bossIndex:2},2),'wrong boss mapping');
  assert(!d3SculptureRegent({biome:1,boss:true,bossIndex:2},1)&&!d3SculptureRegent({biome:2,boss:true,bossIndex:1},2),'other bosses changed');
- ({stats,anim,landmarks,boss:active(boss)})
+ ({stats,anim,landmarks,forest,boss:active(boss)})
  `,env);
- console.log('Blackglass standalone asset loading, all ten outfits, eighteen weapon states per outfit, nine animation clips, cloth/finger skinning, and landmark footprints passed.',JSON.stringify(result));
+ console.log('Blackglass standalone asset loading, all ten outfits, eighteen weapon states per outfit, nine hero/regent clips, cloth/finger skinning, six independently animated forest creatures with near/far LOD, and landmark footprints passed.',JSON.stringify(result));
 })().catch(e=>{console.error(e);process.exit(1)});

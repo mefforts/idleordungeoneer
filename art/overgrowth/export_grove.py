@@ -1,0 +1,55 @@
+"""Generate twelve original Overgrowth landmarks, save a detailed native master,
+and export a draw-call-batched mobile geometry catalog with material textures."""
+import os,sys
+sys.path.insert(0,os.path.dirname(__file__))
+from sculpt_kit import *
+import sculpt_kit as sk
+from grove import *
+out=sys.argv[sys.argv.index('--')+1] if '--' in sys.argv else '/tmp/overgrowth-grove'
+clear();modules=[]
+for fn in [oak,shrine,menhir,boulder,lambda:oak(True),stump,log,lambda:menhir(True),fern_colony,fungi_colony,root_tangle,plinth]:
+    rig=fn();parts=list(sk.PARTS);name=rig['landmark'];root=bpy.data.objects.new('Grove '+name,None);sk.COL.objects.link(root);root['landmark']=name
+    # Static props have no per-vertex skin; convert from master sculpt helpers.
+    for ob in parts:ob.modifiers.clear();ob.vertex_groups.clear();ob.parent=root
+    bpy.data.objects.remove(rig,do_unlink=True)
+    modules.append((root,parts));print('BUILT',name,len(parts),flush=True)
+bpy.ops.wm.save_as_mainfile(filepath=out+'-master.blend',compress=True)
+budget={'ancient_oak':32000,'twisted_oak':30000,'weathered_shrine':11000,'standing_stone':7500,'moss_boulder':8000,'hollow_stump':9000,'fallen_log':10000,'rooted_menhir':9000,'woodland_ferns':8500,'toadstool_colony':10000,'root_tangle':7500,'moss_plinth':9000}
+for root,parts in modules:
+    name=root['landmark'];canopy=[p for p in parts if 'densely sculpted leaf canopy' in p.name];other=[p for p in parts if p not in canopy]
+    for label,meshparts in [('contours',other),('canopy',canopy)]:
+        if not meshparts:continue
+        bpy.ops.object.select_all(action='DESELECT')
+        for ob in meshparts:ob.select_set(True)
+        ob=meshparts[0];bpy.context.view_layer.objects.active=ob;bpy.ops.object.join();ob.name=name+' '+label+' sculpture';ob.parent=root
+        triangles=sum(max(0,len(p.vertices)-2) for p in ob.data.polygons)
+        target=(budget[name]-20500 if canopy and label=='contours' else 20500 if canopy else budget[name])
+        if triangles>target and label!='canopy':
+            dec=ob.modifiers.new('Game surface reduction','DECIMATE');dec.ratio=target/triangles;dec.use_collapse_triangulate=True;bpy.ops.object.modifier_apply(modifier=dec.name)
+        # Preserve canopy density and the folded blade silhouette. Rebuild
+        # each 10-triangle native leaf as 6 triangles, retaining its shaped
+        # boundary, raised center, UV and individual pigment. No billboard.
+        if label=='canopy':
+            old=ob.data;verts=[];faces=[];colors=[];uv=[]
+            pigment=old.color_attributes['Pigment'];uvs=old.uv_layers.active
+            uvby=[(0,0)]*len(old.vertices)
+            for loop in old.loops:uvby[loop.vertex_index]=tuple(uvs.data[loop.index].uv)
+            for blade in range(len(old.vertices)//9):
+                i=blade*9;b=len(verts)
+                for j in [0,1,4,7,6,3,5]:
+                    verts.append(tuple(old.vertices[i+j].co));colors.append(tuple(pigment.data[i+j].color));uv.append(uvby[i+j])
+                for j in range(6):faces.append((b+j,b+(j+1)%6,b+6))
+            me=bpy.data.meshes.new(name+' dense distance foliage');me.from_pydata(verts,[],faces);me.update();me.materials.append(MOSS())
+            pv=me.color_attributes.new(name='Pigment',type='FLOAT_COLOR',domain='POINT');me.color_attributes.active_color=pv
+            for i,c in enumerate(colors):pv.data[i].color=c
+            lay=me.uv_layers.new(name='UVMap')
+            for loop in me.loops:lay.data[loop.index].uv=uv[loop.vertex_index]
+            for poly in me.polygons:poly.use_smooth=True
+            ob.data=me
+        ob.data.validate(verbose=False);ob.data.update()
+        print('OPTIMIZED',name,label,triangles,'=>',sum(max(0,len(p.vertices)-2) for p in ob.data.polygons),flush=True)
+for m in sk.MATS.values():
+    nd=m.node_tree.nodes;bs=nd.get('Principled BSDF');imgs=[n for n in nd if n.type=='TEX_IMAGE' and n.image and n.image.name.endswith('-color.png')]
+    if imgs:m.node_tree.links.new(imgs[0].outputs['Color'],bs.inputs['Base Color']);bs.inputs['Base Color'].default_value=(1,1,1,1)
+    m.use_backface_culling=False
+bpy.ops.export_scene.gltf(filepath=out+'.glb',export_format='GLB',export_animations=False,export_extras=True,export_skins=False,export_apply=False,export_normals=True,export_tangents=False,export_image_format='JPEG',export_jpeg_quality=85,export_yup=True,export_vertex_color='ACTIVE')

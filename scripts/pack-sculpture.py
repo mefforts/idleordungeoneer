@@ -55,6 +55,13 @@ def pack(path,name):
     (OUT/(name+".glb.gz")).write_bytes(packed)
     meta={"sourceSha256":hashlib.sha256(raw).hexdigest(),"sha256":hashlib.sha256(packed).hexdigest(),"bytes":len(packed),"glbBytes":len(glb),"images":len(images),"clips":[a["name"] for a in doc.get("animations",[])],"triangles":sum(doc["accessors"][p["indices"]]["count"]//3 for m in doc["meshes"] for p in m["primitives"])}
     print(name,meta,flush=True);return meta
-if len(sys.argv)!=4:raise SystemExit(__doc__)
-manifest={name:pack(p,name) for name,p in zip(("hero","regent","landmarks"),sys.argv[1:])}
-(OUT/"manifest.json").write_text(json.dumps(manifest,indent=2)+"\n")
+if __name__=="__main__":
+    if len(sys.argv)==4 and sys.argv[1]!="--add":
+        manifest={name:pack(p,name) for name,p in zip(("hero","regent","landmarks"),sys.argv[1:])}
+    elif len(sys.argv)>=4 and sys.argv[1]=="--add" and (len(sys.argv)-2)%2==0:
+        manifest=json.loads((OUT/"manifest.json").read_text())
+        for name,p in zip(sys.argv[2::2],sys.argv[3::2]):
+            if name not in ("forest","grove"):raise SystemExit("Unsupported additional catalog name")
+            manifest[name]=pack(p,name)
+    else:raise SystemExit(__doc__+"\nOr: python scripts/pack-sculpture.py --add forest FOREST.glb grove GROVE.glb")
+    (OUT/"manifest.json").write_text(json.dumps(manifest,indent=2)+"\n")

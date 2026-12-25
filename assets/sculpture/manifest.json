@@ -36,5 +36,42 @@
     "images": 18,
     "clips": [],
     "triangles": 26954
+  },
+  "forest": {
+    "sourceSha256": "7bbb198110aa6fac24f774b66779323cda42287270fd0a0a651cc1cd426bd3d8",
+    "sha256": "45b53f38299882618cbf9252fe624d6763c385db91fbe9a918c54a2d4eed760c",
+    "bytes": 3138351,
+    "glbBytes": 5919124,
+    "images": 8,
+    "clips": [
+      "mossling \u2022 attack",
+      "mossling \u2022 idle",
+      "mossling \u2022 travel",
+      "moss_beetle \u2022 attack",
+      "moss_beetle \u2022 idle",
+      "moss_beetle \u2022 travel",
+      "walking_sapling \u2022 attack",
+      "walking_sapling \u2022 idle",
+      "walking_sapling \u2022 travel",
+      "capling \u2022 attack",
+      "capling \u2022 idle",
+      "capling \u2022 travel",
+      "bramble_hound \u2022 attack",
+      "bramble_hound \u2022 idle",
+      "bramble_hound \u2022 travel",
+      "root_crawler \u2022 attack",
+      "root_crawler \u2022 idle",
+      "root_crawler \u2022 travel"
+    ],
+    "triangles": 102887
+  },
+  "grove": {
+    "sourceSha256": "2b87586d1b8d62646a1da9d0ec57902b9a132a544d7a0b2992d977eec6f162cf",
+    "sha256": "deb096612cae7902fd7c00a9033af9d54df23a0d702fd3762d71d55257633e45",
+    "bytes": 5226947,
+    "glbBytes": 7029064,
+    "images": 10,
+    "clips": [],
+    "triangles": 146826
   }
 }
