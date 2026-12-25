@@ -15,3 +15,5 @@ python ../../scripts/pack-sculpture.py --add hero hero.glb
 ```
 
 The native master retains original sculpt density, textured materials and editable controls. The browser asset is draw-call batched by slot and material with lighter geometry; the game embeds that compressed GLB. The armory action review images use the earlier completed motion/cloth pass; the headwear and footwear review images use the final refined wardrobe geometry. They are actual Blender renders of authored poses, not generated concepts. They use a neutral stage rather than the gameplay camera.
+
+The expression pass adds eight independently weighted joints fitted to the actual orbital loops, brows and mouth corners; `face_rig.py` reproduces that incremental step on the 12.7 master. The four face review PNGs are neutral, blink, focused and asymmetric wince poses on the editable model. The browser uses the existing skin upload for timed blinking and combat expression; reduced motion holds the facial rig still.

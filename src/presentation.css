@@ -103,5 +103,5 @@ body.codex-modal-open .stage-wrap,body.mastery-modal-open .stage-wrap{z-index:20
 #gearInspectCanvas:active{cursor:grabbing}
 .gear-inspection-controls{display:flex;align-items:center;justify-content:space-between;gap:9px;margin-top:12px}
 .gear-inspection-controls button{min-width:46px;min-height:44px;font:20px system-ui}
-.gear-inspection-controls p{font:12px/1.4 system-ui;text-align:center;color:#c6c3ba;margin:0}
+#gearInspectZoom{flex:1;font:600 13px system-ui}#gearInspectZoom[aria-pressed="true"]{background:#5c6d72;color:#fff}#gearInspectStatus{font:12px/1.4 system-ui;text-align:center;color:#c6c3ba;margin:8px 0 0}
 @media(max-width:360px){.gear-inspection{padding:12px}.gear-inspection h2{font-size:19px}}

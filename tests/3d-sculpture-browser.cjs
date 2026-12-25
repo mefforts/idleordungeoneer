@@ -39,7 +39,11 @@ function fixture(){
  await p.click('#gearInspectOpen');await p.waitForFunction(()=>document.getElementById('gearInspectCanvas').dataset.renderMode==='sculpture',null,{timeout:120000});
  const portrait=await p.evaluate(()=>{const c=document.getElementById('gearInspectCanvas'),pixels=c.getContext('2d').getImageData(0,0,c.width,c.height).data;return {key:c.dataset.sculpturePortrait,opaque:pixels.filter((v,i)=>i%4===3&&v>64).length,width:c.width,height:c.height};});
  assert.ok(portrait.opaque>portrait.width*portrait.height*.03,'empty equipment portrait');await p.screenshot({path:rt.resultsDir+'/blackglass-inspection.png'});
- await p.click('#gearInspectRight');await p.waitForFunction(k=>document.getElementById('gearInspectCanvas').dataset.sculpturePortrait!==k,portrait.key);await p.click('#gearInspectClose');assert.equal(await p.locator('#gearInspect').evaluate(e=>e.open),false);
+ await p.click('#gearInspectRight');await p.waitForFunction(k=>document.getElementById('gearInspectCanvas').dataset.sculpturePortrait!==k,portrait.key);
+ await p.click('#gearInspectZoom');await p.waitForFunction(()=>document.getElementById('gearInspectZoom').getAttribute('aria-pressed')==='true'&&document.getElementById('gearInspectCanvas').dataset.sculpturePortrait.endsWith(':true'));
+ await p.screenshot({path:rt.resultsDir+'/blackglass-detail.png'});
+ await p.click('#gearInspectZoom');await p.waitForFunction(()=>document.getElementById('gearInspectZoom').getAttribute('aria-pressed')==='false');
+ await p.click('#gearInspectClose');assert.equal(await p.locator('#gearInspect').evaluate(e=>e.open),false);
  await p.evaluate(()=>__blackglassProbe.endInspection());
 
  await p.evaluate(()=>__blackglassProbe.forest());await p.waitForFunction(()=>__blackglassProbe.forestReady(),null,{timeout:120000});

@@ -60,6 +60,15 @@ for(const n of ['combat-3d','combat-models','combat-environment-3d','combat-scul
   d3SculpturePose(g,u.clips.keys().next().value,0);const a=bones.map(b=>b.quaternion.toArray());d3SculpturePose(g,u.clips.keys().next().value,0);assert(JSON.stringify(a)===JSON.stringify(bones.map(b=>b.quaternion.toArray())),'non-deterministic reduced motion');
  }
  assert(anim.length===24,'wrong clip count '+anim.length);
+ const face=hero.userData.face;assert(face.size===8,'missing independently weighted expression joints');
+ const eye=face.get('faceeyeL');assert(eye,'missing facial eye control');
+ d3FacePose(hero,3.18,0,0,false);assert(eye.bone.scale.y<.1,'blink did not close');
+ d3FacePose(hero,0,.8,0,true);assert(eye.bone.scale.y<.8&&eye.bone.scale.y>.5,'combat squint did not animate');
+ let deform=null;hero.userData.rig.traverse(o=>{if(deform||!o.isSkinnedMesh||!o.geometry.attributes.skinIndex)return;const i=o.skeleton.bones.indexOf(eye.bone);if(i<0)return;const ix=o.geometry.attributes.skinIndex,w=o.geometry.attributes.skinWeight;for(let n=0;n<ix.count;n++){if(ix.getX(n)===i&&w.getX(n)>.75){deform={o,n};break;}}});
+ assert(deform,'eye control not weighted into exported geometry');
+ d3FacePose(hero,0,0,0,true);hero.updateMatrixWorld(true);deform.o.skeleton.update();const poseA=deform.o.getVertexPosition(deform.n,new THREE.Vector3());
+ d3FacePose(hero,3.18,0,0,false);hero.updateMatrixWorld(true);deform.o.skeleton.update();const poseB=deform.o.getVertexPosition(deform.n,new THREE.Vector3());assert(poseA.distanceTo(poseB)>.0001,'facial joint did not deform actual surface');
+ d3FacePose(hero,0,0,0,true);
  const bowBones=[];hero.userData.rig.traverse(o=>{if(o.isBone&&o.name.startsWith('bow'))bowBones.push(o);});
  assert(bowBones.length===6,'missing bow limb, string, and arrow joints');
  const nock=bowBones.find(o=>o.name.includes('nock')),arrow=bowBones.find(o=>o.name.includes('arrow'));

@@ -50,6 +50,16 @@ function d3SculptureTint(material,chosen,base,strength=.75){
  const color=new THREE.Color(chosen),reference=new THREE.Color(base);
  for(const channel of ['r','g','b'])material.color[channel]*=THREE.MathUtils.clamp(1+(color[channel]/Math.max(.03,reference[channel])-1)*strength,.30,2.8);
 }
+// A restrained stylized contour catches light on dark armor and creature silhouettes.
+// Retain painted vertex colours, PBR normals/metal and physical shadows beneath it.
+function d3SculptureActorLight(mat){
+ if(!mat?.isMeshStandardMaterial||mat.userData.actorLighting)return;
+ mat.userData.actorLighting=true;mat.envMapIntensity=1.35;
+ mat.onBeforeCompile=shader=>{
+  shader.fragmentShader=shader.fragmentShader.replace('#include <opaque_fragment>', '#include <opaque_fragment>\nvec3 contourN=normalize(normal);float contourEdge=pow(1.0-clamp(dot(contourN,normalize(vViewPosition)),0.0,1.0),2.25);float contourKey=smoothstep(-.65,.8,contourN.x+contourN.y*.75);gl_FragColor.rgb+=contourEdge*mix(vec3(.035,.069,.092),vec3(.13,.105,.060),contourKey);');
+ };
+ mat.customProgramCacheKey=()=> 'blackglass-actor-contour-v1';mat.needsUpdate=true;
+}
 function d3SculptureHero(spec){
  const root=d3SculptureActor('hero'),u=root.userData,look=spec.look;
  const tier=Number(spec.kit.split('_')[1])||1,kit=D3_SCULPTURE_WARDROBES[tier-1],palette=D3_KITS[spec.kit];
@@ -86,6 +96,7 @@ function d3SculptureHero(spec){
      else if(leather)d3SculptureTint(mat,palette?palette[5]:look.bootsColor,'#93704f',.6);
      else if(metal&&palette)d3SculptureTint(mat,palette[0],'#819292',.58);
     }
+    d3SculptureActorLight(mat);mat.color.multiplyScalar(1.10);
     if(set==='weapons')mat.userData.sculptureRest=mat.color.toArray();
    }
    m.material=mat;
@@ -95,6 +106,7 @@ function d3SculptureHero(spec){
  let socket;u.rig.traverse(o=>{if(o.isBone&&o.name.replace(/[^a-zA-Z0-9]/g,'')==='weaponR')socket=o;});
  if(socket){socket.add(u.bow);u.bow.position.x=-.26;}
  u.bowFixture={userData:{weapons:u.bow,offhand:new THREE.Group(),weapon:''}};
+ u.face=new Map();u.rig.traverse(o=>{if(!o.isBone)return;const n=o.name.replace(/[^a-zA-Z0-9]/g,'');if(n.startsWith('face'))u.face.set(n,{bone:o,rest:o.position.clone(),scale:o.scale.clone()});});
  return root;
 }
 // A GLTF clone gives each mesh its own Skeleton object even when the skin
@@ -121,7 +133,7 @@ function d3SculptureActor(key){
  for(const c of a.gltf.animations){const label=c.name.split(' • ')[1];if(label)clips.set(label,mixer.clipAction(c));}
  // Per-frame skinned bounding boxes are not needed: the simulation already
  // culls the actor group using world coordinates. Avoid clipping animated cloth.
- const shadowMeshes=[];rig.traverse(o=>{if(o.isSkinnedMesh)o.frustumCulled=false;if(o.isMesh){shadowMeshes.push(o);o.receiveShadow=true;}});
+ const shadowMeshes=[];rig.traverse(o=>{if(o.isSkinnedMesh)o.frustumCulled=false;if(o.isMesh){shadowMeshes.push(o);o.receiveShadow=true;if(!hero)d3SculptureActorLight(o.material);}});
  root.userData={sculpture:key,body,rig,mixer,clips,action:null,animation:'',height:hero?78:98,large:!hero,shadowMeshes};
  return root;
 }
@@ -133,7 +145,7 @@ function d3SculptureForest(e){
  const mixer=new THREE.AnimationMixer(rig),clips=new Map(),near=[],far=[],shadowMeshes=[];
  for(const c of a.gltf.animations){const [species,label]=c.name.split(' • ');if(species===id&&label)clips.set(label,mixer.clipAction(c));}
  rig.traverse(o=>{const lod=o.userData.sculpture_lod;if(lod==='near')near.push(o);else if(lod==='far'){far.push(o);o.visible=false;}
-  if(o.isSkinnedMesh)o.frustumCulled=false;if(o.isMesh){shadowMeshes.push(o);o.receiveShadow=true;}
+  if(o.isSkinnedMesh)o.frustumCulled=false;if(o.isMesh){shadowMeshes.push(o);o.receiveShadow=true;d3SculptureActorLight(o.material);}
  });
  let height=mod.size.y*scale;
  if(e.champion){
@@ -156,7 +168,7 @@ function d3SculptureGuardian(e){
  const mixer=new THREE.AnimationMixer(rig),clips=new Map(),near=[],far=[],shadowMeshes=[];
  for(const c of a.gltf.animations){const [species,label]=c.name.split(' • ');if(species===id&&label)clips.set(label,mixer.clipAction(c));}
  rig.traverse(o=>{const lod=o.userData.sculpture_lod;if(lod==='near')near.push(o);else if(lod==='far')far.push(o);
-  if(o.isSkinnedMesh)o.frustumCulled=false;if(o.isMesh){shadowMeshes.push(o);o.receiveShadow=true;}
+  if(o.isSkinnedMesh)o.frustumCulled=false;if(o.isMesh){shadowMeshes.push(o);o.receiveShadow=true;d3SculptureActorLight(o.material);}
  });
  const distant=!e.boss;near.forEach(o=>o.visible=!distant);far.forEach(o=>o.visible=distant);
  root.userData={sculpture:'guardian',species:id,body,rig,mixer,clips,action:null,animation:'',height:D3_GUARDIAN_HEIGHTS[v],large:true,near,far,lod:distant?'far':'near',shadowMeshes};
@@ -198,6 +210,19 @@ function d3HeroMotion(g,weapon,mode){
  const motion=D3_HERO_WEAPON_CLIPS[weapon]||D3_HERO_WEAPON_CLIPS.sword,wanted=motion[mode];
  return g.userData.clips.has(wanted)?wanted:(weapon==='shield'&&mode!==1?'brace':D3_HERO_WEAPON_CLIPS.sword[mode]);
 }
+// Eight weighted facial controls use existing skeletal uploads rather than
+// extra facial draw calls. Blink timing is visual only, deterministic and reduced-motion aware.
+function d3FacePose(g,t,effort=0,wince=0,still=false,dead=false){
+ const face=g.userData.face;if(!face?.size)return;
+ const phase=((t+.73)%4.17+4.17)%4.17,blink=still?0:Math.max(0,1-Math.abs(phase-3.91)/.115);
+ for(const side of ['L','R']){
+  const get=name=>face.get('face'+name+side);
+  const move=(name,y,z=0)=>{const a=get(name);if(!a)return;a.bone.position.copy(a.rest);a.bone.position.y+=y;a.bone.position.z+=z;};
+  const eye=get('eye');if(eye){eye.bone.scale.copy(eye.scale);eye.bone.scale.y*=dead?.025:Math.max(.025,(1-blink*.975)*(1-effort*.30-wince*(side==='L'?.87:.66)));move('eye',-.0005*blink);}
+  move('browinner',-effort*.004+wince*.003);move('browouter',effort*.0009-wince*.0025);
+  move('mouth',-effort*.0015+wince*(side==='L'?-.001:.003),wince*.001);
+ }
+}
 function d3SculpturePosition(g,e,isPlayer){
  const u=g.userData,body=u.body,t=game.frame,still=reducedMotion();
  if(isPlayer){
@@ -210,6 +235,8 @@ function d3SculpturePosition(g,e,isPlayer){
   else if(e.attackPose>0)d3SculpturePose(g,d3HeroMotion(g,data.weaponType,2),1-clamp(e.attackPose/.38,0,1),false);
   else if(move)d3SculpturePose(g,d3HeroMotion(g,data.weaponType,1),t*1.25);
   else d3SculpturePose(g,d3HeroMotion(g,data.weaponType,0),t);
+  const effort=still?0:Math.max(e.attackPose>0?.85:0,e.dashTime>0?.55:0),wince=still?0:Math.min(.55,(e.invuln||0)*.9);
+  d3FacePose(g,t,effort,wince,still,e.hp<=0||game.status==='dead');
   g.visible=!(e.invuln>0&&!still&&!game.menuPaused&&Math.sin(t*38)>0);
  }else if(u.sculpture==='forest'){
   body.rotation.y=Math.atan2(game.player.x-e.x,game.player.y-e.y);
@@ -318,14 +345,14 @@ function d3SculptureShadowPass(d,w,h,active){
 // same WebGL context as combat. Cache the result until gear, size or orbit changes.
 // No extra continuously rendering GPU context is created on phones.
 let d3Inspect=null;
-function d3InspectPortrait(canvas,angle=.28,close=false){
+function d3InspectPortrait(canvas,angle=.28,close=false,detailView=false){
  if(data.combatView3D===false||data.sculptureDetail===false||delve3DFailed||typeof THREE==='undefined'||delve3D?.sculptureFailed)return false;
  const d=initDelve3D();if(!d)return false;
  d3SculptureRequest('hero');if(!d3SculptureReady('hero'))return false;
  const rect=canvas.getBoundingClientRect();if(rect.width<8||rect.height<8)return false;
  const dpr=Math.min(1.6,window.devicePixelRatio||1,512/Math.max(rect.width,rect.height)),w=Math.max(1,Math.round(rect.width*dpr)),h=Math.max(1,Math.round(rect.height*dpr));
  const spec=d3HeroSpec(data),tier=typeof weaponArtTier==='function'?weaponArtTier():1,gear=spec.key+':'+data.weaponType+':'+tier;
- const key=[gear,w,h,angle.toFixed(3),close].join(':');
+ const key=[gear,w,h,angle.toFixed(3),close,detailView].join(':');
  if(canvas.dataset.sculpturePortrait===key&&canvas.width===w&&canvas.height===h)return true;
  try{
   if(!d3Inspect||d3Inspect.context!==d){
@@ -355,8 +382,9 @@ function d3InspectPortrait(canvas,angle=.28,close=false){
   }
   const center=q.bounds.getCenter(new THREE.Vector3()),size=q.bounds.getSize(new THREE.Vector3()),aspect=w/h;
   // A head-and-torso thumbnail, with a full body and weapon for the inspector.
-  const targetY=close?center.y:Math.max(52,size.y*.67);
-  const vh=close?Math.max(size.y*1.12,q.orbitRadius*1.65/aspect,78):Math.max(49,54/aspect);
+  const targetY=detailView?Math.max(66,size.y*.73):close?center.y:Math.max(52,size.y*.67);
+  const vh=detailView?Math.max(43,32/aspect):close?Math.max(size.y*1.12,q.orbitRadius*1.65/aspect,78):Math.max(49,54/aspect);
+  d3FacePose(q.actor,0,detailView?.60:0,0,true);
   const camera=q.camera;camera.left=-vh*aspect*.5;camera.right=-camera.left;camera.top=vh*.5;camera.bottom=-camera.top;camera.updateProjectionMatrix();
   camera.position.set(Math.sin(angle)*190,targetY+(close?16:8),Math.cos(angle)*190);camera.lookAt(0,targetY,0);
   if(!q.target||q.target.width!==w||q.target.height!==h){q.target?.dispose();q.target=new THREE.WebGLRenderTarget(w,h,{format:THREE.RGBAFormat,type:THREE.UnsignedByteType,depthBuffer:true});q.target.texture.colorSpace=THREE.SRGBColorSpace;q.target.texture.generateMipmaps=false;}
@@ -372,22 +400,23 @@ function d3InspectPortrait(canvas,angle=.28,close=false){
   ctx.putImageData(img,0,0);canvas.dataset.sculpturePortrait=key;canvas.dataset.renderMode='sculpture';return true;
  }catch(_){if(d3Inspect)d3Inspect.failed=true;delete canvas.dataset.sculpturePortrait;return false;}
 }
-let d3InspectAngle=.28,d3InspectDrag=null;
+let d3InspectAngle=.28,d3InspectDrag=null,d3InspectDetail=false;
 function d3InspectFrame(){
  const dlg=$('gearInspect');if(!dlg?.open)return;
- const c=$('gearInspectCanvas'),ok=d3InspectPortrait(c,d3InspectAngle,true);
+ const c=$('gearInspectCanvas'),ok=d3InspectPortrait(c,d3InspectAngle,true,d3InspectDetail);
  const status=$('gearInspectStatus'),message=ok?'Drag or use the arrows to rotate.':D3_SCULPTURE_ASSETS.hero.state==='failed'||d3Inspect?.failed?'Detailed model unavailable on this device.':'Preparing equipped model…';if(status.textContent!==message)status.textContent=message;
- $('gearInspectLeft').disabled=$('gearInspectRight').disabled=!ok;
+ $('gearInspectLeft').disabled=$('gearInspectRight').disabled=$('gearInspectZoom').disabled=!ok;
+ $('gearInspectZoom').textContent=d3InspectDetail?'Full view':'Detail view';$('gearInspectZoom').setAttribute('aria-pressed',String(d3InspectDetail));
  if(!ok){const rect=c.getBoundingClientRect(),w=Math.max(1,Math.round(rect.width)),h=Math.max(1,Math.round(rect.height));if(c.width!==w||c.height!==h){c.width=w;c.height=h;}const g=c.getContext('2d');g.clearRect(0,0,w,h);DeepwellAvatar.render(g,{x:w/2,y:h*.90,scale:Math.min(w,h)*.0048,time:0,pose:'idle',data});c.dataset.renderMode='classic';}
 }
 function d3InstallInspector(){
  if($('gearInspect'))return;
  const button=document.createElement('button');button.id='gearInspectOpen';button.className='gear-inspect-open';button.type='button';button.textContent='Inspect';button.hidden=true;$('loadoutAvatar').append(button);
  const dlg=document.createElement('dialog');dlg.id='gearInspect';dlg.className='gear-inspection';dlg.setAttribute('aria-labelledby','gearInspectTitle');
- dlg.innerHTML='<header><h2 id="gearInspectTitle">Equipment inspection</h2><button type="button" id="gearInspectClose" aria-label="Close equipment inspection">×</button></header><canvas id="gearInspectCanvas" aria-label="Your equipped adventurer, rotatable three-dimensional model"></canvas><div class="gear-inspection-controls"><button id="gearInspectLeft" type="button" aria-label="Rotate left">←</button><p id="gearInspectStatus" role="status">Preparing equipped model…</p><button id="gearInspectRight" type="button" aria-label="Rotate right">→</button></div>';
+ dlg.innerHTML='<header><h2 id="gearInspectTitle">Equipment inspection</h2><button type="button" id="gearInspectClose" aria-label="Close equipment inspection">×</button></header><canvas id="gearInspectCanvas" aria-label="Your equipped adventurer, rotatable three-dimensional model"></canvas><div class="gear-inspection-controls"><button id="gearInspectLeft" type="button" aria-label="Rotate left">←</button><button id="gearInspectZoom" type="button" aria-pressed="false">Detail view</button><button id="gearInspectRight" type="button" aria-label="Rotate right">→</button></div><p id="gearInspectStatus" role="status">Preparing equipped model…</p>';
  document.body.append(dlg);const c=$('gearInspectCanvas');
- button.onclick=()=>{if(!button.hidden&&!dlg.open){d3InspectAngle=.28;dlg.showModal();d3InspectFrame();$('gearInspectClose').focus();}};
- $('gearInspectClose').onclick=()=>dlg.close();
+ button.onclick=()=>{if(!button.hidden&&!dlg.open){d3InspectAngle=.28;d3InspectDetail=false;dlg.showModal();d3InspectFrame();$('gearInspectClose').focus();}};
+ $('gearInspectClose').onclick=()=>dlg.close();$('gearInspectZoom').onclick=()=>{d3InspectDetail=!d3InspectDetail;d3InspectFrame();};
  $('gearInspectLeft').onclick=()=>{d3InspectAngle-=Math.PI/6;d3InspectFrame();};$('gearInspectRight').onclick=()=>{d3InspectAngle+=Math.PI/6;d3InspectFrame();};
  dlg.addEventListener('close',()=>{d3InspectDrag=null;if(button.isConnected)button.focus({preventScroll:true});});
  document.addEventListener('keydown',e=>{if(!dlg.open||e.key==='Tab')return;if(['Escape','ArrowLeft','ArrowRight'].includes(e.key)){e.preventDefault();e.stopImmediatePropagation();if(e.key==='Escape')dlg.close();else if(c.dataset.renderMode==='sculpture'){d3InspectAngle+=(e.key==='ArrowLeft'?-1:1)*Math.PI/6;d3InspectFrame();}}},true);
