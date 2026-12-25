@@ -80,6 +80,7 @@ function d3SculptureHero(spec){
      else if(n.includes('hair'))d3SculptureTint(mat,look.hairColor,D3_BASE_LOOK.hairColor,1);
      else if(n.includes('iris'))d3SculptureTint(mat,look.eyeColor,'#3f9d6e',.95);
     }else if(set!=='weapons'){
+     if(n.includes('hair'))d3SculptureTint(mat,look.hairColor,D3_BASE_LOOK.hairColor,1);
      const textile=/cloth|wine|cloak/.test(n),leather=n.includes('leather'),metal=/iron|silver/.test(n);
      if(textile)d3SculptureTint(mat,palette?palette[4]:slot.startsWith('legs')?look.legsColor:look.chestColor,'#727a6e',.65);
      else if(leather)d3SculptureTint(mat,palette?palette[5]:look.bootsColor,'#93704f',.6);
@@ -96,10 +97,24 @@ function d3SculptureHero(spec){
  u.bowFixture={userData:{weapons:u.bow,offhand:new THREE.Group(),weapon:''}};
  return root;
 }
+// A GLTF clone gives each mesh its own Skeleton object even when the skin
+// has exactly the same ordered joint palette and inverse-bind matrices.
+// Pool identical palettes within (never between) each independently animated
+// actor, preventing the GPU and CPU from uploading the same bones per garment.
+function d3CloneSculpture(source){
+ const rig=THREE.SculptureClone(source),skins=new Map();
+ rig.traverse(o=>{
+  if(!o.isSkinnedMesh)return;
+  const skin=o.skeleton,signature=skin.bones.map((b,i)=>b.uuid+':'+skin.boneInverses[i].elements.join(',')).join('|'),shared=skins.get(signature);
+  if(shared){o.bind(shared,o.bindMatrix);if(skin!==shared)skin.dispose();}
+  else skins.set(signature,skin);
+ });
+ return rig;
+}
 function d3SculptureActor(key){
  const a=D3_SCULPTURE_ASSETS[key],root=new THREE.Group(),hero=key==='hero';
  d3Shadow(root,hero?58:90,hero?40:68);
- const body=d3Body(root),rig=THREE.SculptureClone(a.gltf.scene);
+ const body=d3Body(root),rig=d3CloneSculpture(a.gltf.scene);
  body.add(rig);rig.scale.setScalar(hero?42:43);
  if(hero)root.scale.setScalar(1.17);
  const mixer=new THREE.AnimationMixer(rig),clips=new Map();
@@ -112,7 +127,7 @@ function d3SculptureActor(key){
 }
 function d3SculptureForest(e){
  const v=((Number(e.visualType||0)%6)+6)%6,id=D3_FOREST_SPECIES[v],a=D3_SCULPTURE_ASSETS.forest,mod=a.modules.get(id);
- const root=new THREE.Group(),body=d3Body(root),rig=THREE.SculptureClone(mod.object),scale=D3_FOREST_SCALES[v];
+ const root=new THREE.Group(),body=d3Body(root),rig=d3CloneSculpture(mod.object),scale=D3_FOREST_SCALES[v];
  d3Shadow(root,Math.max(43,mod.size.x*scale*1.16),Math.max(34,mod.size.z*scale*.85));
  body.add(rig);rig.scale.setScalar(scale);rig.position.y=-mod.box.min.y*scale;
  const mixer=new THREE.AnimationMixer(rig),clips=new Map(),near=[],far=[],shadowMeshes=[];
@@ -133,7 +148,7 @@ function d3SculptureGuardianEligible(e,kind){
 }
 function d3SculptureGuardian(e){
  const v=e.bossIndex||0,id=D3_GUARDIANS[v],a=D3_SCULPTURE_ASSETS.guardians,mod=a.modules.get(id);
- const root=new THREE.Group(),body=d3Body(root),rig=THREE.SculptureClone(mod.object);
+ const root=new THREE.Group(),body=d3Body(root),rig=d3CloneSculpture(mod.object);
  // Match the original height/readability; retain broad quadrupedal and rooted stances.
  const scale=D3_GUARDIAN_HEIGHTS[v]/Math.max(.001,mod.size.y);
  d3Shadow(root,Math.max(65,mod.size.x*scale*1.12),Math.max(50,mod.size.z*scale*.90));
@@ -153,18 +168,18 @@ function d3SculptureForestEligible(e,kind){
 function d3SculptureForestLOD(root,e){
  const u=root.userData,distance=Math.hypot(e.x-game.player.x,e.y-game.player.y);
  // Both LODs share the same rig, silhouette, materials, and eye meshes.
- const far=u.far.length&&(distance>(game.enemies.length>18?120:215)||game.enemies.length>30&&distance>75),lod=far?'far':'near';
+ const quality=delve3D?.gpuQuality??2,limit=Math.min(game.enemies.length>18?120:215,[100,160,215][quality]),far=u.far.length&&(distance>limit+(u.lod==='near'?8:-8)||game.enemies.length>30&&distance>75),lod=far?'far':'near';
  if(u.lod!==lod){u.lod=lod;for(const o of u.near)o.visible=!far;for(const o of u.far)o.visible=!!far;}
  return lod;
 }
 function d3SculptureEquip(root,weapon,tier=1){
  const u=root.userData,key=weapon+':'+tier;if(key===u.weapon)return;
- u.weapon=key;const selection={sword:'longsword',shield:'longsword',polearm:'glaive',greatsword:'greatsword',staff:'staff'}[weapon];
+ u.weapon=key;const selection={sword:'longsword',shield:'longsword',polearm:'glaive',greatsword:'greatsword',staff:'staff',bow:'bow'}[weapon];
  for(const o of u.slots)if(o.userData.asset_set==='weapons'){
   o.visible=o.userData.equip_slot===selection||(weapon==='shield'&&o.userData.equip_slot==='shield');
   if(o.visible)o.traverse(m=>{const mat=m.material;if(!mat?.userData.sculptureRest)return;mat.color.fromArray(mat.userData.sculptureRest);if(/iron|silver/.test(mat.name.toLowerCase()))d3SculptureTint(mat,D3_WEAPON_MATERIALS[Math.max(0,Math.min(2,tier-1))][0],D3_WEAPON_MATERIALS[0][0],.7);});
  }
- u.bow.visible=weapon==='bow';
+ u.bow.visible=weapon==='bow'&&!u.slots.some(o=>o.userData.asset_set==='weapons'&&o.userData.equip_slot==='bow');
  if(u.bow.visible)d3EquipHero(u.bowFixture,'bow',tier);
 }
 function d3SculpturePose(root,name,phase,loop=true){
@@ -174,18 +189,27 @@ function d3SculpturePose(root,name,phase,loop=true){
  action.time=loop?((phase%duration)+duration)%duration:Math.max(0,Math.min(.999,phase))*duration;
  u.mixer.update(0);
 }
+const D3_HERO_WEAPON_CLIPS={
+ bow:['bow stance','bow advance','bow draw'],staff:['staff stance','staff advance','staff cast'],
+ polearm:['glaive stance','glaive advance','glaive thrust'],greatsword:['greatsword stance','greatsword advance','greatsword cleave'],
+ shield:['shield stance','shield advance','shield riposte'],sword:['drawn weapon','forward','crescent slash']
+};
+function d3HeroMotion(g,weapon,mode){
+ const motion=D3_HERO_WEAPON_CLIPS[weapon]||D3_HERO_WEAPON_CLIPS.sword,wanted=motion[mode];
+ return g.userData.clips.has(wanted)?wanted:(weapon==='shield'&&mode!==1?'brace':D3_HERO_WEAPON_CLIPS.sword[mode]);
+}
 function d3SculpturePosition(g,e,isPlayer){
  const u=g.userData,body=u.body,t=game.frame,still=reducedMotion();
  if(isPlayer){
   d3SculptureEquip(g,data.weaponType,typeof weaponArtTier==='function'?weaponArtTier():1);
   const move=Math.hypot(e.vx||0,e.vy||0)>.08,aim=e.aimTarget?e.aimAngle:move?Math.atan2(e.vy,e.vx):e.facing<0?Math.PI:0;
   body.rotation.y=Math.atan2(Math.cos(aim),Math.sin(aim));
-  if(still)d3SculpturePose(g,'drawn weapon',0);
+  if(still)d3SculpturePose(g,d3HeroMotion(g,data.weaponType,0),0);
   else if(e.hp<=0||game.status==='dead')d3SculpturePose(g,'collapse',.99,false);
   else if(e.dashTime>0)d3SculpturePose(g,'sidestep',t*1.8);
-  else if(e.attackPose>0)d3SculpturePose(g,data.weaponType==='shield'?'brace':'crescent slash',1-clamp(e.attackPose/.38,0,1),false);
-  else if(move)d3SculpturePose(g,'forward',t*1.25);
-  else d3SculpturePose(g,data.weaponType==='shield'?'brace':'drawn weapon',t);
+  else if(e.attackPose>0)d3SculpturePose(g,d3HeroMotion(g,data.weaponType,2),1-clamp(e.attackPose/.38,0,1),false);
+  else if(move)d3SculpturePose(g,d3HeroMotion(g,data.weaponType,1),t*1.25);
+  else d3SculpturePose(g,d3HeroMotion(g,data.weaponType,0),t);
   g.visible=!(e.invuln>0&&!still&&!game.menuPaused&&Math.sin(t*38)>0);
  }else if(u.sculpture==='forest'){
   body.rotation.y=Math.atan2(game.player.x-e.x,game.player.y-e.y);
@@ -239,7 +263,12 @@ function d3SculptureScenery(kind,o){
  const root=new THREE.Group(),detail=mod.object.clone(true),meta=legacy.userData;
  const sx=meta.width/Math.max(.001,mod.size.x),sy=meta.height/Math.max(.001,mod.size.y),sz=meta.depth/Math.max(.001,mod.size.z);
  detail.scale.set(sx,sy,sz);detail.position.set(-(mod.box.min.x+mod.box.max.x)*.5*sx,-mod.box.min.y*sy,-(mod.box.min.z+mod.box.max.z)*.5*sz);
- const shadowMeshes=[];detail.traverse(o=>{if(o.isMesh){o.receiveShadow=true;shadowMeshes.push(o);}});root.add(detail);d3Shadow(root,91,63);root.userData={...meta,sculptureLandmark:name,shadowMeshes};root.rotation.copy(legacy.rotation);root.scale.copy(legacy.scale);d3LandmarkPool(root,kind,o.index);return root;
+ const shadowMeshes=[],near=[],far=[];detail.traverse(o=>{if(o.isMesh){o.receiveShadow=true;shadowMeshes.push(o);}const lod=o.userData.sculpture_lod;if(lod==='near')near.push(o);else if(lod==='far'){far.push(o);o.visible=false;}});root.add(detail);d3Shadow(root,91,63);root.userData={...meta,sculptureLandmark:name,shadowMeshes,near,far,lod:'near'};root.rotation.copy(legacy.rotation);root.scale.copy(legacy.scale);d3LandmarkPool(root,kind,o.index);return root;
+}
+function d3SculptureSceneryLOD(model,o,d){
+ const u=model.userData;if(!u.far?.length)return;
+ const distance=Math.hypot(o.x-game.player.x,o.y-game.player.y),limit=[120,190,290][d.gpuQuality??2],far=distance>limit+(u.lod==='near'?22:-22),lod=far?'far':'near';
+ if(u.lod!==lod){u.lod=lod;for(const q of u.near)q.visible=!far;for(const q of u.far)q.visible=far;}
 }
 function d3SculptureRegent(e,kind){return (e.biome??kind)===2&&e.boss===true&&(e.bossIndex||0)===2;}
 
@@ -247,7 +276,7 @@ function d3SculptureRequestFloor(kind=2){
  const a=D3_SCULPTURE_FLOORS,property=kind===0?'groveState':'state';if(a[property]!=='idle')return;
  a[property]='loading';
  if(!d3SculpturePayload)d3SculpturePayload=JSON.parse(document.getElementById('sculptureAssets').textContent);
- const keys=kind===0?['grove-earth','grove-stone','grove-moss','grove-autumn','grove-earth-normal','grove-stone-normal','grove-moss-normal','grove-autumn-normal']:['crypt-stone','crypt-court'];
+ const keys=kind===0?['grove-earth','grove-stone','grove-moss','grove-autumn','grove-earth-normal','grove-stone-normal','grove-moss-normal','grove-autumn-normal']:['crypt-stone','crypt-court','crypt-stone-normal','crypt-court-normal'];
  Promise.all(keys.map(async key=>{
   const tex=await new THREE.TextureLoader().loadAsync('data:image/jpeg;base64,'+d3SculpturePayload[key]);
   tex.wrapS=tex.wrapT=THREE.MirroredRepeatWrapping;tex.colorSpace=key.endsWith('-normal')?THREE.NoColorSpace:THREE.SRGBColorSpace;tex.anisotropy=2;a.textures[key]=tex;delete d3SculpturePayload[key];
@@ -258,7 +287,7 @@ function d3SculptureFloor(stage,kind=2){
  const a=D3_SCULPTURE_FLOORS;
  return kind===0?(a.groveState==='ready'?a.textures[d3SculptureGroveFloorName(stage)]:null):a.state==='ready'?a.textures[stage===3?'crypt-court':'crypt-stone']:null;
 }
-function d3SculptureFloorNormal(stage,kind){return kind===0&&D3_SCULPTURE_FLOORS.groveState==='ready'?D3_SCULPTURE_FLOORS.textures[d3SculptureGroveFloorName(stage)+'-normal']:null;}
+function d3SculptureFloorNormal(stage,kind=2){const a=D3_SCULPTURE_FLOORS;return kind===0?(a.groveState==='ready'?a.textures[d3SculptureGroveFloorName(stage)+'-normal']:null):a.state==='ready'?a.textures[(stage===3?'crypt-court':'crypt-stone')+'-normal']:null;}
 function d3SculptureGroveAlt(stage,normal=false){return D3_SCULPTURE_FLOORS.groveState==='ready'?D3_SCULPTURE_FLOORS.textures[(stage===1?'grove-autumn':'grove-earth')+(normal?'-normal':'')]:null;}
 // A bounded directional shadow map. Real silhouettes anchor the new scenery
 // and actors; only the nearest visible casters participate in the shadow pass.
@@ -267,15 +296,18 @@ function d3SculptureShadowPass(d,w,h,active){
  if(d.sculptureShadows!==on){
   d.sculptureShadows=on;d.renderer.shadowMap.enabled=on;d.renderer.shadowMap.type=THREE.PCFSoftShadowMap;
   d.sun.castShadow=on;d.floor.receiveShadow=on;d.floor.material.needsUpdate=true;
-  if(on){d.sun.shadow.mapSize.set(1024,1024);d.sun.shadow.bias=-.0004;d.sun.shadow.normalBias=1.25;d.sun.shadow.radius=1.3;d.scene.add(d.sun.target);}
-  else {d.sun.position.set(-360,600,-250);d.sun.target.position.set(0,0,0);}
+  if(on){d.renderer.shadowMap.autoUpdate=false;d.renderer.shadowMap.needsUpdate=true;d.sun.shadow.mapSize.set(1024,1024);d.sun.shadow.bias=-.0004;d.sun.shadow.normalBias=1.25;d.sun.shadow.radius=1.3;d.scene.add(d.sun.target);}
+  else {d.renderer.shadowMap.autoUpdate=true;d.sun.position.set(-360,600,-250);d.sun.target.position.set(0,0,0);}
  }
  if(!on)return;
+ const budget=D3_RENDER_BUDGETS[d.gpuQuality??2],mapSize=d.gpuQuality===0?512:1024;
+ if(d.sun.shadow.mapSize.x!==mapSize){d.sun.shadow.map?.dispose();d.sun.shadow.map=null;d.sun.shadow.mapSize.set(mapSize,mapSize);d.renderer.shadowMap.needsUpdate=true;}
+ if(d.staticTag||d.renderSerial%budget.shadowEvery===0)d.renderer.shadowMap.needsUpdate=true;
  const z=game.camY*DELVE_3D_Z,span=Math.max(w,h*DELVE_3D_Z)*.66+115,cam=d.sun.shadow.camera;
  d.sun.position.set(game.camX-290,640,z+255);d.sun.target.position.set(game.camX,0,z);d.sun.target.updateMatrixWorld();
  if(cam.left!==-span){cam.left=-span;cam.right=span;cam.top=span;cam.bottom=-span;cam.near=20;cam.far=1250;cam.updateProjectionMatrix();}
  const closest=(models,n)=>new Set([...models].filter(m=>m.userData.shadowMeshes?.length&&!m.userData.occluding).sort((a,b)=>a.position.distanceToSquared(d.player.position)-b.position.distanceToSquared(d.player.position)).slice(0,n));
- const actors=closest(d.actorMap.values(),7),props=closest(d.propMap.values(),7);
+ const actors=closest(d.actorMap.values(),budget.shadows),props=closest(d.propMap.values(),budget.propShadows);
  for(const m of [d.player,...d.actorMap.values(),...d.propMap.values()]){
   if(!m)continue;const cast=m===d.player||actors.has(m)||props.has(m);
   for(const o of m.userData.shadowMeshes||[])o.castShadow=cast;
@@ -309,7 +341,7 @@ function d3InspectPortrait(canvas,angle=.28,close=false){
    if(q.actor){d3SculptureDispose(q.actor);q.scene.remove(q.actor);}
    q.actor=d3SculptureHero(spec);q.gear=gear;
    d3SculptureEquip(q.actor,data.weaponType,tier);
-   d3SculpturePose(q.actor,data.weaponType==='shield'?'brace':'drawn weapon',.48,false);
+   d3SculpturePose(q.actor,d3HeroMotion(q.actor,data.weaponType,0),.48,false);
    q.scene.add(q.actor);q.actor.updateMatrixWorld(true);
    // Compute exact visible posed bounds once per gear change. Invisible modular
    // variants must not affect the portrait framing; the actual weapon may.

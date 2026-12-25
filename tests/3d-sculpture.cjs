@@ -18,7 +18,7 @@ for(const n of ['combat-3d','combat-models','combat-environment-3d','combat-scul
   const j=JSON.parse(bin.subarray(20,20+bin.readUInt32LE(12)));
   assert(j.images.every(im=>!im.uri&&Number.isInteger(im.bufferView)));assert(j.buffers.every(b=>!b.uri));
  }
- for(const name of ['crypt-stone','crypt-court','grove-earth','grove-stone','grove-moss','grove-autumn','grove-earth-normal','grove-stone-normal','grove-moss-normal','grove-autumn-normal']){const bytes=Buffer.from(payload[name],'base64');assert.deepEqual(bytes,fs.readFileSync('assets/sculpture/'+name+'.jpg'));assert.equal(bytes.readUInt16BE(0),0xffd8);}
+ for(const name of ['crypt-stone','crypt-court','crypt-stone-normal','crypt-court-normal','grove-earth','grove-stone','grove-moss','grove-autumn','grove-earth-normal','grove-stone-normal','grove-moss-normal','grove-autumn-normal']){const bytes=Buffer.from(payload[name],'base64');assert.deepEqual(bytes,fs.readFileSync('assets/sculpture/'+name+'.jpg'));assert.equal(bytes.readUInt16BE(0),0xffd8);}
  for(const key of Object.keys(manifest)){await vm.runInContext('d3SculptureRequest('+JSON.stringify(key)+')',env);assert.equal(vm.runInContext('D3_SCULPTURE_ASSETS.'+key+'.state',env),'ready',vm.runInContext('D3_SCULPTURE_ASSETS.'+key+'.error',env));}
  const result=vm.runInContext(`
  delve3D={geo:d3Geometries(),mats:new Map(),models:new Map(),shadowMat:new THREE.MeshBasicMaterial()};
@@ -33,9 +33,10 @@ for(const n of ['combat-3d','combat-models','combat-environment-3d','combat-scul
   const sig=[];u.rig.traverseVisible(o=>{if(o.isMesh)sig.push([o.name,o.material.color.toArray()]);});signatures.add(JSON.stringify(sig));
   for(const weapon of ['sword','greatsword','polearm','shield','bow','staff'])for(let tier=1;tier<=3;tier++){
    d3SculptureEquip(g,weapon,tier);const slots=u.slots.filter(o=>o.visible&&o.userData.asset_set==='weapons').map(o=>o.userData.equip_slot);
-   assert(slots.length===(weapon==='bow'?0:weapon==='shield'?2:1),'wrong weapons '+weapon);
-   assert(u.bow.visible===(weapon==='bow'),'wrong bow');
-   if(weapon==='bow')assert(u.bow.parent?.isBone&&u.bow.children.length>0,'bow not attached');
+   assert(slots.length===(weapon==='shield'?2:1),'wrong weapons '+weapon);
+   assert(!u.bow.visible,'unexpected classic bow fixture');
+   if(weapon==='bow')assert(slots.includes('bow'),'authored bow not equipped');
+   for(let mode=0;mode<3;mode++)assert(u.clips.has(d3HeroMotion(g,weapon,mode)),'missing weapon motion '+weapon+':'+mode);
   }
   d3SculptureEquip(g,'sword',1);stats.push({kit,...active(g)});
   d3SculptureDispose(g);
@@ -58,13 +59,23 @@ for(const n of ['combat-3d','combat-models','combat-environment-3d','combat-scul
   }
   d3SculpturePose(g,u.clips.keys().next().value,0);const a=bones.map(b=>b.quaternion.toArray());d3SculpturePose(g,u.clips.keys().next().value,0);assert(JSON.stringify(a)===JSON.stringify(bones.map(b=>b.quaternion.toArray())),'non-deterministic reduced motion');
  }
- assert(anim.length===9,'wrong clip count');
+ assert(anim.length===24,'wrong clip count '+anim.length);
+ const bowBones=[];hero.userData.rig.traverse(o=>{if(o.isBone&&o.name.startsWith('bow'))bowBones.push(o);});
+ assert(bowBones.length===6,'missing bow limb, string, and arrow joints');
+ const nock=bowBones.find(o=>o.name.includes('nock')),arrow=bowBones.find(o=>o.name.includes('arrow'));
+ assert(nock&&arrow,'missing bow string/arrow controllers');
+ d3SculptureEquip(hero,'bow',3);d3SculpturePose(hero,'bow draw',.18,false);const drawn=nock.position.clone(),fired=arrow.scale.clone();
+ d3SculpturePose(hero,'bow draw',.47,false);assert(nock.position.distanceTo(drawn)>.03,'bow string did not draw');assert(fired.x>.1&&arrow.scale.x<.05,'nocked arrow not hidden after release');
+ const pooled=new Set(),meshCount={n:0};hero.userData.rig.traverse(o=>{if(o.isSkinnedMesh){pooled.add(o.skeleton);meshCount.n++;}});
+ assert(pooled.size<meshCount.n,'identical palette not shared');
  const landmarks=[];for(const [kind,indices] of Object.entries(D3_SCULPTURE_LANDMARKS))for(const index of Object.keys(indices)){
   const o={index:Number(index),x:0,y:0,s:1};const classic=d3CachedScenery(+kind,o),hd=d3SculptureScenery(+kind,o);
   assert(hd.userData.sculptureLandmark===indices[index],'landmark fallback');
   for(const k of ['height','width','depth'])assert(hd.userData[k]===classic.userData[k],'footprint changed');
   hd.updateMatrixWorld(true);const b=new THREE.Box3().setFromObject(hd);assert(b.min.toArray().concat(b.max.toArray()).every(Number.isFinite),'invalid landmark');
-  landmarks.push({name:hd.userData.sculptureLandmark,...active(hd)});
+  const high=active(hd);
+  if(+kind===0){const mod=D3_SCULPTURE_ASSETS.grove.modules.get(indices[index]);assert(mod.object.position.length()<.001,'landmark accidentally exported in gallery coordinates '+indices[index]);const u=hd.userData;assert(u.near.length>0&&u.near.length===u.far.length,'missing landmark distance mesh');u.near.forEach(o=>o.visible=false);u.far.forEach(o=>o.visible=true);const low=active(hd);assert(low.tris<high.tris*.65,'invalid landmark LOD budget '+u.sculptureLandmark);landmarks.push({name:u.sculptureLandmark,high,low});}
+  else landmarks.push({name:hd.userData.sculptureLandmark,...high});
  }
 
  const forest=[];
@@ -115,5 +126,5 @@ for(const n of ['combat-3d','combat-models','combat-environment-3d','combat-scul
  assert(!d3SculptureRegent({biome:1,boss:true,bossIndex:2},1)&&!d3SculptureRegent({biome:2,boss:true,bossIndex:1},2),'other bosses changed');
  ({stats,anim,landmarks,forest,guardians,boss:active(boss)})
  `,env);
- console.log('Blackglass standalone asset loading, all ten outfits, eighteen weapon states per outfit, nine hero/regent clips, cloth/finger skinning, six independently animated forest creatures with near/far LOD, three independently rigged guardian models with fifteen clips, and landmark footprints passed.',JSON.stringify(result));
+ console.log('Blackglass standalone asset loading, all ten outfits, eighteen weapon states per outfit, twenty-four hero/regent clips and articulated bow string, cloth/finger skinning, six independently animated forest creatures with near/far LOD, three independently rigged guardian models with fifteen clips, and landmark footprints/distance meshes passed.',JSON.stringify(result));
 })().catch(e=>{console.error(e);process.exit(1)});

@@ -1,11 +1,26 @@
 {
   "hero": {
-    "sourceSha256": "401565a25c272c396cb72a5dcb2cf8a1b2a2d57f322ebabe98a2201af0fc91af",
-    "sha256": "3568ba1f35758915903fa419a5539a06eab55c2b380410f9f22a0ed3d106348d",
-    "bytes": 6192487,
-    "glbBytes": 11008812,
+    "sourceSha256": "b584f30f76f528b87033b7680a4e29e7589f780a63191439a7e9dc88efae6582",
+    "sha256": "8a0a51b8fa2ebac2fbd152a1e43fb2587749727b393d1a576c518fd7350b1e81",
+    "bytes": 8972736,
+    "glbBytes": 17023844,
     "images": 33,
     "clips": [
+      "Armory \u2022 bow advance",
+      "Armory \u2022 bow draw",
+      "Armory \u2022 bow stance",
+      "Armory \u2022 glaive advance",
+      "Armory \u2022 glaive stance",
+      "Armory \u2022 glaive thrust",
+      "Armory \u2022 greatsword advance",
+      "Armory \u2022 greatsword cleave",
+      "Armory \u2022 greatsword stance",
+      "Armory \u2022 shield advance",
+      "Armory \u2022 shield riposte",
+      "Armory \u2022 shield stance",
+      "Armory \u2022 staff advance",
+      "Armory \u2022 staff cast",
+      "Armory \u2022 staff stance",
       "Attack \u2022 crescent slash",
       "Defeat \u2022 collapse",
       "Evade \u2022 sidestep",
@@ -13,7 +28,7 @@
       "Idle \u2022 drawn weapon",
       "Run \u2022 forward"
     ],
-    "triangles": 215459
+    "triangles": 303830
   },
   "regent": {
     "sourceSha256": "b7913f354109de6941775ec84b536bc71c42eb2e76713c62cd6bb6fc180999f8",
@@ -66,13 +81,13 @@
     "triangles": 102887
   },
   "grove": {
-    "sourceSha256": "2b87586d1b8d62646a1da9d0ec57902b9a132a544d7a0b2992d977eec6f162cf",
-    "sha256": "deb096612cae7902fd7c00a9033af9d54df23a0d702fd3762d71d55257633e45",
-    "bytes": 5226947,
-    "glbBytes": 7029064,
+    "sourceSha256": "357154b7111b89b81246c0171d1a811575f699500742eb3cfdef4784e1a7bfd0",
+    "sha256": "02203015002feb761e3c16f04e1da319b5b676fcd07b7c5d38e3231abcb061f2",
+    "bytes": 7106738,
+    "glbBytes": 9691560,
     "images": 10,
     "clips": [],
-    "triangles": 146826
+    "triangles": 205100
   },
   "guardians": {
     "sourceSha256": "8e308ef13995140173288354d6cc9cee09ce7f1bd398eb173bd4f00c3123a8ac",

@@ -20,7 +20,7 @@ images, not game renders or borrowed models.
 The native files retain the high-resolution meshes. Select a creature's rig and
 unmute its named NLA track to review an animation. Runtime geometry is reduced
 from these authored surfaces, and the forest uses separate nearby/distance
-geometry with shared skin weights, materials, and facial features.
+geometry with shared skin weights, materials, and facial features. All twelve static landmarks also have real distance meshes derived from the same authoring surface; broad canopy layers use an interleaved leaf sample. Run `blender -b art/overgrowth/native/Overgrowth-Landmarks.blend -P art/overgrowth/export_grove.py -- /tmp/overgrowth-grove` to rebuild those existing meshes directly from their editable gallery master.
 
 ## Recreate
 
