@@ -21,9 +21,14 @@ jobs:
           git fetch /tmp/overgrowth.bundle HEAD:refs/heads/reviewed-overgrowth-12-5
           test "$(git rev-parse reviewed-overgrowth-12-5)" = "985b804d89cf196c22bd99b53eb3fe69526d938c"
           test "$(git rev-parse reviewed-overgrowth-12-5^)" = "1aed2890da828f5ce86c5a93282b9e26358d4914"
-          git checkout --detach reviewed-overgrowth-12-5
-          echo '48f09bfafdbbf8fec9a34b5f9b028c4befd2c2c9ab1a27b97e79e04eef69fbb0  index.html' | sha256sum -c -
-          echo 'cf3cef12092704fbc646e5d64f6e516f932ef1416071ec13506e3b33a9d707f4  downloads/Idle_or_Dungeoneer_Latest.zip' | sha256sum -c -
+          cat release-transport/fix-* > /tmp/overgrowth-fix.bundle
+          echo '619e670610ebf751230c487d0029e666be1ce0f111f393d01b2550ad7161a15a  /tmp/idle-dungeoneer-12-5-patch.bundle' | sha256sum -c -
+          git bundle verify /tmp/overgrowth-fix.bundle
+          git fetch /tmp/overgrowth-fix.bundle HEAD:refs/heads/reviewed-overgrowth-12-5-fix
+          test "$(git rev-parse reviewed-overgrowth-12-5-fix)" = "71971dff4f974a8834adc6aff1c394e84b5a7043"
+          git checkout --detach reviewed-overgrowth-12-5-fix
+          echo '7f1671311448b320c3b92fabf62014606506d9ff3ee175b7c7677c724b7a6d3b  index.html' | sha256sum -c -
+          echo 'a720bc142c7c29cee3dc2dc7ceeed61ca64d87a481b0b1f1c23da5b943dd4b11  downloads/Idle_or_Dungeoneer_Latest.zip' | sha256sum -c -
           unzip -t downloads/Idle_or_Dungeoneer_Latest.zip
       - uses: actions/setup-node@v4
         with:
@@ -41,7 +46,7 @@ jobs:
           node tests/3d-wardrobe.cjs
           node tests/environments.cjs
       - name: Publish only the tested commit to release-ready
-        run: git push origin "985b804d89cf196c22bd99b53eb3fe69526d938c:refs/heads/release-ready-12-5"
+        run: git push origin "71971dff4f974a8834adc6aff1c394e84b5a7043:refs/heads/release-ready-12-5"
       - uses: actions/upload-artifact@v4
         if: always()
         with:
