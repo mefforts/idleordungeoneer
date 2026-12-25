@@ -1,0 +1,50 @@
+name: Overgrowth release validation
+on:
+  push:
+    branches: [release-transport-12-5]
+    paths: [release-transport/READY]
+permissions:
+  contents: write
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Restore reviewed release commit and verify build
+        run: |
+          cat release-transport/part-* > /tmp/overgrowth.bundle
+          echo '76e7fc7410a2a0cf54ea82e8904d5ed4bd78e97fcdadcfe7d96fe0efb819043a  /tmp/overgrowth.bundle' | sha256sum -c -
+          git bundle verify /tmp/overgrowth.bundle
+          git fetch /tmp/overgrowth.bundle HEAD:refs/heads/reviewed-overgrowth-12-5
+          test "$(git rev-parse reviewed-overgrowth-12-5)" = "985b804d89cf196c22bd99b53eb3fe69526d938c"
+          test "$(git rev-parse reviewed-overgrowth-12-5^)" = "1aed2890da828f5ce86c5a93282b9e26358d4914"
+          git checkout --detach reviewed-overgrowth-12-5
+          echo '48f09bfafdbbf8fec9a34b5f9b028c4befd2c2c9ab1a27b97e04eef69fbb0  index.html' | sha256sum -c -
+          echo 'cf3cef12092704fbc646e5d64f6e516f932ef1416071ec13506e3b33a9d707f4  downloads/Idle_or_Dungeoneer_Latest.zip' | sha256sum -c -
+          unzip -t downloads/Idle_or_Dungeoneer_Latest.zip
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm ci
+      - run: npx playwright install --with-deps chromium
+      - name: Validate models, balance, and actual browser GPU
+        run: |
+          export CHROMIUM_PATH="$(node -p "require('playwright').chromium.executablePath()")"
+          node tests/3d-sculpture.cjs
+          node tests/3d-models.cjs
+          npm run check:balance
+          node tests/3d-sculpture-browser.cjs
+          node tests/auto-battle.cjs
+          node tests/3d-wardrobe.cjs
+          node tests/environments.cjs
+      - name: Publish only the tested commit to release-ready
+        run: git push origin "985b804d89cf196c22bd99b53eb3fe69526d938c:refs/heads/release-ready-12-5"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: overgrowth-browser-review
+          path: test-results/blackglass-*.png
+          if-no-files-found: ignore
