@@ -21,7 +21,12 @@ jobs:
           git fetch /tmp/guardians.bundle HEAD:refs/heads/reviewed-guardians-12-6
           test "$(git rev-parse reviewed-guardians-12-6)" = "6c8e19bc31b09e18282b554a93e1e85180183185"
           test "$(git rev-parse reviewed-guardians-12-6^)" = "71971dff4f974a8834adc6aff1c394e84b5a7043"
-          git checkout --detach reviewed-guardians-12-6
+          cat release-transport/fix-* > /tmp/guardians-fix.bundle
+          echo '762d5f272ef0a03a4e961d0638b564923cb303b90322930ed42147c6fffc5c84  /tmp/guardians-fix.bundle' | sha256sum -c -
+          git bundle verify /tmp/guardians-fix.bundle
+          git fetch /tmp/guardians-fix.bundle HEAD:refs/heads/reviewed-guardians-12-6-fix
+          test "$(git rev-parse reviewed-guardians-12-6-fix)" = "e00eed443072502e9391e8d8e6d51cd64c3c198d"
+          git checkout --detach reviewed-guardians-12-6-fix
           echo '952f02728d4bb0f45b304aa7d4de7230a3fd551fa3042237a6c988bc38015f67  index.html' | sha256sum -c -
           echo '680acb3c70e23e6483dc2740f8d9499dee9ebcba589ed5ca3e51f6b68fe1e1ca  downloads/Idle_or_Dungeoneer_Latest.zip' | sha256sum -c -
           unzip -t downloads/Idle_or_Dungeoneer_Latest.zip
@@ -41,7 +46,7 @@ jobs:
           node tests/auto-battle.cjs
           node tests/environments.cjs
       - name: Publish only tested commit to release-ready
-        run: git push origin "6c8e19bc31b09e18282b554a93e1e85180183185:refs/heads/release-ready-12-6"
+        run: git push origin "e00eed443072502e9391e8d8e6d51cd64c3c198d:refs/heads/release-ready-12-6"
       - uses: actions/upload-artifact@v4
         if: always()
         with:
