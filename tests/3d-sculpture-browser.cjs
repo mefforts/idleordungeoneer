@@ -7,6 +7,7 @@ function fixture(){
   status(){return {hero:D3_SCULPTURE_ASSETS.hero.state,regent:D3_SCULPTURE_ASSETS.regent.state,landmarks:D3_SCULPTURE_ASSETS.landmarks.state,floor:D3_SCULPTURE_FLOORS.state,failed:!!delve3DFailed||!!delve3D?.sculptureFailed};},
   details(){const d=delve3D,g=d.player;return {hd:g.userData.sculpture,weapon:g.userData.weapon,triangles:d.renderer.info.render.triangles,calls:d.renderer.info.render.calls,visible:!d.renderer.domElement.classList.contains('hidden'),foot:[g.position.x,g.position.z],expected:[game.player.x,(game.player.y+13)*DELVE_3D_Z]};},
   inspection(){openDrawer('gear');render();return $('avatarPreview').dataset.renderMode;},
+  endInspection(){closeDrawer(false);game.menuPaused=game.manualPaused=true;render();},
   gear(kit,w){data.equippedArmor=kit;data.ownedArmor=[kit];data.weaponType=w;render();return this.details();},
   forest(){data.floor=floorAtZone(0,sampleFloorStage(0,1));data.cleared=data.floor-1;normalizeZone();game.enemies=[];for(let i=0;i<6;i++){const e=spawnEnemy();Object.assign(e,{biome:0,boss:false,elite:false,champion:false,bossElite:false,visualType:i,rad:13,x:(i%3-1)*93,y:Math.floor(i/3)*94-140,hp:100,maxHp:100,cast:null,contact:0,stagger:0,wobble:i*.4});}game.player.x=0;game.player.y=75;game.camX=game.camY=0;render();},
   forestReady(){return D3_SCULPTURE_ASSETS.forest.state==='ready'&&D3_SCULPTURE_ASSETS.grove.state==='ready'&&D3_SCULPTURE_FLOORS.groveState==='ready'&&game.enemies.every(e=>delve3D?.actorMap.get(e)?.userData.sculpture==='forest')&&!delve3D?.sculptureFailed;},
@@ -36,7 +37,7 @@ function fixture(){
  const portrait=await p.evaluate(()=>{const c=document.getElementById('gearInspectCanvas'),pixels=c.getContext('2d').getImageData(0,0,c.width,c.height).data;return {key:c.dataset.sculpturePortrait,opaque:pixels.filter((v,i)=>i%4===3&&v>64).length,width:c.width,height:c.height};});
  assert.ok(portrait.opaque>portrait.width*portrait.height*.03,'empty equipment portrait');await p.screenshot({path:rt.resultsDir+'/blackglass-inspection.png'});
  await p.click('#gearInspectRight');await p.waitForFunction(k=>document.getElementById('gearInspectCanvas').dataset.sculpturePortrait!==k,portrait.key);await p.click('#gearInspectClose');assert.equal(await p.locator('#gearInspect').evaluate(e=>e.open),false);
- await p.evaluate(()=>{closeDrawer(false);game.menuPaused=game.manualPaused=true;render();});
+ await p.evaluate(()=>__blackglassProbe.endInspection());
 
  await p.evaluate(()=>__blackglassProbe.forest());await p.waitForFunction(()=>__blackglassProbe.forestReady(),null,{timeout:120000});
  const forest=await p.evaluate(()=>__blackglassProbe.forestDetails());assert.equal(new Set(forest.models.map(m=>m.species)).size,6);for(const m of forest.models){assert.deepEqual(m.foot,m.expected);assert.equal(m.clips.length,3);}assert.ok(forest.floor&&forest.normal&&forest.shadow&&forest.visible&&forest.calls>0&&forest.landmarks.length>0);await p.screenshot({path:rt.resultsDir+'/blackglass-overgrowth.png'});
