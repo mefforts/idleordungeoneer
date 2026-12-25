@@ -1,0 +1,50 @@
+name: Verify and stage Blackglass 12.4 release
+on:
+  push:
+    branches: [release-transport-12-4]
+    paths: ['release-transport/READY']
+permissions:
+  contents: write
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Verify and import reviewed release
+        run: |
+          set -eu
+          cat release-transport/part-* > /tmp/blackglass.bundle
+          echo '65c34fa2a094000c7d36b3b30666c26ffe0c60c8652c23001f477e99e5d0639e  /tmp/blackglass.bundle' | sha256sum -c -
+          git bundle verify /tmp/blackglass.bundle
+          git fetch /tmp/blackglass.bundle HEAD:refs/heads/reviewed-blackglass-12-4
+          test "$(git rev-parse reviewed-blackglass-12-4)" = "1aed2890da828f5ce86c5a93282b9e26358d4914"
+          test "$(git rev-parse reviewed-blackglass-12-4^)" = "f2ea2a2632d2badd5a2c9df5fe9223d5a56830b5"
+          git checkout --detach reviewed-blackglass-12-4
+          echo '4e4388ff71efac2c5654a72da503b20c27b4ba625aaab99540d80299908584bc  index.html' | sha256sum -c -
+          echo '15ffea80aea6590f4c736b45442b2faca23a690d4d81541dbc624d36ea1fe576  downloads/Idle_or_Dungeoneer_Latest.zip' | sha256sum -c -
+      - uses: actions/setup-node@v4
+        with: {node-version: '22'}
+      - run: npm ci
+      - run: npx playwright install --with-deps chromium
+      - name: Asset, balance, mobile-browser and combat checks
+        run: |
+          set -eu
+          export CHROMIUM_PATH="$(node -p "require('playwright').chromium.executablePath()")"
+          node tests/3d-sculpture.cjs
+          node tests/3d-models.cjs
+          npm run check:balance
+          node tests/3d-sculpture-browser.cjs
+          node tests/auto-battle.cjs
+          node tests/3d-wardrobe.cjs
+      - name: Stage exactly the verified commit for publication
+        run: |
+          git push origin "1aed2890da828f5ce86c5a93282b9e26358d4914:refs/heads/release-ready-12-4"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: blackglass-browser-review
+          path: test-results/blackglass-*.png
+          if-no-files-found: ignore
