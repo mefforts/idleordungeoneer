@@ -1,0 +1,50 @@
+name: Living Visage release validation
+on:
+  push:
+    branches: [release-transport-12-8]
+    paths: [release-transport/READY]
+permissions:
+  contents: write
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+        with: {fetch-depth: 0}
+      - name: Restore exact reviewed candidate
+        run: |
+          cat release-transport/part-* > /tmp/armory.bundle
+          echo 'db83c592192c0eca04d39dc8a8bbd3a0d5a97c338111f897a646bd8e70068e74  /tmp/armory.bundle' | sha256sum -c -
+          git bundle verify /tmp/armory.bundle
+          git fetch /tmp/armory.bundle HEAD:refs/heads/reviewed-armory-12-8
+          test "$(git rev-parse reviewed-armory-12-8)" = "3b891f75018870320b6162247168c70ca08b0cbc"
+          test "$(git rev-parse reviewed-armory-12-8^)" = "b3ad4ad1d62ef4d2bb6aea0af8c246e970cafdce"
+          git checkout --detach reviewed-armory-12-8
+          echo '1b06248ef565f3606f151ca895bae3c563e831045c8c2875e74ccfb05ee731d3  index.html' | sha256sum -c -
+          echo '68854a7185af706788e0f97e2273c6fa7bbb10de6144df570103368b4fc4b5f5  downloads/Idle_or_Dungeoneer_Latest.zip' | sha256sum -c -
+          unzip -t downloads/Idle_or_Dungeoneer_Latest.zip
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm ci
+      - run: npx playwright install --with-deps chromium
+      - name: Validate exact asset and browser build
+        run: |
+          export CHROMIUM_PATH="$(node -p "require('playwright').chromium.executablePath()")"
+          node tests/3d-sculpture.cjs
+          node tests/3d-models.cjs
+          node tests/3d-render-budget.cjs
+          npm run check:balance
+          node tests/3d-sculpture-browser.cjs
+          node tests/3d-wardrobe.cjs
+          node tests/auto-battle.cjs
+          node tests/environments.cjs
+      - name: Promote only a passing reviewed commit
+        run: git push origin "3b891f75018870320b6162247168c70ca08b0cbc:refs/heads/release-ready-12-8"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: living-visage-browser-review
+          path: test-results/blackglass-*.png
+          if-no-files-found: ignore
