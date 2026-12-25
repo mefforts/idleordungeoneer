@@ -1,6 +1,6 @@
 {
   "name": "idle-or-dungeoneer",
-  "version": "12.1.0",
+  "version": "12.2.0",
   "private": true,
   "description": "A standalone fantasy RPG with a minimal runestone HUD, linked crafting and a readable Codex.",
   "scripts": {
@@ -63,7 +63,9 @@
     "review:support": "node scripts/review-support-library.cjs",
     "test:auto": "node tests/auto-battle.cjs",
     "review:3d-models": "node scripts/review-3d-models.cjs",
-    "test:models": "node tests/3d-models.cjs"
+    "test:models": "node tests/3d-models.cjs",
+    "review:3d-environments": "node scripts/review-3d-environments.cjs",
+    "review:3d-landmarks": "node scripts/review-3d-landmarks.cjs"
   },
   "devDependencies": {
     "acorn": "8.19.0",
