@@ -22,7 +22,7 @@ jobs:
           test "$(git rev-parse reviewed-overgrowth-12-5)" = "985b804d89cf196c22bd99b53eb3fe69526d938c"
           test "$(git rev-parse reviewed-overgrowth-12-5^)" = "1aed2890da828f5ce86c5a93282b9e26358d4914"
           git checkout --detach reviewed-overgrowth-12-5
-          echo '48f09bfafdbbf8fec9a34b5f9b028c4befd2c2c9ab1a27b97e04eef69fbb0  index.html' | sha256sum -c -
+          echo '48f09bfafdbbf8fec9a34b5f9b028c4befd2c2c9ab1a27b97e79e04eef69fbb0  index.html' | sha256sum -c -
           echo 'cf3cef12092704fbc646e5d64f6e516f932ef1416071ec13506e3b33a9d707f4  downloads/Idle_or_Dungeoneer_Latest.zip' | sha256sum -c -
           unzip -t downloads/Idle_or_Dungeoneer_Latest.zip
       - uses: actions/setup-node@v4
