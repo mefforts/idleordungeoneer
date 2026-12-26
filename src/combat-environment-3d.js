@@ -605,15 +605,104 @@ function d3GroundTexture(kind,stage){
  if(kind===3){for(let i=0;i<190;i++){const x=seed(i,73)*S,y=seed(i,74)*S;g.globalAlpha=.16;g.fillStyle=i%3?'#b2c5da':'#a9a2cd';g.fillRect(x,y,1.5,1.5);}}
  g.globalAlpha=1;const tex=new THREE.CanvasTexture(c);tex.wrapS=tex.wrapT=THREE.RepeatWrapping;tex.colorSpace=THREE.SRGBColorSpace;tex.anisotropy=2;d.textures.set(key,tex);return tex;
 }
-/* Subtle atmospheric drifting particles. Never bright, large, or interactive. */
+/* World-locked drifting atmosphere. The authored landscape gets a distinct
+   material language in each biome, but effects never alter combat, pathing,
+   shaders used for mechanic cues or the projection of the game canvas. */
+const D3_AIR_CAP=96,D3_AIR_TILE=144;
+function d3AirCells(x,z,w,h,quality){
+ const s=D3_AIR_TILE,centerX=Math.floor(x/s),centerZ=Math.floor(z/s);
+ const maxX=Math.ceil(w/2/s)+1,maxZ=Math.ceil(h/2/s)+2,cells=[];
+ for(let j=-maxZ;j<=maxZ;j++)for(let i=-maxX;i<=maxX;i++)for(let n=0;n<2;n++){
+  const cx=centerX+i,cz=centerZ+j,seed=d3Hash(cx,cz,n+13);
+  cells.push({id:cx+':'+cz+':'+n,seed:seed,
+   x:(cx+.15+.70*d3Hash(cx,cz,n+31))*s,z:(cz+.15+.70*d3Hash(cx,cz,n+79))*s,
+   variation:d3Hash(cx,cz,n+101),type:d3Hash(cx,cz,n+151),rank:i*i+j*j+n*.12});
+ }
+ cells.sort((a,b)=>a.rank-b.rank||a.seed-b.seed);
+ return cells.slice(0,[36,64,D3_AIR_CAP][quality]||D3_AIR_CAP);
+}
+function d3AirParticle(p,k,stage,t){
+ const lifetime=[13,5.8,18,12][k]*(.72+p.seed*.55);
+ const phase=((t/lifetime+p.variation)%1+1)%1,
+  envelope=Math.min(1,phase*6,(1-phase)*6),a=p.seed*6.283185,
+  travel=(phase-.5)*[75,29,34,54][k]*(.75+p.type*.50),
+  wobble=Math.sin(phase*6.283185+a),large=p.type>.80;
+ const y=[9+37*(1-phase),7+54*phase,6+25*p.type+4*wobble,10+38*phase][k];
+ return {x:p.x+Math.cos(a)*travel+8*wobble,z:p.z+Math.sin(a)*travel+3*Math.cos(phase*6.283185+a),
+  y,size:(large?[8,5.5,7,6][k]:[3.6,3.5,4,3.8][k])*(.74+p.variation*.43),
+  opacity:envelope*(large?.22:.33)*(.90+stage*.035),
+  angle:a+phase*(k===0?2.2:k===1?.7:1.1),shape:large?1:0,tint:p.type};
+}
 function d3SetupAtmosphere(d,k,stage){
  if(d.air){d.scene.remove(d.air);d.air.geometry.dispose();d.air.material.dispose();}
- const count=42,pos=new Float32Array(count*3),q=new THREE.BufferGeometry();q.setAttribute('position',new THREE.BufferAttribute(pos,3));
- if(!d.airTexture){const c=document.createElement('canvas');c.width=c.height=32;const ctx=c.getContext('2d'),r=ctx.createRadialGradient(16,16,1,16,16,15);r.addColorStop(0,'rgba(255,255,255,.90)');r.addColorStop(.32,'rgba(255,255,255,.55)');r.addColorStop(1,'rgba(255,255,255,0)');ctx.fillStyle=r;ctx.fillRect(0,0,32,32);d.airTexture=new THREE.CanvasTexture(c);}
- const mat=new THREE.PointsMaterial({color:[0xd6e6a7,0xe9a06f,0xb7c0d5,0xa9cbdc][k],size:[3.5,3.8,3.1,3.2][k],map:d.airTexture,opacity:.28+stage*.035,transparent:true,depthWrite:false,sizeAttenuation:false});d.air=new THREE.Points(q,mat);d.air.frustumCulled=false;d.scene.add(d.air);
+ const q=new THREE.BufferGeometry();
+ q.setAttribute('position',new THREE.BufferAttribute(new Float32Array(D3_AIR_CAP*3),3).setUsage(THREE.DynamicDrawUsage));
+ q.setAttribute('look',new THREE.BufferAttribute(new Float32Array(D3_AIR_CAP*4),4).setUsage(THREE.DynamicDrawUsage));
+ q.setAttribute('tint',new THREE.BufferAttribute(new Float32Array(D3_AIR_CAP),1).setUsage(THREE.DynamicDrawUsage));q.setDrawRange(0,0);
+ const colors=[[0xcad7a5,0xbbaa7b],[0xd29877,0x9c837b],[0xc6c3d5,0x8f9bb5],[0xb2c7dd,0xb5a3d0]][k];
+ const mat=new THREE.ShaderMaterial({
+  uniforms:{mainColor:{value:new THREE.Color(colors[0])},mutedColor:{value:new THREE.Color(colors[1])},kind:{value:k},pixelRatioWorld:{value:1}},
+  vertexShader:`
+attribute vec4 look;
+attribute float tint;
+uniform float pixelRatioWorld;
+varying vec4 vLook;
+varying float vTint;
+void main(){
+ vLook=look;vTint=tint;
+ gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.0);
+ gl_PointSize=clamp(look.x*pixelRatioWorld,2.0,12.0);
+}`,
+  fragmentShader:`
+uniform vec3 mainColor;
+uniform vec3 mutedColor;
+uniform float kind;
+varying vec4 vLook;
+varying float vTint;
+void main(){
+ vec2 p=(gl_PointCoord-.5)*2.;float c=cos(vLook.z),s=sin(vLook.z);
+ p=mat2(c,-s,s,c)*p;
+ float r=length(p),coverage=exp(-r*r*4.8)*(1.-smoothstep(.68,1.,r));
+ if(vLook.w>.5){
+  if(kind<.5){ // Small folded autumn leaves, not circular sprites.
+   float leaf=abs(p.y)*2.8+abs(p.x)*.83;
+   coverage=(1.-smoothstep(.75,1.,leaf))*(.76+.24*smoothstep(-.12,.11,p.y));
+  }else if(kind<1.5){ // Brief tapered sparks and quiet soot.
+   float ember=abs(p.x)*2.15+abs(p.y)*.86;
+   coverage=(1.-smoothstep(.45,1.,ember))*(.8+.2*p.y);
+  }else if(kind<2.5){ // Fine ash motes with uneven density.
+   coverage=exp(-dot(p,p)*3.5)*(1.-smoothstep(.7,1.,r))*.8;
+  }else{ // Tiny light-scattering fragments, never a telegraph symbol.
+   float facet=max(abs(p.x)*1.35+abs(p.y)*.8,abs(p.y)*1.2);
+   coverage=(1.-smoothstep(.66,1.,facet))*(.68+.32*smoothstep(-.2,.2,p.x+p.y*.45));
+  }
+ }
+ float alpha=clamp(coverage*vLook.y,0.,.34);
+ if(alpha<.004)discard;
+ gl_FragColor=vec4(mix(mainColor,mutedColor,vTint*.77),alpha);
+ #include <colorspace_fragment>
+}`,
+  transparent:true,depthWrite:false,depthTest:true,blending:THREE.NormalBlending,toneMapped:false
+ });
+ d.air=new THREE.Points(q,mat);d.air.frustumCulled=false;d.air.userData={kind:k,stage,cellTag:'',cells:[]};d.scene.add(d.air);
 }
 function d3UpdateAtmosphere(d,w,h){
- if(!d.air)return;const t=reducedMotion()?0:game.frame,a=d.air.geometry.attributes.position,rangeX=w+110,rangeZ=(h+170)*DELVE_3D_Z,wrap=(v,r)=>((v%r)+r)%r-r/2;
- for(let i=0;i<a.count;i++){const x=game.camX+wrap(d3Hash(i,4)*rangeX+t*(2+i%4)*.47,rangeX),z=game.camY*DELVE_3D_Z+wrap(d3Hash(i,8)*rangeZ+t*(i%3-1)*.36,rangeZ);a.setXYZ(i,x,5+d3Hash(i,13)*35+Math.sin(t*.42+i)*3,z);}
- a.needsUpdate=true;
+ if(!d.air)return;
+ const u=d.air.userData,t=reducedMotion()?0:game.frame,x=game.camX,z=game.camY*DELVE_3D_Z,
+  depth=h*DELVE_3D_Z,quality=d.gpuQuality??2,
+  tag=[Math.floor(x/D3_AIR_TILE),Math.floor(z/D3_AIR_TILE),Math.ceil(w/2/D3_AIR_TILE),Math.ceil(depth/2/D3_AIR_TILE),quality].join(':');
+ if(tag!==u.cellTag){u.cellTag=tag;u.cells=d3AirCells(x,z,w,depth,quality);}
+ const q=d.air.geometry,a=q.attributes.position,b=q.attributes.look,c=q.attributes.tint,player=game.player;
+ let n=0;
+ for(const seed of u.cells){
+  const p=d3AirParticle(seed,u.kind,u.stage,t);
+  // Calm the air directly around the player and avoid crowding combat cues.
+  const dist=Math.hypot(p.x-player.x,(p.z-player.y*DELVE_3D_Z)/DELVE_3D_Z),
+   clear=Math.max(.24,Math.min(1,(dist-42)/92)),
+   edge=Math.max(Math.abs(p.x-x)/(w/2+70),Math.abs(p.z-z)/(depth/2+100)),
+   fade=1-Math.max(0,Math.min(1,(edge-.86)/.14));
+  a.setXYZ(n,p.x,p.y,p.z);b.setXYZW(n,p.size,p.opacity*clear*fade,p.angle,p.shape);c.setX(n,p.tint);n++;
+ }
+ q.setDrawRange(0,n);a.needsUpdate=true;b.needsUpdate=true;c.needsUpdate=true;
+ d.air.material.uniforms.pixelRatioWorld.value=Math.max(.45,d.renderer.domElement.width/Math.max(1,w));
 }
