@@ -1,0 +1,3006 @@
+{
+  "rig": "Mourning_Regent_Rig",
+  "scale": [
+    1.0,
+    1.0,
+    1.0
+  ],
+  "bones": [
+    {
+      "name": "root",
+      "head": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "tail": [
+        0.0,
+        0.0,
+        0.89
+      ],
+      "parent": null
+    },
+    {
+      "name": "pelvis",
+      "head": [
+        0.0,
+        0.0,
+        0.89
+      ],
+      "tail": [
+        0.0,
+        0.0,
+        0.993959
+      ],
+      "parent": "root"
+    },
+    {
+      "name": "spine",
+      "head": [
+        0.0,
+        0.0,
+        1.06
+      ],
+      "tail": [
+        0.0,
+        0.0,
+        1.27
+      ],
+      "parent": "pelvis"
+    },
+    {
+      "name": "chest",
+      "head": [
+        0.0,
+        0.0,
+        1.27
+      ],
+      "tail": [
+        0.0,
+        0.0,
+        1.451177
+      ],
+      "parent": "spine"
+    },
+    {
+      "name": "neck",
+      "head": [
+        0.0,
+        0.0,
+        1.49
+      ],
+      "tail": [
+        0.0,
+        0.0,
+        1.58
+      ],
+      "parent": "chest"
+    },
+    {
+      "name": "head",
+      "head": [
+        0.0,
+        0.0,
+        1.58
+      ],
+      "tail": [
+        0.0,
+        0.0,
+        1.67
+      ],
+      "parent": "neck"
+    },
+    {
+      "name": "clavicle.L",
+      "head": [
+        0.0,
+        0.0,
+        1.46
+      ],
+      "tail": [
+        0.198,
+        0.0,
+        1.46
+      ],
+      "parent": "chest"
+    },
+    {
+      "name": "upper_arm.L",
+      "head": [
+        0.198,
+        -0.0,
+        1.46
+      ],
+      "tail": [
+        0.327,
+        -0.011,
+        1.19
+      ],
+      "parent": "clavicle.L"
+    },
+    {
+      "name": "forearm.L",
+      "head": [
+        0.327,
+        -0.011,
+        1.19
+      ],
+      "tail": [
+        0.407,
+        -0.027,
+        0.971
+      ],
+      "parent": "upper_arm.L"
+    },
+    {
+      "name": "hand.L",
+      "head": [
+        0.407,
+        -0.027,
+        0.971
+      ],
+      "tail": [
+        0.423428,
+        -0.03588,
+        0.93326
+      ],
+      "parent": "forearm.L"
+    },
+    {
+      "name": "weapon.L",
+      "head": [
+        0.436,
+        -0.05,
+        0.913
+      ],
+      "tail": [
+        0.436,
+        -0.05,
+        0.955107
+      ],
+      "parent": "hand.L"
+    },
+    {
+      "name": "index.01.L",
+      "head": [
+        0.415592,
+        -0.04705,
+        0.89449
+      ],
+      "tail": [
+        0.422624,
+        -0.063558,
+        0.873926
+      ],
+      "parent": "hand.L"
+    },
+    {
+      "name": "index.02.L",
+      "head": [
+        0.422624,
+        -0.063558,
+        0.873926
+      ],
+      "tail": [
+        0.428318,
+        -0.078417,
+        0.861856
+      ],
+      "parent": "index.01.L"
+    },
+    {
+      "name": "index.03.L",
+      "head": [
+        0.428318,
+        -0.078417,
+        0.861856
+      ],
+      "tail": [
+        0.429807,
+        -0.098093,
+        0.858776
+      ],
+      "parent": "index.02.L"
+    },
+    {
+      "name": "middle.01.L",
+      "head": [
+        0.431761,
+        -0.04781,
+        0.898878
+      ],
+      "tail": [
+        0.442235,
+        -0.06789,
+        0.874758
+      ],
+      "parent": "hand.L"
+    },
+    {
+      "name": "middle.02.L",
+      "head": [
+        0.442235,
+        -0.06789,
+        0.874758
+      ],
+      "tail": [
+        0.449163,
+        -0.085968,
+        0.860074
+      ],
+      "parent": "middle.01.L"
+    },
+    {
+      "name": "middle.03.L",
+      "head": [
+        0.449163,
+        -0.085968,
+        0.860074
+      ],
+      "tail": [
+        0.450974,
+        -0.109908,
+        0.856326
+      ],
+      "parent": "middle.02.L"
+    },
+    {
+      "name": "ring.01.L",
+      "head": [
+        0.446699,
+        -0.047777,
+        0.905885
+      ],
+      "tail": [
+        0.457548,
+        -0.065928,
+        0.884724
+      ],
+      "parent": "hand.L"
+    },
+    {
+      "name": "ring.02.L",
+      "head": [
+        0.457548,
+        -0.065928,
+        0.884724
+      ],
+      "tail": [
+        0.463812,
+        -0.082273,
+        0.871448
+      ],
+      "parent": "ring.01.L"
+    },
+    {
+      "name": "ring.03.L",
+      "head": [
+        0.463812,
+        -0.082273,
+        0.871448
+      ],
+      "tail": [
+        0.46545,
+        -0.103917,
+        0.86806
+      ],
+      "parent": "ring.02.L"
+    },
+    {
+      "name": "little.01.L",
+      "head": [
+        0.460408,
+        -0.04695,
+        0.91551
+      ],
+      "tail": [
+        0.470404,
+        -0.060972,
+        0.899915
+      ],
+      "parent": "hand.L"
+    },
+    {
+      "name": "little.02.L",
+      "head": [
+        0.470404,
+        -0.060972,
+        0.899915
+      ],
+      "tail": [
+        0.475244,
+        -0.073602,
+        0.889656
+      ],
+      "parent": "little.01.L"
+    },
+    {
+      "name": "little.03.L",
+      "head": [
+        0.475244,
+        -0.073602,
+        0.889656
+      ],
+      "tail": [
+        0.47651,
+        -0.090327,
+        0.887038
+      ],
+      "parent": "little.02.L"
+    },
+    {
+      "name": "thumb.01.L",
+      "head": [
+        0.400547,
+        -0.044018,
+        0.933029
+      ],
+      "tail": [
+        0.394336,
+        -0.060644,
+        0.913383
+      ],
+      "parent": "hand.L"
+    },
+    {
+      "name": "thumb.02.L",
+      "head": [
+        0.394336,
+        -0.060644,
+        0.913384
+      ],
+      "tail": [
+        0.407358,
+        -0.0753,
+        0.902174
+      ],
+      "parent": "thumb.01.L"
+    },
+    {
+      "name": "thumb.03.L",
+      "head": [
+        0.407358,
+        -0.0753,
+        0.902174
+      ],
+      "tail": [
+        0.426881,
+        -0.084343,
+        0.895315
+      ],
+      "parent": "thumb.02.L"
+    },
+    {
+      "name": "clavicle.R",
+      "head": [
+        0.0,
+        0.0,
+        1.46
+      ],
+      "tail": [
+        -0.198,
+        0.0,
+        1.46
+      ],
+      "parent": "chest"
+    },
+    {
+      "name": "upper_arm.R",
+      "head": [
+        -0.198,
+        -0.0,
+        1.46
+      ],
+      "tail": [
+        -0.327,
+        -0.011,
+        1.19
+      ],
+      "parent": "clavicle.R"
+    },
+    {
+      "name": "forearm.R",
+      "head": [
+        -0.327,
+        -0.011,
+        1.19
+      ],
+      "tail": [
+        -0.407,
+        -0.027,
+        0.971
+      ],
+      "parent": "upper_arm.R"
+    },
+    {
+      "name": "hand.R",
+      "head": [
+        -0.407,
+        -0.027,
+        0.971
+      ],
+      "tail": [
+        -0.423428,
+        -0.03588,
+        0.93326
+      ],
+      "parent": "forearm.R"
+    },
+    {
+      "name": "weapon.R",
+      "head": [
+        -0.436,
+        -0.05,
+        0.913
+      ],
+      "tail": [
+        -0.436,
+        -0.05,
+        0.955107
+      ],
+      "parent": "hand.R"
+    },
+    {
+      "name": "index.01.R",
+      "head": [
+        -0.415592,
+        -0.04705,
+        0.89449
+      ],
+      "tail": [
+        -0.422624,
+        -0.063558,
+        0.873926
+      ],
+      "parent": "hand.R"
+    },
+    {
+      "name": "index.02.R",
+      "head": [
+        -0.422624,
+        -0.063558,
+        0.873926
+      ],
+      "tail": [
+        -0.428318,
+        -0.078417,
+        0.861856
+      ],
+      "parent": "index.01.R"
+    },
+    {
+      "name": "index.03.R",
+      "head": [
+        -0.428318,
+        -0.078417,
+        0.861856
+      ],
+      "tail": [
+        -0.429807,
+        -0.098093,
+        0.858776
+      ],
+      "parent": "index.02.R"
+    },
+    {
+      "name": "middle.01.R",
+      "head": [
+        -0.431761,
+        -0.04781,
+        0.898878
+      ],
+      "tail": [
+        -0.442235,
+        -0.06789,
+        0.874758
+      ],
+      "parent": "hand.R"
+    },
+    {
+      "name": "middle.02.R",
+      "head": [
+        -0.442235,
+        -0.06789,
+        0.874758
+      ],
+      "tail": [
+        -0.449163,
+        -0.085968,
+        0.860074
+      ],
+      "parent": "middle.01.R"
+    },
+    {
+      "name": "middle.03.R",
+      "head": [
+        -0.449163,
+        -0.085968,
+        0.860074
+      ],
+      "tail": [
+        -0.450974,
+        -0.109908,
+        0.856326
+      ],
+      "parent": "middle.02.R"
+    },
+    {
+      "name": "ring.01.R",
+      "head": [
+        -0.446699,
+        -0.047777,
+        0.905885
+      ],
+      "tail": [
+        -0.457548,
+        -0.065928,
+        0.884724
+      ],
+      "parent": "hand.R"
+    },
+    {
+      "name": "ring.02.R",
+      "head": [
+        -0.457548,
+        -0.065928,
+        0.884724
+      ],
+      "tail": [
+        -0.463812,
+        -0.082273,
+        0.871448
+      ],
+      "parent": "ring.01.R"
+    },
+    {
+      "name": "ring.03.R",
+      "head": [
+        -0.463812,
+        -0.082273,
+        0.871448
+      ],
+      "tail": [
+        -0.46545,
+        -0.103917,
+        0.86806
+      ],
+      "parent": "ring.02.R"
+    },
+    {
+      "name": "little.01.R",
+      "head": [
+        -0.460408,
+        -0.04695,
+        0.91551
+      ],
+      "tail": [
+        -0.470404,
+        -0.060972,
+        0.899915
+      ],
+      "parent": "hand.R"
+    },
+    {
+      "name": "little.02.R",
+      "head": [
+        -0.470404,
+        -0.060972,
+        0.899915
+      ],
+      "tail": [
+        -0.475244,
+        -0.073602,
+        0.889656
+      ],
+      "parent": "little.01.R"
+    },
+    {
+      "name": "little.03.R",
+      "head": [
+        -0.475244,
+        -0.073602,
+        0.889656
+      ],
+      "tail": [
+        -0.47651,
+        -0.090327,
+        0.887038
+      ],
+      "parent": "little.02.R"
+    },
+    {
+      "name": "thumb.01.R",
+      "head": [
+        -0.400547,
+        -0.044018,
+        0.933029
+      ],
+      "tail": [
+        -0.394336,
+        -0.060644,
+        0.913383
+      ],
+      "parent": "hand.R"
+    },
+    {
+      "name": "thumb.02.R",
+      "head": [
+        -0.394336,
+        -0.060644,
+        0.913384
+      ],
+      "tail": [
+        -0.407358,
+        -0.0753,
+        0.902174
+      ],
+      "parent": "thumb.01.R"
+    },
+    {
+      "name": "thumb.03.R",
+      "head": [
+        -0.407358,
+        -0.0753,
+        0.902174
+      ],
+      "tail": [
+        -0.426881,
+        -0.084343,
+        0.895315
+      ],
+      "parent": "thumb.02.R"
+    },
+    {
+      "name": "cloak.01",
+      "head": [
+        0.0,
+        0.085,
+        1.43
+      ],
+      "tail": [
+        0.0,
+        0.15,
+        1.1
+      ],
+      "parent": "chest"
+    },
+    {
+      "name": "cloak.02",
+      "head": [
+        0.0,
+        0.15,
+        1.1
+      ],
+      "tail": [
+        0.0,
+        0.2,
+        0.75
+      ],
+      "parent": "cloak.01"
+    },
+    {
+      "name": "cloak.03",
+      "head": [
+        0.0,
+        0.2,
+        0.75
+      ],
+      "tail": [
+        0.0,
+        0.265722,
+        0.402609
+      ],
+      "parent": "cloak.02"
+    },
+    {
+      "name": "cloth.cape.00.00",
+      "head": [
+        -0.165,
+        0.116,
+        1.49
+      ],
+      "tail": [
+        -0.175451,
+        0.138757,
+        1.310562
+      ],
+      "parent": "chest"
+    },
+    {
+      "name": "cloth.cape.00.01",
+      "head": [
+        -0.055,
+        0.116,
+        1.49
+      ],
+      "tail": [
+        -0.05814,
+        0.15326,
+        1.312724
+      ],
+      "parent": "chest"
+    },
+    {
+      "name": "cloth.cape.00.02",
+      "head": [
+        0.055,
+        0.116,
+        1.49
+      ],
+      "tail": [
+        0.059045,
+        0.153257,
+        1.312742
+      ],
+      "parent": "chest"
+    },
+    {
+      "name": "cloth.cape.00.03",
+      "head": [
+        0.165,
+        0.116,
+        1.49
+      ],
+      "tail": [
+        0.176364,
+        0.138749,
+        1.310616
+      ],
+      "parent": "chest"
+    },
+    {
+      "name": "cloth.cape.01.00",
+      "head": [
+        -0.181423,
+        0.15176,
+        1.208031
+      ],
+      "tail": [
+        -0.199497,
+        0.175077,
+        1.029272
+      ],
+      "parent": "chest"
+    },
+    {
+      "name": "cloth.cape.01.01",
+      "head": [
+        -0.059994,
+        0.175271,
+        1.207996
+      ],
+      "tail": [
+        -0.065366,
+        0.210381,
+        1.030335
+      ],
+      "parent": "chest"
+    },
+    {
+      "name": "cloth.cape.01.02",
+      "head": [
+        0.061434,
+        0.175271,
+        1.208004
+      ],
+      "tail": [
+        0.06862,
+        0.210384,
+        1.030408
+      ],
+      "parent": "chest"
+    },
+    {
+      "name": "cloth.cape.01.03",
+      "head": [
+        0.182863,
+        0.15176,
+        1.208018
+      ],
+      "tail": [
+        0.202731,
+        0.175036,
+        1.029444
+      ],
+      "parent": "chest"
+    },
+    {
+      "name": "cloth.cape.02.00",
+      "head": [
+        -0.221927,
+        0.18944,
+        0.926984
+      ],
+      "tail": [
+        -0.251183,
+        0.214031,
+        0.749884
+      ],
+      "parent": "chest"
+    },
+    {
+      "name": "cloth.cape.02.01",
+      "head": [
+        -0.072056,
+        0.227482,
+        0.925883
+      ],
+      "tail": [
+        -0.080538,
+        0.256532,
+        0.747252
+      ],
+      "parent": "chest"
+    },
+    {
+      "name": "cloth.cape.02.02",
+      "head": [
+        0.077816,
+        0.227482,
+        0.926128
+      ],
+      "tail": [
+        0.089961,
+        0.256575,
+        0.747715
+      ],
+      "parent": "chest"
+    },
+    {
+      "name": "cloth.cape.02.03",
+      "head": [
+        0.227687,
+        0.18944,
+        0.926565
+      ],
+      "tail": [
+        0.260319,
+        0.213814,
+        0.750026
+      ],
+      "parent": "chest"
+    },
+    {
+      "name": "cloth.cape.03.00",
+      "head": [
+        -0.273365,
+        0.22904,
+        0.651472
+      ],
+      "tail": [
+        -0.306588,
+        0.255814,
+        0.475391
+      ],
+      "parent": "chest"
+    },
+    {
+      "name": "cloth.cape.03.01",
+      "head": [
+        -0.086802,
+        0.267082,
+        0.643434
+      ],
+      "tail": [
+        -0.095663,
+        0.288313,
+        0.463724
+      ],
+      "parent": "chest"
+    },
+    {
+      "name": "cloth.cape.03.02",
+      "head": [
+        0.099762,
+        0.267082,
+        0.644972
+      ],
+      "tail": [
+        0.114195,
+        0.288406,
+        0.465634
+      ],
+      "parent": "chest"
+    },
+    {
+      "name": "cloth.cape.03.03",
+      "head": [
+        0.286325,
+        0.22904,
+        0.648289
+      ],
+      "tail": [
+        0.32415,
+        0.255056,
+        0.473025
+      ],
+      "parent": "chest"
+    },
+    {
+      "name": "cloth.cape.04.00",
+      "head": [
+        -0.322589,
+        0.27056,
+        0.393487
+      ],
+      "tail": [
+        -0.35331,
+        0.301973,
+        0.217719
+      ],
+      "parent": "chest"
+    },
+    {
+      "name": "cloth.cape.04.01",
+      "head": [
+        -0.09985,
+        0.294071,
+        0.362226
+      ],
+      "tail": [
+        -0.10642,
+        0.309471,
+        0.181824
+      ],
+      "parent": "chest"
+    },
+    {
+      "name": "cloth.cape.04.02",
+      "head": [
+        0.12289,
+        0.294071,
+        0.366094
+      ],
+      "tail": [
+        0.136916,
+        0.309356,
+        0.186109
+      ],
+      "parent": "chest"
+    },
+    {
+      "name": "cloth.cape.04.03",
+      "head": [
+        0.345629,
+        0.27056,
+        0.380074
+      ],
+      "tail": [
+        0.381851,
+        0.299557,
+        0.204939
+      ],
+      "parent": "chest"
+    },
+    {
+      "name": "cloth.cape.05.00",
+      "head": [
+        -0.356453,
+        0.314,
+        0.17609
+      ],
+      "tail": [
+        -0.38381,
+        0.349094,
+        0.000462
+      ],
+      "parent": "chest"
+    },
+    {
+      "name": "cloth.cape.05.01",
+      "head": [
+        -0.106818,
+        0.314,
+        0.09383
+      ],
+      "tail": [
+        -0.111507,
+        0.327411,
+        -0.086788
+      ],
+      "parent": "chest"
+    },
+    {
+      "name": "cloth.cape.05.02",
+      "head": [
+        0.142818,
+        0.314,
+        0.092495
+      ],
+      "tail": [
+        0.155944,
+        0.327127,
+        -0.087728
+      ],
+      "parent": "chest"
+    },
+    {
+      "name": "cloth.cape.05.03",
+      "head": [
+        0.392453,
+        0.314,
+        0.135156
+      ],
+      "tail": [
+        0.42597,
+        0.345095,
+        -0.040157
+      ],
+      "parent": "chest"
+    },
+    {
+      "name": "cloth.streamL.00.00",
+      "head": [
+        0.065,
+        0.09,
+        1.43
+      ],
+      "tail": [
+        0.105053,
+        0.12755,
+        1.257342
+      ],
+      "parent": "chest"
+    },
+    {
+      "name": "cloth.streamL.00.01",
+      "head": [
+        0.175,
+        0.09,
+        1.43
+      ],
+      "tail": [
+        0.239637,
+        0.130398,
+        1.265637
+      ],
+      "parent": "chest"
+    },
+    {
+      "name": "cloth.streamL.01.00",
+      "head": [
+        0.129,
+        0.15,
+        1.154115
+      ],
+      "tail": [
+        0.167975,
+        0.185663,
+        0.980811
+      ],
+      "parent": "chest"
+    },
+    {
+      "name": "cloth.streamL.01.01",
+      "head": [
+        0.271,
+        0.15,
+        1.185885
+      ],
+      "tail": [
+        0.330343,
+        0.186599,
+        1.01866
+      ],
+      "parent": "chest"
+    },
+    {
+      "name": "cloth.streamL.02.00",
+      "head": [
+        0.218,
+        0.23,
+        0.749671
+      ],
+      "tail": [
+        0.260717,
+        0.263465,
+        0.576811
+      ],
+      "parent": "chest"
+    },
+    {
+      "name": "cloth.streamL.02.01",
+      "head": [
+        0.402,
+        0.23,
+        0.790329
+      ],
+      "tail": [
+        0.435052,
+        0.264472,
+        0.61556
+      ],
+      "parent": "chest"
+    },
+    {
+      "name": "cloth.streamL.03.00",
+      "head": [
+        0.346,
+        0.32,
+        0.276
+      ],
+      "tail": [
+        0.392488,
+        0.352687,
+        0.103967
+      ],
+      "parent": "chest"
+    },
+    {
+      "name": "cloth.streamL.03.01",
+      "head": [
+        0.434,
+        0.32,
+        0.324
+      ],
+      "tail": [
+        0.44618,
+        0.354255,
+        0.146509
+      ],
+      "parent": "chest"
+    },
+    {
+      "name": "cloth.streamR.00.00",
+      "head": [
+        -0.175,
+        0.09,
+        1.43
+      ],
+      "tail": [
+        -0.233325,
+        0.126453,
+        1.262386
+      ],
+      "parent": "chest"
+    },
+    {
+      "name": "cloth.streamR.00.01",
+      "head": [
+        -0.065,
+        0.09,
+        1.43
+      ],
+      "tail": [
+        -0.109701,
+        0.131907,
+        1.259499
+      ],
+      "parent": "chest"
+    },
+    {
+      "name": "cloth.streamR.01.00",
+      "head": [
+        -0.271,
+        0.15,
+        1.154115
+      ],
+      "tail": [
+        -0.327282,
+        0.184711,
+        0.985436
+      ],
+      "parent": "chest"
+    },
+    {
+      "name": "cloth.streamR.01.01",
+      "head": [
+        -0.129,
+        0.15,
+        1.185885
+      ],
+      "tail": [
+        -0.170222,
+        0.18772,
+        1.013539
+      ],
+      "parent": "chest"
+    },
+    {
+      "name": "cloth.streamR.02.00",
+      "head": [
+        -0.402,
+        0.23,
+        0.749671
+      ],
+      "tail": [
+        -0.434483,
+        0.263878,
+        0.574679
+      ],
+      "parent": "chest"
+    },
+    {
+      "name": "cloth.streamR.02.01",
+      "head": [
+        -0.218,
+        0.23,
+        0.790329
+      ],
+      "tail": [
+        -0.261447,
+        0.264037,
+        0.617764
+      ],
+      "parent": "chest"
+    },
+    {
+      "name": "cloth.streamR.03.00",
+      "head": [
+        -0.434,
+        0.32,
+        0.276
+      ],
+      "tail": [
+        -0.445998,
+        0.353745,
+        0.098398
+      ],
+      "parent": "chest"
+    },
+    {
+      "name": "cloth.streamR.03.01",
+      "head": [
+        -0.346,
+        0.32,
+        0.324
+      ],
+      "tail": [
+        -0.393147,
+        0.35315,
+        0.152235
+      ],
+      "parent": "chest"
+    },
+    {
+      "name": "thigh.L",
+      "head": [
+        0.096,
+        0.0,
+        0.94
+      ],
+      "tail": [
+        0.106,
+        -0.012,
+        0.5
+      ],
+      "parent": "pelvis"
+    },
+    {
+      "name": "shin.L",
+      "head": [
+        0.106,
+        -0.012,
+        0.5
+      ],
+      "tail": [
+        0.1,
+        0.014,
+        0.112
+      ],
+      "parent": "thigh.L"
+    },
+    {
+      "name": "foot.L",
+      "head": [
+        0.1,
+        0.014,
+        0.112
+      ],
+      "tail": [
+        0.1,
+        -0.353615,
+        -0.014946
+      ],
+      "parent": "shin.L"
+    },
+    {
+      "name": "thigh.R",
+      "head": [
+        -0.096,
+        0.0,
+        0.94
+      ],
+      "tail": [
+        -0.106,
+        -0.012,
+        0.5
+      ],
+      "parent": "pelvis"
+    },
+    {
+      "name": "shin.R",
+      "head": [
+        -0.106,
+        -0.012,
+        0.5
+      ],
+      "tail": [
+        -0.1,
+        0.014,
+        0.112
+      ],
+      "parent": "thigh.R"
+    },
+    {
+      "name": "foot.R",
+      "head": [
+        -0.1,
+        0.014,
+        0.112
+      ],
+      "tail": [
+        -0.1,
+        -0.353615,
+        -0.014946
+      ],
+      "parent": "shin.R"
+    },
+    {
+      "name": "cloth.frontL.00.00",
+      "head": [
+        0.027,
+        -0.11,
+        1.09
+      ],
+      "tail": [
+        0.040057,
+        -0.127603,
+        0.988378
+      ],
+      "parent": "pelvis"
+    },
+    {
+      "name": "cloth.frontL.00.01",
+      "head": [
+        0.147,
+        -0.11,
+        1.09
+      ],
+      "tail": [
+        0.176315,
+        -0.127024,
+        0.991724
+      ],
+      "parent": "pelvis"
+    },
+    {
+      "name": "cloth.frontL.01.00",
+      "head": [
+        0.058641,
+        -0.152656,
+        0.84375
+      ],
+      "tail": [
+        0.073445,
+        -0.160403,
+        0.741142
+      ],
+      "parent": "pelvis"
+    },
+    {
+      "name": "cloth.frontL.01.01",
+      "head": [
+        0.220453,
+        -0.152656,
+        0.843751
+      ],
+      "tail": [
+        0.251413,
+        -0.160129,
+        0.744791
+      ],
+      "parent": "pelvis"
+    },
+    {
+      "name": "cloth.frontL.02.00",
+      "head": [
+        0.098063,
+        -0.147187,
+        0.597479
+      ],
+      "tail": [
+        0.118547,
+        -0.137169,
+        0.496052
+      ],
+      "parent": "pelvis"
+    },
+    {
+      "name": "cloth.frontL.02.01",
+      "head": [
+        0.301063,
+        -0.147187,
+        0.597548
+      ],
+      "tail": [
+        0.330348,
+        -0.137367,
+        0.498284
+      ],
+      "parent": "pelvis"
+    },
+    {
+      "name": "cloth.frontL.03.00",
+      "head": [
+        0.158156,
+        -0.103984,
+        0.351007
+      ],
+      "tail": [
+        0.186422,
+        -0.085626,
+        0.252663
+      ],
+      "parent": "pelvis"
+    },
+    {
+      "name": "cloth.frontL.03.01",
+      "head": [
+        0.365594,
+        -0.103984,
+        0.351793
+      ],
+      "tail": [
+        0.385847,
+        -0.085112,
+        0.251588
+      ],
+      "parent": "pelvis"
+    },
+    {
+      "name": "cloth.frontL.04.00",
+      "head": [
+        0.24,
+        -0.055,
+        0.103637
+      ],
+      "tail": [
+        0.272092,
+        -0.035793,
+        0.006639
+      ],
+      "parent": "pelvis"
+    },
+    {
+      "name": "cloth.frontL.04.01",
+      "head": [
+        0.4,
+        -0.055,
+        0.108053
+      ],
+      "tail": [
+        0.414251,
+        -0.03471,
+        0.007094
+      ],
+      "parent": "pelvis"
+    },
+    {
+      "name": "cloth.sideL.00.00",
+      "head": [
+        0.079,
+        0.006,
+        1.09
+      ],
+      "tail": [
+        0.083887,
+        0.015643,
+        0.986605
+      ],
+      "parent": "pelvis"
+    },
+    {
+      "name": "cloth.sideL.00.01",
+      "head": [
+        0.221,
+        0.006,
+        1.09
+      ],
+      "tail": [
+        0.244126,
+        0.015412,
+        0.989084
+      ],
+      "parent": "pelvis"
+    },
+    {
+      "name": "cloth.sideL.01.00",
+      "head": [
+        0.090461,
+        0.028617,
+        0.8475
+      ],
+      "tail": [
+        0.101728,
+        0.043521,
+        0.745234
+      ],
+      "parent": "pelvis"
+    },
+    {
+      "name": "cloth.sideL.01.01",
+      "head": [
+        0.27657,
+        0.028617,
+        0.847501
+      ],
+      "tail": [
+        0.30412,
+        0.043076,
+        0.748307
+      ],
+      "parent": "pelvis"
+    },
+    {
+      "name": "cloth.sideL.02.00",
+      "head": [
+        0.132437,
+        0.076688,
+        0.604979
+      ],
+      "tail": [
+        0.155023,
+        0.098277,
+        0.505826
+      ],
+      "parent": "pelvis"
+    },
+    {
+      "name": "cloth.sideL.02.01",
+      "head": [
+        0.355688,
+        0.076688,
+        0.605048
+      ],
+      "tail": [
+        0.384216,
+        0.097989,
+        0.507376
+      ],
+      "parent": "pelvis"
+    },
+    {
+      "name": "cloth.sideL.03.00",
+      "head": [
+        0.200992,
+        0.134273,
+        0.362257
+      ],
+      "tail": [
+        0.230017,
+        0.155016,
+        0.264611
+      ],
+      "parent": "pelvis"
+    },
+    {
+      "name": "cloth.sideL.03.01",
+      "head": [
+        0.41807,
+        0.134273,
+        0.363043
+      ],
+      "tail": [
+        0.434178,
+        0.155798,
+        0.262621
+      ],
+      "parent": "pelvis"
+    },
+    {
+      "name": "cloth.sideL.04.00",
+      "head": [
+        0.277,
+        0.18,
+        0.118637
+      ],
+      "tail": [
+        0.307477,
+        0.198335,
+        0.020951
+      ],
+      "parent": "pelvis"
+    },
+    {
+      "name": "cloth.sideL.04.01",
+      "head": [
+        0.433,
+        0.18,
+        0.123053
+      ],
+      "tail": [
+        0.439341,
+        0.199421,
+        0.021121
+      ],
+      "parent": "pelvis"
+    },
+    {
+      "name": "cloth.frontR.00.00",
+      "head": [
+        -0.027,
+        -0.11,
+        1.09
+      ],
+      "tail": [
+        -0.040058,
+        -0.127604,
+        0.988378
+      ],
+      "parent": "pelvis"
+    },
+    {
+      "name": "cloth.frontR.00.01",
+      "head": [
+        -0.147,
+        -0.11,
+        1.09
+      ],
+      "tail": [
+        -0.176316,
+        -0.127025,
+        0.991724
+      ],
+      "parent": "pelvis"
+    },
+    {
+      "name": "cloth.frontR.01.00",
+      "head": [
+        -0.058641,
+        -0.152656,
+        0.843761
+      ],
+      "tail": [
+        -0.073467,
+        -0.160415,
+        0.741158
+      ],
+      "parent": "pelvis"
+    },
+    {
+      "name": "cloth.frontR.01.01",
+      "head": [
+        -0.220453,
+        -0.152656,
+        0.843763
+      ],
+      "tail": [
+        -0.251456,
+        -0.16014,
+        0.744817
+      ],
+      "parent": "pelvis"
+    },
+    {
+      "name": "cloth.frontR.02.00",
+      "head": [
+        -0.098063,
+        -0.147187,
+        0.598234
+      ],
+      "tail": [
+        -0.118892,
+        -0.137,
+        0.496894
+      ],
+      "parent": "pelvis"
+    },
+    {
+      "name": "cloth.frontR.02.01",
+      "head": [
+        -0.301063,
+        -0.147187,
+        0.598303
+      ],
+      "tail": [
+        -0.330821,
+        -0.137208,
+        0.499196
+      ],
+      "parent": "pelvis"
+    },
+    {
+      "name": "cloth.frontR.03.00",
+      "head": [
+        -0.158156,
+        -0.103984,
+        0.359606
+      ],
+      "tail": [
+        -0.189071,
+        -0.083905,
+        0.262402
+      ],
+      "parent": "pelvis"
+    },
+    {
+      "name": "cloth.frontR.03.01",
+      "head": [
+        -0.365594,
+        -0.103984,
+        0.360393
+      ],
+      "tail": [
+        -0.387849,
+        -0.083248,
+        0.260984
+      ],
+      "parent": "pelvis"
+    },
+    {
+      "name": "cloth.frontR.04.00",
+      "head": [
+        -0.24,
+        -0.055,
+        0.151947
+      ],
+      "tail": [
+        -0.277233,
+        -0.032716,
+        0.057478
+      ],
+      "parent": "pelvis"
+    },
+    {
+      "name": "cloth.frontR.04.01",
+      "head": [
+        -0.4,
+        -0.055,
+        0.15637
+      ],
+      "tail": [
+        -0.416822,
+        -0.03105,
+        0.056616
+      ],
+      "parent": "pelvis"
+    },
+    {
+      "name": "cloth.sideR.00.00",
+      "head": [
+        -0.079,
+        0.006,
+        1.09
+      ],
+      "tail": [
+        -0.083887,
+        0.015644,
+        0.986605
+      ],
+      "parent": "pelvis"
+    },
+    {
+      "name": "cloth.sideR.00.01",
+      "head": [
+        -0.221,
+        0.006,
+        1.09
+      ],
+      "tail": [
+        -0.244127,
+        0.015413,
+        0.989085
+      ],
+      "parent": "pelvis"
+    },
+    {
+      "name": "cloth.sideR.01.00",
+      "head": [
+        -0.090461,
+        0.028617,
+        0.847511
+      ],
+      "tail": [
+        -0.101745,
+        0.043544,
+        0.745251
+      ],
+      "parent": "pelvis"
+    },
+    {
+      "name": "cloth.sideR.01.01",
+      "head": [
+        -0.27657,
+        0.028617,
+        0.847512
+      ],
+      "tail": [
+        -0.304159,
+        0.043096,
+        0.748333
+      ],
+      "parent": "pelvis"
+    },
+    {
+      "name": "cloth.sideR.02.00",
+      "head": [
+        -0.132438,
+        0.076688,
+        0.605733
+      ],
+      "tail": [
+        -0.155392,
+        0.09863,
+        0.506743
+      ],
+      "parent": "pelvis"
+    },
+    {
+      "name": "cloth.sideR.02.01",
+      "head": [
+        -0.355688,
+        0.076688,
+        0.605803
+      ],
+      "tail": [
+        -0.384668,
+        0.098327,
+        0.508339
+      ],
+      "parent": "pelvis"
+    },
+    {
+      "name": "cloth.sideR.03.00",
+      "head": [
+        -0.200992,
+        0.134273,
+        0.370856
+      ],
+      "tail": [
+        -0.232738,
+        0.156961,
+        0.274498
+      ],
+      "parent": "pelvis"
+    },
+    {
+      "name": "cloth.sideR.03.01",
+      "head": [
+        -0.41807,
+        0.134273,
+        0.371643
+      ],
+      "tail": [
+        -0.435805,
+        0.157972,
+        0.271987
+      ],
+      "parent": "pelvis"
+    },
+    {
+      "name": "cloth.sideR.04.00",
+      "head": [
+        -0.277,
+        0.18,
+        0.166947
+      ],
+      "tail": [
+        -0.312534,
+        0.201378,
+        0.071618
+      ],
+      "parent": "pelvis"
+    },
+    {
+      "name": "cloth.sideR.04.01",
+      "head": [
+        -0.433,
+        0.18,
+        0.17137
+      ],
+      "tail": [
+        -0.440535,
+        0.20308,
+        0.070286
+      ],
+      "parent": "pelvis"
+    }
+  ],
+  "parts": [
+    {
+      "name": "REGENT__arms.L",
+      "extras": {
+        "asset_set": "regent",
+        "equip_slot": "arms.L",
+        "set": "regent",
+        "slot": "arms.L"
+      },
+      "vertices": 5770,
+      "materials": [
+        "Regent \u2022 age-darkened articulated phalanx",
+        "Blackiron",
+        "Silver",
+        "Brass",
+        "Regent \u2022 black cartilaginous joints"
+      ],
+      "bounds": [
+        [
+          0.116028,
+          -0.108948,
+          0.853943
+        ],
+        [
+          0.480713,
+          0.078979,
+          1.684997
+        ]
+      ],
+      "groups": [
+        "root",
+        "pelvis",
+        "spine",
+        "chest",
+        "neck",
+        "head",
+        "clavicle.L",
+        "upper_arm.L",
+        "forearm.L",
+        "hand.L",
+        "weapon.L",
+        "index.01.L",
+        "index.02.L",
+        "index.03.L",
+        "middle.01.L",
+        "middle.02.L",
+        "middle.03.L",
+        "ring.01.L",
+        "ring.02.L",
+        "ring.03.L",
+        "little.01.L",
+        "little.02.L",
+        "little.03.L",
+        "thumb.01.L",
+        "thumb.02.L",
+        "thumb.03.L",
+        "clavicle.R",
+        "upper_arm.R",
+        "forearm.R",
+        "hand.R",
+        "weapon.R",
+        "index.01.R",
+        "index.02.R",
+        "index.03.R",
+        "middle.01.R",
+        "middle.02.R",
+        "middle.03.R",
+        "ring.01.R",
+        "ring.02.R",
+        "ring.03.R",
+        "little.01.R",
+        "little.02.R",
+        "little.03.R",
+        "thumb.01.R",
+        "thumb.02.R",
+        "thumb.03.R",
+        "cloak.01",
+        "cloak.02",
+        "cloak.03",
+        "cloth.cape.00.00",
+        "cloth.cape.00.01",
+        "cloth.cape.00.02",
+        "cloth.cape.00.03",
+        "cloth.cape.01.00",
+        "cloth.cape.01.01",
+        "cloth.cape.01.02",
+        "cloth.cape.01.03",
+        "cloth.cape.02.00",
+        "cloth.cape.02.01",
+        "cloth.cape.02.02",
+        "cloth.cape.02.03",
+        "cloth.cape.03.00",
+        "cloth.cape.03.01",
+        "cloth.cape.03.02",
+        "cloth.cape.03.03",
+        "cloth.cape.04.00",
+        "cloth.cape.04.01",
+        "cloth.cape.04.02",
+        "cloth.cape.04.03",
+        "cloth.cape.05.00",
+        "cloth.cape.05.01",
+        "cloth.cape.05.02",
+        "cloth.cape.05.03",
+        "cloth.streamL.00.00",
+        "cloth.streamL.00.01",
+        "cloth.streamL.01.00",
+        "cloth.streamL.01.01",
+        "cloth.streamL.02.00",
+        "cloth.streamL.02.01",
+        "cloth.streamL.03.00",
+        "cloth.streamL.03.01",
+        "cloth.streamR.00.00",
+        "cloth.streamR.00.01",
+        "cloth.streamR.01.00",
+        "cloth.streamR.01.01",
+        "cloth.streamR.02.00",
+        "cloth.streamR.02.01",
+        "cloth.streamR.03.00",
+        "cloth.streamR.03.01",
+        "thigh.L",
+        "shin.L",
+        "foot.L",
+        "thigh.R",
+        "shin.R",
+        "foot.R",
+        "cloth.frontL.00.00",
+        "cloth.frontL.00.01",
+        "cloth.frontL.01.00",
+        "cloth.frontL.01.01",
+        "cloth.frontL.02.00",
+        "cloth.frontL.02.01",
+        "cloth.frontL.03.00",
+        "cloth.frontL.03.01",
+        "cloth.frontL.04.00",
+        "cloth.frontL.04.01",
+        "cloth.sideL.00.00",
+        "cloth.sideL.00.01",
+        "cloth.sideL.01.00",
+        "cloth.sideL.01.01",
+        "cloth.sideL.02.00",
+        "cloth.sideL.02.01",
+        "cloth.sideL.03.00",
+        "cloth.sideL.03.01",
+        "cloth.sideL.04.00",
+        "cloth.sideL.04.01",
+        "cloth.frontR.00.00",
+        "cloth.frontR.00.01",
+        "cloth.frontR.01.00",
+        "cloth.frontR.01.01",
+        "cloth.frontR.02.00",
+        "cloth.frontR.02.01",
+        "cloth.frontR.03.00",
+        "cloth.frontR.03.01",
+        "cloth.frontR.04.00",
+        "cloth.frontR.04.01",
+        "cloth.sideR.00.00",
+        "cloth.sideR.00.01",
+        "cloth.sideR.01.00",
+        "cloth.sideR.01.01",
+        "cloth.sideR.02.00",
+        "cloth.sideR.02.01",
+        "cloth.sideR.03.00",
+        "cloth.sideR.03.01",
+        "cloth.sideR.04.00",
+        "cloth.sideR.04.01"
+      ],
+      "colors": [
+        [
+          "Color",
+          "CORNER",
+          "BYTE_COLOR"
+        ]
+      ],
+      "smooth": [
+        9674,
+        9675
+      ]
+    },
+    {
+      "name": "REGENT__arms.R",
+      "extras": {
+        "asset_set": "regent",
+        "equip_slot": "arms.R",
+        "set": "regent",
+        "slot": "arms.R"
+      },
+      "vertices": 5768,
+      "materials": [
+        "Regent \u2022 age-darkened articulated phalanx",
+        "Blackiron",
+        "Silver",
+        "Brass",
+        "Regent \u2022 black cartilaginous joints"
+      ],
+      "bounds": [
+        [
+          -0.480713,
+          -0.108887,
+          0.853943
+        ],
+        [
+          -0.116028,
+          0.078979,
+          1.684997
+        ]
+      ],
+      "groups": [
+        "root",
+        "pelvis",
+        "spine",
+        "chest",
+        "neck",
+        "head",
+        "clavicle.L",
+        "upper_arm.L",
+        "forearm.L",
+        "hand.L",
+        "weapon.L",
+        "index.01.L",
+        "index.02.L",
+        "index.03.L",
+        "middle.01.L",
+        "middle.02.L",
+        "middle.03.L",
+        "ring.01.L",
+        "ring.02.L",
+        "ring.03.L",
+        "little.01.L",
+        "little.02.L",
+        "little.03.L",
+        "thumb.01.L",
+        "thumb.02.L",
+        "thumb.03.L",
+        "clavicle.R",
+        "upper_arm.R",
+        "forearm.R",
+        "hand.R",
+        "weapon.R",
+        "index.01.R",
+        "index.02.R",
+        "index.03.R",
+        "middle.01.R",
+        "middle.02.R",
+        "middle.03.R",
+        "ring.01.R",
+        "ring.02.R",
+        "ring.03.R",
+        "little.01.R",
+        "little.02.R",
+        "little.03.R",
+        "thumb.01.R",
+        "thumb.02.R",
+        "thumb.03.R",
+        "cloak.01",
+        "cloak.02",
+        "cloak.03",
+        "cloth.cape.00.00",
+        "cloth.cape.00.01",
+        "cloth.cape.00.02",
+        "cloth.cape.00.03",
+        "cloth.cape.01.00",
+        "cloth.cape.01.01",
+        "cloth.cape.01.02",
+        "cloth.cape.01.03",
+        "cloth.cape.02.00",
+        "cloth.cape.02.01",
+        "cloth.cape.02.02",
+        "cloth.cape.02.03",
+        "cloth.cape.03.00",
+        "cloth.cape.03.01",
+        "cloth.cape.03.02",
+        "cloth.cape.03.03",
+        "cloth.cape.04.00",
+        "cloth.cape.04.01",
+        "cloth.cape.04.02",
+        "cloth.cape.04.03",
+        "cloth.cape.05.00",
+        "cloth.cape.05.01",
+        "cloth.cape.05.02",
+        "cloth.cape.05.03",
+        "cloth.streamL.00.00",
+        "cloth.streamL.00.01",
+        "cloth.streamL.01.00",
+        "cloth.streamL.01.01",
+        "cloth.streamL.02.00",
+        "cloth.streamL.02.01",
+        "cloth.streamL.03.00",
+        "cloth.streamL.03.01",
+        "cloth.streamR.00.00",
+        "cloth.streamR.00.01",
+        "cloth.streamR.01.00",
+        "cloth.streamR.01.01",
+        "cloth.streamR.02.00",
+        "cloth.streamR.02.01",
+        "cloth.streamR.03.00",
+        "cloth.streamR.03.01",
+        "thigh.L",
+        "shin.L",
+        "foot.L",
+        "thigh.R",
+        "shin.R",
+        "foot.R",
+        "cloth.frontL.00.00",
+        "cloth.frontL.00.01",
+        "cloth.frontL.01.00",
+        "cloth.frontL.01.01",
+        "cloth.frontL.02.00",
+        "cloth.frontL.02.01",
+        "cloth.frontL.03.00",
+        "cloth.frontL.03.01",
+        "cloth.frontL.04.00",
+        "cloth.frontL.04.01",
+        "cloth.sideL.00.00",
+        "cloth.sideL.00.01",
+        "cloth.sideL.01.00",
+        "cloth.sideL.01.01",
+        "cloth.sideL.02.00",
+        "cloth.sideL.02.01",
+        "cloth.sideL.03.00",
+        "cloth.sideL.03.01",
+        "cloth.sideL.04.00",
+        "cloth.sideL.04.01",
+        "cloth.frontR.00.00",
+        "cloth.frontR.00.01",
+        "cloth.frontR.01.00",
+        "cloth.frontR.01.01",
+        "cloth.frontR.02.00",
+        "cloth.frontR.02.01",
+        "cloth.frontR.03.00",
+        "cloth.frontR.03.01",
+        "cloth.frontR.04.00",
+        "cloth.frontR.04.01",
+        "cloth.sideR.00.00",
+        "cloth.sideR.00.01",
+        "cloth.sideR.01.00",
+        "cloth.sideR.01.01",
+        "cloth.sideR.02.00",
+        "cloth.sideR.02.01",
+        "cloth.sideR.03.00",
+        "cloth.sideR.03.01",
+        "cloth.sideR.04.00",
+        "cloth.sideR.04.01"
+      ],
+      "colors": [
+        [
+          "Color",
+          "CORNER",
+          "BYTE_COLOR"
+        ]
+      ],
+      "smooth": [
+        9675,
+        9675
+      ]
+    },
+    {
+      "name": "REGENT__body",
+      "extras": {
+        "asset_set": "regent",
+        "equip_slot": "body",
+        "set": "regent",
+        "slot": "body"
+      },
+      "vertices": 15859,
+      "materials": [
+        "Embroidered funerary textile",
+        "Brass.001",
+        "Blackiron.001",
+        "Regent \u2022 weathered gravecloth",
+        "Icecloth",
+        "Silver.001"
+      ],
+      "bounds": [
+        [
+          -0.434021,
+          -0.196716,
+          0.065247
+        ],
+        [
+          0.43396,
+          0.336975,
+          1.599976
+        ]
+      ],
+      "groups": [
+        "root",
+        "pelvis",
+        "spine",
+        "chest",
+        "neck",
+        "head",
+        "clavicle.L",
+        "upper_arm.L",
+        "forearm.L",
+        "hand.L",
+        "weapon.L",
+        "index.01.L",
+        "index.02.L",
+        "index.03.L",
+        "middle.01.L",
+        "middle.02.L",
+        "middle.03.L",
+        "ring.01.L",
+        "ring.02.L",
+        "ring.03.L",
+        "little.01.L",
+        "little.02.L",
+        "little.03.L",
+        "thumb.01.L",
+        "thumb.02.L",
+        "thumb.03.L",
+        "clavicle.R",
+        "upper_arm.R",
+        "forearm.R",
+        "hand.R",
+        "weapon.R",
+        "index.01.R",
+        "index.02.R",
+        "index.03.R",
+        "middle.01.R",
+        "middle.02.R",
+        "middle.03.R",
+        "ring.01.R",
+        "ring.02.R",
+        "ring.03.R",
+        "little.01.R",
+        "little.02.R",
+        "little.03.R",
+        "thumb.01.R",
+        "thumb.02.R",
+        "thumb.03.R",
+        "cloak.01",
+        "cloak.02",
+        "cloak.03",
+        "cloth.cape.00.00",
+        "cloth.cape.00.01",
+        "cloth.cape.00.02",
+        "cloth.cape.00.03",
+        "cloth.cape.01.00",
+        "cloth.cape.01.01",
+        "cloth.cape.01.02",
+        "cloth.cape.01.03",
+        "cloth.cape.02.00",
+        "cloth.cape.02.01",
+        "cloth.cape.02.02",
+        "cloth.cape.02.03",
+        "cloth.cape.03.00",
+        "cloth.cape.03.01",
+        "cloth.cape.03.02",
+        "cloth.cape.03.03",
+        "cloth.cape.04.00",
+        "cloth.cape.04.01",
+        "cloth.cape.04.02",
+        "cloth.cape.04.03",
+        "cloth.cape.05.00",
+        "cloth.cape.05.01",
+        "cloth.cape.05.02",
+        "cloth.cape.05.03",
+        "cloth.streamL.00.00",
+        "cloth.streamL.00.01",
+        "cloth.streamL.01.00",
+        "cloth.streamL.01.01",
+        "cloth.streamL.02.00",
+        "cloth.streamL.02.01",
+        "cloth.streamL.03.00",
+        "cloth.streamL.03.01",
+        "cloth.streamR.00.00",
+        "cloth.streamR.00.01",
+        "cloth.streamR.01.00",
+        "cloth.streamR.01.01",
+        "cloth.streamR.02.00",
+        "cloth.streamR.02.01",
+        "cloth.streamR.03.00",
+        "cloth.streamR.03.01",
+        "thigh.L",
+        "shin.L",
+        "foot.L",
+        "thigh.R",
+        "shin.R",
+        "foot.R",
+        "cloth.frontL.00.00",
+        "cloth.frontL.00.01",
+        "cloth.frontL.01.00",
+        "cloth.frontL.01.01",
+        "cloth.frontL.02.00",
+        "cloth.frontL.02.01",
+        "cloth.frontL.03.00",
+        "cloth.frontL.03.01",
+        "cloth.frontL.04.00",
+        "cloth.frontL.04.01",
+        "cloth.sideL.00.00",
+        "cloth.sideL.00.01",
+        "cloth.sideL.01.00",
+        "cloth.sideL.01.01",
+        "cloth.sideL.02.00",
+        "cloth.sideL.02.01",
+        "cloth.sideL.03.00",
+        "cloth.sideL.03.01",
+        "cloth.sideL.04.00",
+        "cloth.sideL.04.01",
+        "cloth.frontR.00.00",
+        "cloth.frontR.00.01",
+        "cloth.frontR.01.00",
+        "cloth.frontR.01.01",
+        "cloth.frontR.02.00",
+        "cloth.frontR.02.01",
+        "cloth.frontR.03.00",
+        "cloth.frontR.03.01",
+        "cloth.frontR.04.00",
+        "cloth.frontR.04.01",
+        "cloth.sideR.00.00",
+        "cloth.sideR.00.01",
+        "cloth.sideR.01.00",
+        "cloth.sideR.01.01",
+        "cloth.sideR.02.00",
+        "cloth.sideR.02.01",
+        "cloth.sideR.03.00",
+        "cloth.sideR.03.01",
+        "cloth.sideR.04.00",
+        "cloth.sideR.04.01"
+      ],
+      "colors": [],
+      "smooth": [
+        27029,
+        27029
+      ]
+    },
+    {
+      "name": "REGENT__chest",
+      "extras": {
+        "set": "enemy",
+        "slot": "chest",
+        "asset_set": "regent",
+        "equip_slot": "chest"
+      },
+      "vertices": 5855,
+      "materials": [
+        "Blackiron.001",
+        "Brass.001",
+        "Silver.001",
+        "soul",
+        "soulWhite"
+      ],
+      "bounds": [
+        [
+          -0.210022,
+          -0.179993,
+          0.761963
+        ],
+        [
+          0.210022,
+          0.109985,
+          1.570007
+        ]
+      ],
+      "groups": [
+        "root",
+        "pelvis",
+        "spine",
+        "chest",
+        "neck",
+        "head",
+        "clavicle.L",
+        "upper_arm.L",
+        "forearm.L",
+        "hand.L",
+        "weapon.L",
+        "index.01.L",
+        "index.02.L",
+        "index.03.L",
+        "middle.01.L",
+        "middle.02.L",
+        "middle.03.L",
+        "ring.01.L",
+        "ring.02.L",
+        "ring.03.L",
+        "little.01.L",
+        "little.02.L",
+        "little.03.L",
+        "thumb.01.L",
+        "thumb.02.L",
+        "thumb.03.L",
+        "clavicle.R",
+        "upper_arm.R",
+        "forearm.R",
+        "hand.R",
+        "weapon.R",
+        "index.01.R",
+        "index.02.R",
+        "index.03.R",
+        "middle.01.R",
+        "middle.02.R",
+        "middle.03.R",
+        "ring.01.R",
+        "ring.02.R",
+        "ring.03.R",
+        "little.01.R",
+        "little.02.R",
+        "little.03.R",
+        "thumb.01.R",
+        "thumb.02.R",
+        "thumb.03.R",
+        "cloak.01",
+        "cloak.02",
+        "cloak.03",
+        "cloth.cape.00.00",
+        "cloth.cape.00.01",
+        "cloth.cape.00.02",
+        "cloth.cape.00.03",
+        "cloth.cape.01.00",
+        "cloth.cape.01.01",
+        "cloth.cape.01.02",
+        "cloth.cape.01.03",
+        "cloth.cape.02.00",
+        "cloth.cape.02.01",
+        "cloth.cape.02.02",
+        "cloth.cape.02.03",
+        "cloth.cape.03.00",
+        "cloth.cape.03.01",
+        "cloth.cape.03.02",
+        "cloth.cape.03.03",
+        "cloth.cape.04.00",
+        "cloth.cape.04.01",
+        "cloth.cape.04.02",
+        "cloth.cape.04.03",
+        "cloth.cape.05.00",
+        "cloth.cape.05.01",
+        "cloth.cape.05.02",
+        "cloth.cape.05.03",
+        "cloth.streamL.00.00",
+        "cloth.streamL.00.01",
+        "cloth.streamL.01.00",
+        "cloth.streamL.01.01",
+        "cloth.streamL.02.00",
+        "cloth.streamL.02.01",
+        "cloth.streamL.03.00",
+        "cloth.streamL.03.01",
+        "cloth.streamR.00.00",
+        "cloth.streamR.00.01",
+        "cloth.streamR.01.00",
+        "cloth.streamR.01.01",
+        "cloth.streamR.02.00",
+        "cloth.streamR.02.01",
+        "cloth.streamR.03.00",
+        "cloth.streamR.03.01",
+        "thigh.L",
+        "shin.L",
+        "foot.L",
+        "thigh.R",
+        "shin.R",
+        "foot.R",
+        "cloth.frontL.00.00",
+        "cloth.frontL.00.01",
+        "cloth.frontL.01.00",
+        "cloth.frontL.01.01",
+        "cloth.frontL.02.00",
+        "cloth.frontL.02.01",
+        "cloth.frontL.03.00",
+        "cloth.frontL.03.01",
+        "cloth.frontL.04.00",
+        "cloth.frontL.04.01",
+        "cloth.sideL.00.00",
+        "cloth.sideL.00.01",
+        "cloth.sideL.01.00",
+        "cloth.sideL.01.01",
+        "cloth.sideL.02.00",
+        "cloth.sideL.02.01",
+        "cloth.sideL.03.00",
+        "cloth.sideL.03.01",
+        "cloth.sideL.04.00",
+        "cloth.sideL.04.01",
+        "cloth.frontR.00.00",
+        "cloth.frontR.00.01",
+        "cloth.frontR.01.00",
+        "cloth.frontR.01.01",
+        "cloth.frontR.02.00",
+        "cloth.frontR.02.01",
+        "cloth.frontR.03.00",
+        "cloth.frontR.03.01",
+        "cloth.frontR.04.00",
+        "cloth.frontR.04.01",
+        "cloth.sideR.00.00",
+        "cloth.sideR.00.01",
+        "cloth.sideR.01.00",
+        "cloth.sideR.01.01",
+        "cloth.sideR.02.00",
+        "cloth.sideR.02.01",
+        "cloth.sideR.03.00",
+        "cloth.sideR.03.01",
+        "cloth.sideR.04.00",
+        "cloth.sideR.04.01"
+      ],
+      "colors": [],
+      "smooth": [
+        7873,
+        7874
+      ]
+    },
+    {
+      "name": "REGENT__mask",
+      "extras": {
+        "asset_set": "regent",
+        "equip_slot": "mask",
+        "set": "regent",
+        "slot": "mask"
+      },
+      "vertices": 10004,
+      "materials": [
+        "Regent \u2022 age-darkened porcelain",
+        "Regent \u2022 dark gilt seal",
+        "Regent \u2022 blackened recessed cuts",
+        "Icecloth",
+        "Blackiron.001",
+        "Brass.001",
+        "Silver.001",
+        "soul"
+      ],
+      "bounds": [
+        [
+          -0.307007,
+          -0.105042,
+          1.547974
+        ],
+        [
+          0.307007,
+          0.128357,
+          2.044983
+        ]
+      ],
+      "groups": [
+        "root",
+        "pelvis",
+        "spine",
+        "chest",
+        "neck",
+        "head",
+        "clavicle.L",
+        "upper_arm.L",
+        "forearm.L",
+        "hand.L",
+        "weapon.L",
+        "index.01.L",
+        "index.02.L",
+        "index.03.L",
+        "middle.01.L",
+        "middle.02.L",
+        "middle.03.L",
+        "ring.01.L",
+        "ring.02.L",
+        "ring.03.L",
+        "little.01.L",
+        "little.02.L",
+        "little.03.L",
+        "thumb.01.L",
+        "thumb.02.L",
+        "thumb.03.L",
+        "clavicle.R",
+        "upper_arm.R",
+        "forearm.R",
+        "hand.R",
+        "weapon.R",
+        "index.01.R",
+        "index.02.R",
+        "index.03.R",
+        "middle.01.R",
+        "middle.02.R",
+        "middle.03.R",
+        "ring.01.R",
+        "ring.02.R",
+        "ring.03.R",
+        "little.01.R",
+        "little.02.R",
+        "little.03.R",
+        "thumb.01.R",
+        "thumb.02.R",
+        "thumb.03.R",
+        "cloak.01",
+        "cloak.02",
+        "cloak.03",
+        "cloth.cape.00.00",
+        "cloth.cape.00.01",
+        "cloth.cape.00.02",
+        "cloth.cape.00.03",
+        "cloth.cape.01.00",
+        "cloth.cape.01.01",
+        "cloth.cape.01.02",
+        "cloth.cape.01.03",
+        "cloth.cape.02.00",
+        "cloth.cape.02.01",
+        "cloth.cape.02.02",
+        "cloth.cape.02.03",
+        "cloth.cape.03.00",
+        "cloth.cape.03.01",
+        "cloth.cape.03.02",
+        "cloth.cape.03.03",
+        "cloth.cape.04.00",
+        "cloth.cape.04.01",
+        "cloth.cape.04.02",
+        "cloth.cape.04.03",
+        "cloth.cape.05.00",
+        "cloth.cape.05.01",
+        "cloth.cape.05.02",
+        "cloth.cape.05.03",
+        "cloth.streamL.00.00",
+        "cloth.streamL.00.01",
+        "cloth.streamL.01.00",
+        "cloth.streamL.01.01",
+        "cloth.streamL.02.00",
+        "cloth.streamL.02.01",
+        "cloth.streamL.03.00",
+        "cloth.streamL.03.01",
+        "cloth.streamR.00.00",
+        "cloth.streamR.00.01",
+        "cloth.streamR.01.00",
+        "cloth.streamR.01.01",
+        "cloth.streamR.02.00",
+        "cloth.streamR.02.01",
+        "cloth.streamR.03.00",
+        "cloth.streamR.03.01",
+        "thigh.L",
+        "shin.L",
+        "foot.L",
+        "thigh.R",
+        "shin.R",
+        "foot.R",
+        "cloth.frontL.00.00",
+        "cloth.frontL.00.01",
+        "cloth.frontL.01.00",
+        "cloth.frontL.01.01",
+        "cloth.frontL.02.00",
+        "cloth.frontL.02.01",
+        "cloth.frontL.03.00",
+        "cloth.frontL.03.01",
+        "cloth.frontL.04.00",
+        "cloth.frontL.04.01",
+        "cloth.sideL.00.00",
+        "cloth.sideL.00.01",
+        "cloth.sideL.01.00",
+        "cloth.sideL.01.01",
+        "cloth.sideL.02.00",
+        "cloth.sideL.02.01",
+        "cloth.sideL.03.00",
+        "cloth.sideL.03.01",
+        "cloth.sideL.04.00",
+        "cloth.sideL.04.01",
+        "cloth.frontR.00.00",
+        "cloth.frontR.00.01",
+        "cloth.frontR.01.00",
+        "cloth.frontR.01.01",
+        "cloth.frontR.02.00",
+        "cloth.frontR.02.01",
+        "cloth.frontR.03.00",
+        "cloth.frontR.03.01",
+        "cloth.frontR.04.00",
+        "cloth.frontR.04.01",
+        "cloth.sideR.00.00",
+        "cloth.sideR.00.01",
+        "cloth.sideR.01.00",
+        "cloth.sideR.01.01",
+        "cloth.sideR.02.00",
+        "cloth.sideR.02.01",
+        "cloth.sideR.03.00",
+        "cloth.sideR.03.01",
+        "cloth.sideR.04.00",
+        "cloth.sideR.04.01"
+      ],
+      "colors": [],
+      "smooth": [
+        16769,
+        16770
+      ]
+    },
+    {
+      "name": "REGENT__weapon",
+      "extras": {
+        "set": "enemy",
+        "slot": "weapon",
+        "asset_set": "regent",
+        "equip_slot": "weapon"
+      },
+      "vertices": 1595,
+      "materials": [
+        "Darkleather",
+        "Leather",
+        "Blackiron.001",
+        "Silver.001",
+        "soul",
+        "soulWhite"
+      ],
+      "bounds": [
+        [
+          -0.565613,
+          -0.075317,
+          0.764954
+        ],
+        [
+          -0.306152,
+          -0.024597,
+          2.038025
+        ]
+      ],
+      "groups": [
+        "root",
+        "pelvis",
+        "spine",
+        "chest",
+        "neck",
+        "head",
+        "clavicle.L",
+        "upper_arm.L",
+        "forearm.L",
+        "hand.L",
+        "weapon.L",
+        "index.01.L",
+        "index.02.L",
+        "index.03.L",
+        "middle.01.L",
+        "middle.02.L",
+        "middle.03.L",
+        "ring.01.L",
+        "ring.02.L",
+        "ring.03.L",
+        "little.01.L",
+        "little.02.L",
+        "little.03.L",
+        "thumb.01.L",
+        "thumb.02.L",
+        "thumb.03.L",
+        "clavicle.R",
+        "upper_arm.R",
+        "forearm.R",
+        "hand.R",
+        "weapon.R",
+        "index.01.R",
+        "index.02.R",
+        "index.03.R",
+        "middle.01.R",
+        "middle.02.R",
+        "middle.03.R",
+        "ring.01.R",
+        "ring.02.R",
+        "ring.03.R",
+        "little.01.R",
+        "little.02.R",
+        "little.03.R",
+        "thumb.01.R",
+        "thumb.02.R",
+        "thumb.03.R",
+        "cloak.01",
+        "cloak.02",
+        "cloak.03",
+        "cloth.cape.00.00",
+        "cloth.cape.00.01",
+        "cloth.cape.00.02",
+        "cloth.cape.00.03",
+        "cloth.cape.01.00",
+        "cloth.cape.01.01",
+        "cloth.cape.01.02",
+        "cloth.cape.01.03",
+        "cloth.cape.02.00",
+        "cloth.cape.02.01",
+        "cloth.cape.02.02",
+        "cloth.cape.02.03",
+        "cloth.cape.03.00",
+        "cloth.cape.03.01",
+        "cloth.cape.03.02",
+        "cloth.cape.03.03",
+        "cloth.cape.04.00",
+        "cloth.cape.04.01",
+        "cloth.cape.04.02",
+        "cloth.cape.04.03",
+        "cloth.cape.05.00",
+        "cloth.cape.05.01",
+        "cloth.cape.05.02",
+        "cloth.cape.05.03",
+        "cloth.streamL.00.00",
+        "cloth.streamL.00.01",
+        "cloth.streamL.01.00",
+        "cloth.streamL.01.01",
+        "cloth.streamL.02.00",
+        "cloth.streamL.02.01",
+        "cloth.streamL.03.00",
+        "cloth.streamL.03.01",
+        "cloth.streamR.00.00",
+        "cloth.streamR.00.01",
+        "cloth.streamR.01.00",
+        "cloth.streamR.01.01",
+        "cloth.streamR.02.00",
+        "cloth.streamR.02.01",
+        "cloth.streamR.03.00",
+        "cloth.streamR.03.01",
+        "thigh.L",
+        "shin.L",
+        "foot.L",
+        "thigh.R",
+        "shin.R",
+        "foot.R",
+        "cloth.frontL.00.00",
+        "cloth.frontL.00.01",
+        "cloth.frontL.01.00",
+        "cloth.frontL.01.01",
+        "cloth.frontL.02.00",
+        "cloth.frontL.02.01",
+        "cloth.frontL.03.00",
+        "cloth.frontL.03.01",
+        "cloth.frontL.04.00",
+        "cloth.frontL.04.01",
+        "cloth.sideL.00.00",
+        "cloth.sideL.00.01",
+        "cloth.sideL.01.00",
+        "cloth.sideL.01.01",
+        "cloth.sideL.02.00",
+        "cloth.sideL.02.01",
+        "cloth.sideL.03.00",
+        "cloth.sideL.03.01",
+        "cloth.sideL.04.00",
+        "cloth.sideL.04.01",
+        "cloth.frontR.00.00",
+        "cloth.frontR.00.01",
+        "cloth.frontR.01.00",
+        "cloth.frontR.01.01",
+        "cloth.frontR.02.00",
+        "cloth.frontR.02.01",
+        "cloth.frontR.03.00",
+        "cloth.frontR.03.01",
+        "cloth.frontR.04.00",
+        "cloth.frontR.04.01",
+        "cloth.sideR.00.00",
+        "cloth.sideR.00.01",
+        "cloth.sideR.01.00",
+        "cloth.sideR.01.01",
+        "cloth.sideR.02.00",
+        "cloth.sideR.02.01",
+        "cloth.sideR.03.00",
+        "cloth.sideR.03.01",
+        "cloth.sideR.04.00",
+        "cloth.sideR.04.01"
+      ],
+      "colors": [],
+      "smooth": [
+        2849,
+        2858
+      ]
+    }
+  ],
+  "actions": [
+    {
+      "name": "Regent \u2022 float",
+      "range": [
+        1.0,
+        48.0
+      ],
+      "slots": [
+        "OBMourning_Regent_Rig"
+      ]
+    },
+    {
+      "name": "Regent \u2022 invocation",
+      "range": [
+        1.0,
+        38.0
+      ],
+      "slots": [
+        "OBMourning_Regent_Rig"
+      ]
+    },
+    {
+      "name": "Regent \u2022 oath cleave",
+      "range": [
+        1.0,
+        45.0
+      ],
+      "slots": [
+        "OBMourning_Regent_Rig"
+      ]
+    }
+  ],
+  "tracks": [
+    {
+      "name": "Regent \u2022 oath cleave",
+      "strips": [
+        {
+          "name": "Regent \u2022 oath cleave",
+          "action": "Regent \u2022 oath cleave"
+        }
+      ]
+    },
+    {
+      "name": "Regent \u2022 invocation",
+      "strips": [
+        {
+          "name": "Regent \u2022 invocation",
+          "action": "Regent \u2022 invocation"
+        }
+      ]
+    },
+    {
+      "name": "Regent \u2022 float",
+      "strips": [
+        {
+          "name": "Regent \u2022 float",
+          "action": "Regent \u2022 float"
+        }
+      ]
+    }
+  ]
+}
