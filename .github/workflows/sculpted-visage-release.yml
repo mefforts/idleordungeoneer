@@ -12,15 +12,17 @@ jobs:
     steps:
       - uses: actions/checkout@v4
         with: {fetch-depth: 0}
-      - name: Restore reviewed source changes
+      - name: Restore reviewed source changes and corrected probe
         run: |
           cat release-transport/part-* > /tmp/reviewed.tar.zst
           echo '0de9cb04a51c290570dc90038ccbe8046a3e9e0aeaa74175f53a6cffcba41a79  /tmp/reviewed.tar.zst' | sha256sum -c -
           cp release-transport/commit.raw /tmp/commit.raw
           cp release-transport/apply-index.py /tmp/apply-index.py
+          cp release-transport/browser-probe.cjs /tmp/browser-probe.cjs
           git checkout --detach 6eea91c94f551be4f79ee1a0df75fb19f2610185
           zstd -q -d -c /tmp/reviewed.tar.zst | tar -xf -
           python3 /tmp/apply-index.py
+          cp /tmp/browser-probe.cjs tests/3d-sculpture-browser.cjs
       - uses: actions/setup-node@v4
         with:
           node-version: '22'
@@ -33,9 +35,9 @@ jobs:
           echo '5c680b3eda0fa9f828d70422a1a0b0d51be704de19288fa8017cdbab760abe24  downloads/Idle_or_Dungeoneer_Latest.zip' | sha256sum -c -
           unzip -t downloads/Idle_or_Dungeoneer_Latest.zip
           git add -A
-          test "$(git write-tree)" = "ffe9337dbf23f84382196f918d3380ff3721ab6b"
-          test "$(git hash-object -t commit -w /tmp/commit.raw)" = "6fcf65895ab4806938f2fb0802f1224c51446226"
-          git checkout --detach 6fcf65895ab4806938f2fb0802f1224c51446226
+          test "$(git write-tree)" = "880999085a39eed1e20e20211a8f3d56fa9d9f2e"
+          test "$(git hash-object -t commit -w /tmp/commit.raw)" = "73bebf7023bf6243d70a2587333dba40c90bc7ab"
+          git checkout --detach 73bebf7023bf6243d70a2587333dba40c90bc7ab
           test "$(git rev-parse HEAD^)" = "6eea91c94f551be4f79ee1a0df75fb19f2610185"
       - run: npx playwright install --with-deps chromium
       - name: Validate exact asset and browser build
@@ -51,7 +53,7 @@ jobs:
           node tests/auto-battle.cjs
           node tests/environments.cjs
       - name: Promote only a passing reviewed commit
-        run: git push origin "6fcf65895ab4806938f2fb0802f1224c51446226:refs/heads/release-ready-12-10"
+        run: git push origin "73bebf7023bf6243d70a2587333dba40c90bc7ab:refs/heads/release-ready-12-10"
       - uses: actions/upload-artifact@v4
         if: always()
         with:
