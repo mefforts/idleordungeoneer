@@ -116,3 +116,7 @@ Native garment clearance is solved against the real evaluated closed anatomy and
 ## Ember and Iron
 
 The original six Embervault enemies (emberling, ash imp, slag beetle, soot wisp, furnace hound and obsidian crawler) receive distinct hand-shaped native anatomy, original material atlas, individually articulated rigs and three animations each. A measured distance-based grounded cycle is fitted to the real feet and claws of the five non-floating species. The two LODs are independent exported mesh variants within the same catalog. The four selected Foundry architecture modules are selectively merged, with every unrelated module restored byte-exact. Cinematic framing is visual-only and restores the base simulation viewport after rendering; existing fixed camera choices are retained.
+
+## The Woven Oath
+
+The native armory now includes an additional 44-bone articulated heavy-cloak lattice (193 bones in total), fitted through all 21 clips without changing the original body and weapon rest or pose matrices. 26,664 actual cloak, border and embroidery vertices were reweighted. The actual native contact audit samples 121,044 points with zero detected armor or body penetrations after refinement, down from 98. See art/armory/review-heavy-hem/actual-contact-audit.json for per-panel methods and results. Both deployed mesh tiers retain their original triangle counts.

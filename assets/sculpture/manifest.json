@@ -1,9 +1,9 @@
 {
   "hero": {
-    "sourceSha256": "9f3d946d84c28501d228e6db6a16445ff55cb3cc93cf7f9a58beb891ff240e75",
-    "sha256": "5186e58ebc1704a1b8fe94d1681a4ed2873064ce9264f5c90f1de2e8762d9b1c",
-    "bytes": 6762625,
-    "glbBytes": 20010624,
+    "sourceSha256": "ad377ddb531820d5aa1a95558ca7399b6762432044f6a563ba711ff78f857185",
+    "sha256": "48251783923bd97b43430bf25ced4f9cb8f5148fef0c6453164e2944a84231bb",
+    "bytes": 7307632,
+    "glbBytes": 21181180,
     "images": 33,
     "clips": [
       "Armory \u2022 bow advance",
@@ -44,7 +44,7 @@
         "TEXCOORD": 6.103515625e-05
       }
     },
-    "restoredSha256": "30b7da777d3a48a41d05bd25e8a6ef659f10e64cf39d8c3fbcfb81f442a0735b",
+    "restoredSha256": "2d0940e38d4658a8f0d04d2c26f6a491b0904b9ed29456b8178385a6af1e613f",
     "streamPacking": "BGL3",
     "sharedImageCount": 6
   },
@@ -257,10 +257,10 @@
     "streamPacking": "BGL2"
   },
   "heroCombat": {
-    "sourceSha256": "5d8c6f51e3af8404288e5d236eb889a6647d9c8ce318b19afd260146f99f9cff",
-    "sha256": "c3d8450c159bedeb41f7b003781faf2a3a4aedeaabc266cd72b6feb32b53fed3",
-    "bytes": 2395253,
-    "glbBytes": 6673776,
+    "sourceSha256": "ea162de8cda7b64d9b3758e83af4d443b48ded9a3990bd3fe5cf3fe2230f454e",
+    "sha256": "d5ed54f9c5ef59d3617302ad1851b74a08f9dec8bf5b7f4b616fcab02cca83ff",
+    "bytes": 2928883,
+    "glbBytes": 7842408,
     "images": 33,
     "clips": [
       "Armory \u2022 bow advance",
@@ -301,7 +301,7 @@
         "TEXCOORD": 6.103515625e-05
       }
     },
-    "restoredSha256": "a9e5bf4ef01547cefdee7283f01f82cdb325876dc30953031feb85a1c1542394",
+    "restoredSha256": "8121f2902ce39e419bfc41285ca1cf8eb398ece26495f18e5aae48c341bff9a3",
     "streamPacking": "BGL3",
     "sharedImageCount": 6
   },

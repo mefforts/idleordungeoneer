@@ -48,3 +48,7 @@ blender -b native/Oathbound-Armory.blend -P export_armory.py -- heroCombat.glb -
 ```
 
 Conforming breastplate relief is ray-fitted to the original connected cuirass. Closed, layered pauldrons retain the original upper-arm bones; the cloaks have actual raised thread meshes with UV-sampled positions and normalized original cloth weights. Native pose checks measure the thread-to-cloth distance against the evaluated cape in eighteen locomotion and weapon poses. The full inspection export preserves additional embroidery geometry while the combat export keeps its original slot and frame-budget strategy.
+
+## The Woven Oath heavy tailoring
+
+The editable native master includes the fitted heavy-cloak lattice. hem_refine.py builds and validates the 44 additional controls, 35 lower corrective controls and original skin/metal attachment registration. The before-and-after native render set and detailed contact audit are in review-heavy-hem/. The extra bones are exported with the original 21 clips; geometry budgets and simulation remain unchanged.
