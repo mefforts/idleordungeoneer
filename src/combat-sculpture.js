@@ -136,19 +136,21 @@ function d3SculptureActorLight(mat,combat=true){
  if(!mat?.isMeshStandardMaterial||mat.userData.actorLighting)return;
  mat.userData.actorLighting=true;mat.envMapIntensity=combat?1.65:1.48;
  mat.onBeforeCompile=shader=>{
+  const field=combat&&d3AttachStageField(shader,delve3D?.groundUniforms);
   shader.fragmentShader=shader.fragmentShader.replace('#include <opaque_fragment>', `#include <opaque_fragment>
 vec3 contourN=normalize(normal);float contourEdge=pow(1.0-clamp(dot(contourN,normalize(vViewPosition)),0.0,1.0),2.05);
 float contourKey=smoothstep(-.65,.8,contourN.x+contourN.y*.75);
 float value=dot(gl_FragColor.rgb,vec3(.2126,.7152,.0722));
 float bounce=1.0-smoothstep(.018,.21,value);
-gl_FragColor.rgb+=diffuseColor.rgb*bounce*${combat?'.36':'.16'};
-gl_FragColor.rgb+=contourEdge*mix(vec3(.044,.083,.129),vec3(.16,.121,.074),contourKey)*${combat?'1.45':'0.82'};
-${combat?`vec3 combatLinear=max(vec3(0.0),gl_FragColor.rgb);gl_FragColor.rgb=pow(combatLinear,vec3(.90))*1.07/(1.+.14*combatLinear);`:`vec3 portraitLinear=max(vec3(0.0),gl_FragColor.rgb)*.90;
+gl_FragColor.rgb+=diffuseColor.rgb*bounce*${combat?'.30':'.16'};
+${field?'gl_FragColor.rgb*=mix(vec3(1.),bgWorldLight(vCinematicWorld,groveStage,foundryStage,cryptStage,riftStage),.26);':''}
+gl_FragColor.rgb+=contourEdge*mix(vec3(.044,.083,.129),vec3(.16,.121,.074),contourKey)*${combat?'1.10':'0.82'};
+${combat?`vec3 combatLinear=max(vec3(0.0),gl_FragColor.rgb);gl_FragColor.rgb=pow(combatLinear,vec3(.96))*1.13/(1.+.22*combatLinear);`:`vec3 portraitLinear=max(vec3(0.0),gl_FragColor.rgb)*.90;
 gl_FragColor.rgb=clamp((portraitLinear*(2.51*portraitLinear+.03))/(portraitLinear*(2.43*portraitLinear+.59)+.14),0.0,1.0);`}
 
 `);
  };
- mat.customProgramCacheKey=()=> 'blackglass-actor-contour-v2:'+combat;mat.needsUpdate=true;
+ mat.customProgramCacheKey=()=> 'blackglass-actor-contour-v3:'+combat;mat.needsUpdate=true;
 }
 function d3SculptureHero(spec,combat=false){
  const root=d3SculptureActor(combat?'heroCombat':'hero'),u=root.userData,look=spec.look;
