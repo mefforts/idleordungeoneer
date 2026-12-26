@@ -26,14 +26,14 @@ def sig(o):
 shield=[o for o in bpy.data.objects if o.type=='MESH' and o.get('asset_set')=='weapons' and o.get('equip_slot')=='shield']
 assert shield
 print('ORIGINAL SHIELD PARTS '+json.dumps([(o.name,len(o.data.vertices),[m.name for m in o.data.materials]) for o in shield]),flush=True)
-panel=[o for o in shield if not re.search('rim|rivet|strap|inlay|filigree|gem|stud|emblem|crest|herald|grip|brace|mount|band|collar|handle|retention',o.name,re.I)]
+panel=[o for o in shield if not re.search('rim|rivet|strap|inlay|filigree|gem|stud|emblem|crest|herald|oath mark|shield boss|grip|brace|mount|band|collar|handle|retention',o.name,re.I)]
 assert panel
 # Prefer the actual broad panel, not the small raised decorative boss.
 outer=max(panel,key=lambda o: (max(v.co.x for v in o.data.vertices)-min(v.co.x for v in o.data.vertices))*(max(v.co.z for v in o.data.vertices)-min(v.co.z for v in o.data.vertices)))
 assert len(outer.data.vertices)>20
-old=[o for o in shield if o!=outer and re.search('emblem|inlay|filigree|herald|crest|central.*gem|central.*stud',o.name,re.I) and not re.search('grip|strap|retention|mount|brace|rim',o.name,re.I)]
+old=[o for o in shield if o!=outer and re.search('emblem|inlay|filigree|herald|crest|oath mark|shield boss|central.*gem|central.*stud',o.name,re.I) and not re.search('grip|strap|retention|mount|brace|rim',o.name,re.I)]
 print('SHIELD PANEL',outer.name,'REWORKED FACE MOTIFS',[o.name for o in old],flush=True)
-assert len(old)>0,'No named old shield crest found; inspect part inventory before authoring.'
+assert len(old)==4,[(o.name) for o in old]
 other={o.name:sig(o) for o in bpy.data.objects if o.type=='MESH' and o not in old and o!=outer}
 rest={b.name:b.matrix_local.copy() for b in rig.data.bones}
 for o in old:bpy.data.objects.remove(o,do_unlink=True)
