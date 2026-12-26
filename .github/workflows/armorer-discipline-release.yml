@@ -126,6 +126,8 @@ jobs:
           git add art/armory/{shield_grip.py,shield_grip_review.py,twohand_fit.py,twohand_audit.py} art/armory/native/Oathbound-Armory.blend
           git add src/{zone-progression.js,combat-sculpture.js,combat-environment-3d.js,weapon-forms.js,weapon-forms.css,systems.js,equipment.js,zone-shop.js,presentation.js} scripts/sync-systems.cjs tests/{adventurer-cel.cjs,weapon-forms.cjs,terrain-patina.cjs,hero-grounded-gait.cjs}
           git add assets/sculpture/{hero,heroCombat,regent,landmarks,foundry,rift,forest,cryptCreatures,grove,guardians,understory}.glb.gz assets/sculpture/{shared-images.bin,manifest.json}
+          sed -i 's/[[:blank:]]\+$//' tests/terrain-patina.cjs
+          git add tests/terrain-patina.cjs
           git diff --cached --check
           git diff --cached --stat
           python - <<'PY'
