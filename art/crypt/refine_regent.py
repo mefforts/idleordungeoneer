@@ -229,14 +229,15 @@ assert sum(o.get('equip_slot')=='body' for o in created)>=4
 # vertex paint preserving the old maps. All altered art is still editable.
 def paint(o):
     ca=o.data.color_attributes.get('Color')
-    if ca is None:ca=o.data.color_attributes.new(name='Color',type='FLOAT_COLOR',domain='CORNER')
+    new_pigment=ca is None
+    if new_pigment:ca=o.data.color_attributes.new(name='Color',type='FLOAT_COLOR',domain='CORNER')
     assert ca.domain=='CORNER'
     for p in o.data.polygons:
         mat=o.data.materials[p.material_index].name.lower()
         for li in p.loop_indices:
             i=o.data.loops[li].vertex_index;x,y,z=o.matrix_world@o.data.vertices[i].co
             u=abs(x);c=tuple(ca.data[li].color)
-            if max(c[:3])<.001:c=(1,1,1,1)
+            if new_pigment:c=(1,1,1,1)
             f=1.;t=(1,1,1)
             if 'porcelain' in mat:
                 f=.86+.14*ss(1.58,1.79,z)-.16*g(u,.060,.025)*g(z,1.666,.031);t=(1,.97,.91)
