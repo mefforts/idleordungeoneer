@@ -1,6 +1,6 @@
 /* Visual-only cinematic framing. The world, simulation viewport, attack
    reach, movement, and every mechanic footprint remain unchanged. */
-const DELVE_CAMERA_MODES=Object.freeze({cinematic:{name:'Cinematic',zoom:1.54,dynamic:true},wide:{name:'Tactical',zoom:1},closer:{name:'Closer',zoom:1.18},detail:{name:'Close detail',zoom:1.32}});
+const DELVE_CAMERA_MODES=Object.freeze({cinematic:{name:'Cinematic',zoom:1.80,dynamic:true},wide:{name:'Tactical',zoom:1},closer:{name:'Closer',zoom:1.18},detail:{name:'Close detail',zoom:1.32}});
 let delveCameraState=null;
 function delveCameraMode(){
  const value=data.combatFraming;
@@ -9,7 +9,7 @@ function delveCameraMode(){
 }
 function delveCameraTarget(w,h){
  const mode=delveCameraMode();if(!mode.dynamic)return mode.zoom;
- const portrait=h>w*1.18,limit=portrait?1.54:1.34;
+ const portrait=h>w*1.18,limit=portrait?1.80:1.42;
  // Reduced-motion players receive a stable closer view: no dynamic zoom.
  if(reducedMotion())return portrait?1.23:1.12;
  const p=game.player,cx=game.camX,cy=game.camY;
@@ -28,7 +28,7 @@ function delveCameraTarget(w,h){
   neededY=Math.max(neededY,Math.abs(e.y-cy)+r+42);
  }
  // Widen proactively for large nearby crowds or broad boss windups.
- const crowd=count>14?1.12:count>9?1.28:limit;
+ const crowd=count>14?1.12:count>9?1.28:count>4?(portrait?1.54:1.34):limit;
  const fit=Math.min(w*.5/Math.max(1,neededX),h*.5/Math.max(1,neededY),limit,crowd);
  return Math.max(1,fit);
 }

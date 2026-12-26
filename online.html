@@ -9444,7 +9444,7 @@ let d3InspectAngle=.28,d3InspectDrag=null,d3InspectDetail=false;
 
 let d3Bestiary=null,d3BestiarySerial=0;
 
-const DELVE_CAMERA_MODES=Object.freeze({cinematic:{name:'Cinematic',zoom:1.54,dynamic:true},wide:{name:'Tactical',zoom:1},closer:{name:'Closer',zoom:1.18},detail:{name:'Close detail',zoom:1.32}});
+const DELVE_CAMERA_MODES=Object.freeze({cinematic:{name:'Cinematic',zoom:1.80,dynamic:true},wide:{name:'Tactical',zoom:1},closer:{name:'Closer',zoom:1.18},detail:{name:'Close detail',zoom:1.32}});
 
 let delveCameraState=null;
 
@@ -15587,9 +15587,18 @@ function d3Bone(parent,color,a,b,r){
 function d3Body(parent){const g=new THREE.Group();parent.add(g);return g;}
 
 function d3FadeScenery(model,fade){
- if(!!model.userData.occluding===fade)return;model.userData.occluding=fade;
- if(fade&&!model.userData.faded){const list=[];model.traverse(o=>{if(!o.isMesh||o.material===delve3D.shadowMat||o.material.blending===THREE.AdditiveBlending)return;const original=o.material,m=original.clone();m.transparent=true;m.opacity=.35;m.depthWrite=false;list.push({o,original,fade:m});});model.userData.faded=list;}
- for(const q of model.userData.faded||[])q.o.material=fade?q.fade:q.original;
+ const nativeTree=model.userData.nativeTree,mode=fade?(nativeTree&&!model.userData.occlusionTrunk?'canopy':'all'):'none';
+ if(model.userData.occlusionMode===mode)return;model.userData.occlusionMode=mode;model.userData.occluding=fade;
+ if(fade&&!model.userData.faded){
+  const list=[];model.traverse(o=>{
+   if(!o.isMesh||o.material===delve3D.shadowMat||o.material.blending===THREE.AdditiveBlending)return;
+   let canopy=false;for(let q=o;q&&q!==model;q=q.parent)if((q.name||'').toLowerCase().includes('canopy'))canopy=true;
+   const original=o.material,m=original.clone();m.transparent=true;m.opacity=nativeTree&&canopy?.28:.35;m.depthWrite=false;
+   list.push({o,original,fade:m,canopy});
+  });model.userData.faded=list;
+ }
+ const layers=model.userData.faded||[],hasCanopy=layers.some(q=>q.canopy);
+ for(const q of layers)q.o.material=mode==='all'||(mode==='canopy'&&(q.canopy||!hasCanopy))?q.fade:q.original;
 }
 
 function d3SetPosition(g,x,y){g.position.set(x,0,y*DELVE_3D_Z);}
@@ -16740,9 +16749,19 @@ function d3CachedDecal(k,o){const d=delve3D,key='decal:'+k+':'+o.index;if(!d.mod
 function d3SceneryOccludes(model,o,p,enemies){
  if(!model.userData.height)return false;
  const height=(model.userData.visualHeight||model.userData.height)*model.scale.y*Math.cos(DELVE_3D_ELEVATION),width=Math.max(model.userData.visualWidth||model.userData.width,model.userData.visualDepth||model.userData.depth)*model.scale.x;
+ model.userData.occlusionTrunk=false;
  if(height<28)return false;
  const covers=a=>{const foot=a===p?a.y+13:a.y+(a.rad||12)*.65;return foot<o.y+8&&foot>o.y-height-16&&Math.abs(a.x-o.x)<width*.44+8;};
- return covers(p)||enemies.some(covers);
+ const covered=covers(p)||enemies.some(covers);
+ if(covered&&model.userData.nativeTree){
+  // Broad overhead foliage can obscure a hero without the lower trunk
+  // doing so. The physical trunk retains its opacity unless it overlaps
+  // an actor's projected body; only the crown is then translucent.
+  const trunkWidth=Math.min(width*.40,Math.max(model.userData.width*model.scale.x*.76,width*.21)),
+   trunk=a=>{const foot=a===p?a.y+13:a.y+(a.rad||12)*.65;return foot<o.y+8&&foot>o.y-height*.57-13&&Math.abs(a.x-o.x)<trunkWidth*.50+8;};
+  model.userData.occlusionTrunk=trunk(p)||enemies.some(trunk);
+ }
+ return covered;
 }
 
 function d3DressingModel(k,variant,stage){
@@ -17674,7 +17693,12 @@ function d3SculptureScenery(kind,o){
   mausoleum:[1.54,1.09,1.07],arch:[1.69,1.11,1.06],column:[1.58,1.03,1.03],dead_tree:[1.48,1.04,1.04],
   crystal_pinnacle:[1.61,1.08,1.06],astral_gateway:[1.72,1.12,1.05],crystal_arch:[1.61,1.09,1.05],astral_obelisk:[1.58,1.06,1.04],split_spire:[1.48,1.06,1.04]
  },form=hierarchy[name]||[meta.height>65?1.30:1.02,1,1];
- const visualHeight=meta.height*form[0],visualWidth=meta.width*form[1],visualDepth=meta.depth*form[2];
+ const visualHeight=meta.height*form[0],nativeTree=name==='ancient_oak'||name==='twisted_oak';
+ // Keep the sculptor's broad crown rather than stretching an oak into a
+ // narrow spire to match its old collision footprint. The actual trunk
+ // still occupies the original obstacle; the crown is visual overhang.
+ const visualWidth=Math.max(meta.width*form[1],nativeTree?visualHeight*mod.size.x/Math.max(.001,mod.size.y)*.90:0),
+       visualDepth=Math.max(meta.depth*form[2],nativeTree?visualHeight*mod.size.z/Math.max(.001,mod.size.y)*.87:0);
  const sx=visualWidth/Math.max(.001,mod.size.x),sy=visualHeight/Math.max(.001,mod.size.y),sz=visualDepth/Math.max(.001,mod.size.z);
  detail.scale.set(sx,sy,sz);detail.position.set(-(mod.box.min.x+mod.box.max.x)*.5*sx,-mod.box.min.y*sy,-(mod.box.min.z+mod.box.max.z)*.5*sz);
  const shadowMeshes=[],near=[],far=[];detail.traverse(o=>{if(o.isMesh){o.receiveShadow=true;d3SculptureEnvironmentLight(o.material);shadowMeshes.push(o);}const lod=o.userData.sculpture_lod;if(lod==='near')near.push(o);else if(lod==='far'){far.push(o);o.visible=false;}});root.add(detail);
@@ -17683,7 +17707,7 @@ function d3SculptureScenery(kind,o){
  root.updateMatrixWorld(true);const luminous=new THREE.Box3();
  detail.traverseVisible(q=>{if(q.isMesh&&q.material.emissive?.getHex()&&q.material.emissiveIntensity>.08){if(!q.geometry.boundingBox)q.geometry.computeBoundingBox();if(q.geometry.boundingBox)luminous.union(q.geometry.boundingBox.clone().applyMatrix4(q.matrixWorld));}});
  const emitter=luminous.isEmpty()?null:luminous.getCenter(new THREE.Vector3());
- d3Shadow(root,91,63);root.userData={...meta,visualHeight,visualWidth,visualDepth,sculptureLandmark:name,shadowMeshes,near,far,lod:'near',emitter};root.rotation.copy(legacy.rotation);root.scale.copy(legacy.scale);d3LandmarkPool(root,kind,o.index);return root;
+ d3Shadow(root,91,63);root.userData={...meta,visualHeight,visualWidth,visualDepth,nativeTree,sculptureLandmark:name,shadowMeshes,near,far,lod:'near',emitter};root.rotation.copy(legacy.rotation);root.scale.copy(legacy.scale);d3LandmarkPool(root,kind,o.index);return root;
 }
 
 function d3SculptureUnderstory(variant){
@@ -18007,7 +18031,7 @@ function delveCameraMode(){
 
 function delveCameraTarget(w,h){
  const mode=delveCameraMode();if(!mode.dynamic)return mode.zoom;
- const portrait=h>w*1.18,limit=portrait?1.54:1.34;
+ const portrait=h>w*1.18,limit=portrait?1.80:1.42;
  // Reduced-motion players receive a stable closer view: no dynamic zoom.
  if(reducedMotion())return portrait?1.23:1.12;
  const p=game.player,cx=game.camX,cy=game.camY;
@@ -18026,7 +18050,7 @@ function delveCameraTarget(w,h){
   neededY=Math.max(neededY,Math.abs(e.y-cy)+r+42);
  }
  // Widen proactively for large nearby crowds or broad boss windups.
- const crowd=count>14?1.12:count>9?1.28:limit;
+ const crowd=count>14?1.12:count>9?1.28:count>4?(portrait?1.54:1.34):limit;
  const fit=Math.min(w*.5/Math.max(1,neededX),h*.5/Math.max(1,neededY),limit,crowd);
  return Math.max(1,fit);
 }
