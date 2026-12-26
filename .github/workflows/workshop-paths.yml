@@ -31,4 +31,6 @@ jobs:
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add art/studio-workshop-paths/workshop-paths-mobile.jpg
           git commit -m "Actual mobile workshop specialization review"
-          git push origin HEAD:refs/heads/workshop-paths-review-1
+          git push origin HEAD:refs/heads/workshop-paths-review-2
+
+# Exact switch assertions use controlled active and idle clocks.
