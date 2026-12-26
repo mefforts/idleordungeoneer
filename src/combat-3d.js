@@ -47,9 +47,18 @@ function d3Bone(parent,color,a,b,r){
 }
 function d3Body(parent){const g=new THREE.Group();parent.add(g);return g;}
 function d3FadeScenery(model,fade){
- if(!!model.userData.occluding===fade)return;model.userData.occluding=fade;
- if(fade&&!model.userData.faded){const list=[];model.traverse(o=>{if(!o.isMesh||o.material===delve3D.shadowMat||o.material.blending===THREE.AdditiveBlending)return;const original=o.material,m=original.clone();m.transparent=true;m.opacity=.35;m.depthWrite=false;list.push({o,original,fade:m});});model.userData.faded=list;}
- for(const q of model.userData.faded||[])q.o.material=fade?q.fade:q.original;
+ const nativeTree=model.userData.nativeTree,mode=fade?(nativeTree&&!model.userData.occlusionTrunk?'canopy':'all'):'none';
+ if(model.userData.occlusionMode===mode)return;model.userData.occlusionMode=mode;model.userData.occluding=fade;
+ if(fade&&!model.userData.faded){
+  const list=[];model.traverse(o=>{
+   if(!o.isMesh||o.material===delve3D.shadowMat||o.material.blending===THREE.AdditiveBlending)return;
+   let canopy=false;for(let q=o;q&&q!==model;q=q.parent)if((q.name||'').toLowerCase().includes('canopy'))canopy=true;
+   const original=o.material,m=original.clone();m.transparent=true;m.opacity=nativeTree&&canopy?.28:.35;m.depthWrite=false;
+   list.push({o,original,fade:m,canopy});
+  });model.userData.faded=list;
+ }
+ const layers=model.userData.faded||[],hasCanopy=layers.some(q=>q.canopy);
+ for(const q of layers)q.o.material=mode==='all'||(mode==='canopy'&&(q.canopy||!hasCanopy))?q.fade:q.original;
 }
 function d3SetPosition(g,x,y){g.position.set(x,0,y*DELVE_3D_Z);}
 function d3ActorPosition(g,e,isPlayer=false){
