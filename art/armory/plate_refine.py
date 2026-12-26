@@ -69,6 +69,9 @@ def shoulder_fun(bone,kit,layer,side):
         crown=.018 if layer==0 and kit!='wayfarer' else .006
         r=radius*guard*(.86+.18*sin(pi*t))*(1-.09*abs(u)**2)
         r+=crown*gauss(u,.0,.21)*sin(pi*t)**.7
+        # Gather the crown back into the padded shoulder rather than leaving
+        # an exposed tubular opening facing the neck in active poses.
+        if layer==0:r*=.30+.70*smooth(t/.38)
         if kit=='riftwarden' and layer==0:r+=.010*gauss(u,.45,.16)*sin(pi*t)
         p=origin+direction*(v*L)+radial*r
         return p,radial
@@ -97,7 +100,7 @@ for kit in ('wayfarer','oathbound','riftwarden'):
             blade_shell(label,fun,kit,slot,bone,base,edge,thick=.007 if kit=='wayfarer' else .0045)
             rim(label+' • rolled hem',fun,kit,slot,bone,edge,.0042 if layer==0 else .0030)
             if layer==0:
-                rim(label+' • crown welt',fun,kit,slot,bone,edge,.0032,'crown')
+                rim(label+' • crown welt',fun,kit,slot,bone,edge,.0028,'crown')
                 for s in ('front','back'):rim(label+' • fitted side edge '+s,fun,kit,slot,bone,edge,.0028,s)
                 if kit!='wayfarer':
                     rim(label+' • medial ridge',fun,kit,slot,bone,edge,.0034,'keel')
