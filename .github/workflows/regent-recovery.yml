@@ -1,0 +1,43 @@
+name: Sovereign native recovery studio
+on:
+  push:
+    branches: [studio-regent-relic]
+    paths: ['.github/workflows/regent-recovery.yml']
+permissions:
+  contents: write
+jobs:
+  review:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: '3.12'}
+      - name: Restore exactly the original native game asset
+        run: |
+          pip install numpy
+          sudo apt-get update -qq
+          sudo apt-get install -y blender python3-numpy
+          python - <<'PY'
+          import gzip,json,runpy,hashlib
+          from pathlib import Path
+          h=runpy.run_path('scripts/share-sculpture-images.py')
+          out=Path('assets/sculpture');m=json.loads((out/'manifest.json').read_text())['regent'];packed=(out/'regent.glb.gz').read_bytes()
+          assert hashlib.sha256(packed).hexdigest()==m['sha256']
+          inner=h['restore_inner'](gzip.decompress(packed),(out/'shared-images.bin').read_bytes())
+          raw=h['unpack_streams'](inner);assert hashlib.sha256(raw).hexdigest()==m['restoredSha256']
+          Path('/tmp/regent-original.glb').write_bytes(raw)
+          PY
+      - name: Inspect real rig and materials, render native front and face
+        run: blender -b -t 4 --python-exit-code 1 -P art/crypt/recover_regent.py -- /tmp/regent-original.glb /tmp/regent-review
+      - name: Publish only native review images and structural inventory
+        run: |
+          mkdir -p art/studio-regent-review
+          cp /tmp/regent-review/*.jpg /tmp/regent-review/inventory.json art/studio-regent-review/
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add art/studio-regent-review/*
+          git diff --cached --check
+          git diff --cached --stat
+          git commit -m "Native review of recovered original sovereign sculpture"
+          git push origin HEAD:refs/heads/regent-recovery-review-${{ github.run_number }}
