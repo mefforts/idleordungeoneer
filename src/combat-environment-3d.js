@@ -629,7 +629,7 @@ function d3AirParticle(p,k,stage,t){
   wobble=Math.sin(phase*6.283185+a),large=p.type>.80;
  const y=[9+37*(1-phase),7+54*phase,6+25*p.type+4*wobble,10+38*phase][k];
  return {x:p.x+Math.cos(a)*travel+8*wobble,z:p.z+Math.sin(a)*travel+3*Math.cos(phase*6.283185+a),
-  y,size:(large?[8,5.5,7,6][k]:[3.6,3.5,4,3.8][k])*(.74+p.variation*.43),
+  y,size:Math.min(9,(large?[8,5.5,7,6][k]:[3.6,3.5,4,3.8][k])*(.74+p.variation*.43)),
   opacity:envelope*(large?.22:.33)*(.90+stage*.035),
   angle:a+phase*(k===0?2.2:k===1?.7:1.1),shape:large?1:0,tint:p.type};
 }
