@@ -1,0 +1,186 @@
+name: Amber & Ivory staged release
+on:
+  push:
+    branches: [release-studio-12-16-4]
+    paths: ['.github/workflows/amber-ivory-release.yml']
+permissions:
+  contents: write
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 36
+    outputs:
+      sha: ${{ steps.publish.outputs.sha }}
+      html_sha: ${{ steps.publish.outputs.html_sha }}
+      zip_sha: ${{ steps.publish.outputs.zip_sha }}
+    steps:
+      - uses: actions/checkout@v4
+        with: {fetch-depth: 0}
+      - uses: actions/setup-node@v4
+        with: {node-version: '22'}
+      - uses: actions/setup-python@v5
+        with: {python-version: '3.12'}
+      - name: Merge reviewed creature motion and native refinements over Living Visages
+        run: |
+          git checkout --detach 926ac95a2b6a26c04b18e5a4cda75b9954e8b923
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git checkout 48f563a995b9f5917a3046a5f0176961a5ec5121 -- art/overgrowth/{regular_finish.py,bestiary_native_review.py,export_refined_bestiary.py}
+          git checkout 301aee88c5623493294e871bc124fbfa2a5721e9 -- tests/organic-motion.cjs
+          git show 9a595ea583617668744d19d24ba428afe61dd25c:src/combat-sculpture.js > /tmp/organic-motion.js
+          python - <<'PY'
+          from pathlib import Path
+          p=Path('src/combat-sculpture.js');s=p.read_text();ref=Path('/tmp/organic-motion.js').read_text()
+          a='function d3SculpturePosition(g,e,isPlayer){';b='function d3SculptureDispose(g){'
+          marker='/* Motion presentation uses actual world displacement, not a free-running'
+          assert s.count(a)==s.count(b)==ref.count(marker)==ref.count(b)==1
+          p.write_text(s[:s.index(a)]+ref[ref.index(marker):ref.index(b)]+s[s.index(b):])
+          PY
+      - name: Install native Blender and packing dependencies
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y blender python3-numpy
+          pip install numpy Pillow
+          npm ci
+      - name: Refine all twelve existing native regular creatures, validate eighteen clips per catalog and preserve the LOD budgets
+        run: |
+          blender -b art/overgrowth/native/Overgrowth-Bestiary.blend -t 4 --python-exit-code 1 -P art/overgrowth/regular_finish.py -- /tmp/forest.blend
+          blender -b art/crypt-bestiary/native/Sepulchral-Bestiary.blend -t 4 --python-exit-code 1 -P art/overgrowth/regular_finish.py -- /tmp/crypt.blend
+          cp /tmp/forest.blend art/overgrowth/native/Overgrowth-Bestiary.blend
+          cp /tmp/crypt.blend art/crypt-bestiary/native/Sepulchral-Bestiary.blend
+          blender -b /tmp/forest.blend -t 4 --python-exit-code 1 -P art/overgrowth/export_refined_bestiary.py -- /tmp/forest.glb
+          blender -b /tmp/crypt.blend -t 4 --python-exit-code 1 -P art/overgrowth/export_refined_bestiary.py -- /tmp/crypt.glb
+          python scripts/pack-sculpture.py --add forest /tmp/forest.glb cryptCreatures /tmp/crypt.glb
+          python scripts/compact-sculpture.py forest cryptCreatures
+          python scripts/pack-sculpture-streams.py forest cryptCreatures
+          python scripts/share-sculpture-images.py
+      - name: Document the native art and visual-only movement refinement
+        run: |
+          npm version 12.16.4 --no-git-tag-version --ignore-scripts
+          python - <<'PY'
+          from pathlib import Path
+          import json
+          p=Path('README.md');s=p.read_text()
+          before='**Current build: 12.16.3 Blackglass — Living Visages.**'
+          assert s.count(before)==1
+          s=s.replace(before,'**Current build: 12.16.4 Blackglass — Amber & Ivory.**')
+          marker='**Living Visages:**'
+          note='**Amber & Ivory:** The twelve existing woodland and Crypt creatures have individually refined material palettes and facial details. The Bramble Hound has a more tapered muzzle and angular eyes, the beetle and crawler use distinct shell coloration, and the spirits carry fitted funerary mask inlays and actual weighted shroud stitching. The Thrall and Scarab have surface-fitted burial relic details. Native near-detail and mobile-distance meshes retain their original triangle budgets and three clips. Creature locomotion now derives its visual cadence from actual displacement, settles when blocked, and blends into attacks and hits on near native rigs. No hitboxes, attack timers, enemy statistics or save progression change.\n\n'
+          assert s.count(marker)==1;p.write_text(s.replace(marker,note+marker))
+          p=Path('SCULPTURE_ART.md')
+          p.write_text(p.read_text()+'''
+          ## Amber & Ivory
+
+          The original six forest and six crypt native masters receive character-specific material treatment, coherent facial reshaping on the Bramble Hound, fitted metal mask ornamentation, weighted shroud stitching, and two further fitted relic details. The new surface geometry follows the original bind meshes, and the armor and elytra relief use barycentric interpolated skin weights. Original action names and near/far core budgets remain. The visual locomotion state belongs to each cloned rig, uses actual world displacement, and resets on rewind, pause or reduced motion; near rigs blend the actual original clips while low-quality and far rigs use direct pose sampling. Attack timing and game state remain independent of presentation.
+          '''.replace('\n          ','\n'))
+          p=Path('package.json');data=json.loads(p.read_text())
+          data['scripts']['test']+=' && node tests/organic-motion.cjs'
+          p.write_text(json.dumps(data,indent=2)+'\n')
+          PY
+      - name: Build exact standalone game and verify all geometry and archive contents
+        run: |
+          npm run build
+          python scripts/package-release.py
+          unzip -t downloads/Idle_or_Dungeoneer_Latest.zip
+          NODE_OPTIONS=--max-old-space-size=4096 node tests/shared-sculpture-images.cjs
+          NODE_OPTIONS=--max-old-space-size=4096 node tests/3d-sculpture.cjs
+          node tests/living-atmosphere.cjs
+          node tests/ground-site-frames.cjs
+          node tests/coherent-lighting.cjs
+          node tests/3d-render-budget.cjs
+          node tests/environment-composition.cjs
+          node tests/3d-terrain.cjs
+          node tests/auto-tactics.cjs
+          npm run check:balance
+      - name: Stage intended files only and push immutable candidate
+        id: publish
+        run: |
+          git add README.md SCULPTURE_ART.md package.json package-lock.json index.html downloads/Idle_or_Dungeoneer_Latest.zip
+          git add art/overgrowth/{regular_finish.py,bestiary_native_review.py,export_refined_bestiary.py} art/overgrowth/native/Overgrowth-Bestiary.blend art/crypt-bestiary/native/Sepulchral-Bestiary.blend
+          git add src/combat-sculpture.js tests/organic-motion.cjs
+          git add assets/sculpture/{hero,heroCombat,regent,landmarks,foundry,rift,forest,cryptCreatures,grove,guardians,understory}.glb.gz assets/sculpture/{shared-images.bin,manifest.json}
+          git diff --cached --check
+          git diff --cached --stat
+          python - <<'PY'
+          import os,subprocess
+          paths=subprocess.check_output(['git','diff','--cached','--name-only','-z']).decode().split('\0')
+          for path in filter(None,paths):
+              assert os.path.isfile(path) and os.path.getsize(path)<100_000_000,path
+              assert not any(x in path.lower() for x in ['.env','credential','secret','private','save-export','diagnostic']),path
+          PY
+          if git diff --cached --name-only | grep -E '(^|/)\.github/'; then exit 1; fi
+          git commit -m "Blackglass 12.16.4 Amber & Ivory — refined regular bestiary and organic motion"
+          sha=$(git rev-parse HEAD)
+          git push origin "${sha}:refs/heads/amber-ivory-candidate-${{ github.run_number }}"
+          echo "sha=$sha" >> "$GITHUB_OUTPUT"
+          echo "html_sha=$(sha256sum index.html | cut -d' ' -f1)" >> "$GITHUB_OUTPUT"
+          echo "zip_sha=$(sha256sum downloads/Idle_or_Dungeoneer_Latest.zip | cut -d' ' -f1)" >> "$GITHUB_OUTPUT"
+  browser:
+    needs: build
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with: {ref: "${{ needs.build.outputs.sha }}"}
+      - uses: actions/setup-node@v4
+        with: {node-version: '22'}
+      - run: npm ci
+      - run: npx playwright install --with-deps chromium
+      - name: Actual WebGL models, shadows, animations and phone viewport
+        run: |
+          echo '${{ needs.build.outputs.html_sha }}  index.html' | sha256sum -c -
+          export CHROMIUM_PATH="$(node -p "require('playwright').chromium.executablePath()")"
+          NODE_OPTIONS=--max-old-space-size=4096 node tests/3d-sculpture-browser.cjs
+          NODE_OPTIONS=--max-old-space-size=4096 node tests/3d-wardrobe.cjs
+          NODE_OPTIONS=--max-old-space-size=4096 node tests/bestiary-inspection.cjs
+          NODE_OPTIONS=--max-old-space-size=4096 node tests/organic-motion.cjs
+      - name: Publish actual browser review images, outside release
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          mkdir -p art/studio-amber-ivory-review
+          python -m pip install Pillow
+          python - <<'PY'
+          from PIL import Image
+          from pathlib import Path
+          paths=list(Path('test-results').glob('bestiary-*.png'));assert len(paths)==4,paths
+          for p in paths:
+              im=Image.open(p).convert('RGB');im.thumbnail((480,760));im.save(Path('art/studio-amber-ivory-review')/(p.stem+'.jpg'),quality=86)
+          PY
+          git add art/studio-amber-ivory-review/*.jpg
+          git diff --cached --check
+          git commit -m "Actual Amber & Ivory mobile browser review"
+          git push origin HEAD:refs/heads/amber-ivory-review-${{ github.run_number }}
+  gameplay:
+    needs: build
+    runs-on: ubuntu-latest
+    timeout-minutes: 18
+    steps:
+      - uses: actions/checkout@v4
+        with: {ref: "${{ needs.build.outputs.sha }}"}
+      - uses: actions/setup-node@v4
+        with: {node-version: '22'}
+      - run: npm ci
+      - run: npx playwright install --with-deps chromium
+      - name: Actual gameplay and migrated saves
+        run: |
+          echo '${{ needs.build.outputs.zip_sha }}  downloads/Idle_or_Dungeoneer_Latest.zip' | sha256sum -c -
+          export CHROMIUM_PATH="$(node -p "require('playwright').chromium.executablePath()")"
+          NODE_OPTIONS=--max-old-space-size=4096 node tests/auto-battle.cjs
+          NODE_OPTIONS=--max-old-space-size=4096 node tests/zone-depths.cjs
+          NODE_OPTIONS=--max-old-space-size=4096 node tests/gestures.cjs
+          NODE_OPTIONS=--max-old-space-size=4096 node tests/presentation.cjs
+          NODE_OPTIONS=--max-old-space-size=4096 node tests/ux-flow.cjs
+          NODE_OPTIONS=--max-old-space-size=4096 node tests/current-experience.cjs
+  ready:
+    needs: [build,browser,gameplay]
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with: {ref: "${{ needs.build.outputs.sha }}"}
+      - name: Expose only the immutable validated candidate
+        run: |
+          echo '${{ needs.build.outputs.html_sha }}  index.html' | sha256sum -c -
+          echo '${{ needs.build.outputs.zip_sha }}  downloads/Idle_or_Dungeoneer_Latest.zip' | sha256sum -c -
+          unzip -t downloads/Idle_or_Dungeoneer_Latest.zip
+          git push origin "${{ needs.build.outputs.sha }}:refs/heads/amber-ivory-ready-${{ github.run_number }}"
