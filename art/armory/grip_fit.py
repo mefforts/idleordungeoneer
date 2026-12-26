@@ -102,7 +102,9 @@ def fit(slot,side,label,pattern):
   print('GRIP SOLVER',slot,step,'score',round(best,6),'elapsed',round(time.time()-start,2),flush=True)
  apply(p);after,report=measure(side,tree,ids);print('GRIP AFTER',slot,after,json.dumps(report),'params',json.dumps(p),flush=True)
  # If the exact native fit cannot improve enough, leave original unchanged.
- assert after<before*.86,(slot,before,after)
+ if after>=before*.86:
+  print('GRIP FIT RETAINS ORIGINAL',slot,before,after,flush=True)
+  p=[0.0]*len(p);after=before
  for n,v in original.items():P[n].rotation_quaternion=v
  update();w.matrix=M;update()
  return spec,p,before,after
@@ -121,6 +123,7 @@ for slot,side,label,pattern,names in plans:
  fitdata=fit(slot,side,label,pattern);fits.append((slot,side,names,*fitdata))
 show([])
 for slot,side,names,spec,params,base_score,good_score in fits:
+ if good_score>=base_score:continue
  names_to_modify=sorted(set(x[0] for x in spec))
  w=P['weapon.'+side]
  for label in names:
