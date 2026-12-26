@@ -41,14 +41,14 @@ function normalizeProgression(){
   data.skillsNudgeSeen=!!data.skillsNudgeSeen||data.unlockedWeapons?.length>1;
   data.idleNoticeSlots=Math.min(2,finiteRank(data.idleNoticeSlots));data.idleFirstAssigned=!!data.idleFirstAssigned||data.idleJobs?.some(Boolean)||false;
   if(data.idleJobs?.filter(Boolean).length>=idleSlotsUnlocked()&&idleSlotsUnlocked()>0)data.idleNoticeSlots=idleSlotsUnlocked();
-  data.progressionVersion=5;normalizeArtisanProgression();normalizeSkillXpCurve();normalizeSkillingBuffs();normalizeArenaData();normalizeMonsterLoot();normalizeEquipment();normalizeTierProgression();normalizePreparationEconomy();normalizeDungeoneering();normalizeZoneShopProgression();normalizeFirstWeaponHint();normalizeAmmunition();normalizeMasteryMilestones();normalizeRareEliteProgression();normalizeAutoBattle();projectCombatStyle();
+  data.progressionVersion=5;normalizeArtisanProgression();normalizeSkillXpCurve();normalizeWorkshopPaths();normalizeSkillingBuffs();normalizeArenaData();normalizeMonsterLoot();normalizeEquipment();normalizeTierProgression();normalizePreparationEconomy();normalizeDungeoneering();normalizeZoneShopProgression();normalizeFirstWeaponHint();normalizeAmmunition();normalizeMasteryMilestones();normalizeRareEliteProgression();normalizeAutoBattle();projectCombatStyle();
 }
 
 function stationRank(group){return data.stationLevels?.[group]||0;}
 function toolForSkill(key){return Object.keys(TOOL_DEFS).find(id=>TOOL_DEFS[id].skills.includes(key));}
 function skillInterval(key,active=true){
   const rank=stationRank(disciplineFor(key)),tool=toolForSkill(key);
-  return (ACTIVE_INTERVAL[key]/(active?1:BALANCE_CONFIG.production.idleRate))/(1+rank*BALANCE_CONFIG.production.station.speedPerRank+(active&&tool&&data.tools?.[tool]? BALANCE_CONFIG.production.tool.baseSpeed+toolRank(tool)*TOOL_REFINEMENT.speedStep:0));
+  return (ACTIVE_INTERVAL[key]/(active?1:BALANCE_CONFIG.production.idleRate))/(1+rank*BALANCE_CONFIG.production.station.speedPerRank+(active&&tool&&data.tools?.[tool]? BALANCE_CONFIG.production.tool.baseSpeed+toolRank(tool)*TOOL_REFINEMENT.speedStep:0))/workshopPathSpeed(key,active);
 }
 // Whole ingredients stay whole. Fractional conservation carries between batches;
 // it is spent only when a craft succeeds, never by looking at a recipe.
@@ -166,6 +166,7 @@ function trinketBase(id){return {silverBars:TRINKETS[id].type==='ring'?6:9,cutOp
 
 function openWorkshop(group=workshopGroup,view=workshopView){workshopGroup=DISCIPLINES[group]?group:'blacksmithing';workshopView=view==='tools'?'equipment':['gather','refine','equipment'].includes(view)?view:'gather';openDrawer('skills');}
 function bindWorkshop(host){
+  installWorkshopPathPanel(host);
   const transmute=host.querySelector('#transmuteResource');if(transmute)transmute.onchange=()=>{data.transmuteResource=transmute.value;save();renderDisciplineDrawer();};
   host.querySelectorAll('[data-refine-tool]').forEach(b=>b.onclick=()=>refineTool(b.dataset.refineTool));
   host.querySelectorAll('[data-refine-jewelry]').forEach(b=>b.onclick=()=>refineJewelry(b.dataset.refineJewelry));
