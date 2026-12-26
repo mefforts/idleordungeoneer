@@ -67,8 +67,8 @@ for kit in kits:
  show(set(panels+coll))
  # Use actual six weapon animations and inspect shared locomotion,
  # extreme crouch/dash, attacks and three active stances.
- actions=[a for a in bpy.data.actions if a.name.startswith('Armory • ') and (a.name.endswith(('advance','draw','cast','thrust','cleave','riposte')))]
- actions.extend([a for a in bpy.data.actions if a.name in ('Idle • drawn weapon','Run • forward','Attack • crescent slash','Dodge • sidestep')])
+ actions=[a for a in bpy.data.actions if a.name.startswith(('Armory • ','Attack • ','Defeat • ','Evade • ','Guard • ','Idle • ','Run • '))]
+ assert len(actions)==21,len(actions)
  for a in actions:
   rig.animation_data.action=a
   if getattr(a,'slots',None):rig.animation_data.action_slot=a.slots[0]
