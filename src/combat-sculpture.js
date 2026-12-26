@@ -138,19 +138,44 @@ function d3SculptureActorLight(mat,combat=true){
  mat.onBeforeCompile=shader=>{
   const field=combat&&d3AttachStageField(shader,delve3D?.groundUniforms);
   shader.fragmentShader=shader.fragmentShader.replace('#include <opaque_fragment>', `#include <opaque_fragment>
-vec3 contourN=normalize(normal);float contourEdge=pow(1.0-clamp(dot(contourN,normalize(vViewPosition)),0.0,1.0),2.05);
+vec3 contourN=normalize(normal);float facing=clamp(dot(contourN,normalize(vViewPosition)),0.0,1.0);
+float contourEdge=pow(1.0-facing,2.05);
 float contourKey=smoothstep(-.65,.8,contourN.x+contourN.y*.75);
 float value=dot(gl_FragColor.rgb,vec3(.2126,.7152,.0722));
 float bounce=1.0-smoothstep(.018,.21,value);
-gl_FragColor.rgb+=diffuseColor.rgb*bounce*${combat?'.30':'.16'};
-${field?'gl_FragColor.rgb*=mix(vec3(1.),bgWorldLight(vCinematicWorld,groveStage,foundryStage,cryptStage,riftStage),.26);':''}
-gl_FragColor.rgb+=contourEdge*mix(vec3(.044,.083,.129),vec3(.16,.121,.074),contourKey)*${combat?'1.10':'0.82'};
-${combat?`vec3 combatLinear=max(vec3(0.0),gl_FragColor.rgb);gl_FragColor.rgb=pow(combatLinear,vec3(.96))*1.13/(1.+.22*combatLinear);`:`vec3 portraitLinear=max(vec3(0.0),gl_FragColor.rgb)*.90;
-gl_FragColor.rgb=clamp((portraitLinear*(2.51*portraitLinear+.03))/(portraitLinear*(2.43*portraitLinear+.59)+.14),0.0,1.0);`}
-
+${combat?`
+/* Broad cel values preserve painted albedo and retain the real PBR light response.
+   Use a soft transition instead of a hard step to avoid shimmer on small limbs. */
+vec3 inkAlbedo=max(vec3(0.),diffuseColor.rgb);
+vec3 directRGB=max(vec3(0.),gl_FragColor.rgb);
+float keyDot=dot(contourN,normalize(vec3(-.47,.72,.51)));
+float celLight=smoothstep(-.18,.13,keyDot);
+float celHigh=smoothstep(.49,.72,keyDot);
+vec3 paintShadow=inkAlbedo*vec3(.60,.68,.84);
+vec3 paintLight=inkAlbedo*vec3(1.46,1.30,1.14);
+vec3 paintValue=mix(paintShadow,paintLight,celLight)+inkAlbedo*.16*celHigh;
+vec3 painted=mix(directRGB,paintValue,.34);
+painted+=inkAlbedo*bounce*.33;
+float rich=dot(painted,vec3(.2126,.7152,.0722));
+painted=max(vec3(0.),mix(vec3(rich),painted,1.20));
+${field?'painted*=mix(vec3(1.),bgWorldLight(vCinematicWorld,groveStage,foundryStage,cryptStage,riftStage),.22);':''}
+/* Two narrow silhouette values: warm edge light just inside the cool ink.
+   The edge is part of the original surface, so no extra mesh draw calls. */
+float rimBand=smoothstep(.28,.48,1.-facing)*smoothstep(.0,.28,facing);
+painted+=rimBand*mix(vec3(.025,.072,.135),vec3(.21,.145,.060),contourKey)*.62;
+float ink=(1.-smoothstep(.035,.19,facing))*.68;
+vec3 inkColor=painted*.16+vec3(.008,.012,.021);
+painted=mix(painted,inkColor,ink);
+gl_FragColor.rgb=pow(max(vec3(0.),painted),vec3(.94))*1.22/(1.+.18*painted);
+`:`
+gl_FragColor.rgb+=diffuseColor.rgb*bounce*.16;
+gl_FragColor.rgb+=contourEdge*mix(vec3(.044,.083,.129),vec3(.16,.121,.074),contourKey)*.82;
+vec3 portraitLinear=max(vec3(0.0),gl_FragColor.rgb)*.90;
+gl_FragColor.rgb=clamp((portraitLinear*(2.51*portraitLinear+.03))/(portraitLinear*(2.43*portraitLinear+.59)+.14),0.0,1.0);
+`}
 `);
  };
- mat.customProgramCacheKey=()=> 'blackglass-actor-contour-v3:'+combat;mat.needsUpdate=true;
+ mat.customProgramCacheKey=()=> 'blackglass-actor-contour-v4:'+combat;mat.needsUpdate=true;
 }
 function d3SculptureHero(spec,combat=false){
  const root=d3SculptureActor(combat?'heroCombat':'hero'),u=root.userData,look=spec.look;
