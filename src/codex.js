@@ -1,9 +1,10 @@
 /* Detailed rules live here, close to the item or skill they describe. */
 let codexSession=null,codexDetailId='',codexGridScroll=0;
-let creatureCodexRegistered=false;
+let creatureCodexRegistered='';
 function ensureCreatureCodexEntries(){
- if(creatureCodexRegistered)return;
- creatureCodexRegistered=true;
+ const roster=ENVIRONMENT_ZONES.map(z=>z.monsters.length).join(':');
+ if(creatureCodexRegistered===roster)return;
+ creatureCodexRegistered=roster;
  for(let kind=0;kind<ENVIRONMENT_ZONES.length;kind++)for(let variant=0;variant<ENVIRONMENT_ZONES[kind].monsters.length;variant++){
   const id='creature_'+kind+'_'+variant,zone=ENVIRONMENT_ZONES[kind],name=zone.monsters[variant];
   if(!CODEX_ITEMS.some(e=>e.id===id))CODEX_ITEMS.push({id,cat:'Enemies',name,desc:'Ordinary creature · '+BIOMES[kind].name,creatureKind:kind,creatureVariant:variant});
