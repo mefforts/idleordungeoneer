@@ -1,4 +1,4 @@
-name: Refined native bestiary studio
+name: Refined native bestiary studio and LOD export
 on:
   push:
     branches: [studio-bestiary-refinement]
@@ -8,7 +8,7 @@ permissions:
 jobs:
   review:
     runs-on: ubuntu-latest
-    timeout-minutes: 18
+    timeout-minutes: 24
     steps:
       - uses: actions/checkout@v4
       - name: Native Blender
@@ -21,6 +21,22 @@ jobs:
           blender -b art/crypt-bestiary/native/Sepulchral-Bestiary.blend -t 4 --python-exit-code 1 -P art/overgrowth/regular_finish.py -- /tmp/crypt.blend
           blender -b /tmp/forest.blend -t 4 --python-exit-code 1 -P art/overgrowth/bestiary_native_review.py -- /tmp/forest-review
           blender -b /tmp/crypt.blend -t 4 --python-exit-code 1 -P art/overgrowth/bestiary_native_review.py -- /tmp/crypt-review
+      - name: Export the actual refined native models with preserved LOD budgets
+        run: |
+          blender -b /tmp/forest.blend -t 4 --python-exit-code 1 -P art/overgrowth/export_refined_bestiary.py -- /tmp/forest.glb
+          blender -b /tmp/crypt.blend -t 4 --python-exit-code 1 -P art/overgrowth/export_refined_bestiary.py -- /tmp/crypt.glb
+          python - <<'PY'
+          import struct,json
+          for source in ['/tmp/forest.glb','/tmp/crypt.glb']:
+              with open(source,'rb') as f:
+                  assert f.read(4)==b'glTF';f.read(8);n=struct.unpack('<I',f.read(4))[0];assert f.read(4)==b'JSON';j=json.loads(f.read(n))
+              clips=[a['name'] for a in j['animations']]
+              assert len(clips)==18,(source,clips)
+              near=[p['name'] for p in j['nodes'] if p.get('extras',{}).get('sculpture_lod')=='near']
+              far=[p['name'] for p in j['nodes'] if p.get('extras',{}).get('sculpture_lod')=='far']
+              assert len(near)==len(far)==6,(source,near,far)
+              print(source,len(clips),'clips',len(near),'near',len(far),'far')
+          PY
       - name: Publish safe native review outside main
         run: |
           mkdir -p art/studio-bestiary-refined/{forest,crypt}
