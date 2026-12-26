@@ -35,4 +35,6 @@ jobs:
           git add art/studio-effigy-review/*.jpg
           git diff --cached --check
           git commit -m "Native fallen memorial actual fracture and gilded seal review"
-          git push origin HEAD:refs/heads/effigy-finish-review-2
+          git push origin HEAD:refs/heads/effigy-finish-review-3
+
+# Shared forge mesh toolkit resides in the sibling art directory.
