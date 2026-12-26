@@ -1,0 +1,5 @@
+GROUNDED NATIVE GAIT shard_crawler idle frames 65 stance span 0.17 actual ground 0.01563 max target error 0.0 max planted mesh error 0.003 penetration 0
+GROUNDED NATIVE GAIT shard_crawler travel frames 31 stance span 0.17 actual ground 0.01563 max target error 0.0 max planted mesh error 0.003 penetration 0
+CONTINUOUS SCULPT void_hound inputs 11 source verts 20186 union verts 40912
+GROUNDED NATIVE GAIT void_hound idle frames 65 stance span 0.2 actual ground -0.00911 max target error 0.0 max planted mesh error 0.00301 penetration 0
+GROUNDED NATIVE GAIT void_hound travel frames 31 stance span 0.2 actual ground -0.00911 max target error 0.0 max planted mesh error 0.00303 penetration 0
