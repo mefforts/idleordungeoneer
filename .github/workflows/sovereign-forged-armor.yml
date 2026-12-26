@@ -1,4 +1,4 @@
-name: Native Sovereign forged armor review
+name: Native Sovereign tapered blacksteel armor review
 on:
   push:
     branches: [studio-sovereign-forged-armor]
