@@ -115,18 +115,18 @@ vec3 bgWorldLight(vec2 wp,float g,float f,float c,float r){
  }
  if(f>0.){
   float wash=smoothstep(-.65,.78,sin(p.x*.009-p.y*.0035)+.44*sin(p.y*.016));
-  return mix(vec3(.71,.83,1.04),vec3(1.44,1.15,.86),wash);
+  return mix(vec3(.52,.64,.83),vec3(1.37,1.12,.89),wash);
  }
  if(c>0.){
   // Cool nave shade with long pale light between imagined upper bays.
   float slant=p.y*.014+p.x*.0055+.13*sin(p.x*.022);
   float bay=smoothstep(.0,.86,cos(slant));
   float nave=1.-smoothstep(42.,150.,abs(mod(p.x+240.,480.)-240.));
-  return mix(vec3(.59,.69,.86),vec3(1.20,1.15,1.05),bay*(.58+.42*nave));
+  return mix(vec3(.50,.61,.81),vec3(1.29,1.20,1.09),bay*(.58+.42*nave));
  }
  if(r>0.){
   float arc=smoothstep(-.44,.83,sin(p.x*.008+p.y*.011+.45*sin(p.x*.024-p.y*.010)));
-  return mix(vec3(.57,.65,.86),vec3(1.15,1.13,1.23),arc);
+  return mix(vec3(.48,.59,.82),vec3(1.23,1.18,1.30),arc);
  }
  return vec3(1.);
 }
@@ -358,7 +358,7 @@ if(groveStage+foundryStage+cryptStage+riftStage>0.)sampledDiffuseColor.rgb*=bgTe
 diffuseColor*=sampledDiffuseColor;
 #endif`);
   shader.fragmentShader=shader.fragmentShader.replace('#include <normal_fragment_maps>',THREE.ShaderChunk.normal_fragment_maps.replace('vec3 mapN = texture2D( normalMap, vNormalMapUv ).xyz * 2.0 - 1.0;','vec2 amberwoodNormalUV=groveStage>0.0?groveUV(vNormalMapUv):vNormalMapUv;vec3 mapN=texture2D(normalMap,amberwoodNormalUV).xyz*2.0-1.0;').replace('mapN.xy *= normalScale;','if(groveStage>0.0){mapN=terrainRelief(mapN,amberwoodNormalUV,woodlandWeights());}else if(cryptStage>0.0){mapN=cryptRelief(mapN,amberwoodNormalUV,cryptWeights());}else if(foundryStage>0.0){mapN=terrainRelief(mapN,amberwoodNormalUV,foundryWeights());}else if(riftStage>0.0){mapN=terrainRelief(mapN,amberwoodNormalUV,riftWeights());}\nmapN.xy *= normalScale;'));
-  shader.fragmentShader=shader.fragmentShader.replace('#include <tonemapping_fragment>',`vec2 groundPosition=gl_FragCoord.xy/groundViewport;float edgeShade=smoothstep(.24,.79,length((groundPosition-vec2(.5,.52))*vec2(.91,1.0)));gl_FragColor.rgb*=1.0-edgeShade*.21;
+  shader.fragmentShader=shader.fragmentShader.replace('#include <tonemapping_fragment>',`vec2 groundPosition=gl_FragCoord.xy/groundViewport;float edgeShade=smoothstep(.24,.79,length((groundPosition-vec2(.5,.52))*vec2(.91,1.0)));gl_FragColor.rgb*=1.0-edgeShade*.16;
 #include <tonemapping_fragment>`);
  };
 }
