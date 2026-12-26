@@ -290,7 +290,11 @@ for b in rig.pose.bones:b.matrix_basis.identity()
 scene.frame_set(0)
 for image in bpy.data.images:
     if image.source=='FILE' and not image.packed_file:image.pack()
-    if image.packed_file:image.filepath='//textures/'+Path(image.filepath).name
+    if image.packed_file:
+        filename=Path(image.filepath).name
+        if not filename or not Path(filename).suffix:
+            filename=Path(image.name).name+('.jpg' if image.file_format=='JPEG' else '.png')
+        image.filepath='//textures/'+filename
 for txt in list(bpy.data.texts):bpy.data.texts.remove(txt)
 out=Path(sys.argv[sys.argv.index('--')+1]);out.parent.mkdir(parents=True,exist_ok=True)
 print('SOVEREIGN FINISH',len(created),'new fitted surfaces',flush=True)
