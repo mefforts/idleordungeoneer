@@ -182,7 +182,7 @@ vec3 actorColor=mix(actorDirect,actorPaint,.57);
 actorColor+=actorAlbedo*bounce*.23;
 float actorLum=dot(actorColor,vec3(.2126,.7152,.0722));
 actorColor=max(vec3(0.),mix(vec3(actorLum),actorColor,1.13));
-${field?'actorColor*=mix(vec3(1.),bgWorldLight(vCinematicWorld,groveStage,foundryStage,cryptStage,riftStage),.09);':''}
+${field?'actorColor*=mix(vec3(1.),bgWorldLight(vCinematicWorld,groveStage,foundryStage,cryptStage,riftStage),.09);actorColor+=actorAlbedo*bgFixtureBounce(vCinematicWorld)*.33;':''}
 float actorMetal=clamp(metalnessFactor,0.,1.);
 float actorSpec=pow(max(0.,dot(contourN,normalize(vec3(-.67,.48,.56)))),28.);
 actorColor+=actorSpec*mix(vec3(.008,.011,.015),vec3(.22,.19,.13),actorMetal);
@@ -212,7 +212,7 @@ vec3 painted=mix(directRGB,paintValue,${ember?'.73':rift?'.62':'.53'});
 painted+=inkAlbedo*bounce*.18;
 float rich=dot(painted,vec3(.2126,.7152,.0722));
 painted=max(vec3(0.),mix(vec3(rich),painted,${ember?'1.22':'1.12'}));
-${field?'painted*=mix(vec3(1.),bgWorldLight(vCinematicWorld,groveStage,foundryStage,cryptStage,riftStage),.15);':''}
+${field?'painted*=mix(vec3(1.),bgWorldLight(vCinematicWorld,groveStage,foundryStage,cryptStage,riftStage),.15);painted+=inkAlbedo*bgFixtureBounce(vCinematicWorld)*.47;':''}
 float rimBand=smoothstep(.055,.12,facing)*(1.-smoothstep(.16,.32,facing));
 float creatureMetal=clamp(metalnessFactor,0.,1.);
 painted+=rimBand*mix(vec3(.020,.043,.068),vec3(.17,.109,.042),contourKey)*(.40+.38*creatureMetal);
