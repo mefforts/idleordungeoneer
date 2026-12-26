@@ -83,6 +83,17 @@ for o in bpy.data.objects:
     o.data.update();head.append(o)
 assert len(head)>=11
 
+# Align the local blink axis with the newly fitted canthus line. Only the
+# existing two facial control pivots move; all limb/cloth/weapon bones remain.
+bpy.ops.object.select_all(action='DESELECT');rig.hide_set(False);rig.hide_viewport=False
+rig.select_set(True);bpy.context.view_layer.objects.active=rig
+bpy.ops.object.mode_set(mode='EDIT')
+for s,side in [(-1,'L'),(1,'R')]:
+    b=rig.data.edit_bones['face.eye.'+side];cx=s*.0375;cz=1.6826+(s>0)*.0006
+    a=face_form(Vector((cx-.021,-.064,cz-s*.0038)));q=face_form(Vector((cx+.021,-.064,cz+s*.0038)))
+    slope=(q.z-a.z)/(q.x-a.x);b.head=face_form(b.head.copy());b.tail=b.head+Vector((-slope,0,1)).normalized()*.018;b.align_roll(Vector((0,-1,0)))
+bpy.ops.object.mode_set(mode='OBJECT');rig.select_set(False);bpy.context.view_layer.update()
+
 # Retain the actual existing 32-section sculpted locks; improve the value
 # rhythm and the close-cropped nape instead of duplicating ribbon meshes.
 hair=0
@@ -140,15 +151,26 @@ def fit_cheek(plate,s):
     return cast
 
 def cheek_relief(plate,s,kit,base,edge):
-    cast=fit_cheek(plate,s);center=(.50,.53)
-    # Distinct faceted long guard instead of a circular ear-cover. The relief
-    # sits on the existing forged plate, projecting on all native triangles.
+    cast=fit_cheek(plate,s)
+    # Find the largest actual supported relief, choosing a center inside the
+    # curved native panel. Some asymmetric forged plates project differently.
     outline=[(.23,.74),(.45,.86),(.70,.76),(.78,.55),(.60,.25),(.35,.18),(.22,.43)]
     if kit=='riftwarden':outline=[(.21,.72),(.49,.86),(.73,.79),(.80,.55),(.64,.29),(.33,.14),(.23,.42)]
-    for shrink in [1.,.88,.76,.64]:
-        out=[(mix(center[0],u,shrink),mix(center[1],v,shrink)) for u,v in outline]
-        if all(cast(u,v,.002) is not None for u,v in out):break
-    else:raise RuntimeError('Failed to fit cheek plate '+plate.name)
+    best=None
+    for center in [(u,v) for u in (.48,.40,.56,.32,.64,.24,.72) for v in (.53,.45,.61,.37,.69)]:
+        if cast(*center,.002) is None:continue
+        for shrink in [1.,.87,.74,.61,.48,.35,.26]:
+            out=[(center[0]+(u-.50)*shrink,center[1]+(v-.53)*shrink) for u,v in outline]
+            valid=True
+            for r in (.08,.26,.51,.76,1.):
+                if any(cast(mix(center[0],u,r),mix(center[1],v,r),.002) is None for u,v in out):valid=False;break
+            if valid:
+                score=shrink-.15*math.hypot(center[0]-.5,center[1]-.53)
+                if best is None or score>best[0]:best=(score,center,shrink,out)
+                break
+    if best is None:raise RuntimeError('Failed to fit cheek plate '+plate.name)
+    _,center,shrink,out=best
+    print('CHEEK FIT',kit,s,center,shrink,flush=True)
     n=len(out);rings=4;verts=[];uv=[];faces=[];mats=[]
     # Closed bevelled metal applique: shallow central rise with darker base.
     for layer in (0,1):
@@ -174,7 +196,7 @@ def cheek_relief(plate,s,kit,base,edge):
     # Two small physically modeled directional flutes, cut in the style of the
     # chest signet, with the edge metal matching the original kit.
     for j,points in enumerate([[(.39,.69),(.46,.58),(.52,.44),(.48,.34)],[(.56,.71),(.61,.60),(.62,.49)]]):
-        ps=[cast(mix(center[0],u,shrink),mix(center[1],v,shrink),.0047) for u,v in points]
+        ps=[cast(center[0]+(u-.50)*shrink,center[1]+(v-.53)*shrink,.0047) for u,v in points]
         if any(p is None for p in ps):continue
         pathmesh(kit+' helm • cheek fillet '+str(s)+'.'+str(j),ps,[.0010]*len(ps),[.00075]*len(ps),edge,kit,'headgear','head',steps=20,n=8,normal=(s,0,0))
 
