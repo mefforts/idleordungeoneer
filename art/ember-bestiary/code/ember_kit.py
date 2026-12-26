@@ -110,8 +110,33 @@ def optic(name,x,y,z,w,h,bone,slant=0):
  brow=[(x-w*1.1,y+.007,z+h*.8-slant),(x-w*.3,y-.014,z+h*1.12),(x+w*.65,y-.009,z+h*.8+slant),(x+w*1.12,y+.007,z+h*.4+slant)]
  path(name+' • forged upper orbit',brow,[.007,.015,.014,.004],[.006,.011,.010,.003],OBSIDIAN(),'#49383d',bone,steps=19,n=12,normal=(0,0,1),relief=.05)
  return eye
+def action_curves(action):
+ # The native scene must work in Blender 4.x *and* layered Action 5.x.
+ if hasattr(action,'fcurves'):return list(action.fcurves)
+ slot=action.slots[0];curves=[]
+ for layer in action.layers:
+  for strip in layer.strips:
+   bag=strip.channelbag(slot)
+   if bag is not None:curves.extend(bag.fcurves)
+ assert curves,action.name
+ return curves
+
+def native_anim(rig,name,frames,fn):
+ if not rig.animation_data:rig.animation_data_create()
+ a=bpy.data.actions.new(rig['creature']+' • '+name);a.use_fake_user=True;rig.animation_data.action=a
+ for i in frames:
+  for b in rig.pose.bones:b.rotation_euler=(0,0,0);b.location=(0,0,0);b.scale=(1,1,1)
+  fn(i,i/frames[-1])
+  for b in rig.pose.bones:
+   for prop in ('rotation_euler','location','scale'):b.keyframe_insert(data_path=prop,frame=i,group=b.name)
+ for fc in action_curves(a):
+  for key in fc.keyframe_points:key.interpolation='BEZIER'
+ rig.animation_data.action=None
+ for b in rig.pose.bones:b.rotation_euler=(0,0,0);b.location=(0,0,0);b.scale=(1,1,1)
+ return a
+
 def tracks(rig,idle,travel,attack):
- for name,fn,frames in [('idle',idle,[0,8,16,24,32,40,48,56,64]),('travel',travel,[0,3,6,9,12,15,18,21,24,27,30]),('attack',attack,[0,3,6,9,12,15,18,21,24,27,30])]:anim(rig,name,frames,fn)
+ for name,fn,frames in [('idle',idle,[0,8,16,24,32,40,48,56,64]),('travel',travel,[0,3,6,9,12,15,18,21,24,27,30]),('attack',attack,[0,3,6,9,12,15,18,21,24,27,30])]:native_anim(rig,name,frames,fn)
 
 def unify_anatomy(label,parts,voxel=.0075):
  """Hand-positioned separate anatomical volumes → one sculpted skin.
