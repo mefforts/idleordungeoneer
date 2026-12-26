@@ -622,8 +622,16 @@ function d3SculptureScenery(kind,o){
  // Keep the sculptor's broad crown rather than stretching an oak into a
  // narrow spire to match its old collision footprint. The actual trunk
  // still occupies the original obstacle; the crown is visual overhang.
- const visualWidth=Math.max(meta.width*form[1],nativeTree?visualHeight*mod.size.x/Math.max(.001,mod.size.y)*.90:0),
-       visualDepth=Math.max(meta.depth*form[2],nativeTree?visualHeight*mod.size.z/Math.max(.001,mod.size.y)*.87:0);
+ const oldWidth=meta.width*form[1],oldDepth=meta.depth*form[2],
+       nativeWidth=visualHeight*mod.size.x/Math.max(.001,mod.size.y),nativeDepth=visualHeight*mod.size.z/Math.max(.001,mod.size.y),
+       opticalArch=['foundry_arch','arch','astral_gateway','crystal_arch'].includes(name);
+ // All other sculpted fixtures now retain most of their original aspect,
+ // instead of stretching the art into a legacy cylinder or box. Blend in
+ // scale-space, not world position, with a bounded visible overhang.
+ const nativeWeight=opticalArch?.92:visualHeight>85?.83:.68,limit=opticalArch?1.85:visualHeight>85?1.72:1.48,
+       nativeAspect=(old,native)=>old*THREE.MathUtils.clamp(Math.pow(Math.max(.05,native/Math.max(.001,old)),nativeWeight),.65,limit);
+ const visualWidth=nativeTree?Math.max(oldWidth,nativeWidth*.90):nativeAspect(oldWidth,nativeWidth),
+       visualDepth=nativeTree?Math.max(oldDepth,nativeDepth*.87):nativeAspect(oldDepth,nativeDepth);
  const sx=visualWidth/Math.max(.001,mod.size.x),sy=visualHeight/Math.max(.001,mod.size.y),sz=visualDepth/Math.max(.001,mod.size.z);
  detail.scale.set(sx,sy,sz);detail.position.set(-(mod.box.min.x+mod.box.max.x)*.5*sx,-mod.box.min.y*sy,-(mod.box.min.z+mod.box.max.z)*.5*sz);
  const shadowMeshes=[],near=[],far=[];detail.traverse(o=>{if(o.isMesh){o.receiveShadow=true;d3SculptureEnvironmentLight(o.material);shadowMeshes.push(o);}const lod=o.userData.sculpture_lod;if(lod==='near')near.push(o);else if(lod==='far'){far.push(o);o.visible=false;}});root.add(detail);
@@ -632,7 +640,7 @@ function d3SculptureScenery(kind,o){
  root.updateMatrixWorld(true);const luminous=new THREE.Box3();
  detail.traverseVisible(q=>{if(q.isMesh&&q.material.emissive?.getHex()&&q.material.emissiveIntensity>.08){if(!q.geometry.boundingBox)q.geometry.computeBoundingBox();if(q.geometry.boundingBox)luminous.union(q.geometry.boundingBox.clone().applyMatrix4(q.matrixWorld));}});
  const emitter=luminous.isEmpty()?null:luminous.getCenter(new THREE.Vector3());
- d3Shadow(root,91,63);root.userData={...meta,visualHeight,visualWidth,visualDepth,nativeTree,sculptureLandmark:name,shadowMeshes,near,far,lod:'near',emitter};root.rotation.copy(legacy.rotation);root.scale.copy(legacy.scale);d3LandmarkPool(root,kind,o.index);return root;
+ d3Shadow(root,nativeTree?91:THREE.MathUtils.clamp(visualWidth*.70,55,139),nativeTree?63:THREE.MathUtils.clamp(visualDepth*.76,38,106));root.userData={...meta,visualHeight,visualWidth,visualDepth,nativeTree,opticalArch,sculptureLandmark:name,shadowMeshes,near,far,lod:'near',emitter};root.rotation.copy(legacy.rotation);root.scale.copy(legacy.scale);d3LandmarkPool(root,kind,o.index);return root;
 }
 const D3_UNDERSTORY=['fern_patch','fungal_patch','mossy_shards','exposed_roots','fallen_bark','ruined_fragment'];
 const D3_UNDERSTORY_SIZES=[[53,23,45],[30,19,26],[26,8,17],[41,8,29],[36,7,18],[30,8,22]];
