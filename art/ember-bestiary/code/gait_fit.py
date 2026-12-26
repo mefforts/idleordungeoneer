@@ -4,6 +4,7 @@ The travel cycle has a linear stance phase and a smooth lifted return."""
 import bpy,math
 from mathutils import Vector,Matrix
 from math import sin,cos,pi,sqrt
+from ember_kit import action_curves
 SPECS={
  'emberling':(.13,.085,[('','','footL',0),('','','footR',.5)]),
  'ash_imp':(.24,.11,[('legL','shinL','footL',0),('legR','shinR','footR',.5)]),
@@ -108,7 +109,7 @@ def fit_grounded_gait(rig,parts):
   print('GROUNDED NATIVE GAIT',kind,act_name,'frames',last-first+1,'stance span',span,'actual ground',round(floor,5),'max target error',round(max_error,5),'max planted mesh error',round(max(planted_errors or [0]),5),'penetration',round(max(penetration or [0]),5),flush=True)
   assert max_error<.020 and max(planted_errors or [0])<.024 and max(penetration or [0])<.008,(kind,act_name,max_error,max(planted_errors or [0]),max(penetration or [0]))
   # Dense native keys make both contact halves and loop boundaries explicit.
-  for fc in action.fcurves:
+  for fc in action_curves(action):
    if any(b.name in fc.data_path for b in affected):
     for key in fc.keyframe_points:key.interpolation='LINEAR'
  rig.animation_data.action=old
