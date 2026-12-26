@@ -82,6 +82,7 @@ function d3RiftTerrain(x,y,stage){
 function d3GroveGroundUniforms(){
  return {groundViewport:{value:new THREE.Vector2(1,1)},groveStage:{value:0},cryptStage:{value:0},foundryStage:{value:0},riftStage:{value:0},
   siteCount:{value:0},siteFrames:{value:Array.from({length:4},()=>new THREE.Vector4())},
+  fixtureCount:{value:0},fixtureLamps:{value:Array.from({length:3},()=>new THREE.Vector4())},fixtureTints:{value:Array.from({length:3},()=>new THREE.Vector3())},
   groveStone:{value:null},groveMoss:{value:null},groveLeaf:{value:null},
   groveStoneNormal:{value:null},groveMossNormal:{value:null},groveLeafNormal:{value:null}};
 }
@@ -100,6 +101,25 @@ function d3UpdateGroundSites(d,kind,stage,w,h,enabled){
 // One world-locked light field shared by floor, native scenery and actors.
  // The grade is local to authored art, not the 2D mechanic overlay.
 function d3CoherentLightGLSL(){return `
+uniform int fixtureCount;
+uniform vec4 fixtureLamps[3];
+uniform vec3 fixtureTints[3];
+// Soft reflected pigment from the existing native luminous surfaces. A
+// finite physical source height and broad inverse-distance attenuation
+// keep the spill continuous, not a screen-space circle or a mechanic cue.
+vec3 bgFixtureBounce(vec2 wp){
+ vec3 reflected=vec3(0.);
+ for(int i=0;i<3;i++){
+  if(i>=fixtureCount)break;
+  vec4 source=fixtureLamps[i];vec2 horizontal=wp-source.xy;
+  float radius=max(1.,source.w),h=max(4.,source.z);
+  float d2=(dot(horizontal,horizontal)+h*h*.55)/(radius*radius);
+  float cutoff=1.-smoothstep(.24,1.0,sqrt(d2));
+  float response=cutoff/(1.+4.4*d2);
+  reflected+=fixtureTints[i]*response;
+ }
+ return min(reflected,vec3(1.65));
+}
 float bgSoftBand(float a,float b,float x){return smoothstep(a,b,x);}
 vec3 bgWorldLight(vec2 wp,float g,float f,float c,float r){
  vec2 p=wp*vec2(1.,${1/DELVE_3D_Z});
@@ -133,7 +153,7 @@ vec3 bgWorldLight(vec2 wp,float g,float f,float c,float r){
 `;}
 function d3AttachStageField(shader,u){
  if(!u)return false;
- for(const k of ['groveStage','foundryStage','cryptStage','riftStage'])shader.uniforms[k]=u[k];
+ for(const k of ['groveStage','foundryStage','cryptStage','riftStage','fixtureCount','fixtureLamps','fixtureTints'])shader.uniforms[k]=u[k];
  shader.vertexShader='varying vec2 vCinematicWorld;\n'+shader.vertexShader.replace('#include <project_vertex>',`#include <project_vertex>
  vec4 styledWorld=vec4(transformed,1.);
  #ifdef USE_BATCHING
@@ -389,7 +409,7 @@ if(groveStage+foundryStage+cryptStage+riftStage>0.)sampledDiffuseColor.rgb*=bgTe
 diffuseColor*=sampledDiffuseColor;
 #endif`);
   shader.fragmentShader=shader.fragmentShader.replace('#include <normal_fragment_maps>',THREE.ShaderChunk.normal_fragment_maps.replace('vec3 mapN = texture2D( normalMap, vNormalMapUv ).xyz * 2.0 - 1.0;','vec2 amberwoodNormalUV=groveStage>0.0?groveUV(vNormalMapUv):vNormalMapUv;vec3 mapN=texture2D(normalMap,amberwoodNormalUV).xyz*2.0-1.0;').replace('mapN.xy *= normalScale;','if(groveStage>0.0){mapN=terrainRelief(mapN,amberwoodNormalUV,woodlandWeights());}else if(cryptStage>0.0){mapN=cryptRelief(mapN,amberwoodNormalUV,cryptWeights());}else if(foundryStage>0.0){mapN=terrainRelief(mapN,amberwoodNormalUV,foundryWeights());}else if(riftStage>0.0){mapN=terrainRelief(mapN,amberwoodNormalUV,riftWeights());}\nmapN.xy *= normalScale;'));
-  shader.fragmentShader=shader.fragmentShader.replace('#include <tonemapping_fragment>',`vec2 groundPosition=gl_FragCoord.xy/groundViewport;float edgeShade=smoothstep(.24,.79,length((groundPosition-vec2(.5,.52))*vec2(.91,1.0)));gl_FragColor.rgb*=1.0-edgeShade*.22;\nvec3 floorLinear=max(vec3(0.),gl_FragColor.rgb);\ngl_FragColor.rgb=floorLinear/(1.+.13*floorLinear);
+  shader.fragmentShader=shader.fragmentShader.replace('#include <tonemapping_fragment>',`vec3 mineralSpill=bgFixtureBounce(vTerrainWorld);\n gl_FragColor.rgb+=diffuseColor.rgb*mineralSpill*.88;\n vec2 groundPosition=gl_FragCoord.xy/groundViewport;float edgeShade=smoothstep(.24,.79,length((groundPosition-vec2(.5,.52))*vec2(.91,1.0)));gl_FragColor.rgb*=1.0-edgeShade*.22;\nvec3 floorLinear=max(vec3(0.),gl_FragColor.rgb);\ngl_FragColor.rgb=floorLinear/(1.+.13*floorLinear);
 #include <tonemapping_fragment>`);
  };
 }
@@ -406,7 +426,7 @@ float surfaceValue=dot(gl_FragColor.rgb,vec3(.2126,.7152,.0722));
 float edge=pow(1.-clamp(dot(normalize(normal),normalize(vViewPosition)),0.,1.),2.6);
 float lightSide=smoothstep(-.4,.85,normalize(normal).x+normalize(normal).y*.8);
 gl_FragColor.rgb+=diffuseColor.rgb*.10*(1.-smoothstep(.028,.20,surfaceValue));
-${field?'gl_FragColor.rgb*=mix(vec3(1.),bgWorldLight(vCinematicWorld,groveStage,foundryStage,cryptStage,riftStage),.62);':''}
+${field?'gl_FragColor.rgb*=mix(vec3(1.),bgWorldLight(vCinematicWorld,groveStage,foundryStage,cryptStage,riftStage),.62);gl_FragColor.rgb+=diffuseColor.rgb*bgFixtureBounce(vCinematicWorld)*.65;':''}
 gl_FragColor.rgb+=edge*mix(vec3(.021,.038,.060),vec3(.070,.051,.027),lightSide);
 vec3 shoulder=max(vec3(0.),gl_FragColor.rgb);
 gl_FragColor.rgb=shoulder/(1.+.19*shoulder);
