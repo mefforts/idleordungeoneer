@@ -194,6 +194,7 @@ function renderDelve3D(w,h){
    for(const m of [...d.dressing.children])if(m.isInstancedMesh)m.dispose();d.dressing.clear();d.dressingMap.clear();d3SetupAtmosphere(d,kind,stage);
    for(const m of d.propMap.values())for(const q of m.userData.faded||[])q.fade.dispose();d.props.clear();d.propMap.clear();
   }
+  d3UpdateGroundSites(d,kind,stage,w,h,!!floorArt);
   const groundTag=kind+':'+stage+':'+!!floorArt;
   if(d.groundTag!==groundTag){
    d.groundTag=groundTag;d.floor.material.map=floorArt||d3GroundTexture(kind,stage);
