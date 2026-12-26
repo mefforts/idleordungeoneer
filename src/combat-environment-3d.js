@@ -111,22 +111,22 @@ vec3 bgWorldLight(vec2 wp,float g,float f,float c,float r){
   float window=smoothstep(-.30,.48,cloud+.12*sin(q.x*.038+q.y*.029));
   float leaves=smoothstep(-.42,.55,sin(q.x*.067+sin(q.y*.045))*sin(q.y*.066-q.x*.023));
   float shaft=window*(.78+.22*leaves);
-  return mix(vec3(.55,.69,.81),vec3(1.26,1.18,.94),shaft);
+  return mix(vec3(.40,.56,.66),vec3(1.34,1.18,.91),shaft);
  }
  if(f>0.){
   float wash=smoothstep(-.65,.78,sin(p.x*.009-p.y*.0035)+.44*sin(p.y*.016));
-  return mix(vec3(.52,.64,.83),vec3(1.37,1.12,.89),wash);
+  return mix(vec3(.41,.51,.71),vec3(1.40,1.10,.82),wash);
  }
  if(c>0.){
   // Cool nave shade with long pale light between imagined upper bays.
   float slant=p.y*.014+p.x*.0055+.13*sin(p.x*.022);
   float bay=smoothstep(.0,.86,cos(slant));
   float nave=1.-smoothstep(42.,150.,abs(mod(p.x+240.,480.)-240.));
-  return mix(vec3(.50,.61,.81),vec3(1.29,1.20,1.09),bay*(.58+.42*nave));
+  return mix(vec3(.39,.49,.67),vec3(1.37,1.22,1.04),bay*(.52+.48*nave));
  }
  if(r>0.){
   float arc=smoothstep(-.44,.83,sin(p.x*.008+p.y*.011+.45*sin(p.x*.024-p.y*.010)));
-  return mix(vec3(.48,.59,.82),vec3(1.23,1.18,1.30),arc);
+  return mix(vec3(.38,.49,.72),vec3(1.28,1.14,1.37),arc);
  }
  return vec3(1.);
 }
@@ -152,7 +152,38 @@ function d3PaintGroveFloor(material,u){
  // Do not use shadow/dimming passes on the overlaid mechanic footprints.
  material.onBeforeCompile=shader=>{
   Object.assign(shader.uniforms,u);
-  shader.vertexShader='varying vec2 vTerrainWorld;\n'+shader.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\nvTerrainWorld=(modelMatrix*vec4(transformed,1.0)).xz;');
+  // Fine but real world-space vertex displacement. In the open arena the
+  // walkable surface never rises above the old plane, and neither collision
+  // geometry nor the overlaid 2D mechanic positions are altered.
+  shader.vertexShader=`varying vec2 vTerrainWorld;
+uniform float groveStage,cryptStage,foundryStage,riftStage;
+float groundElevation(vec2 world){
+ vec2 p=world*vec2(1.,${1/DELVE_3D_Z});
+ float x=p.x,y=p.y;
+ float broad=.5+.5*sin(x*.009+.65*sin(y*.007))*cos(y*.012-.40*sin(x*.011));
+ float fracture=.5+.5*sin((x+y)*.037+.47*cos(y*.019))*cos((x-y)*.024);
+ if(groveStage>0.){
+  float lane=min(abs(mod(x-92.*sin(y*.0053)+305.,610.)-305.),abs(mod(y-63.*sin(x*.007)+390.,780.)-390.));
+  float hollow=1.-smoothstep(37.,112.,lane);
+  return -(.29+1.18*hollow+.52*broad+.23*fracture);
+ }
+ if(foundryStage>0.)return -(.22+.52*broad+.23*fracture);
+ if(cryptStage>0.){
+  float aisle=1.-smoothstep(81.,143.,abs(mod(x+240.,480.)-240.));
+  return -(.32+.46*broad+.44*(1.-aisle)*fracture);
+ }
+ if(riftStage>0.)return -(.32+.68*broad+.42*fracture);
+ return 0.;
+}
+`+shader.vertexShader.replace('#include <beginnormal_vertex>',`#include <beginnormal_vertex>
+vec2 groundSample=(modelMatrix*vec4(position,1.)).xz;
+float reliefDX=(groundElevation(groundSample+vec2(2.,0.))-groundElevation(groundSample-vec2(2.,0.)))*.25;
+float reliefDZ=(groundElevation(groundSample+vec2(0.,2.))-groundElevation(groundSample-vec2(0.,2.)))*.25;
+// Inverse-scale normal transformation maps these local slopes back to the
+// physical world plane, whose local Y is negative world Z.
+objectNormal=normalize(vec3(-reliefDX*length(modelMatrix[0].xyz),reliefDZ*length(modelMatrix[1].xyz),1.));`).replace('#include <begin_vertex>',`#include <begin_vertex>
+vTerrainWorld=(modelMatrix*vec4(transformed,1.0)).xz;
+transformed.z+=groundElevation(vTerrainWorld);`);
   shader.fragmentShader=`varying vec2 vTerrainWorld;
 uniform vec2 groundViewport;
 uniform float groveStage,cryptStage,foundryStage,riftStage;
@@ -358,7 +389,7 @@ if(groveStage+foundryStage+cryptStage+riftStage>0.)sampledDiffuseColor.rgb*=bgTe
 diffuseColor*=sampledDiffuseColor;
 #endif`);
   shader.fragmentShader=shader.fragmentShader.replace('#include <normal_fragment_maps>',THREE.ShaderChunk.normal_fragment_maps.replace('vec3 mapN = texture2D( normalMap, vNormalMapUv ).xyz * 2.0 - 1.0;','vec2 amberwoodNormalUV=groveStage>0.0?groveUV(vNormalMapUv):vNormalMapUv;vec3 mapN=texture2D(normalMap,amberwoodNormalUV).xyz*2.0-1.0;').replace('mapN.xy *= normalScale;','if(groveStage>0.0){mapN=terrainRelief(mapN,amberwoodNormalUV,woodlandWeights());}else if(cryptStage>0.0){mapN=cryptRelief(mapN,amberwoodNormalUV,cryptWeights());}else if(foundryStage>0.0){mapN=terrainRelief(mapN,amberwoodNormalUV,foundryWeights());}else if(riftStage>0.0){mapN=terrainRelief(mapN,amberwoodNormalUV,riftWeights());}\nmapN.xy *= normalScale;'));
-  shader.fragmentShader=shader.fragmentShader.replace('#include <tonemapping_fragment>',`vec2 groundPosition=gl_FragCoord.xy/groundViewport;float edgeShade=smoothstep(.24,.79,length((groundPosition-vec2(.5,.52))*vec2(.91,1.0)));gl_FragColor.rgb*=1.0-edgeShade*.16;
+  shader.fragmentShader=shader.fragmentShader.replace('#include <tonemapping_fragment>',`vec2 groundPosition=gl_FragCoord.xy/groundViewport;float edgeShade=smoothstep(.24,.79,length((groundPosition-vec2(.5,.52))*vec2(.91,1.0)));gl_FragColor.rgb*=1.0-edgeShade*.22;\nvec3 floorLinear=max(vec3(0.),gl_FragColor.rgb);\ngl_FragColor.rgb=floorLinear/(1.+.13*floorLinear);
 #include <tonemapping_fragment>`);
  };
 }
@@ -374,14 +405,14 @@ function d3SculptureEnvironmentLight(material){
 float surfaceValue=dot(gl_FragColor.rgb,vec3(.2126,.7152,.0722));
 float edge=pow(1.-clamp(dot(normalize(normal),normalize(vViewPosition)),0.,1.),2.6);
 float lightSide=smoothstep(-.4,.85,normalize(normal).x+normalize(normal).y*.8);
-gl_FragColor.rgb+=diffuseColor.rgb*.12*(1.-smoothstep(.028,.20,surfaceValue));
+gl_FragColor.rgb+=diffuseColor.rgb*.10*(1.-smoothstep(.028,.20,surfaceValue));
 ${field?'gl_FragColor.rgb*=mix(vec3(1.),bgWorldLight(vCinematicWorld,groveStage,foundryStage,cryptStage,riftStage),.62);':''}
 gl_FragColor.rgb+=edge*mix(vec3(.021,.038,.060),vec3(.070,.051,.027),lightSide);
 vec3 shoulder=max(vec3(0.),gl_FragColor.rgb);
 gl_FragColor.rgb=shoulder/(1.+.19*shoulder);
 `);
  };
- material.customProgramCacheKey=()=> 'blackglass-environment-film-v2';material.needsUpdate=true;
+ material.customProgramCacheKey=()=> 'blackglass-environment-film-v3';material.needsUpdate=true;
 }
 function d3EnvGeo(){
  const d=delve3D;if(d.geo.masonry)return;

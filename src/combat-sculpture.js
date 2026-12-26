@@ -1,7 +1,7 @@
 /* Blackglass: original rigged, textured sculpture assets. This layer never writes
    simulation coordinates or stats. Classic models remain available while loading,
    for older devices, and for the full selection of classic appearance shapes. */
-const D3_SCULPTURE_ASSETS={hero:{state:'idle'},heroCombat:{state:'idle'},regent:{state:'idle'},landmarks:{state:'idle'},foundry:{state:'idle'},rift:{state:'idle'},forest:{state:'idle'},cryptCreatures:{state:'idle'},emberCreatures:{state:'idle'},grove:{state:'idle'},guardians:{state:'idle'},understory:{state:'idle'}};
+const D3_SCULPTURE_ASSETS={hero:{state:'idle'},heroCombat:{state:'idle'},regent:{state:'idle'},landmarks:{state:'idle'},foundry:{state:'idle'},rift:{state:'idle'},forest:{state:'idle'},cryptCreatures:{state:'idle'},emberCreatures:{state:'idle'},riftCreatures:{state:'idle'},grove:{state:'idle'},guardians:{state:'idle'},understory:{state:'idle'}};
 const D3_SCULPTURE_WARDROBES=['wayfarer','oathbound','riftwarden'];
 const D3_SCULPTURE_LANDMARKS={0:{0:'ancient_oak',1:'weathered_shrine',2:'standing_stone',3:'moss_boulder',4:'twisted_oak',5:'hollow_stump',6:'fallen_log',7:'rooted_menhir',8:'woodland_ferns',9:'toadstool_colony',10:'root_tangle',11:'moss_plinth'},1:{0:'iron_furnace',1:'foundry_arch',2:'obsidian_pillar',3:'coal_boulder',4:'smelting_furnace',5:'coal_cart',6:'pipework',7:'basalt_columns',8:'slag_heap',9:'chimney',10:'foundry_wall',11:'ember_monolith'},2:{0:'grave_marker',1:'arch',2:'column',3:'ruin',4:'tomb',5:'mausoleum',6:'dead_tree',7:'grave_cluster',8:'bone_heap',9:'votive_candles',10:'fallen_effigy',11:'brazier'},3:{0:'crystal_pinnacle',1:'astral_gateway',2:'split_spire',3:'shard_boulder',4:'crystal_arch',5:'armillary',6:'astral_obelisk',7:'shard_cluster',8:'star_dais',9:'broken_bridge',10:'split_column',11:'moon_marker'}};
 // Each catalog has its own inert DOM payload. Read and release only the
@@ -95,6 +95,9 @@ const D3_CRYPT_SCALES=[39,37,28,41,44,33],D3_CRYPT_HOVER=[8,0,15,0,6,0];
 // Existing Foundry creature identities retain their original combat stats.
 const D3_EMBER_SPECIES=['emberling','ash_imp','slag_beetle','soot_wisp','furnace_hound','obsidian_crawler'];
 const D3_EMBER_SCALES=[34,32,40,32,26,33],D3_EMBER_HOVER=[0,0,0,7,0,0];
+// Existing Firmament visualType identities, their original rig replacements.
+const D3_RIFT_SPECIES=['riftling','shard_crawler','astral_jelly','star_moth','void_hound','rift_wisp'];
+const D3_RIFT_SCALES=[34,36,34,28,31,34],D3_RIFT_HOVER=[6,0,7,8,0,8];
 const D3_GUARDIANS=['root_sentinel','bramble_warden','elder_grove'];
 const D3_GUARDIAN_HEIGHTS=[100,98,148];
 function d3SculptureEnabled(){return data.sculptureDetail!==false&&!delve3D?.sculptureFailed;}
@@ -106,9 +109,9 @@ function d3SculptureRequest(key){
   const bytes=d3SculptureDecode(key);
   const stream=new Blob([bytes]).stream().pipeThrough(new DecompressionStream('gzip'));
   const gltf=await new THREE.SculptureLoader().parseAsync(d3SculptureRestore(await new Response(stream).arrayBuffer()),'');
-  if(key==='landmarks'||key==='foundry'||key==='rift'||key==='grove'||key==='forest'||key==='cryptCreatures'||key==='emberCreatures'||key==='guardians'||key==='understory'){
+  if(key==='landmarks'||key==='foundry'||key==='rift'||key==='grove'||key==='forest'||key==='cryptCreatures'||key==='emberCreatures'||key==='riftCreatures'||key==='guardians'||key==='understory'){
    a.modules=new Map();gltf.scene.updateMatrixWorld(true);
-   gltf.scene.traverse(o=>{const id=(key==='forest'||key==='cryptCreatures'||key==='emberCreatures'||key==='guardians')?o.userData.creature:o.userData.landmark;if(id){const box=new THREE.Box3().setFromObject(o),size=box.getSize(new THREE.Vector3());a.modules.set(id,{object:o,box,size});}});
+   gltf.scene.traverse(o=>{const id=(key==='forest'||key==='cryptCreatures'||key==='emberCreatures'||key==='riftCreatures'||key==='guardians')?o.userData.creature:o.userData.landmark;if(id){const box=new THREE.Box3().setFromObject(o),size=box.getSize(new THREE.Vector3());a.modules.set(id,{object:o,box,size});}});
    if(!a.modules.size)throw Error('Sculpture catalog empty: '+key);
   }
   a.gltf=gltf;a.state='ready';d3SculptureRelease(key);return gltf;
@@ -138,7 +141,7 @@ function d3SculptureTint(material,chosen,base,strength=.75){
 function d3SculptureActorLight(mat,combat=true,subject=false){
  if(!mat?.isMeshStandardMaterial||mat.userData.actorLighting)return;
  mat.userData.actorLighting=true;mat.userData.actorSubject=!!(combat&&subject);
- const ember=mat.name.includes('Embervault bestiary'),heat=ember?mat.name.includes('white-hot ember')?.86:mat.name.includes('glowing furnace core')?.62:mat.name.includes('molten glass optic')?.46:0:0;
+ const ember=mat.name.includes('Embervault bestiary'),rift=mat.name.includes('Firmament bestiary'),heat=ember?mat.name.includes('white-hot ember')?.86:mat.name.includes('glowing furnace core')?.62:mat.name.includes('molten glass optic')?.46:0:rift?mat.name.includes('cyan inner lumen')?.49:mat.name.includes('violet inner lumen')?.40:mat.name.includes('eye catchlight')?.075:0:0;
  // Native vertex pigment is the actual orange/amber fracture color.
  // Suppress the generic GLTF constant emission and radiate the pigment in
  // the same surface shader, preserving the hand-painted warm hue.
@@ -194,10 +197,10 @@ ${heat?`directRGB+=inkAlbedo*${heat.toFixed(3)};`:''}
 float keyDot=dot(contourN,normalize(vec3(-.47,.72,.51)));
 float celLight=smoothstep(-.18,.095,keyDot);
 float celHigh=smoothstep(.51,.80,keyDot);
-vec3 paintShadow=inkAlbedo*${ember?'vec3(.40,.33,.35)':'vec3(.43,.49,.61)'};
-vec3 paintLight=inkAlbedo*${ember?'vec3(1.76,1.49,1.13)':'vec3(1.49,1.37,1.18)'};
+vec3 paintShadow=inkAlbedo*${ember?'vec3(.40,.33,.35)':rift?'vec3(.40,.49,.63)':'vec3(.43,.49,.61)'};
+vec3 paintLight=inkAlbedo*${ember?'vec3(1.76,1.49,1.13)':rift?'vec3(1.68,1.64,1.74)':'vec3(1.49,1.37,1.18)'};
 vec3 paintValue=mix(paintShadow,paintLight,celLight)+inkAlbedo*.15*celHigh;
-vec3 painted=mix(directRGB,paintValue,${ember?'.73':'.53'});
+vec3 painted=mix(directRGB,paintValue,${ember?'.73':rift?'.62':'.53'});
 painted+=inkAlbedo*bounce*.18;
 float rich=dot(painted,vec3(.2126,.7152,.0722));
 painted=max(vec3(0.),mix(vec3(rich),painted,${ember?'1.22':'1.12'}));
@@ -220,7 +223,7 @@ gl_FragColor.rgb=clamp((portraitLinear*(2.51*portraitLinear+.03))/(portraitLinea
 `}
 `);
  };
- mat.customProgramCacheKey=()=> 'blackglass-actor-contour-v8:'+combat+':'+subject+':'+ember+':'+heat;mat.needsUpdate=true;
+ mat.customProgramCacheKey=()=> 'blackglass-actor-contour-v8:'+combat+':'+subject+':'+ember+':'+rift+':'+heat;mat.needsUpdate=true;
 }
 function d3SculptureHero(spec,combat=false){
  const root=d3SculptureActor(combat?'heroCombat':'hero'),u=root.userData,look=spec.look;
@@ -302,9 +305,10 @@ function d3SculptureActor(key){
 function d3SculptureForest(e){return d3SculptureCreature(e,'forest');}
 function d3SculptureCryptCreature(e){return d3SculptureCreature(e,'cryptCreatures');}
 function d3SculptureEmberCreature(e){return d3SculptureCreature(e,'emberCreatures');}
+function d3SculptureRiftCreature(e){return d3SculptureCreature(e,'riftCreatures');}
 function d3SculptureCreature(e,catalog){
- const crypt=catalog==='cryptCreatures',ember=catalog==='emberCreatures',v=((Number(e.visualType||0)%6)+6)%6,id=(ember?D3_EMBER_SPECIES:crypt?D3_CRYPT_SPECIES:D3_FOREST_SPECIES)[v],a=D3_SCULPTURE_ASSETS[catalog],mod=a.modules.get(id);
- const root=new THREE.Group(),body=d3Body(root),rig=d3CloneSculpture(mod.object),scale=(ember?D3_EMBER_SCALES:crypt?D3_CRYPT_SCALES:D3_FOREST_SCALES)[v],hover=ember?D3_EMBER_HOVER[v]:crypt?D3_CRYPT_HOVER[v]:0;
+ const crypt=catalog==='cryptCreatures',ember=catalog==='emberCreatures',rift=catalog==='riftCreatures',v=((Number(e.visualType||0)%6)+6)%6,id=(rift?D3_RIFT_SPECIES:ember?D3_EMBER_SPECIES:crypt?D3_CRYPT_SPECIES:D3_FOREST_SPECIES)[v],a=D3_SCULPTURE_ASSETS[catalog],mod=a.modules.get(id);
+ const root=new THREE.Group(),body=d3Body(root),rig=d3CloneSculpture(mod.object),scale=(rift?D3_RIFT_SCALES:ember?D3_EMBER_SCALES:crypt?D3_CRYPT_SCALES:D3_FOREST_SCALES)[v],hover=rift?D3_RIFT_HOVER[v]:ember?D3_EMBER_HOVER[v]:crypt?D3_CRYPT_HOVER[v]:0;
  d3Shadow(root,Math.max(43,mod.size.x*scale*1.16),Math.max(34,mod.size.z*scale*.85));
  body.add(rig);rig.scale.setScalar(scale);rig.position.y=-mod.box.min.y*scale+hover;
  const mixer=new THREE.AnimationMixer(rig),clips=new Map(),near=[],far=[],shadowMeshes=[];
@@ -317,7 +321,7 @@ function d3SculptureCreature(e,catalog){
   const crown=d3P(body,'torus','#e7bf73',0,height+6,0,13,13,13,0,true);crown.rotation.x=Math.PI/2;
   for(let i=0;i<3;i++)d3H(body,'#e7bf73',(i-1)*9,height+9,0,2,5,0,true);height+=12;
  }
- root.userData={sculpture:ember?'emberCreature':crypt?'cryptCreature':'forest',species:id,body,rig,mixer,clips,action:null,animation:'',height,large:false,near,far,lod:'near',shadowMeshes,hover,restY:rig.position.y,nativeGaitStride:ember?Number(mod.object.userData.gait_stride||.45)*scale:0};
+ root.userData={sculpture:rift?'riftCreature':ember?'emberCreature':crypt?'cryptCreature':'forest',species:id,body,rig,mixer,clips,action:null,animation:'',height,large:false,near,far,lod:'near',shadowMeshes,hover,restY:rig.position.y,nativeGaitStride:ember||rift?Number(mod.object.userData.gait_stride||.45)*scale:0};
  return root;
 }
 function d3SculptureGuardianEligible(e,kind){
@@ -344,6 +348,7 @@ function d3SculptureForestEligible(e,kind){
 }
 function d3SculptureCryptEligible(e,kind){return (e.biome??kind)===2&&!e.boss&&!e.bossElite&&!(e.elite&&!e.champion);}
 function d3SculptureEmberEligible(e,kind){return (e.biome??kind)===1&&!e.boss&&!e.bossElite&&!(e.elite&&!e.champion);}
+function d3SculptureRiftEligible(e,kind){return (e.biome??kind)===3&&!e.boss&&!e.bossElite&&!(e.elite&&!e.champion);}
 function d3SculptureForestLOD(root,e){
  const u=root.userData,distance=Math.hypot(e.x-game.player.x,e.y-game.player.y);
  // Both LODs share the same rig, silhouette, materials, and eye meshes.
@@ -528,18 +533,18 @@ function d3SculpturePosition(g,e,isPlayer){
   const effort=still?0:Math.max(e.attackPose>0?.85:0,e.dashTime>0?.55:0),wince=still?0:Math.min(.55,(e.invuln||0)*.9);
   d3FacePose(g,t,effort,wince,still,e.hp<=0||game.status==='dead');
   g.visible=!(e.invuln>0&&!still&&!game.menuPaused&&Math.sin(t*38)>0);
- }else if(u.sculpture==='forest'||u.sculpture==='cryptCreature'||u.sculpture==='emberCreature'){
+ }else if(u.sculpture==='forest'||u.sculpture==='cryptCreature'||u.sculpture==='emberCreature'||u.sculpture==='riftCreature'){
   const cast=e.cast,progress=cast?1-clamp((cast.windup||0)/Math.max(.01,cast.total||1),0,1):0;
   const phase=t+(e.wobble||0)*.18,lod=d3SculptureForestLOD(g,e),paused=game.menuPaused||game.manualPaused||game.status!=='running';
   const far=lod==='far'||(delve3D?.gpuQuality??2)===0,immediate=still||paused||far,charge=e.charge?.remaining>0;
-  const ember=u.sculpture==='emberCreature',size=Math.max(.9,(e.rad||13)/13)*1.08;
-  const nominal=ember?Math.max(6,u.nativeGaitStride*size):u.species==='bramble_hound'?92:u.species==='root_crawler'?67:u.species==='bone_thrall'?73:u.hover?63:72;
+  const nativePhysical=u.sculpture==='emberCreature'||u.sculpture==='riftCreature',size=Math.max(.9,(e.rad||13)/13)*1.08;
+  const nominal=nativePhysical?Math.max(6,u.nativeGaitStride*size):u.species==='bramble_hound'?92:u.species==='root_crawler'?67:u.species==='bone_thrall'?73:u.hover?63:72;
   const prev=u.gait,dx=prev?e.x-prev.x:0,dz=prev?(e.y-prev.y)*DELVE_3D_Z:0;
-  const gait=d3CreatureGait(u,e,t,still||paused,nominal,ember);
+  const gait=d3CreatureGait(u,e,t,still||paused,nominal,nativePhysical);
   // The original simulation stays untouched. New native creatures turn to
   // actual projected travel when moving, and to the target when striking.
-  const travel=ember&&gait.moving&&Math.hypot(dx,dz)>.04&&!cast&&!charge&&!(e.contact>0);
-  const aim=travel?Math.atan2(dx,dz):Math.atan2(game.player.x-e.x,(game.player.y-e.y)*(ember?DELVE_3D_Z:1));
+  const travel=nativePhysical&&gait.moving&&Math.hypot(dx,dz)>.04&&!cast&&!charge&&!(e.contact>0);
+  const aim=travel?Math.atan2(dx,dz):Math.atan2(game.player.x-e.x,(game.player.y-e.y)*(nativePhysical?DELVE_3D_Z:1));
   d3CreatureFacing(u,aim,t,immediate||!!cast||charge);
   const pose=(name,frame,loop=true,snap=false,speed=.105)=>d3CreaturePose(g,name,frame,loop,t,immediate||snap,speed);
   if(u.hover)u.rig.position.y=u.restY+(still?0:Math.sin(phase*3.2)*Math.min(3,u.hover*.25));
@@ -793,7 +798,7 @@ function d3BestiarySpec(entry){
  const b=/^boss_(\d+)_(\d+)$/.exec(entry.id);
  if(b){const biome=Number(b[1]),index=Number(b[2]);if(biome===0&&index>=0&&index<3)return {catalog:'guardians',biome,index,boss:true};if(biome===2&&index===2)return {catalog:'regent',biome,index,boss:true};return null;}
  const creature=/^creature_(\d+)_(\d+)$/.exec(entry.id);
- if(creature){const biome=Number(creature[1]),index=Number(creature[2]);if([0,1,2].includes(biome)&&index>=0&&index<6)return {catalog:biome===0?'forest':biome===1?'emberCreatures':'cryptCreatures',biome,index,boss:false};}
+ if(creature){const biome=Number(creature[1]),index=Number(creature[2]);if([0,1,2,3].includes(biome)&&index>=0&&index<6)return {catalog:biome===0?'forest':biome===1?'emberCreatures':biome===2?'cryptCreatures':'riftCreatures',biome,index,boss:false};}
  return null;
 }
 let d3Bestiary=null,d3BestiarySerial=0;
