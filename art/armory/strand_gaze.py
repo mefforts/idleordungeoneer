@@ -143,12 +143,12 @@ for material in materials:
  factor=(.99+.15*band*fibers+.14*lower-.09*upper-.08*sm(.79,1.02,r))
  # The original pupil, limbus and pigment colors are retained.
  mask=sm(.03,.12,np.max(px[:,:,:3],axis=2))*sm(.18,.31,r)*(1-sm(.94,1.04,r))
- new=px.copy();new[:,:,:3]=np.clip(px[:,:,:3]*(1+(factor-1)*mask)[:,:,None],0,1)
+ newPixels=px.copy();newPixels[:,:,:3]=np.clip(px[:,:,:3]*(1+(factor-1)*mask)[:,:,None],0,1)
  im=bpy.data.images.new('Oathbound • jade radial iris refined',width=w,height=h,alpha=True)
  im.colorspace_settings.name=original.colorspace_settings.name
- im.pixels.foreach_set(new.reshape(-1));im.update();im.pack();assert im.packed_file
+ im.pixels.foreach_set(newPixels.reshape(-1));im.update();im.pack();assert im.packed_file
  node.image=im;irisMaps+=1
- print('ORIGINAL IRIS MAP REFINED',original.name,w,h,int(np.count_nonzero(np.abs(new-px)>.001)),flush=True)
+ print('ORIGINAL IRIS MAP REFINED',original.name,w,h,int(np.count_nonzero(np.abs(newPixels-px)>.001)),flush=True)
 # Subtle connected cheek and chin planes and painted lower orbital detail.
 # Keep the previously ray-fitted eye/mouth/ear geometry entirely untouched.
 m=head.data;p=m.color_attributes.get('Pigment');assert p
