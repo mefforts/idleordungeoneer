@@ -110,3 +110,5 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - run: echo "Exact original Wraithwood review candidate ${{ needs.build.outputs.sha }}"
+
+# Re-run the fixed native review scene traversal.
