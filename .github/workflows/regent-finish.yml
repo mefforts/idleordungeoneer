@@ -1,4 +1,4 @@
-name: Sovereign native finish studio
+name: Sovereign native finish and batched slots
 on:
   push:
     branches: [studio-regent-relic]
