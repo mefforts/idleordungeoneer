@@ -15359,7 +15359,60 @@ function autoBattleMove(at,v,travel,collide){
  return {q,bump};
 }
 
+function autoBattleRouteEllipses(scenery){
+ return scenery.filter(o=>!o.decal).map(o=>{
+  const def=environmentProp(o.kind,o.index);return {x:o.x,y:o.y-4*o.s-13,rx:def.rx*o.s+9,ry:def.ry*o.s+7,solid:def.rx>0};
+ }).filter(o=>o.solid&&o.rx>0&&o.ry>0);
+}
+
+function autoBattleRouteSegment(a,b,obstacles){
+ for(const o of obstacles){
+  const ax=(a.x-o.x)/o.rx,ay=(a.y-o.y)/o.ry,bx=(b.x-o.x)/o.rx,by=(b.y-o.y)/o.ry,dx=bx-ax,dy=by-ay;
+  const t=clamp(-(ax*dx+ay*dy)/Math.max(1e-8,dx*dx+dy*dy),0,1);
+  const near=Math.hypot(ax+dx*t,ay+dy*t);
+  // A player already brushing the ellipse can route outward. Otherwise
+  // demand a 2% clearance, not a chord through the physical boundary.
+  if(near<1.02&&!(Math.hypot(ax,ay)<=1.02&&t<.002&&Math.hypot(bx,by)>1.02))return false;
+ }
+ return true;
+}
+
+function autoBattleTerrainRoute(start,goal,obstacles,previous=null){
+ if(goal.dashAny||goal.dashAway||goal.dashPoint||goal.dashLine||goal.interaction&&!['Recover','Collect loot','Blessing'].includes(goal.label))return null;
+ const dx=start.x-goal.x,dy=start.y-goal.y,d=Math.hypot(dx,dy);
+ if(d<65||d<=goal.range+12)return null;
+ const range=Math.max(0,goal.range-3),end={x:goal.x+dx/d*range,y:goal.y+dy/d*range};
+ if(autoBattleRouteSegment(start,end,obstacles))return null;
+ if(previous&&Math.hypot(previous.end.x-end.x,previous.end.y-end.y)<34&&Math.hypot(previous.point.x-start.x,previous.point.y-start.y)>14&&autoBattleRouteSegment(start,previous.point,obstacles))return previous;
+ // Limit the graph to six relevant ellipses, nearest to the direct segment
+ // in physical world units. All collision ellipses still constrain edges.
+ const around=obstacles.map((o,i)=>({o,i,dist:segmentDistance(o.x,o.y,start.x,start.y,end.x,end.y)-Math.max(o.rx,o.ry)}))
+  .filter(x=>x.dist<112).sort((a,b)=>a.dist-b.dist||a.i-b.i).slice(0,6).map(x=>x.o);
+ const nodes=[start,end];const margin=1.19;
+ for(const o of around)for(let i=0;i<8;i++){
+  const a=i*Math.PI/4,q={x:o.x+Math.cos(a)*o.rx*margin,y:o.y+Math.sin(a)*o.ry*margin};
+  if(obstacles.every(k=>Math.hypot((q.x-k.x)/k.rx,(q.y-k.y)/k.ry)>=1.025))nodes.push(q);
+ }
+ const dist=nodes.map(()=>Infinity),prev=nodes.map(()=>-1),closed=nodes.map(()=>false);dist[0]=0;
+ for(let loop=0;loop<nodes.length;loop++){
+  let i=-1;for(let j=0;j<nodes.length;j++)if(!closed[j]&&(i<0||dist[j]<dist[i]))i=j;
+  if(i<0||!Number.isFinite(dist[i])||i===1)break;
+  closed[i]=true;
+  for(let j=1;j<nodes.length;j++){
+   if(closed[j]||j===i)continue;
+   const a=nodes[i],b=nodes[j],cost=dist[i]+Math.hypot(a.x-b.x,a.y-b.y)+(j===1?0:3);
+   if(cost>=dist[j]||!autoBattleRouteSegment(a,b,obstacles))continue;
+   dist[j]=cost;prev[j]=i;
+  }
+ }
+ if(prev[1]<0)return null;
+ const path=[];for(let i=1;i>0;i=prev[i])path.unshift(nodes[i]);
+ if(path.length<2||autoBattleRouteSegment(start,end,obstacles))return null;
+ return {point:path[0],end,path};
+}
+
 function autoBattleGoalError(q,goal){
+ if(goal.routePoint)return Math.max(0,Math.hypot(q.x-goal.routePoint.x,q.y-goal.routePoint.y)-5);
  const d=goal.target?bodyDistance(goal.target,q.x,q.y)+(goal.targetRadius||0):Math.hypot(q.x-goal.x,q.y-goal.y);
  return goal.interaction?Math.max(0,d-goal.range):Math.max(0,Math.abs(d-goal.range)-9);
 }
@@ -15446,9 +15499,12 @@ function autoBattleSteering(dt){
     if(d<margin)risk+=(margin-d)*(1.35+low*1.25)*(e.boss||e.elite?1.25:1)*bodyLearning.risk;
    }return risk;
   }
-  const plan=autoBattlePlan({start:{x:p.x,y:p.y},goal,previous:game.autoDecision,speed,fields,bodyRisk,collide:q=>resolveWorldCollisions(q,scenery),canDash:p.dashCooldown<=0,profile});
+  const start={x:p.x,y:p.y};
+  const route=autoBattleTerrainRoute(start,goal,autoBattleRouteEllipses(scenery),game.autoDecision?.route||null);
+  const navigation=route?{...goal,x:route.point.x,y:route.point.y,routePoint:route.point}:goal;
+  const plan=autoBattlePlan({start,goal:navigation,previous:game.autoDecision,speed,fields,bodyRisk,collide:q=>resolveWorldCollisions(q,scenery),canDash:p.dashCooldown<=0,profile});
   if(plan.dash){p.vx=plan.dir.x;p.vy=plan.dir.y;dash();}
-  game.autoDecision={...plan.dir,until:game.frame+.12,label:plan.counter?goal.label:plan.imminent?'Evade':goal.label,target:goal.target||null};
+  game.autoDecision={...plan.dir,until:game.frame+.12,label:plan.counter?goal.label:plan.imminent?'Evade':goal.label,target:goal.target||null,route};
  }
  return game.autoDecision;
 }
