@@ -2,7 +2,7 @@ name: Blackglass native-model studio inspection
 on:
   push:
     branches: [studio-cloth-refinement]
-    paths: ['.github/workflows/native-model-studio.yml', 'art/armory/plate_refine.py', 'art/armory/contact_sheet.py', 'art/armory/tailoring_refine.py']
+    paths: ['.github/workflows/native-model-studio.yml', 'art/armory/plate_refine.py', 'art/armory/contact_sheet.py', 'art/armory/tailoring_refine.py', 'art/armory/validate_tailoring.py']
 permissions:
   contents: write
 jobs:
@@ -25,6 +25,7 @@ jobs:
         run: |
           blender -b art/armory/native/Oathbound-Armory.blend -t 4 --python-exit-code 1 -P art/armory/plate_refine.py -- /tmp/armory-refined.blend
           blender -b /tmp/armory-refined.blend -t 4 --python-exit-code 1 -P art/armory/tailoring_refine.py -- /tmp/armory-tailored.blend
+          blender -b /tmp/armory-tailored.blend -t 4 --python-exit-code 1 -P art/armory/validate_tailoring.py
           blender -b /tmp/armory-tailored.blend -t 4 --python-exit-code 1 -P art/armory/contact_sheet.py -- /tmp/hero-review
           mkdir -p art/armory/studio-review
           cp /tmp/hero-review/{wayfarer-front,wayfarer-back,oathbound-front,oathbound-back,riftwarden-front,riftwarden-back}.jpg art/armory/studio-review/
