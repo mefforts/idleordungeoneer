@@ -14,7 +14,7 @@ for kit,act,attack in [('wayfarer','bow advance','bow draw'),('oathbound','shiel
         for v in o.data.vertices:
             assert 1<=len(v.groups)<=4,(o.name,len(v.groups))
             assert abs(sum(g.weight for g in v.groups)-1)<.001,(o.name,v.index)
-            assert all(o.vertex_groups[g.group].name.startswith('cloth.cape.') for g in v.groups)
+            assert all(o.vertex_groups[g.group].name.startswith(('cloth.cape.','cloth.hem.')) for g in v.groups)
     samples=[];motion=set()
     for label,frame in [(act,1),(act,12),(act,21),(attack,6),(attack,14),(attack,20)]:
         action=bpy.data.actions['Armory • '+label];rig.animation_data.action=action
