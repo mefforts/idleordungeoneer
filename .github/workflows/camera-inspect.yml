@@ -1,0 +1,30 @@
+name: Combat camera and input source inspection
+on:
+  push:
+    branches: [studio-combat-visual-audit]
+    paths: ['.github/workflows/camera-inspect.yml']
+permissions:
+  contents: read
+jobs:
+  inspect:
+    runs-on: ubuntu-latest
+    timeout-minutes: 7
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: {node-version: '22'}
+      - run: npm ci
+      - run: |
+          node <<'JS'
+          const fs=require('fs'),acorn=require('acorn'),html=fs.readFileSync('index.html','utf8')
+          const src=[...html.matchAll(/<script(?: [^>]*)?>([\s\S]*?)<\/script>/g)].map(x=>x[1]).find(x=>x.includes('function startFloor(')&&x.includes('function hurt('))
+          if(!src)throw Error('missing runtime')
+          const ast=acorn.parse(src,{ecmaVersion:'latest',sourceType:'script'})
+          let functions=[];function walk(n){if(!n||typeof n!=='object')return;if(n.type==='FunctionDeclaration'&&n.id)functions.push([n.id.name,n]);for(const k of Object.keys(n)){const x=n[k];if(Array.isArray(x))x.forEach(walk);else if(x&&typeof x==='object')walk(x);}}walk(ast)
+          console.log('FLOOR HOOKS',functions.filter(([name,n])=>/resize|render|pointer|mouse|touch|camera|position|draw|view|coord|projection/i.test(name)).map(([name,n])=>name+' '+(n.end-n.start)).join('; '))
+          const names=['resize','render','drawCombat','renderDelve3D','localAimAngle','updateCombatAim','arenaPoint','arenaLocalPoint','setStick','paintOffscreenThreats','renderSettings','refreshUI','frame','resetRun']
+          for(const [name,n] of functions.filter(([name])=>names.includes(name))){
+            const code=src.slice(n.start,n.end);
+            console.log('\n=== '+name+' ===\n'+(code.length<11000?code:code.slice(0,4000)+'\n...\n'+code.slice(-2500)))
+          }
+          JS
