@@ -1,0 +1,141 @@
+name: Blackglass 12.19.6 Ashen Recurve staged release
+on:
+  push:
+    branches: [release-studio-12-19-6]
+    paths: ['.github/workflows/ashen-recurve-release.yml']
+permissions:
+  contents: write
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 35
+    outputs:
+      sha: ${{ steps.publish.outputs.sha }}
+      html_sha: ${{ steps.publish.outputs.html_sha }}
+      zip_sha: ${{ steps.publish.outputs.zip_sha }}
+      online_sha: ${{ steps.publish.outputs.online_sha }}
+    steps:
+      - uses: actions/checkout@v4
+        with: {fetch-depth: 1}
+      - uses: actions/setup-node@v4
+        with: {node-version: '22'}
+      - uses: actions/setup-python@v5
+        with: {python-version: '3.12'}
+      - run: python -m pip install numpy Pillow
+      - name: Integrate original native Recurve sculpt refinement
+        run: |
+          git fetch --depth=1 --no-tags origin c063b0bfe86ba69630ea943eeac01a52b3cf5151 6d6486392d6b81603bd6a2fa4043d2fd7fadbd8e 
+          git checkout --detach c063b0bfe86ba69630ea943eeac01a52b3cf5151
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git checkout 6d6486392d6b81603bd6a2fa4043d2fd7fadbd8e -- art/armory/{ashen_recurve.py,ashen_recurve_review.py,review-ashen-recurve,native/Oathbound-Armory.blend}
+          python scripts/merge-reviewed-catalogs.py hero=6d6486392d6b81603bd6a2fa4043d2fd7fadbd8e heroCombat=6d6486392d6b81603bd6a2fa4043d2fd7fadbd8e 
+          python - <<'PY'
+          import json,subprocess
+          from pathlib import Path
+          def manifest(ref):return json.loads(subprocess.check_output(['git','show',ref+':assets/sculpture/manifest.json']))
+          prior=manifest('c063b0bfe86ba69630ea943eeac01a52b3cf5151');h=manifest('6d6486392d6b81603bd6a2fa4043d2fd7fadbd8e')
+          reviews={'hero':h,'heroCombat':h}
+          b=json.loads(Path('assets/sculpture/manifest.json').read_text())
+          assert prior.keys()==b.keys()
+          for k in prior:
+              assert b[k]['restoredSha256']==(reviews[k][k]['restoredSha256'] if k in reviews else prior[k]['restoredSha256']),k
+          a=json.loads(Path('art/armory/review-ashen-recurve/audit.json').read_text())
+          assert a['originalTipVerticesExact']==2202 and a['originalWeightsUVTopologyExact'] and a['bones']==213 and a['clips']==21 and a['newClosedFittedParts']==8 and a['sculptedOriginalVertices']==8724 and a['maxSeatDistance']<.003
+          h0=json.loads(Path('art/armory/review-fractured-staff/audit.json').read_text())
+          assert h0['newClosedParts']==12 and h0['bones']==213
+          PY
+      - name: Document the original native Recurve refinement
+        run: |
+          npm version 12.19.6 --no-git-tag-version --ignore-scripts
+          python - <<'PY'
+          from pathlib import Path
+          p=Path('README.md');s=p.read_text();a='**Current build: 12.19.5 Blackglass — Soulglass.**';assert s.count(a)==1
+          s=s.replace(a,'**Current build: 12.19.6 Blackglass — Ashen Recurve.**')
+          a='**Soulglass:**';assert s.count(a)==1
+          note='**Ashen Recurve:** Existing bow limbs have been widened and hand-shaped on their original weighted native geometry, with eight fitted silver and brass details and 200 actual surface seat samples. Its 2,202 original tip vertices, grip, string, 213-bone rig and 21 animation clips remain exact. No new asset families, changes to combat statistics or idle speed.'
+          p.write_text(s.replace(a,note+'\n\n'+a))
+          p=Path('SCULPTURE_ART.md');s=p.read_text()
+          p.write_text(s+'\n\n## Ashen Recurve\n\nThe original bow, its fitted limb details, and four exact before/after native views and audit are retained with the original armory master.\n')
+          PY
+          npm ci
+      - name: Rebuild exact standalone and online editions and verify the archive
+        run: |
+          npm run build
+          python scripts/package-release.py
+          unzip -t downloads/Idle_or_Dungeoneer_Latest.zip
+          python - <<'PY'
+          from pathlib import Path
+          import zipfile
+          with zipfile.ZipFile('downloads/Idle_or_Dungeoneer_Latest.zip') as z:
+              assert z.read('Idle_or_Dungeoneer/index.html')==Path('index.html').read_bytes()
+          PY
+          NODE_OPTIONS=--max-old-space-size=4096 node tests/shared-sculpture-images.cjs
+          NODE_OPTIONS=--max-old-space-size=4096 node tests/3d-sculpture.cjs
+          node tests/3d-render-budget.cjs
+          node tests/living-atmosphere.cjs
+          node tests/ground-site-frames.cjs
+          node tests/environment-composition.cjs
+          node tests/auto-tactics.cjs
+          npm run check:balance
+      - name: Stage exact reviewed Ashen Recurve release
+        id: publish
+        run: |
+          git add README.md SCULPTURE_ART.md package.json package-lock.json index.html online.html downloads/Idle_or_Dungeoneer_Latest.zip assets/sculpture
+          git add art/armory/{ashen_recurve.py,ashen_recurve_review.py,review-ashen-recurve,native/Oathbound-Armory.blend} 
+          git diff --cached --check
+          git diff --cached --stat
+          python - <<'PY'
+          import os,subprocess
+          paths=subprocess.check_output(['git','diff','--cached','--name-only','-z']).decode().split('\0')
+          for p in filter(None,paths):
+              assert os.path.isfile(p) and os.path.getsize(p)<100_000_000,p
+              assert not any(x in p.lower() for x in ['.env','credential','secret','private','save-export','diagnostic']),p
+          PY
+          git commit -m "Blackglass 12.19.6 Ashen Recurve — original native bow and sculptural refinement"
+          sha=$(git rev-parse HEAD)
+          git push origin "$sha:refs/heads/ashen-recurve-release-candidate-${{ github.run_number }}"
+          echo "sha=$sha" >> "$GITHUB_OUTPUT"
+          echo "html_sha=$(sha256sum index.html | cut -d' ' -f1)" >> "$GITHUB_OUTPUT"
+          echo "zip_sha=$(sha256sum downloads/Idle_or_Dungeoneer_Latest.zip | cut -d' ' -f1)" >> "$GITHUB_OUTPUT"
+          echo "online_sha=$(sha256sum online.html | cut -d' ' -f1)" >> "$GITHUB_OUTPUT"
+  browser:
+    needs: build
+    strategy:
+      fail-fast: false
+      max-parallel: 10
+      matrix:
+        test: [3d-sculpture-browser,3d-wardrobe,bestiary-inspection,online-build,atmospheric-volumes,combat-camera,workshop-paths,auto-battle,delve-vows,delve-travel,zone-depths,gestures,presentation,current-experience,offscreen-threats,blade-motion-trails,adventurer-cel,weapon-forms,terrain-patina,hero-grounded-gait,auto-retry-learning,ember-bestiary,adaptive-framing,organic-motion,native-gestures,rift-bestiary,forged-material,inspection-orbit,native-proportions,native-impact,native-architecture,native-fixture-light,native-contact]
+    runs-on: ubuntu-latest
+    timeout-minutes: 16
+    steps:
+      - uses: actions/checkout@v4
+        with: {ref: "${{ needs.build.outputs.sha }}"}
+      - uses: actions/setup-node@v4
+        with: {node-version: '22'}
+      - run: npm ci
+      - run: npx playwright install --with-deps chromium
+      - run: |
+          echo '${{ needs.build.outputs.html_sha }}  index.html' | sha256sum -c -
+          echo '${{ needs.build.outputs.online_sha }}  online.html' | sha256sum -c -
+          echo '${{ needs.build.outputs.zip_sha }}  downloads/Idle_or_Dungeoneer_Latest.zip' | sha256sum -c -
+          export CHROMIUM_PATH="$(node -p "require('playwright').chromium.executablePath()")"
+          mkdir -p test-results
+          ACTOR_REVIEW_DIR=test-results ACTOR_REVIEW_VARIANT=after NODE_OPTIONS=--max-old-space-size=4096 node tests/${{ matrix.test }}.cjs
+      - uses: actions/upload-artifact@v4
+        if: always() && (matrix.test == 'adaptive-framing' || matrix.test == 'ember-bestiary' || matrix.test == '3d-sculpture-browser')
+        with:
+          name: ashen-recurve-release-${{ matrix.test }}
+          path: test-results/
+          if-no-files-found: ignore
+  ready:
+    needs: [build,browser]
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - run: |
+          echo "The native build, archive equality check and all 33 independently hash-verified browser groups passed."
+          echo "Candidate: ${{ needs.build.outputs.sha }}"
+          echo "Standalone SHA-256: ${{ needs.build.outputs.html_sha }}"
+          echo "Online SHA-256: ${{ needs.build.outputs.online_sha }}"
+          echo "Archive SHA-256: ${{ needs.build.outputs.zip_sha }}"
