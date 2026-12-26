@@ -1,0 +1,16 @@
+{
+  "originalLength": 0.45453548431396484,
+  "oldWidth": 0.21400216221809387,
+  "newWidth": 0.2953229546546936,
+  "maxOriginalMotion": 0.040660411332296253,
+  "movedOriginalVertices": 2756,
+  "newClosedParts": 12,
+  "nativeProngSeatSamples": 6,
+  "maximumNativeSeatDistance": 0.014316156506538391,
+  "allGripAndShaftMeshesExact": 14,
+  "otherMeshesExact": 1654,
+  "originalTopologyUVWeightsExact": true,
+  "originalTipLengthExact": true,
+  "clips": 21,
+  "bones": 213
+}
