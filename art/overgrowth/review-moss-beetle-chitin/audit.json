@@ -1,0 +1,21 @@
+{
+  "originalClosedElytra": 2,
+  "sculptedElytronVertices": 2372,
+  "originalScutes": 16,
+  "sculptedScuteVertices": 964,
+  "sculptedLimbVertices": 1701,
+  "sculptedHeadVertices": 1655,
+  "paintedChitinAndFoliageVertices": 32290,
+  "maxSculptMotion": 0.007826700386498494,
+  "originalFittedPartsExact": 22,
+  "otherCreaturesExact": 5,
+  "originalWeightsUVTopologyExact": true,
+  "originalFloorExact": true,
+  "maxBoundDrift": 0.0,
+  "bones": 24,
+  "clips": [
+    "moss_beetle \u2022 attack",
+    "moss_beetle \u2022 idle",
+    "moss_beetle \u2022 travel"
+  ]
+}

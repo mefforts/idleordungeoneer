@@ -115,10 +115,10 @@
     "sharedImageCount": 4
   },
   "forest": {
-    "sourceSha256": "f89e8e24187d17c2d87bc8f6117100e58840febce8c7dc5a3e406c769c25129b",
-    "sha256": "014d85bb54f1d8df70cad9637139a0bb8e3580a7826d2928bdf6bac54d93124f",
-    "bytes": 1334960,
-    "glbBytes": 5853536,
+    "sourceSha256": "c876a75eb73b52897a9c0aa100c2390662eeba4d077142cfc67feacb5a39db44",
+    "sha256": "64866ef77fc2546d4368d6b7a8fa17155a6ac4c7b03bc2e5732141653d861724",
+    "bytes": 1336427,
+    "glbBytes": 5853264,
     "images": 8,
     "clips": [
       "mossling \u2022 attack",
@@ -148,7 +148,7 @@
         "TANGENT": 2048,
         "TEXCOORD": 8192
       },
-      "scalarCount": 516432,
+      "scalarCount": 516392,
       "maxError": {
         "POSITION": 3.0517578125e-05,
         "NORMAL": 0.000244140625,
@@ -156,7 +156,7 @@
         "TEXCOORD": 6.103515625e-05
       }
     },
-    "restoredSha256": "57e4bbed2882040b0f3577792c08f525a228a6897e347cd2bd906ac061e77162",
+    "restoredSha256": "dcb0e68c78b2d14af9b0aeb08135837a4fd3522acafd5ab407de9b3cba47f201",
     "streamPacking": "BGL3",
     "sharedImageCount": 8
   },
