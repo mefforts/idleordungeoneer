@@ -614,10 +614,8 @@ function d3BestiarySpec(entry){
  if(!entry||entry.cat!=='Enemies')return null;
  const b=/^boss_(\d+)_(\d+)$/.exec(entry.id);
  if(b){const biome=Number(b[1]),index=Number(b[2]);if(biome===0&&index>=0&&index<3)return {catalog:'guardians',biome,index,boss:true};if(biome===2&&index===2)return {catalog:'regent',biome,index,boss:true};return null;}
- for(const biome of [0,2]){
-  const index=ENVIRONMENT_ZONES[biome].monsters.findIndex(name=>name.toLowerCase()===String(entry.name).trim().toLowerCase());
-  if(index>=0)return {catalog:biome===0?'forest':'cryptCreatures',biome,index,boss:false};
- }
+ const creature=/^creature_(\d+)_(\d+)$/.exec(entry.id);
+ if(creature){const biome=Number(creature[1]),index=Number(creature[2]);if([0,2].includes(biome)&&index>=0&&index<6)return {catalog:biome===0?'forest':'cryptCreatures',biome,index,boss:false};}
  return null;
 }
 let d3Bestiary=null,d3BestiarySerial=0;
