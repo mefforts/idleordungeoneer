@@ -72,7 +72,7 @@ for n in usable:
   key=f'cloth.{panel}.{j+dj:02d}.{i+di:02d}'
   if key in ind:near.append(ind[key])
  neighbors.append(near)
-caps=np.array([.115 if '.cape.' in n else .048 for n in usable])
+caps=np.array([.205 if '.cape.' in n else .062 for n in usable])
 samples={}
 for o in panels:
  uv=o.data.uv_layers.active;uvmap={}
@@ -81,7 +81,7 @@ for o in panels:
    i=o.data.loops[li].vertex_index;uvmap.setdefault(i,uv.data[li].uv.copy())
  vset=[]
  for v in o.data.vertices:
-  if v.index%13:continue
+  if v.index%7:continue
   q=uvmap.get(v.index)
   if q is not None and (q.y>.81 or q.x<.020 or q.x>.980):continue
   w=[(ind[o.vertex_groups[g.group].name],g.weight) for g in v.groups if o.vertex_groups[g.group].name in ind and g.weight>.0001]
@@ -98,14 +98,19 @@ def constraints():
  dg=bpy.context.evaluated_depsgraph_get();dg.update()
  trees=[q for o in coll if (q:=build(o,dg))]
  D=P['chest'].matrix@P['chest'].bone.matrix_local.inverted()
- back=(rig.matrix_world.to_3x3()@D.to_3x3()@Vector((0,1,0))).normalized()
+ pelvis=P['pelvis'].matrix@P['pelvis'].bone.matrix_local.inverted()
+ chest_back=(rig.matrix_world.to_3x3()@D.to_3x3()@Vector((0,1,0))).normalized()
+ pelvis_back=(rig.matrix_world.to_3x3()@pelvis.to_3x3()@Vector((0,1,0))).normalized()
+ # The trailing cape must pass behind both the turning chest and the
+ # independently rotating hips. Its outward bias follows the pelvis.
+ back=(chest_back*.36+pelvis_back*.64).normalized()
  out=[]
  for o in panels:
-  e=o.evaluated_get(dg);m=e.to_mesh();M=e.matrix_world;dir=direction(o,back)
+  e=o.evaluated_get(dg);m=e.to_mesh();M=e.matrix_world;prefer=direction(o,back)
   assert len(m.vertices)==len(o.data.vertices),(o.name,len(m.vertices))
   scarf='scarf' in o.name.lower()
   for index,w in samples[o]:
-   p=M@m.vertices[index].co;required=0.
+   p=M@m.vertices[index].co
    for name,tree,mi,ma in trees:
     if scarf and not re.search(r'Tailored gambeson|Curved back plate',name,re.I):continue
     if not scarf and re.search(r'Tailored gambeson|Curved back plate',name,re.I):continue
@@ -113,30 +118,55 @@ def constraints():
     hit,n,idx,d=tree.find_nearest(p)
     if d is None:continue
     sign=(p-hit).dot(n)
-    if sign<0 and d>.001 and inside(tree,p):
-     exitp,_,_,exitdist=tree.ray_cast(p,dir,.28)
-     if exitp is not None:required=max(required,exitdist+.005)
-    elif sign>=0 and d<.004 and n.dot(dir)>.25:
-     required=max(required,(.004-d)/max(.3,n.dot(dir)))
-   if required>.0001:out.append((w,min(.12 if not scarf else .055,required)))
+    if sign<0 and d>.0008 and inside(tree,p):
+     # Choose an actual BVH exit direction. Let the cloth slide diagonally
+     # around a calf or hip only when that is also directed to its outside.
+     cand=[prefer]
+     if not scarf:
+      axis=(rig.matrix_world.to_3x3()@pelvis.to_3x3()@Vector((1,0,0))).normalized()
+      cand.extend([(prefer+axis*.85).normalized(),(prefer-axis*.85).normalized()])
+      if n.dot(prefer)>.13:cand.append((n*.70+prefer*.30).normalized())
+      cand.append((prefer*.76+Vector((0,0,1))*.24).normalized())
+     elif n.dot(prefer)>.18:cand.append((n*.62+prefer*.38).normalized())
+     options=[]
+     for q in cand:
+      exitp,_,_,dist=tree.ray_cast(p,q,.33)
+      if exitp is not None:
+       # A modest preference for a physically rearward displacement,
+       # balancing visual continuity against excessive stretch.
+       options.append((dist*(1+.20*(1-q.dot(prefer))),dist,q))
+     if options:
+      _,dist,q=min(options,key=lambda it:it[0]);out.append((w,min(.085 if scarf else .215,dist+.006),np.asarray(q)))
+    elif sign>=0 and d<.003 and n.dot(prefer)>.40:
+     out.append((w,(.003-d)/max(.4,n.dot(prefer)),np.asarray(prefer)))
   e.to_mesh_clear()
- return out,back
-def solve(c):
- x=np.zeros(len(usable))
- # Satisfy the largest actual mesh-contact inequalities first; each one
- # distributes only the necessary translation over its real skin weights.
- for _ in range(8):
-  for w,r in sorted(c,key=lambda x:-x[1]):
-   residual=r-sum(x[i]*v for i,v in w)
+ return out
+def solve(c,x):
+ # Physical vertex displacement is the weighted sum of the native cloth
+ # control translations. Iterative vector inequalities use the actual exit
+ # direction for each point, including sideward sliding around anatomy.
+ for _ in range(10):
+  for w,r,q in sorted(c,key=lambda x:-x[1]):
+   residual=r-sum(float(x[i].dot(q))*v for i,v in w)
    if residual<=.0001:continue
    denom=sum(v*v for i,v in w)
-   for i,v in w:x[i]=min(caps[i],x[i]+residual*v/max(.0001,denom))
- # Bound the local gradient. Adjacent cloth controls share the deformation
- # and the existing artist-cut folds/embroidery remain continuous.
+   for i,v in w:
+    x[i]+=q*(residual*v/max(.0001,denom))
+    norm=np.linalg.norm(x[i])
+    if norm>caps[i]:x[i]*=caps[i]/norm
+ return x
+def smooth_space(x):
+ # Bound changes across adjacent controls. Apply a gentle outward envelope
+ # instead of averaging away the clearances already resolved.
  for _ in range(3):
   prev=x.copy()
   for i,near in enumerate(neighbors):
-   for j in near:x[i]=max(x[i],min(caps[i],max(prev[j]*.20,prev[j]-.040)))
+   for j in near:
+    d=prev[j]-prev[i];norm=np.linalg.norm(d)
+    if norm>.045:
+     x[i]+=d*.32*(1-.045/norm)
+   norm=np.linalg.norm(x[i])
+   if norm>caps[i]:x[i]*=caps[i]/norm
  return x
 allactions=[a for a in bpy.data.actions if a.name.startswith(('Armory • ','Attack • ','Defeat • ','Evade • ','Guard • ','Idle • ','Run • '))]
 assert len(allactions)==21,len(allactions)
@@ -147,41 +177,63 @@ for a in allactions:
  first,last=map(round,a.frame_range);frames=list(range(first,last+1));raw=[];counts=[]
  for frame in frames:
   scene.frame_set(frame);bpy.context.view_layer.update()
-  c,back=constraints();raw.append(solve(c));counts.append(len(c))
+  baseline={n:P[n].matrix.copy() for n in usable}
+  inv=rig.matrix_world.inverted().to_3x3()
+  def apply(x):
+   for i,n in enumerate(usable):
+    M=baseline[n].copy();M.translation+=inv@Vector(x[i]);P[n].matrix=M
+   bpy.context.view_layer.update()
+  x=np.zeros((len(usable),3));total=0
+  for it in range(3):
+   c=constraints();total+=len(c)
+   if not c:break
+   dx=solve(c,np.zeros_like(x));x+=dx
+   for k in range(len(x)):
+    norm=np.linalg.norm(x[k])
+    if norm>caps[k]:x[k]*=caps[k]/norm
+   if it<2:x=smooth_space(x)
+   apply(x)
+  raw.append(x.copy());counts.append(total)
+  apply(np.zeros_like(x))
  raw=np.array(raw);loop=a.name.endswith(('stance','advance','drawn weapon','forward','brace'))
  if loop:
-  shared=np.maximum(raw[0],raw[-1]);raw[0]=shared;raw[-1]=shared
+  shared=(raw[0]+raw[-1])*.5;raw[0]=shared;raw[-1]=shared
  smooth=raw.copy()
- # Temporal max-envelope preserves every individual contact constraint
- # while easing into and out of it across adjacent 24 fps native frames.
+ # Preserve each sample's solution while easing neighboring frames in the
+ # same direction. Never average opposed corrections into the garment.
  for i in range(len(frames)):
-  for offset,blend in ((-3,.15),(-2,.35),(-1,.72),(1,.72),(2,.35),(3,.15)):
+  for offset,blend in ((-2,.17),(-1,.42),(1,.42),(2,.17)):
    j=i+offset
    if loop:j=j%(len(frames)-1)
-   if 0<=j<len(frames):smooth[i]=np.maximum(smooth[i],raw[j]*blend)
+   if 0<=j<len(frames):
+    for k in range(len(usable)):
+     q=raw[j,k];n=np.linalg.norm(q)
+     if n<.00001:continue
+     u=q/n;need=n*blend-float(smooth[i,k].dot(u))
+     if need>0 and (np.linalg.norm(raw[i,k])<.00001 or raw[i,k].dot(u)>=0):smooth[i,k]+=u*need
+     nn=np.linalg.norm(smooth[i,k])
+     if nn>caps[k]:smooth[i,k]*=caps[k]/nn
  if loop:
-  end=np.maximum(smooth[0],smooth[-1]);smooth[0]=end;smooth[-1]=end
+  end=(smooth[0]+smooth[-1])*.5;smooth[0]=end;smooth[-1]=end
  worst=0;affected=0
  for idx,frame in enumerate(frames):
   scene.frame_set(frame);bpy.context.view_layer.update()
   prev={n:P[n].matrix.copy() for n in protected}
-  D=P['chest'].matrix@P['chest'].bone.matrix_local.inverted()
+  inv=rig.matrix_world.inverted().to_3x3()
   for i,n in enumerate(usable):
-   amount=float(smooth[idx,i])
-   if amount<.00001:continue
-   b=P[n];M=b.matrix.copy()
-   local=Vector((0,1,0)) if '.cape.' in n else Vector(((1 if '.streamL.' in n else -1)*.73,.85,.04)).normalized()
-   direction0=(D.to_3x3()@local).normalized();M.translation+=direction0*amount;b.matrix=M
+   b=P[n];M=b.matrix.copy();M.translation+=inv@Vector(smooth[idx,i]);b.matrix=M
+   # Explicitly key even zero corrections, rather than allowing a long
+   # interpolation to pull an unmodified frame towards a distant correction.
    b.keyframe_insert('location',frame=frame,group=b.name);affected+=1
   bpy.context.view_layer.update()
   worst=max(worst,max(abs(P[n].matrix[i][j]-M[i][j]) for n,M in prev.items() for i in range(4) for j in range(4)))
  assert worst<.00001,(a.name,worst)
- print('NATIVE CLOTH CONTACT FIT',a.name,len(frames),'constraints',sum(counts),'keyed control poses',affected,'max translation',round(float(np.max(smooth)),5),'protected matrix drift',worst,flush=True)
+ print('NATIVE CLOTH CONTACT FIT',a.name,len(frames),'constraints',sum(counts),'keyed control poses',affected,'max translation',round(float(np.max(np.linalg.norm(smooth,axis=2))),5),'protected matrix drift',worst,flush=True)
 rig.animation_data.action=old
 if old and getattr(old,'slots',None):rig.animation_data.action_slot=old.slots[0]
 scene.frame_set(oldframe)
 for o,(hv,hs) in saved_hidden.items():o.hide_viewport=hv;o.hide_set(hs)
 for t,m in saved_tracks:t.mute=m
 bpy.context.view_layer.update()
-scene['cloth_contact_refinement']='Directional native garment control corrections constrained by actual closed posed anatomy and armor BVHs; pinned rows, original UVs, all garment and embroidery weights and non-cloth animation paths retained.'
+scene['cloth_contact_refinement']='Iterated three-dimensional native garment contact constrained by actual evaluated anatomy and armor BVHs, with sideways sliding, explicit zero keys, pinned rows, original UVs, embroidery weights and protected pose matrices retained.'
 bpy.ops.wm.save_as_mainfile(filepath=sys.argv[sys.argv.index('--')+1],compress=True)
