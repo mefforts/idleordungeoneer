@@ -1,0 +1,16 @@
+{
+  "parts": {
+    "recess": 2,
+    "ember": 2,
+    "reflection": 2
+  },
+  "originalTopologyWeightsUVExact": true,
+  "otherNativeMeshesExact": 884,
+  "maxMove": 0.0321200046846423,
+  "originalBones": 44,
+  "clips": [
+    "bone_thrall \u2022 attack",
+    "bone_thrall \u2022 idle",
+    "bone_thrall \u2022 travel"
+  ]
+}

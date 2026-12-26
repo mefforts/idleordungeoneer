@@ -1,0 +1,513 @@
+{
+  "samples": 16086,
+  "deepSamples": 211,
+  "maxDepth": 0.03337252885103226,
+  "frames": 63,
+  "threshold": 0.004,
+  "rows": [
+    {
+      "clip": "bone_thrall \u2022 attack",
+      "frame": 0,
+      "panel": "bone_thrall \u2022 Long front burial apron",
+      "samples": 364,
+      "deep": 0,
+      "maxDepth": 0.0
+    },
+    {
+      "clip": "bone_thrall \u2022 attack",
+      "frame": 0,
+      "panel": "bone_thrall \u2022 Over-the-shoulder funeral mantle",
+      "samples": 210,
+      "deep": 0,
+      "maxDepth": 0.0
+    },
+    {
+      "clip": "bone_thrall \u2022 attack",
+      "frame": 0,
+      "panel": "bone_thrall \u2022 Split hip shroud",
+      "samples": 192,
+      "deep": 9,
+      "maxDepth": 0.025281883776187897
+    },
+    {
+      "clip": "bone_thrall \u2022 attack",
+      "frame": 5,
+      "panel": "bone_thrall \u2022 Long front burial apron",
+      "samples": 364,
+      "deep": 0,
+      "maxDepth": 0.0
+    },
+    {
+      "clip": "bone_thrall \u2022 attack",
+      "frame": 5,
+      "panel": "bone_thrall \u2022 Over-the-shoulder funeral mantle",
+      "samples": 210,
+      "deep": 0,
+      "maxDepth": 0.0
+    },
+    {
+      "clip": "bone_thrall \u2022 attack",
+      "frame": 5,
+      "panel": "bone_thrall \u2022 Split hip shroud",
+      "samples": 192,
+      "deep": 9,
+      "maxDepth": 0.02528185211122036
+    },
+    {
+      "clip": "bone_thrall \u2022 attack",
+      "frame": 10,
+      "panel": "bone_thrall \u2022 Long front burial apron",
+      "samples": 364,
+      "deep": 0,
+      "maxDepth": 0.0
+    },
+    {
+      "clip": "bone_thrall \u2022 attack",
+      "frame": 10,
+      "panel": "bone_thrall \u2022 Over-the-shoulder funeral mantle",
+      "samples": 210,
+      "deep": 0,
+      "maxDepth": 0.0
+    },
+    {
+      "clip": "bone_thrall \u2022 attack",
+      "frame": 10,
+      "panel": "bone_thrall \u2022 Split hip shroud",
+      "samples": 192,
+      "deep": 9,
+      "maxDepth": 0.02528187818825245
+    },
+    {
+      "clip": "bone_thrall \u2022 attack",
+      "frame": 15,
+      "panel": "bone_thrall \u2022 Long front burial apron",
+      "samples": 364,
+      "deep": 0,
+      "maxDepth": 0.0
+    },
+    {
+      "clip": "bone_thrall \u2022 attack",
+      "frame": 15,
+      "panel": "bone_thrall \u2022 Over-the-shoulder funeral mantle",
+      "samples": 210,
+      "deep": 0,
+      "maxDepth": 0.0
+    },
+    {
+      "clip": "bone_thrall \u2022 attack",
+      "frame": 15,
+      "panel": "bone_thrall \u2022 Split hip shroud",
+      "samples": 192,
+      "deep": 9,
+      "maxDepth": 0.025281820446252823
+    },
+    {
+      "clip": "bone_thrall \u2022 attack",
+      "frame": 20,
+      "panel": "bone_thrall \u2022 Long front burial apron",
+      "samples": 364,
+      "deep": 0,
+      "maxDepth": 0.0
+    },
+    {
+      "clip": "bone_thrall \u2022 attack",
+      "frame": 20,
+      "panel": "bone_thrall \u2022 Over-the-shoulder funeral mantle",
+      "samples": 210,
+      "deep": 0,
+      "maxDepth": 0.0
+    },
+    {
+      "clip": "bone_thrall \u2022 attack",
+      "frame": 20,
+      "panel": "bone_thrall \u2022 Split hip shroud",
+      "samples": 192,
+      "deep": 9,
+      "maxDepth": 0.025281881913542747
+    },
+    {
+      "clip": "bone_thrall \u2022 attack",
+      "frame": 25,
+      "panel": "bone_thrall \u2022 Long front burial apron",
+      "samples": 364,
+      "deep": 0,
+      "maxDepth": 0.0
+    },
+    {
+      "clip": "bone_thrall \u2022 attack",
+      "frame": 25,
+      "panel": "bone_thrall \u2022 Over-the-shoulder funeral mantle",
+      "samples": 210,
+      "deep": 0,
+      "maxDepth": 0.0
+    },
+    {
+      "clip": "bone_thrall \u2022 attack",
+      "frame": 25,
+      "panel": "bone_thrall \u2022 Split hip shroud",
+      "samples": 192,
+      "deep": 9,
+      "maxDepth": 0.025281840935349464
+    },
+    {
+      "clip": "bone_thrall \u2022 attack",
+      "frame": 30,
+      "panel": "bone_thrall \u2022 Long front burial apron",
+      "samples": 364,
+      "deep": 0,
+      "maxDepth": 0.0
+    },
+    {
+      "clip": "bone_thrall \u2022 attack",
+      "frame": 30,
+      "panel": "bone_thrall \u2022 Over-the-shoulder funeral mantle",
+      "samples": 210,
+      "deep": 0,
+      "maxDepth": 0.0
+    },
+    {
+      "clip": "bone_thrall \u2022 attack",
+      "frame": 30,
+      "panel": "bone_thrall \u2022 Split hip shroud",
+      "samples": 192,
+      "deep": 9,
+      "maxDepth": 0.025281883776187897
+    },
+    {
+      "clip": "bone_thrall \u2022 idle",
+      "frame": 0,
+      "panel": "bone_thrall \u2022 Long front burial apron",
+      "samples": 364,
+      "deep": 0,
+      "maxDepth": 0.0
+    },
+    {
+      "clip": "bone_thrall \u2022 idle",
+      "frame": 0,
+      "panel": "bone_thrall \u2022 Over-the-shoulder funeral mantle",
+      "samples": 210,
+      "deep": 0,
+      "maxDepth": 0.0
+    },
+    {
+      "clip": "bone_thrall \u2022 idle",
+      "frame": 0,
+      "panel": "bone_thrall \u2022 Split hip shroud",
+      "samples": 192,
+      "deep": 9,
+      "maxDepth": 0.025281883776187897
+    },
+    {
+      "clip": "bone_thrall \u2022 idle",
+      "frame": 10,
+      "panel": "bone_thrall \u2022 Long front burial apron",
+      "samples": 364,
+      "deep": 0,
+      "maxDepth": 0.0
+    },
+    {
+      "clip": "bone_thrall \u2022 idle",
+      "frame": 10,
+      "panel": "bone_thrall \u2022 Over-the-shoulder funeral mantle",
+      "samples": 210,
+      "deep": 0,
+      "maxDepth": 0.0
+    },
+    {
+      "clip": "bone_thrall \u2022 idle",
+      "frame": 10,
+      "panel": "bone_thrall \u2022 Split hip shroud",
+      "samples": 192,
+      "deep": 9,
+      "maxDepth": 0.025281891226768494
+    },
+    {
+      "clip": "bone_thrall \u2022 idle",
+      "frame": 20,
+      "panel": "bone_thrall \u2022 Long front burial apron",
+      "samples": 364,
+      "deep": 0,
+      "maxDepth": 0.0
+    },
+    {
+      "clip": "bone_thrall \u2022 idle",
+      "frame": 20,
+      "panel": "bone_thrall \u2022 Over-the-shoulder funeral mantle",
+      "samples": 210,
+      "deep": 0,
+      "maxDepth": 0.0
+    },
+    {
+      "clip": "bone_thrall \u2022 idle",
+      "frame": 20,
+      "panel": "bone_thrall \u2022 Split hip shroud",
+      "samples": 192,
+      "deep": 9,
+      "maxDepth": 0.025281885638833046
+    },
+    {
+      "clip": "bone_thrall \u2022 idle",
+      "frame": 30,
+      "panel": "bone_thrall \u2022 Long front burial apron",
+      "samples": 364,
+      "deep": 0,
+      "maxDepth": 0.0
+    },
+    {
+      "clip": "bone_thrall \u2022 idle",
+      "frame": 30,
+      "panel": "bone_thrall \u2022 Over-the-shoulder funeral mantle",
+      "samples": 210,
+      "deep": 0,
+      "maxDepth": 0.0
+    },
+    {
+      "clip": "bone_thrall \u2022 idle",
+      "frame": 30,
+      "panel": "bone_thrall \u2022 Split hip shroud",
+      "samples": 192,
+      "deep": 9,
+      "maxDepth": 0.025281883776187897
+    },
+    {
+      "clip": "bone_thrall \u2022 idle",
+      "frame": 40,
+      "panel": "bone_thrall \u2022 Long front burial apron",
+      "samples": 364,
+      "deep": 0,
+      "maxDepth": 0.0
+    },
+    {
+      "clip": "bone_thrall \u2022 idle",
+      "frame": 40,
+      "panel": "bone_thrall \u2022 Over-the-shoulder funeral mantle",
+      "samples": 210,
+      "deep": 0,
+      "maxDepth": 0.0
+    },
+    {
+      "clip": "bone_thrall \u2022 idle",
+      "frame": 40,
+      "panel": "bone_thrall \u2022 Split hip shroud",
+      "samples": 192,
+      "deep": 9,
+      "maxDepth": 0.025281839072704315
+    },
+    {
+      "clip": "bone_thrall \u2022 idle",
+      "frame": 50,
+      "panel": "bone_thrall \u2022 Long front burial apron",
+      "samples": 364,
+      "deep": 0,
+      "maxDepth": 0.0
+    },
+    {
+      "clip": "bone_thrall \u2022 idle",
+      "frame": 50,
+      "panel": "bone_thrall \u2022 Over-the-shoulder funeral mantle",
+      "samples": 210,
+      "deep": 0,
+      "maxDepth": 0.0
+    },
+    {
+      "clip": "bone_thrall \u2022 idle",
+      "frame": 50,
+      "panel": "bone_thrall \u2022 Split hip shroud",
+      "samples": 192,
+      "deep": 9,
+      "maxDepth": 0.025281839072704315
+    },
+    {
+      "clip": "bone_thrall \u2022 idle",
+      "frame": 60,
+      "panel": "bone_thrall \u2022 Long front burial apron",
+      "samples": 364,
+      "deep": 0,
+      "maxDepth": 0.0
+    },
+    {
+      "clip": "bone_thrall \u2022 idle",
+      "frame": 60,
+      "panel": "bone_thrall \u2022 Over-the-shoulder funeral mantle",
+      "samples": 210,
+      "deep": 0,
+      "maxDepth": 0.0
+    },
+    {
+      "clip": "bone_thrall \u2022 idle",
+      "frame": 60,
+      "panel": "bone_thrall \u2022 Split hip shroud",
+      "samples": 192,
+      "deep": 9,
+      "maxDepth": 0.025281883776187897
+    },
+    {
+      "clip": "bone_thrall \u2022 travel",
+      "frame": 0,
+      "panel": "bone_thrall \u2022 Long front burial apron",
+      "samples": 364,
+      "deep": 0,
+      "maxDepth": 0.0
+    },
+    {
+      "clip": "bone_thrall \u2022 travel",
+      "frame": 0,
+      "panel": "bone_thrall \u2022 Over-the-shoulder funeral mantle",
+      "samples": 210,
+      "deep": 0,
+      "maxDepth": 0.0
+    },
+    {
+      "clip": "bone_thrall \u2022 travel",
+      "frame": 0,
+      "panel": "bone_thrall \u2022 Split hip shroud",
+      "samples": 192,
+      "deep": 6,
+      "maxDepth": 0.025495322421193123
+    },
+    {
+      "clip": "bone_thrall \u2022 travel",
+      "frame": 5,
+      "panel": "bone_thrall \u2022 Long front burial apron",
+      "samples": 364,
+      "deep": 6,
+      "maxDepth": 0.013329669833183289
+    },
+    {
+      "clip": "bone_thrall \u2022 travel",
+      "frame": 5,
+      "panel": "bone_thrall \u2022 Over-the-shoulder funeral mantle",
+      "samples": 210,
+      "deep": 0,
+      "maxDepth": 0.0
+    },
+    {
+      "clip": "bone_thrall \u2022 travel",
+      "frame": 5,
+      "panel": "bone_thrall \u2022 Split hip shroud",
+      "samples": 192,
+      "deep": 1,
+      "maxDepth": 0.010159648954868317
+    },
+    {
+      "clip": "bone_thrall \u2022 travel",
+      "frame": 11,
+      "panel": "bone_thrall \u2022 Long front burial apron",
+      "samples": 364,
+      "deep": 3,
+      "maxDepth": 0.006759001407772303
+    },
+    {
+      "clip": "bone_thrall \u2022 travel",
+      "frame": 11,
+      "panel": "bone_thrall \u2022 Over-the-shoulder funeral mantle",
+      "samples": 210,
+      "deep": 0,
+      "maxDepth": 0.0
+    },
+    {
+      "clip": "bone_thrall \u2022 travel",
+      "frame": 11,
+      "panel": "bone_thrall \u2022 Split hip shroud",
+      "samples": 192,
+      "deep": 1,
+      "maxDepth": 0.00857055839151144
+    },
+    {
+      "clip": "bone_thrall \u2022 travel",
+      "frame": 16,
+      "panel": "bone_thrall \u2022 Long front burial apron",
+      "samples": 364,
+      "deep": 0,
+      "maxDepth": 0.0
+    },
+    {
+      "clip": "bone_thrall \u2022 travel",
+      "frame": 16,
+      "panel": "bone_thrall \u2022 Over-the-shoulder funeral mantle",
+      "samples": 210,
+      "deep": 0,
+      "maxDepth": 0.0
+    },
+    {
+      "clip": "bone_thrall \u2022 travel",
+      "frame": 16,
+      "panel": "bone_thrall \u2022 Split hip shroud",
+      "samples": 192,
+      "deep": 7,
+      "maxDepth": 0.03337252885103226
+    },
+    {
+      "clip": "bone_thrall \u2022 travel",
+      "frame": 21,
+      "panel": "bone_thrall \u2022 Long front burial apron",
+      "samples": 364,
+      "deep": 0,
+      "maxDepth": 0.0
+    },
+    {
+      "clip": "bone_thrall \u2022 travel",
+      "frame": 21,
+      "panel": "bone_thrall \u2022 Over-the-shoulder funeral mantle",
+      "samples": 210,
+      "deep": 0,
+      "maxDepth": 0.0
+    },
+    {
+      "clip": "bone_thrall \u2022 travel",
+      "frame": 21,
+      "panel": "bone_thrall \u2022 Split hip shroud",
+      "samples": 192,
+      "deep": 49,
+      "maxDepth": 0.0292295403778553
+    },
+    {
+      "clip": "bone_thrall \u2022 travel",
+      "frame": 27,
+      "panel": "bone_thrall \u2022 Long front burial apron",
+      "samples": 364,
+      "deep": 0,
+      "maxDepth": 0.0
+    },
+    {
+      "clip": "bone_thrall \u2022 travel",
+      "frame": 27,
+      "panel": "bone_thrall \u2022 Over-the-shoulder funeral mantle",
+      "samples": 210,
+      "deep": 0,
+      "maxDepth": 0.0
+    },
+    {
+      "clip": "bone_thrall \u2022 travel",
+      "frame": 27,
+      "panel": "bone_thrall \u2022 Split hip shroud",
+      "samples": 192,
+      "deep": 6,
+      "maxDepth": 0.01893024705350399
+    },
+    {
+      "clip": "bone_thrall \u2022 travel",
+      "frame": 32,
+      "panel": "bone_thrall \u2022 Long front burial apron",
+      "samples": 364,
+      "deep": 0,
+      "maxDepth": 0.0
+    },
+    {
+      "clip": "bone_thrall \u2022 travel",
+      "frame": 32,
+      "panel": "bone_thrall \u2022 Over-the-shoulder funeral mantle",
+      "samples": 210,
+      "deep": 0,
+      "maxDepth": 0.0
+    },
+    {
+      "clip": "bone_thrall \u2022 travel",
+      "frame": 32,
+      "panel": "bone_thrall \u2022 Split hip shroud",
+      "samples": 192,
+      "deep": 6,
+      "maxDepth": 0.025495322421193123
+    }
+  ]
+}
