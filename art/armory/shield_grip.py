@@ -2,11 +2,11 @@
 No shield panel position, shape, socket, arm pose or existing strap is moved."""
 import bpy,sys,math,re,collections,json
 import numpy as np
-from mathutils import Vector
+from mathutils import Vector,Matrix
 from mathutils.bvhtree import BVHTree
 from pathlib import Path
 sys.path.insert(0,str(Path(__file__).resolve().parent))
-from core import pathmesh,rig,scene
+from core import pathmesh,mesh,rig,scene
 P=rig.pose.bones
 hand=next(o for o in bpy.data.objects if o.type=='MESH' and o.name.startswith('Sculpted carpus, thenar and metacarpal fan L'))
 shield=[o for o in bpy.data.objects if o.type=='MESH' and o.get('asset_set')=='weapons' and o.get('equip_slot')=='shield']
@@ -104,6 +104,91 @@ for i,(end,mount) in enumerate(zip((left,right),mounts)):
  # Cast ferrule at both ends; decorative only outside the fingertips.
  outward=Vector(a)*(1 if i else -1);q=end-outward*.002
  pathmesh('Shield • fitted grip collar '+str(i),[G(q-outward*.005),G(q),G(q+outward*.004)],[r*1.03,r*1.10,r*.98],[r*1.03,r*1.10,r*.98],metal,'weapons','shield','weapon.L',steps=8,n=20)
+# Replace the four free-floating legacy strips with an actual flexible
+# shield-to-forearm brace. Both cast anchors remain rigid to weapon.L,
+# the leather cuff follows the native left forearm via weighted deformation.
+pose('Armory • shield stance',0)
+W=rig.matrix_world@P['weapon.L'].matrix;I=W.inverted()
+fore=P['forearm.L'];tail=I@rig.matrix_world@fore.tail;head=I@rig.matrix_world@fore.head
+axis=(head-tail).normalized();center=tail.lerp(head,.19)
+behind=Vector((0,0,-1));behind=(behind-axis*behind.dot(axis)).normalized()
+across=axis.cross(behind).normalized()
+# Measure all three existing wearable kits at the actual wrist section.
+# Asymmetric padded cross-section accommodates the armored gauntlets.
+candidates=[o for o in vis if o.get('asset_set') in ('base','wayfarer','oathbound','riftwarden') and any(g.name in ('forearm.L','hand.L') for g in o.vertex_groups)]
+print('BRACE SURFACES',[o.name for o in candidates],flush=True)
+radius_side=.047;radius_back=.045
+for kit in ('wayfarer','oathbound','riftwarden'):
+ objects=[o for o in candidates if o.get('asset_set') in ('base',kit)];show(set(objects))
+ dg=bpy.context.evaluated_depsgraph_get();dg.update();q=[]
+ for o in objects:
+  e=o.evaluated_get(dg);m=e.to_mesh();M=I@e.matrix_world
+  for v in m.vertices:
+   d=M@v.co-center
+   if abs(d.dot(axis))<.025 and d.length<.18:q.append((abs(d.dot(across)),d.dot(behind)))
+  e.to_mesh_clear()
+ if q:
+  a,b=np.percentile(np.asarray(q),98,axis=0);radius_side=max(radius_side,float(a)+.004);radius_back=max(radius_back,float(b)+.005)
+  print('BRACE SECTION',kit,len(q),a,b,flush=True)
+# Cap the padded cuff only if the native section is within a plausible
+# wrist-size range. Exceptionally large/colliding armor must be redesigned.
+assert radius_side<.095 and radius_back<.11,(radius_side,radius_back)
+print('BRACE RADII',radius_side,radius_back,flush=True)
+# Arc runs around the side of the cuff away from the shield. The leads
+# are separate flexible spans which do not constrain the existing arm motion.
+arc=[center+across*(radius_side*math.sin(math.pi*(i/24-.5)))+behind*(radius_back*math.cos(math.pi*(i/24-.5))) for i in range(25)]
+mount_a,mount_b=anchor(arc[0]),anchor(arc[-1])
+# Shape the two leads outside the wrist section. Ends attach to actual leaf
+# intersections, not a fixed plane; at the cuff they turn organically.
+def lead(a,b,i):
+ t=i/12;u=t*t*(3-2*t)
+ p=a.lerp(b,t)
+ p+=across*((-1 if a==mount_a else 1)*.010*math.sin(math.pi*t))
+ return p,u
+lead_a=[lead(mount_a,arc[0],i) for i in range(12)]
+lead_b=[lead(mount_b,arc[-1],i) for i in range(11,-1,-1)]
+samples=lead_a+[(q,1.) for q in arc]+lead_b
+# Inverse-skin the sculpted posed ribbon to native rest coordinates, using
+# the same linear blend that the strap's own armature modifier evaluates.
+D={n:P[n].matrix@rig.data.bones[n].matrix_local.inverted() for n in ('weapon.L','forearm.L')}
+world_to_rig=rig.matrix_world.inverted()
+V=[];F=[];UV=[];weights=[]
+for i,(q,w) in enumerate(samples):
+ t=(samples[min(len(samples)-1,i+1)][0]-samples[max(0,i-1)][0]).normalized()
+ normal=t.cross(axis).normalized()
+ M=D['weapon.L']*(1-w)+D['forearm.L']*w
+ inv=M.inverted()
+ half_width=.0155 if .02<w<.98 else .014
+ for u,v in [(-1,-1),(1,-1),(1,1),(-1,1)]:
+  qp=q+axis*(u*half_width)+normal*(v*.0025)
+  V.append(inv@(world_to_rig@(W@qp)));UV.append((i/(len(samples)-1),(u+1)/2))
+  weights.append({'weapon.L':1-w,'forearm.L':w})
+for i in range(len(samples)-1):
+ for j in range(4):F.append((4*i+j,4*i+(j+1)%4,4*(i+1)+(j+1)%4,4*(i+1)+j))
+F.extend([(3,2,1,0),tuple(range(4*(len(samples)-1),4*len(samples)))])
+brace=mesh('Shield • flexible fitted forearm bracing leather',V,F,leather,'weapons','shield',weights,UV,closed=True)
+for md in brace.modifiers:
+ if md.type=='ARMATURE':md.use_deform_preserve_volume=False
+# Anchors are original bronze cast fittings, independently attached to
+# the native leaf. They bridge neither the skin nor any unmodeled void.
+for i,m in enumerate((mount_a,mount_b)):
+ pathmesh('Shield • cast forearm brace mounting foot '+str(i),[G(m-Vector((0,0,.012))),G(m-Vector((0,0,.005))),G(m+Vector((0,0,.003)))],[.010,.015,.012],[.009,.013,.012],metal,'weapons','shield','weapon.L',steps=10,n=18)
+for o in shield:
+ if 'interior leather bracing strap' in o.name:
+  vis.pop(o,None);bpy.data.objects.remove(o,do_unlink=True)
+# Check the newly fitted skin has meaningful contributions from both
+# actual bones and the pad stays aligned with the forearm across the native clips.
+assert set(g.name for g in brace.vertex_groups)=={'weapon.L','forearm.L'}
+show({brace,bar,hand})
+for name,phase in [('Armory • shield stance',0),('Armory • shield advance',.5),('Armory • shield riposte',.5)]:
+ pose(name,phase);dg=bpy.context.evaluated_depsgraph_get();dg.update();e=brace.evaluated_get(dg);m=e.to_mesh()
+ J=(rig.matrix_world@P['weapon.L'].matrix).inverted();points=[J@e.matrix_world@v.co for v in m.vertices]
+ # Both mounted ends must remain at the original shield surface even as
+ # the middle moves with the arm.
+ dist_a=(sum(points[:4],Vector())/4-mount_a).length;dist_b=(sum(points[-4:],Vector())/4-mount_b).length
+ total=sum((sum(points[4*i:4*i+4],Vector())/4-sum(points[4*(i+1):4*(i+1)+4],Vector())/4).length for i in range(len(samples)-1))
+ assert max(dist_a,dist_b)<.002 and .15<total<.70,(name,dist_a,dist_b,total)
+ print('ACTUAL FLEXIBLE BRACE',name,'mount drift',dist_a,dist_b,'arc length',total,flush=True);e.to_mesh_clear()
 for _,q in enumerate(poses):
  print('HANDLE CONTACT',json.dumps({k:{'near':round(float(np.min(np.abs(distances(q[k],p)))),5),'fraction':round(float(np.mean((distances(q[k],p)>=-.0015)&(distances(q[k],p)<=.004))),3),'depth':round(float(np.min(distances(q[k],p))),5)} for k in digits}),flush=True)
 for o,(hv,hs) in vis.items():o.hide_viewport=hv;o.hide_set(hs)
