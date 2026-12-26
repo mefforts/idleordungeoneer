@@ -579,7 +579,7 @@ function d3Decal(k,o){
 function d3CachedDecal(k,o){const d=delve3D,key='decal:'+k+':'+o.index;if(!d.models.has(key)){let m=d3Decal(k,o);d3FlattenScenery(m);d.models.set(key,m);}const m=d3CloneModel(d.models.get(key));m.rotation.y=o.angle||0;m.scale.setScalar(o.s||1);return m;}
 function d3SceneryOccludes(model,o,p,enemies){
  if(!model.userData.height)return false;
- const height=(model.userData.visualHeight||model.userData.height)*model.scale.y*Math.cos(DELVE_3D_ELEVATION),width=Math.max(model.userData.width,model.userData.depth)*model.scale.x;
+ const height=(model.userData.visualHeight||model.userData.height)*model.scale.y*Math.cos(DELVE_3D_ELEVATION),width=Math.max(model.userData.visualWidth||model.userData.width,model.userData.visualDepth||model.userData.depth)*model.scale.x;
  if(height<28)return false;
  const covers=a=>{const foot=a===p?a.y+13:a.y+(a.rad||12)*.65;return foot<o.y+8&&foot>o.y-height-16&&Math.abs(a.x-o.x)<width*.44+8;};
  return covers(p)||enemies.some(covers);

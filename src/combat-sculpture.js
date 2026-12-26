@@ -594,7 +594,18 @@ function d3SculptureScenery(kind,o){
  const mod=D3_SCULPTURE_ASSETS[kind===0?'grove':kind===1?'foundry':kind===3?'rift':'landmarks'].modules?.get(name);
  if(!mod)return legacy;
  const root=new THREE.Group(),detail=mod.object.clone(true),meta=legacy.userData;
- const visualHeight=meta.height*(meta.height>65?1.30:1.02),sx=meta.width/Math.max(.001,mod.size.x),sy=visualHeight/Math.max(.001,mod.size.y),sz=meta.depth/Math.max(.001,mod.size.z);
+ // Authored vertical hierarchy: monumental objects are not all normalized
+ // to the same generic prop height. Keep old collision positions and
+ // footprint metadata; only the visible sculpture and its occlusion bound
+ // change. Raised crowns and broad arch shoulders overhang walkable ground.
+ const hierarchy={
+  ancient_oak:[1.79,1.15,1.10],twisted_oak:[1.65,1.10,1.08],weathered_shrine:[1.48,1.09,1.04],rooted_menhir:[1.49,1.04,1.02],
+  iron_furnace:[1.53,1.06,1.06],foundry_arch:[1.66,1.12,1.05],smelting_furnace:[1.58,1.08,1.06],chimney:[1.65,1.03,1.02],ember_monolith:[1.43,1.04,1.02],
+  mausoleum:[1.54,1.09,1.07],arch:[1.69,1.11,1.06],column:[1.58,1.03,1.03],dead_tree:[1.48,1.04,1.04],
+  crystal_pinnacle:[1.61,1.08,1.06],astral_gateway:[1.72,1.12,1.05],crystal_arch:[1.61,1.09,1.05],astral_obelisk:[1.58,1.06,1.04],split_spire:[1.48,1.06,1.04]
+ },form=hierarchy[name]||[meta.height>65?1.30:1.02,1,1];
+ const visualHeight=meta.height*form[0],visualWidth=meta.width*form[1],visualDepth=meta.depth*form[2];
+ const sx=visualWidth/Math.max(.001,mod.size.x),sy=visualHeight/Math.max(.001,mod.size.y),sz=visualDepth/Math.max(.001,mod.size.z);
  detail.scale.set(sx,sy,sz);detail.position.set(-(mod.box.min.x+mod.box.max.x)*.5*sx,-mod.box.min.y*sy,-(mod.box.min.z+mod.box.max.z)*.5*sz);
  const shadowMeshes=[],near=[],far=[];detail.traverse(o=>{if(o.isMesh){o.receiveShadow=true;d3SculptureEnvironmentLight(o.material);shadowMeshes.push(o);}const lod=o.userData.sculpture_lod;if(lod==='near')near.push(o);else if(lod==='far'){far.push(o);o.visible=false;}});root.add(detail);
  // The native materials identify actual luminous surfaces, so the glow and
@@ -602,7 +613,7 @@ function d3SculptureScenery(kind,o){
  root.updateMatrixWorld(true);const luminous=new THREE.Box3();
  detail.traverseVisible(q=>{if(q.isMesh&&q.material.emissive?.getHex()&&q.material.emissiveIntensity>.08){if(!q.geometry.boundingBox)q.geometry.computeBoundingBox();if(q.geometry.boundingBox)luminous.union(q.geometry.boundingBox.clone().applyMatrix4(q.matrixWorld));}});
  const emitter=luminous.isEmpty()?null:luminous.getCenter(new THREE.Vector3());
- d3Shadow(root,91,63);root.userData={...meta,visualHeight,sculptureLandmark:name,shadowMeshes,near,far,lod:'near',emitter};root.rotation.copy(legacy.rotation);root.scale.copy(legacy.scale);d3LandmarkPool(root,kind,o.index);return root;
+ d3Shadow(root,91,63);root.userData={...meta,visualHeight,visualWidth,visualDepth,sculptureLandmark:name,shadowMeshes,near,far,lod:'near',emitter};root.rotation.copy(legacy.rotation);root.scale.copy(legacy.scale);d3LandmarkPool(root,kind,o.index);return root;
 }
 const D3_UNDERSTORY=['fern_patch','fungal_patch','mossy_shards','exposed_roots','fallen_bark','ruined_fragment'];
 const D3_UNDERSTORY_SIZES=[[53,23,45],[30,19,26],[26,8,17],[41,8,29],[36,7,18],[30,8,22]];
@@ -670,7 +681,7 @@ function d3SculptureShadowPass(d,w,h,active){
  if(d.sculptureShadows!==on){
   d.sculptureShadows=on;d.renderer.shadowMap.enabled=on;d.renderer.shadowMap.type=THREE.PCFSoftShadowMap;
   d.sun.castShadow=on;d.floor.receiveShadow=on;d.floor.material.needsUpdate=true;
-  if(on){d.renderer.shadowMap.autoUpdate=false;d.renderer.shadowMap.needsUpdate=true;d.sun.shadow.mapSize.set(1024,1024);d.sun.shadow.bias=-.0004;d.sun.shadow.normalBias=.93;d.sun.shadow.radius=1.7;d.scene.add(d.sun.target);}
+  if(on){d.renderer.shadowMap.autoUpdate=false;d.renderer.shadowMap.needsUpdate=true;d.sun.shadow.mapSize.set(1024,1024);d.sun.shadow.bias=-.0004;d.sun.shadow.normalBias=.54;d.sun.shadow.radius=1.7;d.scene.add(d.sun.target);}
   else {d.renderer.shadowMap.autoUpdate=true;d.sun.position.set(-360,600,-250);d.sun.target.position.set(0,0,0);}
  }
  if(!on)return;
@@ -680,7 +691,8 @@ function d3SculptureShadowPass(d,w,h,active){
  const z=game.camY*DELVE_3D_Z,span=Math.max(w,h*DELVE_3D_Z)*.66+115,cam=d.sun.shadow.camera;
  d.sun.position.set(game.camX-410,470,z+315);d.sun.target.position.set(game.camX,0,z);d.sun.target.updateMatrixWorld();
  if(cam.left!==-span){cam.left=-span;cam.right=span;cam.top=span;cam.bottom=-span;cam.near=20;cam.far=1250;cam.updateProjectionMatrix();}
- const closest=(models,n)=>new Set([...models].filter(m=>m.userData.shadowMeshes?.length&&!m.userData.occluding).sort((a,b)=>a.position.distanceToSquared(d.player.position)-b.position.distanceToSquared(d.player.position)).slice(0,n));
+ const shadowDistance=m=>Math.max(0,m.position.distanceTo(d.player.position)-Math.max(m.userData.visualWidth||0,m.userData.visualDepth||0)*.32*m.scale.x);
+ const closest=(models,n)=>new Set([...models].filter(m=>m.userData.shadowMeshes?.length&&!m.userData.occluding).sort((a,b)=>shadowDistance(a)-shadowDistance(b)).slice(0,n));
  const actors=closest(d.actorMap.values(),budget.shadows),props=closest(d.propMap.values(),budget.propShadows);
  for(const m of [d.player,...d.actorMap.values(),...d.propMap.values()]){
   if(!m)continue;const cast=m===d.player||actors.has(m)||props.has(m);
