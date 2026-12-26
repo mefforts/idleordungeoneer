@@ -24,7 +24,7 @@ function fixture(){
  await call('seed',0);await call('open');assert.equal(await p.locator('#beginDelveVow').count(),0);assert.equal(await call('replay',5),false);
  await call('seed',5);await call('open');assert.ok(await p.locator('#beginDelveVow').isVisible());assert.equal(await p.locator('[data-vow-bit="1"]').getAttribute('aria-pressed'),'true');
  await p.screenshot({path:rt.resultsDir+'/guardian-oaths-mobile.png'});await p.click('#beginDelveVow');
- let s=await state();assert.equal(s.floor,5);assert.equal(s.cleared,5);assert.equal(s.vow.mask,3);assert.equal(s.auto,true);assert.equal(s.engaged,false);assert.equal(await p.locator('#autoBattleToggle').isDisabled(),true);
+ let s=await state();assert.equal(s.floor,5);assert.equal(s.cleared,5);assert.equal(s.vow.mask,3);assert.equal(s.auto,true);assert.equal(s.engaged,false);assert.equal(await p.locator('#autoBattleToggle').isDisabled(),true);assert.equal(await p.locator('#autoBattleModeLabel').innerText(),'Crown Trial');assert.equal(await p.locator('#autoBattleRate').innerText(),'Manual only');assert.equal(await p.locator('#autoBattleStatus').innerText(),'Unbroken intact');assert.equal(await p.locator('#autoBattleNext').innerText(),'Dashes 0/12');await p.screenshot({path:rt.resultsDir+'/guardian-oaths-active.png'});
  assert.equal(await call('hit',true),false);assert.equal((await state()).vow.damage,0);
  assert.equal(await call('dash',1),1);assert.equal(await call('dash',2,false),1);
  assert.equal(await call('hit',false),true);assert.equal((await state()).vow.damageBroken,true);
