@@ -218,22 +218,41 @@ def strip(name,points,widths,bone,base=NIGHT,highlight=BLUE,twist=None,normal=(0
  for a,b in zip(boundary,boundary[1:]+boundary[:1]):F.append((a,b,b+n,a+n))
  return mesh(name,V,F,SILK(),W,C,UV)
 def wing(name,root,outline,normal,bone,base=NIGHT,accent=VIO,pattern=0):
- # True folded, closed wing. The distinctive outer silhouette is supplied
- # as a hand-shaped contour; separate vein paths reinforce the membrane.
- r=Vector(root);pts=[Vector(p) for p in outline];no=Vector(normal).normalized();V=[];F=[];C=[];UV=[];n=len(pts);rings=11
+ # Four true closed pinions. Preserve original artist-controlled
+ # pointed silhouette, with actual curved scallops between contour
+ # handles, a rich ocellus and fine directional painted membranes.
+ r=Vector(root);handles=[Vector(p) for p in outline];no=Vector(normal).normalized()
+ samples=4;pts=[];indices=[]
+ for j in range(len(handles)):
+  A,B,C,D=[handles[(j+k)%len(handles)] for k in (-1,0,1,2)]
+  for i in range(samples):
+   u=i/samples;cat=.5*(2*B+(-A+C)*u+(2*A-5*B+4*C-D)*u*u+(-A+3*B-3*C+D)*u*u*u)
+   # Keep the point controls sharp at the most distal apex.
+   pts.append(B.lerp(C,u)*.33+cat*.67);indices.append(j+u)
+ V=[];F=[];C=[];UV=[];n=len(pts);rings=23
+ maxx=max(abs(p.x-r.x) for p in handles);zlo=min(p.z-r.z for p in handles);zhi=max(p.z-r.z for p in handles)
  for back in (False,True):
   for i in range(rings):
-   t=max(.006,i/(rings-1))
+   t=max(.004,i/(rings-1))
    for j,p in enumerate(pts):
-    a=j/n*2*pi;fold=.052*sin(pi*t)*(.65+.35*cos(j*.9+pattern))
+    idx=indices[j];a=idx/len(handles)*2*pi;fold=.052*sin(pi*t)*(.65+.35*cos(idx*.9+pattern))
     q=r+(p-r)*t+no*(fold+(.004 if back else -.004))
     V.append(tuple(q));UV.append((j/n,t))
-    # Dark leading edge, cobalt midfield, violet distal spots with a
-    # star-shaped light-pigment center. Patterns are actual vertex color.
-    wingc=mix(base,accent,.34+.35*gauss(t,.72,.25)*(.7+.3*sin(a*3+pattern)))
-    ring=gauss(t,.79+.05*sin(a*3),.075)*(.4+.6*cos(a*2+pattern)**6)
-    vein=.12*gauss(t,.42,.25)*(1+cos(a*5))
-    C.append(grade(mix(wingc,BLUE,ring*.54+vein),(.70+.32*sin(pi*t)+.24*gauss(t,1,.09))*(.82 if back else 1)))
+    x=abs(q.x-r.x)/maxx;z=((q.z-r.z)-zlo)/max(.01,zhi-zlo)
+    # Designed ocellus: deep iris, lilac chased ring and asymmetric
+    # ivory star. Smaller secondary flecks repeat the visual language.
+    cx,cz=(.70,.67) if pattern<.3 else (.70,.50)
+    uu=(x-cx)/(.18 if pattern<.3 else .21);vv=(z-cz)/.22
+    rr=sqrt(uu*uu+vv*vv);theta=math.atan2(vv,uu)
+    star=.25+.21*abs(cos(theta*2))**7
+    wingc=mix(base,accent,.43+.30*gauss(t,.70,.29)*(.75+.25*sin(a*3+pattern)))
+    wingc=mix(wingc,'#141c38',.54*gauss(t,.99,.12)+.40*gauss(rr,1.05,.23))
+    wingc=mix(wingc,TEAL,.49*gauss(rr,.72,.14)+.18*gauss(t,.51,.16)*abs(cos(a*5))**5)
+    wingc=mix(wingc,'#222b4d',.79*gauss(rr,.34,.30))
+    wingc=mix(wingc,IVORY,.78*smooth((star-rr)/.15))
+    for fx,fz,sz in ((.46,.41,.043),(.58,.28,.031),(.86,.48,.033)):
+     d=sqrt(((x-fx)*.95)**2+((z-fz)*.66)**2);wingc=mix(wingc,BLUE,.50*gauss(d,0,sz))
+    C.append(grade(wingc,(.70+.31*sin(pi*t)+.14*gauss(t,.84,.10))*(.82 if back else 1)))
  nlayer=n*rings
  for back in (False,True):
   off=nlayer if back else 0
