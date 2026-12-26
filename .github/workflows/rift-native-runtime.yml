@@ -1,0 +1,129 @@
+name: Firmament native creature runtime integration review
+on:
+  push:
+    branches: [studio-rift-runtime]
+    paths: ['.github/workflows/rift-native-runtime.yml']
+permissions:
+  contents: write
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    outputs:
+      sha: ${{ steps.publish.outputs.sha }}
+      html_sha: ${{ steps.publish.outputs.html_sha }}
+      online_sha: ${{ steps.publish.outputs.online_sha }}
+    steps:
+      - uses: actions/checkout@v4
+        with: {fetch-depth: 0}
+      - uses: actions/setup-node@v4
+        with: {node-version: '22'}
+      - uses: actions/setup-python@v5
+        with: {python-version: '3.12'}
+      - run: python -m pip install numpy Pillow
+      - name: Integrate only exact native and runtime-reviewed source
+        run: |
+          git checkout --detach 3f9d1260404e1ede1b83211d15f69abdf5d13252
+          git checkout 673b507d305e4db0501cb72db2d22d1ec8b94161 -- src/combat-sculpture.js src/combat-3d.js scripts/sync-systems.cjs scripts/pack-sculpture.py tests/3d-sculpture.cjs tests/online-build.cjs tests/bestiary-inspection.cjs tests/rift-bestiary.cjs package.json
+          git checkout ab1a0fde6b961b7f593847b8c136bc485d0e9557 -- art/rift-bestiary
+          git reset HEAD -- art/rift-bestiary/runtime-review.glb
+          mv art/rift-bestiary/runtime-review.glb /tmp/riftCreatures.glb
+          npm ci
+          python scripts/pack-sculpture.py --add riftCreatures /tmp/riftCreatures.glb
+          python scripts/compact-sculpture.py riftCreatures
+          python scripts/pack-sculpture-streams.py riftCreatures
+          python scripts/share-sculpture-images.py
+          python - <<'PY'
+          from pathlib import Path
+          import json,subprocess
+          old=json.loads(subprocess.check_output(['git','show','3f9d1260404e1ede1b83211d15f69abdf5d13252:assets/sculpture/manifest.json']))
+          new=json.loads(Path('assets/sculpture/manifest.json').read_text())
+          assert set(new)==set(old)|{'riftCreatures'}
+          for k in old:assert old[k]['restoredSha256']==new[k]['restoredSha256'],k
+          assert new['riftCreatures']['triangles']<138000 and len(new['riftCreatures']['clips'])==18
+          assert new['riftCreatures']['bytes']<7_000_000,new['riftCreatures']
+          print('Firmament catalog bytes',new['riftCreatures']['bytes'],'exact unchanged catalogs',len(old))
+          PY
+      - name: Rebuild and independently verify exact embedded meshes and scripts
+        run: |
+          npm run build
+          NODE_OPTIONS=--max-old-space-size=4096 node tests/shared-sculpture-images.cjs
+          NODE_OPTIONS=--max-old-space-size=4096 node tests/3d-sculpture.cjs
+          node tests/3d-render-budget.cjs
+          node tests/environment-composition.cjs
+          node tests/auto-tactics.cjs
+          npm run check:balance
+      - name: Stage exact integrated test build, not a live release
+        id: publish
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add src/{combat-3d.js,combat-sculpture.js} scripts/{sync-systems.cjs,pack-sculpture.py} tests/{3d-sculpture.cjs,online-build.cjs,bestiary-inspection.cjs,rift-bestiary.cjs} package.json art/rift-bestiary assets/sculpture index.html online.html
+          git diff --cached --check
+          git diff --cached --stat
+          git commit -m "Original Firmament creature runtime integration and native clips — independent review"
+          sha=$(git rev-parse HEAD)
+          git push origin "$sha:refs/heads/rift-runtime-review-${{ github.run_number }}"
+          echo "sha=$sha" >> "$GITHUB_OUTPUT"
+          echo "html_sha=$(sha256sum index.html | cut -d' ' -f1)" >> "$GITHUB_OUTPUT"
+          echo "online_sha=$(sha256sum online.html | cut -d' ' -f1)" >> "$GITHUB_OUTPUT"
+  browser:
+    needs: build
+    strategy:
+      fail-fast: false
+      max-parallel: 6
+      matrix:
+        test: [rift-bestiary,3d-sculpture-browser,bestiary-inspection,online-build,adaptive-framing,terrain-patina,organic-motion,ember-bestiary,auto-battle]
+    runs-on: ubuntu-latest
+    timeout-minutes: 16
+    steps:
+      - uses: actions/checkout@v4
+        with: {ref: "${{ needs.build.outputs.sha }}"}
+      - uses: actions/setup-node@v4
+        with: {node-version: '22'}
+      - run: npm ci
+      - run: npx playwright install --with-deps chromium
+      - run: |
+          echo '${{ needs.build.outputs.html_sha }}  index.html' | sha256sum -c -
+          echo '${{ needs.build.outputs.online_sha }}  online.html' | sha256sum -c -
+          export CHROMIUM_PATH="$(node -p "require('playwright').chromium.executablePath()")"
+          NODE_OPTIONS=--max-old-space-size=4096 node tests/${{ matrix.test }}.cjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: firmament-${{ matrix.test }}
+          path: test-results/
+          if-no-files-found: ignore
+  review:
+    needs: [build,browser]
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with: {ref: "${{ needs.build.outputs.sha }}"}
+      - uses: actions/download-artifact@v4
+        with: {pattern: 'firmament-*',path: /tmp/firmament-review}
+      - uses: actions/setup-python@v5
+        with: {python-version: '3.12'}
+      - run: python -m pip install Pillow
+      - name: Publish real runtime phone imagery only to review branch
+        run: |
+          mkdir -p art/rift-bestiary/review-mobile
+          python - <<'PY'
+          from pathlib import Path
+          from PIL import Image
+          p=Path('art/rift-bestiary/review-mobile')
+          for f in Path('/tmp/firmament-review').rglob('*'):
+              if f.suffix.lower() not in ('.png','.jpg','.jpeg'):continue
+              if 'rift' not in f.name.lower() and 'firmament' not in f.name.lower():continue
+              Image.open(f).convert('RGB').save(p/(f.stem+'.jpg'),quality=88,optimize=True)
+          assert len(list(p.glob('*.jpg')))>=2
+          PY
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add art/rift-bestiary/review-mobile
+          git diff --cached --check
+          git commit -m "Actual mobile native Firmament combat and inspection imagery"
+          sha=$(git rev-parse HEAD)
+          git push origin "$sha:refs/heads/rift-view-review-${{ github.run_number }}"
+          echo "Verified review: $sha"
