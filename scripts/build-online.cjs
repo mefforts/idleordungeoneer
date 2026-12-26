@@ -55,8 +55,32 @@ replaceOnce("  const gltf=await new THREE.SculptureLoader().parseAsync(d3Sculptu
   const gltf=await new THREE.SculptureLoader().parseAsync(d3SculptureRestore(packed),'');`);
 replaceOnce("  const tex=await new THREE.TextureLoader().loadAsync('data:image/jpeg;base64,'+d3SculptureEncoded(key));","  const tex=await d3OnlineFloorTexture(key);");
 replaceOnce('</head>','<meta name="idle-dungeoneer-edition" content="online-on-demand">\n</head>');
+// Many classic icons, portraits and station backgrounds have an exact
+// corresponding authoring image in assets/. Reuse that file rather than
+// embedding a second copy in the hosted HTML. Keep all unmatched data URLs
+// embedded so the two editions cannot diverge or lose original artwork.
+const fileBySha=new Map();
+function scan(dir){
+ for(const name of fs.readdirSync(dir)){
+  const f=path.join(dir,name),stat=fs.statSync(f);
+  if(stat.isDirectory()){scan(f);continue;}
+  if(!/\.(png|jpe?g|webp|gif|svg)$/i.test(name)||stat.size<8192)continue;
+  const b=fs.readFileSync(f),h=sha(b),url=path.relative(root,f).split(path.sep).map(encodeURIComponent).join('/');
+  if(!fileBySha.has(h)||url.length<fileBySha.get(h).length)fileBySha.set(h,url);
+ }
+}
+scan(path.join(root,'assets'));
+const artwork=new Set();let embeddedImages=0,externalizedImages=0,imageBytesRemoved=0;
+html=html.replace(/data:image\/(?:png|jpeg|webp|gif|svg\+xml);base64,([A-Za-z0-9+/=]{10924,})/g,(uri,encoded)=>{
+ embeddedImages++;
+ const b=Buffer.from(encoded,'base64'),h=sha(b),p=fileBySha.get(h);
+ if(!p)return uri;
+ const url=p+'?sha='+h;artwork.add(h);externalizedImages++;imageBytesRemoved+=Buffer.byteLength(uri)-Buffer.byteLength(url);
+ return url;
+});
+console.log('Exact hosted artwork reuse',JSON.stringify({embeddedImages,externalizedImages,distinct:artwork.size,bytesRemoved:imageBytesRemoved}));
 const online=Buffer.from(html,'utf8');
 assert(online.length<Buffer.byteLength(source)*.72,'online edition did not achieve meaningful reduction');
 assert(!html.includes('type="application/octet-stream"'),'Unexpected large embedded 3D asset');
 fs.writeFileSync(path.join(root,'online.html'),online);
-console.log('Online edition',JSON.stringify({standalone:Buffer.byteLength(source),online:online.length,removed,assets:Object.keys(assets).length,initialBytesSaved:Buffer.byteLength(source)-online.length,originalRootUnchanged:true,sha256:sha(online)}));
+console.log('Online edition',JSON.stringify({standalone:Buffer.byteLength(source),online:online.length,removed,assets:Object.keys(assets).length,initialBytesSaved:Buffer.byteLength(source)-online.length,originalRootUnchanged:true,artworkFiles:artwork.size,sha256:sha(online)}));
