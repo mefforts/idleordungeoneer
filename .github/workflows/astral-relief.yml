@@ -1,4 +1,4 @@
-name: Native Firmament relief review
+name: Native Firmament relief review (refined pigment)
 on:
   push:
     branches: [studio-astral-reliefs]
