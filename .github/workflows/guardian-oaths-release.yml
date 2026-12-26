@@ -1,0 +1,153 @@
+name: Guardian Oaths staged release
+on:
+  push:
+    branches: [release-studio-12-16-6]
+    paths: ['.github/workflows/guardian-oaths-release.yml']
+permissions:
+  contents: write
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    outputs:
+      sha: ${{ steps.publish.outputs.sha }}
+      html_sha: ${{ steps.publish.outputs.html_sha }}
+      zip_sha: ${{ steps.publish.outputs.zip_sha }}
+      online_sha: ${{ steps.publish.outputs.online_sha }}
+    steps:
+      - uses: actions/checkout@v4
+        with: {fetch-depth: 0}
+      - uses: actions/setup-node@v4
+        with: {node-version: '22'}
+      - uses: actions/setup-python@v5
+        with: {python-version: '3.12'}
+      - name: Merge reviewed trial, framing and ink surface shading over Porcelain Crown
+        run: |
+          git checkout --detach 522218b69ed6591d99d2904bcb84703bcf618f12
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git checkout f2eef2765fdf05ee40f36d90228247ffc4490512 -- src/{delve-vows.js,delve-vows.css,delve-travel.js,delve-update.js,zone-progression.js,zone-shop.js,auto-battle.js} tests/delve-vows.cjs
+          git checkout 5de8df15fec199a1d3d9a607a4f73cf7d2fb5479 -- src/{combat-camera.js,presentation.js} tests/combat-camera.cjs
+          git show cbfdc0afea5a8eeef719d0ba2e1426e5:src/combat-sculpture.js > /tmp/ink.js
+          python - <<'PY'
+          from pathlib import Path
+          p=Path('src/combat-sculpture.js');s=p.read_text();ref=Path('/tmp/ink.js').read_text()
+          a='function d3SculptureActorLight(';b='function d3SculptureHero('
+          assert s.count(a)==s.count(b)==ref.count(a)==ref.count(b)==1
+          p.write_text(s[:s.index(a)]+ref[ref.index(a):ref.index(b)]+s[s.index(b):])
+          p=Path('scripts/sync-systems.cjs');s=p.read_text()
+          for a,b in [("'guide-rules','auto-battle','combat-3d'","'guide-rules','delve-vows','auto-battle','combat-3d'"),("'combat-environment-3d','combat-sculpture'].map","'combat-environment-3d','combat-sculpture','combat-camera'].map"),("'workshop-update','auto-battle'].map","'workshop-update','auto-battle','delve-vows'].map")]:
+              assert s.count(a)==1,a;s=s.replace(a,b)
+          p.write_text(s)
+          PY
+          npm ci
+      - name: Document the optional trials, earned auto speed and camera
+        run: |
+          npm version 12.16.6 --no-git-tag-version --ignore-scripts
+          python - <<'PY'
+          from pathlib import Path
+          import json
+          p=Path('README.md');s=p.read_text()
+          before='**Current build: 12.16.5 Blackglass — Porcelain Crown.**'
+          assert s.count(before)==1
+          s=s.replace(before,'**Current build: 12.16.6 Blackglass — Guardian Oaths.**')
+          marker='**Porcelain Crown:**'
+          note='**Guardian Oaths:** After clearing a zone, replay its guardian floor as a manual trial. Unbroken requires taking no actual damage; Measured allows at most twelve successful dashes across the floor. Fulfill both in the same run for that zone’s Crown Seal and a one-time +1 percentage point of auto speed, up to +5 total. Personal best combat times persist, repeat clears do not compound the bonus, and normal replay loot is retained. An unfinished trial is not restored as completed. Settings now offer Tactical, Closer (1.18×), and Close detail (1.32×) camera framing; projection and ground cues remain aligned, the original simulation viewport is restored after each render, and skilling is unchanged. Detailed creature/adventurer materials have softer cel-value bands, richer chromatic shadows and narrow fitted ink edges with no extra geometry or draw calls.\n\n'
+          assert s.count(marker)==1;p.write_text(s.replace(marker,note+marker))
+          p=Path('SCULPTURE_ART.md')
+          p.write_text(p.read_text()+'''
+          ## Guardian Oaths
+
+          Combat detailed PBR materials retain the authored textures and real lights but blend the surface albedo into broad soft cel-value bands. Slight chromatic shadow separation and a narrow normal-dependent ink edge improve small-silhouette readability, without additional geometry or a second render pass. Equipment inspection retains its previous studio treatment. The optional closer orthographic combat framing applies uniformly to WebGL and the 2D overlay; draw-time viewport extents are restored before any simulation step. The original tactical framing remains the default.
+          '''.replace('\n          ','\n'))
+          p=Path('package.json');d=json.loads(p.read_text())
+          d['scripts']['test']+=' && node tests/delve-vows.cjs && node tests/combat-camera.cjs'
+          p.write_text(json.dumps(d,indent=2)+'\n')
+          PY
+      - name: Build both exact editions and test archive
+        run: |
+          npm run build
+          python scripts/package-release.py
+          unzip -t downloads/Idle_or_Dungeoneer_Latest.zip
+          node tests/auto-tactics.cjs
+          node tests/3d-render-budget.cjs
+          node tests/environment-composition.cjs
+          node tests/coherent-lighting.cjs
+          node tests/3d-terrain.cjs
+          npm run check:balance
+      - name: Stage only reviewed changes and immutable candidate
+        id: publish
+        run: |
+          git add README.md SCULPTURE_ART.md package.json package-lock.json index.html online.html downloads/Idle_or_Dungeoneer_Latest.zip
+          git add src/{delve-vows.js,delve-vows.css,delve-travel.js,delve-update.js,zone-progression.js,zone-shop.js,auto-battle.js,combat-camera.js,presentation.js,combat-sculpture.js} scripts/sync-systems.cjs tests/{delve-vows.cjs,combat-camera.cjs}
+          git diff --cached --check
+          git diff --cached --stat
+          python - <<'PY'
+          import os,subprocess
+          paths=subprocess.check_output(['git','diff','--cached','--name-only','-z']).decode().split('\0')
+          for p in filter(None,paths):
+              assert os.path.isfile(p) and os.path.getsize(p)<100_000_000,p
+              assert not any(x in p.lower() for x in ['.env','credential','secret','private','save-export','diagnostic']),p
+          PY
+          if git diff --cached --name-only | grep -E '(^|/)\.github/'; then exit 1; fi
+          git commit -m "Blackglass 12.16.6 Guardian Oaths — active trials, ink shading and closer framing"
+          sha=$(git rev-parse HEAD)
+          git push origin "$sha:refs/heads/guardian-oaths-candidate-${{ github.run_number }}"
+          echo "sha=$sha" >> "$GITHUB_OUTPUT"
+          echo "html_sha=$(sha256sum index.html | cut -d' ' -f1)" >> "$GITHUB_OUTPUT"
+          echo "zip_sha=$(sha256sum downloads/Idle_or_Dungeoneer_Latest.zip | cut -d' ' -f1)" >> "$GITHUB_OUTPUT"
+          echo "online_sha=$(sha256sum online.html | cut -d' ' -f1)" >> "$GITHUB_OUTPUT"
+  browser:
+    needs: build
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with: {ref: "${{ needs.build.outputs.sha }}"}
+      - uses: actions/setup-node@v4
+        with: {node-version: '22'}
+      - run: npm ci
+      - run: npx playwright install --with-deps chromium
+      - run: |
+          echo '${{ needs.build.outputs.html_sha }}  index.html' | sha256sum -c -
+          echo '${{ needs.build.outputs.online_sha }}  online.html' | sha256sum -c -
+          export CHROMIUM_PATH="$(node -p "require('playwright').chromium.executablePath()")"
+          NODE_OPTIONS=--max-old-space-size=4096 node tests/combat-camera.cjs
+          NODE_OPTIONS=--max-old-space-size=4096 node tests/3d-sculpture-browser.cjs
+          NODE_OPTIONS=--max-old-space-size=4096 node tests/3d-wardrobe.cjs
+          NODE_OPTIONS=--max-old-space-size=4096 node tests/bestiary-inspection.cjs
+          NODE_OPTIONS=--max-old-space-size=4096 node tests/online-build.cjs
+  gameplay:
+    needs: build
+    runs-on: ubuntu-latest
+    timeout-minutes: 22
+    steps:
+      - uses: actions/checkout@v4
+        with: {ref: "${{ needs.build.outputs.sha }}"}
+      - uses: actions/setup-node@v4
+        with: {node-version: '22'}
+      - run: npm ci
+      - run: npx playwright install --with-deps chromium
+      - run: |
+          echo '${{ needs.build.outputs.zip_sha }}  downloads/Idle_or_Dungeoneer_Latest.zip' | sha256sum -c -
+          export CHROMIUM_PATH="$(node -p "require('playwright').chromium.executablePath()")"
+          NODE_OPTIONS=--max-old-space-size=4096 node tests/delve-vows.cjs
+          NODE_OPTIONS=--max-old-space-size=4096 node tests/auto-battle.cjs
+          NODE_OPTIONS=--max-old-space-size=4096 node tests/delve-travel.cjs
+          NODE_OPTIONS=--max-old-space-size=4096 node tests/zone-depths.cjs
+          NODE_OPTIONS=--max-old-space-size=4096 node tests/gestures.cjs
+          NODE_OPTIONS=--max-old-space-size=4096 node tests/offscreen-threats.cjs
+          NODE_OPTIONS=--max-old-space-size=4096 node tests/presentation.cjs
+          NODE_OPTIONS=--max-old-space-size=4096 node tests/current-experience.cjs
+  ready:
+    needs: [build,browser,gameplay]
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with: {ref: "${{ needs.build.outputs.sha }}"}
+      - run: |
+          echo '${{ needs.build.outputs.html_sha }}  index.html' | sha256sum -c -
+          echo '${{ needs.build.outputs.online_sha }}  online.html' | sha256sum -c -
+          echo '${{ needs.build.outputs.zip_sha }}  downloads/Idle_or_Dungeoneer_Latest.zip' | sha256sum -c -
+          unzip -t downloads/Idle_or_Dungeoneer_Latest.zip
+          git push origin "${{ needs.build.outputs.sha }}:refs/heads/guardian-oaths-ready-${{ github.run_number }}"
