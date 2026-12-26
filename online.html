@@ -33,7 +33,7 @@ html.game-loading #app{visibility:hidden!important}
   <meta name="theme-color" content="#29251f" />
   <meta name="description" content="Idle or Dungeoneer: a survival dungeon and idle crafting RPG." />
   <title>Idle or Dungeoneer — Living Skills</title>
-<meta name="idle-dungeoneer-build" content="12.16.5">
+<meta name="idle-dungeoneer-build" content="12.16.6">
 <script id="combatThreeLibrary">/*
 The MIT License
 
@@ -7969,6 +7969,25 @@ body.blessing-choices-open .elite-reward-choices{gap:9px}body.blessing-choices-o
 .auto-tactics-settings select{max-width:48%;min-height:44px;padding:6px 8px;border:1px solid #a98d5e88;border-radius:8px;background:#202b2a;color:#f0deae;font:600 .85rem system-ui}
 .auto-doctrine-note{margin:0;padding:0 12px 10px;color:#adbdaf;font-size:.76rem;line-height:1.4}
 
+/* Clear manual-only trial choices in the existing Delve drawer. */
+.delve-vows{margin:0 0 18px;padding:13px;border:1px solid #81705288;border-radius:8px;background:linear-gradient(155deg,#383128f2,#1d2225f5);box-shadow:0 2px 9px #0004}
+.delve-vows header{display:flex;flex-direction:column;gap:4px;margin-bottom:10px}
+.delve-vows h4{font:500 20px Georgia;color:#f1dcb2;margin:0}
+.delve-vows header small,.vow-earn small{color:#b8b8ad;font:11px/1.45 system-ui}
+.vow-choices{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}
+.player-ui .vow-choice{display:flex;flex-direction:column;align-items:flex-start;justify-content:center;min-height:91px;gap:5px;padding:9px 10px;text-align:left;white-space:normal}
+.vow-choice[aria-pressed="true"]{border-color:#d5b26c;background:linear-gradient(140deg,#59462e,#2d2b29);color:#ffe8ba}
+.vow-choice[aria-pressed="false"]{opacity:.77}
+.vow-choice b{font:500 15px Georgia}.vow-choice small{font:11px/1.3 system-ui;color:#e1d7bd}
+.vow-choice span{font:10px system-ui;color:#b7cbb8}
+.vow-earn{margin:10px 0;display:flex;flex-direction:column;gap:4px}
+.vow-earn b{font:500 15px Georgia;color:#e0c58b}
+.delve-vows #beginDelveVow{width:100%;min-height:42px;justify-content:space-between}
+.vow-result-status{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin:8px 0}
+.vow-result-status span{font:12px system-ui;padding:6px 8px;border-radius:5px;border:1px solid currentColor}
+.vow-result-status .earned{color:#b9e7ba;background:#2c4c3888}.vow-result-status .lost{color:#eeb8ac;background:#61332988}
+.auto-battle-controls #autoBattleToggle:disabled{opacity:.55}
+
 /* END LIVING SKILLS CSS */
 </style>
 <div class="app" id="app" inert aria-hidden="true">
@@ -9257,6 +9276,10 @@ const CASTER_BOUND_MECHANICS=new Set(['briarLeash','rallyThread','orbitTransfer'
 
 const OFFSCREEN_THREATS={radius:.34,maximumRadius:180,minimumRadius:80,opacity:.18,pulsesPerSecond:.8};
 
+const DELVE_VOW_DASH_LIMIT=12,DELVE_VOW_CAP=5;
+
+let delveVowSelection=3,delveVowPending=null;
+
 const AUTO_BATTLE_MILESTONES=Object.freeze([
  {floor:0,rate:.50},{floor:1,rate:.55},{floor:5,rate:.60},{floor:15,rate:.65},
  {floor:35,rate:.70},{floor:75,rate:.75},{floor:155,rate:.80},{floor:315,rate:.85}
@@ -9370,6 +9393,8 @@ let d3Inspect=null;
 let d3InspectAngle=.28,d3InspectDrag=null,d3InspectDetail=false;
 
 let d3Bestiary=null,d3BestiarySerial=0;
+
+const DELVE_CAMERA_MODES=Object.freeze({wide:{name:'Tactical',zoom:1},closer:{name:'Closer',zoom:1.18},detail:{name:'Close detail',zoom:1.32}});
 
 function balanceDungeon(index=zoneNumber(),config=BALANCE_CONFIG){
  index=Math.max(0,Math.floor(Number(index)||0));let low=0,high=config.dungeons.length-1;
@@ -11669,12 +11694,13 @@ function renderDelveTravel(){
  }).join('')+'</div>'+((data.floor!==frontier||delveTravelZone!==lastZone)?'<button type="button" class="delve-frontier" data-delve-floor="'+frontier+'">Frontier · Zone '+(lastZone+1)+' · Floor '+floorStage(frontier)+uiIcon('arrow')+'</button>':'')+(idleSlotsUnlocked()===2&&data.idleJobs.filter(Boolean).length<2?'<button type="button" class="delve-idle-link" id="delveIdleHub">'+uiIcon('idle')+'2 idle slots'+uiIcon('chevron')+'</button>':'');
  host.querySelectorAll('[data-delve-zone]').forEach(button=>button.onclick=()=>{delveTravelZone=Number(button.dataset.delveZone);renderDelveTravel();host.querySelector('[data-delve-zone="'+delveTravelZone+'"]').focus({preventScroll:true});});
  host.querySelectorAll('[data-delve-floor]').forEach(button=>button.onclick=()=>startDelveFloor(Number(button.dataset.delveFloor)));
+ renderDelveVows(host,delveTravelZone);
  $('delveIdleHub')?.addEventListener('click',openIdleHub);host.querySelectorAll('button').forEach(bindTouchNavigation);
 }
 
 function startDelveFloor(floor){
  if(!Number.isInteger(floor)||floor<1||floor>delveFrontier())return false;
- checkpointGroundXp();closeDrawer(false);hideOverlay();data.floor=floor;data.zone=emptyZone();masteryDraft=null;startFloor();save();return true;
+ game.delveVow=null;delveVowPending=null;game.autoInterlude=null;checkpointGroundXp();closeDrawer(false);hideOverlay();data.floor=floor;data.zone=emptyZone();masteryDraft=null;startFloor();save();return true;
 }
 
 function announceZone2TravelTip(){
@@ -14768,18 +14794,112 @@ function gettingStartedGuideIcon(){return 'data:image/svg+xml,'+encodeURICompone
 
 function installCurrentGuides(){SVG_FILES['codex-game_guide.svg']=gettingStartedGuideIcon();if(!CODEX_ITEMS.some(entry=>entry.id==='game_guide'))CODEX_ITEMS.unshift({id:'game_guide',cat:'Guide',name:'Getting started',desc:'The current route through delving, skills, equipment, currencies and game time.'});}
 
+function normalizeDelveVows(){
+ const records=data.oathRecords&&typeof data.oathRecords==='object'&&!Array.isArray(data.oathRecords)?data.oathRecords:{},clean={};
+ for(const [key,value] of Object.entries(records).slice(0,1000)){
+  const f=Number(key);
+  if(!Number.isSafeInteger(f)||String(f)!==key||f<1||f>Math.min(data.cleared||0,zoneEnd(999))||zoneEnd(zoneForFloor(f))!==f||!value||typeof value!=='object')continue;
+  const entry={};
+  for(const k of ['unbroken','measured','crown']){
+   const n=Number(value[k]);if(Number.isFinite(n)&&n>0&&n<=86400)entry[k]=Math.max(.01,Math.round(n*100)/100);
+  }
+  // A crown encodes a simultaneous success, never the union of separate attempts.
+  if(entry.crown&&(!entry.unbroken||!entry.measured))delete entry.crown;
+  if(Object.keys(entry).length)clean[key]=entry;
+ }
+ data.oathRecords=clean;
+}
+
+function delveVowBonus(cleared=data.cleared){
+ let count=0;
+ for(const [key,record] of Object.entries(data.oathRecords||{})){
+  if(Number(key)<=cleared&&record?.crown&&++count>=DELVE_VOW_CAP)break;
+ }
+ return Math.min(DELVE_VOW_CAP,count)/100;
+}
+
+function delveVowClock(seconds){
+ const n=Math.max(0,Math.round(seconds||0));
+ return Math.floor(n/60)+':'+String(n%60).padStart(2,'0');
+}
+
+function delveVowName(mask){return mask===3?'Crown Trial':mask===1?'Unbroken':'Measured';}
+
+function delveVowEligible(floor){
+ return Number.isSafeInteger(floor)&&floor>=1&&floor<=Math.min(data.cleared||0,zoneEnd(999))&&zoneEnd(zoneForFloor(floor))===floor;
+}
+
+function activeDelveVow(){const v=game.delveVow;return v&&v.floor===data.floor&&game.status==='running'?v:null;}
+
+function beginDelveVow(floor,mask){
+ if(!delveVowEligible(floor)||![1,2,3].includes(mask)||eliteRewardOpen())return false;
+ checkpointGroundXp();closeDrawer(false);hideOverlay();game.autoInterlude=null;game.autoBattleDriving=false;
+ data.floor=floor;data.zone=emptyZone();masteryDraft=null;delveVowPending={floor,mask};startFloor();save();return true;
+}
+
+function noteDelveVowDamage(amount){
+ const v=activeDelveVow();if(!v||!(amount>0))return;
+ v.damage+=amount;
+ if(v.mask&1&&!v.damageBroken){v.damageBroken=true;toast('Unbroken vow lost','You can still finish this trial and earn other selected honors.');}
+}
+
+function noteDelveVowDash(){
+ const v=activeDelveVow();if(!v)return;
+ v.dashes++;
+ if(v.mask&2&&v.dashes>DELVE_VOW_DASH_LIMIT&&!v.dashBroken){v.dashBroken=true;toast('Measured vow lost','The dash allowance has been used. Continue for any remaining honor.');}
+}
+
+function delveVowStatus(v){
+ return [v.mask&1?(v.damageBroken?'Unbroken lost':'Unbroken intact'):'',v.mask&2?(v.dashBroken?'Measured lost':v.dashes+'/'+DELVE_VOW_DASH_LIMIT+' dashes'):''].filter(Boolean).join(' · ');
+}
+
+function finishDelveVow(floor){
+ const v=game.delveVow;game.delveVow=null;
+ if(!v||v.floor!==floor||!delveVowEligible(floor))return null;
+ const seconds=Math.max(.01,Math.round((game.frame-v.startFrame)*100)/100),
+  unbroken=!!(v.mask&1)&&!v.damageBroken,measured=!!(v.mask&2)&&!v.dashBroken,crown=v.mask===3&&unbroken&&measured;
+ const before=delveVowBonus(),records=data.oathRecords||(data.oathRecords={}),record=records[floor]||(records[floor]={}),newHonors=[];
+ if(seconds>86400)return {...v,seconds,unbroken:false,measured:false,crown:false,newHonors,bonus:0};
+ for(const [key,passed] of [['unbroken',unbroken],['measured',measured],['crown',crown]])if(passed){
+  if(!record[key])newHonors.push(key);
+  if(!record[key]||seconds<record[key])record[key]=seconds;
+ }
+ if(!Object.keys(record).length)delete records[floor];
+ return {...v,seconds,unbroken,measured,crown,newHonors,bonus:Math.round((delveVowBonus()-before)*100)};
+}
+
+function renderDelveVows(host,zone){
+ const floor=zoneEnd(zone);
+ if(!delveVowEligible(floor))return;
+ const record=data.oathRecords?.[floor]||{},bonus=Math.round(delveVowBonus()*100);
+ let html='<section class="delve-vows"><header><h4>Guardian Oaths</h4><small>Manual trial · '+escapeHTML(zoneFloorName(zone,zoneFloorCount(zone)))+'</small></header><div class="vow-choices">';
+ for(const [bit,key,name,description] of [[1,'unbroken','Unbroken','Take no damage.'],[2,'measured','Measured','Use at most '+DELVE_VOW_DASH_LIMIT+' dashes.']]){
+  html+='<button type="button" class="vow-choice" data-vow-bit="'+bit+'" aria-pressed="'+!!(delveVowSelection&bit)+'"><b>'+name+'</b><small>'+description+'</small><span>'+ (record[key]?'Best '+delveVowClock(record[key]):'Not yet earned')+'</span></button>';
+ }
+ html+='</div><div class="vow-earn"><b>'+(record.crown?'Crown Seal · Best '+delveVowClock(record.crown):'Crown Seal')+'</b><small>Complete both in the same run. First seal per zone adds +1 percentage point of auto speed. '+bonus+' / '+DELVE_VOW_CAP+' earned.</small></div><button type="button" id="beginDelveVow" class="primary-cta" '+(!delveVowSelection?'disabled':'')+'>'+ (delveVowSelection?'Begin '+delveVowName(delveVowSelection):'Choose an oath')+uiIcon('arrow')+'</button></section>';
+ host.querySelector('.delve-floor-list').insertAdjacentHTML('beforebegin',html);
+ host.querySelectorAll('[data-vow-bit]').forEach(button=>button.onclick=()=>{delveVowSelection^=Number(button.dataset.vowBit);renderDelveTravel();host.querySelector('[data-vow-bit="'+button.dataset.vowBit+'"]')?.focus({preventScroll:true});});
+ $('beginDelveVow').onclick=()=>beginDelveVow(floor,delveVowSelection);
+}
+
+function showDelveVowResult(v,award,essence){
+ const status=(v.mask&1?'<span class="'+(v.unbroken?'earned':'lost')+'">Unbroken · '+(v.unbroken?'fulfilled':'lost')+'</span>':'')+(v.mask&2?'<span class="'+(v.measured?'earned':'lost')+'">Measured · '+(v.measured?'fulfilled':'lost')+'</span>':'');
+ showOverlay('<div class="floor-result vow-result"><h2>'+(v.crown?(v.newHonors.includes('crown')?'Crown Seal earned':'Crown Trial fulfilled'):v.unbroken||v.measured?'Oath fulfilled':'Trial complete')+'</h2><p>'+escapeHTML(biome().name)+' · '+delveVowClock(v.seconds)+' combat time</p><div class="vow-result-status">'+status+'</div><p>'+ (v.bonus?'Auto speed increased by '+v.bonus+' percentage point.':v.crown?'Crown personal best: '+delveVowClock(data.oathRecords[v.floor].crown)+'.':'Normal guardian rewards are retained.')+'</p><div class="floor-rewards"><span>'+artHTML('coins')+'+'+award+'</span><span>'+artHTML('essence')+'+'+essence+'</span></div><button type="button" class="primary-cta" id="vowRetry">Retry '+delveVowName(v.mask)+uiIcon('arrow')+'</button><button type="button" class="secondary-cta" id="vowReturn">Return to frontier</button></div>','floor-clear-overlay');
+ $('vowRetry').onclick=()=>beginDelveVow(v.floor,v.mask);$('vowReturn').onclick=()=>startDelveFloor(delveFrontier());
+}
+
 function autoBattleProfile(){const key=data.autoBattleProfile,profile=Object.hasOwn(AUTO_BATTLE_PROFILES,key)?AUTO_BATTLE_PROFILES[key]:null;return profile&&data.cleared>=profile.floor?profile:AUTO_BATTLE_PROFILES.balanced;}
 
-function normalizeAutoBattle(){data.autoBattle=data.autoBattle===true;const profile=Object.hasOwn(AUTO_BATTLE_PROFILES,data.autoBattleProfile)?AUTO_BATTLE_PROFILES[data.autoBattleProfile]:null;if(!profile||data.cleared<profile.floor)data.autoBattleProfile='balanced';}
+function normalizeAutoBattle(){normalizeDelveVows();data.autoBattle=data.autoBattle===true;const profile=Object.hasOwn(AUTO_BATTLE_PROFILES,data.autoBattleProfile)?AUTO_BATTLE_PROFILES[data.autoBattleProfile]:null;if(!profile||data.cleared<profile.floor)data.autoBattleProfile='balanced';}
 
 function renderAutoBattleSettings(root){
  const section=document.createElement('section');section.className='settings-group auto-tactics-settings';
  const current=autoBattleProfile(),next=Object.values(AUTO_BATTLE_PROFILES).find(p=>p.floor>data.cleared);
- section.innerHTML='<div class="settings-item"><div><strong>Auto delve doctrine</strong><small id="autoDoctrineDescription">'+current.desc+'</small></div><select id="autoDoctrine" aria-label="Auto delve doctrine">'+Object.entries(AUTO_BATTLE_PROFILES).map(([id,p])=>'<option value="'+id+'" '+(p.floor>data.cleared?'disabled':'')+' '+(p===current?'selected':'')+'>'+p.name+(p.floor>data.cleared?' · floor '+p.floor:'')+'</option>').join('')+'</select></div><p class="auto-doctrine-note">'+(next?next.name+' unlocks after floor '+next.floor+'. ':'All doctrines unlocked. ')+'Doctrines change decisions, not combat stats.</p>';
+ section.innerHTML='<div class="settings-item"><div><strong>Auto delve doctrine</strong><small id="autoDoctrineDescription">'+current.desc+'</small></div><select id="autoDoctrine" aria-label="Auto delve doctrine">'+Object.entries(AUTO_BATTLE_PROFILES).map(([id,p])=>'<option value="'+id+'" '+(p.floor>data.cleared?'disabled':'')+' '+(p===current?'selected':'')+'>'+p.name+(p.floor>data.cleared?' · floor '+p.floor:'')+'</option>').join('')+'</select></div><p class="auto-doctrine-note">'+(next?next.name+' unlocks after floor '+next.floor+'. ':'All doctrines unlocked. ')+'Doctrines change decisions, not combat stats. Guardian Oaths grant up to +5 percentage points of auto speed.</p>';
  root.append(section);const select=section.querySelector('#autoDoctrine');select.onchange=()=>{const next=AUTO_BATTLE_PROFILES[select.value];if(next&&next.floor<=data.cleared){data.autoBattleProfile=select.value;game.autoDecision=null;section.querySelector('#autoDoctrineDescription').textContent=next.desc;save();}};
 }
 
-function autoBattleRate(cleared=data.cleared){return AUTO_BATTLE_MILESTONES.filter(t=>cleared>=t.floor).at(-1)?.rate||.5;}
+function autoBattleRate(cleared=data.cleared){return Math.round(((AUTO_BATTLE_MILESTONES.filter(t=>cleared>=t.floor).at(-1)?.rate||.5)+delveVowBonus(cleared))*100)/100;}
 
 function autoBattleNext(){return AUTO_BATTLE_MILESTONES.find(t=>t.floor>data.cleared);}
 
@@ -14790,7 +14910,7 @@ function autoBattleManualInput(){
 }
 
 function autoBattleEngaged(){
- return data.autoBattle===true&&game.scene==='combat'&&game.status==='running'&&!game.manualPaused&&!game.menuPaused&&!game.customizing&&!drawerKind&&!document.hidden&&$('overlay').classList.contains('hidden')&&tourIndex<0&&!autoBattleManualInput();
+ return !activeDelveVow()&&data.autoBattle===true&&game.scene==='combat'&&game.status==='running'&&!game.manualPaused&&!game.menuPaused&&!game.customizing&&!drawerKind&&!document.hidden&&$('overlay').classList.contains('hidden')&&tourIndex<0&&!autoBattleManualInput();
 }
 
 function autoBattleOutOfAmmo(){const key=ammunitionResource();return !!key&&ammunitionCharge(key)<=0&&(data[key]||0)<1;}
@@ -15092,7 +15212,7 @@ function autoBattleChooseBoon(drop){
 
 function installAutoBattleUI(){
  const stage=$('stageWrap');if($('autoBattleControls'))return;
- stage.insertAdjacentHTML('beforeend','<div id="autoBattleControls" class="auto-battle-controls hidden"><button type="button" id="autoBattleToggle" aria-pressed="false"><span class="auto-orbit" aria-hidden="true">◉</span><span><b>Auto delve</b><small id="autoBattleRate">0.5×</small></span></button><div class="auto-battle-info"><b id="autoBattleStatus">Manual</b><small id="autoBattleNext"></small></div><button type="button" id="combatViewToggle" aria-label="Toggle 3D combat view" aria-pressed="true">3D</button><button type="button" id="sculptureViewToggle" aria-label="Toggle detailed 3D character models" aria-pressed="true">HD</button></div>');
+ stage.insertAdjacentHTML('beforeend','<div id="autoBattleControls" class="auto-battle-controls hidden"><button type="button" id="autoBattleToggle" aria-pressed="false"><span class="auto-orbit" aria-hidden="true">◉</span><span><b id="autoBattleModeLabel">Auto delve</b><small id="autoBattleRate">0.5×</small></span></button><div class="auto-battle-info"><b id="autoBattleStatus">Manual</b><small id="autoBattleNext"></small></div><button type="button" id="combatViewToggle" aria-label="Toggle 3D combat view" aria-pressed="true">3D</button><button type="button" id="sculptureViewToggle" aria-label="Toggle detailed 3D character models" aria-pressed="true">HD</button></div>');
  $('autoBattleToggle').onclick=()=>{data.autoBattle=data.autoBattle!==true;game.autoDecision=null;if(!data.autoBattle)cancelAutoInterlude();else{game.autoManualUntil=0;toast('Auto delve enabled','Move or dash to take over. Idle combat uses '+autoBattleRate()+'× speed.');}save();refreshAutoBattleUI();};
  $('combatViewToggle').onclick=()=>{data.combatView3D=data.combatView3D===false;save();refreshAutoBattleUI();};
  $('sculptureViewToggle').onclick=()=>{data.sculptureDetail=data.sculptureDetail===false;save();refreshAutoBattleUI();};
@@ -15105,12 +15225,12 @@ function refreshAutoBattleUI(){
  const host=$('autoBattleControls');if(!host)return;
  const visible=game.scene==='combat'&&(game.status==='running'||!!game.autoInterlude)&&!drawerKind&&$('overlay').classList.contains('hidden')&&!game.customizing&&tourIndex<0;
  host.classList.toggle('hidden',!visible);
- const active=data.autoBattle===true,manual=active&&autoBattleManualInput(),engaged=autoBattleEngaged(),pending=game.autoInterlude,next=autoBattleNext();
- $('autoBattleToggle').setAttribute('aria-pressed',String(active));host.classList.toggle('auto-enabled',active);
- $('autoBattleRate').textContent=autoBattleRate()+'×';
+ const vow=activeDelveVow(),active=data.autoBattle===true,manual=active&&autoBattleManualInput(),engaged=autoBattleEngaged(),pending=game.autoInterlude,next=autoBattleNext();
+ $('autoBattleToggle').disabled=!!vow;$('autoBattleToggle').setAttribute('aria-pressed',String(active&&!vow));host.classList.toggle('auto-enabled',active);
+ $('autoBattleModeLabel').textContent=vow?delveVowName(vow.mask):'Auto delve';$('autoBattleRate').textContent=vow?'Manual only':autoBattleRate()+'×';
  const status=game.manualPaused?'Paused':pending?(pending.kind==='retry'?'Retry wave '+(pending.phase+1):'Next floor')+' · '+Math.ceil(pending.left)+'s':engaged&&autoBattleOutOfAmmo()?'Waiting for ammo':engaged?(game.autoDecision?.label||'Auto battling'):manual?'Manual control':active?'Standby':'Manual combat';
- $('autoBattleStatus').textContent=status;
- $('autoBattleNext').textContent=next?'Next: '+next.rate+'× after floor '+next.floor:'Max auto speed';
+ $('autoBattleStatus').textContent=vow?(vow.mask&1?(vow.damageBroken?'Unbroken lost':'Unbroken intact'):(vow.dashBroken?'Measured lost':'Measured intact')):status;
+ $('autoBattleNext').textContent=vow?(vow.mask&2?(vow.dashBroken?'Dash vow lost':'Dashes '+vow.dashes+'/'+DELVE_VOW_DASH_LIMIT):'Take no damage'):next?'Next: '+Math.round((next.rate+delveVowBonus())*100)/100+'× after floor '+next.floor:'Max frontier speed'+(delveVowBonus()<.05?' · Oaths +'+Math.round(delveVowBonus()*100)+'%':'');
  const view=$('combatViewToggle');view.textContent=data.combatView3D===false||delve3DFailed?'2D':'3D';view.setAttribute('aria-pressed',String(data.combatView3D!==false&&!delve3DFailed));const quality=$('sculptureViewToggle'),failed=!!delve3D?.sculptureFailed||D3_SCULPTURE_ASSETS.hero.state==='failed',hd=data.sculptureDetail!==false&&!failed;quality.disabled=failed;quality.classList.toggle('hidden',data.combatView3D===false||delve3DFailed);quality.textContent=hd?'HD':'Lite';quality.setAttribute('aria-pressed',String(hd));quality.title=failed?'Detailed models unavailable on this device; classic 3D remains active':hd?'Detailed 3D models; switch to lightweight classic 3D':'Classic 3D models; switch to detailed sculpture';view.title=delve3DFailed?'3D unavailable on this device; classic renderer is active':'Switch between new 3D and classic 2D combat';
 }
 
@@ -16685,19 +16805,44 @@ function d3SculptureActorLight(mat,combat=true){
  mat.onBeforeCompile=shader=>{
   const field=combat&&d3AttachStageField(shader,delve3D?.groundUniforms);
   shader.fragmentShader=shader.fragmentShader.replace('#include <opaque_fragment>', `#include <opaque_fragment>
-vec3 contourN=normalize(normal);float contourEdge=pow(1.0-clamp(dot(contourN,normalize(vViewPosition)),0.0,1.0),2.05);
+vec3 contourN=normalize(normal);float facing=clamp(dot(contourN,normalize(vViewPosition)),0.0,1.0);
+float contourEdge=pow(1.0-facing,2.05);
 float contourKey=smoothstep(-.65,.8,contourN.x+contourN.y*.75);
 float value=dot(gl_FragColor.rgb,vec3(.2126,.7152,.0722));
 float bounce=1.0-smoothstep(.018,.21,value);
-gl_FragColor.rgb+=diffuseColor.rgb*bounce*${combat?'.30':'.16'};
-${field?'gl_FragColor.rgb*=mix(vec3(1.),bgWorldLight(vCinematicWorld,groveStage,foundryStage,cryptStage,riftStage),.26);':''}
-gl_FragColor.rgb+=contourEdge*mix(vec3(.044,.083,.129),vec3(.16,.121,.074),contourKey)*${combat?'1.10':'0.82'};
-${combat?`vec3 combatLinear=max(vec3(0.0),gl_FragColor.rgb);gl_FragColor.rgb=pow(combatLinear,vec3(.96))*1.13/(1.+.22*combatLinear);`:`vec3 portraitLinear=max(vec3(0.0),gl_FragColor.rgb)*.90;
-gl_FragColor.rgb=clamp((portraitLinear*(2.51*portraitLinear+.03))/(portraitLinear*(2.43*portraitLinear+.59)+.14),0.0,1.0);`}
-
+${combat?`
+/* Broad cel values preserve painted albedo and retain the real PBR light response.
+   Use a soft transition instead of a hard step to avoid shimmer on small limbs. */
+vec3 inkAlbedo=max(vec3(0.),diffuseColor.rgb);
+vec3 directRGB=max(vec3(0.),gl_FragColor.rgb);
+float keyDot=dot(contourN,normalize(vec3(-.47,.72,.51)));
+float celLight=smoothstep(-.18,.13,keyDot);
+float celHigh=smoothstep(.49,.72,keyDot);
+vec3 paintShadow=inkAlbedo*vec3(.60,.68,.84);
+vec3 paintLight=inkAlbedo*vec3(1.46,1.30,1.14);
+vec3 paintValue=mix(paintShadow,paintLight,celLight)+inkAlbedo*.16*celHigh;
+vec3 painted=mix(directRGB,paintValue,.34);
+painted+=inkAlbedo*bounce*.33;
+float rich=dot(painted,vec3(.2126,.7152,.0722));
+painted=max(vec3(0.),mix(vec3(rich),painted,1.20));
+${field?'painted*=mix(vec3(1.),bgWorldLight(vCinematicWorld,groveStage,foundryStage,cryptStage,riftStage),.22);':''}
+/* Two narrow silhouette values: warm edge light just inside the cool ink.
+   The edge is part of the original surface, so no extra mesh draw calls. */
+float rimBand=smoothstep(.28,.48,1.-facing)*smoothstep(.0,.28,facing);
+painted+=rimBand*mix(vec3(.025,.072,.135),vec3(.21,.145,.060),contourKey)*.62;
+float ink=(1.-smoothstep(.035,.19,facing))*.68;
+vec3 inkColor=painted*.16+vec3(.008,.012,.021);
+painted=mix(painted,inkColor,ink);
+gl_FragColor.rgb=pow(max(vec3(0.),painted),vec3(.94))*1.22/(1.+.18*painted);
+`:`
+gl_FragColor.rgb+=diffuseColor.rgb*bounce*.16;
+gl_FragColor.rgb+=contourEdge*mix(vec3(.044,.083,.129),vec3(.16,.121,.074),contourKey)*.82;
+vec3 portraitLinear=max(vec3(0.0),gl_FragColor.rgb)*.90;
+gl_FragColor.rgb=clamp((portraitLinear*(2.51*portraitLinear+.03))/(portraitLinear*(2.43*portraitLinear+.59)+.14),0.0,1.0);
+`}
 `);
  };
- mat.customProgramCacheKey=()=> 'blackglass-actor-contour-v3:'+combat;mat.needsUpdate=true;
+ mat.customProgramCacheKey=()=> 'blackglass-actor-contour-v4:'+combat;mat.needsUpdate=true;
 }
 
 function d3SculptureHero(spec,combat=false){
@@ -17351,6 +17496,14 @@ async function d3OpenBestiaryInspector(entry,button){
   return true;
  }catch(_){$('bestiaryInspectStatus').textContent='Detailed model unavailable on this device.';return false;}
 }
+
+function delveCameraMode(){return Object.hasOwn(DELVE_CAMERA_MODES,data.combatFraming)?DELVE_CAMERA_MODES[data.combatFraming]:DELVE_CAMERA_MODES.wide;}
+
+function renderCombatCameraSettings(root){
+ const group=document.createElement('section');group.className='settings-group combat-framing-settings';
+ group.innerHTML='<div class="settings-item"><div><strong>Combat framing</strong><small>Closer view, same world and combat rules.</small></div><select id="combatFraming" aria-label="Combat framing">'+Object.entries(DELVE_CAMERA_MODES).map(([id,m])=>'<option value="'+id+'" '+(m===delveCameraMode()?'selected':'')+'>'+m.name+' · '+m.zoom+'×</option>').join('')+'</select></div>';
+ root.append(group);$('combatFraming').onchange=()=>{const key=$('combatFraming').value;if(!Object.hasOwn(DELVE_CAMERA_MODES,key))return;data.combatFraming=key;save();render();};
+}
 /* END LIVING SKILLS */
 const ACTIVE_INTERVAL={"mine":2.4,"forge":2.8,"wood":2.4,"fletch":2.8,"ward":2.4,"rune":2.8,"scavenge":3.5,"silverMine":3.1,"silverSmelt":3.4,"polish":3.8,"coal":3.2,"steelSmelt":3.6,"willow":3,"steelFletch":3.4,"ancientScavenge":4,"cleanAncient":3.6,"aetherWeave":3,"greaterRune":3.6,"garnetSearch":4.5,"garnetCut":4,"relicClean":4,"mithrilMine":3.8,"mithrilSmelt":4.2,"yew":3.6,"mithrilFletch":4,"verdantWeave":3.6,"verdantRune":4.2,"deepScavenge":4.6,"restoreEnchanted":4.2,"sapphireSearch":5,"sapphireCut":4.6};
 const SKILLS={"mine":{"name":"Mining","icon":"⛏","resource":"ore","item":"Iron Ore","amount":2,"xp":"miningXp","gain":9,"boostCost":{"ore":12,"gold":25},"verb":"STRIKE","pose":"mine","color":"#8fcbd4","seconds":9.6},"forge":{"name":"Smithing","icon":"⚒","resource":"bars","item":"Iron Bars","amount":1,"xp":"smithingXp","gain":13,"cost":{"ore":2},"boostCost":{"bars":6,"gold":35},"verb":"SMELT","pose":"smith","color":"#f6a45b","seconds":11.2},"wood":{"name":"Woodcutting","icon":"🪓","resource":"logs","item":"Oak Logs","amount":2,"xp":"woodXp","gain":9,"boostCost":{"logs":12,"gold":25},"verb":"CHOP","pose":"mine","color":"#a9d67a","seconds":9.6},"fletch":{"name":"Fletching","icon":"➶","resource":"arrows","item":"Arrows","amount":8,"xp":"fletchXp","gain":13,"cost":{"logs":2,"bars":1},"boostCost":{"arrows":40,"gold":35},"verb":"FLETCH","pose":"smith","color":"#e0c27b","seconds":11.2},"ward":{"name":"Warding","icon":"✧","resource":"cloth","item":"Warded Cloth","amount":2,"xp":"wardXp","gain":9,"boostCost":{"cloth":12,"gold":30},"verb":"WEAVE","pose":"cast","color":"#bc9beb","seconds":9.6},"rune":{"name":"Runecrafting","icon":"✦","resource":"runes","item":"Arcane Runes","amount":6,"xp":"runeXp","gain":13,"cost":{"cloth":2,"scraps":2},"boostCost":{"runes":30,"gold":35},"verb":"INSCRIBE","pose":"cast","color":"#80c8ef","seconds":11.2},"silverMine":{"name":"Silver Mining","icon":"◇","resource":"silverOre","item":"Silver Ore","amount":2,"xp":"miningXp","gain":10,"verb":"MINE","pose":"mine","color":"#c8d9e8","seconds":12.4},"silverSmelt":{"name":"Silver Smelting","icon":"▱","resource":"silverBars","item":"Silver Bars","amount":1,"xp":"smithingXp","gain":13,"cost":{"silverOre":2},"verb":"SMELT","pose":"smith","color":"#d8e8ff","seconds":13.6},"polish":{"name":"Gem Cutting","icon":"💎","resource":"cutOpals","item":"Cut Opal","amount":1,"xp":"artisanXp","gain":128,"cost":{"opals":1},"verb":"POLISH","pose":"smith","color":"#e5aaff","seconds":15.2},"scavenge":{"name":"Scavenging","icon":"⌕","resource":"scraps","item":"Relic Fragments","amount":1,"xp":"scavengeXp","gain":8,"verb":"SEARCH","pose":"mine","color":"#edcc83","goldGain":3,"seconds":14},"coal":{"icon":"✦","tier":2,"name":"Coal Mining","resource":"coal","item":"Coal","amount":2,"xp":"miningXp","gain":13,"verb":"MINE","pose":"mine","color":"#c0b7a3","scene":"mine","seconds":12.8},"steelSmelt":{"icon":"✦","tier":2,"name":"Steel Smithing","resource":"steelBars","item":"Steel Bars","amount":1,"xp":"smithingXp","gain":19,"cost":{"ore":2,"coal":1},"verb":"SMELT","pose":"smith","color":"#d7dfe4","scene":"forge","seconds":14.4},"willow":{"icon":"✦","tier":2,"name":"Willow Woodcutting","resource":"willowLogs","item":"Willow Logs","amount":2,"xp":"woodXp","gain":14,"verb":"CHOP","pose":"wood","color":"#b8d7a1","scene":"wood","seconds":12},"steelFletch":{"icon":"✦","tier":2,"name":"Steel Fletching","resource":"arrows","item":"Arrows","amount":12,"xp":"fletchXp","gain":19,"cost":{"willowLogs":2,"steelBars":1},"verb":"FLETCH","pose":"fletch","color":"#d0d9c0","scene":"fletch","seconds":13.6},"ancientScavenge":{"icon":"✦","tier":2,"name":"Ancient Salvaging","resource":"ancientSalvage","item":"Ancient Salvage","amount":2,"xp":"scavengeXp","gain":14,"verb":"SEARCH","pose":"scavenge","color":"#d5bb87","scene":"scavenge","goldGain":6,"seconds":16},"cleanAncient":{"icon":"✦","tier":2,"name":"Salvage Cleaning","resource":"ancientFragments","item":"Ancient Fragments","amount":2,"xp":"scavengeXp","gain":18,"cost":{"ancientSalvage":2},"verb":"CLEAN","pose":"scavenge","color":"#b6c6a0","scene":"polish","workPose":"clean","seconds":14.4},"aetherWeave":{"icon":"✦","tier":2,"name":"Runic Weaving","resource":"runicCloth","item":"Runic Cloth","amount":2,"xp":"wardXp","gain":16,"cost":{"cloth":2,"willowLogs":1},"verb":"WEAVE","pose":"ward","color":"#b5bde3","scene":"ward","seconds":12},"greaterRune":{"icon":"✦","tier":2,"name":"Greater Runecrafting","resource":"runes","item":"Arcane Runes","amount":10,"xp":"runeXp","gain":20,"cost":{"runicCloth":2,"ancientFragments":2},"verb":"INSCRIBE","pose":"rune","color":"#a4c7e8","scene":"rune","seconds":14.4},"garnetSearch":{"icon":"✦","tier":2,"name":"Garnet Prospecting","resource":"garnets","item":"Rough Garnets","amount":1,"xp":"artisanXp","gain":120,"verb":"PROSPECT","pose":"scavenge","color":"#e59b91","scene":"polish","workPose":"clean","seconds":18},"garnetCut":{"icon":"✦","tier":2,"name":"Garnet Cutting","resource":"cutGarnets","item":"Cut Garnets","amount":1,"xp":"artisanXp","gain":192,"cost":{"garnets":1},"verb":"CUT","pose":"fletch","color":"#e6a3aa","scene":"polish","seconds":16},"relicClean":{"name":"Relic Prospecting","resource":"opals","item":"Rough Opal","amount":1,"xp":"scavengeXp","gain":20,"cost":{"scraps":12},"verb":"CLEAN","pose":"clean","workPose":"clean","scene":"polish","color":"#edcc83","icon":"◇","seconds":16},"mithrilMine":{"name":"Mithril Mining","resource":"mithrilOre","item":"Mithril Ore","amount":1,"xp":"miningXp","gain":26,"tier":3,"verb":"MINE","pose":"mine","scene":"mine","color":"#88bddb","icon":"◇","seconds":15.2},"mithrilSmelt":{"name":"Mithril Smelting","resource":"mithrilBars","item":"Mithril Bar","amount":1,"xp":"smithingXp","gain":38,"tier":3,"verb":"SMELT","pose":"smith","scene":"forge","color":"#88bddb","icon":"◇","cost":{"mithrilOre":2,"coal":2},"seconds":16.8},"yew":{"name":"Yew Woodcutting","resource":"yewLogs","item":"Yew Log","amount":1,"xp":"woodXp","gain":28,"tier":3,"verb":"CHOP","pose":"wood","scene":"wood","color":"#88bddb","icon":"◇","seconds":14.4},"mithrilFletch":{"name":"Mithril Fletching","resource":"arrows","item":"Arrows","amount":18,"xp":"fletchXp","gain":38,"tier":3,"verb":"CRAFT","pose":"fletch","scene":"fletch","color":"#88bddb","icon":"◇","cost":{"yewLogs":2,"mithrilBars":1},"seconds":16},"verdantWeave":{"name":"Verdant Weaving","resource":"verdantCloth","item":"Verdant Cloth","amount":2,"xp":"wardXp","gain":32,"tier":3,"verb":"WEAVE","pose":"ward","scene":"ward","color":"#88bddb","icon":"◇","cost":{"runicCloth":2,"yewLogs":1},"seconds":14.4},"verdantRune":{"name":"Verdant Runecrafting","resource":"runes","item":"Runes","amount":16,"xp":"runeXp","gain":40,"tier":3,"verb":"INSCRIBE","pose":"rune","scene":"rune","color":"#88bddb","icon":"◇","cost":{"verdantCloth":2,"enchantedFragments":2},"seconds":16.8},"deepScavenge":{"name":"Enchanted Scavenging","resource":"enchantedSalvage","item":"Enchanted Salvage","amount":1,"xp":"scavengeXp","gain":28,"tier":3,"verb":"SEARCH","pose":"scavenge","scene":"scavenge","color":"#88bddb","icon":"◇","goldGain":10,"seconds":18.4},"restoreEnchanted":{"name":"Enchanted Restoration","resource":"enchantedFragments","item":"Enchanted Fragments","amount":2,"xp":"scavengeXp","gain":36,"tier":3,"verb":"CLEAN","pose":"clean","scene":"polish","color":"#88bddb","icon":"◇","cost":{"enchantedSalvage":2},"workPose":"clean","seconds":16.8},"sapphireSearch":{"name":"Sapphire Prospecting","resource":"sapphires","item":"Rough Sapphire","amount":1,"xp":"artisanXp","gain":240,"tier":3,"verb":"CLEAN","pose":"clean","scene":"polish","color":"#88bddb","icon":"◇","workPose":"clean","seconds":20},"sapphireCut":{"name":"Sapphire Cutting","resource":"cutSapphires","item":"Cut Sapphire","amount":1,"xp":"artisanXp","gain":384,"tier":3,"verb":"CUT","pose":"polish","scene":"polish","color":"#88bddb","icon":"◇","cost":{"sapphires":1},"seconds":18.4}};
@@ -17421,7 +17574,7 @@ const biomeLootCount=(index=biomeIndex())=>(data.biomeLoot&&data.biomeLoot[index
 const zoneStage=()=>floorStage(data.floor);
 const emptyZone=()=>zoneSnapshot();
 function normalizeZone(){normalizeZoneShopProgression();data.zone=zoneSnapshot();}
-function defaults(){return {autoBattle:false,autoBattleProfile:"balanced",skillXpCurveVersion:0,preparationEconomyVersion:1,preparationEconomyCredit:0,lootPresentationVersion:1,upgradeVouchers:{iron:0,steel:0},voucherRolls:{},lootHistory:[],timeProgressionVersion:1,timeMilestones:0,timeRates:null,legacyDungeoneeringLevel:0,zoneLayoutVersion:1,tierProgressionVersion:0,coal:0,steelBars:0,willowLogs:0,ancientSalvage:0,ancientFragments:0,garnets:0,cutGarnets:0,runicCloth:0,progressionVersion:3,firstWeaponCrafted:false,eliteSpoils:[],eliteSpoilsSequence:0,eliteBoon:null,eliteBoons:null,eliteBoonSequence:0,weaponUpgradeTipSeen:false,firstMasteryTipSeen:false,essenceEnchantTipSeen:false,combatLanguageTipSeen:false,zone2TravelTipSeen:false,masteryRewardVersion:0,earlyMasteryClaimed:false,zoneAbilityVersion:0,styles:null,tools:{},stationLevels:{},stationCredits:{},stationSaved:{},goldHighWater:45,skillsNudgeSeen:false,idleNoticeSlots:0,idleFirstAssigned:false,floor:1,cleared:0,mastery:{},biomeLoot:{},gold:45,essence:0,ore:0,bars:0,weapon:0,armor:0,enchant:0,weaponType:'sword',unlockedWeapons:['sword'],zone:null,zoneShopVersion:0,zoneShops:{},dungeonShopVersion:0,dungeonShops:{},dungeoneeringXp:0,dungeonMastery:null,miningXp:0,smithingXp:0,miningTimer:0,forgeTimer:0,logs:0,arrows:0,ammoCharges:{arrows:0,runes:0},cloth:0,runes:0,scraps:0,scavengeXp:0,scavengingXp:0,scavengeDry:0,silverOre:0,silverBars:0,opals:0,cutOpals:0,artisanXp:0,artisanDisciplineXp:0,trinkets:[],equippedRing:'',equippedRings:[],equippedAmulet:'',devSpeedUnlocked:false,devTravelUnlocked:false,delveGoldRemainder:0,woodXp:0,fletchXp:0,wardXp:0,runeXp:0,idleJobs:[],jobTimers:{},skillBoosts:{},discovered:{},tutorialSeen:false,onboardingDone:false,masteryIntroSeen:false,blacksmithXp:0,woodworkingXp:0,wardingSkillXp:0,lastSkill:'mine',skillAutoReturn:false,custom:DeepwellAvatar.normalizeCustom(),savedAt:Date.now()};}
+function defaults(){return {oathRecords:{},autoBattle:false,autoBattleProfile:"balanced",skillXpCurveVersion:0,preparationEconomyVersion:1,preparationEconomyCredit:0,lootPresentationVersion:1,upgradeVouchers:{iron:0,steel:0},voucherRolls:{},lootHistory:[],timeProgressionVersion:1,timeMilestones:0,timeRates:null,legacyDungeoneeringLevel:0,zoneLayoutVersion:1,tierProgressionVersion:0,coal:0,steelBars:0,willowLogs:0,ancientSalvage:0,ancientFragments:0,garnets:0,cutGarnets:0,runicCloth:0,progressionVersion:3,firstWeaponCrafted:false,eliteSpoils:[],eliteSpoilsSequence:0,eliteBoon:null,eliteBoons:null,eliteBoonSequence:0,weaponUpgradeTipSeen:false,firstMasteryTipSeen:false,essenceEnchantTipSeen:false,combatLanguageTipSeen:false,zone2TravelTipSeen:false,masteryRewardVersion:0,earlyMasteryClaimed:false,zoneAbilityVersion:0,styles:null,tools:{},stationLevels:{},stationCredits:{},stationSaved:{},goldHighWater:45,skillsNudgeSeen:false,idleNoticeSlots:0,idleFirstAssigned:false,floor:1,cleared:0,mastery:{},biomeLoot:{},gold:45,essence:0,ore:0,bars:0,weapon:0,armor:0,enchant:0,weaponType:'sword',unlockedWeapons:['sword'],zone:null,zoneShopVersion:0,zoneShops:{},dungeonShopVersion:0,dungeonShops:{},dungeoneeringXp:0,dungeonMastery:null,miningXp:0,smithingXp:0,miningTimer:0,forgeTimer:0,logs:0,arrows:0,ammoCharges:{arrows:0,runes:0},cloth:0,runes:0,scraps:0,scavengeXp:0,scavengingXp:0,scavengeDry:0,silverOre:0,silverBars:0,opals:0,cutOpals:0,artisanXp:0,artisanDisciplineXp:0,trinkets:[],equippedRing:'',equippedRings:[],equippedAmulet:'',devSpeedUnlocked:false,devTravelUnlocked:false,delveGoldRemainder:0,woodXp:0,fletchXp:0,wardXp:0,runeXp:0,idleJobs:[],jobTimers:{},skillBoosts:{},discovered:{},tutorialSeen:false,onboardingDone:false,masteryIntroSeen:false,blacksmithXp:0,woodworkingXp:0,wardingSkillXp:0,lastSkill:'mine',skillAutoReturn:false,custom:DeepwellAvatar.normalizeCustom(),savedAt:Date.now()};}
 let data=defaults(), offlineEarned=null;
 try { const raw=localStorage.getItem(KEY);if(raw){const saved=JSON.parse(raw);data={...defaults(),...saved,zoneLayoutVersion:Number(saved.zoneLayoutVersion)||0,timeProgressionVersion:Number(saved.timeProgressionVersion)||0,lootPresentationVersion:Number(saved.lootPresentationVersion)||0,preparationEconomyVersion:Number(saved.preparationEconomyVersion)||0};data.custom=DeepwellAvatar.normalizeCustom(saved.custom);for(const k of ['floor','cleared','gold','essence','ore','bars','weapon','armor','enchant','miningXp','smithingXp','logs','arrows','cloth','runes','scraps','scavengeXp','woodXp','fletchXp','wardXp','runeXp','silverOre','silverBars','opals','cutOpals','artisanXp'])data[k]=Math.max(0,Number(data[k])||0);data.floor=Math.max(1,Math.floor(data.floor));data.mastery=(data.mastery&&typeof data.mastery==='object')?data.mastery:{};data.biomeLoot=(data.biomeLoot&&typeof data.biomeLoot==='object')?data.biomeLoot:{};for(const [group,info] of Object.entries(DISCIPLINES)){if(saved[info.xp]===undefined)data[info.xp]=info.actions.reduce((n,k)=>n+Math.max(0,Number(saved[SKILLS[k].xp])||0),0);else data[info.xp]=Math.max(0,Number(data[info.xp])||0)}
  data.onboardingDone=saved.onboardingDone===undefined?!!saved.tutorialSeen:!!saved.onboardingDone;data.masteryIntroSeen=saved.masteryIntroSeen===undefined?Object.values(saved.mastery||{}).some(m=>(m?.earned||0)>0):!!saved.masteryIntroSeen;data.lastSkill=SKILLS[data.lastSkill]?data.lastSkill:'mine';data.skillAutoReturn=!!data.skillAutoReturn;data.trinkets=Array.isArray(saved.trinkets)?[...new Set(saved.trinkets.filter(v=>TRINKETS[v]))]:[];data.equippedRing=data.trinkets.includes(saved.equippedRing)&&TRINKETS[saved.equippedRing]?.type==='ring'?saved.equippedRing:'';data.equippedRings=(Array.isArray(saved.equippedRings)?saved.equippedRings:[saved.equippedRing]).filter((id,i,arr)=>TRINKETS[id]?.type==='ring'&&data.trinkets.includes(id)&&arr.indexOf(id)===i).slice(0,4);data.equippedRing=data.equippedRings[0]||'';data.devSpeedUnlocked=!!saved.devSpeedUnlocked;data.equippedAmulet=data.trinkets.includes(saved.equippedAmulet)&&TRINKETS[saved.equippedAmulet]?.type==='amulet'?saved.equippedAmulet:'';
@@ -17531,7 +17684,14 @@ function resetRun(){
  game.camX=game.camY=0;game.boss=null;loadFloorLoot();
 }
 function syncZone(){data.zone=zoneSnapshot();game.upgrades={...zoneShopFor().ranks};const p=dungeonProgress();game.runLevel=p.level;game.runXp=p.xp;game.requiredXp=p.required;game.pendingLevels=0;checkpointGroundXp();}
-function startFloor(){if(eliteRewardOpen())return false;game.scene='combat';game.manualPaused=game.menuPaused=false;resetRun();game.status='running';hideOverlay();setScene('combat',false);nextPhase();updatePauseHud();refreshUI();announceZone2TravelTip();}
+function startFloor(){
+ if(eliteRewardOpen())return false;
+ const prior=game.status==='dead'&&game.delveVow?.floor===data.floor?game.delveVow:null,request=delveVowPending||prior;
+ delveVowPending=null;game.scene='combat';game.manualPaused=game.menuPaused=false;resetRun();
+ game.delveVow=request&&request.floor===data.floor&&delveVowEligible(request.floor)?{floor:request.floor,mask:request.mask,startFrame:game.frame,damage:0,dashes:0,damageBroken:false,dashBroken:false}:null;
+ if(game.delveVow){game.autoBattleDriving=false;game.autoInterlude=null;}
+ game.status='running';hideOverlay();setScene('combat',false);nextPhase();updatePauseHud();refreshUI();announceZone2TravelTip();
+}
 function nextPhase(){
   const support=game.phase<5?(game.totems||[]).filter(t=>!t.destructible):[];clearEncounterState();game.totems=support;game.phase++;game.enemies=[];game.shots=[];game.hostileShots=[];game.boss=null;game.phaseKills=0;game.phaseSpawned=0;game.phaseTime=0;game.spawnTimer=.25;game.transition=0;
   if(game.phase>=6){clearFloor();return;}
@@ -17546,8 +17706,10 @@ function clearFloor(){
  collectAllGroundLoot();
  game.status='clear';game.phase=6;const floor=data.floor,clearedZone=zoneNumber(),clearedStage=zoneStage(),clearedName=biome().name,award=grantDelveGold(delveGoldReward('floor',floor)),essence=2+Math.floor(floor/2);
  game.lastClearedZone=clearedZone;game.lastClearedFloor=floor;data.essence+=essence;codexDiscover('permanent_essence');data.cleared=Math.max(data.cleared,floor);const beforeLevel=data.timeMilestones;normalizeTimeProgression();syncZone();if(data.timeMilestones>beforeLevel)toast('Dungeoneering '+dungeonProgress().level,'1 point earned · choose Delving or Skilling in the Dungeon Shop.');
+ const oath=finishDelveVow(floor);
  const frontier=Math.max(1,data.cleared+1),replay=floor<frontier-1,ending=isZoneFinal();
- data.floor=replay&&ending?zoneStart(clearedZone):floor+1;data.zone=zoneSnapshot();game.upgrades={...zoneShopFor().ranks};ensureJobs();if(ending)codexDiscover('biome_'+biomeIndex());save();
+ data.floor=oath?floor:replay&&ending?zoneStart(clearedZone):floor+1;data.zone=zoneSnapshot();game.upgrades={...zoneShopFor().ranks};ensureJobs();if(ending)codexDiscover('biome_'+biomeIndex());save();
+ if(oath){showDelveVowResult(oath,award,essence);refreshUI();return;}
  if(game.autoBattleDriving&&data.autoBattle===true){scheduleAutoInterlude('advance');refreshUI();return;}
  const idle=floor===1&&data.cleared===1||ending&&clearedZone===0&&data.cleared===zoneEnd(0);
  showOverlay('<div class="floor-result"><h2>'+(ending?'Zone cleared':'Floor cleared')+'</h2><p>'+clearedName+' · Floor '+clearedStage+'</p>'+(floor===1&&data.cleared===1?'<p class="progression-tip">Your first idle slot is ready. Clear all five Zone 1 floors to reach Zone 2 and earn your first Mastery point: choose faster Delving or faster Skilling, including idle. Your second idle slot unlocks there too.</p>':'')+'<div class="floor-rewards"><span>'+artHTML('coins')+'+'+award+'</span><span>'+artHTML('essence')+'+'+essence+'</span>'+(data.timeMilestones>beforeLevel?'<span>'+artHTML('mastery-points')+'+1 point</span>':'')+'</div>'+(idle?'<button type="button" class="secondary-cta idle-unlock-cta" id="selectIdleTask">'+uiIcon('idle')+'Select idle task</button>':'')+'<button type="button" class="secondary-cta" id="clearZoneShop">'+artHTML('zone-shop')+(masteryFor().points?'Choose game time · '+masteryFor().points+' point'+(masteryFor().points===1?'':'s'):'Dungeon Shop')+'</button><button type="button" class="primary-cta" id="nextFloor">Continue'+uiIcon('arrow')+'</button></div>','floor-clear-overlay');
@@ -17581,7 +17743,7 @@ function hurt(amount,options={}){
  if(options.eliteHit&&(options.eliteHit.playerHurtUntil??-Infinity)>game.frame)return false;
  if(options.eliteHit)options.eliteHit.playerHurtUntil=game.frame+ENCOUNTER_DAMAGE.hitWindow;
  const defense=Math.max(0,1-styleStats().guardPercent/100)*Math.max(0,1-trinketBonus('guard'))*Math.max(0,1-vigorDamageReduction())*Math.max(0,1-.02*waveRank('ward'))*(data.weaponType==='shield'?.72:1)*eliteBoonValue('protection'),damage=amount*incomingDamageScale()*Math.max(1-BALANCE_CONFIG.combat.maximumDamageReduction,defense);
- p.hp-=damage;if(!options.dot){p.hitPose=.26;p.invuln=Math.max(p.invuln,ENCOUNTER_DAMAGE.hitWindow);p.hitInvuln=ENCOUNTER_DAMAGE.hitWindow;game.shake=6;floater(p.x,p.y-31,'-'+Math.ceil(damage),'#ffb5a5');burst(p.x,p.y,5,'#fa8b87');}else{p.dotDamage=(p.dotDamage||0)+damage;if(game.frame>=(p.dotDisplayAt||0)){floater(p.x,p.y-31,'-'+Math.ceil(p.dotDamage),'#ffc184');p.dotDamage=0;p.dotDisplayAt=game.frame+.6;burst(p.x,p.y,2,'#e79762');}}if(p.hp<=0){p.hp=0;die();}return true;
+ noteDelveVowDamage(damage);p.hp-=damage;if(!options.dot){p.hitPose=.26;p.invuln=Math.max(p.invuln,ENCOUNTER_DAMAGE.hitWindow);p.hitInvuln=ENCOUNTER_DAMAGE.hitWindow;game.shake=6;floater(p.x,p.y-31,'-'+Math.ceil(damage),'#ffb5a5');burst(p.x,p.y,5,'#fa8b87');}else{p.dotDamage=(p.dotDamage||0)+damage;if(game.frame>=(p.dotDisplayAt||0)){floater(p.x,p.y-31,'-'+Math.ceil(p.dotDamage),'#ffc184');p.dotDamage=0;p.dotDisplayAt=game.frame+.6;burst(p.x,p.y,2,'#e79762');}}if(p.hp<=0){p.hp=0;die();}return true;
 }
 function onKill(e){
  if(!game.enemies.includes(e))return;spawnGraveEcho(e);clearOwnerMechanics(e);flushBurnDamage(e);game.enemies.splice(game.enemies.indexOf(e),1);if(e.summoned){burst(e.x,e.y,6,combatTheme('shield').color);completeSummonCleanup();return;}
@@ -17656,7 +17818,7 @@ function attack(){
 }
 function dash(){
  const p=game.player;if(game.status!=='running'||p.dashCooldown>0)return;let x=p.vx,y=p.vy;if(!x&&!y){x=1;y=0;}
- p.dashSerial=(p.dashSerial||0)+1;p.dashTime=.22;p.dashCooldown=3.2;p.dashGuard=DASH_COUNTERS.guard;p.invuln=Math.max(p.invuln,DASH_COUNTERS.guard);p.dashDX=x;p.dashDY=y;burst(p.x,p.y,12,'#a6dfbf');
+ noteDelveVowDash();p.dashSerial=(p.dashSerial||0)+1;p.dashTime=.22;p.dashCooldown=3.2;p.dashGuard=DASH_COUNTERS.guard;p.invuln=Math.max(p.invuln,DASH_COUNTERS.guard);p.dashDX=x;p.dashDY=y;burst(p.x,p.y,12,'#a6dfbf');
 }
 function tickCombat(dt){if(eliteRewardOpen())return;const p=game.player,playerFrom=encounterFoot(p);let dashing=p.dashTime>0;game.frame+=dt;game.phaseTime+=dt;game.runSeconds+=dt;p.invuln=Math.max(0,p.invuln-dt);p.hitInvuln=Math.max(0,(p.hitInvuln||0)-dt);p.dashCooldown=Math.max(0,p.dashCooldown-dt);p.dashGuard=Math.max(0,(p.dashGuard||0)-dt);
  tickMechanicDirector();tickEliteBoon(dt);tickEliteLinks(dt);p.attackPose=Math.max(0,p.attackPose-dt);p.hitPose=Math.max(0,p.hitPose-dt);let dx=(game.keys.KeyD||game.keys.ArrowRight?1:0)-(game.keys.KeyA||game.keys.ArrowLeft?1:0),dy=(game.keys.KeyS||game.keys.ArrowDown?1:0)-(game.keys.KeyW||game.keys.ArrowUp?1:0);
@@ -18014,9 +18176,16 @@ function drawRoomIllustrations(key,w,h,t){
 }
 function drawSkillRoom(w,h,key){drawWorkstationScene(w,h,key);}
 function render(){
- const w=game.viewWidth,h=game.viewHeight;if(!w||!h)return;ctx.setTransform(canvas.width/w,0,0,canvas.width/w,0,0);ctx.clearRect(0,0,w,h);
- if(game.scene==='combat')drawCombat(w,h);else{hideDelve3D();drawWorkstationScene(w,h,game.scene);}
- // A restrained vignette keeps the center clear without muddying the artwork.
+ const baseW=game.viewWidth,baseH=game.viewHeight;if(!baseW||!baseH)return;
+ const combat=game.scene==='combat',zoom=combat?delveCameraMode().zoom:1,w=baseW/zoom,h=baseH/zoom;
+ ctx.setTransform(canvas.width/w,0,0,canvas.width/w,0,0);ctx.clearRect(0,0,w,h);
+ if(combat){
+  // Presentation helpers that anchor threats and labels to viewport bounds
+  // need the actual visible rectangle. Restore the simulation values before
+  // another update can run, including when the renderer throws.
+  game.viewWidth=w;game.viewHeight=h;
+  try{drawCombat(w,h);}finally{game.viewWidth=baseW;game.viewHeight=baseH;}
+ }else{hideDelve3D();drawWorkstationScene(w,h,game.scene);}
  const g=ctx.createRadialGradient(w*.5,h*.45,Math.min(w,h)*.3,w*.5,h*.5,Math.max(w,h)*.8);g.addColorStop(0,'#07191e00');g.addColorStop(1,'#071c2c66');quad(0,0,w,h,g);
  if(drawerKind==='gear')drawAvatarPreview();
 }
@@ -18317,7 +18486,7 @@ function renderSettingsDrawer(){
  const mastery=$('settingsMastery'),codes=$('settingsCodes'),code=$('codeEntry'),tour=$('settingsTour'),help=$('settingsHelp'),exp=$('settingsExport'),imp=$('settingsImport'),file=$('settingsImportFile'),reset=$('settingsReset');
  mastery.innerHTML=artHTML('mastery-points')+'<span>Dungeoneering Mastery</span>'+uiIcon(masteryUnlocked()?'chevron':'lock');mastery.dataset.hint=masteryUnlocked()?'Dungeoneering Mastery':'Reach Zone 2';codes.innerHTML=uiIcon('spark')+'<span>Redeem code</span>'+uiIcon('chevron');help.innerHTML=uiIcon('book')+'<span>Controls</span>'+uiIcon('chevron');tour.innerHTML=uiIcon('eye')+'<span>Show tips</span>'+uiIcon('chevron');exp.innerHTML=uiIcon('export')+'<span>Backup/Export</span>';imp.innerHTML=uiIcon('import')+'<span>Restore</span>';reset.innerHTML=uiIcon('close')+'<span>Reset progress</span>';reset.onclick=()=>{$('resetButton').click();if(!data.tutorialSeen&&game.status==='ready'){closeDrawer();intro();}};$('codeFeedback').textContent='';
  const nodes=[motion,resume,appearance,mastery,help,tour,codes,code,exp,imp,file,reset];for(const node of nodes)node.remove();root.replaceChildren();
- const general=document.createElement('section');general.className='settings-group';general.append(motion,resume,appearance);root.append(general);renderAutoBattleSettings(root);
+ const general=document.createElement('section');general.className='settings-group';general.append(motion,resume,appearance);root.append(general);renderAutoBattleSettings(root);renderCombatCameraSettings(root);
  const controls=document.createElement('section');controls.id='hudSettings';controls.className='hud-settings';root.append(controls);renderHudSettings();
  const actions=document.createElement('section');actions.className='settings-actions';actions.append(mastery,help,tour,codes,code);root.append(actions);
  const save=document.createElement('section');save.className='settings-save';save.innerHTML='<div class="compact-section-title"><h3>Save</h3></div><div class="save-actions"></div>';save.querySelector('.save-actions').append(exp,imp);save.append(file,reset);root.append(save);root.insertAdjacentHTML('beforeend',recentMessagesHtml());refreshTestTravel();
