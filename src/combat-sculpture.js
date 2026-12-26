@@ -352,6 +352,7 @@ function d3FacePose(g,t,effort=0,wince=0,still=false,dead=false){
    encounter, attack timer, hitbox or movement controller. */
 function d3CreatureGait(u,e,t,still,nominal=75){
  const previous=u.gait,dt=previous?t-previous.time:0;
+ if(previous&&dt===0&&!still){previous.x=e.x;previous.y=e.y;return previous;}
  const valid=previous&&dt>0&&dt<.4&&Number.isFinite(e.x)&&Number.isFinite(e.y);
  const distance=valid?Math.hypot(e.x-previous.x,e.y-previous.y):0;
  if(!previous||!valid||distance>Math.max(80,dt*400)||still){
@@ -371,6 +372,7 @@ function d3CreatureGait(u,e,t,still,nominal=75){
 }
 function d3CreatureFacing(u,desired,t,immediate){
  const previous=u.turn,dt=previous?t-previous.time:0;
+ if(previous&&dt===0&&!immediate){u.body.rotation.y=previous.yaw;return;}
  if(!previous||!(dt>0&&dt<.4)||immediate){
   u.turn={time:t,yaw:desired};u.body.rotation.y=desired;return;
  }
