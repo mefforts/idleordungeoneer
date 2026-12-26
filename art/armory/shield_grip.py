@@ -69,6 +69,13 @@ print('HANDLE SOLVED',best,p,flush=True);assert best<.005,(best,p)
 c,a,r=line(p);left,right=[Vector(c+a*u) for u in (-.063,.063)]
 # Find actual native shield body so mounts do not float above the inner leaf.
 pose('Armory • shield stance',0)
+# Forearm axis is measured from the actual shield stance. Existing straps
+# were separated from the panel; rebuild them as one properly attached brace.
+for name,phase in [('Armory • shield stance',0),('Armory • shield advance',.5),('Armory • shield riposte',.5)]:
+ pose(name,phase)
+ I0=(rig.matrix_world@P['weapon.L'].matrix).inverted()
+ print('FOREARM LOCAL',name,[(n,list(I0@rig.matrix_world@P[n].head),list(I0@rig.matrix_world@P[n].tail)) for n in ('forearm.L','hand.L','upper_arm.L')],flush=True)
+pose('Armory • shield stance',0)
 panel=[o for o in shield if not re.search('rim|rivet|strap|inlay|filigree|gem|stud|emblem',o.name,re.I)]
 assert panel;show(set(panel)|{hand});dg=bpy.context.evaluated_depsgraph_get();dg.update();I=(rig.matrix_world@P['weapon.L'].matrix).inverted()
 V=[];F=[]
