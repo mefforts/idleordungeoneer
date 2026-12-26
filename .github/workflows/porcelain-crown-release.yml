@@ -63,6 +63,13 @@ jobs:
           assert a[:2]==b[:2],(a[0],b[0],a[1]-b[1],b[1]-a[1]);assert b[2]<a[2]*1.14,(a[2],b[2])
           print('Original Sovereign rig retained',len(a[1]),'bones',a[0],'triangles',a[2],b[2])
           PY
+          python - <<'PY'
+          from pathlib import Path
+          p=Path('scripts/pack-sculpture.py');s=p.read_text()
+          old='("hero","forest","grove","guardians","understory","heroCombat","landmarks","foundry","rift","cryptCreatures")'
+          assert s.count(old)==1
+          p.write_text(s.replace(old,'("regent","hero","forest","grove","guardians","understory","heroCombat","landmarks","foundry","rift","cryptCreatures")'))
+          PY
           python scripts/pack-sculpture.py --add regent /tmp/regent-finished.glb
           python scripts/compact-sculpture.py regent
           python scripts/pack-sculpture-streams.py regent
@@ -83,7 +90,7 @@ jobs:
           p=Path('SCULPTURE_ART.md')
           p.write_text(p.read_text()+'''
           ## Porcelain Crown
-          
+
           The existing Pale Sovereign runtime GLB was losslessly restored from the current shared-image payload and imported into Blender because an editable original sculpt was not available in the tracked source. The new master is art/crypt/native/Pale-Sovereign.blend. Its original 135 joints and three action names are preserved. New porcelain inlays, chest marks and weighted fabric trim use fitted actual bind geometry and barycentric source weights. The source is a native, editable refinement of the runtime model, not the recovered original sculpt history.
           '''.replace('\n          ','\n'))
           p=Path('package.json');data=json.loads(p.read_text())
@@ -111,7 +118,7 @@ jobs:
         run: |
           git add README.md SCULPTURE_ART.md package.json package-lock.json index.html downloads/Idle_or_Dungeoneer_Latest.zip
           git add art/crypt/{recover_regent.py,refine_regent.py,review_regent.py,export_regent.py} art/crypt/native/Pale-Sovereign.blend
-          git add online.html scripts/build-online.cjs tests/online-build.cjs
+          git add online.html scripts/build-online.cjs tests/online-build.cjs scripts/pack-sculpture.py
           git add assets/sculpture/{hero,heroCombat,regent,landmarks,foundry,rift,forest,cryptCreatures,grove,guardians,understory}.glb.gz assets/sculpture/{shared-images.bin,manifest.json}
           git diff --cached --check
           git diff --cached --stat
