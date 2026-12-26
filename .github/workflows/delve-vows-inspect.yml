@@ -20,7 +20,7 @@ jobs:
           const src=[...html.matchAll(/<script(?: [^>]*)?>([\s\S]*?)<\/script>/g)].map(x=>x[1]).find(x=>x.includes('function startFloor(')&&x.includes('function hurt('))
           if(!src)throw Error('missing runtime')
           const ast=acorn.parse(src,{ecmaVersion:'latest',sourceType:'script'})
-          let functions=ast.body.filter(n=>n.type==='FunctionDeclaration').map(n=>[n.id.name,n])
+          let functions=[];function walk(n){if(!n||typeof n!=='object')return;if(n.type==='FunctionDeclaration'&&n.id)functions.push([n.id.name,n]);for(const k of Object.keys(n)){const x=n[k];if(Array.isArray(x))x.forEach(walk);else if(x&&typeof x==='object')walk(x);}}walk(ast)
           console.log('FLOOR HOOKS',functions.filter(([name,n])=>/floor|wave|win|defeat|retry|reward|complete|load|save|cleared|death|die|status|overlay|tick|update|hud|autoBattle/i.test(name)).map(([name,n])=>name+' '+(n.end-n.start)).join('; '))
           const names=['startFloor','winFloor','clearFloor','finishFloor','nextFloor','die','load','save','defaults','emptyZone','tick','update','updateHud','showOverlay','autoBattleEngaged','autoBattleClock','normalizeAutoBattle','setScene','startDelveFloor']
           for(const [name,n] of functions.filter(([name])=>names.includes(name))){
