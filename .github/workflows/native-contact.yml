@@ -1,0 +1,107 @@
+name: Native static contact geometry and grounded architecture review
+on:
+  push:
+    branches: [studio-native-contact-shadow]
+    paths: ['.github/workflows/native-contact.yml']
+permissions:
+  contents: write
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 24
+    outputs:
+      sha: ${{ steps.publish.outputs.sha }}
+      html_sha: ${{ steps.publish.outputs.html_sha }}
+    steps:
+      - uses: actions/checkout@v4
+        with: {fetch-depth: 0}
+      - uses: actions/setup-node@v4
+        with: {node-version: '22'}
+      - run: |
+          git checkout --detach c2cb5dc1300112d307c08a4c507db1f7e3f3a217
+          cp index.html /tmp/before-monumental.html
+          git checkout "$GITHUB_SHA" -- src/combat-3d.js src/combat-sculpture.js tests/native-contact.cjs
+          npm ci && npm run build
+          node tests/ground-site-frames.cjs
+          node tests/environment-composition.cjs
+          node tests/3d-render-budget.cjs
+      - name: Publish source and exact standalone build for review
+        id: publish
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add src/combat-3d.js src/combat-sculpture.js tests/native-contact.cjs index.html online.html
+          git diff --cached --check
+          git commit -m "Project static contact geometry from native lower surfaces"
+          sha=$(git rev-parse HEAD)
+          git push origin "$sha:refs/heads/native-contact-review-${{ github.run_number }}"
+          echo "sha=$sha" >> "$GITHUB_OUTPUT"
+          echo "html_sha=$(sha256sum index.html | cut -d' ' -f1)" >> "$GITHUB_OUTPUT"
+  browser:
+    needs: build
+    strategy:
+      fail-fast: false
+      matrix:
+        test: [native-contact,native-architecture,adaptive-framing,3d-sculpture-browser,online-build,terrain-patina,3d-render-budget]
+    runs-on: ubuntu-latest
+    timeout-minutes: 22
+    steps:
+      - uses: actions/checkout@v4
+        with: {ref: "${{ needs.build.outputs.sha }}",fetch-depth: 0}
+      - uses: actions/setup-node@v4
+        with: {node-version: '22'}
+      - run: npm ci
+      - run: npx playwright install --with-deps chromium
+      - run: |
+          echo '${{ needs.build.outputs.html_sha }}  index.html' | sha256sum -c -
+          export CHROMIUM_PATH="$(node -p "require('playwright').chromium.executablePath()")"
+          export NODE_OPTIONS=--max-old-space-size=4096
+          mkdir -p test-results
+          if [ '${{ matrix.test }}' = native-contact ]; then
+            git show c2cb5dc1300112d307c08a4c507db1f7e3f3a217:index.html > /tmp/terrain-before.html
+            CONTACT_REVIEW=1 CONTACT_REVIEW_HTML=/tmp/terrain-before.html CONTACT_REVIEW_VARIANT=before node tests/native-contact.cjs
+            CONTACT_REVIEW=1 CONTACT_REVIEW_VARIANT=after node tests/native-contact.cjs
+          else
+            node tests/${{ matrix.test }}.cjs
+          fi
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: native-contact-${{ matrix.test }}
+          path: test-results/
+          if-no-files-found: ignore
+  review:
+    needs: [build,browser]
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with: {ref: "${{ needs.build.outputs.sha }}"}
+      - uses: actions/download-artifact@v4
+        with: {name: native-contact-native-contact,path: /tmp/terrain}
+      - uses: actions/setup-python@v5
+        with: {python-version: '3.12'}
+      - run: python -m pip install Pillow
+      - run: |
+          mkdir -p art/review-mobile/native-contact
+          python - <<'PY'
+          from pathlib import Path
+          import shutil,json
+          out=Path('art/review-mobile/native-contact')
+          for p in Path('/tmp/terrain').rglob('*'):
+              if p.name.startswith(('before-','after-')) and p.suffix=='.jpg':shutil.copyfile(p,out/p.name)
+              if p.name.endswith('-contact.json'):shutil.copyfile(p,out/p.name)
+          assert len(list(out.glob('*.jpg')))==16
+          a=json.loads((out/'before-contact.json').read_text());b=json.loads((out/'after-contact.json').read_text());count=0
+          for old,new in zip(a,b):
+              assert old['kind']==new['kind'] and old['site']['world']==new['site']['world'] and old['site']['selected']==new['site']['selected'] and old['site']['foot']==new['site']['foot']
+              for p,q in zip(old['props'],new['props']):
+                  assert p['name']==q['name'] and p['collision']==q['collision'] and p['native']==q['native'] and p['visual']==q['visual']
+                  count+=q['contact'] is not None
+          assert count>=32,count
+          print('Actual native lower-mesh contact textures:',count,'of 48 landmarks; no gameplay or visible mesh transform changes.')
+          PY
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add art/review-mobile/native-contact
+          git commit -m "Actual mobile native geometry contact shadow evidence"
+          git push origin HEAD:refs/heads/native-contact-view-${{ github.run_number }}
