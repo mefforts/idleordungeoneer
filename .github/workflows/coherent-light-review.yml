@@ -1,0 +1,34 @@
+name: Coherent art lighting review
+on:
+  push:
+    branches: [experiment-coherent-lighting]
+    paths: ['.github/workflows/coherent-light-review.yml','src/combat-environment-3d.js','src/combat-3d.js','src/combat-sculpture.js','tests/coherent-lighting.cjs']
+permissions:
+  contents: write
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    timeout-minutes: 24
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: {node-version: '22'}
+      - run: npm ci
+      - run: npm run build
+      - run: node tests/coherent-lighting.cjs && node tests/living-atmosphere.cjs && node tests/ground-site-frames.cjs && node tests/environment-composition.cjs && node tests/3d-terrain.cjs && npm run check:balance
+      - run: npx playwright install --with-deps chromium
+      - name: Real mobile browser native actor and environment review
+        run: |
+          export CHROMIUM_PATH="$(node -p "require('playwright').chromium.executablePath()")"
+          NODE_OPTIONS=--max-old-space-size=4096 node tests/3d-sculpture-browser.cjs
+      - name: Publish actual mobile visual review
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          mkdir -p art/studio-light-review
+          cp test-results/blackglass-{overgrowth,guardians,crypt,adventurer,inspection}.png art/studio-light-review/
+          cp test-results/blackglass-approach-{0,1,2,3}-{1,2,3}.png art/studio-light-review/
+          git add art/studio-light-review/*.png
+          git diff --cached --check
+          git commit -m "Actual coherent lighting review screenshots"
+          git push origin HEAD:refs/heads/coherent-light-review-${{ github.run_number }}
