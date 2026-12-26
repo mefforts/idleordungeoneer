@@ -1,0 +1,8662 @@
+{
+  "REGENT__arms.L": [
+    {
+      "id": 0,
+      "vertices": 106,
+      "faces": 208,
+      "bounds": [
+        [
+          0.400391,
+          -0.038025,
+          0.889709
+        ],
+        [
+          0.423035,
+          -0.02179,
+          0.93335
+        ]
+      ],
+      "materials": {
+        "Regent \u2022 age-darkened articulated phalanx": 208
+      },
+      "weights": {
+        "hand.L": 1.0
+      }
+    },
+    {
+      "id": 106,
+      "vertices": 287,
+      "faces": 570,
+      "bounds": [
+        [
+          0.389038,
+          -0.057861,
+          0.892883
+        ],
+        [
+          0.463257,
+          -0.01471,
+          0.979919
+        ]
+      ],
+      "materials": {
+        "Regent \u2022 age-darkened articulated phalanx": 570
+      },
+      "weights": {
+        "hand.L": 1.0
+      }
+    },
+    {
+      "id": 393,
+      "vertices": 72,
+      "faces": 140,
+      "bounds": [
+        [
+          0.408386,
+          -0.064941,
+          0.872315
+        ],
+        [
+          0.426209,
+          -0.040344,
+          0.901001
+        ]
+      ],
+      "materials": {
+        "Regent \u2022 age-darkened articulated phalanx": 140
+      },
+      "weights": {
+        "index.01.L": 1.0
+      }
+    },
+    {
+      "id": 465,
+      "vertices": 68,
+      "faces": 132,
+      "bounds": [
+        [
+          0.415711,
+          -0.07959,
+          0.859863
+        ],
+        [
+          0.431763,
+          -0.0578,
+          0.880249
+        ]
+      ],
+      "materials": {
+        "Regent \u2022 age-darkened articulated phalanx": 132
+      },
+      "weights": {
+        "index.02.L": 1.0
+      }
+    },
+    {
+      "id": 533,
+      "vertices": 55,
+      "faces": 106,
+      "bounds": [
+        [
+          0.421692,
+          -0.089844,
+          0.855469
+        ],
+        [
+          0.434754,
+          -0.076111,
+          0.868042
+        ]
+      ],
+      "materials": {
+        "Regent \u2022 age-darkened articulated phalanx": 106
+      },
+      "weights": {
+        "index.03.L": 1.0
+      }
+    },
+    {
+      "id": 588,
+      "vertices": 68,
+      "faces": 132,
+      "bounds": [
+        [
+          0.424622,
+          -0.069214,
+          0.873047
+        ],
+        [
+          0.445557,
+          -0.040955,
+          0.905762
+        ]
+      ],
+      "materials": {
+        "Regent \u2022 age-darkened articulated phalanx": 132
+      },
+      "weights": {
+        "middle.01.L": 1.0
+      }
+    },
+    {
+      "id": 656,
+      "vertices": 68,
+      "faces": 132,
+      "bounds": [
+        [
+          0.435486,
+          -0.087097,
+          0.858215
+        ],
+        [
+          0.452454,
+          -0.061951,
+          0.881164
+        ]
+      ],
+      "materials": {
+        "Regent \u2022 age-darkened articulated phalanx": 132
+      },
+      "weights": {
+        "middle.02.L": 1.0
+      }
+    },
+    {
+      "id": 724,
+      "vertices": 56,
+      "faces": 108,
+      "bounds": [
+        [
+          0.44281,
+          -0.099793,
+          0.853943
+        ],
+        [
+          0.455261,
+          -0.083374,
+          0.866028
+        ]
+      ],
+      "materials": {
+        "Regent \u2022 age-darkened articulated phalanx": 108
+      },
+      "weights": {
+        "middle.03.L": 1.0
+      }
+    },
+    {
+      "id": 780,
+      "vertices": 68,
+      "faces": 132,
+      "bounds": [
+        [
+          0.439942,
+          -0.0672,
+          0.882935
+        ],
+        [
+          0.460571,
+          -0.041382,
+          0.912292
+        ]
+      ],
+      "materials": {
+        "Regent \u2022 age-darkened articulated phalanx": 132
+      },
+      "weights": {
+        "ring.01.L": 1.0
+      }
+    },
+    {
+      "id": 848,
+      "vertices": 64,
+      "faces": 124,
+      "bounds": [
+        [
+          0.451172,
+          -0.083313,
+          0.86969
+        ],
+        [
+          0.466919,
+          -0.060425,
+          0.890747
+        ]
+      ],
+      "materials": {
+        "Regent \u2022 age-darkened articulated phalanx": 124
+      },
+      "weights": {
+        "ring.02.L": 1.0
+      }
+    },
+    {
+      "id": 912,
+      "vertices": 55,
+      "faces": 106,
+      "bounds": [
+        [
+          0.457825,
+          -0.094727,
+          0.865662
+        ],
+        [
+          0.469605,
+          -0.079895,
+          0.877075
+        ]
+      ],
+      "materials": {
+        "Regent \u2022 age-darkened articulated phalanx": 106
+      },
+      "weights": {
+        "ring.03.L": 1.0
+      }
+    },
+    {
+      "id": 967,
+      "vertices": 66,
+      "faces": 128,
+      "bounds": [
+        [
+          0.454224,
+          -0.062134,
+          0.898071
+        ],
+        [
+          0.473145,
+          -0.04126,
+          0.921326
+        ]
+      ],
+      "materials": {
+        "Regent \u2022 age-darkened articulated phalanx": 128
+      },
+      "weights": {
+        "little.01.L": 1.0
+      }
+    },
+    {
+      "id": 1033,
+      "vertices": 64,
+      "faces": 124,
+      "bounds": [
+        [
+          0.464539,
+          -0.074585,
+          0.888
+        ],
+        [
+          0.478211,
+          -0.056091,
+          0.905334
+        ]
+      ],
+      "materials": {
+        "Regent \u2022 age-darkened articulated phalanx": 124
+      },
+      "weights": {
+        "little.02.L": 1.0
+      }
+    },
+    {
+      "id": 1097,
+      "vertices": 54,
+      "faces": 104,
+      "bounds": [
+        [
+          0.469605,
+          -0.083313,
+          0.884216
+        ],
+        [
+          0.480713,
+          -0.071594,
+          0.894958
+        ]
+      ],
+      "materials": {
+        "Regent \u2022 age-darkened articulated phalanx": 104
+      },
+      "weights": {
+        "little.03.L": 1.0
+      }
+    },
+    {
+      "id": 1151,
+      "vertices": 72,
+      "faces": 140,
+      "bounds": [
+        [
+          0.389649,
+          -0.0625,
+          0.911682
+        ],
+        [
+          0.409607,
+          -0.036316,
+          0.940308
+        ]
+      ],
+      "materials": {
+        "Regent \u2022 age-darkened articulated phalanx": 140
+      },
+      "weights": {
+        "thumb.01.L": 1.0
+      }
+    },
+    {
+      "id": 1223,
+      "vertices": 76,
+      "faces": 148,
+      "bounds": [
+        [
+          0.385986,
+          -0.076965,
+          0.89862
+        ],
+        [
+          0.410828,
+          -0.053223,
+          0.921814
+        ]
+      ],
+      "materials": {
+        "Regent \u2022 age-darkened articulated phalanx": 148
+      },
+      "weights": {
+        "thumb.02.L": 1.0
+      }
+    },
+    {
+      "id": 1299,
+      "vertices": 66,
+      "faces": 128,
+      "bounds": [
+        [
+          0.401856,
+          -0.08374,
+          0.894653
+        ],
+        [
+          0.420166,
+          -0.067932,
+          0.910522
+        ]
+      ],
+      "materials": {
+        "Regent \u2022 age-darkened articulated phalanx": 128
+      },
+      "weights": {
+        "thumb.03.L": 1.0
+      }
+    },
+    {
+      "id": 1365,
+      "vertices": 106,
+      "faces": 208,
+      "bounds": [
+        [
+          0.413025,
+          -0.037964,
+          0.89563
+        ],
+        [
+          0.43573,
+          -0.02179,
+          0.93927
+        ]
+      ],
+      "materials": {
+        "Regent \u2022 age-darkened articulated phalanx": 208
+      },
+      "weights": {
+        "hand.L": 1.0
+      }
+    },
+    {
+      "id": 1471,
+      "vertices": 106,
+      "faces": 208,
+      "bounds": [
+        [
+          0.42572,
+          -0.037964,
+          0.901611
+        ],
+        [
+          0.448425,
+          -0.02179,
+          0.945251
+        ]
+      ],
+      "materials": {
+        "Regent \u2022 age-darkened articulated phalanx": 208
+      },
+      "weights": {
+        "hand.L": 1.0
+      }
+    },
+    {
+      "id": 1577,
+      "vertices": 106,
+      "faces": 208,
+      "bounds": [
+        [
+          0.438416,
+          -0.037903,
+          0.907532
+        ],
+        [
+          0.46106,
+          -0.021729,
+          0.951172
+        ]
+      ],
+      "materials": {
+        "Regent \u2022 age-darkened articulated phalanx": 208
+      },
+      "weights": {
+        "hand.L": 1.0
+      }
+    },
+    {
+      "id": 1683,
+      "vertices": 404,
+      "faces": 804,
+      "bounds": [
+        [
+          0.157166,
+          -0.051025,
+          0.962585
+        ],
+        [
+          0.43042,
+          0.059265,
+          1.480048
+        ]
+      ],
+      "materials": {
+        "Blackiron": 804
+      },
+      "weights": {
+        "upper_arm.L": 0.559,
+        "forearm.L": 0.441
+      }
+    },
+    {
+      "id": 2087,
+      "vertices": 234,
+      "faces": 338,
+      "bounds": [
+        [
+          0.116028,
+          -0.111584,
+          1.441726
+        ],
+        [
+          0.317647,
+          -0.028259,
+          1.541556
+        ]
+      ],
+      "materials": {
+        "Blackiron": 215,
+        "Silver": 123
+      },
+      "weights": {
+        "upper_arm.L": 1.0
+      }
+    },
+    {
+      "id": 2228,
+      "vertices": 234,
+      "faces": 338,
+      "bounds": [
+        [
+          0.140991,
+          -0.109219,
+          1.39502
+        ],
+        [
+          0.342509,
+          -0.028259,
+          1.488233
+        ]
+      ],
+      "materials": {
+        "Blackiron": 215,
+        "Silver": 123
+      },
+      "weights": {
+        "upper_arm.L": 1.0
+      }
+    },
+    {
+      "id": 2369,
+      "vertices": 234,
+      "faces": 338,
+      "bounds": [
+        [
+          0.166016,
+          -0.108948,
+          1.348999
+        ],
+        [
+          0.367981,
+          -0.028259,
+          1.450786
+        ]
+      ],
+      "materials": {
+        "Blackiron": 215,
+        "Silver": 123
+      },
+      "weights": {
+        "upper_arm.L": 1.0
+      }
+    },
+    {
+      "id": 2510,
+      "vertices": 148,
+      "faces": 208,
+      "bounds": [
+        [
+          0.184993,
+          -0.027841,
+          1.466182
+        ],
+        [
+          0.37489,
+          0.037048,
+          1.620205
+        ]
+      ],
+      "materials": {
+        "Blackiron": 126,
+        "Brass": 82
+      },
+      "weights": {
+        "upper_arm.L": 1.0
+      }
+    },
+    {
+      "id": 2596,
+      "vertices": 148,
+      "faces": 208,
+      "bounds": [
+        [
+          0.199992,
+          -0.006836,
+          1.484638
+        ],
+        [
+          0.37835,
+          0.057983,
+          1.64856
+        ]
+      ],
+      "materials": {
+        "Blackiron": 126,
+        "Brass": 82
+      },
+      "weights": {
+        "upper_arm.L": 1.0
+      }
+    },
+    {
+      "id": 2682,
+      "vertices": 148,
+      "faces": 208,
+      "bounds": [
+        [
+          0.215504,
+          0.01416,
+          1.512147
+        ],
+        [
+          0.387138,
+          0.078979,
+          1.685331
+        ]
+      ],
+      "materials": {
+        "Blackiron": 126,
+        "Brass": 82
+      },
+      "weights": {
+        "upper_arm.L": 1.0
+      }
+    },
+    {
+      "id": 2768,
+      "vertices": 241,
+      "faces": 358,
+      "bounds": [
+        [
+          0.296997,
+          -0.081787,
+          1.0
+        ],
+        [
+          0.416992,
+          -0.032959,
+          1.180054
+        ]
+      ],
+      "materials": {
+        "Blackiron": 240,
+        "Silver": 118
+      },
+      "weights": {
+        "forearm.L": 1.0
+      }
+    },
+    {
+      "id": 3013,
+      "vertices": 12,
+      "faces": 4,
+      "bounds": [
+        [
+          0.128662,
+          -0.069641,
+          1.465704
+        ],
+        [
+          0.164246,
+          -0.047424,
+          1.524855
+        ]
+      ],
+      "materials": {
+        "Silver": 4
+      },
+      "weights": {
+        "upper_arm.L": 1.0
+      }
+    },
+    {
+      "id": 3025,
+      "vertices": 15,
+      "faces": 5,
+      "bounds": [
+        [
+          0.259518,
+          -0.076197,
+          1.469037
+        ],
+        [
+          0.304757,
+          -0.04972,
+          1.529327
+        ]
+      ],
+      "materials": {
+        "Silver": 5
+      },
+      "weights": {
+        "upper_arm.L": 1.0
+      }
+    },
+    {
+      "id": 3040,
+      "vertices": 30,
+      "faces": 10,
+      "bounds": [
+        [
+          0.147095,
+          -0.093987,
+          1.461101
+        ],
+        [
+          0.2141,
+          -0.069763,
+          1.522291
+        ]
+      ],
+      "materials": {
+        "Silver": 10
+      },
+      "weights": {
+        "upper_arm.L": 1.0
+      }
+    },
+    {
+      "id": 3070,
+      "vertices": 12,
+      "faces": 4,
+      "bounds": [
+        [
+          0.154663,
+          -0.093546,
+          1.472632
+        ],
+        [
+          0.192235,
+          -0.075867,
+          1.488355
+        ]
+      ],
+      "materials": {
+        "Silver": 4
+      },
+      "weights": {
+        "upper_arm.L": 1.0
+      }
+    },
+    {
+      "id": 3082,
+      "vertices": 30,
+      "faces": 10,
+      "bounds": [
+        [
+          0.229287,
+          -0.0984,
+          1.462092
+        ],
+        [
+          0.281278,
+          -0.075579,
+          1.525435
+        ]
+      ],
+      "materials": {
+        "Silver": 10
+      },
+      "weights": {
+        "upper_arm.L": 1.0
+      }
+    },
+    {
+      "id": 3112,
+      "vertices": 12,
+      "faces": 4,
+      "bounds": [
+        [
+          0.246758,
+          -0.098375,
+          1.476891
+        ],
+        [
+          0.282262,
+          -0.083106,
+          1.489449
+        ]
+      ],
+      "materials": {
+        "Silver": 4
+      },
+      "weights": {
+        "upper_arm.L": 1.0
+      }
+    },
+    {
+      "id": 3124,
+      "vertices": 6,
+      "faces": 2,
+      "bounds": [
+        [
+          0.202608,
+          -0.089605,
+          1.452879
+        ],
+        [
+          0.222265,
+          -0.076915,
+          1.530127
+        ]
+      ],
+      "materials": {
+        "Silver": 2
+      },
+      "weights": {
+        "upper_arm.L": 1.0
+      }
+    },
+    {
+      "id": 3130,
+      "vertices": 44,
+      "faces": 84,
+      "bounds": [
+        [
+          0.161377,
+          -0.069153,
+          1.467258
+        ],
+        [
+          0.166931,
+          -0.065918,
+          1.472152
+        ]
+      ],
+      "materials": {
+        "Silver": 84
+      },
+      "weights": {
+        "upper_arm.L": 1.0
+      }
+    },
+    {
+      "id": 3174,
+      "vertices": 44,
+      "faces": 84,
+      "bounds": [
+        [
+          0.147217,
+          -0.058716,
+          1.51924
+        ],
+        [
+          0.152832,
+          -0.055481,
+          1.524998
+        ]
+      ],
+      "materials": {
+        "Silver": 84
+      },
+      "weights": {
+        "upper_arm.L": 1.0
+      }
+    },
+    {
+      "id": 3218,
+      "vertices": 44,
+      "faces": 84,
+      "bounds": [
+        [
+          0.278012,
+          -0.072039,
+          1.470551
+        ],
+        [
+          0.283552,
+          -0.068498,
+          1.475339
+        ]
+      ],
+      "materials": {
+        "Silver": 84
+      },
+      "weights": {
+        "upper_arm.L": 1.0
+      }
+    },
+    {
+      "id": 3262,
+      "vertices": 45,
+      "faces": 86,
+      "bounds": [
+        [
+          0.258637,
+          -0.063226,
+          1.522632
+        ],
+        [
+          0.264476,
+          -0.059194,
+          1.529731
+        ]
+      ],
+      "materials": {
+        "Silver": 86
+      },
+      "weights": {
+        "upper_arm.L": 1.0
+      }
+    },
+    {
+      "id": 3400,
+      "vertices": 12,
+      "faces": 4,
+      "bounds": [
+        [
+          0.153626,
+          -0.069641,
+          1.421096
+        ],
+        [
+          0.189209,
+          -0.047424,
+          1.474841
+        ]
+      ],
+      "materials": {
+        "Silver": 4
+      },
+      "weights": {
+        "upper_arm.L": 1.0
+      }
+    },
+    {
+      "id": 3412,
+      "vertices": 15,
+      "faces": 5,
+      "bounds": [
+        [
+          0.281095,
+          -0.07009,
+          1.421451
+        ],
+        [
+          0.329993,
+          -0.048937,
+          1.479289
+        ]
+      ],
+      "materials": {
+        "Silver": 5
+      },
+      "weights": {
+        "upper_arm.L": 1.0
+      }
+    },
+    {
+      "id": 3427,
+      "vertices": 30,
+      "faces": 10,
+      "bounds": [
+        [
+          0.172058,
+          -0.093634,
+          1.416291
+        ],
+        [
+          0.239136,
+          -0.069795,
+          1.47178
+        ]
+      ],
+      "materials": {
+        "Silver": 10
+      },
+      "weights": {
+        "upper_arm.L": 1.0
+      }
+    },
+    {
+      "id": 3457,
+      "vertices": 12,
+      "faces": 4,
+      "bounds": [
+        [
+          0.179688,
+          -0.093269,
+          1.432321
+        ],
+        [
+          0.217285,
+          -0.075867,
+          1.443972
+        ]
+      ],
+      "materials": {
+        "Silver": 4
+      },
+      "weights": {
+        "upper_arm.L": 1.0
+      }
+    },
+    {
+      "id": 3469,
+      "vertices": 30,
+      "faces": 10,
+      "bounds": [
+        [
+          0.254456,
+          -0.093646,
+          1.416346
+        ],
+        [
+          0.305752,
+          -0.07272,
+          1.476696
+        ]
+      ],
+      "materials": {
+        "Silver": 10
+      },
+      "weights": {
+        "upper_arm.L": 1.0
+      }
+    },
+    {
+      "id": 3499,
+      "vertices": 12,
+      "faces": 4,
+      "bounds": [
+        [
+          0.272458,
+          -0.093284,
+          1.433424
+        ],
+        [
+          0.308744,
+          -0.075941,
+          1.446001
+        ]
+      ],
+      "materials": {
+        "Silver": 4
+      },
+      "weights": {
+        "upper_arm.L": 1.0
+      }
+    },
+    {
+      "id": 3511,
+      "vertices": 6,
+      "faces": 2,
+      "bounds": [
+        [
+          0.226894,
+          -0.089417,
+          1.406375
+        ],
+        [
+          0.247253,
+          -0.079255,
+          1.478601
+        ]
+      ],
+      "materials": {
+        "Silver": 2
+      },
+      "weights": {
+        "upper_arm.L": 1.0
+      }
+    },
+    {
+      "id": 3517,
+      "vertices": 46,
+      "faces": 88,
+      "bounds": [
+        [
+          0.18634,
+          -0.069153,
+          1.422807
+        ],
+        [
+          0.191956,
+          -0.065918,
+          1.42843
+        ]
+      ],
+      "materials": {
+        "Silver": 88
+      },
+      "weights": {
+        "upper_arm.L": 1.0
+      }
+    },
+    {
+      "id": 3563,
+      "vertices": 44,
+      "faces": 84,
+      "bounds": [
+        [
+          0.172241,
+          -0.058716,
+          1.469915
+        ],
+        [
+          0.177856,
+          -0.055481,
+          1.474397
+        ]
+      ],
+      "materials": {
+        "Silver": 84
+      },
+      "weights": {
+        "upper_arm.L": 1.0
+      }
+    },
+    {
+      "id": 3607,
+      "vertices": 45,
+      "faces": 86,
+      "bounds": [
+        [
+          0.303893,
+          -0.069154,
+          1.423329
+        ],
+        [
+          0.309509,
+          -0.065919,
+          1.429281
+        ]
+      ],
+      "materials": {
+        "Silver": 86
+      },
+      "weights": {
+        "upper_arm.L": 1.0
+      }
+    },
+    {
+      "id": 3652,
+      "vertices": 45,
+      "faces": 86,
+      "bounds": [
+        [
+          0.280688,
+          -0.06136,
+          1.474745
+        ],
+        [
+          0.286205,
+          -0.05774,
+          1.47958
+        ]
+      ],
+      "materials": {
+        "Silver": 86
+      },
+      "weights": {
+        "upper_arm.L": 1.0
+      }
+    },
+    {
+      "id": 3790,
+      "vertices": 12,
+      "faces": 4,
+      "bounds": [
+        [
+          0.17865,
+          -0.069641,
+          1.375061
+        ],
+        [
+          0.214233,
+          -0.047425,
+          1.433077
+        ]
+      ],
+      "materials": {
+        "Silver": 4
+      },
+      "weights": {
+        "upper_arm.L": 1.0
+      }
+    },
+    {
+      "id": 3802,
+      "vertices": 15,
+      "faces": 5,
+      "bounds": [
+        [
+          0.307369,
+          -0.069641,
+          1.375
+        ],
+        [
+          0.355347,
+          -0.047427,
+          1.434221
+        ]
+      ],
+      "materials": {
+        "Silver": 5
+      },
+      "weights": {
+        "upper_arm.L": 1.0
+      }
+    },
+    {
+      "id": 3817,
+      "vertices": 30,
+      "faces": 10,
+      "bounds": [
+        [
+          0.197083,
+          -0.093628,
+          1.370178
+        ],
+        [
+          0.26416,
+          -0.069764,
+          1.432649
+        ]
+      ],
+      "materials": {
+        "Silver": 10
+      },
+      "weights": {
+        "upper_arm.L": 1.0
+      }
+    },
+    {
+      "id": 3847,
+      "vertices": 12,
+      "faces": 4,
+      "bounds": [
+        [
+          0.204651,
+          -0.093262,
+          1.386169
+        ],
+        [
+          0.242249,
+          -0.075867,
+          1.398071
+        ]
+      ],
+      "materials": {
+        "Silver": 4
+      },
+      "weights": {
+        "upper_arm.L": 1.0
+      }
+    },
+    {
+      "id": 3859,
+      "vertices": 30,
+      "faces": 10,
+      "bounds": [
+        [
+          0.279419,
+          -0.093628,
+          1.370178
+        ],
+        [
+          0.331238,
+          -0.069764,
+          1.433303
+        ]
+      ],
+      "materials": {
+        "Silver": 10
+      },
+      "weights": {
+        "upper_arm.L": 1.0
+      }
+    },
+    {
+      "id": 3889,
+      "vertices": 12,
+      "faces": 4,
+      "bounds": [
+        [
+          0.297424,
+          -0.093262,
+          1.386169
+        ],
+        [
+          0.333801,
+          -0.075867,
+          1.398071
+        ]
+      ],
+      "materials": {
+        "Silver": 4
+      },
+      "weights": {
+        "upper_arm.L": 1.0
+      }
+    },
+    {
+      "id": 3901,
+      "vertices": 6,
+      "faces": 2,
+      "bounds": [
+        [
+          0.252314,
+          -0.089417,
+          1.360352
+        ],
+        [
+          0.272278,
+          -0.076504,
+          1.439724
+        ]
+      ],
+      "materials": {
+        "Silver": 2
+      },
+      "weights": {
+        "upper_arm.L": 1.0
+      }
+    },
+    {
+      "id": 3907,
+      "vertices": 46,
+      "faces": 88,
+      "bounds": [
+        [
+          0.211365,
+          -0.069153,
+          1.37677
+        ],
+        [
+          0.21698,
+          -0.065918,
+          1.382446
+        ]
+      ],
+      "materials": {
+        "Silver": 88
+      },
+      "weights": {
+        "upper_arm.L": 1.0
+      }
+    },
+    {
+      "id": 3953,
+      "vertices": 46,
+      "faces": 88,
+      "bounds": [
+        [
+          0.197205,
+          -0.058716,
+          1.427715
+        ],
+        [
+          0.20282,
+          -0.055481,
+          1.433368
+        ]
+      ],
+      "materials": {
+        "Silver": 88
+      },
+      "weights": {
+        "upper_arm.L": 1.0
+      }
+    },
+    {
+      "id": 3999,
+      "vertices": 45,
+      "faces": 86,
+      "bounds": [
+        [
+          0.328857,
+          -0.069153,
+          1.37677
+        ],
+        [
+          0.334473,
+          -0.065918,
+          1.382446
+        ]
+      ],
+      "materials": {
+        "Silver": 86
+      },
+      "weights": {
+        "upper_arm.L": 1.0
+      }
+    },
+    {
+      "id": 4044,
+      "vertices": 44,
+      "faces": 84,
+      "bounds": [
+        [
+          0.306822,
+          -0.058719,
+          1.428411
+        ],
+        [
+          0.312437,
+          -0.055483,
+          1.43439
+        ]
+      ],
+      "materials": {
+        "Silver": 84
+      },
+      "weights": {
+        "upper_arm.L": 1.0
+      }
+    },
+    {
+      "id": 4177,
+      "vertices": 18,
+      "faces": 6,
+      "bounds": [
+        [
+          0.302612,
+          -0.064514,
+          1.012329
+        ],
+        [
+          0.369873,
+          -0.047546,
+          1.161621
+        ]
+      ],
+      "materials": {
+        "Silver": 6
+      },
+      "weights": {
+        "forearm.L": 1.0
+      }
+    },
+    {
+      "id": 4195,
+      "vertices": 18,
+      "faces": 6,
+      "bounds": [
+        [
+          0.347717,
+          -0.064514,
+          1.012329
+        ],
+        [
+          0.413696,
+          -0.047546,
+          1.161621
+        ]
+      ],
+      "materials": {
+        "Silver": 6
+      },
+      "weights": {
+        "forearm.L": 1.0
+      }
+    },
+    {
+      "id": 4213,
+      "vertices": 30,
+      "faces": 10,
+      "bounds": [
+        [
+          0.314942,
+          -0.078735,
+          1.032776
+        ],
+        [
+          0.379212,
+          -0.059509,
+          1.153808
+        ]
+      ],
+      "materials": {
+        "Silver": 10
+      },
+      "weights": {
+        "forearm.L": 1.0
+      }
+    },
+    {
+      "id": 4243,
+      "vertices": 12,
+      "faces": 4,
+      "bounds": [
+        [
+          0.341797,
+          -0.078247,
+          1.05188
+        ],
+        [
+          0.362244,
+          -0.068665,
+          1.071289
+        ]
+      ],
+      "materials": {
+        "Silver": 4
+      },
+      "weights": {
+        "forearm.L": 1.0
+      }
+    },
+    {
+      "id": 4255,
+      "vertices": 30,
+      "faces": 10,
+      "bounds": [
+        [
+          0.346619,
+          -0.078735,
+          1.032776
+        ],
+        [
+          0.390808,
+          -0.059509,
+          1.153808
+        ]
+      ],
+      "materials": {
+        "Silver": 10
+      },
+      "weights": {
+        "forearm.L": 1.0
+      }
+    },
+    {
+      "id": 4285,
+      "vertices": 12,
+      "faces": 4,
+      "bounds": [
+        [
+          0.386292,
+          -0.078247,
+          1.05188
+        ],
+        [
+          0.401245,
+          -0.068665,
+          1.071289
+        ]
+      ],
+      "materials": {
+        "Silver": 4
+      },
+      "weights": {
+        "forearm.L": 1.0
+      }
+    },
+    {
+      "id": 4297,
+      "vertices": 6,
+      "faces": 2,
+      "bounds": [
+        [
+          0.33136,
+          -0.074158,
+          1.018066
+        ],
+        [
+          0.386841,
+          -0.061829,
+          1.16333
+        ]
+      ],
+      "materials": {
+        "Silver": 2
+      },
+      "weights": {
+        "forearm.L": 1.0
+      }
+    },
+    {
+      "id": 4365,
+      "vertices": 12,
+      "faces": 4,
+      "bounds": [
+        [
+          0.193629,
+          -0.015808,
+          1.474028
+        ],
+        [
+          0.367923,
+          0.023376,
+          1.616937
+        ]
+      ],
+      "materials": {
+        "Brass": 4
+      },
+      "weights": {
+        "upper_arm.L": 1.0
+      }
+    },
+    {
+      "id": 4377,
+      "vertices": 12,
+      "faces": 4,
+      "bounds": [
+        [
+          0.259589,
+          -0.015747,
+          1.479806
+        ],
+        [
+          0.372828,
+          0.023376,
+          1.617128
+        ]
+      ],
+      "materials": {
+        "Brass": 4
+      },
+      "weights": {
+        "upper_arm.L": 1.0
+      }
+    },
+    {
+      "id": 4451,
+      "vertices": 12,
+      "faces": 4,
+      "bounds": [
+        [
+          0.20852,
+          0.005188,
+          1.496726
+        ],
+        [
+          0.372442,
+          0.044373,
+          1.645908
+        ]
+      ],
+      "materials": {
+        "Brass": 4
+      },
+      "weights": {
+        "upper_arm.L": 1.0
+      }
+    },
+    {
+      "id": 4463,
+      "vertices": 12,
+      "faces": 4,
+      "bounds": [
+        [
+          0.275084,
+          0.005249,
+          1.503873
+        ],
+        [
+          0.377145,
+          0.044373,
+          1.645833
+        ]
+      ],
+      "materials": {
+        "Brass": 4
+      },
+      "weights": {
+        "upper_arm.L": 1.0
+      }
+    },
+    {
+      "id": 4537,
+      "vertices": 12,
+      "faces": 4,
+      "bounds": [
+        [
+          0.22426,
+          0.026184,
+          1.526491
+        ],
+        [
+          0.380421,
+          0.065369,
+          1.680073
+        ]
+      ],
+      "materials": {
+        "Brass": 4
+      },
+      "weights": {
+        "upper_arm.L": 1.0
+      }
+    },
+    {
+      "id": 4549,
+      "vertices": 12,
+      "faces": 4,
+      "bounds": [
+        [
+          0.294212,
+          0.026245,
+          1.533042
+        ],
+        [
+          0.385061,
+          0.065369,
+          1.679979
+        ]
+      ],
+      "materials": {
+        "Brass": 4
+      },
+      "weights": {
+        "upper_arm.L": 1.0
+      }
+    },
+    {
+      "id": 4561,
+      "vertices": 115,
+      "faces": 226,
+      "bounds": [
+        [
+          0.416626,
+          -0.069275,
+          0.867859
+        ],
+        [
+          0.42865,
+          -0.0578,
+          0.880005
+        ]
+      ],
+      "materials": {
+        "Regent \u2022 black cartilaginous joints": 226
+      },
+      "weights": {
+        "index.02.L": 1.0
+      }
+    },
+    {
+      "id": 4676,
+      "vertices": 115,
+      "faces": 226,
+      "bounds": [
+        [
+          0.422302,
+          -0.084167,
+          0.855774
+        ],
+        [
+          0.434326,
+          -0.072693,
+          0.86792
+        ]
+      ],
+      "materials": {
+        "Regent \u2022 black cartilaginous joints": 226
+      },
+      "weights": {
+        "index.03.L": 1.0
+      }
+    },
+    {
+      "id": 4791,
+      "vertices": 127,
+      "faces": 250,
+      "bounds": [
+        [
+          0.436524,
+          -0.073364,
+          0.868957
+        ],
+        [
+          0.447937,
+          -0.062439,
+          0.880554
+        ]
+      ],
+      "materials": {
+        "Regent \u2022 black cartilaginous joints": 250
+      },
+      "weights": {
+        "middle.02.L": 1.0
+      }
+    },
+    {
+      "id": 4918,
+      "vertices": 128,
+      "faces": 252,
+      "bounds": [
+        [
+          0.443481,
+          -0.091431,
+          0.854309
+        ],
+        [
+          0.454834,
+          -0.080505,
+          0.865845
+        ]
+      ],
+      "materials": {
+        "Regent \u2022 black cartilaginous joints": 252
+      },
+      "weights": {
+        "middle.03.L": 1.0
+      }
+    },
+    {
+      "id": 5046,
+      "vertices": 111,
+      "faces": 218,
+      "bounds": [
+        [
+          0.452149,
+          -0.071106,
+          0.879273
+        ],
+        [
+          0.462952,
+          -0.060791,
+          0.890198
+        ]
+      ],
+      "materials": {
+        "Regent \u2022 black cartilaginous joints": 218
+      },
+      "weights": {
+        "ring.02.L": 1.0
+      }
+    },
+    {
+      "id": 5157,
+      "vertices": 111,
+      "faces": 218,
+      "bounds": [
+        [
+          0.458435,
+          -0.087463,
+          0.865967
+        ],
+        [
+          0.469238,
+          -0.077087,
+          0.876953
+        ]
+      ],
+      "materials": {
+        "Regent \u2022 black cartilaginous joints": 218
+      },
+      "weights": {
+        "ring.03.L": 1.0
+      }
+    },
+    {
+      "id": 5268,
+      "vertices": 108,
+      "faces": 212,
+      "bounds": [
+        [
+          0.465332,
+          -0.065857,
+          0.894714
+        ],
+        [
+          0.475525,
+          -0.056091,
+          0.90509
+        ]
+      ],
+      "materials": {
+        "Regent \u2022 black cartilaginous joints": 212
+      },
+      "weights": {
+        "little.02.L": 1.0
+      }
+    },
+    {
+      "id": 5376,
+      "vertices": 108,
+      "faces": 212,
+      "bounds": [
+        [
+          0.470154,
+          -0.078491,
+          0.88446
+        ],
+        [
+          0.480347,
+          -0.068726,
+          0.894836
+        ]
+      ],
+      "materials": {
+        "Regent \u2022 black cartilaginous joints": 212
+      },
+      "weights": {
+        "little.03.L": 1.0
+      }
+    },
+    {
+      "id": 5484,
+      "vertices": 126,
+      "faces": 248,
+      "bounds": [
+        [
+          0.38678,
+          -0.067871,
+          0.905701
+        ],
+        [
+          0.401917,
+          -0.053406,
+          0.921081
+        ]
+      ],
+      "materials": {
+        "Regent \u2022 black cartilaginous joints": 248
+      },
+      "weights": {
+        "thumb.02.L": 1.0
+      }
+    },
+    {
+      "id": 5610,
+      "vertices": 160,
+      "faces": 316,
+      "bounds": [
+        [
+          0.39978,
+          -0.082581,
+          0.89447
+        ],
+        [
+          0.414917,
+          -0.068054,
+          0.909851
+        ]
+      ],
+      "materials": {
+        "Regent \u2022 black cartilaginous joints": 316
+      },
+      "weights": {
+        "thumb.03.L": 1.0
+      }
+    }
+  ],
+  "REGENT__arms.R": [
+    {
+      "id": 0,
+      "vertices": 106,
+      "faces": 208,
+      "bounds": [
+        [
+          -0.423035,
+          -0.038025,
+          0.889709
+        ],
+        [
+          -0.400391,
+          -0.02179,
+          0.93335
+        ]
+      ],
+      "materials": {
+        "Regent \u2022 age-darkened articulated phalanx": 208
+      },
+      "weights": {
+        "hand.R": 1.0
+      }
+    },
+    {
+      "id": 106,
+      "vertices": 285,
+      "faces": 566,
+      "bounds": [
+        [
+          -0.463257,
+          -0.057861,
+          0.892883
+        ],
+        [
+          -0.389038,
+          -0.01471,
+          0.979919
+        ]
+      ],
+      "materials": {
+        "Regent \u2022 age-darkened articulated phalanx": 566
+      },
+      "weights": {
+        "hand.R": 1.0
+      }
+    },
+    {
+      "id": 391,
+      "vertices": 72,
+      "faces": 140,
+      "bounds": [
+        [
+          -0.426209,
+          -0.064941,
+          0.872315
+        ],
+        [
+          -0.408386,
+          -0.040344,
+          0.901001
+        ]
+      ],
+      "materials": {
+        "Regent \u2022 age-darkened articulated phalanx": 140
+      },
+      "weights": {
+        "index.01.R": 1.0
+      }
+    },
+    {
+      "id": 463,
+      "vertices": 68,
+      "faces": 132,
+      "bounds": [
+        [
+          -0.431763,
+          -0.07959,
+          0.859863
+        ],
+        [
+          -0.415711,
+          -0.0578,
+          0.880249
+        ]
+      ],
+      "materials": {
+        "Regent \u2022 age-darkened articulated phalanx": 132
+      },
+      "weights": {
+        "index.02.R": 1.0
+      }
+    },
+    {
+      "id": 531,
+      "vertices": 55,
+      "faces": 106,
+      "bounds": [
+        [
+          -0.434754,
+          -0.089844,
+          0.855469
+        ],
+        [
+          -0.421692,
+          -0.076111,
+          0.868042
+        ]
+      ],
+      "materials": {
+        "Regent \u2022 age-darkened articulated phalanx": 106
+      },
+      "weights": {
+        "index.03.R": 1.0
+      }
+    },
+    {
+      "id": 586,
+      "vertices": 68,
+      "faces": 132,
+      "bounds": [
+        [
+          -0.445557,
+          -0.069214,
+          0.873047
+        ],
+        [
+          -0.424622,
+          -0.040955,
+          0.905762
+        ]
+      ],
+      "materials": {
+        "Regent \u2022 age-darkened articulated phalanx": 132
+      },
+      "weights": {
+        "middle.01.R": 1.0
+      }
+    },
+    {
+      "id": 654,
+      "vertices": 68,
+      "faces": 132,
+      "bounds": [
+        [
+          -0.452454,
+          -0.087097,
+          0.858215
+        ],
+        [
+          -0.435486,
+          -0.061951,
+          0.881164
+        ]
+      ],
+      "materials": {
+        "Regent \u2022 age-darkened articulated phalanx": 132
+      },
+      "weights": {
+        "middle.02.R": 1.0
+      }
+    },
+    {
+      "id": 722,
+      "vertices": 56,
+      "faces": 108,
+      "bounds": [
+        [
+          -0.455261,
+          -0.099793,
+          0.853943
+        ],
+        [
+          -0.44281,
+          -0.083374,
+          0.866028
+        ]
+      ],
+      "materials": {
+        "Regent \u2022 age-darkened articulated phalanx": 108
+      },
+      "weights": {
+        "middle.03.R": 1.0
+      }
+    },
+    {
+      "id": 778,
+      "vertices": 68,
+      "faces": 132,
+      "bounds": [
+        [
+          -0.460571,
+          -0.0672,
+          0.882935
+        ],
+        [
+          -0.439942,
+          -0.041382,
+          0.912292
+        ]
+      ],
+      "materials": {
+        "Regent \u2022 age-darkened articulated phalanx": 132
+      },
+      "weights": {
+        "ring.01.R": 1.0
+      }
+    },
+    {
+      "id": 846,
+      "vertices": 64,
+      "faces": 124,
+      "bounds": [
+        [
+          -0.466919,
+          -0.083313,
+          0.86969
+        ],
+        [
+          -0.451172,
+          -0.060425,
+          0.890747
+        ]
+      ],
+      "materials": {
+        "Regent \u2022 age-darkened articulated phalanx": 124
+      },
+      "weights": {
+        "ring.02.R": 1.0
+      }
+    },
+    {
+      "id": 910,
+      "vertices": 55,
+      "faces": 106,
+      "bounds": [
+        [
+          -0.469605,
+          -0.094727,
+          0.865662
+        ],
+        [
+          -0.457825,
+          -0.079895,
+          0.877075
+        ]
+      ],
+      "materials": {
+        "Regent \u2022 age-darkened articulated phalanx": 106
+      },
+      "weights": {
+        "ring.03.R": 1.0
+      }
+    },
+    {
+      "id": 965,
+      "vertices": 66,
+      "faces": 128,
+      "bounds": [
+        [
+          -0.473145,
+          -0.062134,
+          0.898071
+        ],
+        [
+          -0.454224,
+          -0.04126,
+          0.921326
+        ]
+      ],
+      "materials": {
+        "Regent \u2022 age-darkened articulated phalanx": 128
+      },
+      "weights": {
+        "little.01.R": 1.0
+      }
+    },
+    {
+      "id": 1031,
+      "vertices": 64,
+      "faces": 124,
+      "bounds": [
+        [
+          -0.478211,
+          -0.074585,
+          0.888
+        ],
+        [
+          -0.464539,
+          -0.056091,
+          0.905334
+        ]
+      ],
+      "materials": {
+        "Regent \u2022 age-darkened articulated phalanx": 124
+      },
+      "weights": {
+        "little.02.R": 1.0
+      }
+    },
+    {
+      "id": 1095,
+      "vertices": 54,
+      "faces": 104,
+      "bounds": [
+        [
+          -0.480713,
+          -0.083313,
+          0.884216
+        ],
+        [
+          -0.469605,
+          -0.071594,
+          0.894958
+        ]
+      ],
+      "materials": {
+        "Regent \u2022 age-darkened articulated phalanx": 104
+      },
+      "weights": {
+        "little.03.R": 1.0
+      }
+    },
+    {
+      "id": 1149,
+      "vertices": 72,
+      "faces": 140,
+      "bounds": [
+        [
+          -0.409607,
+          -0.0625,
+          0.911682
+        ],
+        [
+          -0.389649,
+          -0.036316,
+          0.940308
+        ]
+      ],
+      "materials": {
+        "Regent \u2022 age-darkened articulated phalanx": 140
+      },
+      "weights": {
+        "thumb.01.R": 1.0
+      }
+    },
+    {
+      "id": 1221,
+      "vertices": 76,
+      "faces": 148,
+      "bounds": [
+        [
+          -0.410828,
+          -0.076965,
+          0.89862
+        ],
+        [
+          -0.385986,
+          -0.053223,
+          0.921814
+        ]
+      ],
+      "materials": {
+        "Regent \u2022 age-darkened articulated phalanx": 148
+      },
+      "weights": {
+        "thumb.02.R": 1.0
+      }
+    },
+    {
+      "id": 1297,
+      "vertices": 65,
+      "faces": 126,
+      "bounds": [
+        [
+          -0.420166,
+          -0.08374,
+          0.894653
+        ],
+        [
+          -0.401856,
+          -0.067932,
+          0.910522
+        ]
+      ],
+      "materials": {
+        "Regent \u2022 age-darkened articulated phalanx": 126
+      },
+      "weights": {
+        "thumb.03.R": 1.0
+      }
+    },
+    {
+      "id": 1362,
+      "vertices": 106,
+      "faces": 208,
+      "bounds": [
+        [
+          -0.43573,
+          -0.037964,
+          0.89563
+        ],
+        [
+          -0.413025,
+          -0.02179,
+          0.93927
+        ]
+      ],
+      "materials": {
+        "Regent \u2022 age-darkened articulated phalanx": 208
+      },
+      "weights": {
+        "hand.R": 1.0
+      }
+    },
+    {
+      "id": 1468,
+      "vertices": 106,
+      "faces": 208,
+      "bounds": [
+        [
+          -0.448425,
+          -0.037964,
+          0.901611
+        ],
+        [
+          -0.42572,
+          -0.02179,
+          0.945251
+        ]
+      ],
+      "materials": {
+        "Regent \u2022 age-darkened articulated phalanx": 208
+      },
+      "weights": {
+        "hand.R": 1.0
+      }
+    },
+    {
+      "id": 1574,
+      "vertices": 106,
+      "faces": 208,
+      "bounds": [
+        [
+          -0.46106,
+          -0.037903,
+          0.907532
+        ],
+        [
+          -0.438416,
+          -0.021729,
+          0.951172
+        ]
+      ],
+      "materials": {
+        "Regent \u2022 age-darkened articulated phalanx": 208
+      },
+      "weights": {
+        "hand.R": 1.0
+      }
+    },
+    {
+      "id": 1680,
+      "vertices": 406,
+      "faces": 808,
+      "bounds": [
+        [
+          -0.430603,
+          -0.050964,
+          0.962585
+        ],
+        [
+          -0.157288,
+          0.059387,
+          1.474753
+        ]
+      ],
+      "materials": {
+        "Blackiron": 808
+      },
+      "weights": {
+        "upper_arm.R": 0.556,
+        "forearm.R": 0.444
+      }
+    },
+    {
+      "id": 2086,
+      "vertices": 235,
+      "faces": 340,
+      "bounds": [
+        [
+          -0.317647,
+          -0.111502,
+          1.440072
+        ],
+        [
+          -0.116028,
+          -0.028259,
+          1.540545
+        ]
+      ],
+      "materials": {
+        "Blackiron": 217,
+        "Silver": 123
+      },
+      "weights": {
+        "upper_arm.R": 1.0
+      }
+    },
+    {
+      "id": 2228,
+      "vertices": 235,
+      "faces": 340,
+      "bounds": [
+        [
+          -0.342509,
+          -0.109157,
+          1.39502
+        ],
+        [
+          -0.140991,
+          -0.028259,
+          1.484743
+        ]
+      ],
+      "materials": {
+        "Blackiron": 217,
+        "Silver": 123
+      },
+      "weights": {
+        "upper_arm.R": 1.0
+      }
+    },
+    {
+      "id": 2370,
+      "vertices": 235,
+      "faces": 340,
+      "bounds": [
+        [
+          -0.367981,
+          -0.108887,
+          1.348999
+        ],
+        [
+          -0.166016,
+          -0.028259,
+          1.446739
+        ]
+      ],
+      "materials": {
+        "Blackiron": 217,
+        "Silver": 123
+      },
+      "weights": {
+        "upper_arm.R": 1.0
+      }
+    },
+    {
+      "id": 2512,
+      "vertices": 147,
+      "faces": 208,
+      "bounds": [
+        [
+          -0.37489,
+          -0.027841,
+          1.463085
+        ],
+        [
+          -0.184993,
+          0.037048,
+          1.618495
+        ]
+      ],
+      "materials": {
+        "Blackiron": 127,
+        "Brass": 81
+      },
+      "weights": {
+        "upper_arm.R": 1.0
+      }
+    },
+    {
+      "id": 2598,
+      "vertices": 147,
+      "faces": 208,
+      "bounds": [
+        [
+          -0.37835,
+          -0.006836,
+          1.479694
+        ],
+        [
+          -0.199992,
+          0.057983,
+          1.647873
+        ]
+      ],
+      "materials": {
+        "Blackiron": 127,
+        "Brass": 81
+      },
+      "weights": {
+        "upper_arm.R": 1.0
+      }
+    },
+    {
+      "id": 2684,
+      "vertices": 147,
+      "faces": 208,
+      "bounds": [
+        [
+          -0.387138,
+          0.01416,
+          1.50567
+        ],
+        [
+          -0.215504,
+          0.078979,
+          1.685265
+        ]
+      ],
+      "materials": {
+        "Blackiron": 127,
+        "Brass": 81
+      },
+      "weights": {
+        "upper_arm.R": 1.0
+      }
+    },
+    {
+      "id": 2770,
+      "vertices": 245,
+      "faces": 364,
+      "bounds": [
+        [
+          -0.416992,
+          -0.08197,
+          1.0
+        ],
+        [
+          -0.296997,
+          -0.032959,
+          1.180054
+        ]
+      ],
+      "materials": {
+        "Blackiron": 245,
+        "Silver": 119
+      },
+      "weights": {
+        "forearm.R": 1.0
+      }
+    },
+    {
+      "id": 3018,
+      "vertices": 15,
+      "faces": 5,
+      "bounds": [
+        [
+          -0.304757,
+          -0.076197,
+          1.461578
+        ],
+        [
+          -0.259518,
+          -0.04972,
+          1.522553
+        ]
+      ],
+      "materials": {
+        "Silver": 5
+      },
+      "weights": {
+        "upper_arm.R": 1.0
+      }
+    },
+    {
+      "id": 3033,
+      "vertices": 12,
+      "faces": 4,
+      "bounds": [
+        [
+          -0.164185,
+          -0.069641,
+          1.465655
+        ],
+        [
+          -0.128601,
+          -0.047424,
+          1.524979
+        ]
+      ],
+      "materials": {
+        "Silver": 4
+      },
+      "weights": {
+        "upper_arm.R": 1.0
+      }
+    },
+    {
+      "id": 3045,
+      "vertices": 30,
+      "faces": 10,
+      "bounds": [
+        [
+          -0.281278,
+          -0.0984,
+          1.458559
+        ],
+        [
+          -0.229287,
+          -0.075579,
+          1.521057
+        ]
+      ],
+      "materials": {
+        "Silver": 10
+      },
+      "weights": {
+        "upper_arm.R": 1.0
+      }
+    },
+    {
+      "id": 3075,
+      "vertices": 12,
+      "faces": 4,
+      "bounds": [
+        [
+          -0.282262,
+          -0.098375,
+          1.470014
+        ],
+        [
+          -0.246758,
+          -0.083106,
+          1.481452
+        ]
+      ],
+      "materials": {
+        "Silver": 4
+      },
+      "weights": {
+        "upper_arm.R": 1.0
+      }
+    },
+    {
+      "id": 3087,
+      "vertices": 30,
+      "faces": 10,
+      "bounds": [
+        [
+          -0.2141,
+          -0.093987,
+          1.459209
+        ],
+        [
+          -0.147095,
+          -0.069763,
+          1.522291
+        ]
+      ],
+      "materials": {
+        "Silver": 10
+      },
+      "weights": {
+        "upper_arm.R": 1.0
+      }
+    },
+    {
+      "id": 3117,
+      "vertices": 12,
+      "faces": 4,
+      "bounds": [
+        [
+          -0.192235,
+          -0.093546,
+          1.472234
+        ],
+        [
+          -0.154663,
+          -0.075867,
+          1.488355
+        ]
+      ],
+      "materials": {
+        "Silver": 4
+      },
+      "weights": {
+        "upper_arm.R": 1.0
+      }
+    },
+    {
+      "id": 3129,
+      "vertices": 6,
+      "faces": 2,
+      "bounds": [
+        [
+          -0.225983,
+          -0.08962,
+          1.450593
+        ],
+        [
+          -0.206302,
+          -0.077155,
+          1.528865
+        ]
+      ],
+      "materials": {
+        "Silver": 2
+      },
+      "weights": {
+        "upper_arm.R": 1.0
+      }
+    },
+    {
+      "id": 3135,
+      "vertices": 44,
+      "faces": 84,
+      "bounds": [
+        [
+          -0.283552,
+          -0.072039,
+          1.462918
+        ],
+        [
+          -0.278012,
+          -0.068498,
+          1.467413
+        ]
+      ],
+      "materials": {
+        "Silver": 84
+      },
+      "weights": {
+        "upper_arm.R": 1.0
+      }
+    },
+    {
+      "id": 3179,
+      "vertices": 45,
+      "faces": 86,
+      "bounds": [
+        [
+          -0.264476,
+          -0.063226,
+          1.51568
+        ],
+        [
+          -0.258637,
+          -0.059194,
+          1.522764
+        ]
+      ],
+      "materials": {
+        "Silver": 86
+      },
+      "weights": {
+        "upper_arm.R": 1.0
+      }
+    },
+    {
+      "id": 3224,
+      "vertices": 44,
+      "faces": 84,
+      "bounds": [
+        [
+          -0.166931,
+          -0.069153,
+          1.467258
+        ],
+        [
+          -0.161377,
+          -0.065918,
+          1.472152
+        ]
+      ],
+      "materials": {
+        "Silver": 84
+      },
+      "weights": {
+        "upper_arm.R": 1.0
+      }
+    },
+    {
+      "id": 3268,
+      "vertices": 44,
+      "faces": 84,
+      "bounds": [
+        [
+          -0.152832,
+          -0.058716,
+          1.519244
+        ],
+        [
+          -0.147217,
+          -0.055481,
+          1.524998
+        ]
+      ],
+      "materials": {
+        "Silver": 84
+      },
+      "weights": {
+        "upper_arm.R": 1.0
+      }
+    },
+    {
+      "id": 3405,
+      "vertices": 15,
+      "faces": 5,
+      "bounds": [
+        [
+          -0.329996,
+          -0.07009,
+          1.420589
+        ],
+        [
+          -0.281095,
+          -0.048937,
+          1.4713
+        ]
+      ],
+      "materials": {
+        "Silver": 5
+      },
+      "weights": {
+        "upper_arm.R": 1.0
+      }
+    },
+    {
+      "id": 3420,
+      "vertices": 12,
+      "faces": 4,
+      "bounds": [
+        [
+          -0.189148,
+          -0.069641,
+          1.421005
+        ],
+        [
+          -0.153626,
+          -0.047424,
+          1.474903
+        ]
+      ],
+      "materials": {
+        "Silver": 4
+      },
+      "weights": {
+        "upper_arm.R": 1.0
+      }
+    },
+    {
+      "id": 3432,
+      "vertices": 30,
+      "faces": 10,
+      "bounds": [
+        [
+          -0.305752,
+          -0.093646,
+          1.41593
+        ],
+        [
+          -0.254456,
+          -0.07272,
+          1.469798
+        ]
+      ],
+      "materials": {
+        "Silver": 10
+      },
+      "weights": {
+        "upper_arm.R": 1.0
+      }
+    },
+    {
+      "id": 3462,
+      "vertices": 12,
+      "faces": 4,
+      "bounds": [
+        [
+          -0.308744,
+          -0.093284,
+          1.430944
+        ],
+        [
+          -0.272458,
+          -0.075941,
+          1.442076
+        ]
+      ],
+      "materials": {
+        "Silver": 4
+      },
+      "weights": {
+        "upper_arm.R": 1.0
+      }
+    },
+    {
+      "id": 3474,
+      "vertices": 30,
+      "faces": 10,
+      "bounds": [
+        [
+          -0.239136,
+          -0.093634,
+          1.415984
+        ],
+        [
+          -0.172058,
+          -0.069795,
+          1.470534
+        ]
+      ],
+      "materials": {
+        "Silver": 10
+      },
+      "weights": {
+        "upper_arm.R": 1.0
+      }
+    },
+    {
+      "id": 3504,
+      "vertices": 12,
+      "faces": 4,
+      "bounds": [
+        [
+          -0.217285,
+          -0.093269,
+          1.432033
+        ],
+        [
+          -0.179688,
+          -0.075867,
+          1.443972
+        ]
+      ],
+      "materials": {
+        "Silver": 4
+      },
+      "weights": {
+        "upper_arm.R": 1.0
+      }
+    },
+    {
+      "id": 3516,
+      "vertices": 6,
+      "faces": 2,
+      "bounds": [
+        [
+          -0.251038,
+          -0.089417,
+          1.406369
+        ],
+        [
+          -0.230437,
+          -0.079714,
+          1.474785
+        ]
+      ],
+      "materials": {
+        "Silver": 2
+      },
+      "weights": {
+        "upper_arm.R": 1.0
+      }
+    },
+    {
+      "id": 3522,
+      "vertices": 45,
+      "faces": 86,
+      "bounds": [
+        [
+          -0.309509,
+          -0.069154,
+          1.422251
+        ],
+        [
+          -0.303893,
+          -0.065919,
+          1.427529
+        ]
+      ],
+      "materials": {
+        "Silver": 86
+      },
+      "weights": {
+        "upper_arm.R": 1.0
+      }
+    },
+    {
+      "id": 3567,
+      "vertices": 45,
+      "faces": 86,
+      "bounds": [
+        [
+          -0.286205,
+          -0.06136,
+          1.46683
+        ],
+        [
+          -0.280688,
+          -0.05774,
+          1.47158
+        ]
+      ],
+      "materials": {
+        "Silver": 86
+      },
+      "weights": {
+        "upper_arm.R": 1.0
+      }
+    },
+    {
+      "id": 3612,
+      "vertices": 46,
+      "faces": 88,
+      "bounds": [
+        [
+          -0.191956,
+          -0.069153,
+          1.422772
+        ],
+        [
+          -0.18634,
+          -0.065918,
+          1.428373
+        ]
+      ],
+      "materials": {
+        "Silver": 88
+      },
+      "weights": {
+        "upper_arm.R": 1.0
+      }
+    },
+    {
+      "id": 3658,
+      "vertices": 44,
+      "faces": 84,
+      "bounds": [
+        [
+          -0.177856,
+          -0.058716,
+          1.469915
+        ],
+        [
+          -0.172241,
+          -0.055481,
+          1.474397
+        ]
+      ],
+      "materials": {
+        "Silver": 84
+      },
+      "weights": {
+        "upper_arm.R": 1.0
+      }
+    },
+    {
+      "id": 3795,
+      "vertices": 15,
+      "faces": 5,
+      "bounds": [
+        [
+          -0.355347,
+          -0.069641,
+          1.375061
+        ],
+        [
+          -0.307369,
+          -0.047427,
+          1.431914
+        ]
+      ],
+      "materials": {
+        "Silver": 5
+      },
+      "weights": {
+        "upper_arm.R": 1.0
+      }
+    },
+    {
+      "id": 3810,
+      "vertices": 12,
+      "faces": 4,
+      "bounds": [
+        [
+          -0.214172,
+          -0.069641,
+          1.375
+        ],
+        [
+          -0.17865,
+          -0.047425,
+          1.43292
+        ]
+      ],
+      "materials": {
+        "Silver": 4
+      },
+      "weights": {
+        "upper_arm.R": 1.0
+      }
+    },
+    {
+      "id": 3822,
+      "vertices": 30,
+      "faces": 10,
+      "bounds": [
+        [
+          -0.331238,
+          -0.093628,
+          1.370178
+        ],
+        [
+          -0.279419,
+          -0.069764,
+          1.43082
+        ]
+      ],
+      "materials": {
+        "Silver": 10
+      },
+      "weights": {
+        "upper_arm.R": 1.0
+      }
+    },
+    {
+      "id": 3852,
+      "vertices": 12,
+      "faces": 4,
+      "bounds": [
+        [
+          -0.333801,
+          -0.093262,
+          1.386169
+        ],
+        [
+          -0.297424,
+          -0.075867,
+          1.398071
+        ]
+      ],
+      "materials": {
+        "Silver": 4
+      },
+      "weights": {
+        "upper_arm.R": 1.0
+      }
+    },
+    {
+      "id": 3864,
+      "vertices": 30,
+      "faces": 10,
+      "bounds": [
+        [
+          -0.26416,
+          -0.093628,
+          1.370178
+        ],
+        [
+          -0.197083,
+          -0.069764,
+          1.431465
+        ]
+      ],
+      "materials": {
+        "Silver": 10
+      },
+      "weights": {
+        "upper_arm.R": 1.0
+      }
+    },
+    {
+      "id": 3894,
+      "vertices": 12,
+      "faces": 4,
+      "bounds": [
+        [
+          -0.242249,
+          -0.093262,
+          1.386169
+        ],
+        [
+          -0.204651,
+          -0.075867,
+          1.398071
+        ]
+      ],
+      "materials": {
+        "Silver": 4
+      },
+      "weights": {
+        "upper_arm.R": 1.0
+      }
+    },
+    {
+      "id": 3906,
+      "vertices": 6,
+      "faces": 2,
+      "bounds": [
+        [
+          -0.276062,
+          -0.089417,
+          1.360352
+        ],
+        [
+          -0.255914,
+          -0.076506,
+          1.43687
+        ]
+      ],
+      "materials": {
+        "Silver": 2
+      },
+      "weights": {
+        "upper_arm.R": 1.0
+      }
+    },
+    {
+      "id": 3912,
+      "vertices": 45,
+      "faces": 86,
+      "bounds": [
+        [
+          -0.334473,
+          -0.069153,
+          1.37677
+        ],
+        [
+          -0.328857,
+          -0.065918,
+          1.382446
+        ]
+      ],
+      "materials": {
+        "Silver": 86
+      },
+      "weights": {
+        "upper_arm.R": 1.0
+      }
+    },
+    {
+      "id": 3957,
+      "vertices": 44,
+      "faces": 84,
+      "bounds": [
+        [
+          -0.312437,
+          -0.058719,
+          1.42681
+        ],
+        [
+          -0.306822,
+          -0.055483,
+          1.432056
+        ]
+      ],
+      "materials": {
+        "Silver": 84
+      },
+      "weights": {
+        "upper_arm.R": 1.0
+      }
+    },
+    {
+      "id": 4001,
+      "vertices": 46,
+      "faces": 88,
+      "bounds": [
+        [
+          -0.21698,
+          -0.069153,
+          1.37677
+        ],
+        [
+          -0.211365,
+          -0.065918,
+          1.382446
+        ]
+      ],
+      "materials": {
+        "Silver": 88
+      },
+      "weights": {
+        "upper_arm.R": 1.0
+      }
+    },
+    {
+      "id": 4047,
+      "vertices": 46,
+      "faces": 88,
+      "bounds": [
+        [
+          -0.20282,
+          -0.058716,
+          1.4275
+        ],
+        [
+          -0.197205,
+          -0.055481,
+          1.433056
+        ]
+      ],
+      "materials": {
+        "Silver": 88
+      },
+      "weights": {
+        "upper_arm.R": 1.0
+      }
+    },
+    {
+      "id": 4183,
+      "vertices": 18,
+      "faces": 6,
+      "bounds": [
+        [
+          -0.413696,
+          -0.064514,
+          1.012329
+        ],
+        [
+          -0.347717,
+          -0.047546,
+          1.161621
+        ]
+      ],
+      "materials": {
+        "Silver": 6
+      },
+      "weights": {
+        "forearm.R": 1.0
+      }
+    },
+    {
+      "id": 4201,
+      "vertices": 18,
+      "faces": 6,
+      "bounds": [
+        [
+          -0.369873,
+          -0.064514,
+          1.012329
+        ],
+        [
+          -0.302673,
+          -0.047546,
+          1.161621
+        ]
+      ],
+      "materials": {
+        "Silver": 6
+      },
+      "weights": {
+        "forearm.R": 1.0
+      }
+    },
+    {
+      "id": 4219,
+      "vertices": 30,
+      "faces": 10,
+      "bounds": [
+        [
+          -0.390808,
+          -0.078735,
+          1.032776
+        ],
+        [
+          -0.346619,
+          -0.059509,
+          1.153808
+        ]
+      ],
+      "materials": {
+        "Silver": 10
+      },
+      "weights": {
+        "forearm.R": 1.0
+      }
+    },
+    {
+      "id": 4249,
+      "vertices": 12,
+      "faces": 4,
+      "bounds": [
+        [
+          -0.401245,
+          -0.078247,
+          1.05188
+        ],
+        [
+          -0.386292,
+          -0.068665,
+          1.071289
+        ]
+      ],
+      "materials": {
+        "Silver": 4
+      },
+      "weights": {
+        "forearm.R": 1.0
+      }
+    },
+    {
+      "id": 4261,
+      "vertices": 30,
+      "faces": 10,
+      "bounds": [
+        [
+          -0.379212,
+          -0.078735,
+          1.032776
+        ],
+        [
+          -0.314942,
+          -0.059509,
+          1.153808
+        ]
+      ],
+      "materials": {
+        "Silver": 10
+      },
+      "weights": {
+        "forearm.R": 1.0
+      }
+    },
+    {
+      "id": 4291,
+      "vertices": 12,
+      "faces": 4,
+      "bounds": [
+        [
+          -0.362244,
+          -0.078247,
+          1.05188
+        ],
+        [
+          -0.341797,
+          -0.068665,
+          1.071289
+        ]
+      ],
+      "materials": {
+        "Silver": 4
+      },
+      "weights": {
+        "forearm.R": 1.0
+      }
+    },
+    {
+      "id": 4303,
+      "vertices": 6,
+      "faces": 2,
+      "bounds": [
+        [
+          -0.388306,
+          -0.074158,
+          1.018066
+        ],
+        [
+          -0.332825,
+          -0.061829,
+          1.16333
+        ]
+      ],
+      "materials": {
+        "Silver": 2
+      },
+      "weights": {
+        "forearm.R": 1.0
+      }
+    },
+    {
+      "id": 4370,
+      "vertices": 12,
+      "faces": 4,
+      "bounds": [
+        [
+          -0.372828,
+          -0.015747,
+          1.472779
+        ],
+        [
+          -0.259589,
+          0.023376,
+          1.615206
+        ]
+      ],
+      "materials": {
+        "Brass": 4
+      },
+      "weights": {
+        "upper_arm.R": 1.0
+      }
+    },
+    {
+      "id": 4382,
+      "vertices": 12,
+      "faces": 4,
+      "bounds": [
+        [
+          -0.367923,
+          -0.015747,
+          1.473497
+        ],
+        [
+          -0.193569,
+          0.023376,
+          1.614548
+        ]
+      ],
+      "materials": {
+        "Brass": 4
+      },
+      "weights": {
+        "upper_arm.R": 1.0
+      }
+    },
+    {
+      "id": 4455,
+      "vertices": 12,
+      "faces": 4,
+      "bounds": [
+        [
+          -0.377145,
+          0.005249,
+          1.496028
+        ],
+        [
+          -0.275084,
+          0.044373,
+          1.645029
+        ]
+      ],
+      "materials": {
+        "Brass": 4
+      },
+      "weights": {
+        "upper_arm.R": 1.0
+      }
+    },
+    {
+      "id": 4467,
+      "vertices": 12,
+      "faces": 4,
+      "bounds": [
+        [
+          -0.372442,
+          0.005249,
+          1.494991
+        ],
+        [
+          -0.20852,
+          0.044373,
+          1.644743
+        ]
+      ],
+      "materials": {
+        "Brass": 4
+      },
+      "weights": {
+        "upper_arm.R": 1.0
+      }
+    },
+    {
+      "id": 4540,
+      "vertices": 12,
+      "faces": 4,
+      "bounds": [
+        [
+          -0.385061,
+          0.026245,
+          1.525091
+        ],
+        [
+          -0.294212,
+          0.065369,
+          1.679879
+        ]
+      ],
+      "materials": {
+        "Brass": 4
+      },
+      "weights": {
+        "upper_arm.R": 1.0
+      }
+    },
+    {
+      "id": 4552,
+      "vertices": 12,
+      "faces": 4,
+      "bounds": [
+        [
+          -0.380421,
+          0.026245,
+          1.523131
+        ],
+        [
+          -0.22426,
+          0.065369,
+          1.679781
+        ]
+      ],
+      "materials": {
+        "Brass": 4
+      },
+      "weights": {
+        "upper_arm.R": 1.0
+      }
+    },
+    {
+      "id": 4564,
+      "vertices": 115,
+      "faces": 226,
+      "bounds": [
+        [
+          -0.42865,
+          -0.069275,
+          0.867859
+        ],
+        [
+          -0.416626,
+          -0.0578,
+          0.880005
+        ]
+      ],
+      "materials": {
+        "Regent \u2022 black cartilaginous joints": 226
+      },
+      "weights": {
+        "index.02.R": 1.0
+      }
+    },
+    {
+      "id": 4679,
+      "vertices": 114,
+      "faces": 224,
+      "bounds": [
+        [
+          -0.434326,
+          -0.084167,
+          0.855774
+        ],
+        [
+          -0.422302,
+          -0.072693,
+          0.86792
+        ]
+      ],
+      "materials": {
+        "Regent \u2022 black cartilaginous joints": 224
+      },
+      "weights": {
+        "index.03.R": 1.0
+      }
+    },
+    {
+      "id": 4793,
+      "vertices": 126,
+      "faces": 248,
+      "bounds": [
+        [
+          -0.447937,
+          -0.073364,
+          0.868957
+        ],
+        [
+          -0.436524,
+          -0.062439,
+          0.880554
+        ]
+      ],
+      "materials": {
+        "Regent \u2022 black cartilaginous joints": 248
+      },
+      "weights": {
+        "middle.02.R": 1.0
+      }
+    },
+    {
+      "id": 4919,
+      "vertices": 128,
+      "faces": 252,
+      "bounds": [
+        [
+          -0.454834,
+          -0.091431,
+          0.854309
+        ],
+        [
+          -0.443481,
+          -0.080505,
+          0.865845
+        ]
+      ],
+      "materials": {
+        "Regent \u2022 black cartilaginous joints": 252
+      },
+      "weights": {
+        "middle.03.R": 1.0
+      }
+    },
+    {
+      "id": 5047,
+      "vertices": 110,
+      "faces": 216,
+      "bounds": [
+        [
+          -0.462952,
+          -0.071106,
+          0.879273
+        ],
+        [
+          -0.452149,
+          -0.060791,
+          0.890198
+        ]
+      ],
+      "materials": {
+        "Regent \u2022 black cartilaginous joints": 216
+      },
+      "weights": {
+        "ring.02.R": 1.0
+      }
+    },
+    {
+      "id": 5157,
+      "vertices": 110,
+      "faces": 216,
+      "bounds": [
+        [
+          -0.469238,
+          -0.087463,
+          0.865967
+        ],
+        [
+          -0.458435,
+          -0.077087,
+          0.876953
+        ]
+      ],
+      "materials": {
+        "Regent \u2022 black cartilaginous joints": 216
+      },
+      "weights": {
+        "ring.03.R": 1.0
+      }
+    },
+    {
+      "id": 5267,
+      "vertices": 108,
+      "faces": 212,
+      "bounds": [
+        [
+          -0.475525,
+          -0.065857,
+          0.894714
+        ],
+        [
+          -0.465332,
+          -0.056091,
+          0.90509
+        ]
+      ],
+      "materials": {
+        "Regent \u2022 black cartilaginous joints": 212
+      },
+      "weights": {
+        "little.02.R": 1.0
+      }
+    },
+    {
+      "id": 5375,
+      "vertices": 109,
+      "faces": 214,
+      "bounds": [
+        [
+          -0.480347,
+          -0.078491,
+          0.88446
+        ],
+        [
+          -0.470154,
+          -0.068726,
+          0.894836
+        ]
+      ],
+      "materials": {
+        "Regent \u2022 black cartilaginous joints": 214
+      },
+      "weights": {
+        "little.03.R": 1.0
+      }
+    },
+    {
+      "id": 5484,
+      "vertices": 124,
+      "faces": 244,
+      "bounds": [
+        [
+          -0.401917,
+          -0.067871,
+          0.905701
+        ],
+        [
+          -0.38678,
+          -0.053406,
+          0.921081
+        ]
+      ],
+      "materials": {
+        "Regent \u2022 black cartilaginous joints": 244
+      },
+      "weights": {
+        "thumb.02.R": 1.0
+      }
+    },
+    {
+      "id": 5608,
+      "vertices": 160,
+      "faces": 316,
+      "bounds": [
+        [
+          -0.414917,
+          -0.082581,
+          0.89447
+        ],
+        [
+          -0.39978,
+          -0.068054,
+          0.909851
+        ]
+      ],
+      "materials": {
+        "Regent \u2022 black cartilaginous joints": 316
+      },
+      "weights": {
+        "thumb.03.R": 1.0
+      }
+    }
+  ],
+  "REGENT__chest": [
+    {
+      "id": 0,
+      "vertices": 261,
+      "faces": 388,
+      "bounds": [
+        [
+          -0.182007,
+          -0.140975,
+          1.089966
+        ],
+        [
+          0.182007,
+          -0.029114,
+          1.490051
+        ]
+      ],
+      "materials": {
+        "Blackiron.001": 257,
+        "Brass.001": 131
+      },
+      "weights": {
+        "chest": 1.0
+      }
+    },
+    {
+      "id": 163,
+      "vertices": 165,
+      "faces": 250,
+      "bounds": [
+        [
+          -0.152725,
+          -0.165198,
+          1.177979
+        ],
+        [
+          -0.015021,
+          -0.087155,
+          1.278067
+        ]
+      ],
+      "materials": {
+        "Blackiron.001": 184,
+        "Silver.001": 66
+      },
+      "weights": {
+        "chest": 1.0
+      }
+    },
+    {
+      "id": 276,
+      "vertices": 164,
+      "faces": 248,
+      "bounds": [
+        [
+          -0.161643,
+          -0.171449,
+          1.229981
+        ],
+        [
+          -0.015038,
+          -0.087144,
+          1.330329
+        ]
+      ],
+      "materials": {
+        "Blackiron.001": 182,
+        "Silver.001": 66
+      },
+      "weights": {
+        "chest": 1.0
+      }
+    },
+    {
+      "id": 388,
+      "vertices": 161,
+      "faces": 242,
+      "bounds": [
+        [
+          -0.170469,
+          -0.175345,
+          1.282004
+        ],
+        [
+          -0.015045,
+          -0.087114,
+          1.382517
+        ]
+      ],
+      "materials": {
+        "Blackiron.001": 178,
+        "Silver.001": 64
+      },
+      "weights": {
+        "chest": 1.0
+      }
+    },
+    {
+      "id": 498,
+      "vertices": 160,
+      "faces": 240,
+      "bounds": [
+        [
+          -0.179342,
+          -0.178845,
+          1.334114
+        ],
+        [
+          -0.015045,
+          -0.087048,
+          1.434232
+        ]
+      ],
+      "materials": {
+        "Blackiron.001": 176,
+        "Silver.001": 64
+      },
+      "weights": {
+        "chest": 1.0
+      }
+    },
+    {
+      "id": 607,
+      "vertices": 169,
+      "faces": 232,
+      "bounds": [
+        [
+          -0.210022,
+          -0.059937,
+          1.404968
+        ],
+        [
+          -0.083008,
+          0.000977,
+          1.570007
+        ]
+      ],
+      "materials": {
+        "Blackiron.001": 123,
+        "Silver.001": 109
+      },
+      "weights": {
+        "chest": 1.0
+      }
+    },
+    {
+      "id": 696,
+      "vertices": 164,
+      "faces": 248,
+      "bounds": [
+        [
+          0.015021,
+          -0.165199,
+          1.177979
+        ],
+        [
+          0.152655,
+          -0.087155,
+          1.278067
+        ]
+      ],
+      "materials": {
+        "Blackiron.001": 180,
+        "Silver.001": 68
+      },
+      "weights": {
+        "chest": 1.0
+      }
+    },
+    {
+      "id": 807,
+      "vertices": 162,
+      "faces": 244,
+      "bounds": [
+        [
+          0.015038,
+          -0.171465,
+          1.229981
+        ],
+        [
+          0.161574,
+          -0.087144,
+          1.330329
+        ]
+      ],
+      "materials": {
+        "Blackiron.001": 176,
+        "Silver.001": 68
+      },
+      "weights": {
+        "chest": 1.0
+      }
+    },
+    {
+      "id": 916,
+      "vertices": 163,
+      "faces": 244,
+      "bounds": [
+        [
+          0.015045,
+          -0.175346,
+          1.282004
+        ],
+        [
+          0.170459,
+          -0.087114,
+          1.382517
+        ]
+      ],
+      "materials": {
+        "Blackiron.001": 173,
+        "Silver.001": 71
+      },
+      "weights": {
+        "chest": 1.0
+      }
+    },
+    {
+      "id": 1024,
+      "vertices": 164,
+      "faces": 246,
+      "bounds": [
+        [
+          0.015045,
+          -0.17885,
+          1.334114
+        ],
+        [
+          0.179394,
+          -0.087048,
+          1.434232
+        ]
+      ],
+      "materials": {
+        "Blackiron.001": 175,
+        "Silver.001": 71
+      },
+      "weights": {
+        "chest": 1.0
+      }
+    },
+    {
+      "id": 1133,
+      "vertices": 169,
+      "faces": 232,
+      "bounds": [
+        [
+          0.083008,
+          -0.059937,
+          1.404968
+        ],
+        [
+          0.210022,
+          0.000977,
+          1.570007
+        ]
+      ],
+      "materials": {
+        "Blackiron.001": 125,
+        "Silver.001": 107
+      },
+      "weights": {
+        "chest": 1.0
+      }
+    },
+    {
+      "id": 1223,
+      "vertices": 128,
+      "faces": 252,
+      "bounds": [
+        [
+          -0.142029,
+          -0.093994,
+          1.058472
+        ],
+        [
+          0.142029,
+          0.109985,
+          1.10553
+        ]
+      ],
+      "materials": {
+        "Blackiron.001": 252
+      },
+      "weights": {
+        "pelvis": 1.0
+      }
+    },
+    {
+      "id": 1351,
+      "vertices": 189,
+      "faces": 264,
+      "bounds": [
+        [
+          -0.17804,
+          -0.120056,
+          0.955933
+        ],
+        [
+          -0.028015,
+          -0.063965,
+          1.067017
+        ]
+      ],
+      "materials": {
+        "Blackiron.001": 157,
+        "Silver.001": 107
+      },
+      "weights": {
+        "pelvis": 1.0
+      }
+    },
+    {
+      "id": 1459,
+      "vertices": 191,
+      "faces": 270,
+      "bounds": [
+        [
+          -0.187988,
+          -0.119934,
+          0.858948
+        ],
+        [
+          -0.028015,
+          -0.063965,
+          0.970032
+        ]
+      ],
+      "materials": {
+        "Blackiron.001": 164,
+        "Silver.001": 106
+      },
+      "weights": {
+        "pelvis": 1.0
+      }
+    },
+    {
+      "id": 1570,
+      "vertices": 189,
+      "faces": 264,
+      "bounds": [
+        [
+          -0.197998,
+          -0.119873,
+          0.761963
+        ],
+        [
+          -0.028015,
+          -0.064026,
+          0.873047
+        ]
+      ],
+      "materials": {
+        "Blackiron.001": 159,
+        "Silver.001": 105
+      },
+      "weights": {
+        "pelvis": 1.0
+      }
+    },
+    {
+      "id": 1679,
+      "vertices": 190,
+      "faces": 268,
+      "bounds": [
+        [
+          0.028015,
+          -0.120056,
+          0.955933
+        ],
+        [
+          0.17804,
+          -0.063965,
+          1.067017
+        ]
+      ],
+      "materials": {
+        "Blackiron.001": 158,
+        "Silver.001": 110
+      },
+      "weights": {
+        "pelvis": 1.0
+      }
+    },
+    {
+      "id": 1787,
+      "vertices": 190,
+      "faces": 268,
+      "bounds": [
+        [
+          0.028015,
+          -0.120056,
+          0.858948
+        ],
+        [
+          0.187988,
+          -0.063965,
+          0.970032
+        ]
+      ],
+      "materials": {
+        "Blackiron.001": 158,
+        "Silver.001": 110
+      },
+      "weights": {
+        "pelvis": 1.0
+      }
+    },
+    {
+      "id": 1895,
+      "vertices": 191,
+      "faces": 268,
+      "bounds": [
+        [
+          0.028015,
+          -0.120056,
+          0.761963
+        ],
+        [
+          0.197998,
+          -0.064026,
+          0.873047
+        ]
+      ],
+      "materials": {
+        "Blackiron.001": 159,
+        "Silver.001": 109
+      },
+      "weights": {
+        "pelvis": 1.0
+      }
+    },
+    {
+      "id": 2102,
+      "vertices": 20,
+      "faces": 8,
+      "bounds": [
+        [
+          -0.15971,
+          -0.097346,
+          1.125122
+        ],
+        [
+          -0.085022,
+          -0.05481,
+          1.472778
+        ]
+      ],
+      "materials": {
+        "Brass.001": 8
+      },
+      "weights": {
+        "chest": 1.0
+      }
+    },
+    {
+      "id": 2122,
+      "vertices": 18,
+      "faces": 8,
+      "bounds": [
+        [
+          0.085022,
+          -0.097346,
+          1.125122
+        ],
+        [
+          0.15971,
+          -0.05481,
+          1.472778
+        ]
+      ],
+      "materials": {
+        "Brass.001": 8
+      },
+      "weights": {
+        "chest": 1.0
+      }
+    },
+    {
+      "id": 2140,
+      "vertices": 20,
+      "faces": 10,
+      "bounds": [
+        [
+          -0.127433,
+          -0.127421,
+          1.170166
+        ],
+        [
+          -0.012087,
+          -0.089431,
+          1.452408
+        ]
+      ],
+      "materials": {
+        "Brass.001": 10
+      },
+      "weights": {
+        "chest": 1.0
+      }
+    },
+    {
+      "id": 2160,
+      "vertices": 8,
+      "faces": 4,
+      "bounds": [
+        [
+          -0.112636,
+          -0.127216,
+          1.216737
+        ],
+        [
+          -0.046604,
+          -0.106972,
+          1.26203
+        ]
+      ],
+      "materials": {
+        "Brass.001": 4
+      },
+      "weights": {
+        "chest": 1.0
+      }
+    },
+    {
+      "id": 2168,
+      "vertices": 20,
+      "faces": 10,
+      "bounds": [
+        [
+          0.012087,
+          -0.127421,
+          1.170166
+        ],
+        [
+          0.127433,
+          -0.089431,
+          1.452408
+        ]
+      ],
+      "materials": {
+        "Brass.001": 10
+      },
+      "weights": {
+        "chest": 1.0
+      }
+    },
+    {
+      "id": 2188,
+      "vertices": 8,
+      "faces": 4,
+      "bounds": [
+        [
+          0.046604,
+          -0.127216,
+          1.216737
+        ],
+        [
+          0.112636,
+          -0.106972,
+          1.26203
+        ]
+      ],
+      "materials": {
+        "Brass.001": 4
+      },
+      "weights": {
+        "chest": 1.0
+      }
+    },
+    {
+      "id": 2200,
+      "vertices": 42,
+      "faces": 80,
+      "bounds": [
+        [
+          -0.091991,
+          -0.094666,
+          1.160217
+        ],
+        [
+          -0.086374,
+          -0.091431,
+          1.165894
+        ]
+      ],
+      "materials": {
+        "Brass.001": 80
+      },
+      "weights": {
+        "chest": 1.0
+      }
+    },
+    {
+      "id": 2242,
+      "vertices": 43,
+      "faces": 82,
+      "bounds": [
+        [
+          -0.101624,
+          -0.07135,
+          1.451965
+        ],
+        [
+          -0.096008,
+          -0.068115,
+          1.457703
+        ]
+      ],
+      "materials": {
+        "Brass.001": 82
+      },
+      "weights": {
+        "chest": 1.0
+      }
+    },
+    {
+      "id": 2285,
+      "vertices": 42,
+      "faces": 80,
+      "bounds": [
+        [
+          0.086374,
+          -0.094666,
+          1.160217
+        ],
+        [
+          0.091991,
+          -0.091431,
+          1.165894
+        ]
+      ],
+      "materials": {
+        "Brass.001": 80
+      },
+      "weights": {
+        "chest": 1.0
+      }
+    },
+    {
+      "id": 2327,
+      "vertices": 42,
+      "faces": 80,
+      "bounds": [
+        [
+          0.096008,
+          -0.07135,
+          1.451965
+        ],
+        [
+          0.101624,
+          -0.068115,
+          1.457703
+        ]
+      ],
+      "materials": {
+        "Brass.001": 80
+      },
+      "weights": {
+        "chest": 1.0
+      }
+    },
+    {
+      "id": 2369,
+      "vertices": 112,
+      "faces": 220,
+      "bounds": [
+        [
+          -0.035278,
+          -0.115723,
+          1.060852
+        ],
+        [
+          0.038147,
+          -0.106262,
+          1.115173
+        ]
+      ],
+      "materials": {
+        "Brass.001": 220
+      },
+      "weights": {
+        "pelvis": 1.0
+      }
+    },
+    {
+      "id": 2481,
+      "vertices": 14,
+      "faces": 24,
+      "bounds": [
+        [
+          -0.026978,
+          -0.115784,
+          1.084167
+        ],
+        [
+          0.012146,
+          -0.110229,
+          1.089539
+        ]
+      ],
+      "materials": {
+        "Brass.001": 24
+      },
+      "weights": {
+        "pelvis": 1.0
+      }
+    },
+    {
+      "id": 2547,
+      "vertices": 18,
+      "faces": 6,
+      "bounds": [
+        [
+          -0.15258,
+          -0.154056,
+          1.187439
+        ],
+        [
+          -0.041314,
+          -0.09709,
+          1.275227
+        ]
+      ],
+      "materials": {
+        "Silver.001": 6
+      },
+      "weights": {
+        "chest": 1.0
+      }
+    },
+    {
+      "id": 2565,
+      "vertices": 18,
+      "faces": 6,
+      "bounds": [
+        [
+          -0.147689,
+          -0.154054,
+          1.187378
+        ],
+        [
+          -0.017953,
+          -0.097164,
+          1.275229
+        ]
+      ],
+      "materials": {
+        "Silver.001": 6
+      },
+      "weights": {
+        "chest": 1.0
+      }
+    },
+    {
+      "id": 2635,
+      "vertices": 18,
+      "faces": 6,
+      "bounds": [
+        [
+          -0.161485,
+          -0.15743,
+          1.239445
+        ],
+        [
+          -0.041469,
+          -0.09703,
+          1.32767
+        ]
+      ],
+      "materials": {
+        "Silver.001": 6
+      },
+      "weights": {
+        "chest": 1.0
+      }
+    },
+    {
+      "id": 2653,
+      "vertices": 18,
+      "faces": 6,
+      "bounds": [
+        [
+          -0.15657,
+          -0.154603,
+          1.239381
+        ],
+        [
+          -0.017976,
+          -0.097105,
+          1.327696
+        ]
+      ],
+      "materials": {
+        "Silver.001": 6
+      },
+      "weights": {
+        "chest": 1.0
+      }
+    },
+    {
+      "id": 2722,
+      "vertices": 18,
+      "faces": 6,
+      "bounds": [
+        [
+          -0.170274,
+          -0.161813,
+          1.291526
+        ],
+        [
+          -0.041531,
+          -0.096909,
+          1.380043
+        ]
+      ],
+      "materials": {
+        "Silver.001": 6
+      },
+      "weights": {
+        "chest": 1.0
+      }
+    },
+    {
+      "id": 2740,
+      "vertices": 18,
+      "faces": 6,
+      "bounds": [
+        [
+          -0.165443,
+          -0.158971,
+          1.291402
+        ],
+        [
+          -0.017985,
+          -0.096984,
+          1.38011
+        ]
+      ],
+      "materials": {
+        "Silver.001": 6
+      },
+      "weights": {
+        "chest": 1.0
+      }
+    },
+    {
+      "id": 2809,
+      "vertices": 18,
+      "faces": 6,
+      "bounds": [
+        [
+          -0.179046,
+          -0.162647,
+          1.343833
+        ],
+        [
+          -0.041531,
+          -0.096565,
+          1.431558
+        ]
+      ],
+      "materials": {
+        "Silver.001": 6
+      },
+      "weights": {
+        "chest": 1.0
+      }
+    },
+    {
+      "id": 2827,
+      "vertices": 18,
+      "faces": 6,
+      "bounds": [
+        [
+          -0.174217,
+          -0.159891,
+          1.343478
+        ],
+        [
+          -0.017985,
+          -0.096582,
+          1.4316
+        ]
+      ],
+      "materials": {
+        "Silver.001": 6
+      },
+      "weights": {
+        "chest": 1.0
+      }
+    },
+    {
+      "id": 2925,
+      "vertices": 12,
+      "faces": 4,
+      "bounds": [
+        [
+          -0.202881,
+          -0.039246,
+          1.416199
+        ],
+        [
+          -0.155945,
+          -0.01532,
+          1.552002
+        ]
+      ],
+      "materials": {
+        "Silver.001": 4
+      },
+      "weights": {
+        "chest": 1.0
+      }
+    },
+    {
+      "id": 2937,
+      "vertices": 12,
+      "faces": 4,
+      "bounds": [
+        [
+          -0.112671,
+          -0.039246,
+          1.416199
+        ],
+        [
+          -0.088562,
+          -0.01532,
+          1.552063
+        ]
+      ],
+      "materials": {
+        "Silver.001": 4
+      },
+      "weights": {
+        "chest": 1.0
+      }
+    },
+    {
+      "id": 3002,
+      "vertices": 18,
+      "faces": 6,
+      "bounds": [
+        [
+          0.017953,
+          -0.154115,
+          1.187439
+        ],
+        [
+          0.147689,
+          -0.097164,
+          1.275229
+        ]
+      ],
+      "materials": {
+        "Silver.001": 6
+      },
+      "weights": {
+        "chest": 1.0
+      }
+    },
+    {
+      "id": 3020,
+      "vertices": 18,
+      "faces": 6,
+      "bounds": [
+        [
+          0.041314,
+          -0.154056,
+          1.187378
+        ],
+        [
+          0.15258,
+          -0.09709,
+          1.275227
+        ]
+      ],
+      "materials": {
+        "Silver.001": 6
+      },
+      "weights": {
+        "chest": 1.0
+      }
+    },
+    {
+      "id": 3091,
+      "vertices": 18,
+      "faces": 6,
+      "bounds": [
+        [
+          0.017976,
+          -0.154666,
+          1.239442
+        ],
+        [
+          0.15657,
+          -0.097105,
+          1.327696
+        ]
+      ],
+      "materials": {
+        "Silver.001": 6
+      },
+      "weights": {
+        "chest": 1.0
+      }
+    },
+    {
+      "id": 3109,
+      "vertices": 18,
+      "faces": 6,
+      "bounds": [
+        [
+          0.041468,
+          -0.15743,
+          1.239384
+        ],
+        [
+          0.161485,
+          -0.09703,
+          1.32767
+        ]
+      ],
+      "materials": {
+        "Silver.001": 6
+      },
+      "weights": {
+        "chest": 1.0
+      }
+    },
+    {
+      "id": 3182,
+      "vertices": 18,
+      "faces": 6,
+      "bounds": [
+        [
+          0.017985,
+          -0.159036,
+          1.291463
+        ],
+        [
+          0.165443,
+          -0.096984,
+          1.38011
+        ]
+      ],
+      "materials": {
+        "Silver.001": 6
+      },
+      "weights": {
+        "chest": 1.0
+      }
+    },
+    {
+      "id": 3200,
+      "vertices": 18,
+      "faces": 6,
+      "bounds": [
+        [
+          0.041531,
+          -0.161809,
+          1.291465
+        ],
+        [
+          0.170274,
+          -0.096909,
+          1.380043
+        ]
+      ],
+      "materials": {
+        "Silver.001": 6
+      },
+      "weights": {
+        "chest": 1.0
+      }
+    },
+    {
+      "id": 3273,
+      "vertices": 18,
+      "faces": 6,
+      "bounds": [
+        [
+          0.017985,
+          -0.159893,
+          1.343539
+        ],
+        [
+          0.174217,
+          -0.096582,
+          1.4316
+        ]
+      ],
+      "materials": {
+        "Silver.001": 6
+      },
+      "weights": {
+        "chest": 1.0
+      }
+    },
+    {
+      "id": 3291,
+      "vertices": 18,
+      "faces": 6,
+      "bounds": [
+        [
+          0.041531,
+          -0.162643,
+          1.343772
+        ],
+        [
+          0.1791,
+          -0.096565,
+          1.431558
+        ]
+      ],
+      "materials": {
+        "Silver.001": 6
+      },
+      "weights": {
+        "chest": 1.0
+      }
+    },
+    {
+      "id": 3388,
+      "vertices": 12,
+      "faces": 4,
+      "bounds": [
+        [
+          0.088562,
+          -0.039246,
+          1.416199
+        ],
+        [
+          0.112671,
+          -0.01532,
+          1.552063
+        ]
+      ],
+      "materials": {
+        "Silver.001": 4
+      },
+      "weights": {
+        "chest": 1.0
+      }
+    },
+    {
+      "id": 3400,
+      "vertices": 12,
+      "faces": 4,
+      "bounds": [
+        [
+          0.156006,
+          -0.039246,
+          1.416199
+        ],
+        [
+          0.202881,
+          -0.01532,
+          1.552002
+        ]
+      ],
+      "materials": {
+        "Silver.001": 4
+      },
+      "weights": {
+        "chest": 1.0
+      }
+    },
+    {
+      "id": 3412,
+      "vertices": 64,
+      "faces": 124,
+      "bounds": [
+        [
+          -0.142029,
+          -0.093994,
+          1.062195
+        ],
+        [
+          0.142029,
+          0.109985,
+          1.064209
+        ]
+      ],
+      "materials": {
+        "Silver.001": 124
+      },
+      "weights": {
+        "pelvis": 1.0
+      }
+    },
+    {
+      "id": 3476,
+      "vertices": 64,
+      "faces": 124,
+      "bounds": [
+        [
+          -0.142029,
+          -0.093994,
+          1.099792
+        ],
+        [
+          0.142029,
+          0.109985,
+          1.101807
+        ]
+      ],
+      "materials": {
+        "Silver.001": 124
+      },
+      "weights": {
+        "pelvis": 1.0
+      }
+    },
+    {
+      "id": 3621,
+      "vertices": 12,
+      "faces": 4,
+      "bounds": [
+        [
+          -0.168884,
+          -0.097595,
+          0.982239
+        ],
+        [
+          -0.146851,
+          -0.079956,
+          1.055115
+        ]
+      ],
+      "materials": {
+        "Silver.001": 4
+      },
+      "weights": {
+        "pelvis": 1.0
+      }
+    },
+    {
+      "id": 3633,
+      "vertices": 15,
+      "faces": 5,
+      "bounds": [
+        [
+          -0.082031,
+          -0.097656,
+          0.982178
+        ],
+        [
+          -0.037231,
+          -0.079895,
+          1.055115
+        ]
+      ],
+      "materials": {
+        "Silver.001": 5
+      },
+      "weights": {
+        "pelvis": 1.0
+      }
+    },
+    {
+      "id": 3648,
+      "vertices": 30,
+      "faces": 10,
+      "bounds": [
+        [
+          -0.155945,
+          -0.115479,
+          0.974609
+        ],
+        [
+          -0.115723,
+          -0.096008,
+          1.044739
+        ]
+      ],
+      "materials": {
+        "Silver.001": 10
+      },
+      "weights": {
+        "pelvis": 1.0
+      }
+    },
+    {
+      "id": 3678,
+      "vertices": 12,
+      "faces": 4,
+      "bounds": [
+        [
+          -0.151672,
+          -0.112854,
+          0.98877
+        ],
+        [
+          -0.127014,
+          -0.100891,
+          0.998413
+        ]
+      ],
+      "materials": {
+        "Silver.001": 4
+      },
+      "weights": {
+        "pelvis": 1.0
+      }
+    },
+    {
+      "id": 3690,
+      "vertices": 30,
+      "faces": 10,
+      "bounds": [
+        [
+          -0.106262,
+          -0.115479,
+          0.974609
+        ],
+        [
+          -0.052246,
+          -0.096008,
+          1.044739
+        ]
+      ],
+      "materials": {
+        "Silver.001": 10
+      },
+      "weights": {
+        "pelvis": 1.0
+      }
+    },
+    {
+      "id": 3720,
+      "vertices": 12,
+      "faces": 4,
+      "bounds": [
+        [
+          -0.090149,
+          -0.112854,
+          0.98877
+        ],
+        [
+          -0.063599,
+          -0.100891,
+          0.998413
+        ]
+      ],
+      "materials": {
+        "Silver.001": 4
+      },
+      "weights": {
+        "pelvis": 1.0
+      }
+    },
+    {
+      "id": 3732,
+      "vertices": 6,
+      "faces": 2,
+      "bounds": [
+        [
+          -0.114502,
+          -0.114929,
+          0.965942
+        ],
+        [
+          -0.102295,
+          -0.104248,
+          1.052063
+        ]
+      ],
+      "materials": {
+        "Silver.001": 2
+      },
+      "weights": {
+        "pelvis": 1.0
+      }
+    },
+    {
+      "id": 3738,
+      "vertices": 42,
+      "faces": 80,
+      "bounds": [
+        [
+          -0.149841,
+          -0.10199,
+          0.98175
+        ],
+        [
+          -0.144287,
+          -0.098755,
+          0.987427
+        ]
+      ],
+      "materials": {
+        "Silver.001": 80
+      },
+      "weights": {
+        "pelvis": 1.0
+      }
+    },
+    {
+      "id": 3780,
+      "vertices": 42,
+      "faces": 80,
+      "bounds": [
+        [
+          -0.158875,
+          -0.088928,
+          1.044067
+        ],
+        [
+          -0.15332,
+          -0.085693,
+          1.049744
+        ]
+      ],
+      "materials": {
+        "Silver.001": 80
+      },
+      "weights": {
+        "pelvis": 1.0
+      }
+    },
+    {
+      "id": 3822,
+      "vertices": 43,
+      "faces": 82,
+      "bounds": [
+        [
+          -0.080505,
+          -0.10199,
+          0.98175
+        ],
+        [
+          -0.074951,
+          -0.098755,
+          0.987427
+        ]
+      ],
+      "materials": {
+        "Silver.001": 82
+      },
+      "weights": {
+        "pelvis": 1.0
+      }
+    },
+    {
+      "id": 3865,
+      "vertices": 41,
+      "faces": 78,
+      "bounds": [
+        [
+          -0.049072,
+          -0.088928,
+          1.044067
+        ],
+        [
+          -0.043518,
+          -0.085693,
+          1.049744
+        ]
+      ],
+      "materials": {
+        "Silver.001": 78
+      },
+      "weights": {
+        "pelvis": 1.0
+      }
+    },
+    {
+      "id": 3986,
+      "vertices": 12,
+      "faces": 4,
+      "bounds": [
+        [
+          -0.178894,
+          -0.097595,
+          0.885254
+        ],
+        [
+          -0.161621,
+          -0.079956,
+          0.95813
+        ]
+      ],
+      "materials": {
+        "Silver.001": 4
+      },
+      "weights": {
+        "pelvis": 1.0
+      }
+    },
+    {
+      "id": 3998,
+      "vertices": 15,
+      "faces": 5,
+      "bounds": [
+        [
+          -0.096802,
+          -0.097656,
+          0.885193
+        ],
+        [
+          -0.037781,
+          -0.079895,
+          0.95813
+        ]
+      ],
+      "materials": {
+        "Silver.001": 5
+      },
+      "weights": {
+        "pelvis": 1.0
+      }
+    },
+    {
+      "id": 4013,
+      "vertices": 30,
+      "faces": 10,
+      "bounds": [
+        [
+          -0.164185,
+          -0.115479,
+          0.877625
+        ],
+        [
+          -0.128723,
+          -0.096008,
+          0.947693
+        ]
+      ],
+      "materials": {
+        "Silver.001": 10
+      },
+      "weights": {
+        "pelvis": 1.0
+      }
+    },
+    {
+      "id": 4043,
+      "vertices": 12,
+      "faces": 4,
+      "bounds": [
+        [
+          -0.163086,
+          -0.112854,
+          0.891785
+        ],
+        [
+          -0.138794,
+          -0.100891,
+          0.901428
+        ]
+      ],
+      "materials": {
+        "Silver.001": 4
+      },
+      "weights": {
+        "pelvis": 1.0
+      }
+    },
+    {
+      "id": 4055,
+      "vertices": 30,
+      "faces": 10,
+      "bounds": [
+        [
+          -0.119324,
+          -0.115479,
+          0.877625
+        ],
+        [
+          -0.060486,
+          -0.096008,
+          0.947693
+        ]
+      ],
+      "materials": {
+        "Silver.001": 10
+      },
+      "weights": {
+        "pelvis": 1.0
+      }
+    },
+    {
+      "id": 4085,
+      "vertices": 12,
+      "faces": 4,
+      "bounds": [
+        [
+          -0.101929,
+          -0.112854,
+          0.891785
+        ],
+        [
+          -0.074951,
+          -0.100891,
+          0.901428
+        ]
+      ],
+      "materials": {
+        "Silver.001": 4
+      },
+      "weights": {
+        "pelvis": 1.0
+      }
+    },
+    {
+      "id": 4097,
+      "vertices": 6,
+      "faces": 2,
+      "bounds": [
+        [
+          -0.12854,
+          -0.114929,
+          0.868958
+        ],
+        [
+          -0.104675,
+          -0.104248,
+          0.955078
+        ]
+      ],
+      "materials": {
+        "Silver.001": 2
+      },
+      "weights": {
+        "pelvis": 1.0
+      }
+    },
+    {
+      "id": 4103,
+      "vertices": 44,
+      "faces": 84,
+      "bounds": [
+        [
+          -0.163574,
+          -0.10199,
+          0.884766
+        ],
+        [
+          -0.157959,
+          -0.098755,
+          0.890442
+        ]
+      ],
+      "materials": {
+        "Silver.001": 84
+      },
+      "weights": {
+        "pelvis": 1.0
+      }
+    },
+    {
+      "id": 4147,
+      "vertices": 44,
+      "faces": 84,
+      "bounds": [
+        [
+          -0.161316,
+          -0.088928,
+          0.947021
+        ],
+        [
+          -0.155701,
+          -0.085693,
+          0.952759
+        ]
+      ],
+      "materials": {
+        "Silver.001": 84
+      },
+      "weights": {
+        "pelvis": 1.0
+      }
+    },
+    {
+      "id": 4191,
+      "vertices": 42,
+      "faces": 80,
+      "bounds": [
+        [
+          -0.094238,
+          -0.10199,
+          0.884766
+        ],
+        [
+          -0.088623,
+          -0.098755,
+          0.890442
+        ]
+      ],
+      "materials": {
+        "Silver.001": 80
+      },
+      "weights": {
+        "pelvis": 1.0
+      }
+    },
+    {
+      "id": 4233,
+      "vertices": 43,
+      "faces": 82,
+      "bounds": [
+        [
+          -0.051514,
+          -0.088928,
+          0.947021
+        ],
+        [
+          -0.045898,
+          -0.085693,
+          0.952759
+        ]
+      ],
+      "materials": {
+        "Silver.001": 82
+      },
+      "weights": {
+        "pelvis": 1.0
+      }
+    },
+    {
+      "id": 4356,
+      "vertices": 12,
+      "faces": 4,
+      "bounds": [
+        [
+          -0.188843,
+          -0.097595,
+          0.788208
+        ],
+        [
+          -0.162903,
+          -0.079956,
+          0.861145
+        ]
+      ],
+      "materials": {
+        "Silver.001": 4
+      },
+      "weights": {
+        "pelvis": 1.0
+      }
+    },
+    {
+      "id": 4368,
+      "vertices": 15,
+      "faces": 5,
+      "bounds": [
+        [
+          -0.111511,
+          -0.097656,
+          0.788208
+        ],
+        [
+          -0.038269,
+          -0.079895,
+          0.861145
+        ]
+      ],
+      "materials": {
+        "Silver.001": 5
+      },
+      "weights": {
+        "pelvis": 1.0
+      }
+    },
+    {
+      "id": 4383,
+      "vertices": 30,
+      "faces": 10,
+      "bounds": [
+        [
+          -0.172363,
+          -0.115479,
+          0.78064
+        ],
+        [
+          -0.134705,
+          -0.096008,
+          0.850708
+        ]
+      ],
+      "materials": {
+        "Silver.001": 10
+      },
+      "weights": {
+        "pelvis": 1.0
+      }
+    },
+    {
+      "id": 4413,
+      "vertices": 12,
+      "faces": 4,
+      "bounds": [
+        [
+          -0.174561,
+          -0.112854,
+          0.794739
+        ],
+        [
+          -0.150513,
+          -0.100891,
+          0.804443
+        ]
+      ],
+      "materials": {
+        "Silver.001": 4
+      },
+      "weights": {
+        "pelvis": 1.0
+      }
+    },
+    {
+      "id": 4425,
+      "vertices": 30,
+      "faces": 10,
+      "bounds": [
+        [
+          -0.132568,
+          -0.115479,
+          0.78064
+        ],
+        [
+          -0.068237,
+          -0.096008,
+          0.850708
+        ]
+      ],
+      "materials": {
+        "Silver.001": 10
+      },
+      "weights": {
+        "pelvis": 1.0
+      }
+    },
+    {
+      "id": 4455,
+      "vertices": 12,
+      "faces": 4,
+      "bounds": [
+        [
+          -0.11377,
+          -0.112854,
+          0.794739
+        ],
+        [
+          -0.086243,
+          -0.100891,
+          0.804443
+        ]
+      ],
+      "materials": {
+        "Silver.001": 4
+      },
+      "weights": {
+        "pelvis": 1.0
+      }
+    },
+    {
+      "id": 4467,
+      "vertices": 6,
+      "faces": 2,
+      "bounds": [
+        [
+          -0.142517,
+          -0.114929,
+          0.771973
+        ],
+        [
+          -0.107056,
+          -0.104248,
+          0.858093
+        ]
+      ],
+      "materials": {
+        "Silver.001": 2
+      },
+      "weights": {
+        "pelvis": 1.0
+      }
+    },
+    {
+      "id": 4473,
+      "vertices": 44,
+      "faces": 84,
+      "bounds": [
+        [
+          -0.177246,
+          -0.10199,
+          0.787781
+        ],
+        [
+          -0.171692,
+          -0.098755,
+          0.793457
+        ]
+      ],
+      "materials": {
+        "Silver.001": 84
+      },
+      "weights": {
+        "pelvis": 1.0
+      }
+    },
+    {
+      "id": 4517,
+      "vertices": 42,
+      "faces": 80,
+      "bounds": [
+        [
+          -0.163696,
+          -0.088928,
+          0.850037
+        ],
+        [
+          -0.158081,
+          -0.085693,
+          0.855713
+        ]
+      ],
+      "materials": {
+        "Silver.001": 80
+      },
+      "weights": {
+        "pelvis": 1.0
+      }
+    },
+    {
+      "id": 4559,
+      "vertices": 42,
+      "faces": 80,
+      "bounds": [
+        [
+          -0.10791,
+          -0.10199,
+          0.787781
+        ],
+        [
+          -0.102356,
+          -0.098755,
+          0.793457
+        ]
+      ],
+      "materials": {
+        "Silver.001": 80
+      },
+      "weights": {
+        "pelvis": 1.0
+      }
+    },
+    {
+      "id": 4601,
+      "vertices": 44,
+      "faces": 84,
+      "bounds": [
+        [
+          -0.053894,
+          -0.088928,
+          0.850037
+        ],
+        [
+          -0.048279,
+          -0.085693,
+          0.855713
+        ]
+      ],
+      "materials": {
+        "Silver.001": 84
+      },
+      "weights": {
+        "pelvis": 1.0
+      }
+    },
+    {
+      "id": 4727,
+      "vertices": 15,
+      "faces": 5,
+      "bounds": [
+        [
+          0.037231,
+          -0.097656,
+          0.982178
+        ],
+        [
+          0.082031,
+          -0.079956,
+          1.055115
+        ]
+      ],
+      "materials": {
+        "Silver.001": 5
+      },
+      "weights": {
+        "pelvis": 1.0
+      }
+    },
+    {
+      "id": 4742,
+      "vertices": 12,
+      "faces": 4,
+      "bounds": [
+        [
+          0.146912,
+          -0.097656,
+          0.982178
+        ],
+        [
+          0.168884,
+          -0.079895,
+          1.055115
+        ]
+      ],
+      "materials": {
+        "Silver.001": 4
+      },
+      "weights": {
+        "pelvis": 1.0
+      }
+    },
+    {
+      "id": 4754,
+      "vertices": 30,
+      "faces": 10,
+      "bounds": [
+        [
+          0.052246,
+          -0.115479,
+          0.974609
+        ],
+        [
+          0.106262,
+          -0.096008,
+          1.044739
+        ]
+      ],
+      "materials": {
+        "Silver.001": 10
+      },
+      "weights": {
+        "pelvis": 1.0
+      }
+    },
+    {
+      "id": 4784,
+      "vertices": 12,
+      "faces": 4,
+      "bounds": [
+        [
+          0.063599,
+          -0.112854,
+          0.98877
+        ],
+        [
+          0.090149,
+          -0.100891,
+          0.998413
+        ]
+      ],
+      "materials": {
+        "Silver.001": 4
+      },
+      "weights": {
+        "pelvis": 1.0
+      }
+    },
+    {
+      "id": 4796,
+      "vertices": 30,
+      "faces": 10,
+      "bounds": [
+        [
+          0.115723,
+          -0.115479,
+          0.974609
+        ],
+        [
+          0.155945,
+          -0.096008,
+          1.044739
+        ]
+      ],
+      "materials": {
+        "Silver.001": 10
+      },
+      "weights": {
+        "pelvis": 1.0
+      }
+    },
+    {
+      "id": 4826,
+      "vertices": 12,
+      "faces": 4,
+      "bounds": [
+        [
+          0.127014,
+          -0.112854,
+          0.98877
+        ],
+        [
+          0.151672,
+          -0.100891,
+          0.998413
+        ]
+      ],
+      "materials": {
+        "Silver.001": 4
+      },
+      "weights": {
+        "pelvis": 1.0
+      }
+    },
+    {
+      "id": 4838,
+      "vertices": 6,
+      "faces": 2,
+      "bounds": [
+        [
+          0.098694,
+          -0.114929,
+          0.965942
+        ],
+        [
+          0.112366,
+          -0.104248,
+          1.052063
+        ]
+      ],
+      "materials": {
+        "Silver.001": 2
+      },
+      "weights": {
+        "pelvis": 1.0
+      }
+    },
+    {
+      "id": 4844,
+      "vertices": 43,
+      "faces": 82,
+      "bounds": [
+        [
+          0.074951,
+          -0.10199,
+          0.98175
+        ],
+        [
+          0.080505,
+          -0.098755,
+          0.987427
+        ]
+      ],
+      "materials": {
+        "Silver.001": 82
+      },
+      "weights": {
+        "pelvis": 1.0
+      }
+    },
+    {
+      "id": 4887,
+      "vertices": 41,
+      "faces": 78,
+      "bounds": [
+        [
+          0.043518,
+          -0.088928,
+          1.044067
+        ],
+        [
+          0.049072,
+          -0.085693,
+          1.049744
+        ]
+      ],
+      "materials": {
+        "Silver.001": 78
+      },
+      "weights": {
+        "pelvis": 1.0
+      }
+    },
+    {
+      "id": 4928,
+      "vertices": 42,
+      "faces": 80,
+      "bounds": [
+        [
+          0.144287,
+          -0.10199,
+          0.98175
+        ],
+        [
+          0.149841,
+          -0.098755,
+          0.987427
+        ]
+      ],
+      "materials": {
+        "Silver.001": 80
+      },
+      "weights": {
+        "pelvis": 1.0
+      }
+    },
+    {
+      "id": 4970,
+      "vertices": 42,
+      "faces": 80,
+      "bounds": [
+        [
+          0.15332,
+          -0.088928,
+          1.044067
+        ],
+        [
+          0.158875,
+          -0.085693,
+          1.049744
+        ]
+      ],
+      "materials": {
+        "Silver.001": 80
+      },
+      "weights": {
+        "pelvis": 1.0
+      }
+    },
+    {
+      "id": 5094,
+      "vertices": 15,
+      "faces": 5,
+      "bounds": [
+        [
+          0.03772,
+          -0.097656,
+          0.885193
+        ],
+        [
+          0.096802,
+          -0.079895,
+          0.95813
+        ]
+      ],
+      "materials": {
+        "Silver.001": 5
+      },
+      "weights": {
+        "pelvis": 1.0
+      }
+    },
+    {
+      "id": 5109,
+      "vertices": 12,
+      "faces": 4,
+      "bounds": [
+        [
+          0.161621,
+          -0.097656,
+          0.885193
+        ],
+        [
+          0.178894,
+          -0.079895,
+          0.95813
+        ]
+      ],
+      "materials": {
+        "Silver.001": 4
+      },
+      "weights": {
+        "pelvis": 1.0
+      }
+    },
+    {
+      "id": 5121,
+      "vertices": 30,
+      "faces": 10,
+      "bounds": [
+        [
+          0.060486,
+          -0.115479,
+          0.877625
+        ],
+        [
+          0.119324,
+          -0.096008,
+          0.947693
+        ]
+      ],
+      "materials": {
+        "Silver.001": 10
+      },
+      "weights": {
+        "pelvis": 1.0
+      }
+    },
+    {
+      "id": 5151,
+      "vertices": 12,
+      "faces": 4,
+      "bounds": [
+        [
+          0.074951,
+          -0.112854,
+          0.891785
+        ],
+        [
+          0.101929,
+          -0.100891,
+          0.901428
+        ]
+      ],
+      "materials": {
+        "Silver.001": 4
+      },
+      "weights": {
+        "pelvis": 1.0
+      }
+    },
+    {
+      "id": 5163,
+      "vertices": 30,
+      "faces": 10,
+      "bounds": [
+        [
+          0.128723,
+          -0.115479,
+          0.877625
+        ],
+        [
+          0.164185,
+          -0.096008,
+          0.947693
+        ]
+      ],
+      "materials": {
+        "Silver.001": 10
+      },
+      "weights": {
+        "pelvis": 1.0
+      }
+    },
+    {
+      "id": 5193,
+      "vertices": 12,
+      "faces": 4,
+      "bounds": [
+        [
+          0.138794,
+          -0.112854,
+          0.891785
+        ],
+        [
+          0.163086,
+          -0.100891,
+          0.901428
+        ]
+      ],
+      "materials": {
+        "Silver.001": 4
+      },
+      "weights": {
+        "pelvis": 1.0
+      }
+    },
+    {
+      "id": 5205,
+      "vertices": 6,
+      "faces": 2,
+      "bounds": [
+        [
+          0.101074,
+          -0.114929,
+          0.868958
+        ],
+        [
+          0.126343,
+          -0.104248,
+          0.955078
+        ]
+      ],
+      "materials": {
+        "Silver.001": 2
+      },
+      "weights": {
+        "pelvis": 1.0
+      }
+    },
+    {
+      "id": 5211,
+      "vertices": 42,
+      "faces": 80,
+      "bounds": [
+        [
+          0.088623,
+          -0.10199,
+          0.884766
+        ],
+        [
+          0.094238,
+          -0.098755,
+          0.890442
+        ]
+      ],
+      "materials": {
+        "Silver.001": 80
+      },
+      "weights": {
+        "pelvis": 1.0
+      }
+    },
+    {
+      "id": 5253,
+      "vertices": 43,
+      "faces": 82,
+      "bounds": [
+        [
+          0.045898,
+          -0.088928,
+          0.947021
+        ],
+        [
+          0.051514,
+          -0.085693,
+          0.952759
+        ]
+      ],
+      "materials": {
+        "Silver.001": 82
+      },
+      "weights": {
+        "pelvis": 1.0
+      }
+    },
+    {
+      "id": 5296,
+      "vertices": 44,
+      "faces": 84,
+      "bounds": [
+        [
+          0.157959,
+          -0.10199,
+          0.884766
+        ],
+        [
+          0.163574,
+          -0.098755,
+          0.890442
+        ]
+      ],
+      "materials": {
+        "Silver.001": 84
+      },
+      "weights": {
+        "pelvis": 1.0
+      }
+    },
+    {
+      "id": 5340,
+      "vertices": 44,
+      "faces": 84,
+      "bounds": [
+        [
+          0.155701,
+          -0.088928,
+          0.947021
+        ],
+        [
+          0.161316,
+          -0.085693,
+          0.952759
+        ]
+      ],
+      "materials": {
+        "Silver.001": 84
+      },
+      "weights": {
+        "pelvis": 1.0
+      }
+    },
+    {
+      "id": 5466,
+      "vertices": 15,
+      "faces": 5,
+      "bounds": [
+        [
+          0.038269,
+          -0.097656,
+          0.788208
+        ],
+        [
+          0.111511,
+          -0.079895,
+          0.861145
+        ]
+      ],
+      "materials": {
+        "Silver.001": 5
+      },
+      "weights": {
+        "pelvis": 1.0
+      }
+    },
+    {
+      "id": 5481,
+      "vertices": 12,
+      "faces": 4,
+      "bounds": [
+        [
+          0.162903,
+          -0.097656,
+          0.788208
+        ],
+        [
+          0.188904,
+          -0.079956,
+          0.861145
+        ]
+      ],
+      "materials": {
+        "Silver.001": 4
+      },
+      "weights": {
+        "pelvis": 1.0
+      }
+    },
+    {
+      "id": 5493,
+      "vertices": 30,
+      "faces": 10,
+      "bounds": [
+        [
+          0.068237,
+          -0.115479,
+          0.78064
+        ],
+        [
+          0.132568,
+          -0.096008,
+          0.850708
+        ]
+      ],
+      "materials": {
+        "Silver.001": 10
+      },
+      "weights": {
+        "pelvis": 1.0
+      }
+    },
+    {
+      "id": 5523,
+      "vertices": 12,
+      "faces": 4,
+      "bounds": [
+        [
+          0.086243,
+          -0.112854,
+          0.794739
+        ],
+        [
+          0.11377,
+          -0.100891,
+          0.804443
+        ]
+      ],
+      "materials": {
+        "Silver.001": 4
+      },
+      "weights": {
+        "pelvis": 1.0
+      }
+    },
+    {
+      "id": 5535,
+      "vertices": 30,
+      "faces": 10,
+      "bounds": [
+        [
+          0.134705,
+          -0.115479,
+          0.78064
+        ],
+        [
+          0.172363,
+          -0.096008,
+          0.850708
+        ]
+      ],
+      "materials": {
+        "Silver.001": 10
+      },
+      "weights": {
+        "pelvis": 1.0
+      }
+    },
+    {
+      "id": 5565,
+      "vertices": 12,
+      "faces": 4,
+      "bounds": [
+        [
+          0.150513,
+          -0.112854,
+          0.794739
+        ],
+        [
+          0.174561,
+          -0.100891,
+          0.804443
+        ]
+      ],
+      "materials": {
+        "Silver.001": 4
+      },
+      "weights": {
+        "pelvis": 1.0
+      }
+    },
+    {
+      "id": 5577,
+      "vertices": 6,
+      "faces": 2,
+      "bounds": [
+        [
+          0.103455,
+          -0.114929,
+          0.771973
+        ],
+        [
+          0.14032,
+          -0.104248,
+          0.858093
+        ]
+      ],
+      "materials": {
+        "Silver.001": 2
+      },
+      "weights": {
+        "pelvis": 1.0
+      }
+    },
+    {
+      "id": 5583,
+      "vertices": 42,
+      "faces": 80,
+      "bounds": [
+        [
+          0.102356,
+          -0.10199,
+          0.787781
+        ],
+        [
+          0.10791,
+          -0.098755,
+          0.793457
+        ]
+      ],
+      "materials": {
+        "Silver.001": 80
+      },
+      "weights": {
+        "pelvis": 1.0
+      }
+    },
+    {
+      "id": 5625,
+      "vertices": 44,
+      "faces": 84,
+      "bounds": [
+        [
+          0.048279,
+          -0.088928,
+          0.850037
+        ],
+        [
+          0.053894,
+          -0.085693,
+          0.855713
+        ]
+      ],
+      "materials": {
+        "Silver.001": 84
+      },
+      "weights": {
+        "pelvis": 1.0
+      }
+    },
+    {
+      "id": 5669,
+      "vertices": 44,
+      "faces": 84,
+      "bounds": [
+        [
+          0.171692,
+          -0.10199,
+          0.787781
+        ],
+        [
+          0.177246,
+          -0.098755,
+          0.793457
+        ]
+      ],
+      "materials": {
+        "Silver.001": 84
+      },
+      "weights": {
+        "pelvis": 1.0
+      }
+    },
+    {
+      "id": 5713,
+      "vertices": 42,
+      "faces": 80,
+      "bounds": [
+        [
+          0.158081,
+          -0.088928,
+          0.850037
+        ],
+        [
+          0.163696,
+          -0.085693,
+          0.855713
+        ]
+      ],
+      "materials": {
+        "Silver.001": 80
+      },
+      "weights": {
+        "pelvis": 1.0
+      }
+    },
+    {
+      "id": 5755,
+      "vertices": 100,
+      "faces": 44,
+      "bounds": [
+        [
+          -0.020068,
+          -0.183317,
+          1.218018
+        ],
+        [
+          0.020068,
+          -0.163297,
+          1.394018
+        ]
+      ],
+      "materials": {
+        "soul": 18,
+        "soulWhite": 26
+      },
+      "weights": {
+        "chest": 1.0
+      }
+    }
+  ],
+  "REGENT__mask": [
+    {
+      "id": 0,
+      "vertices": 162,
+      "faces": 203,
+      "bounds": [
+        [
+          -0.079016,
+          -0.087749,
+          1.674108
+        ],
+        [
+          -0.010063,
+          -0.033202,
+          1.697451
+        ]
+      ],
+      "materials": {
+        "Regent \u2022 age-darkened porcelain": 203
+      },
+      "weights": {
+        "head": 1.0
+      }
+    },
+    {
+      "id": 162,
+      "vertices": 3527,
+      "faces": 6876,
+      "bounds": [
+        [
+          -0.092102,
+          -0.102337,
+          1.547974
+        ],
+        [
+          0.092102,
+          0.098328,
+          1.820984
+        ]
+      ],
+      "materials": {
+        "Regent \u2022 age-darkened porcelain": 6876
+      },
+      "weights": {
+        "head": 1.0
+      }
+    },
+    {
+      "id": 3689,
+      "vertices": 163,
+      "faces": 206,
+      "bounds": [
+        [
+          0.010063,
+          -0.087749,
+          1.674108
+        ],
+        [
+          0.079014,
+          -0.033135,
+          1.697451
+        ]
+      ],
+      "materials": {
+        "Regent \u2022 age-darkened porcelain": 206
+      },
+      "weights": {
+        "head": 1.0
+      }
+    },
+    {
+      "id": 3852,
+      "vertices": 108,
+      "faces": 212,
+      "bounds": [
+        [
+          -0.08435,
+          -0.084178,
+          1.699525
+        ],
+        [
+          -0.011736,
+          -0.024902,
+          1.722168
+        ]
+      ],
+      "materials": {
+        "Regent \u2022 dark gilt seal": 212
+      },
+      "weights": {
+        "head": 1.0
+      }
+    },
+    {
+      "id": 3960,
+      "vertices": 107,
+      "faces": 210,
+      "bounds": [
+        [
+          -0.076077,
+          -0.057435,
+          1.598438
+        ],
+        [
+          -0.024196,
+          -0.036864,
+          1.674444
+        ]
+      ],
+      "materials": {
+        "Regent \u2022 dark gilt seal": 210
+      },
+      "weights": {
+        "head": 1.0
+      }
+    },
+    {
+      "id": 4067,
+      "vertices": 115,
+      "faces": 226,
+      "bounds": [
+        [
+          0.011799,
+          -0.084159,
+          1.699463
+        ],
+        [
+          0.084349,
+          -0.024896,
+          1.721985
+        ]
+      ],
+      "materials": {
+        "Regent \u2022 dark gilt seal": 226
+      },
+      "weights": {
+        "head": 1.0
+      }
+    },
+    {
+      "id": 4182,
+      "vertices": 109,
+      "faces": 214,
+      "bounds": [
+        [
+          0.024195,
+          -0.057394,
+          1.598494
+        ],
+        [
+          0.076026,
+          -0.036832,
+          1.674383
+        ]
+      ],
+      "materials": {
+        "Regent \u2022 dark gilt seal": 214
+      },
+      "weights": {
+        "head": 1.0
+      }
+    },
+    {
+      "id": 4291,
+      "vertices": 33,
+      "faces": 62,
+      "bounds": [
+        [
+          -0.000585,
+          -0.076767,
+          1.579184
+        ],
+        [
+          0.000643,
+          -0.056392,
+          1.617213
+        ]
+      ],
+      "materials": {
+        "Regent \u2022 dark gilt seal": 62
+      },
+      "weights": {
+        "head": 1.0
+      }
+    },
+    {
+      "id": 4324,
+      "vertices": 140,
+      "faces": 276,
+      "bounds": [
+        [
+          -0.010705,
+          -0.082548,
+          1.71759
+        ],
+        [
+          0.010705,
+          -0.073203,
+          1.742798
+        ]
+      ],
+      "materials": {
+        "Regent \u2022 dark gilt seal": 276
+      },
+      "weights": {
+        "head": 1.0
+      }
+    },
+    {
+      "id": 4464,
+      "vertices": 98,
+      "faces": 192,
+      "bounds": [
+        [
+          -0.070836,
+          -0.052152,
+          1.721558
+        ],
+        [
+          -0.050846,
+          -0.042134,
+          1.768066
+        ]
+      ],
+      "materials": {
+        "Regent \u2022 blackened recessed cuts": 192
+      },
+      "weights": {
+        "head": 1.0
+      }
+    },
+    {
+      "id": 4562,
+      "vertices": 91,
+      "faces": 178,
+      "bounds": [
+        [
+          -0.063975,
+          -0.065034,
+          1.641704
+        ],
+        [
+          -0.051727,
+          -0.048853,
+          1.678302
+        ]
+      ],
+      "materials": {
+        "Regent \u2022 blackened recessed cuts": 178
+      },
+      "weights": {
+        "head": 1.0
+      }
+    },
+    {
+      "id": 4653,
+      "vertices": 104,
+      "faces": 204,
+      "bounds": [
+        [
+          0.050846,
+          -0.050955,
+          1.721558
+        ],
+        [
+          0.070833,
+          -0.042077,
+          1.768127
+        ]
+      ],
+      "materials": {
+        "Regent \u2022 blackened recessed cuts": 204
+      },
+      "weights": {
+        "head": 1.0
+      }
+    },
+    {
+      "id": 4757,
+      "vertices": 95,
+      "faces": 186,
+      "bounds": [
+        [
+          0.051672,
+          -0.065099,
+          1.641708
+        ],
+        [
+          0.063927,
+          -0.048873,
+          1.678302
+        ]
+      ],
+      "materials": {
+        "Regent \u2022 blackened recessed cuts": 186
+      },
+      "weights": {
+        "head": 1.0
+      }
+    },
+    {
+      "id": 4852,
+      "vertices": 76,
+      "faces": 148,
+      "bounds": [
+        [
+          -0.015831,
+          -0.072841,
+          1.609777
+        ],
+        [
+          0.015821,
+          -0.063946,
+          1.613147
+        ]
+      ],
+      "materials": {
+        "Regent \u2022 blackened recessed cuts": 148
+      },
+      "weights": {
+        "head": 1.0
+      }
+    },
+    {
+      "id": 4928,
+      "vertices": 157,
+      "faces": 200,
+      "bounds": [
+        [
+          -0.075575,
+          -0.073339,
+          1.675091
+        ],
+        [
+          -0.013685,
+          -0.02885,
+          1.696108
+        ]
+      ],
+      "materials": {
+        "Regent \u2022 blackened recessed cuts": 200
+      },
+      "weights": {
+        "head": 1.0
+      }
+    },
+    {
+      "id": 5085,
+      "vertices": 152,
+      "faces": 192,
+      "bounds": [
+        [
+          0.013685,
+          -0.0734,
+          1.675147
+        ],
+        [
+          0.075575,
+          -0.028777,
+          1.696108
+        ]
+      ],
+      "materials": {
+        "Regent \u2022 blackened recessed cuts": 192
+      },
+      "weights": {
+        "head": 1.0
+      }
+    },
+    {
+      "id": 5237,
+      "vertices": 627,
+      "faces": 1250,
+      "bounds": [
+        [
+          -0.111206,
+          -0.034613,
+          1.549988
+        ],
+        [
+          0.111206,
+          0.128357,
+          1.875977
+        ]
+      ],
+      "materials": {
+        "Icecloth": 1250
+      },
+      "weights": {
+        "head": 1.0
+      }
+    },
+    {
+      "id": 5864,
+      "vertices": 242,
+      "faces": 368,
+      "bounds": [
+        [
+          -0.072029,
+          -0.105198,
+          1.72998
+        ],
+        [
+          0.072029,
+          -0.042053,
+          1.893982
+        ]
+      ],
+      "materials": {
+        "Blackiron.001": 256,
+        "Brass.001": 112
+      },
+      "weights": {
+        "head": 1.0
+      }
+    },
+    {
+      "id": 6022,
+      "vertices": 226,
+      "faces": 336,
+      "bounds": [
+        [
+          -0.171024,
+          -0.058378,
+          1.740967
+        ],
+        [
+          -0.037502,
+          0.022677,
+          1.943819
+        ]
+      ],
+      "materials": {
+        "Blackiron.001": 226,
+        "Silver.001": 110
+      },
+      "weights": {
+        "head": 1.0
+      }
+    },
+    {
+      "id": 6165,
+      "vertices": 236,
+      "faces": 354,
+      "bounds": [
+        [
+          -0.215362,
+          -0.037241,
+          1.748962
+        ],
+        [
+          -0.057436,
+          0.062858,
+          1.968722
+        ]
+      ],
+      "materials": {
+        "Blackiron.001": 243,
+        "Silver.001": 111
+      },
+      "weights": {
+        "head": 1.0
+      }
+    },
+    {
+      "id": 6317,
+      "vertices": 234,
+      "faces": 352,
+      "bounds": [
+        [
+          -0.254973,
+          -0.01618,
+          1.756958
+        ],
+        [
+          -0.077393,
+          0.10057,
+          1.999988
+        ]
+      ],
+      "materials": {
+        "Blackiron.001": 242,
+        "Silver.001": 110
+      },
+      "weights": {
+        "head": 1.0
+      }
+    },
+    {
+      "id": 6468,
+      "vertices": 172,
+      "faces": 252,
+      "bounds": [
+        [
+          -0.294254,
+          -0.007398,
+          1.848396
+        ],
+        [
+          -0.125772,
+          0.101998,
+          2.028983
+        ]
+      ],
+      "materials": {
+        "Blackiron.001": 166,
+        "Silver.001": 86
+      },
+      "weights": {
+        "head": 1.0
+      }
+    },
+    {
+      "id": 6575,
+      "vertices": 97,
+      "faces": 124,
+      "bounds": [
+        [
+          -0.328163,
+          0.031236,
+          1.914225
+        ],
+        [
+          -0.222907,
+          0.099166,
+          1.967083
+        ]
+      ],
+      "materials": {
+        "Blackiron.001": 61,
+        "Silver.001": 63
+      },
+      "weights": {
+        "head": 1.0
+      }
+    },
+    {
+      "id": 6624,
+      "vertices": 253,
+      "faces": 374,
+      "bounds": [
+        [
+          -0.124023,
+          -0.075038,
+          1.569977
+        ],
+        [
+          -0.056031,
+          -0.015017,
+          1.783997
+        ]
+      ],
+      "materials": {
+        "Blackiron.001": 244,
+        "Brass.001": 130
+      },
+      "weights": {
+        "head": 1.0
+      }
+    },
+    {
+      "id": 6780,
+      "vertices": 229,
+      "faces": 342,
+      "bounds": [
+        [
+          0.037196,
+          -0.058134,
+          1.740967
+        ],
+        [
+          0.175185,
+          0.033988,
+          1.923387
+        ]
+      ],
+      "materials": {
+        "Blackiron.001": 236,
+        "Silver.001": 106
+      },
+      "weights": {
+        "head": 1.0
+      }
+    },
+    {
+      "id": 6928,
+      "vertices": 229,
+      "faces": 346,
+      "bounds": [
+        [
+          0.057131,
+          -0.036997,
+          1.748962
+        ],
+        [
+          0.218899,
+          0.078063,
+          1.939593
+        ]
+      ],
+      "materials": {
+        "Blackiron.001": 240,
+        "Silver.001": 106
+      },
+      "weights": {
+        "head": 1.0
+      }
+    },
+    {
+      "id": 7077,
+      "vertices": 232,
+      "faces": 352,
+      "bounds": [
+        [
+          0.077087,
+          -0.015994,
+          1.756958
+        ],
+        [
+          0.256873,
+          0.120311,
+          1.963318
+        ]
+      ],
+      "materials": {
+        "Blackiron.001": 246,
+        "Silver.001": 106
+      },
+      "weights": {
+        "head": 1.0
+      }
+    },
+    {
+      "id": 7229,
+      "vertices": 175,
+      "faces": 258,
+      "bounds": [
+        [
+          0.127998,
+          -0.002171,
+          1.845065
+        ],
+        [
+          0.2954,
+          0.127112,
+          1.988415
+        ]
+      ],
+      "materials": {
+        "Blackiron.001": 168,
+        "Silver.001": 90
+      },
+      "weights": {
+        "head": 1.0
+      }
+    },
+    {
+      "id": 7337,
+      "vertices": 100,
+      "faces": 126,
+      "bounds": [
+        [
+          0.228216,
+          0.042777,
+          1.898798
+        ],
+        [
+          0.331483,
+          0.115623,
+          1.938394
+        ]
+      ],
+      "materials": {
+        "Blackiron.001": 61,
+        "Silver.001": 65
+      },
+      "weights": {
+        "head": 1.0
+      }
+    },
+    {
+      "id": 7387,
+      "vertices": 250,
+      "faces": 370,
+      "bounds": [
+        [
+          0.056031,
+          -0.075038,
+          1.569977
+        ],
+        [
+          0.124023,
+          -0.015017,
+          1.783997
+        ]
+      ],
+      "materials": {
+        "Blackiron.001": 245,
+        "Brass.001": 125
+      },
+      "weights": {
+        "head": 1.0
+      }
+    },
+    {
+      "id": 7543,
+      "vertices": 128,
+      "faces": 252,
+      "bounds": [
+        [
+          -0.112067,
+          -0.090462,
+          1.759521
+        ],
+        [
+          0.112113,
+          0.124023,
+          1.774552
+        ]
+      ],
+      "materials": {
+        "Blackiron.001": 252
+      },
+      "weights": {
+        "head": 1.0
+      }
+    },
+    {
+      "id": 7755,
+      "vertices": 21,
+      "faces": 7,
+      "bounds": [
+        [
+          -0.062996,
+          -0.086745,
+          1.741089
+        ],
+        [
+          -0.003235,
+          -0.054077,
+          1.887451
+        ]
+      ],
+      "materials": {
+        "Brass.001": 7
+      },
+      "weights": {
+        "head": 1.0
+      }
+    },
+    {
+      "id": 7776,
+      "vertices": 21,
+      "faces": 7,
+      "bounds": [
+        [
+          0.003235,
+          -0.086745,
+          1.741089
+        ],
+        [
+          0.062996,
+          -0.054077,
+          1.887451
+        ]
+      ],
+      "materials": {
+        "Brass.001": 7
+      },
+      "weights": {
+        "head": 1.0
+      }
+    },
+    {
+      "id": 7894,
+      "vertices": 18,
+      "faces": 6,
+      "bounds": [
+        [
+          -0.120728,
+          -0.061462,
+          1.588383
+        ],
+        [
+          -0.092279,
+          -0.025514,
+          1.776794
+        ]
+      ],
+      "materials": {
+        "Brass.001": 6
+      },
+      "weights": {
+        "head": 1.0
+      }
+    },
+    {
+      "id": 7912,
+      "vertices": 18,
+      "faces": 6,
+      "bounds": [
+        [
+          -0.077135,
+          -0.062126,
+          1.588688
+        ],
+        [
+          -0.059327,
+          -0.025527,
+          1.776794
+        ]
+      ],
+      "materials": {
+        "Brass.001": 6
+      },
+      "weights": {
+        "head": 1.0
+      }
+    },
+    {
+      "id": 8024,
+      "vertices": 18,
+      "faces": 6,
+      "bounds": [
+        [
+          0.059327,
+          -0.062126,
+          1.588688
+        ],
+        [
+          0.077135,
+          -0.025527,
+          1.776794
+        ]
+      ],
+      "materials": {
+        "Brass.001": 6
+      },
+      "weights": {
+        "head": 1.0
+      }
+    },
+    {
+      "id": 8042,
+      "vertices": 18,
+      "faces": 6,
+      "bounds": [
+        [
+          0.09234,
+          -0.061462,
+          1.588383
+        ],
+        [
+          0.120728,
+          -0.025514,
+          1.776794
+        ]
+      ],
+      "materials": {
+        "Brass.001": 6
+      },
+      "weights": {
+        "head": 1.0
+      }
+    },
+    {
+      "id": 8060,
+      "vertices": 64,
+      "faces": 124,
+      "bounds": [
+        [
+          -0.112015,
+          -0.090517,
+          1.76001
+        ],
+        [
+          0.112029,
+          0.124023,
+          1.762043
+        ]
+      ],
+      "materials": {
+        "Brass.001": 124
+      },
+      "weights": {
+        "head": 1.0
+      }
+    },
+    {
+      "id": 8124,
+      "vertices": 64,
+      "faces": 124,
+      "bounds": [
+        [
+          -0.112081,
+          -0.090213,
+          1.771973
+        ],
+        [
+          0.112134,
+          0.124023,
+          1.774079
+        ]
+      ],
+      "materials": {
+        "Brass.001": 124
+      },
+      "weights": {
+        "head": 1.0
+      }
+    },
+    {
+      "id": 8271,
+      "vertices": 33,
+      "faces": 11,
+      "bounds": [
+        [
+          -0.169547,
+          -0.048788,
+          1.753052
+        ],
+        [
+          -0.078563,
+          0.011858,
+          1.940747
+        ]
+      ],
+      "materials": {
+        "Silver.001": 11
+      },
+      "weights": {
+        "head": 1.0
+      }
+    },
+    {
+      "id": 8304,
+      "vertices": 36,
+      "faces": 12,
+      "bounds": [
+        [
+          -0.163042,
+          -0.04883,
+          1.753052
+        ],
+        [
+          -0.042381,
+          0.011976,
+          1.941336
+        ]
+      ],
+      "materials": {
+        "Silver.001": 12
+      },
+      "weights": {
+        "head": 1.0
+      }
+    },
+    {
+      "id": 8424,
+      "vertices": 36,
+      "faces": 12,
+      "bounds": [
+        [
+          -0.2144,
+          -0.027711,
+          1.761048
+        ],
+        [
+          -0.099488,
+          0.051507,
+          1.965207
+        ]
+      ],
+      "materials": {
+        "Silver.001": 12
+      },
+      "weights": {
+        "head": 1.0
+      }
+    },
+    {
+      "id": 8460,
+      "vertices": 36,
+      "faces": 12,
+      "bounds": [
+        [
+          -0.210805,
+          -0.027717,
+          1.761047
+        ],
+        [
+          -0.063297,
+          0.051507,
+          1.965207
+        ]
+      ],
+      "materials": {
+        "Silver.001": 12
+      },
+      "weights": {
+        "head": 1.0
+      }
+    },
+    {
+      "id": 8579,
+      "vertices": 36,
+      "faces": 12,
+      "bounds": [
+        [
+          -0.254465,
+          -0.006778,
+          1.769208
+        ],
+        [
+          -0.120512,
+          0.089216,
+          1.995233
+        ]
+      ],
+      "materials": {
+        "Silver.001": 12
+      },
+      "weights": {
+        "head": 1.0
+      }
+    },
+    {
+      "id": 8615,
+      "vertices": 36,
+      "faces": 12,
+      "bounds": [
+        [
+          -0.251535,
+          -0.006653,
+          1.769104
+        ],
+        [
+          -0.084229,
+          0.089216,
+          1.995233
+        ]
+      ],
+      "materials": {
+        "Silver.001": 12
+      },
+      "weights": {
+        "head": 1.0
+      }
+    },
+    {
+      "id": 8716,
+      "vertices": 18,
+      "faces": 6,
+      "bounds": [
+        [
+          -0.293661,
+          -0.000869,
+          1.858739
+        ],
+        [
+          -0.172633,
+          0.093688,
+          2.023812
+        ]
+      ],
+      "materials": {
+        "Silver.001": 6
+      },
+      "weights": {
+        "head": 1.0
+      }
+    },
+    {
+      "id": 8734,
+      "vertices": 18,
+      "faces": 6,
+      "bounds": [
+        [
+          -0.290548,
+          0.001253,
+          1.857525
+        ],
+        [
+          -0.137402,
+          0.093688,
+          2.023812
+        ]
+      ],
+      "materials": {
+        "Silver.001": 6
+      },
+      "weights": {
+        "head": 1.0
+      }
+    },
+    {
+      "id": 8800,
+      "vertices": 12,
+      "faces": 4,
+      "bounds": [
+        [
+          -0.326494,
+          0.036772,
+          1.917282
+        ],
+        [
+          -0.244412,
+          0.090482,
+          1.965453
+        ]
+      ],
+      "materials": {
+        "Silver.001": 4
+      },
+      "weights": {
+        "head": 1.0
+      }
+    },
+    {
+      "id": 8812,
+      "vertices": 12,
+      "faces": 4,
+      "bounds": [
+        [
+          -0.324053,
+          0.036772,
+          1.917282
+        ],
+        [
+          -0.227202,
+          0.090482,
+          1.965453
+        ]
+      ],
+      "materials": {
+        "Silver.001": 4
+      },
+      "weights": {
+        "head": 1.0
+      }
+    },
+    {
+      "id": 8905,
+      "vertices": 36,
+      "faces": 12,
+      "bounds": [
+        [
+          0.042381,
+          -0.04883,
+          1.753052
+        ],
+        [
+          0.169505,
+          0.022969,
+          1.921654
+        ]
+      ],
+      "materials": {
+        "Silver.001": 12
+      },
+      "weights": {
+        "head": 1.0
+      }
+    },
+    {
+      "id": 8941,
+      "vertices": 36,
+      "faces": 12,
+      "bounds": [
+        [
+          0.078563,
+          -0.048788,
+          1.753052
+        ],
+        [
+          0.17426,
+          0.022993,
+          1.920868
+        ]
+      ],
+      "materials": {
+        "Silver.001": 12
+      },
+      "weights": {
+        "head": 1.0
+      }
+    },
+    {
+      "id": 9057,
+      "vertices": 36,
+      "faces": 12,
+      "bounds": [
+        [
+          0.063297,
+          -0.027717,
+          1.761047
+        ],
+        [
+          0.214254,
+          0.066261,
+          1.937024
+        ]
+      ],
+      "materials": {
+        "Silver.001": 12
+      },
+      "weights": {
+        "head": 1.0
+      }
+    },
+    {
+      "id": 9093,
+      "vertices": 36,
+      "faces": 12,
+      "bounds": [
+        [
+          0.099489,
+          -0.027711,
+          1.761048
+        ],
+        [
+          0.217988,
+          0.066261,
+          1.937024
+        ]
+      ],
+      "materials": {
+        "Silver.001": 12
+      },
+      "weights": {
+        "head": 1.0
+      }
+    },
+    {
+      "id": 9209,
+      "vertices": 36,
+      "faces": 12,
+      "bounds": [
+        [
+          0.084229,
+          -0.006653,
+          1.769104
+        ],
+        [
+          0.253058,
+          0.108302,
+          1.959549
+        ]
+      ],
+      "materials": {
+        "Silver.001": 12
+      },
+      "weights": {
+        "head": 1.0
+      }
+    },
+    {
+      "id": 9245,
+      "vertices": 36,
+      "faces": 12,
+      "bounds": [
+        [
+          0.120577,
+          -0.006722,
+          1.769204
+        ],
+        [
+          0.255988,
+          0.108302,
+          1.959549
+        ]
+      ],
+      "materials": {
+        "Silver.001": 12
+      },
+      "weights": {
+        "head": 1.0
+      }
+    },
+    {
+      "id": 9348,
+      "vertices": 18,
+      "faces": 6,
+      "bounds": [
+        [
+          0.140848,
+          0.005452,
+          1.853984
+        ],
+        [
+          0.291509,
+          0.118209,
+          1.983618
+        ]
+      ],
+      "materials": {
+        "Silver.001": 6
+      },
+      "weights": {
+        "head": 1.0
+      }
+    },
+    {
+      "id": 9366,
+      "vertices": 18,
+      "faces": 6,
+      "bounds": [
+        [
+          0.176921,
+          0.005118,
+          1.853458
+        ],
+        [
+          0.294622,
+          0.118209,
+          1.983618
+        ]
+      ],
+      "materials": {
+        "Silver.001": 6
+      },
+      "weights": {
+        "head": 1.0
+      }
+    },
+    {
+      "id": 9434,
+      "vertices": 12,
+      "faces": 4,
+      "bounds": [
+        [
+          0.232509,
+          0.04847,
+          1.901189
+        ],
+        [
+          0.327485,
+          0.106732,
+          1.937204
+        ]
+      ],
+      "materials": {
+        "Silver.001": 4
+      },
+      "weights": {
+        "head": 1.0
+      }
+    },
+    {
+      "id": 9446,
+      "vertices": 12,
+      "faces": 4,
+      "bounds": [
+        [
+          0.249719,
+          0.04847,
+          1.901189
+        ],
+        [
+          0.329926,
+          0.106732,
+          1.937204
+        ]
+      ],
+      "materials": {
+        "Silver.001": 4
+      },
+      "weights": {
+        "head": 1.0
+      }
+    },
+    {
+      "id": 9458,
+      "vertices": 41,
+      "faces": 78,
+      "bounds": [
+        [
+          -0.157019,
+          -0.065196,
+          1.764282
+        ],
+        [
+          -0.05689,
+          -0.014728,
+          1.917435
+        ]
+      ],
+      "materials": {
+        "soul": 78
+      },
+      "weights": {
+        "head": 1.0
+      }
+    },
+    {
+      "id": 9499,
+      "vertices": 57,
+      "faces": 110,
+      "bounds": [
+        [
+          -0.202949,
+          -0.044191,
+          1.772217
+        ],
+        [
+          -0.076905,
+          0.015903,
+          1.933149
+        ]
+      ],
+      "materials": {
+        "soul": 110
+      },
+      "weights": {
+        "head": 1.0
+      }
+    },
+    {
+      "id": 9556,
+      "vertices": 85,
+      "faces": 166,
+      "bounds": [
+        [
+          -0.241245,
+          -0.023199,
+          1.780096
+        ],
+        [
+          -0.097047,
+          0.048114,
+          1.952499
+        ]
+      ],
+      "materials": {
+        "soul": 166
+      },
+      "weights": {
+        "head": 1.0
+      }
+    },
+    {
+      "id": 9641,
+      "vertices": 42,
+      "faces": 80,
+      "bounds": [
+        [
+          0.05689,
+          -0.065196,
+          1.764343
+        ],
+        [
+          0.1637,
+          -0.004643,
+          1.904018
+        ]
+      ],
+      "materials": {
+        "soul": 80
+      },
+      "weights": {
+        "head": 1.0
+      }
+    },
+    {
+      "id": 9683,
+      "vertices": 58,
+      "faces": 112,
+      "bounds": [
+        [
+          0.076905,
+          -0.044191,
+          1.772278
+        ],
+        [
+          0.208057,
+          0.028915,
+          1.913411
+        ]
+      ],
+      "materials": {
+        "soul": 112
+      },
+      "weights": {
+        "head": 1.0
+      }
+    },
+    {
+      "id": 9741,
+      "vertices": 83,
+      "faces": 162,
+      "bounds": [
+        [
+          0.097047,
+          -0.023257,
+          1.780158
+        ],
+        [
+          0.245574,
+          0.062907,
+          1.927783
+        ]
+      ],
+      "materials": {
+        "soul": 162
+      },
+      "weights": {
+        "head": 1.0
+      }
+    },
+    {
+      "id": 9824,
+      "vertices": 86,
+      "faces": 168,
+      "bounds": [
+        [
+          -0.06699,
+          -0.05797,
+          1.681534
+        ],
+        [
+          -0.024094,
+          -0.039669,
+          1.686527
+        ]
+      ],
+      "materials": {
+        "soul": 168
+      },
+      "weights": {
+        "head": 1.0
+      }
+    },
+    {
+      "id": 9910,
+      "vertices": 94,
+      "faces": 184,
+      "bounds": [
+        [
+          0.024118,
+          -0.058193,
+          1.679409
+        ],
+        [
+          0.066926,
+          -0.040057,
+          1.688419
+        ]
+      ],
+      "materials": {
+        "soul": 184
+      },
+      "weights": {
+        "head": 1.0
+      }
+    }
+  ],
+  "REGENT__weapon": [
+    {
+      "id": 0,
+      "vertices": 32,
+      "faces": 60,
+      "bounds": [
+        [
+          -0.450989,
+          -0.065002,
+          0.814026
+        ],
+        [
+          -0.421021,
+          -0.034973,
+          1.012024
+        ]
+      ],
+      "materials": {
+        "Darkleather": 60
+      },
+      "weights": {
+        "weapon.R": 1.0
+      }
+    },
+    {
+      "id": 32,
+      "vertices": 95,
+      "faces": 186,
+      "bounds": [
+        [
+          -0.452881,
+          -0.067139,
+          0.821045
+        ],
+        [
+          -0.418762,
+          -0.032837,
+          0.830383
+        ]
+      ],
+      "materials": {
+        "Leather": 186
+      },
+      "weights": {
+        "weapon.R": 1.0
+      }
+    },
+    {
+      "id": 127,
+      "vertices": 95,
+      "faces": 186,
+      "bounds": [
+        [
+          -0.452881,
+          -0.067139,
+          0.846741
+        ],
+        [
+          -0.418762,
+          -0.032837,
+          0.856079
+        ]
+      ],
+      "materials": {
+        "Leather": 186
+      },
+      "weights": {
+        "weapon.R": 1.0
+      }
+    },
+    {
+      "id": 222,
+      "vertices": 95,
+      "faces": 186,
+      "bounds": [
+        [
+          -0.452881,
+          -0.067139,
+          0.872436
+        ],
+        [
+          -0.418762,
+          -0.032837,
+          0.881836
+        ]
+      ],
+      "materials": {
+        "Leather": 186
+      },
+      "weights": {
+        "weapon.R": 1.0
+      }
+    },
+    {
+      "id": 317,
+      "vertices": 95,
+      "faces": 186,
+      "bounds": [
+        [
+          -0.452881,
+          -0.067139,
+          0.898132
+        ],
+        [
+          -0.418762,
+          -0.032837,
+          0.907532
+        ]
+      ],
+      "materials": {
+        "Leather": 186
+      },
+      "weights": {
+        "weapon.R": 1.0
+      }
+    },
+    {
+      "id": 412,
+      "vertices": 95,
+      "faces": 186,
+      "bounds": [
+        [
+          -0.452881,
+          -0.067139,
+          0.923889
+        ],
+        [
+          -0.418762,
+          -0.032837,
+          0.933228
+        ]
+      ],
+      "materials": {
+        "Leather": 186
+      },
+      "weights": {
+        "weapon.R": 1.0
+      }
+    },
+    {
+      "id": 507,
+      "vertices": 95,
+      "faces": 186,
+      "bounds": [
+        [
+          -0.452881,
+          -0.067139,
+          0.949585
+        ],
+        [
+          -0.418762,
+          -0.032837,
+          0.958923
+        ]
+      ],
+      "materials": {
+        "Leather": 186
+      },
+      "weights": {
+        "weapon.R": 1.0
+      }
+    },
+    {
+      "id": 602,
+      "vertices": 95,
+      "faces": 186,
+      "bounds": [
+        [
+          -0.452881,
+          -0.067139,
+          0.975281
+        ],
+        [
+          -0.418762,
+          -0.032837,
+          0.98468
+        ]
+      ],
+      "materials": {
+        "Leather": 186
+      },
+      "weights": {
+        "weapon.R": 1.0
+      }
+    },
+    {
+      "id": 697,
+      "vertices": 95,
+      "faces": 186,
+      "bounds": [
+        [
+          -0.452881,
+          -0.067139,
+          1.001038
+        ],
+        [
+          -0.418762,
+          -0.032837,
+          1.010376
+        ]
+      ],
+      "materials": {
+        "Leather": 186
+      },
+      "weights": {
+        "weapon.R": 1.0
+      }
+    },
+    {
+      "id": 792,
+      "vertices": 159,
+      "faces": 314,
+      "bounds": [
+        [
+          -0.458008,
+          -0.071655,
+          0.764954
+        ],
+        [
+          -0.414002,
+          -0.02832,
+          0.827026
+        ]
+      ],
+      "materials": {
+        "Blackiron.001": 314
+      },
+      "weights": {
+        "weapon.R": 1.0
+      }
+    },
+    {
+      "id": 951,
+      "vertices": 170,
+      "faces": 84,
+      "bounds": [
+        [
+          -0.509911,
+          -0.078424,
+          1.047974
+        ],
+        [
+          -0.317871,
+          -0.034323,
+          2.038025
+        ]
+      ],
+      "materials": {
+        "Blackiron.001": 39,
+        "Silver.001": 45
+      },
+      "weights": {
+        "weapon.R": 1.0
+      }
+    },
+    {
+      "id": 1034,
+      "vertices": 111,
+      "faces": 218,
+      "bounds": [
+        [
+          -0.56529,
+          -0.063538,
+          0.987305
+        ],
+        [
+          -0.435913,
+          -0.024597,
+          1.173157
+        ]
+      ],
+      "materials": {
+        "Silver.001": 218
+      },
+      "weights": {
+        "weapon.R": 1.0
+      }
+    },
+    {
+      "id": 1145,
+      "vertices": 110,
+      "faces": 216,
+      "bounds": [
+        [
+          -0.436096,
+          -0.063538,
+          0.98645
+        ],
+        [
+          -0.305828,
+          -0.02466,
+          1.173157
+        ]
+      ],
+      "materials": {
+        "Silver.001": 216
+      },
+      "weights": {
+        "weapon.R": 1.0
+      }
+    },
+    {
+      "id": 1342,
+      "vertices": 55,
+      "faces": 106,
+      "bounds": [
+        [
+          -0.437597,
+          -0.083284,
+          1.122925
+        ],
+        [
+          -0.358316,
+          -0.063238,
+          1.973267
+        ]
+      ],
+      "materials": {
+        "soul": 106
+      },
+      "weights": {
+        "weapon.R": 1.0
+      }
+    },
+    {
+      "id": 1397,
+      "vertices": 33,
+      "faces": 62,
+      "bounds": [
+        [
+          -0.457531,
+          -0.084459,
+          1.191772
+        ],
+        [
+          -0.412735,
+          -0.073588,
+          1.211487
+        ]
+      ],
+      "materials": {
+        "soulWhite": 62
+      },
+      "weights": {
+        "weapon.R": 1.0
+      }
+    },
+    {
+      "id": 1430,
+      "vertices": 33,
+      "faces": 62,
+      "bounds": [
+        [
+          -0.444704,
+          -0.08454,
+          1.311768
+        ],
+        [
+          -0.399969,
+          -0.074043,
+          1.331482
+        ]
+      ],
+      "materials": {
+        "soulWhite": 62
+      },
+      "weights": {
+        "weapon.R": 1.0
+      }
+    },
+    {
+      "id": 1463,
+      "vertices": 33,
+      "faces": 62,
+      "bounds": [
+        [
+          -0.433771,
+          -0.083733,
+          1.431763
+        ],
+        [
+          -0.389035,
+          -0.073085,
+          1.451477
+        ]
+      ],
+      "materials": {
+        "soulWhite": 62
+      },
+      "weights": {
+        "weapon.R": 1.0
+      }
+    },
+    {
+      "id": 1496,
+      "vertices": 33,
+      "faces": 62,
+      "bounds": [
+        [
+          -0.426958,
+          -0.081924,
+          1.551758
+        ],
+        [
+          -0.382158,
+          -0.071292,
+          1.571472
+        ]
+      ],
+      "materials": {
+        "soulWhite": 62
+      },
+      "weights": {
+        "weapon.R": 1.0
+      }
+    },
+    {
+      "id": 1529,
+      "vertices": 33,
+      "faces": 62,
+      "bounds": [
+        [
+          -0.425432,
+          -0.078797,
+          1.671753
+        ],
+        [
+          -0.380626,
+          -0.069685,
+          1.691528
+        ]
+      ],
+      "materials": {
+        "soulWhite": 62
+      },
+      "weights": {
+        "weapon.R": 1.0
+      }
+    },
+    {
+      "id": 1562,
+      "vertices": 33,
+      "faces": 62,
+      "bounds": [
+        [
+          -0.426904,
+          -0.076514,
+          1.791748
+        ],
+        [
+          -0.382101,
+          -0.068937,
+          1.811524
+        ]
+      ],
+      "materials": {
+        "soulWhite": 62
+      },
+      "weights": {
+        "weapon.R": 1.0
+      }
+    }
+  ]
+}
