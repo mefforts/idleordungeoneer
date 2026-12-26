@@ -1,0 +1,111 @@
+name: Native Overgrowth oak venation and foliage surfacing review
+on:
+  push:
+    branches: [studio-oak-venation]
+    paths: ['.github/workflows/oak-venation.yml']
+permissions:
+  contents: write
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 35
+    outputs:
+      sha: ${{ steps.publish.outputs.sha }}
+      html_sha: ${{ steps.publish.outputs.html_sha }}
+    steps:
+      - uses: actions/checkout@v4
+        with: {fetch-depth: 0}
+      - uses: actions/setup-node@v4
+        with: {node-version: '22'}
+      - uses: actions/setup-python@v5
+        with: {python-version: '3.12'}
+      - name: Install native editing and runtime tools
+        run: |
+          sudo apt-get -o Acquire::Retries=2 -o Acquire::http::Timeout=25 update -qq
+          sudo apt-get -o Acquire::Retries=2 -o Acquire::http::Timeout=25 install -y blender python3-numpy
+          python -m pip install numpy Pillow
+          npm ci
+      - name: Sculpt the actual two original crowns and bark through native before and after inspection
+        run: |
+          git checkout --detach 0da79f35e4d1557f193d4da702f9276a3dc38ac3
+          git checkout "$GITHUB_SHA" -- art/overgrowth/oak_venation.py art/overgrowth/oak_venation_maps.py art/overgrowth/export_grove.py
+          python art/overgrowth/oak_venation_maps.py
+          mkdir -p art/overgrowth/review-oak-venation/{before,after}
+          blender -b art/overgrowth/native/Overgrowth-Landmarks.blend -t 4 --python-exit-code 1 -P art/overgrowth/review_oak_canopy.py -- art/overgrowth/review-oak-venation/before
+          blender -b art/overgrowth/native/Overgrowth-Landmarks.blend -t 4 --python-exit-code 1 -P art/overgrowth/oak_venation.py -- /tmp/Overgrowth-Landmarks.blend | tee /tmp/woodland-sculpt.log
+          test -s /tmp/Overgrowth-Landmarks.blend
+          cp /tmp/Overgrowth-Landmarks.blend art/overgrowth/native/Overgrowth-Landmarks.blend
+          blender -b art/overgrowth/native/Overgrowth-Landmarks.blend -t 4 --python-exit-code 1 -P art/overgrowth/review_oak_canopy.py -- art/overgrowth/review-oak-venation/after
+          python - <<'PY'
+          from pathlib import Path
+          import json
+          a=[json.loads(q.split('OAK VENOUS AUDIT ',1)[1]) for q in Path('/tmp/woodland-sculpt.log').read_text().splitlines() if 'OAK VENOUS AUDIT ' in q][0]
+          assert a['additionalTriangles']==0 and a['leafMaps']==2 and a['unchangedOtherMeshes']>100
+          assert len(a['trees'])==2 and all(q['boundDrift']<.07 and q['individualNativeLeaves']>2000 and q['topologyExact'] for q in a['trees'].values())
+          Path('art/overgrowth/review-oak-venation/audit.json').write_text(json.dumps(a,indent=2)+'\n')
+          PY
+      - name: Repack original Grove catalog with retained artwork budget
+        run: |
+          blender -b art/overgrowth/native/Overgrowth-Landmarks.blend -t 4 --python-exit-code 1 -P art/overgrowth/export_grove.py -- /tmp/grove
+          python scripts/pack-sculpture.py --add grove /tmp/grove.glb
+          python scripts/compact-sculpture.py grove
+          python scripts/pack-sculpture-streams.py grove
+          python scripts/share-sculpture-images.py
+          python - <<'PY'
+          import json,subprocess
+          from pathlib import Path
+          a=json.loads(subprocess.check_output(['git','show','0da79f35e4d1557f193d4da702f9276a3dc38ac3:assets/sculpture/manifest.json']))
+          b=json.loads(Path('assets/sculpture/manifest.json').read_text())
+          for k in a:
+              if k!='grove':assert b[k]['restoredSha256']==a[k]['restoredSha256'],k
+          assert b['grove']['triangles']<=a['grove']['triangles']*1.002,(b['grove']['triangles'],a['grove']['triangles'])
+          print('GROVE TRIANGLE BUDGET',a['grove']['triangles'],b['grove']['triangles'])
+          PY
+          npm run build
+          NODE_OPTIONS=--max-old-space-size=4096 node tests/3d-sculpture.cjs
+          NODE_OPTIONS=--max-old-space-size=4096 node tests/shared-sculpture-images.cjs
+          node tests/environment-composition.cjs
+          node tests/ground-site-frames.cjs
+      - name: Stage the exact reviewed original woodland meshes
+        id: publish
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add art/overgrowth/{oak_venation.py,oak_venation_maps.py,export_grove.py,native/Overgrowth-Landmarks.blend,review-oak-venation,materials/oak-leaf-color.png,materials/oak-leaf-normal.png} assets/sculpture index.html online.html
+          git diff --cached --check
+          git diff --cached --stat
+          git commit -m "Original Overgrowth native narrow leaf blades and custom vascular normal and pigment maps"
+          sha=$(git rev-parse HEAD)
+          git push origin "$sha:refs/heads/oak-venation-review-${{ github.run_number }}"
+          echo "sha=$sha" >> "$GITHUB_OUTPUT"
+          echo "html_sha=$(sha256sum index.html | cut -d' ' -f1)" >> "$GITHUB_OUTPUT"
+  browser:
+    needs: build
+    strategy:
+      fail-fast: false
+      matrix:
+        test: [3d-sculpture-browser,terrain-patina,adaptive-framing,auto-battle,online-build]
+    runs-on: ubuntu-latest
+    timeout-minutes: 16
+    steps:
+      - uses: actions/checkout@v4
+        with: {ref: "${{ needs.build.outputs.sha }}"}
+      - uses: actions/setup-node@v4
+        with: {node-version: '22'}
+      - run: npm ci
+      - run: npx playwright install --with-deps chromium
+      - run: |
+          echo '${{ needs.build.outputs.html_sha }}  index.html' | sha256sum -c -
+          export CHROMIUM_PATH="$(node -p "require('playwright').chromium.executablePath()")"
+          NODE_OPTIONS=--max-old-space-size=4096 node tests/${{ matrix.test }}.cjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: oak-venation-${{ matrix.test }}
+          path: test-results/
+          if-no-files-found: ignore
+  ready:
+    needs: [build,browser]
+    runs-on: ubuntu-latest
+    steps:
+      - run: echo "Exact original Overgrowth review candidate ${{ needs.build.outputs.sha }}"
