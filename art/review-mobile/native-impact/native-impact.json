@@ -1,0 +1,134 @@
+{
+  "report": [
+    {
+      "events": 1,
+      "style": "melee",
+      "critical": false,
+      "surface": true,
+      "point": [
+        0,
+        23.42924965372834,
+        -9.762995207264058
+      ],
+      "foot": [
+        0,
+        0,
+        -14.09037411108928
+      ],
+      "rayCount": 1,
+      "draw": 60,
+      "visible": true,
+      "depthTest": true,
+      "meshCount": 1,
+      "classic": {
+        "damage": 8,
+        "randomCalls": 13
+      },
+      "native": {
+        "damage": 8,
+        "randomCalls": 13
+      },
+      "unchanged": true,
+      "nativeActor": "ash_imp"
+    },
+    {
+      "events": 1,
+      "style": "magic",
+      "critical": true,
+      "surface": true,
+      "point": [
+        0,
+        23.42924965372834,
+        -9.762995207264058
+      ],
+      "foot": [
+        0,
+        0,
+        -14.09037411108928
+      ],
+      "rayCount": 1,
+      "draw": 84,
+      "visible": true,
+      "depthTest": true,
+      "meshCount": 1,
+      "classic": {
+        "damage": 16,
+        "randomCalls": 13
+      },
+      "native": {
+        "damage": 16,
+        "randomCalls": 13
+      },
+      "unchanged": true,
+      "nativeActor": "ash_imp"
+    },
+    {
+      "events": 1,
+      "style": "ranged",
+      "critical": true,
+      "surface": false,
+      "point": [
+        0,
+        23.42924965372834,
+        -6.94037411108928
+      ],
+      "foot": [
+        0,
+        0,
+        -14.09037411108928
+      ],
+      "rayCount": 0,
+      "draw": 42,
+      "visible": true,
+      "depthTest": true,
+      "meshCount": 1,
+      "classic": {
+        "damage": 16,
+        "randomCalls": 13
+      },
+      "native": {
+        "damage": 16,
+        "randomCalls": 13
+      },
+      "unchanged": true,
+      "nativeActor": "ash_imp"
+    }
+  ],
+  "crowd": {
+    "events": 12,
+    "style": "magic",
+    "critical": true,
+    "surface": false,
+    "point": [
+      0,
+      23.42924965372834,
+      -6.94037411108928
+    ],
+    "foot": [
+      0,
+      0,
+      -14.09037411108928
+    ],
+    "rayCount": 2,
+    "draw": 1008,
+    "visible": true,
+    "depthTest": true,
+    "meshCount": 1
+  },
+  "paused": {
+    "events": 0,
+    "rayCount": 0,
+    "draw": 0,
+    "visible": false,
+    "depthTest": true,
+    "meshCount": 1
+  },
+  "reduced": {
+    "events": 0,
+    "rayCount": 0,
+    "draw": 0,
+    "visible": false,
+    "depthTest": true,
+    "meshCount": 1
+  }
+}

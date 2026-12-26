@@ -107,3 +107,115 @@ function d3UpdateBladeTrail(d,paused){
  }
  g.setDrawRange(0,n);pos.needsUpdate=true;uv.needsUpdate=true;q.mesh.visible=n>0;
 }
+
+/* Native impact couture: confirmed weapon hits generate a short, world-space
+   contact flash and physical tapered sparks. The queue is visual only,
+   uses deterministic decoration rather than combat RNG, and never feeds
+   damage, collisions, targets, progression or the auto-battle planner. */
+const D3_IMPACT_CAP=12,D3_IMPACT_SPARKS=10,D3_IMPACT_LIFE=.245;
+const D3_IMPACT_PALETTE={melee:[0xf6ad63,0xfff1c5],ranged:[0xebc275,0xfff7d8],magic:[0x75bded,0xe7faff]};
+const d3ImpactQueue=[];let d3ImpactLastFrame=-Infinity,d3ImpactRayFrame=-Infinity,d3ImpactRayCount=0;
+function d3ImpactNoise(n){const q=Math.sin(n*12.9898+78.233)*43758.5453;return q-Math.floor(q);}
+function d3ClearNativeImpacts(d){
+ d3ImpactQueue.length=0;d3ImpactLastFrame=-Infinity;d3ImpactRayFrame=-Infinity;d3ImpactRayCount=0;
+ if(d?.nativeImpact){d.nativeImpact.mesh.visible=false;d.nativeImpact.mesh.geometry.setDrawRange(0,0);}
+}
+function d3RecordNativeImpact(enemy,fromX,fromY,style,critical){
+ const d=delve3D,t=game.frame;
+ if(!d?.renderer||!data.combatView3D||!Number.isFinite(t)||reducedMotion()||!Number.isFinite(fromX)||!Number.isFinite(fromY))return;
+ if(t<d3ImpactLastFrame)d3ClearNativeImpacts(d);
+ d3ImpactLastFrame=t;const model=d.actorMap.get(enemy),radius=Math.max(8,enemy.rad||13),
+  foot=new THREE.Vector3(enemy.x,0,(enemy.y+radius*.65)*DELVE_3D_Z),
+  direction=new THREE.Vector3(enemy.x-fromX,0,(enemy.y-fromY)*DELVE_3D_Z);
+ if(direction.lengthSq()<.001)direction.set(0,0,-1);direction.normalize();
+ const height=Math.max(15,Math.min(140,(model?.userData?.height||radius*3)*Math.max(.5,Math.min(2,model?.scale.x||1))));
+ const point=foot.clone().add(new THREE.Vector3(0,height*.48,0)).addScaledVector(direction,-radius*.55);
+ let surface=false;
+ // Test the true visible native skinned surfaces at the incoming bearing.
+ // At most two contact queries per simulation frame; crowds and low quality
+ // retain the same physical foot/height estimate, never an unbounded raycast.
+ if(t!==d3ImpactRayFrame){d3ImpactRayFrame=t;d3ImpactRayCount=0;}
+ if(model?.userData?.sculpture&&d.gpuQuality!==0&&d3ImpactRayCount<2&&model.position.distanceTo(foot)<radius*3){
+  d3ImpactRayCount++;
+  const meshes=[];model.traverseVisible(o=>{if(o.isSkinnedMesh&&o.geometry?.attributes.position)meshes.push(o);});
+  if(meshes.length){
+   model.updateMatrixWorld(true);const ray=new THREE.Raycaster();
+   ray.near=0;ray.far=radius*6+40;
+   for(const y of [.48,.33,.62]){
+    const origin=foot.clone().add(new THREE.Vector3(0,height*y,0)).addScaledVector(direction,-radius*3-16);
+    ray.set(origin,direction);
+    const hit=ray.intersectObjects(meshes,false).find(h=>h.point.distanceTo(foot)<height+radius*2.5);
+    if(hit){point.copy(hit.point).addScaledVector(direction,-.75);surface=true;break;}
+   }
+  }
+ }
+ const seed=Math.round(t*1139)+Math.round(enemy.x*19)+Math.round(enemy.y*31)+d3ImpactQueue.length*53;
+ d3ImpactQueue.push({point,direction,time:t,seed,style:D3_IMPACT_PALETTE[style]?style:'melee',critical:!!critical,surface,foot,life:critical?.320:D3_IMPACT_LIFE});
+ if(d3ImpactQueue.length>D3_IMPACT_CAP)d3ImpactQueue.splice(0,d3ImpactQueue.length-D3_IMPACT_CAP);
+}
+function d3NativeImpactMesh(d){
+ if(d.nativeImpact)return d.nativeImpact;
+ const max=D3_IMPACT_CAP*(D3_IMPACT_SPARKS+4)*6,g=new THREE.BufferGeometry();
+ g.setAttribute('position',new THREE.BufferAttribute(new Float32Array(max*3),3).setUsage(THREE.DynamicDrawUsage));
+ g.setAttribute('impactTint',new THREE.BufferAttribute(new Float32Array(max*3),3).setUsage(THREE.DynamicDrawUsage));
+ g.setAttribute('impactAlpha',new THREE.BufferAttribute(new Float32Array(max),1).setUsage(THREE.DynamicDrawUsage));g.setDrawRange(0,0);
+ const mat=new THREE.ShaderMaterial({
+ vertexShader:`
+ attribute vec3 impactTint;attribute float impactAlpha;varying vec3 vTint;varying float vAlpha;
+ void main(){vTint=impactTint;vAlpha=impactAlpha;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}
+ `,
+ fragmentShader:`
+ varying vec3 vTint;varying float vAlpha;
+ void main(){if(vAlpha<.007)discard;gl_FragColor=vec4(vTint,clamp(vAlpha,0.,1.));#include <colorspace_fragment> }
+ `.replace(';#include',';\n #include').replace('<colorspace_fragment> }','<colorspace_fragment>\n }'),
+ transparent:true,depthTest:true,depthWrite:false,side:THREE.DoubleSide,toneMapped:false,blending:THREE.NormalBlending
+ });
+ const mesh=new THREE.Mesh(g,mat);mesh.name='native-confirmed-contact-sparks';mesh.frustumCulled=false;mesh.visible=false;mesh.renderOrder=5;d.scene.add(mesh);
+ d.nativeImpact={mesh};return d.nativeImpact;
+}
+function d3UpdateNativeImpacts(d,paused){
+ const t=game.frame;
+ if(paused||reducedMotion()||!Number.isFinite(t)||t<d3ImpactLastFrame){d3ClearNativeImpacts(d);return;}
+ d3ImpactLastFrame=t;
+ for(let i=d3ImpactQueue.length-1;i>=0;i--)if(t-d3ImpactQueue[i].time>=d3ImpactQueue[i].life)d3ImpactQueue.splice(i,1);
+ if(!d3ImpactQueue.length){if(d.nativeImpact){d.nativeImpact.mesh.visible=false;d.nativeImpact.mesh.geometry.setDrawRange(0,0);}return;}
+ const q=d3NativeImpactMesh(d),g=q.mesh.geometry,position=g.attributes.position,tint=g.attributes.impactTint,alpha=g.attributes.impactAlpha;
+ const view=d.camera.getWorldDirection(new THREE.Vector3()).normalize(),right=new THREE.Vector3(1,0,0).applyQuaternion(d.camera.quaternion);
+ let count=0;
+ const put=(v,c,a)=>{position.setXYZ(count,v.x,v.y,v.z);tint.setXYZ(count,c.r,c.g,c.b);alpha.setX(count,a);count++;};
+ function spark(center,axis,length,width,body,edge,opacity){
+  const side=axis.clone().cross(view);
+  if(side.lengthSq()<.00004)side.copy(right);side.normalize().multiplyScalar(width);
+  const front=center.clone().addScaledVector(axis,length*.85),tail=center.clone().addScaledVector(axis,-length*.24),
+   a=center.clone().add(side),b=center.clone().sub(side);
+  put(tail,body,0);put(a,body,opacity*.55);put(front,edge,opacity);
+  put(tail,body,0);put(front,edge,opacity);put(b,body,opacity*.55);
+ }
+ const quality=d.gpuQuality??2,eventCap=quality===0?5:quality===1?8:D3_IMPACT_CAP;
+ for(const e of d3ImpactQueue.slice(-eventCap)){
+  const dt=Math.max(0,t-e.time),f=dt/e.life,fade=Math.pow(Math.max(0,1-f),1.60),palette=D3_IMPACT_PALETTE[e.style],
+   body=new THREE.Color(palette[0]),edge=new THREE.Color(palette[1]),bearing=Math.atan2(e.direction.z,e.direction.x);
+  // A brief anisotropic contact flash tight to the actual impact location.
+  // Four tapered blade-like rays make a physical star rather than drawing
+  // a screen-space danger circle. Direction and magnitude follow the hit.
+  if(dt<.072){
+   const fadeCore=Math.pow(1-dt/.072,1.15),up=new THREE.Vector3(0,1,0);
+   for(let j=0;j<4;j++){
+    const a=bearing+j*piImpact()/2+.25;
+    const axis=new THREE.Vector3(Math.cos(a),j%2?.48:.16,Math.sin(a)).normalize();
+    spark(e.point,axis,(e.critical?17:11)*(1+dt*4),e.critical?1.7:1.0,body,edge,fadeCore*.79);
+   }
+  }
+  const n=quality===0?3:quality===1?(e.critical?6:4):(e.critical?D3_IMPACT_SPARKS:6);
+  for(let j=0;j<n;j++){
+   const r0=d3ImpactNoise(e.seed+j*41),r1=d3ImpactNoise(e.seed+j*41+19),r2=d3ImpactNoise(e.seed+j*41+27),
+    angle=bearing+(r0-.5)*(e.style==='magic'?5.2:3.8),speed=31+r1*(e.critical?91:62),
+    vy=25+r2*96,axis=new THREE.Vector3(Math.cos(angle)*speed,vy-185*dt,Math.sin(angle)*speed).normalize();
+   const loc=e.point.clone().add(new THREE.Vector3(Math.cos(angle)*speed*dt,vy*dt-92.5*dt*dt,Math.sin(angle)*speed*dt));
+   loc.y=Math.max(.8,loc.y);
+   spark(loc,axis,(5+r2*(e.critical?13:8))*(1-.53*f),(.55+r0*.72)*(1-.58*f),body,edge,fade*.85);
+  }
+ }
+ g.setDrawRange(0,count);position.needsUpdate=true;tint.needsUpdate=true;alpha.needsUpdate=true;q.mesh.visible=count>0;
+}
+function piImpact(){return Math.PI;}

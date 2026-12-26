@@ -33,7 +33,7 @@ html.game-loading #app{visibility:hidden!important}
   <meta name="theme-color" content="#29251f" />
   <meta name="description" content="Idle or Dungeoneer: a survival dungeon and idle crafting RPG." />
   <title>Idle or Dungeoneer — Living Skills</title>
-<meta name="idle-dungeoneer-build" content="12.19.3">
+<meta name="idle-dungeoneer-build" content="12.19.4">
 <script id="combatThreeLibrary">/*
 The MIT License
 
@@ -9466,6 +9466,14 @@ const D3_BLADE_TRAIL_STYLE={
  polearm:{slot:'glaive',base:.68,color:0x8cdacb,edge:0xe4fff3}
 };
 
+const D3_IMPACT_CAP=12,D3_IMPACT_SPARKS=10,D3_IMPACT_LIFE=.245;
+
+const D3_IMPACT_PALETTE={melee:[0xf6ad63,0xfff1c5],ranged:[0xebc275,0xfff7d8],magic:[0x75bded,0xe7faff]};
+
+const d3ImpactQueue=[];
+
+let d3ImpactLastFrame=-Infinity,d3ImpactRayFrame=-Infinity,d3ImpactRayCount=0;
+
 function balanceDungeon(index=zoneNumber(),config=BALANCE_CONFIG){
  index=Math.max(0,Math.floor(Number(index)||0));let low=0,high=config.dungeons.length-1;
  while(low<high){const mid=Math.ceil((low+high)/2);if(config.dungeons[mid].firstZone<=index)low=mid;else high=mid-1;}return config.dungeons[low];
@@ -15591,9 +15599,9 @@ function d3FadeScenery(model,fade){
  if(model.userData.occlusionMode===mode)return;model.userData.occlusionMode=mode;model.userData.occluding=fade;
  if(fade&&!model.userData.faded){
   const list=[];model.traverse(o=>{
-   if(!o.isMesh||o.material===delve3D.shadowMat||o.material.blending===THREE.AdditiveBlending)return;
+   if(!o.isMesh||o.material===delve3D.shadowMat||o.userData.nativeContact||o.material.blending===THREE.AdditiveBlending)return;
    let canopy=false;for(let q=o;q&&q!==model;q=q.parent)if((q.name||'').toLowerCase().includes('canopy'))canopy=true;
-   const original=o.material,m=original.clone();m.transparent=true;m.opacity=nativeTree&&canopy?.28:.35;m.depthWrite=false;
+   const original=o.material,m=original.clone();/* Keep the authored light field and program key during native occlusion. */m.onBeforeCompile=original.onBeforeCompile;m.customProgramCacheKey=original.customProgramCacheKey;m.transparent=true;m.opacity=nativeTree&&canopy?.28:.35;m.depthWrite=false;
    list.push({o,original,fade:m,canopy});
   });model.userData.faded=list;
  }
@@ -15654,6 +15662,20 @@ function d3EmitterPosition(model,fallback){
  model.updateMatrixWorld(true);return model.localToWorld(model.userData.emitter?.clone()||fallback);
 }
 
+function d3UpdateFixtureBounce(d,kind,enabled){
+ const u=d.groundUniforms;if(!u?.fixtureCount)return;
+ u.fixtureCount.value=0;if(!enabled)return;
+ const group=kind===1?d.foundryLamps:kind===2?d.cryptLamps:kind===3?d.riftLamps:null;
+ if(!group?.visible)return;
+ for(const light of group.children){
+  if(!light.userData.authoredEmitter||light.intensity<=0||u.fixtureCount.value>=3)continue;
+  const i=u.fixtureCount.value++,p=light.position,range=Math.max(72,light.distance||128);
+  const value=(kind===1?1.72:kind===2?1.35:1.45)*Math.min(1,light.intensity/3000);
+  u.fixtureLamps.value[i].set(p.x,p.z,Math.max(4,p.y),range*1.10);
+  u.fixtureTints.value[i].set(light.color.r*value,light.color.g*value,light.color.b*value);
+ }
+}
+
 function d3FixtureHalos(d,lamps,kind){
  if(!lamps?.visible){if(d.fixtureHalos)d.fixtureHalos.visible=false;return;}
  if(!d.fixtureHalos){
@@ -15685,7 +15707,7 @@ function d3CryptFixtureLights(d,enabled){
  const count=[1,2,3][d.gpuQuality??2];
  for(let i=0;i<group.children.length;i++){
   const light=group.children[i],m=i<count?sources[i]:null;
-  if(m){light.position.copy(d3EmitterPosition(m,new THREE.Vector3(0,(m.userData.visualHeight||m.userData.height||55)*.85,0)));light.userData.authoredEmitter=!!m.userData.emitter;const candles=m.userData.sculptureLandmark==='votive_candles';light.color.set(candles?0xffb779:0x94e9ff);light.intensity=candles?1650:3200;light.distance=candles?128:185;}
+  if(m){light.position.copy(d3EmitterPosition(m,new THREE.Vector3(0,(m.userData.visualHeight||m.userData.height||55)*.85,0)));light.userData.authoredEmitter=!!m.userData.emitter;const candles=m.userData.sculptureLandmark==='votive_candles';light.color.set(candles?0xffb779:0x94e9ff);light.intensity=candles?2150:4350;light.distance=candles?141:202;}
   else light.intensity=0;
  }
 }
@@ -15701,7 +15723,7 @@ function d3FoundryFixtureLights(d,enabled){
  const count=[1,2,3][d.gpuQuality??2];
  for(let i=0;i<group.children.length;i++){
   const light=group.children[i],m=i<count?sources[i]:null;
-  if(m){const name=m.userData.sculptureLandmark,height=m.userData.visualHeight||m.userData.height||80,depth=m.userData.depth||45;const local=new THREE.Vector3(0,height*(name==='ember_monolith'?.52:.29),depth*.28);light.position.copy(d3EmitterPosition(m,local));light.userData.authoredEmitter=!!m.userData.emitter;light.intensity=name==='iron_furnace'?3800:name==='smelting_furnace'?2900:1750;light.distance=name==='iron_furnace'?178:134;}
+  if(m){const name=m.userData.sculptureLandmark,height=m.userData.visualHeight||m.userData.height||80,depth=m.userData.depth||45;const local=new THREE.Vector3(0,height*(name==='ember_monolith'?.52:.29),depth*.28);light.position.copy(d3EmitterPosition(m,local));light.userData.authoredEmitter=!!m.userData.emitter;light.intensity=name==='iron_furnace'?5350:name==='smelting_furnace'?4100:2450;light.distance=name==='iron_furnace'?194:149;}
   else light.intensity=0;
  }
 }
@@ -15717,7 +15739,7 @@ function d3RiftFixtureLights(d,enabled){
  const count=[1,2,3][d.gpuQuality??2];
  for(let i=0;i<group.children.length;i++){
   const light=group.children[i],m=i<count?sources[i]:null;
-  if(m){const height=m.userData.visualHeight||m.userData.height||65;light.position.copy(d3EmitterPosition(m,new THREE.Vector3(0,height*.46,0)));light.userData.authoredEmitter=!!m.userData.emitter;light.color.set(m.userData.sculptureLandmark==='moon_marker'?0xbaa3e4:0x9fcde7);light.intensity=m.userData.sculptureLandmark==='armillary'?2400:1800;}
+  if(m){const height=m.userData.visualHeight||m.userData.height||65;light.position.copy(d3EmitterPosition(m,new THREE.Vector3(0,height*.46,0)));light.userData.authoredEmitter=!!m.userData.emitter;light.color.set(m.userData.sculptureLandmark==='moon_marker'?0xbaa3e4:0x9fcde7);light.intensity=m.userData.sculptureLandmark==='armillary'?3300:2550;}
   else light.intensity=0;
  }
 }
@@ -15801,15 +15823,17 @@ function renderDelve3D(w,h){
    }else {d.hemi.color.set(pal.sky);d.hemi.groundColor.set(pal.shade);d.sun.color.set(pal.light);d.rim.color.set(pal.rim);d.hemi.intensity=1.28;d.sun.intensity=1.75;d.rim.intensity=.94;}
   }
   d3CryptFixtureLights(d,kind===2&&detail&&sculptLandmarks&&!!floorArt);d3FoundryFixtureLights(d,kind===1&&detail&&sculptFoundry&&!!floorArt);d3RiftFixtureLights(d,kind===3&&detail&&sculptRift&&!!floorArt);
+  d3UpdateFixtureBounce(d,kind,detail&&!!floorArt);
   d3FixtureHalos(d,kind===2?d.cryptLamps:kind===1?d.foundryLamps:kind===3?d.riftLamps:null,kind);
   d3UpdateHazeVolumes(d,kind,stage,w,h,detail&&!!floorArt);
    d3SculptureShadowPass(d,w,h,sculptHero&&(groveLighting&&sculptGrove||kind===2&&detail&&!!floorArt&&sculptLandmarks||foundryLighting&&sculptFoundry||riftLighting&&sculptRift));
   d3UpdateBladeTrail(d,paused);
+  d3UpdateNativeImpacts(d,paused);
   d.renderer.domElement.classList.remove('hidden');canvas.classList.add('delve-3d-overlay');d.renderer.render(scene,camera);d.lastRenderAt=performance.now();d.renderSerial++;return true;
  }catch(_){if(d3SculptureEnabled()){d.sculptureFailed=true;return renderDelve3D(w,h);}delve3DFailed=true;hideDelve3D();return false;}
 }
 
-function hideDelve3D(){if(delve3D){d3ClearBladeTrail(delve3D);delve3D.staticTag='';delve3D.lastFrameTime=0;delve3D.renderer.domElement.classList.add('hidden');}canvas.classList.remove('delve-3d-overlay');}
+function hideDelve3D(){if(delve3D){d3ClearBladeTrail(delve3D);d3ClearNativeImpacts(delve3D);delve3D.staticTag='';delve3D.lastFrameTime=0;delve3D.renderer.domElement.classList.add('hidden');}canvas.classList.remove('delve-3d-overlay');}
 
 function paint3DCombatLabels(e){
  if(e.hp>=e.maxHp&&!e.elite&&!e.boss)return;
@@ -16190,6 +16214,7 @@ function d3RiftTerrain(x,y,stage){
 function d3GroveGroundUniforms(){
  return {groundViewport:{value:new THREE.Vector2(1,1)},groveStage:{value:0},cryptStage:{value:0},foundryStage:{value:0},riftStage:{value:0},
   siteCount:{value:0},siteFrames:{value:Array.from({length:4},()=>new THREE.Vector4())},
+  fixtureCount:{value:0},fixtureLamps:{value:Array.from({length:3},()=>new THREE.Vector4())},fixtureTints:{value:Array.from({length:3},()=>new THREE.Vector3())},
   groveStone:{value:null},groveMoss:{value:null},groveLeaf:{value:null},
   groveStoneNormal:{value:null},groveMossNormal:{value:null},groveLeafNormal:{value:null}};
 }
@@ -16208,6 +16233,25 @@ function d3UpdateGroundSites(d,kind,stage,w,h,enabled){
 }
 
 function d3CoherentLightGLSL(){return `
+uniform int fixtureCount;
+uniform vec4 fixtureLamps[3];
+uniform vec3 fixtureTints[3];
+// Soft reflected pigment from the existing native luminous surfaces. A
+// finite physical source height and broad inverse-distance attenuation
+// keep the spill continuous, not a screen-space circle or a mechanic cue.
+vec3 bgFixtureBounce(vec2 wp){
+ vec3 reflected=vec3(0.);
+ for(int i=0;i<3;i++){
+  if(i>=fixtureCount)break;
+  vec4 source=fixtureLamps[i];vec2 horizontal=wp-source.xy;
+  float radius=max(1.,source.w),h=max(4.,source.z);
+  float d2=(dot(horizontal,horizontal)+h*h*.55)/(radius*radius);
+  float cutoff=1.-smoothstep(.24,1.0,sqrt(d2));
+  float response=cutoff/(1.+4.4*d2);
+  reflected+=fixtureTints[i]*response;
+ }
+ return min(reflected,vec3(1.65));
+}
 float bgSoftBand(float a,float b,float x){return smoothstep(a,b,x);}
 vec3 bgWorldLight(vec2 wp,float g,float f,float c,float r){
  vec2 p=wp*vec2(1.,${1/DELVE_3D_Z});
@@ -16242,7 +16286,7 @@ vec3 bgWorldLight(vec2 wp,float g,float f,float c,float r){
 
 function d3AttachStageField(shader,u){
  if(!u)return false;
- for(const k of ['groveStage','foundryStage','cryptStage','riftStage'])shader.uniforms[k]=u[k];
+ for(const k of ['groveStage','foundryStage','cryptStage','riftStage','fixtureCount','fixtureLamps','fixtureTints'])shader.uniforms[k]=u[k];
  shader.vertexShader='varying vec2 vCinematicWorld;\n'+shader.vertexShader.replace('#include <project_vertex>',`#include <project_vertex>
  vec4 styledWorld=vec4(transformed,1.);
  #ifdef USE_BATCHING
@@ -16498,7 +16542,7 @@ if(groveStage+foundryStage+cryptStage+riftStage>0.)sampledDiffuseColor.rgb*=bgTe
 diffuseColor*=sampledDiffuseColor;
 #endif`);
   shader.fragmentShader=shader.fragmentShader.replace('#include <normal_fragment_maps>',THREE.ShaderChunk.normal_fragment_maps.replace('vec3 mapN = texture2D( normalMap, vNormalMapUv ).xyz * 2.0 - 1.0;','vec2 amberwoodNormalUV=groveStage>0.0?groveUV(vNormalMapUv):vNormalMapUv;vec3 mapN=texture2D(normalMap,amberwoodNormalUV).xyz*2.0-1.0;').replace('mapN.xy *= normalScale;','if(groveStage>0.0){mapN=terrainRelief(mapN,amberwoodNormalUV,woodlandWeights());}else if(cryptStage>0.0){mapN=cryptRelief(mapN,amberwoodNormalUV,cryptWeights());}else if(foundryStage>0.0){mapN=terrainRelief(mapN,amberwoodNormalUV,foundryWeights());}else if(riftStage>0.0){mapN=terrainRelief(mapN,amberwoodNormalUV,riftWeights());}\nmapN.xy *= normalScale;'));
-  shader.fragmentShader=shader.fragmentShader.replace('#include <tonemapping_fragment>',`vec2 groundPosition=gl_FragCoord.xy/groundViewport;float edgeShade=smoothstep(.24,.79,length((groundPosition-vec2(.5,.52))*vec2(.91,1.0)));gl_FragColor.rgb*=1.0-edgeShade*.22;\nvec3 floorLinear=max(vec3(0.),gl_FragColor.rgb);\ngl_FragColor.rgb=floorLinear/(1.+.13*floorLinear);
+  shader.fragmentShader=shader.fragmentShader.replace('#include <tonemapping_fragment>',`vec3 mineralSpill=bgFixtureBounce(vTerrainWorld);\n gl_FragColor.rgb+=diffuseColor.rgb*mineralSpill*.88;\n vec2 groundPosition=gl_FragCoord.xy/groundViewport;float edgeShade=smoothstep(.24,.79,length((groundPosition-vec2(.5,.52))*vec2(.91,1.0)));gl_FragColor.rgb*=1.0-edgeShade*.22;\nvec3 floorLinear=max(vec3(0.),gl_FragColor.rgb);\ngl_FragColor.rgb=floorLinear/(1.+.13*floorLinear);
 #include <tonemapping_fragment>`);
  };
 }
@@ -16513,7 +16557,7 @@ float surfaceValue=dot(gl_FragColor.rgb,vec3(.2126,.7152,.0722));
 float edge=pow(1.-clamp(dot(normalize(normal),normalize(vViewPosition)),0.,1.),2.6);
 float lightSide=smoothstep(-.4,.85,normalize(normal).x+normalize(normal).y*.8);
 gl_FragColor.rgb+=diffuseColor.rgb*.10*(1.-smoothstep(.028,.20,surfaceValue));
-${field?'gl_FragColor.rgb*=mix(vec3(1.),bgWorldLight(vCinematicWorld,groveStage,foundryStage,cryptStage,riftStage),.62);':''}
+${field?'gl_FragColor.rgb*=mix(vec3(1.),bgWorldLight(vCinematicWorld,groveStage,foundryStage,cryptStage,riftStage),.62);gl_FragColor.rgb+=diffuseColor.rgb*bgFixtureBounce(vCinematicWorld)*.65;':''}
 gl_FragColor.rgb+=edge*mix(vec3(.021,.038,.060),vec3(.070,.051,.027),lightSide);
 vec3 shoulder=max(vec3(0.),gl_FragColor.rgb);
 gl_FragColor.rgb=shoulder/(1.+.19*shoulder);
@@ -16746,6 +16790,64 @@ function d3Decal(k,o){
 
 function d3CachedDecal(k,o){const d=delve3D,key='decal:'+k+':'+o.index;if(!d.models.has(key)){let m=d3Decal(k,o);d3FlattenScenery(m);d.models.set(key,m);}const m=d3CloneModel(d.models.get(key));m.rotation.y=o.angle||0;m.scale.setScalar(o.s||1);return m;}
 
+function d3NativeArchMask(model){
+ const u=model.userData;if(u.opticalMask!==undefined)return u.opticalMask;
+ if(!u.opticalArch)return u.opticalMask=null;
+ model.updateMatrixWorld(true);const candidates=u.far?.length?u.far:u.near||[],meshes=[];
+ for(const node of candidates)node.traverse(q=>{if(q.isMesh&&q.geometry?.attributes.position)meshes.push(q);});
+ const count=meshes.reduce((n,q)=>n+Math.floor((q.geometry.index?.count||q.geometry.attributes.position.count)/3),0);
+ if(!count||count>12500)return u.opticalMask=null;
+ const sin=Math.sin(DELVE_3D_ELEVATION),cos=Math.cos(DELVE_3D_ELEVATION),origin=model.getWorldPosition(new THREE.Vector3()),parts=[],point=new THREE.Vector3();
+ let left=Infinity,right=-Infinity,top=Infinity,bottom=-Infinity;
+ for(const mesh of meshes){
+  const attr=mesh.geometry.attributes.position,v=new Float32Array(attr.count*3);
+  for(let i=0;i<attr.count;i++){
+   point.fromBufferAttribute(attr,i).applyMatrix4(mesh.matrixWorld).sub(origin);
+   const x=point.x,y=point.z*sin-point.y*cos,depth=point.y*sin+point.z*cos;
+   v[i*3]=x;v[i*3+1]=y;v[i*3+2]=depth;left=Math.min(left,x);right=Math.max(right,x);top=Math.min(top,y);bottom=Math.max(bottom,y);
+  }
+  parts.push({v,index:mesh.geometry.index});
+ }
+ if(!(right-left>4&&bottom-top>4))return u.opticalMask=null;
+ const cols=Math.min(44,Math.max(18,Math.ceil((right-left)/4))),rows=Math.min(56,Math.max(20,Math.ceil((bottom-top)/4))),
+  dx=(right-left)/cols,dy=(bottom-top)/rows,depth=new Float32Array(cols*rows);depth.fill(-Infinity);
+ for(const {v,index} of parts){
+  // Rasterize actual low-detail triangles into the tiny CPU depth grid.
+  for(let j=0,n=index?.count||v.length/3;j+2<n;j+=3){
+   const ia=(index?index.getX(j):j)*3,ib=(index?index.getX(j+1):j+1)*3,ic=(index?index.getX(j+2):j+2)*3;
+   const ax=v[ia],ay=v[ia+1],bx=v[ib],by=v[ib+1],cx=v[ic],cy=v[ic+1],den=(by-cy)*(ax-cx)+(cx-bx)*(ay-cy);
+   if(Math.abs(den)<.00001)continue;
+   const a0=Math.max(0,Math.floor((Math.min(ax,bx,cx)-left)/dx)),a1=Math.min(cols-1,Math.floor((Math.max(ax,bx,cx)-left)/dx)),
+    b0=Math.max(0,Math.floor((Math.min(ay,by,cy)-top)/dy)),b1=Math.min(rows-1,Math.floor((Math.max(ay,by,cy)-top)/dy));
+   for(let y=b0;y<=b1;y++)for(let x=a0;x<=a1;x++){
+    const px=left+(x+.5)*dx,py=top+(y+.5)*dy,a=((by-cy)*(px-cx)+(cx-bx)*(py-cy))/den,b=((cy-ay)*(px-cx)+(ax-cx)*(py-cy))/den,c=1-a-b;
+    if(a<-.018||b<-.018||c<-.018)continue;
+    const i=y*cols+x,d=a*v[ia+2]+b*v[ib+2]+c*v[ic+2];depth[i]=Math.max(depth[i],d);
+   }
+  }
+ }
+ if(!depth.some(Number.isFinite))return u.opticalMask=null;
+ return u.opticalMask={cols,rows,left,right,top,bottom,dx,dy,depth,triangles:count};
+}
+
+function d3NativeArchOccludes(model,o,p,actors){
+ const mask=d3NativeArchMask(model);if(!mask)return null;
+ const sin=Math.sin(DELVE_3D_ELEVATION),cos=Math.cos(DELVE_3D_ELEVATION);
+ for(const a of actors){
+  const player=a===p,foot=a.y+(player?13:(a.rad||12)*.65),dx=a.x-o.x,dz=(foot-o.y)*DELVE_3D_Z,actor=player?delve3D?.player:delve3D?.actorMap.get(a),
+   height=Math.max(20,Math.min(170,actor?.userData?.height*(actor?.scale.y||1)||(player?92:a.boss?110:(a.rad||13)*3.1))),
+   width=player?7:Math.max(5,(a.rad||12)*.55);
+  const samples=[[0,.43],[-width,.52],[width,.52],[0,.72],[0,.23]];
+  for(const [offset,f] of samples){
+   const h=height*f,px=dx+offset,py=dz*sin-h*cos,az=h*sin+dz*cos,
+    ix=Math.floor((px-mask.left)/mask.dx),iy=Math.floor((py-mask.top)/mask.dy);
+   if(ix<0||ix>=mask.cols||iy<0||iy>=mask.rows)continue;
+   if(mask.depth[iy*mask.cols+ix]>az+.8)return true;
+  }
+ }
+ return false;
+}
+
 function d3SceneryOccludes(model,o,p,enemies){
  if(!model.userData.height)return false;
  const height=(model.userData.visualHeight||model.userData.height)*model.scale.y*Math.cos(DELVE_3D_ELEVATION),width=Math.max(model.userData.visualWidth||model.userData.width,model.userData.visualDepth||model.userData.depth)*model.scale.x;
@@ -16753,6 +16855,7 @@ function d3SceneryOccludes(model,o,p,enemies){
  if(height<28)return false;
  const covers=a=>{const foot=a===p?a.y+13:a.y+(a.rad||12)*.65;return foot<o.y+8&&foot>o.y-height-16&&Math.abs(a.x-o.x)<width*.44+8;};
  const covered=covers(p)||enemies.some(covers);
+ if(covered&&model.userData.opticalArch){const possible=[p,...enemies].filter(covers),optical=d3NativeArchOccludes(model,o,p,possible);if(optical!==null)return optical;}
  if(covered&&model.userData.nativeTree){
   // Broad overhead foliage can obscure a hero without the lower trunk
   // doing so. The physical trunk retains its opacity unless it overlaps
@@ -17134,7 +17237,7 @@ function d3SculptureEnabled(){return data.sculptureDetail!==false&&!delve3D?.scu
 
 /* The online edition is generated from the verified standalone build.
    Asset URLs are fixed at build time, same-origin only, and SHA-bound. */
-const D3_ONLINE_ASSETS={"hero":{"url":"assets/sculpture/hero.glb.gz","sha256":"849c846f466947aba3c8f704a2ff1d787eeab4ff0f81cca77acae37fa33bb946","bytes":7541471},"heroCombat":{"url":"assets/sculpture/heroCombat.glb.gz","sha256":"1da7444a665562f6e72b15a9acb28823977e7b068844a42242e9217a7ae6d164","bytes":3080102},"regent":{"url":"assets/sculpture/regent.glb.gz","sha256":"255765564b04f94e21bee596a673dc695bd95fc687027053e4526d1e923d37a1","bytes":2299794},"landmarks":{"url":"assets/sculpture/landmarks.glb.gz","sha256":"83d1e029e776333c6149017b0f10b4f191bfbf9474c57f20af8a62ee82bd31ad","bytes":2315091},"foundry":{"url":"assets/sculpture/foundry.glb.gz","sha256":"deb1b9a44eb97a4dd817a8566a1b68dde86cc41e8a6fd69cd972d63f14c6151e","bytes":5427152},"rift":{"url":"assets/sculpture/rift.glb.gz","sha256":"75fdf81c3e65460eb1b6a1b44e904b4d06c3ea539dc95f602ba0ea1dcbd6c1a1","bytes":4982643},"forest":{"url":"assets/sculpture/forest.glb.gz","sha256":"014d85bb54f1d8df70cad9637139a0bb8e3580a7826d2928bdf6bac54d93124f","bytes":1334960},"cryptCreatures":{"url":"assets/sculpture/cryptCreatures.glb.gz","sha256":"d27ade7126e6e489e1aeb57e0a979e71899c9bbe2b784c8a3975d7af858c9fac","bytes":3146523},"emberCreatures":{"url":"assets/sculpture/emberCreatures.glb.gz","sha256":"b59adb59a09f03d7dec58a19d013c70420a4ab540951c1a0d95bf153df970dac","bytes":2393989},"riftCreatures":{"url":"assets/sculpture/riftCreatures.glb.gz","sha256":"86c1b32099665c2dd7c28d91419fee9b04bcef5e599d30fc11302663a083af58","bytes":1991716},"grove":{"url":"assets/sculpture/grove.glb.gz","sha256":"a68b2b275b6f0a63e196d6c9f6e94906046c5622052ffdaabc6e7f7d9dc93979","bytes":3366372},"guardians":{"url":"assets/sculpture/guardians.glb.gz","sha256":"7be276201002032a37d98328eac1d8da9455364895db39746d9be891d882ce24","bytes":2360205},"understory":{"url":"assets/sculpture/understory.glb.gz","sha256":"05ee572a0bae9158aa69f3b52648dd9ad690b50c5fae5275529409b90b1d8287","bytes":411960},"sharedImages":{"url":"assets/sculpture/shared-images.bin","sha256":"e0d80f0ae4c7f369943f97abc5a3f01ea082b6000a1475c0068f6a175116fe65","bytes":1749685},"rift-slate":{"url":"assets/sculpture/rift-slate.jpg","sha256":"4204828da3922c5d57631dffe0e3151c53fc66b9b43c8e2c093c53d108083183","bytes":111158},"rift-observatory":{"url":"assets/sculpture/rift-observatory.jpg","sha256":"dddc8b5f2da4fd69b2f6515001edd03fc44a470b15f5663139e8c177b86788b2","bytes":139720},"rift-shards":{"url":"assets/sculpture/rift-shards.jpg","sha256":"8ca8923831769a3980c7331b45f36497eb700639337ec8e1d8dd4b543c808e95","bytes":114828},"rift-inlay":{"url":"assets/sculpture/rift-inlay.jpg","sha256":"7e8feea6561eb2eae0aabfeb20ad37d2a9b8a4edde8a009f177b6a3366b69891","bytes":147401},"rift-slate-normal":{"url":"assets/sculpture/rift-slate-normal.jpg","sha256":"709358d3ba247127f59289b830b5720774443405baee36906ed6210e3537444a","bytes":216716},"rift-observatory-normal":{"url":"assets/sculpture/rift-observatory-normal.jpg","sha256":"8a38c11132dea489fc1fccde8c08e93d34a407bcc1d6e3ec6d1e0356e8977652","bytes":240387},"rift-shards-normal":{"url":"assets/sculpture/rift-shards-normal.jpg","sha256":"c6ebc43a22ed6a86652043447275e27b92a009f5e4a5f4498562de4270a9b663","bytes":247318},"rift-inlay-normal":{"url":"assets/sculpture/rift-inlay-normal.jpg","sha256":"e2aa3a1ffbbdb943aff7e01b99e9ae2580a9131d3c121bed600abba04c90f0f7","bytes":206128},"foundry-basalt":{"url":"assets/sculpture/foundry-basalt.jpg","sha256":"5a82192ed4cb97a79478bd3d94847a02539e488dd7f198c389d2a16770706e65","bytes":106843},"foundry-brick":{"url":"assets/sculpture/foundry-brick.jpg","sha256":"8a653d0150888d059bfb31740d8f66d004c8aa6485c39f438ff3692ed5273220","bytes":162729},"foundry-slag":{"url":"assets/sculpture/foundry-slag.jpg","sha256":"67cd7579bddb07ea9ac01a6fcd136430dc58ca53a355835f045f0684b6871c60","bytes":109741},"foundry-iron":{"url":"assets/sculpture/foundry-iron.jpg","sha256":"8de3c7a3763758d6f812660cf9dc16b04d32b42d42f025f538d59dbe63bce797","bytes":147757},"foundry-basalt-normal":{"url":"assets/sculpture/foundry-basalt-normal.jpg","sha256":"cd83edd3e5a4c7b0e96ba5e5bdb1a34c2d1b96a35a0e832594acf227c6b64ca0","bytes":195214},"foundry-brick-normal":{"url":"assets/sculpture/foundry-brick-normal.jpg","sha256":"ec6823b5073821ae1e8ef17d28236692b2d0a36e1e01804adcc14a8ad2f6f5e8","bytes":243455},"foundry-slag-normal":{"url":"assets/sculpture/foundry-slag-normal.jpg","sha256":"f44ddccd22711520876421c53d5f9b7842bf22d7d584d5fba2afcc0eb4ec8d9c","bytes":217848},"foundry-iron-normal":{"url":"assets/sculpture/foundry-iron-normal.jpg","sha256":"4dd2b1107e076020344eabc364b22b0ab5f5586637fe679efe82a18b7057f9bd","bytes":166337},"crypt-stone":{"url":"assets/sculpture/crypt-stone.jpg","sha256":"400ee32396b9883bdd6b188f9b0d3a773846ab2f757186694fb8c864a2263a48","bytes":110520},"crypt-court":{"url":"assets/sculpture/crypt-court.jpg","sha256":"6ca6dd4faddcda65353a399f004e991334603e9983b69d9d47c65e894b2d7b25","bytes":118953},"crypt-debris":{"url":"assets/sculpture/crypt-debris.jpg","sha256":"f69c20874fcd56d267b9645e824fa6d7122c5c55fbdac8038158e90b219dd2ee","bytes":97975},"crypt-trim":{"url":"assets/sculpture/crypt-trim.jpg","sha256":"9442f1b832c45f6637dba6e69a02ac6e1ded6c6dc37cc2e04633d65bd7160a86","bytes":78447},"crypt-stone-normal":{"url":"assets/sculpture/crypt-stone-normal.jpg","sha256":"477aad65f3e28449ccfbd551da3c2568fca5d7699df91f257ae21a7fa9e5b93e","bytes":195573},"crypt-court-normal":{"url":"assets/sculpture/crypt-court-normal.jpg","sha256":"4c3354fa67a9050d907d22a23c0d33ab23e7306e5ae7bbdf5337301f62964e19","bytes":169408},"crypt-debris-normal":{"url":"assets/sculpture/crypt-debris-normal.jpg","sha256":"96130732b63755b6aa908413cf38ebebc67e8a08a68ca71318419afdbad02d46","bytes":200109},"crypt-trim-normal":{"url":"assets/sculpture/crypt-trim-normal.jpg","sha256":"6e360714a47a4519749c2c8597b47ee8eb55aac5c1a2f2c395397da64c42cd20","bytes":83832},"grove-earth":{"url":"assets/sculpture/grove-earth.jpg","sha256":"021e4c1401d6b1e7a1bfeb7f08a6b17a387789d6de1d2b02e36fc75e7ffcef0d","bytes":91369},"grove-stone":{"url":"assets/sculpture/grove-stone.jpg","sha256":"e42e9d19d6019d8db47a47e3231eaf61ef38b1c5e2477d8f4484dafa86eab58f","bytes":106740},"grove-moss":{"url":"assets/sculpture/grove-moss.jpg","sha256":"d4f6787e798d7542417cea5f2939beed4a5818a81ad0762f61854aedea6f4b35","bytes":142622},"grove-autumn":{"url":"assets/sculpture/grove-autumn.jpg","sha256":"4843d24d04253fa00581c26bde2a88c6d9285c65e62df2f4b3fbc3b3a4c76774","bytes":144572},"grove-earth-normal":{"url":"assets/sculpture/grove-earth-normal.jpg","sha256":"d9d5a59ea2a14c93a671c8b22c4aafdf50b989b19378fc49202dad501336efc6","bytes":82399},"grove-stone-normal":{"url":"assets/sculpture/grove-stone-normal.jpg","sha256":"51ce50dfe06967ce026c2a566488f2ba4e4cea8030df0eba90e3de9d6be43cee","bytes":101124},"grove-moss-normal":{"url":"assets/sculpture/grove-moss-normal.jpg","sha256":"cbc57ca3a3f8c764e45f88faa4ee28aa166b85de34eca7b380384c59aa05dcd4","bytes":143937},"grove-autumn-normal":{"url":"assets/sculpture/grove-autumn-normal.jpg","sha256":"e6ab778cd108d5d81f5acf0b4bf582fcff9c43ec547c282ae6f54fcc3b1eac26","bytes":133979}};
+const D3_ONLINE_ASSETS={"hero":{"url":"assets/sculpture/hero.glb.gz","sha256":"75eae994430c639d26b948ed8ead53816387f2eb0bb3f56e16f35807a5649ff6","bytes":7567542},"heroCombat":{"url":"assets/sculpture/heroCombat.glb.gz","sha256":"28c7c167ac064fc03d79803e5d1e42a32a3e1782f77151623d6d390b245b8a38","bytes":3081600},"regent":{"url":"assets/sculpture/regent.glb.gz","sha256":"255765564b04f94e21bee596a673dc695bd95fc687027053e4526d1e923d37a1","bytes":2299794},"landmarks":{"url":"assets/sculpture/landmarks.glb.gz","sha256":"83d1e029e776333c6149017b0f10b4f191bfbf9474c57f20af8a62ee82bd31ad","bytes":2315091},"foundry":{"url":"assets/sculpture/foundry.glb.gz","sha256":"deb1b9a44eb97a4dd817a8566a1b68dde86cc41e8a6fd69cd972d63f14c6151e","bytes":5427152},"rift":{"url":"assets/sculpture/rift.glb.gz","sha256":"75fdf81c3e65460eb1b6a1b44e904b4d06c3ea539dc95f602ba0ea1dcbd6c1a1","bytes":4982643},"forest":{"url":"assets/sculpture/forest.glb.gz","sha256":"014d85bb54f1d8df70cad9637139a0bb8e3580a7826d2928bdf6bac54d93124f","bytes":1334960},"cryptCreatures":{"url":"assets/sculpture/cryptCreatures.glb.gz","sha256":"d27ade7126e6e489e1aeb57e0a979e71899c9bbe2b784c8a3975d7af858c9fac","bytes":3146523},"emberCreatures":{"url":"assets/sculpture/emberCreatures.glb.gz","sha256":"687084643e6bae7b0b1d28eb4e9118dce782a17e333f6dc3a609e45ccc7990c9","bytes":2410279},"riftCreatures":{"url":"assets/sculpture/riftCreatures.glb.gz","sha256":"86c1b32099665c2dd7c28d91419fee9b04bcef5e599d30fc11302663a083af58","bytes":1991716},"grove":{"url":"assets/sculpture/grove.glb.gz","sha256":"a68b2b275b6f0a63e196d6c9f6e94906046c5622052ffdaabc6e7f7d9dc93979","bytes":3366372},"guardians":{"url":"assets/sculpture/guardians.glb.gz","sha256":"7be276201002032a37d98328eac1d8da9455364895db39746d9be891d882ce24","bytes":2360205},"understory":{"url":"assets/sculpture/understory.glb.gz","sha256":"05ee572a0bae9158aa69f3b52648dd9ad690b50c5fae5275529409b90b1d8287","bytes":411960},"sharedImages":{"url":"assets/sculpture/shared-images.bin","sha256":"e0d80f0ae4c7f369943f97abc5a3f01ea082b6000a1475c0068f6a175116fe65","bytes":1749685},"rift-slate":{"url":"assets/sculpture/rift-slate.jpg","sha256":"4204828da3922c5d57631dffe0e3151c53fc66b9b43c8e2c093c53d108083183","bytes":111158},"rift-observatory":{"url":"assets/sculpture/rift-observatory.jpg","sha256":"dddc8b5f2da4fd69b2f6515001edd03fc44a470b15f5663139e8c177b86788b2","bytes":139720},"rift-shards":{"url":"assets/sculpture/rift-shards.jpg","sha256":"8ca8923831769a3980c7331b45f36497eb700639337ec8e1d8dd4b543c808e95","bytes":114828},"rift-inlay":{"url":"assets/sculpture/rift-inlay.jpg","sha256":"7e8feea6561eb2eae0aabfeb20ad37d2a9b8a4edde8a009f177b6a3366b69891","bytes":147401},"rift-slate-normal":{"url":"assets/sculpture/rift-slate-normal.jpg","sha256":"709358d3ba247127f59289b830b5720774443405baee36906ed6210e3537444a","bytes":216716},"rift-observatory-normal":{"url":"assets/sculpture/rift-observatory-normal.jpg","sha256":"8a38c11132dea489fc1fccde8c08e93d34a407bcc1d6e3ec6d1e0356e8977652","bytes":240387},"rift-shards-normal":{"url":"assets/sculpture/rift-shards-normal.jpg","sha256":"c6ebc43a22ed6a86652043447275e27b92a009f5e4a5f4498562de4270a9b663","bytes":247318},"rift-inlay-normal":{"url":"assets/sculpture/rift-inlay-normal.jpg","sha256":"e2aa3a1ffbbdb943aff7e01b99e9ae2580a9131d3c121bed600abba04c90f0f7","bytes":206128},"foundry-basalt":{"url":"assets/sculpture/foundry-basalt.jpg","sha256":"5a82192ed4cb97a79478bd3d94847a02539e488dd7f198c389d2a16770706e65","bytes":106843},"foundry-brick":{"url":"assets/sculpture/foundry-brick.jpg","sha256":"8a653d0150888d059bfb31740d8f66d004c8aa6485c39f438ff3692ed5273220","bytes":162729},"foundry-slag":{"url":"assets/sculpture/foundry-slag.jpg","sha256":"67cd7579bddb07ea9ac01a6fcd136430dc58ca53a355835f045f0684b6871c60","bytes":109741},"foundry-iron":{"url":"assets/sculpture/foundry-iron.jpg","sha256":"8de3c7a3763758d6f812660cf9dc16b04d32b42d42f025f538d59dbe63bce797","bytes":147757},"foundry-basalt-normal":{"url":"assets/sculpture/foundry-basalt-normal.jpg","sha256":"cd83edd3e5a4c7b0e96ba5e5bdb1a34c2d1b96a35a0e832594acf227c6b64ca0","bytes":195214},"foundry-brick-normal":{"url":"assets/sculpture/foundry-brick-normal.jpg","sha256":"ec6823b5073821ae1e8ef17d28236692b2d0a36e1e01804adcc14a8ad2f6f5e8","bytes":243455},"foundry-slag-normal":{"url":"assets/sculpture/foundry-slag-normal.jpg","sha256":"f44ddccd22711520876421c53d5f9b7842bf22d7d584d5fba2afcc0eb4ec8d9c","bytes":217848},"foundry-iron-normal":{"url":"assets/sculpture/foundry-iron-normal.jpg","sha256":"4dd2b1107e076020344eabc364b22b0ab5f5586637fe679efe82a18b7057f9bd","bytes":166337},"crypt-stone":{"url":"assets/sculpture/crypt-stone.jpg","sha256":"400ee32396b9883bdd6b188f9b0d3a773846ab2f757186694fb8c864a2263a48","bytes":110520},"crypt-court":{"url":"assets/sculpture/crypt-court.jpg","sha256":"6ca6dd4faddcda65353a399f004e991334603e9983b69d9d47c65e894b2d7b25","bytes":118953},"crypt-debris":{"url":"assets/sculpture/crypt-debris.jpg","sha256":"f69c20874fcd56d267b9645e824fa6d7122c5c55fbdac8038158e90b219dd2ee","bytes":97975},"crypt-trim":{"url":"assets/sculpture/crypt-trim.jpg","sha256":"9442f1b832c45f6637dba6e69a02ac6e1ded6c6dc37cc2e04633d65bd7160a86","bytes":78447},"crypt-stone-normal":{"url":"assets/sculpture/crypt-stone-normal.jpg","sha256":"477aad65f3e28449ccfbd551da3c2568fca5d7699df91f257ae21a7fa9e5b93e","bytes":195573},"crypt-court-normal":{"url":"assets/sculpture/crypt-court-normal.jpg","sha256":"4c3354fa67a9050d907d22a23c0d33ab23e7306e5ae7bbdf5337301f62964e19","bytes":169408},"crypt-debris-normal":{"url":"assets/sculpture/crypt-debris-normal.jpg","sha256":"96130732b63755b6aa908413cf38ebebc67e8a08a68ca71318419afdbad02d46","bytes":200109},"crypt-trim-normal":{"url":"assets/sculpture/crypt-trim-normal.jpg","sha256":"6e360714a47a4519749c2c8597b47ee8eb55aac5c1a2f2c395397da64c42cd20","bytes":83832},"grove-earth":{"url":"assets/sculpture/grove-earth.jpg","sha256":"021e4c1401d6b1e7a1bfeb7f08a6b17a387789d6de1d2b02e36fc75e7ffcef0d","bytes":91369},"grove-stone":{"url":"assets/sculpture/grove-stone.jpg","sha256":"e42e9d19d6019d8db47a47e3231eaf61ef38b1c5e2477d8f4484dafa86eab58f","bytes":106740},"grove-moss":{"url":"assets/sculpture/grove-moss.jpg","sha256":"d4f6787e798d7542417cea5f2939beed4a5818a81ad0762f61854aedea6f4b35","bytes":142622},"grove-autumn":{"url":"assets/sculpture/grove-autumn.jpg","sha256":"4843d24d04253fa00581c26bde2a88c6d9285c65e62df2f4b3fbc3b3a4c76774","bytes":144572},"grove-earth-normal":{"url":"assets/sculpture/grove-earth-normal.jpg","sha256":"d9d5a59ea2a14c93a671c8b22c4aafdf50b989b19378fc49202dad501336efc6","bytes":82399},"grove-stone-normal":{"url":"assets/sculpture/grove-stone-normal.jpg","sha256":"51ce50dfe06967ce026c2a566488f2ba4e4cea8030df0eba90e3de9d6be43cee","bytes":101124},"grove-moss-normal":{"url":"assets/sculpture/grove-moss-normal.jpg","sha256":"cbc57ca3a3f8c764e45f88faa4ee28aa166b85de34eca7b380384c59aa05dcd4","bytes":143937},"grove-autumn-normal":{"url":"assets/sculpture/grove-autumn-normal.jpg","sha256":"e6ab778cd108d5d81f5acf0b4bf582fcff9c43ec547c282ae6f54fcc3b1eac26","bytes":133979}};
 let d3OnlineDictionaryPromise;
 async function d3OnlineAssetBytes(key){
  const entry=D3_ONLINE_ASSETS[key];if(!entry)throw Error('Unknown online asset: '+key);
@@ -17246,7 +17349,7 @@ vec3 actorColor=mix(actorDirect,actorPaint,.57);
 actorColor+=actorAlbedo*bounce*.23;
 float actorLum=dot(actorColor,vec3(.2126,.7152,.0722));
 actorColor=max(vec3(0.),mix(vec3(actorLum),actorColor,1.13));
-${field?'actorColor*=mix(vec3(1.),bgWorldLight(vCinematicWorld,groveStage,foundryStage,cryptStage,riftStage),.09);':''}
+${field?'actorColor*=mix(vec3(1.),bgWorldLight(vCinematicWorld,groveStage,foundryStage,cryptStage,riftStage),.09);actorColor+=actorAlbedo*bgFixtureBounce(vCinematicWorld)*.33;':''}
 float actorMetal=clamp(metalnessFactor,0.,1.);
 float actorSpec=pow(max(0.,dot(contourN,normalize(vec3(-.67,.48,.56)))),28.);
 actorColor+=actorSpec*mix(vec3(.008,.011,.015),vec3(.22,.19,.13),actorMetal);
@@ -17276,7 +17379,7 @@ vec3 painted=mix(directRGB,paintValue,${ember?'.73':rift?'.62':'.53'});
 painted+=inkAlbedo*bounce*.18;
 float rich=dot(painted,vec3(.2126,.7152,.0722));
 painted=max(vec3(0.),mix(vec3(rich),painted,${ember?'1.22':'1.12'}));
-${field?'painted*=mix(vec3(1.),bgWorldLight(vCinematicWorld,groveStage,foundryStage,cryptStage,riftStage),.15);':''}
+${field?'painted*=mix(vec3(1.),bgWorldLight(vCinematicWorld,groveStage,foundryStage,cryptStage,riftStage),.15);painted+=inkAlbedo*bgFixtureBounce(vCinematicWorld)*.47;':''}
 float rimBand=smoothstep(.055,.12,facing)*(1.-smoothstep(.16,.32,facing));
 float creatureMetal=clamp(metalnessFactor,0.,1.);
 painted+=rimBand*mix(vec3(.020,.043,.068),vec3(.17,.109,.042),contourKey)*(.40+.38*creatureMetal);
@@ -17678,6 +17781,61 @@ function d3SculptureDispose(g){
 
 function d3SculptureLandmarkName(kind,index){return D3_SCULPTURE_LANDMARKS[kind]?.[index]||'';}
 
+function d3NativeContactPatch(mod,detail,far,width,height,depth){
+ if(mod.nativeContact!==undefined)return mod.nativeContact;
+ const meshes=[],seen=new Set(),roots=far.length?far:[detail];
+ for(const root of roots)root.traverse(q=>{if(q.isMesh&&q.geometry?.attributes.position&&!seen.has(q)){seen.add(q);meshes.push(q);}});
+ const tris=meshes.reduce((n,q)=>n+Math.floor((q.geometry.index?.count||q.geometry.attributes.position.count)/3),0);
+ // Deliberately bound the one-time work per native catalog component.
+ if(!tris||tris>24000)return mod.nativeContact=null;
+ const size=64,pad=1.26,cut=Math.min(height*.155,16),seed=new Float32Array(size*size),point=new THREE.Vector3();
+ let contributing=0;
+ for(const mesh of meshes){
+  const pos=mesh.geometry.attributes.position,index=mesh.geometry.index,v=new Float32Array(pos.count*3);
+  for(let i=0;i<pos.count;i++){
+   point.fromBufferAttribute(pos,i).applyMatrix4(mesh.matrixWorld);
+   v[i*3]=(point.x/(width*pad)+.5)*size;v[i*3+1]=(.5-point.z/(depth*pad))*size;v[i*3+2]=point.y;
+  }
+  for(let j=0,end=index?.count||pos.count;j+2<end;j+=3){
+   const a=(index?index.getX(j):j)*3,b=(index?index.getX(j+1):j+1)*3,c=(index?index.getX(j+2):j+2)*3;
+   const ha=v[a+2],hb=v[b+2],hc=v[c+2];if(Math.min(ha,hb,hc)>cut)continue;
+   const ax=v[a],ay=v[a+1],bx=v[b],by=v[b+1],cx=v[c],cy=v[c+1],den=(by-cy)*(ax-cx)+(cx-bx)*(ay-cy);
+   if(Math.abs(den)<.0001)continue;
+   const x0=Math.max(0,Math.floor(Math.min(ax,bx,cx))),x1=Math.min(size-1,Math.floor(Math.max(ax,bx,cx))),y0=Math.max(0,Math.floor(Math.min(ay,by,cy))),y1=Math.min(size-1,Math.floor(Math.max(ay,by,cy)));let struck=false;
+   for(let y=y0;y<=y1;y++)for(let x=x0;x<=x1;x++){
+    const rx=x+.5,ry=y+.5,wa=((by-cy)*(rx-cx)+(cx-bx)*(ry-cy))/den,wb=((cy-ay)*(rx-cx)+(ax-cx)*(ry-cy))/den,wc=1-wa-wb;
+    if(wa<-.015||wb<-.015||wc<-.015)continue;
+    const h=wa*ha+wb*hb+wc*hc;if(h>cut)continue;
+    const a=.86-.48*THREE.MathUtils.clamp(h/cut,0,1),i=y*size+x;seed[i]=Math.max(seed[i],a);struck=true;
+   }
+   if(struck)contributing++;
+  }
+ }
+ if(!contributing)return mod.nativeContact=null;
+ const kernel=[1,3,6,8,6,3,1],blur=(src,horizontal)=>{
+  const dst=new Float32Array(src.length);
+  for(let y=0;y<size;y++)for(let x=0;x<size;x++){
+   let sum=0;for(let k=-3;k<=3;k++){const xi=x+(horizontal?k:0),yi=y+(horizontal?0:k);if(xi>=0&&xi<size&&yi>=0&&yi<size)sum+=src[yi*size+xi]*kernel[k+3];}
+   dst[y*size+x]=sum/28;
+  }
+  return dst;
+ },soft=blur(blur(seed,true),false),spread=blur(blur(soft,true),false),bytes=new Uint8Array(size*size*4);
+ let minx=size,maxx=-1,miny=size,maxy=-1,occupied=0,peak=0,sum=0;
+ for(let y=0;y<size;y++)for(let x=0;x<size;x++){
+  const i=y*size+x,alpha=Math.min(.68,soft[i]*.57+spread[i]*.31+seed[i]*.16),q=Math.round(alpha*255);
+  bytes[i*4+3]=q;peak=Math.max(peak,q);sum+=q;if(q>28){occupied++;minx=Math.min(minx,x);maxx=Math.max(maxx,x);miny=Math.min(miny,y);maxy=Math.max(maxy,y);}
+ }
+ if(!occupied)return mod.nativeContact=null;
+ const tex=new THREE.DataTexture(bytes,size,size,THREE.RGBAFormat);tex.minFilter=tex.magFilter=THREE.LinearFilter;tex.needsUpdate=true;
+ const material=new THREE.MeshBasicMaterial({map:tex,transparent:true,depthWrite:false,depthTest:true,toneMapped:false});
+ return mod.nativeContact={material,pad,size,triangles:tris,contributing,occupied,peak,sum,bounds:[minx,miny,maxx,maxy],pixels:bytes};
+}
+
+function d3SculptureContact(root,mod,detail,far,w,h,d){
+ const q=d3NativeContactPatch(mod,detail,far,w,h,d);if(!q)return false;
+ const m=new THREE.Mesh(delve3D.geo.plane,q.material);m.rotation.x=-Math.PI/2;m.position.y=.17;m.scale.set(w*q.pad,d*q.pad,1);m.userData.nativeContact=true;root.add(m);return true;
+}
+
 function d3SculptureScenery(kind,o){
  const legacy=d3CachedScenery(kind,o),name=d3SculptureLandmarkName(kind,o.index);
  const mod=D3_SCULPTURE_ASSETS[kind===0?'grove':kind===1?'foundry':kind===3?'rift':'landmarks'].modules?.get(name);
@@ -17697,8 +17855,16 @@ function d3SculptureScenery(kind,o){
  // Keep the sculptor's broad crown rather than stretching an oak into a
  // narrow spire to match its old collision footprint. The actual trunk
  // still occupies the original obstacle; the crown is visual overhang.
- const visualWidth=Math.max(meta.width*form[1],nativeTree?visualHeight*mod.size.x/Math.max(.001,mod.size.y)*.90:0),
-       visualDepth=Math.max(meta.depth*form[2],nativeTree?visualHeight*mod.size.z/Math.max(.001,mod.size.y)*.87:0);
+ const oldWidth=meta.width*form[1],oldDepth=meta.depth*form[2],
+       nativeWidth=visualHeight*mod.size.x/Math.max(.001,mod.size.y),nativeDepth=visualHeight*mod.size.z/Math.max(.001,mod.size.y),
+       opticalArch=['foundry_arch','arch','astral_gateway','crystal_arch'].includes(name);
+ // All other sculpted fixtures now retain most of their original aspect,
+ // instead of stretching the art into a legacy cylinder or box. Blend in
+ // scale-space, not world position, with a bounded visible overhang.
+ const nativeWeight=opticalArch?.92:visualHeight>85?.83:.68,limit=opticalArch?1.85:visualHeight>85?1.72:1.48,
+       nativeAspect=(old,native)=>old*THREE.MathUtils.clamp(Math.pow(Math.max(.05,native/Math.max(.001,old)),nativeWeight),.65,limit);
+ const visualWidth=nativeTree?Math.max(oldWidth,nativeWidth*.90):nativeAspect(oldWidth,nativeWidth),
+       visualDepth=nativeTree?Math.max(oldDepth,nativeDepth*.87):nativeAspect(oldDepth,nativeDepth);
  const sx=visualWidth/Math.max(.001,mod.size.x),sy=visualHeight/Math.max(.001,mod.size.y),sz=visualDepth/Math.max(.001,mod.size.z);
  detail.scale.set(sx,sy,sz);detail.position.set(-(mod.box.min.x+mod.box.max.x)*.5*sx,-mod.box.min.y*sy,-(mod.box.min.z+mod.box.max.z)*.5*sz);
  const shadowMeshes=[],near=[],far=[];detail.traverse(o=>{if(o.isMesh){o.receiveShadow=true;d3SculptureEnvironmentLight(o.material);shadowMeshes.push(o);}const lod=o.userData.sculpture_lod;if(lod==='near')near.push(o);else if(lod==='far'){far.push(o);o.visible=false;}});root.add(detail);
@@ -17707,7 +17873,7 @@ function d3SculptureScenery(kind,o){
  root.updateMatrixWorld(true);const luminous=new THREE.Box3();
  detail.traverseVisible(q=>{if(q.isMesh&&q.material.emissive?.getHex()&&q.material.emissiveIntensity>.08){if(!q.geometry.boundingBox)q.geometry.computeBoundingBox();if(q.geometry.boundingBox)luminous.union(q.geometry.boundingBox.clone().applyMatrix4(q.matrixWorld));}});
  const emitter=luminous.isEmpty()?null:luminous.getCenter(new THREE.Vector3());
- d3Shadow(root,91,63);root.userData={...meta,visualHeight,visualWidth,visualDepth,nativeTree,sculptureLandmark:name,shadowMeshes,near,far,lod:'near',emitter};root.rotation.copy(legacy.rotation);root.scale.copy(legacy.scale);d3LandmarkPool(root,kind,o.index);return root;
+ if(!d3SculptureContact(root,mod,detail,far,visualWidth,visualHeight,visualDepth))d3Shadow(root,nativeTree?91:THREE.MathUtils.clamp(visualWidth*.70,55,139),nativeTree?63:THREE.MathUtils.clamp(visualDepth*.76,38,106));root.userData={...meta,visualHeight,visualWidth,visualDepth,nativeTree,opticalArch,sculptureLandmark:name,shadowMeshes,near,far,lod:'near',emitter};root.rotation.copy(legacy.rotation);root.scale.copy(legacy.scale);d3LandmarkPool(root,kind,o.index);return root;
 }
 
 function d3SculptureUnderstory(variant){
@@ -18321,6 +18487,116 @@ function d3UpdateBladeTrail(d,paused){
  }
  g.setDrawRange(0,n);pos.needsUpdate=true;uv.needsUpdate=true;q.mesh.visible=n>0;
 }
+
+function d3ImpactNoise(n){const q=Math.sin(n*12.9898+78.233)*43758.5453;return q-Math.floor(q);}
+
+function d3ClearNativeImpacts(d){
+ d3ImpactQueue.length=0;d3ImpactLastFrame=-Infinity;d3ImpactRayFrame=-Infinity;d3ImpactRayCount=0;
+ if(d?.nativeImpact){d.nativeImpact.mesh.visible=false;d.nativeImpact.mesh.geometry.setDrawRange(0,0);}
+}
+
+function d3RecordNativeImpact(enemy,fromX,fromY,style,critical){
+ const d=delve3D,t=game.frame;
+ if(!d?.renderer||!data.combatView3D||!Number.isFinite(t)||reducedMotion()||!Number.isFinite(fromX)||!Number.isFinite(fromY))return;
+ if(t<d3ImpactLastFrame)d3ClearNativeImpacts(d);
+ d3ImpactLastFrame=t;const model=d.actorMap.get(enemy),radius=Math.max(8,enemy.rad||13),
+  foot=new THREE.Vector3(enemy.x,0,(enemy.y+radius*.65)*DELVE_3D_Z),
+  direction=new THREE.Vector3(enemy.x-fromX,0,(enemy.y-fromY)*DELVE_3D_Z);
+ if(direction.lengthSq()<.001)direction.set(0,0,-1);direction.normalize();
+ const height=Math.max(15,Math.min(140,(model?.userData?.height||radius*3)*Math.max(.5,Math.min(2,model?.scale.x||1))));
+ const point=foot.clone().add(new THREE.Vector3(0,height*.48,0)).addScaledVector(direction,-radius*.55);
+ let surface=false;
+ // Test the true visible native skinned surfaces at the incoming bearing.
+ // At most two contact queries per simulation frame; crowds and low quality
+ // retain the same physical foot/height estimate, never an unbounded raycast.
+ if(t!==d3ImpactRayFrame){d3ImpactRayFrame=t;d3ImpactRayCount=0;}
+ if(model?.userData?.sculpture&&d.gpuQuality!==0&&d3ImpactRayCount<2&&model.position.distanceTo(foot)<radius*3){
+  d3ImpactRayCount++;
+  const meshes=[];model.traverseVisible(o=>{if(o.isSkinnedMesh&&o.geometry?.attributes.position)meshes.push(o);});
+  if(meshes.length){
+   model.updateMatrixWorld(true);const ray=new THREE.Raycaster();
+   ray.near=0;ray.far=radius*6+40;
+   for(const y of [.48,.33,.62]){
+    const origin=foot.clone().add(new THREE.Vector3(0,height*y,0)).addScaledVector(direction,-radius*3-16);
+    ray.set(origin,direction);
+    const hit=ray.intersectObjects(meshes,false).find(h=>h.point.distanceTo(foot)<height+radius*2.5);
+    if(hit){point.copy(hit.point).addScaledVector(direction,-.75);surface=true;break;}
+   }
+  }
+ }
+ const seed=Math.round(t*1139)+Math.round(enemy.x*19)+Math.round(enemy.y*31)+d3ImpactQueue.length*53;
+ d3ImpactQueue.push({point,direction,time:t,seed,style:D3_IMPACT_PALETTE[style]?style:'melee',critical:!!critical,surface,foot,life:critical?.320:D3_IMPACT_LIFE});
+ if(d3ImpactQueue.length>D3_IMPACT_CAP)d3ImpactQueue.splice(0,d3ImpactQueue.length-D3_IMPACT_CAP);
+}
+
+function d3NativeImpactMesh(d){
+ if(d.nativeImpact)return d.nativeImpact;
+ const max=D3_IMPACT_CAP*(D3_IMPACT_SPARKS+4)*6,g=new THREE.BufferGeometry();
+ g.setAttribute('position',new THREE.BufferAttribute(new Float32Array(max*3),3).setUsage(THREE.DynamicDrawUsage));
+ g.setAttribute('impactTint',new THREE.BufferAttribute(new Float32Array(max*3),3).setUsage(THREE.DynamicDrawUsage));
+ g.setAttribute('impactAlpha',new THREE.BufferAttribute(new Float32Array(max),1).setUsage(THREE.DynamicDrawUsage));g.setDrawRange(0,0);
+ const mat=new THREE.ShaderMaterial({
+ vertexShader:`
+ attribute vec3 impactTint;attribute float impactAlpha;varying vec3 vTint;varying float vAlpha;
+ void main(){vTint=impactTint;vAlpha=impactAlpha;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}
+ `,
+ fragmentShader:`
+ varying vec3 vTint;varying float vAlpha;
+ void main(){if(vAlpha<.007)discard;gl_FragColor=vec4(vTint,clamp(vAlpha,0.,1.));#include <colorspace_fragment> }
+ `.replace(';#include',';\n #include').replace('<colorspace_fragment> }','<colorspace_fragment>\n }'),
+ transparent:true,depthTest:true,depthWrite:false,side:THREE.DoubleSide,toneMapped:false,blending:THREE.NormalBlending
+ });
+ const mesh=new THREE.Mesh(g,mat);mesh.name='native-confirmed-contact-sparks';mesh.frustumCulled=false;mesh.visible=false;mesh.renderOrder=5;d.scene.add(mesh);
+ d.nativeImpact={mesh};return d.nativeImpact;
+}
+
+function d3UpdateNativeImpacts(d,paused){
+ const t=game.frame;
+ if(paused||reducedMotion()||!Number.isFinite(t)||t<d3ImpactLastFrame){d3ClearNativeImpacts(d);return;}
+ d3ImpactLastFrame=t;
+ for(let i=d3ImpactQueue.length-1;i>=0;i--)if(t-d3ImpactQueue[i].time>=d3ImpactQueue[i].life)d3ImpactQueue.splice(i,1);
+ if(!d3ImpactQueue.length){if(d.nativeImpact){d.nativeImpact.mesh.visible=false;d.nativeImpact.mesh.geometry.setDrawRange(0,0);}return;}
+ const q=d3NativeImpactMesh(d),g=q.mesh.geometry,position=g.attributes.position,tint=g.attributes.impactTint,alpha=g.attributes.impactAlpha;
+ const view=d.camera.getWorldDirection(new THREE.Vector3()).normalize(),right=new THREE.Vector3(1,0,0).applyQuaternion(d.camera.quaternion);
+ let count=0;
+ const put=(v,c,a)=>{position.setXYZ(count,v.x,v.y,v.z);tint.setXYZ(count,c.r,c.g,c.b);alpha.setX(count,a);count++;};
+ function spark(center,axis,length,width,body,edge,opacity){
+  const side=axis.clone().cross(view);
+  if(side.lengthSq()<.00004)side.copy(right);side.normalize().multiplyScalar(width);
+  const front=center.clone().addScaledVector(axis,length*.85),tail=center.clone().addScaledVector(axis,-length*.24),
+   a=center.clone().add(side),b=center.clone().sub(side);
+  put(tail,body,0);put(a,body,opacity*.55);put(front,edge,opacity);
+  put(tail,body,0);put(front,edge,opacity);put(b,body,opacity*.55);
+ }
+ const quality=d.gpuQuality??2,eventCap=quality===0?5:quality===1?8:D3_IMPACT_CAP;
+ for(const e of d3ImpactQueue.slice(-eventCap)){
+  const dt=Math.max(0,t-e.time),f=dt/e.life,fade=Math.pow(Math.max(0,1-f),1.60),palette=D3_IMPACT_PALETTE[e.style],
+   body=new THREE.Color(palette[0]),edge=new THREE.Color(palette[1]),bearing=Math.atan2(e.direction.z,e.direction.x);
+  // A brief anisotropic contact flash tight to the actual impact location.
+  // Four tapered blade-like rays make a physical star rather than drawing
+  // a screen-space danger circle. Direction and magnitude follow the hit.
+  if(dt<.072){
+   const fadeCore=Math.pow(1-dt/.072,1.15),up=new THREE.Vector3(0,1,0);
+   for(let j=0;j<4;j++){
+    const a=bearing+j*piImpact()/2+.25;
+    const axis=new THREE.Vector3(Math.cos(a),j%2?.48:.16,Math.sin(a)).normalize();
+    spark(e.point,axis,(e.critical?17:11)*(1+dt*4),e.critical?1.7:1.0,body,edge,fadeCore*.79);
+   }
+  }
+  const n=quality===0?3:quality===1?(e.critical?6:4):(e.critical?D3_IMPACT_SPARKS:6);
+  for(let j=0;j<n;j++){
+   const r0=d3ImpactNoise(e.seed+j*41),r1=d3ImpactNoise(e.seed+j*41+19),r2=d3ImpactNoise(e.seed+j*41+27),
+    angle=bearing+(r0-.5)*(e.style==='magic'?5.2:3.8),speed=31+r1*(e.critical?91:62),
+    vy=25+r2*96,axis=new THREE.Vector3(Math.cos(angle)*speed,vy-185*dt,Math.sin(angle)*speed).normalize();
+   const loc=e.point.clone().add(new THREE.Vector3(Math.cos(angle)*speed*dt,vy*dt-92.5*dt*dt,Math.sin(angle)*speed*dt));
+   loc.y=Math.max(.8,loc.y);
+   spark(loc,axis,(5+r2*(e.critical?13:8))*(1-.53*f),(.55+r0*.72)*(1-.58*f),body,edge,fade*.85);
+  }
+ }
+ g.setDrawRange(0,count);position.needsUpdate=true;tint.needsUpdate=true;alpha.needsUpdate=true;q.mesh.visible=count>0;
+}
+
+function piImpact(){return Math.PI;}
 /* END LIVING SKILLS */
 const ACTIVE_INTERVAL={"mine":2.4,"forge":2.8,"wood":2.4,"fletch":2.8,"ward":2.4,"rune":2.8,"scavenge":3.5,"silverMine":3.1,"silverSmelt":3.4,"polish":3.8,"coal":3.2,"steelSmelt":3.6,"willow":3,"steelFletch":3.4,"ancientScavenge":4,"cleanAncient":3.6,"aetherWeave":3,"greaterRune":3.6,"garnetSearch":4.5,"garnetCut":4,"relicClean":4,"mithrilMine":3.8,"mithrilSmelt":4.2,"yew":3.6,"mithrilFletch":4,"verdantWeave":3.6,"verdantRune":4.2,"deepScavenge":4.6,"restoreEnchanted":4.2,"sapphireSearch":5,"sapphireCut":4.6};
 const SKILLS={"mine":{"name":"Mining","icon":"⛏","resource":"ore","item":"Iron Ore","amount":2,"xp":"miningXp","gain":9,"boostCost":{"ore":12,"gold":25},"verb":"STRIKE","pose":"mine","color":"#8fcbd4","seconds":9.6},"forge":{"name":"Smithing","icon":"⚒","resource":"bars","item":"Iron Bars","amount":1,"xp":"smithingXp","gain":13,"cost":{"ore":2},"boostCost":{"bars":6,"gold":35},"verb":"SMELT","pose":"smith","color":"#f6a45b","seconds":11.2},"wood":{"name":"Woodcutting","icon":"🪓","resource":"logs","item":"Oak Logs","amount":2,"xp":"woodXp","gain":9,"boostCost":{"logs":12,"gold":25},"verb":"CHOP","pose":"mine","color":"#a9d67a","seconds":9.6},"fletch":{"name":"Fletching","icon":"➶","resource":"arrows","item":"Arrows","amount":8,"xp":"fletchXp","gain":13,"cost":{"logs":2,"bars":1},"boostCost":{"arrows":40,"gold":35},"verb":"FLETCH","pose":"smith","color":"#e0c27b","seconds":11.2},"ward":{"name":"Warding","icon":"✧","resource":"cloth","item":"Warded Cloth","amount":2,"xp":"wardXp","gain":9,"boostCost":{"cloth":12,"gold":30},"verb":"WEAVE","pose":"cast","color":"#bc9beb","seconds":9.6},"rune":{"name":"Runecrafting","icon":"✦","resource":"runes","item":"Arcane Runes","amount":6,"xp":"runeXp","gain":13,"cost":{"cloth":2,"scraps":2},"boostCost":{"runes":30,"gold":35},"verb":"INSCRIBE","pose":"cast","color":"#80c8ef","seconds":11.2},"silverMine":{"name":"Silver Mining","icon":"◇","resource":"silverOre","item":"Silver Ore","amount":2,"xp":"miningXp","gain":10,"verb":"MINE","pose":"mine","color":"#c8d9e8","seconds":12.4},"silverSmelt":{"name":"Silver Smelting","icon":"▱","resource":"silverBars","item":"Silver Bars","amount":1,"xp":"smithingXp","gain":13,"cost":{"silverOre":2},"verb":"SMELT","pose":"smith","color":"#d8e8ff","seconds":13.6},"polish":{"name":"Gem Cutting","icon":"💎","resource":"cutOpals","item":"Cut Opal","amount":1,"xp":"artisanXp","gain":128,"cost":{"opals":1},"verb":"POLISH","pose":"smith","color":"#e5aaff","seconds":15.2},"scavenge":{"name":"Scavenging","icon":"⌕","resource":"scraps","item":"Relic Fragments","amount":1,"xp":"scavengeXp","gain":8,"verb":"SEARCH","pose":"mine","color":"#edcc83","goldGain":3,"seconds":14},"coal":{"icon":"✦","tier":2,"name":"Coal Mining","resource":"coal","item":"Coal","amount":2,"xp":"miningXp","gain":13,"verb":"MINE","pose":"mine","color":"#c0b7a3","scene":"mine","seconds":12.8},"steelSmelt":{"icon":"✦","tier":2,"name":"Steel Smithing","resource":"steelBars","item":"Steel Bars","amount":1,"xp":"smithingXp","gain":19,"cost":{"ore":2,"coal":1},"verb":"SMELT","pose":"smith","color":"#d7dfe4","scene":"forge","seconds":14.4},"willow":{"icon":"✦","tier":2,"name":"Willow Woodcutting","resource":"willowLogs","item":"Willow Logs","amount":2,"xp":"woodXp","gain":14,"verb":"CHOP","pose":"wood","color":"#b8d7a1","scene":"wood","seconds":12},"steelFletch":{"icon":"✦","tier":2,"name":"Steel Fletching","resource":"arrows","item":"Arrows","amount":12,"xp":"fletchXp","gain":19,"cost":{"willowLogs":2,"steelBars":1},"verb":"FLETCH","pose":"fletch","color":"#d0d9c0","scene":"fletch","seconds":13.6},"ancientScavenge":{"icon":"✦","tier":2,"name":"Ancient Salvaging","resource":"ancientSalvage","item":"Ancient Salvage","amount":2,"xp":"scavengeXp","gain":14,"verb":"SEARCH","pose":"scavenge","color":"#d5bb87","scene":"scavenge","goldGain":6,"seconds":16},"cleanAncient":{"icon":"✦","tier":2,"name":"Salvage Cleaning","resource":"ancientFragments","item":"Ancient Fragments","amount":2,"xp":"scavengeXp","gain":18,"cost":{"ancientSalvage":2},"verb":"CLEAN","pose":"scavenge","color":"#b6c6a0","scene":"polish","workPose":"clean","seconds":14.4},"aetherWeave":{"icon":"✦","tier":2,"name":"Runic Weaving","resource":"runicCloth","item":"Runic Cloth","amount":2,"xp":"wardXp","gain":16,"cost":{"cloth":2,"willowLogs":1},"verb":"WEAVE","pose":"ward","color":"#b5bde3","scene":"ward","seconds":12},"greaterRune":{"icon":"✦","tier":2,"name":"Greater Runecrafting","resource":"runes","item":"Arcane Runes","amount":10,"xp":"runeXp","gain":20,"cost":{"runicCloth":2,"ancientFragments":2},"verb":"INSCRIBE","pose":"rune","color":"#a4c7e8","scene":"rune","seconds":14.4},"garnetSearch":{"icon":"✦","tier":2,"name":"Garnet Prospecting","resource":"garnets","item":"Rough Garnets","amount":1,"xp":"artisanXp","gain":120,"verb":"PROSPECT","pose":"scavenge","color":"#e59b91","scene":"polish","workPose":"clean","seconds":18},"garnetCut":{"icon":"✦","tier":2,"name":"Garnet Cutting","resource":"cutGarnets","item":"Cut Garnets","amount":1,"xp":"artisanXp","gain":192,"cost":{"garnets":1},"verb":"CUT","pose":"fletch","color":"#e6a3aa","scene":"polish","seconds":16},"relicClean":{"name":"Relic Prospecting","resource":"opals","item":"Rough Opal","amount":1,"xp":"scavengeXp","gain":20,"cost":{"scraps":12},"verb":"CLEAN","pose":"clean","workPose":"clean","scene":"polish","color":"#edcc83","icon":"◇","seconds":16},"mithrilMine":{"name":"Mithril Mining","resource":"mithrilOre","item":"Mithril Ore","amount":1,"xp":"miningXp","gain":26,"tier":3,"verb":"MINE","pose":"mine","scene":"mine","color":"#88bddb","icon":"◇","seconds":15.2},"mithrilSmelt":{"name":"Mithril Smelting","resource":"mithrilBars","item":"Mithril Bar","amount":1,"xp":"smithingXp","gain":38,"tier":3,"verb":"SMELT","pose":"smith","scene":"forge","color":"#88bddb","icon":"◇","cost":{"mithrilOre":2,"coal":2},"seconds":16.8},"yew":{"name":"Yew Woodcutting","resource":"yewLogs","item":"Yew Log","amount":1,"xp":"woodXp","gain":28,"tier":3,"verb":"CHOP","pose":"wood","scene":"wood","color":"#88bddb","icon":"◇","seconds":14.4},"mithrilFletch":{"name":"Mithril Fletching","resource":"arrows","item":"Arrows","amount":18,"xp":"fletchXp","gain":38,"tier":3,"verb":"CRAFT","pose":"fletch","scene":"fletch","color":"#88bddb","icon":"◇","cost":{"yewLogs":2,"mithrilBars":1},"seconds":16},"verdantWeave":{"name":"Verdant Weaving","resource":"verdantCloth","item":"Verdant Cloth","amount":2,"xp":"wardXp","gain":32,"tier":3,"verb":"WEAVE","pose":"ward","scene":"ward","color":"#88bddb","icon":"◇","cost":{"runicCloth":2,"yewLogs":1},"seconds":14.4},"verdantRune":{"name":"Verdant Runecrafting","resource":"runes","item":"Runes","amount":16,"xp":"runeXp","gain":40,"tier":3,"verb":"INSCRIBE","pose":"rune","scene":"rune","color":"#88bddb","icon":"◇","cost":{"verdantCloth":2,"enchantedFragments":2},"seconds":16.8},"deepScavenge":{"name":"Enchanted Scavenging","resource":"enchantedSalvage","item":"Enchanted Salvage","amount":1,"xp":"scavengeXp","gain":28,"tier":3,"verb":"SEARCH","pose":"scavenge","scene":"scavenge","color":"#88bddb","icon":"◇","goldGain":10,"seconds":18.4},"restoreEnchanted":{"name":"Enchanted Restoration","resource":"enchantedFragments","item":"Enchanted Fragments","amount":2,"xp":"scavengeXp","gain":36,"tier":3,"verb":"CLEAN","pose":"clean","scene":"polish","color":"#88bddb","icon":"◇","cost":{"enchantedSalvage":2},"workPose":"clean","seconds":16.8},"sapphireSearch":{"name":"Sapphire Prospecting","resource":"sapphires","item":"Rough Sapphire","amount":1,"xp":"artisanXp","gain":240,"tier":3,"verb":"CLEAN","pose":"clean","scene":"polish","color":"#88bddb","icon":"◇","workPose":"clean","seconds":20},"sapphireCut":{"name":"Sapphire Cutting","resource":"cutSapphires","item":"Cut Sapphire","amount":1,"xp":"artisanXp","gain":384,"tier":3,"verb":"CUT","pose":"polish","scene":"polish","color":"#88bddb","icon":"◇","cost":{"sapphires":1},"seconds":18.4}};
@@ -18587,6 +18863,7 @@ function dealDamage(enemy,base,fromX,fromY,sourceStyle=combatStyle()){
  if(enemy.totem){damageTotem(enemy,base);return;}if(!game.enemies.includes(enemy))return;
  const healthBefore=Math.max(0,enemy.hp),critical=Math.random()<waveCritChance(),rawDamage=base*eliteBoonValue('damage')*(enemy.elite||enemy.boss?eliteBoonValue('eliteDamage'):1)*(critical?2:1),damage=rawDamage*enemyShieldMultiplier(enemy,{x:fromX,y:fromY});
  enemy.lastHitAt=game.frame;enemy.lastDamageStyle=sourceStyle;enemy.hp-=damage;
+ if(damage>0&&typeof d3RecordNativeImpact==='function')d3RecordNativeImpact(enemy,fromX,fromY,sourceStyle,critical);
  noteEliteTaskHit(enemy,damage);
  if(trinketBonus('leech')>0)game.player.hp=Math.min(game.player.maxHp,game.player.hp+Math.min(damage,healthBefore)*trinketBonus('leech'));
  if(game.floaters.length<75)floater(enemy.x,enemy.y-15,Math.round(damage),critical?'#ffe68e':'#e8f5de');if(game.enemies.length<110)burst(enemy.x,enemy.y,3,'#ffdfad');

@@ -144,3 +144,8 @@ Original native waist lattice, shield couture and Ash Imp sculpt scripts and cor
 ## Cathedral Grove
 
 The native cathedral blade and oak canopy scripts, exact source files and before/after imagery are retained. Mobile review documents both ancient and twisted native proportions, selective occlusion and original foot projection at 320 and 390 pixels.
+
+
+## Emberlight
+
+Native source Blender masters, before/after renders and measured source audits are retained for the existing adventurer and Furnace Hound. Mobile reviews record actual architectural aspect and arch apertures, coherent fixture lighting, confirmed native hit surfaces and native surface contact patches.

@@ -8,7 +8,7 @@ function fixture(){
    const d=delve3D,ids=['ancient_oak','twisted_oak'];return ids.map(name=>{
     const index=Number(Object.keys(D3_SCULPTURE_LANDMARKS[0]).find(i=>D3_SCULPTURE_LANDMARKS[0][i]===name)),o={index,x:0,y:0,s:1},m=d3SculptureScenery(0,o),u=m.userData,mod=D3_SCULPTURE_ASSETS.grove.modules.get(name),w=Math.max(u.visualWidth,u.visualDepth),height=u.visualHeight*Math.cos(DELVE_3D_ELEVATION);
     const crown={x:w*.34,y:-height*.76-13};let covered=d3SceneryOccludes(m,o,crown,[]);d3FadeScenery(m,covered);
-    const crownOnly={covered,mode:u.occlusionMode||'legacy',canopyFaded:(u.faded||[]).filter(q=>q.canopy&&q.o.material===q.fade).length,contoursSolid:(u.faded||[]).filter(q=>!q.canopy&&q.o.material===q.original).length};
+    const crownOnly={covered,mode:u.occlusionMode||'legacy',canopyFaded:(u.faded||[]).filter(q=>q.canopy&&q.o.material===q.fade).length,contoursSolid:(u.faded||[]).filter(q=>!q.canopy&&q.o.material===q.original).length,coherent:(u.faded||[]).every(q=>q.fade.onBeforeCompile===q.original.onBeforeCompile&&q.fade.customProgramCacheKey()===q.original.customProgramCacheKey())};
     covered=d3SceneryOccludes(m,o,{x:0,y:-height*.30-13},[]);d3FadeScenery(m,covered);
     const trunk={covered,mode:u.occlusionMode||'legacy',allFaded:(u.faded||[]).every(q=>q.o.material===q.fade)};
     covered=d3SceneryOccludes(m,o,{x:10000,y:10000},[]);d3FadeScenery(m,covered);
@@ -40,7 +40,7 @@ function fixture(){
   assert.ok(q.clear.allSolid&&!q.clear.covered);
   if(variant!=='before'){
    assert.ok(q.visual[0]/q.visual[1]>=q.native[0]/q.native[1]*.899,JSON.stringify(q));
-   assert.equal(q.crownOnly.mode,'canopy');assert.ok(q.crownOnly.canopyFaded>0&&q.crownOnly.contoursSolid>0,JSON.stringify(q));
+   assert.equal(q.crownOnly.mode,'canopy');assert.ok(q.crownOnly.canopyFaded>0&&q.crownOnly.contoursSolid>0&&q.crownOnly.coherent,JSON.stringify(q));
    assert.equal(q.trunk.mode,'all');assert.ok(q.trunk.allFaded);
   }
  }

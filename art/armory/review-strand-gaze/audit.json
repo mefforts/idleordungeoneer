@@ -1,0 +1,54 @@
+{
+  "locks": 42,
+  "shapedHairVertices": 11726,
+  "totalHairVertices": 34496,
+  "maxHairMotion": 0.0013544705544904642,
+  "newClosedStrands": 6,
+  "irisNativeVertices": 642,
+  "irisPigmentVertices": 642,
+  "refinedIrisMaps": 1,
+  "connectedSkinVertices": 2206,
+  "maxSkinMotion": 0.0011450248790545675,
+  "otherMeshesExact": 1610,
+  "originalWeightsUVTopologyExact": true,
+  "bones": 213,
+  "clips": 21,
+  "expressionAudit": {
+    "face.brow.inner.L": {
+      "count": 60,
+      "max_movement": 0.003
+    },
+    "face.brow.inner.R": {
+      "count": 60,
+      "max_movement": 0.003
+    },
+    "face.brow.outer.L": {
+      "count": 87,
+      "max_movement": 0.002
+    },
+    "face.brow.outer.R": {
+      "count": 86,
+      "max_movement": 0.002
+    },
+    "face.eye.L": {
+      "blink": 0.0004678,
+      "count": 1118,
+      "neutral": 0.0187153,
+      "ratio": 0.025
+    },
+    "face.eye.R": {
+      "blink": 0.0004685,
+      "count": 1118,
+      "neutral": 0.0187383,
+      "ratio": 0.025
+    },
+    "face.mouth.L": {
+      "count": 92,
+      "max_movement": 0.0025001
+    },
+    "face.mouth.R": {
+      "count": 92,
+      "max_movement": 0.0025001
+    }
+  }
+}

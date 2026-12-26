@@ -1,0 +1,24 @@
+{
+  "continuousSkinVertices": 81024,
+  "sculptedSkinVertices": 44998,
+  "lupineHeadVertices": 2500,
+  "chestAndBackVertices": 12305,
+  "limbVertices": 11157,
+  "hotCoreVerticesExact": 1216,
+  "maxSkinMotion": 0.022,
+  "carvedArmorPlates": 31,
+  "carvedPlateVertices": 3129,
+  "maxPlateMotion": 0.004484807274537161,
+  "materialDetailVertices": 9367,
+  "originalFittedPartsExact": 77,
+  "otherCreaturesExact": 5,
+  "originalWeightsUVTopologyExact": true,
+  "originalFloorExact": true,
+  "maxBoundDrift": 0.0026325881481170654,
+  "bones": 20,
+  "clips": [
+    "furnace_hound \u2022 attack",
+    "furnace_hound \u2022 idle",
+    "furnace_hound \u2022 travel"
+  ]
+}

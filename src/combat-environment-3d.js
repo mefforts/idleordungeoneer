@@ -82,6 +82,7 @@ function d3RiftTerrain(x,y,stage){
 function d3GroveGroundUniforms(){
  return {groundViewport:{value:new THREE.Vector2(1,1)},groveStage:{value:0},cryptStage:{value:0},foundryStage:{value:0},riftStage:{value:0},
   siteCount:{value:0},siteFrames:{value:Array.from({length:4},()=>new THREE.Vector4())},
+  fixtureCount:{value:0},fixtureLamps:{value:Array.from({length:3},()=>new THREE.Vector4())},fixtureTints:{value:Array.from({length:3},()=>new THREE.Vector3())},
   groveStone:{value:null},groveMoss:{value:null},groveLeaf:{value:null},
   groveStoneNormal:{value:null},groveMossNormal:{value:null},groveLeafNormal:{value:null}};
 }
@@ -100,6 +101,25 @@ function d3UpdateGroundSites(d,kind,stage,w,h,enabled){
 // One world-locked light field shared by floor, native scenery and actors.
  // The grade is local to authored art, not the 2D mechanic overlay.
 function d3CoherentLightGLSL(){return `
+uniform int fixtureCount;
+uniform vec4 fixtureLamps[3];
+uniform vec3 fixtureTints[3];
+// Soft reflected pigment from the existing native luminous surfaces. A
+// finite physical source height and broad inverse-distance attenuation
+// keep the spill continuous, not a screen-space circle or a mechanic cue.
+vec3 bgFixtureBounce(vec2 wp){
+ vec3 reflected=vec3(0.);
+ for(int i=0;i<3;i++){
+  if(i>=fixtureCount)break;
+  vec4 source=fixtureLamps[i];vec2 horizontal=wp-source.xy;
+  float radius=max(1.,source.w),h=max(4.,source.z);
+  float d2=(dot(horizontal,horizontal)+h*h*.55)/(radius*radius);
+  float cutoff=1.-smoothstep(.24,1.0,sqrt(d2));
+  float response=cutoff/(1.+4.4*d2);
+  reflected+=fixtureTints[i]*response;
+ }
+ return min(reflected,vec3(1.65));
+}
 float bgSoftBand(float a,float b,float x){return smoothstep(a,b,x);}
 vec3 bgWorldLight(vec2 wp,float g,float f,float c,float r){
  vec2 p=wp*vec2(1.,${1/DELVE_3D_Z});
@@ -133,7 +153,7 @@ vec3 bgWorldLight(vec2 wp,float g,float f,float c,float r){
 `;}
 function d3AttachStageField(shader,u){
  if(!u)return false;
- for(const k of ['groveStage','foundryStage','cryptStage','riftStage'])shader.uniforms[k]=u[k];
+ for(const k of ['groveStage','foundryStage','cryptStage','riftStage','fixtureCount','fixtureLamps','fixtureTints'])shader.uniforms[k]=u[k];
  shader.vertexShader='varying vec2 vCinematicWorld;\n'+shader.vertexShader.replace('#include <project_vertex>',`#include <project_vertex>
  vec4 styledWorld=vec4(transformed,1.);
  #ifdef USE_BATCHING
@@ -389,7 +409,7 @@ if(groveStage+foundryStage+cryptStage+riftStage>0.)sampledDiffuseColor.rgb*=bgTe
 diffuseColor*=sampledDiffuseColor;
 #endif`);
   shader.fragmentShader=shader.fragmentShader.replace('#include <normal_fragment_maps>',THREE.ShaderChunk.normal_fragment_maps.replace('vec3 mapN = texture2D( normalMap, vNormalMapUv ).xyz * 2.0 - 1.0;','vec2 amberwoodNormalUV=groveStage>0.0?groveUV(vNormalMapUv):vNormalMapUv;vec3 mapN=texture2D(normalMap,amberwoodNormalUV).xyz*2.0-1.0;').replace('mapN.xy *= normalScale;','if(groveStage>0.0){mapN=terrainRelief(mapN,amberwoodNormalUV,woodlandWeights());}else if(cryptStage>0.0){mapN=cryptRelief(mapN,amberwoodNormalUV,cryptWeights());}else if(foundryStage>0.0){mapN=terrainRelief(mapN,amberwoodNormalUV,foundryWeights());}else if(riftStage>0.0){mapN=terrainRelief(mapN,amberwoodNormalUV,riftWeights());}\nmapN.xy *= normalScale;'));
-  shader.fragmentShader=shader.fragmentShader.replace('#include <tonemapping_fragment>',`vec2 groundPosition=gl_FragCoord.xy/groundViewport;float edgeShade=smoothstep(.24,.79,length((groundPosition-vec2(.5,.52))*vec2(.91,1.0)));gl_FragColor.rgb*=1.0-edgeShade*.22;\nvec3 floorLinear=max(vec3(0.),gl_FragColor.rgb);\ngl_FragColor.rgb=floorLinear/(1.+.13*floorLinear);
+  shader.fragmentShader=shader.fragmentShader.replace('#include <tonemapping_fragment>',`vec3 mineralSpill=bgFixtureBounce(vTerrainWorld);\n gl_FragColor.rgb+=diffuseColor.rgb*mineralSpill*.88;\n vec2 groundPosition=gl_FragCoord.xy/groundViewport;float edgeShade=smoothstep(.24,.79,length((groundPosition-vec2(.5,.52))*vec2(.91,1.0)));gl_FragColor.rgb*=1.0-edgeShade*.22;\nvec3 floorLinear=max(vec3(0.),gl_FragColor.rgb);\ngl_FragColor.rgb=floorLinear/(1.+.13*floorLinear);
 #include <tonemapping_fragment>`);
  };
 }
@@ -406,7 +426,7 @@ float surfaceValue=dot(gl_FragColor.rgb,vec3(.2126,.7152,.0722));
 float edge=pow(1.-clamp(dot(normalize(normal),normalize(vViewPosition)),0.,1.),2.6);
 float lightSide=smoothstep(-.4,.85,normalize(normal).x+normalize(normal).y*.8);
 gl_FragColor.rgb+=diffuseColor.rgb*.10*(1.-smoothstep(.028,.20,surfaceValue));
-${field?'gl_FragColor.rgb*=mix(vec3(1.),bgWorldLight(vCinematicWorld,groveStage,foundryStage,cryptStage,riftStage),.62);':''}
+${field?'gl_FragColor.rgb*=mix(vec3(1.),bgWorldLight(vCinematicWorld,groveStage,foundryStage,cryptStage,riftStage),.62);gl_FragColor.rgb+=diffuseColor.rgb*bgFixtureBounce(vCinematicWorld)*.65;':''}
 gl_FragColor.rgb+=edge*mix(vec3(.021,.038,.060),vec3(.070,.051,.027),lightSide);
 vec3 shoulder=max(vec3(0.),gl_FragColor.rgb);
 gl_FragColor.rgb=shoulder/(1.+.19*shoulder);
@@ -608,6 +628,66 @@ function d3Decal(k,o){
  return g;
 }
 function d3CachedDecal(k,o){const d=delve3D,key='decal:'+k+':'+o.index;if(!d.models.has(key)){let m=d3Decal(k,o);d3FlattenScenery(m);d.models.set(key,m);}const m=d3CloneModel(d.models.get(key));m.rotation.y=o.angle||0;m.scale.setScalar(o.s||1);return m;}
+/* A small CPU depth silhouette of each actual native arch's far sculpture.
+   Constructed once per visible placement; no raycast per creature, GPU
+   readback, or artificial rectangular opening. Coordinates exactly match
+   the tilted orthographic camera's screen axes and depth. */
+function d3NativeArchMask(model){
+ const u=model.userData;if(u.opticalMask!==undefined)return u.opticalMask;
+ if(!u.opticalArch)return u.opticalMask=null;
+ model.updateMatrixWorld(true);const candidates=u.far?.length?u.far:u.near||[],meshes=[];
+ for(const node of candidates)node.traverse(q=>{if(q.isMesh&&q.geometry?.attributes.position)meshes.push(q);});
+ const count=meshes.reduce((n,q)=>n+Math.floor((q.geometry.index?.count||q.geometry.attributes.position.count)/3),0);
+ if(!count||count>12500)return u.opticalMask=null;
+ const sin=Math.sin(DELVE_3D_ELEVATION),cos=Math.cos(DELVE_3D_ELEVATION),origin=model.getWorldPosition(new THREE.Vector3()),parts=[],point=new THREE.Vector3();
+ let left=Infinity,right=-Infinity,top=Infinity,bottom=-Infinity;
+ for(const mesh of meshes){
+  const attr=mesh.geometry.attributes.position,v=new Float32Array(attr.count*3);
+  for(let i=0;i<attr.count;i++){
+   point.fromBufferAttribute(attr,i).applyMatrix4(mesh.matrixWorld).sub(origin);
+   const x=point.x,y=point.z*sin-point.y*cos,depth=point.y*sin+point.z*cos;
+   v[i*3]=x;v[i*3+1]=y;v[i*3+2]=depth;left=Math.min(left,x);right=Math.max(right,x);top=Math.min(top,y);bottom=Math.max(bottom,y);
+  }
+  parts.push({v,index:mesh.geometry.index});
+ }
+ if(!(right-left>4&&bottom-top>4))return u.opticalMask=null;
+ const cols=Math.min(44,Math.max(18,Math.ceil((right-left)/4))),rows=Math.min(56,Math.max(20,Math.ceil((bottom-top)/4))),
+  dx=(right-left)/cols,dy=(bottom-top)/rows,depth=new Float32Array(cols*rows);depth.fill(-Infinity);
+ for(const {v,index} of parts){
+  // Rasterize actual low-detail triangles into the tiny CPU depth grid.
+  for(let j=0,n=index?.count||v.length/3;j+2<n;j+=3){
+   const ia=(index?index.getX(j):j)*3,ib=(index?index.getX(j+1):j+1)*3,ic=(index?index.getX(j+2):j+2)*3;
+   const ax=v[ia],ay=v[ia+1],bx=v[ib],by=v[ib+1],cx=v[ic],cy=v[ic+1],den=(by-cy)*(ax-cx)+(cx-bx)*(ay-cy);
+   if(Math.abs(den)<.00001)continue;
+   const a0=Math.max(0,Math.floor((Math.min(ax,bx,cx)-left)/dx)),a1=Math.min(cols-1,Math.floor((Math.max(ax,bx,cx)-left)/dx)),
+    b0=Math.max(0,Math.floor((Math.min(ay,by,cy)-top)/dy)),b1=Math.min(rows-1,Math.floor((Math.max(ay,by,cy)-top)/dy));
+   for(let y=b0;y<=b1;y++)for(let x=a0;x<=a1;x++){
+    const px=left+(x+.5)*dx,py=top+(y+.5)*dy,a=((by-cy)*(px-cx)+(cx-bx)*(py-cy))/den,b=((cy-ay)*(px-cx)+(ax-cx)*(py-cy))/den,c=1-a-b;
+    if(a<-.018||b<-.018||c<-.018)continue;
+    const i=y*cols+x,d=a*v[ia+2]+b*v[ib+2]+c*v[ic+2];depth[i]=Math.max(depth[i],d);
+   }
+  }
+ }
+ if(!depth.some(Number.isFinite))return u.opticalMask=null;
+ return u.opticalMask={cols,rows,left,right,top,bottom,dx,dy,depth,triangles:count};
+}
+function d3NativeArchOccludes(model,o,p,actors){
+ const mask=d3NativeArchMask(model);if(!mask)return null;
+ const sin=Math.sin(DELVE_3D_ELEVATION),cos=Math.cos(DELVE_3D_ELEVATION);
+ for(const a of actors){
+  const player=a===p,foot=a.y+(player?13:(a.rad||12)*.65),dx=a.x-o.x,dz=(foot-o.y)*DELVE_3D_Z,actor=player?delve3D?.player:delve3D?.actorMap.get(a),
+   height=Math.max(20,Math.min(170,actor?.userData?.height*(actor?.scale.y||1)||(player?92:a.boss?110:(a.rad||13)*3.1))),
+   width=player?7:Math.max(5,(a.rad||12)*.55);
+  const samples=[[0,.43],[-width,.52],[width,.52],[0,.72],[0,.23]];
+  for(const [offset,f] of samples){
+   const h=height*f,px=dx+offset,py=dz*sin-h*cos,az=h*sin+dz*cos,
+    ix=Math.floor((px-mask.left)/mask.dx),iy=Math.floor((py-mask.top)/mask.dy);
+   if(ix<0||ix>=mask.cols||iy<0||iy>=mask.rows)continue;
+   if(mask.depth[iy*mask.cols+ix]>az+.8)return true;
+  }
+ }
+ return false;
+}
 function d3SceneryOccludes(model,o,p,enemies){
  if(!model.userData.height)return false;
  const height=(model.userData.visualHeight||model.userData.height)*model.scale.y*Math.cos(DELVE_3D_ELEVATION),width=Math.max(model.userData.visualWidth||model.userData.width,model.userData.visualDepth||model.userData.depth)*model.scale.x;
@@ -615,6 +695,7 @@ function d3SceneryOccludes(model,o,p,enemies){
  if(height<28)return false;
  const covers=a=>{const foot=a===p?a.y+13:a.y+(a.rad||12)*.65;return foot<o.y+8&&foot>o.y-height-16&&Math.abs(a.x-o.x)<width*.44+8;};
  const covered=covers(p)||enemies.some(covers);
+ if(covered&&model.userData.opticalArch){const possible=[p,...enemies].filter(covers),optical=d3NativeArchOccludes(model,o,p,possible);if(optical!==null)return optical;}
  if(covered&&model.userData.nativeTree){
   // Broad overhead foliage can obscure a hero without the lower trunk
   // doing so. The physical trunk retains its opacity unless it overlaps
