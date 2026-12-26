@@ -38,7 +38,7 @@ jobs:
           python - <<'PY'
           from pathlib import Path
           import json
-          a=[json.loads(q.split('OAK CANOPY AUDIT ',1)[1]) for q in Path('/tmp/woodland-sculpt.log').read_text().splitlines() if 'WOODLAND STONEWORK AUDIT ' in q][0]
+          a=[json.loads(q.split('OAK CANOPY AUDIT ',1)[1]) for q in Path('/tmp/woodland-sculpt.log').read_text().splitlines() if 'OAK CANOPY AUDIT ' in q][0]
           assert a['untouchedLandmarks']==10 and a['originalTopologyAndUVExact'] and a['groundRootGeometryExact']
           assert len(a['trees'])==2 and all(q['maxBoundDrift']<.08 and q['nativeBlades']>2000 for q in a['trees'].values())
           Path('art/overgrowth/review-oak-canopy/audit.json').write_text(json.dumps(a,indent=2)+'\n')
