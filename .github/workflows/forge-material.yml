@@ -1,4 +1,4 @@
-name: Original armory alloy and textile color review
+name: Original armory alloy and textile color review — exact original custom hair
 on:
   push:
     branches: [studio-armory-material]
@@ -43,7 +43,7 @@ jobs:
           for k in a:
               assert a[k]['geometry']==b[k]['geometry'] and a[k]['kit']==b[k]['kit']
               def canonical(v):return sorted((m['name'],tuple(m['color']),m['triangles']) for m in v['mats'] if re.search('complexion|iris|hair',m['name'],re.I))
-              assert canonical(a[k])==canonical(b[k]),k
+              assert canonical(a[k])==canonical(b[k]),(k,canonical(a[k]),canonical(b[k]))
               if k!='base':changed+=a[k]!=b[k]
           assert changed==5,changed
           for p in root.glob('*.png'):Image.open(p).convert('RGB').save(out/(p.stem+'.jpg'),quality=90,optimize=True)
