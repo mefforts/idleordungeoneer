@@ -51,7 +51,7 @@ function d3FadeScenery(model,fade){
  if(model.userData.occlusionMode===mode)return;model.userData.occlusionMode=mode;model.userData.occluding=fade;
  if(fade&&!model.userData.faded){
   const list=[];model.traverse(o=>{
-   if(!o.isMesh||o.material===delve3D.shadowMat||o.material.blending===THREE.AdditiveBlending)return;
+   if(!o.isMesh||o.material===delve3D.shadowMat||o.userData.nativeContact||o.material.blending===THREE.AdditiveBlending)return;
    let canopy=false;for(let q=o;q&&q!==model;q=q.parent)if((q.name||'').toLowerCase().includes('canopy'))canopy=true;
    const original=o.material,m=original.clone();m.transparent=true;m.opacity=nativeTree&&canopy?.28:.35;m.depthWrite=false;
    list.push({o,original,fade:m,canopy});
