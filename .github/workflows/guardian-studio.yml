@@ -2,7 +2,7 @@ name: Overgrowth guardian native review
 on:
   push:
     branches: [studio-overgrowth-guardian-polish]
-    paths: ['.github/workflows/guardian-studio.yml','art/overgrowth/guardians/native_review.py']
+    paths: ['.github/workflows/guardian-studio.yml','art/overgrowth/guardians/native_review.py','art/overgrowth/guardians/guardian_finish.py','art/overgrowth/guardians/refine_native.py']
 permissions:
   contents: write
 jobs:
@@ -14,9 +14,12 @@ jobs:
       - run: |
           sudo apt-get update -qq
           sudo apt-get install -y blender python3-numpy
-      - name: Render actual existing native guardian sculptures
+      - name: Refine and evaluate actual native guardian master
         run: |
-          blender -b art/overgrowth/native/Overgrowth-Guardians.blend -t 4 --python-exit-code 1 -P art/overgrowth/guardians/native_review.py -- /tmp/guardians-review
+          blender -b art/overgrowth/native/Overgrowth-Guardians.blend -t 4 --python-exit-code 1 -P art/overgrowth/guardians/refine_native.py -- /tmp/guardians-refined.blend
+      - name: Render actual refined native guardian sculptures
+        run: |
+          blender -b /tmp/guardians-refined.blend -t 4 --python-exit-code 1 -P art/overgrowth/guardians/native_review.py -- /tmp/guardians-review
           mkdir -p art/overgrowth/guardians/studio-review
           cp /tmp/guardians-review/{root_sentinel,bramble_warden,elder_grove}-{front,side}.jpg art/overgrowth/guardians/studio-review/
       - name: Publish review-only images
