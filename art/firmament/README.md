@@ -40,3 +40,7 @@ terrain validation scripts. `review.py` renders the actual native modules
 from consistent studio views. The authored source is deliberately separate
 from the standalone game download. Geometry, original collision footprints,
 combat simulation, and save progression remain distinct.
+
+## Nightglass astronomical relief
+
+The original obelisk, star dais and broken bridge receive individually designed fitted cast astronomical symbols, oxidized metal and chiselled stone details. The source is astral_relief_finish.py and review-reliefs/ documents the reviewed geometry and preserved footprints.

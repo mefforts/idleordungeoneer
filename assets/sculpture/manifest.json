@@ -1,9 +1,9 @@
 {
   "hero": {
-    "sourceSha256": "ad377ddb531820d5aa1a95558ca7399b6762432044f6a563ba711ff78f857185",
-    "sha256": "48251783923bd97b43430bf25ced4f9cb8f5148fef0c6453164e2944a84231bb",
-    "bytes": 7307632,
-    "glbBytes": 21181180,
+    "sourceSha256": "14faa949cf1ffbfc087da3ba2abfef410209faa6198e94ecd114eb4726723a2b",
+    "sha256": "c560abf942bde1dbeb832ab9919cede61d3e8b8e60d679c474e5031ebaee554b",
+    "bytes": 7312726,
+    "glbBytes": 21181556,
     "images": 33,
     "clips": [
       "Armory \u2022 bow advance",
@@ -36,7 +36,7 @@
         "TANGENT": 2048,
         "TEXCOORD": 8192
       },
-      "scalarCount": 1724640,
+      "scalarCount": 1724648,
       "maxError": {
         "POSITION": 3.0517578125e-05,
         "NORMAL": 0.000244140625,
@@ -44,7 +44,7 @@
         "TEXCOORD": 6.103515625e-05
       }
     },
-    "restoredSha256": "2d0940e38d4658a8f0d04d2c26f6a491b0904b9ed29456b8178385a6af1e613f",
+    "restoredSha256": "4a94f26169f40a76a2ea25cf1c7043c5d31d48b24743ffed057165159427724a",
     "streamPacking": "BGL3",
     "sharedImageCount": 6
   },
@@ -257,10 +257,10 @@
     "streamPacking": "BGL2"
   },
   "heroCombat": {
-    "sourceSha256": "ea162de8cda7b64d9b3758e83af4d443b48ded9a3990bd3fe5cf3fe2230f454e",
-    "sha256": "d5ed54f9c5ef59d3617302ad1851b74a08f9dec8bf5b7f4b616fcab02cca83ff",
-    "bytes": 2928883,
-    "glbBytes": 7842408,
+    "sourceSha256": "e1c5308a6046bd00b5064d27a23ede84080dea3ffc324015785252799a3a30e6",
+    "sha256": "977d6fc5bb0bdac990a65ec6d3f7c59968a70fa66f566212f3dd4fcdab0f03c3",
+    "bytes": 2931849,
+    "glbBytes": 7842908,
     "images": 33,
     "clips": [
       "Armory \u2022 bow advance",
@@ -285,7 +285,7 @@
       "Idle \u2022 drawn weapon",
       "Run \u2022 forward"
     ],
-    "triangles": 77320,
+    "triangles": 77319,
     "precision": {
       "fixedGrid": {
         "POSITION": 16384,
@@ -293,7 +293,7 @@
         "TANGENT": 2048,
         "TEXCOORD": 8192
       },
-      "scalarCount": 387384,
+      "scalarCount": 387408,
       "maxError": {
         "POSITION": 3.0517578125e-05,
         "NORMAL": 0.000244140625,
@@ -301,7 +301,7 @@
         "TEXCOORD": 6.103515625e-05
       }
     },
-    "restoredSha256": "8121f2902ce39e419bfc41285ca1cf8eb398ece26495f18e5aae48c341bff9a3",
+    "restoredSha256": "1c079b0575d4a759ae9d7b8b902568770449db57e5032f010f08945895895304",
     "streamPacking": "BGL3",
     "sharedImageCount": 6
   },
@@ -342,13 +342,13 @@
     "streamPacking": "BGL2"
   },
   "rift": {
-    "sourceSha256": "6c63147952685fb4666fa6f6da90fbf2304f4612458604eb20d6ef1c642255db",
-    "sha256": "2125e8da4978ec64b96efd203577a2d65fa19a6f425e378299cc416e53ebf566",
-    "bytes": 4850436,
-    "glbBytes": 14025304,
+    "sourceSha256": "a8922bd770a98c88e87c036569fe80223d03d9552ad1df66ec026db7039e0a7d",
+    "sha256": "75fdf81c3e65460eb1b6a1b44e904b4d06c3ea539dc95f602ba0ea1dcbd6c1a1",
+    "bytes": 4982643,
+    "glbBytes": 14470664,
     "images": 36,
     "clips": [],
-    "triangles": 147963,
+    "triangles": 148530,
     "precision": {
       "fixedGrid": {
         "POSITION": 16384,
@@ -356,7 +356,7 @@
         "TANGENT": 2048,
         "TEXCOORD": 8192
       },
-      "scalarCount": 1884624,
+      "scalarCount": 1964408,
       "maxError": {
         "POSITION": 3.0517578125e-05,
         "NORMAL": 0.000244140625,
@@ -365,13 +365,15 @@
       }
     },
     "moduleRefinement": {
-      "priorRuntimeSha256": "ff7948471708205884c1c0fe91bd0ec1a786c56b0416f10dae995075a280a5e9",
-      "nativeExportSha256": "29150068a0688ab6b6229953d226888589a345da4d62574230c9660fc748ce53",
+      "priorRuntimeSha256": "4d62333f8a3935c12b136a1450e1ac1ca3cc9504aacab32a515189eb8376f77c",
+      "nativeExportSha256": "b9e4934e036cc4620eb84a02557eb408fba1ff26c0a57a0133e802c9201f9849",
       "modules": [
-        "astral_gateway"
+        "astral_obelisk",
+        "star_dais",
+        "broken_bridge"
       ]
     },
-    "restoredSha256": "4d62333f8a3935c12b136a1450e1ac1ca3cc9504aacab32a515189eb8376f77c",
+    "restoredSha256": "058893b673a6fbced00602881e3410a2b738d78722b759e655b6d4060489f6de",
     "streamPacking": "BGL2"
   },
   "cryptCreatures": {

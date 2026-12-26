@@ -52,3 +52,7 @@ Conforming breastplate relief is ray-fitted to the original connected cuirass. C
 ## The Woven Oath heavy tailoring
 
 The editable native master includes the fitted heavy-cloak lattice. hem_refine.py builds and validates the 44 additional controls, 35 lower corrective controls and original skin/metal attachment registration. The before-and-after native render set and detailed contact audit are in review-heavy-hem/. The extra bones are exported with the original 21 clips; geometry budgets and simulation remain unchanged.
+
+## Nightglass facial anatomy
+
+cartilage_finish.py preserves the exact original connected head topology and expression weights, and the fitted 193-bone rig. review-anatomy/anatomy-audit.json records native geometry and independent expression validation. The ear retains its original outer boundary and attachment with a small true surface cartilage relief.

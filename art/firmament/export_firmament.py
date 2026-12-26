@@ -15,6 +15,7 @@ def export_gallery(roots,out):
    bpy.context.view_layer.update();deps=bpy.context.evaluated_depsgraph_get()
    for src in original:
     if src.type!='MESH':continue
+    if lod=='far' and src.get('relief_far_skip'):continue
     if lod=='far' and key=='astral_obelisk' and 'Carved small astronomical crescent' in src.name:
      # The distant spire keeps the central lunette, not all three tiny
      # cratered appliques. Its main silhouette remains exactly the same.
@@ -30,12 +31,25 @@ def export_gallery(roots,out):
      for d in ca.data:d.color=(1,1,1,1)
     me.color_attributes.active_color=me.color_attributes['Pigment']
     o=bpy.data.objects.new(src.name+' '+lod,me);scene.collection.objects.link(o);o.parent=root;doubles.append(o)
+    if src.get('astral_finish') and key=='star_dais' and lod=='near':
+     # Reduce the individual carved wedge while it remains an independent
+     # closed manifold, before joining its neighboring dial hardware.
+     bm=bmesh.new();bm.from_mesh(me);bmesh.ops.remove_doubles(bm,verts=list(bm.verts),dist=.000020);bmesh.ops.dissolve_degenerate(bm,edges=list(bm.edges),dist=.000012);bm.to_mesh(me);bm.free();me.update();me.calc_loop_triangles()
+     target=290
+     count=len(me.loop_triangles)
+     if count>target:
+      bpy.ops.object.select_all(action='DESELECT');o.select_set(True);bpy.context.view_layer.objects.active=o
+      modifier=o.modifiers.new('Individual stone silhouette','DECIMATE');modifier.ratio=target/count
+      bpy.ops.object.modifier_apply(modifier=modifier.name)
    bpy.ops.object.select_all(action='DESELECT')
    for ob in doubles:ob.select_set(True)
    bpy.context.view_layer.objects.active=doubles[0]
    if len(doubles)>1:bpy.ops.object.join()
    ob=bpy.context.object;ob.name='rift_'+key+'_'+lod;ob['sculpture_lod']=lod
-   if lod=='far':
+   if lod=='far' or key in ('astral_obelisk','star_dais','broken_bridge'):
+    # Evaluated bevels contain split boundary vertices. Weld physical
+    # seams before decimating the revised near mesh too, or disconnected
+    # subdivided faces defeat the fixed mobile triangle budget.
     bm=bmesh.new();bm.from_mesh(ob.data);bmesh.ops.remove_doubles(bm,verts=list(bm.verts),dist=.000025);bmesh.ops.dissolve_degenerate(bm,edges=list(bm.edges),dist=.000013);bm.to_mesh(ob.data);bm.free();ob.data.update()
    ob.data.calc_loop_triangles();n=len(ob.data.loop_triangles)
    limit=limits.get(key,{'rift_cover_0':300,'rift_cover_1':310,'rift_cover_2':240,'rift_cover_3':290,'rift_cover_4':300,'rift_cover_5':300}.get(key,500))

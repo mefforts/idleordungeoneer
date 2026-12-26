@@ -120,3 +120,7 @@ The original six Embervault enemies (emberling, ash imp, slag beetle, soot wisp,
 ## The Woven Oath
 
 The native armory now includes an additional 44-bone articulated heavy-cloak lattice (193 bones in total), fitted through all 21 clips without changing the original body and weapon rest or pose matrices. 26,664 actual cloak, border and embroidery vertices were reweighted. The actual native contact audit samples 121,044 points with zero detected armor or body penetrations after refinement, down from 98. See art/armory/review-heavy-hem/actual-contact-audit.json for per-panel methods and results. Both deployed mesh tiers retain their original triangle counts.
+
+## Nightglass
+
+The retained 16,280-point craniofacial surface receives coherent fitted orbital and facial refinement, the original ear topology remains intact with sculpted internal cartilage, and 43 original hair surfaces receive individually shaped directional pigment and root treatments. See art/armory/review-anatomy/ for actual native renders and expression validation. Three existing Firmament landmark reliefs are authored in the original editable native source; review-reliefs/ includes before and after evidence. Actual mobile runtime captures of the revised combat lighting are in art/review-mobile/nightglass/. Existing mesh budgets and equipment mounts are preserved.

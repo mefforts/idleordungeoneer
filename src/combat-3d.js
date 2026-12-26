@@ -80,7 +80,7 @@ function d3ActorPosition(g,e,isPlayer=false){
 }
 // Rendering alone adapts to sustained device load. Simulation time, input,
 // hazard positions and the 2D combat cue canvas never change with this budget.
-const D3_RENDER_BUDGETS=[{pixels:320000,dpr:.82,shadows:2,propShadows:2,shadowEvery:3},{pixels:530000,dpr:1,shadows:4,propShadows:4,shadowEvery:2},{pixels:850000,dpr:1.25,shadows:7,propShadows:7,shadowEvery:1}];
+const D3_RENDER_BUDGETS=[{pixels:320000,dpr:.82,shadows:2,propShadows:2,shadowEvery:3},{pixels:530000,dpr:1,shadows:4,propShadows:4,shadowEvery:2},{pixels:850000,dpr:1.5,shadows:7,propShadows:7,shadowEvery:1}];
 function d3UpdateBudget(d,now,paused){
  const dt=now-d.lastFrameTime;d.lastFrameTime=now;
  if(paused||!(dt>0)||dt>2500||document.hidden){d.gpuSlowSince=d.gpuFastSince=0;return;}
@@ -237,9 +237,9 @@ function renderDelve3D(w,h){
     // remain readable against directional, cool-toned environmental shadows.
     const light=[
       [0xbad9dd,0x465b52,0xffe1a6,0x90c5db,.89,2.54,1.13],
-      [0xa4b3c7,0x3e3342,0xffb871,0x9dbbdb,.86,2.56,1.06],
-      [0xb6c5e2,0x423d57,0xffe2c8,0x8cb9ec,.91,2.51,1.07],
-      [0xafbceb,0x353d67,0xdce7ff,0xc5b7ff,.94,2.54,1.23]
+      [0xb8c6d9,0x3d3947,0xffd3a8,0x8baecb,.84,2.40,.82],
+      [0xb9cae4,0x423f55,0xffe4d2,0x8cb9ec,.85,2.43,.94],
+      [0xb5c8e8,0x363d62,0xe2efff,0xb6c9f0,.87,2.46,1.04]
     ][kind];
     d.hemi.color.set(light[0]);d.hemi.groundColor.set(light[1]);d.sun.color.set(light[2]);d.rim.color.set(light[3]);
     d.hemi.intensity=light[4];d.sun.intensity=light[5];d.rim.intensity=light[6];
