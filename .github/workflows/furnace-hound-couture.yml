@@ -1,0 +1,124 @@
+name: Native Furnace Hound anatomy, volcanic carapace and molten plume review
+on:
+  push:
+    branches: [studio-furnace-hound-couture]
+    paths: ['.github/workflows/furnace-hound-couture.yml']
+permissions:
+  contents: write
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 35
+    outputs:
+      sha: ${{ steps.publish.outputs.sha }}
+      html_sha: ${{ steps.publish.outputs.html_sha }}
+    steps:
+      - uses: actions/checkout@v4
+        with: {fetch-depth: 0}
+      - uses: actions/setup-node@v4
+        with: {node-version: '22'}
+      - uses: actions/setup-python@v5
+        with: {python-version: '3.12'}
+      - name: Install native editing and runtime tools
+        run: |
+          sudo apt-get -o Acquire::Retries=2 -o Acquire::http::Timeout=25 update -qq
+          sudo apt-get -o Acquire::Retries=2 -o Acquire::http::Timeout=25 install -y blender python3-numpy
+          python -m pip install numpy Pillow
+          npm ci
+      - name: Inspect and refine the actual original Furnace Hound anatomy and fitted carapace
+        run: |
+          git checkout --detach 7b5e12ef6bc3a8dd2ddf6b0ec7a788dc804560d4
+          git checkout "$GITHUB_SHA" -- art/ember-bestiary/code/{furnace_hound_couture.py,review_furnace_hound_couture.py,export_bestiary.py}
+          mkdir -p art/ember-bestiary/review-furnace-hound-couture/{before,after}
+          blender -b art/ember-bestiary/native/Embervault-Bestiary.blend -t 4 --python-exit-code 1 -P art/ember-bestiary/code/furnace_hound_couture.py -- /tmp/Embervault-Bestiary.blend | tee /tmp/hound.log
+          test -s /tmp/Embervault-Bestiary.blend
+          blender -b art/ember-bestiary/native/Embervault-Bestiary.blend -t 4 --python-exit-code 1 -P art/ember-bestiary/code/review_furnace_hound_couture.py -- art/ember-bestiary/review-furnace-hound-couture/before
+          cp /tmp/Embervault-Bestiary.blend art/ember-bestiary/native/Embervault-Bestiary.blend
+          blender -b art/ember-bestiary/native/Embervault-Bestiary.blend -t 4 --python-exit-code 1 -P art/ember-bestiary/code/review_furnace_hound_couture.py -- art/ember-bestiary/review-furnace-hound-couture/after
+          python - <<'PY'
+          from pathlib import Path
+          import json
+          a=json.loads(next(q.split('FURNACE HOUND COUTURE AUDIT ',1)[1] for q in Path('/tmp/hound.log').read_text().splitlines() if 'FURNACE HOUND COUTURE AUDIT ' in q))
+          assert a['otherCreaturesExact']==5 and a['bones']==20 and a['originalWeightsUVTopologyExact'] and a['originalFloorExact'] and len(a['clips'])==3
+          assert a['carvedPlateVertices']>400 and a['sculptedSkinVertices']>900 and a['limbVertices']>300
+          assert len(list(Path('art/ember-bestiary/review-furnace-hound-couture/before').glob('*.jpg')))==5
+          assert len(list(Path('art/ember-bestiary/review-furnace-hound-couture/after').glob('*.jpg')))==5
+          Path('art/ember-bestiary/review-furnace-hound-couture/audit.json').write_text(json.dumps(a,indent=2)+'\n')
+          PY
+      - name: Export the existing native rig and exact retained creature budgets
+        run: |
+          blender -b art/ember-bestiary/native/Embervault-Bestiary.blend -t 4 --python-exit-code 1 -P art/ember-bestiary/code/export_bestiary.py -- /tmp/ember --native-edit
+          python - <<'PY'
+          import json
+          from pathlib import Path
+          p=Path('art/ember-bestiary/native/native-inventory.json')
+          a=json.loads(p.read_text());b=json.loads(Path('/tmp/ember/native-inventory.json').read_text())
+          assert a.keys()==b.keys()
+          for k in a:
+              assert a[k]['bones']==b[k]['bones'] and a[k]['gaitStride']==b[k]['gaitStride'],k
+              for n in ('core','face','far'):
+                  assert abs(a[k][n]-b[k][n])<max(16,a[k][n]*.009),(k,n,a[k][n],b[k][n])
+          p.write_text(json.dumps(b,indent=2)+'\n')
+          PY
+          python scripts/pack-sculpture.py --add emberCreatures /tmp/ember/emberCreatures.glb
+          python scripts/compact-sculpture.py emberCreatures
+          python scripts/pack-sculpture-streams.py emberCreatures
+          python scripts/share-sculpture-images.py
+          python - <<'PY'
+          import json,subprocess
+          from pathlib import Path
+          a=json.loads(subprocess.check_output(['git','show','7b5e12ef6bc3a8dd2ddf6b0ec7a788dc804560d4:assets/sculpture/manifest.json']))
+          b=json.loads(Path('assets/sculpture/manifest.json').read_text())
+          assert a.keys()==b.keys()
+          for k in a:
+              if k!='emberCreatures':assert a[k]['restoredSha256']==b[k]['restoredSha256'],k
+          assert b['emberCreatures']['triangles']<=a['emberCreatures']['triangles']*1.002
+          assert sorted(a['emberCreatures']['clips'])==sorted(b['emberCreatures']['clips'])
+          PY
+          npm run build
+          NODE_OPTIONS=--max-old-space-size=4096 node tests/3d-sculpture.cjs
+          NODE_OPTIONS=--max-old-space-size=4096 node tests/shared-sculpture-images.cjs
+          node tests/3d-render-budget.cjs
+      - name: Stage exact original Furnace Hound native review
+        id: publish
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add art/ember-bestiary/code/{furnace_hound_couture.py,review_furnace_hound_couture.py,export_bestiary.py} art/ember-bestiary/native art/ember-bestiary/review-furnace-hound-couture assets/sculpture index.html online.html
+          git diff --cached --check
+          git diff --cached --stat
+          git commit -m "Original Furnace Hound muscular sculpt, chased volcanic carapace and layered ember plume"
+          sha=$(git rev-parse HEAD)
+          git push origin "$sha:refs/heads/furnace-hound-couture-review-${{ github.run_number }}"
+          echo "sha=$sha" >> "$GITHUB_OUTPUT"
+          echo "html_sha=$(sha256sum index.html | cut -d' ' -f1)" >> "$GITHUB_OUTPUT"
+  browser:
+    needs: build
+    strategy:
+      fail-fast: false
+      matrix:
+        test: [ember-bestiary,3d-sculpture-browser,bestiary-inspection,adaptive-framing,auto-battle,online-build]
+    runs-on: ubuntu-latest
+    timeout-minutes: 16
+    steps:
+      - uses: actions/checkout@v4
+        with: {ref: "${{ needs.build.outputs.sha }}"}
+      - uses: actions/setup-node@v4
+        with: {node-version: '22'}
+      - run: npm ci
+      - run: npx playwright install --with-deps chromium
+      - run: |
+          echo '${{ needs.build.outputs.html_sha }}  index.html' | sha256sum -c -
+          export CHROMIUM_PATH="$(node -p "require('playwright').chromium.executablePath()")"
+          NODE_OPTIONS=--max-old-space-size=4096 node tests/${{ matrix.test }}.cjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: furnace-hound-couture-${{ matrix.test }}
+          path: test-results/
+          if-no-files-found: ignore
+  ready:
+    needs: [build,browser]
+    runs-on: ubuntu-latest
+    steps:
+      - run: echo "Exact original Furnace Hound review candidate ${{ needs.build.outputs.sha }}"
