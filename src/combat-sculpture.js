@@ -133,6 +133,14 @@ function d3SculptureTint(material,chosen,base,strength=.75){
  const color=new THREE.Color(chosen),reference=new THREE.Color(base);
  for(const channel of ['r','g','b'])material.color[channel]*=THREE.MathUtils.clamp(1+(color[channel]/Math.max(.03,reference[channel])-1)*strength,.30,2.8);
 }
+// Armor palettes read as dyed fabric and alloy rather than opaque candy
+// coatings; preserve the progression hue with perceptual luminance and
+// apply only to selected equipment, never the player's chosen complexion,
+// hair, eyes or base customization colors.
+function d3ForgedPaletteColor(chosen,neutral=.35){
+ const c=new THREE.Color(chosen),Y=c.r*.2126+c.g*.7152+c.b*.0722;
+ return c.lerp(new THREE.Color().setRGB(Y,Y,Y),neutral);
+}
 // A restrained stylized contour catches light on dark armor and creature silhouettes.
 // Retain painted vertex colours, PBR normals/metal and physical shadows beneath it.
 function d3SculptureActorLight(mat,combat=true,subject=false){
@@ -254,11 +262,12 @@ function d3SculptureHero(spec,combat=false){
     }else if(set!=='weapons'){
      if(n.includes('hair'))d3SculptureTint(mat,look.hairColor,D3_BASE_LOOK.hairColor,1);
      const textile=/cloth|wine|cloak/.test(n),leather=n.includes('leather'),metal=/iron|silver/.test(n);
-     if(textile)d3SculptureTint(mat,palette?palette[4]:slot.startsWith('legs')?look.legsColor:look.chestColor,'#727a6e',.65);
+     if(textile){d3SculptureTint(mat,palette?d3ForgedPaletteColor(palette[4],.18):slot.startsWith('legs')?look.legsColor:look.chestColor,'#727a6e',palette ? .48 : .65);if(palette)mat.roughness=Math.min(1,Math.max(.76,mat.roughness));}
      else if(leather)d3SculptureTint(mat,palette?palette[5]:look.bootsColor,'#93704f',.6);
-     else if(metal&&palette)d3SculptureTint(mat,palette[0],'#819292',.58);
+     else if(metal&&palette){d3SculptureTint(mat,d3ForgedPaletteColor(palette[0],.46),'#819292',.43);mat.roughness=THREE.MathUtils.clamp(mat.roughness,.27,.66);mat.color.multiplyScalar(.90);}
+     else if(/brass|gold/.test(n)){mat.color.multiplyScalar(.82);mat.roughness=THREE.MathUtils.clamp(mat.roughness+.035,.30,.65);}
     }
-    d3SculptureActorLight(mat,combat,true);mat.color.multiplyScalar(combat?1.20:1.10);
+    d3SculptureActorLight(mat,combat,true);mat.color.multiplyScalar(set==='base'||set==='weapons'?(combat?1.20:1.10):(combat?1.13:1.04));
     if(set==='weapons')mat.userData.sculptureRest=mat.color.toArray();
    }
    m.material=mat;
