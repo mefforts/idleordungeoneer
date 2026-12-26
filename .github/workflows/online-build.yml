@@ -1,0 +1,27 @@
+name: Fast online edition experiment
+on:
+  push:
+    branches: [experiment-fast-online]
+    paths: ['.github/workflows/online-build.yml']
+permissions:
+  contents: read
+jobs:
+  online:
+    runs-on: ubuntu-latest
+    timeout-minutes: 16
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: {node-version: '22'}
+      - run: npm ci
+      - name: Derive and compare the verified standalone and host edition
+        run: |
+          npm run build
+          sha256sum index.html > /tmp/standalone.sha
+          node scripts/build-online.cjs
+          sha256sum -c /tmp/standalone.sha
+      - run: npx playwright install --with-deps chromium
+      - name: Actual same-origin browser loading, fallback integrity, and save migration
+        run: |
+          export CHROMIUM_PATH="$(node -p "require('playwright').chromium.executablePath()")"
+          NODE_OPTIONS=--max-old-space-size=4096 node tests/online-build.cjs
