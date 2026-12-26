@@ -38,4 +38,6 @@ jobs:
           git add art/studio-hand-finish/*.jpg
           git diff --cached --check
           git commit -m "Actual native sculpted hand and equipment pose review"
-          git push origin HEAD:refs/heads/hand-finish-review-1
+          git push origin HEAD:refs/heads/hand-finish-review-2
+
+# Native evaluated vertices are now sampled by indexed iteration.
