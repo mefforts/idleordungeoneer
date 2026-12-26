@@ -1,0 +1,6195 @@
+{
+  "bone_scarab": [
+    {
+      "name": "bone_scarab \u2022 Amber compound eye recess L",
+      "vertices": 386,
+      "material": [
+        "Sepulchral \u2022 occluded hollows"
+      ]
+    },
+    {
+      "name": "bone_scarab \u2022 Amber compound eye recess R",
+      "vertices": 386,
+      "material": [
+        "Sepulchral \u2022 occluded hollows"
+      ]
+    },
+    {
+      "name": "bone_scarab \u2022 Asymmetric armored skull cheek L",
+      "vertices": 322,
+      "material": [
+        "Sepulchral \u2022 ancient ivory"
+      ]
+    },
+    {
+      "name": "bone_scarab \u2022 Asymmetric armored skull cheek R",
+      "vertices": 322,
+      "material": [
+        "Sepulchral \u2022 ancient ivory"
+      ]
+    },
+    {
+      "name": "bone_scarab \u2022 Bent articulated antenna L",
+      "vertices": 210,
+      "material": [
+        "Sepulchral \u2022 dark arthropod chitin"
+      ]
+    },
+    {
+      "name": "bone_scarab \u2022 Bent articulated antenna R",
+      "vertices": 210,
+      "material": [
+        "Sepulchral \u2022 dark arthropod chitin"
+      ]
+    },
+    {
+      "name": "bone_scarab \u2022 Broad beetle pronotum and collar",
+      "vertices": 1600,
+      "material": [
+        "Sepulchral \u2022 ancient ivory"
+      ]
+    },
+    {
+      "name": "bone_scarab \u2022 Carapace raised bony growth band L1",
+      "vertices": 300,
+      "material": [
+        "Sepulchral \u2022 ancient ivory"
+      ]
+    },
+    {
+      "name": "bone_scarab \u2022 Carapace raised bony growth band L2",
+      "vertices": 300,
+      "material": [
+        "Sepulchral \u2022 ancient ivory"
+      ]
+    },
+    {
+      "name": "bone_scarab \u2022 Carapace raised bony growth band L3",
+      "vertices": 300,
+      "material": [
+        "Sepulchral \u2022 ancient ivory"
+      ]
+    },
+    {
+      "name": "bone_scarab \u2022 Carapace raised bony growth band L4",
+      "vertices": 300,
+      "material": [
+        "Sepulchral \u2022 ancient ivory"
+      ]
+    },
+    {
+      "name": "bone_scarab \u2022 Carapace raised bony growth band L5",
+      "vertices": 300,
+      "material": [
+        "Sepulchral \u2022 ancient ivory"
+      ]
+    },
+    {
+      "name": "bone_scarab \u2022 Carapace raised bony growth band L6",
+      "vertices": 300,
+      "material": [
+        "Sepulchral \u2022 ancient ivory"
+      ]
+    },
+    {
+      "name": "bone_scarab \u2022 Carapace raised bony growth band R1",
+      "vertices": 300,
+      "material": [
+        "Sepulchral \u2022 ancient ivory"
+      ]
+    },
+    {
+      "name": "bone_scarab \u2022 Carapace raised bony growth band R2",
+      "vertices": 300,
+      "material": [
+        "Sepulchral \u2022 ancient ivory"
+      ]
+    },
+    {
+      "name": "bone_scarab \u2022 Carapace raised bony growth band R3",
+      "vertices": 300,
+      "material": [
+        "Sepulchral \u2022 ancient ivory"
+      ]
+    },
+    {
+      "name": "bone_scarab \u2022 Carapace raised bony growth band R4",
+      "vertices": 300,
+      "material": [
+        "Sepulchral \u2022 ancient ivory"
+      ]
+    },
+    {
+      "name": "bone_scarab \u2022 Carapace raised bony growth band R5",
+      "vertices": 300,
+      "material": [
+        "Sepulchral \u2022 ancient ivory"
+      ]
+    },
+    {
+      "name": "bone_scarab \u2022 Carapace raised bony growth band R6",
+      "vertices": 300,
+      "material": [
+        "Sepulchral \u2022 ancient ivory"
+      ]
+    },
+    {
+      "name": "bone_scarab \u2022 Carved bronze head crest L",
+      "vertices": 252,
+      "material": [
+        "Sepulchral \u2022 ancient ivory"
+      ]
+    },
+    {
+      "name": "bone_scarab \u2022 Carved bronze head crest R",
+      "vertices": 252,
+      "material": [
+        "Sepulchral \u2022 ancient ivory"
+      ]
+    },
+    {
+      "name": "bone_scarab \u2022 Continuous deep insect abdomen",
+      "vertices": 2208,
+      "material": [
+        "Sepulchral \u2022 dark arthropod chitin"
+      ]
+    },
+    {
+      "name": "bone_scarab \u2022 Coxa and sculpted articulated femur L0",
+      "vertices": 360,
+      "material": [
+        "Sepulchral \u2022 dark arthropod chitin"
+      ]
+    },
+    {
+      "name": "bone_scarab \u2022 Coxa and sculpted articulated femur L1",
+      "vertices": 360,
+      "material": [
+        "Sepulchral \u2022 dark arthropod chitin"
+      ]
+    },
+    {
+      "name": "bone_scarab \u2022 Coxa and sculpted articulated femur L2",
+      "vertices": 360,
+      "material": [
+        "Sepulchral \u2022 dark arthropod chitin"
+      ]
+    },
+    {
+      "name": "bone_scarab \u2022 Coxa and sculpted articulated femur R0",
+      "vertices": 360,
+      "material": [
+        "Sepulchral \u2022 dark arthropod chitin"
+      ]
+    },
+    {
+      "name": "bone_scarab \u2022 Coxa and sculpted articulated femur R1",
+      "vertices": 360,
+      "material": [
+        "Sepulchral \u2022 dark arthropod chitin"
+      ]
+    },
+    {
+      "name": "bone_scarab \u2022 Coxa and sculpted articulated femur R2",
+      "vertices": 360,
+      "material": [
+        "Sepulchral \u2022 dark arthropod chitin"
+      ]
+    },
+    {
+      "name": "bone_scarab \u2022 Curving tarsal hooked claws L0",
+      "vertices": 168,
+      "material": [
+        "Sepulchral \u2022 ancient ivory"
+      ]
+    },
+    {
+      "name": "bone_scarab \u2022 Curving tarsal hooked claws L1",
+      "vertices": 168,
+      "material": [
+        "Sepulchral \u2022 ancient ivory"
+      ]
+    },
+    {
+      "name": "bone_scarab \u2022 Curving tarsal hooked claws L2",
+      "vertices": 168,
+      "material": [
+        "Sepulchral \u2022 ancient ivory"
+      ]
+    },
+    {
+      "name": "bone_scarab \u2022 Curving tarsal hooked claws R0",
+      "vertices": 168,
+      "material": [
+        "Sepulchral \u2022 ancient ivory"
+      ]
+    },
+    {
+      "name": "bone_scarab \u2022 Curving tarsal hooked claws R1",
+      "vertices": 168,
+      "material": [
+        "Sepulchral \u2022 ancient ivory"
+      ]
+    },
+    {
+      "name": "bone_scarab \u2022 Curving tarsal hooked claws R2",
+      "vertices": 168,
+      "material": [
+        "Sepulchral \u2022 ancient ivory"
+      ]
+    },
+    {
+      "name": "bone_scarab \u2022 Divided bony elytron L",
+      "vertices": 3102,
+      "material": [
+        "Sepulchral \u2022 ancient ivory"
+      ]
+    },
+    {
+      "name": "bone_scarab \u2022 Divided bony elytron R",
+      "vertices": 3102,
+      "material": [
+        "Sepulchral \u2022 ancient ivory"
+      ]
+    },
+    {
+      "name": "bone_scarab \u2022 Huge bony curved mandible L",
+      "vertices": 640,
+      "material": [
+        "Sepulchral \u2022 ancient ivory"
+      ]
+    },
+    {
+      "name": "bone_scarab \u2022 Huge bony curved mandible R",
+      "vertices": 640,
+      "material": [
+        "Sepulchral \u2022 ancient ivory"
+      ]
+    },
+    {
+      "name": "bone_scarab \u2022 Inward serrated mandible tooth L0",
+      "vertices": 126,
+      "material": [
+        "Sepulchral \u2022 ancient ivory"
+      ]
+    },
+    {
+      "name": "bone_scarab \u2022 Inward serrated mandible tooth L1",
+      "vertices": 126,
+      "material": [
+        "Sepulchral \u2022 ancient ivory"
+      ]
+    },
+    {
+      "name": "bone_scarab \u2022 Inward serrated mandible tooth L2",
+      "vertices": 126,
+      "material": [
+        "Sepulchral \u2022 ancient ivory"
+      ]
+    },
+    {
+      "name": "bone_scarab \u2022 Inward serrated mandible tooth R0",
+      "vertices": 126,
+      "material": [
+        "Sepulchral \u2022 ancient ivory"
+      ]
+    },
+    {
+      "name": "bone_scarab \u2022 Inward serrated mandible tooth R1",
+      "vertices": 126,
+      "material": [
+        "Sepulchral \u2022 ancient ivory"
+      ]
+    },
+    {
+      "name": "bone_scarab \u2022 Inward serrated mandible tooth R2",
+      "vertices": 126,
+      "material": [
+        "Sepulchral \u2022 ancient ivory"
+      ]
+    },
+    {
+      "name": "bone_scarab \u2022 Ivory tibial armor scute L0",
+      "vertices": 228,
+      "material": [
+        "Sepulchral \u2022 ancient ivory"
+      ]
+    },
+    {
+      "name": "bone_scarab \u2022 Ivory tibial armor scute L1",
+      "vertices": 228,
+      "material": [
+        "Sepulchral \u2022 ancient ivory"
+      ]
+    },
+    {
+      "name": "bone_scarab \u2022 Ivory tibial armor scute L2",
+      "vertices": 228,
+      "material": [
+        "Sepulchral \u2022 ancient ivory"
+      ]
+    },
+    {
+      "name": "bone_scarab \u2022 Ivory tibial armor scute R0",
+      "vertices": 228,
+      "material": [
+        "Sepulchral \u2022 ancient ivory"
+      ]
+    },
+    {
+      "name": "bone_scarab \u2022 Ivory tibial armor scute R1",
+      "vertices": 228,
+      "material": [
+        "Sepulchral \u2022 ancient ivory"
+      ]
+    },
+    {
+      "name": "bone_scarab \u2022 Ivory tibial armor scute R2",
+      "vertices": 228,
+      "material": [
+        "Sepulchral \u2022 ancient ivory"
+      ]
+    },
+    {
+      "name": "bone_scarab \u2022 Knee gliding joint L0",
+      "vertices": 164,
+      "material": [
+        "Sepulchral \u2022 dark arthropod chitin"
+      ]
+    },
+    {
+      "name": "bone_scarab \u2022 Knee gliding joint L1",
+      "vertices": 164,
+      "material": [
+        "Sepulchral \u2022 dark arthropod chitin"
+      ]
+    },
+    {
+      "name": "bone_scarab \u2022 Knee gliding joint L2",
+      "vertices": 164,
+      "material": [
+        "Sepulchral \u2022 dark arthropod chitin"
+      ]
+    },
+    {
+      "name": "bone_scarab \u2022 Knee gliding joint R0",
+      "vertices": 164,
+      "material": [
+        "Sepulchral \u2022 dark arthropod chitin"
+      ]
+    },
+    {
+      "name": "bone_scarab \u2022 Knee gliding joint R1",
+      "vertices": 164,
+      "material": [
+        "Sepulchral \u2022 dark arthropod chitin"
+      ]
+    },
+    {
+      "name": "bone_scarab \u2022 Knee gliding joint R2",
+      "vertices": 164,
+      "material": [
+        "Sepulchral \u2022 dark arthropod chitin"
+      ]
+    },
+    {
+      "name": "bone_scarab \u2022 Lateral exposed abdomen segment L0",
+      "vertices": 234,
+      "material": [
+        "Sepulchral \u2022 dark arthropod chitin"
+      ]
+    },
+    {
+      "name": "bone_scarab \u2022 Lateral exposed abdomen segment L1",
+      "vertices": 234,
+      "material": [
+        "Sepulchral \u2022 dark arthropod chitin"
+      ]
+    },
+    {
+      "name": "bone_scarab \u2022 Lateral exposed abdomen segment L2",
+      "vertices": 234,
+      "material": [
+        "Sepulchral \u2022 dark arthropod chitin"
+      ]
+    },
+    {
+      "name": "bone_scarab \u2022 Lateral exposed abdomen segment L3",
+      "vertices": 234,
+      "material": [
+        "Sepulchral \u2022 dark arthropod chitin"
+      ]
+    },
+    {
+      "name": "bone_scarab \u2022 Lateral exposed abdomen segment R0",
+      "vertices": 234,
+      "material": [
+        "Sepulchral \u2022 dark arthropod chitin"
+      ]
+    },
+    {
+      "name": "bone_scarab \u2022 Lateral exposed abdomen segment R1",
+      "vertices": 234,
+      "material": [
+        "Sepulchral \u2022 dark arthropod chitin"
+      ]
+    },
+    {
+      "name": "bone_scarab \u2022 Lateral exposed abdomen segment R2",
+      "vertices": 234,
+      "material": [
+        "Sepulchral \u2022 dark arthropod chitin"
+      ]
+    },
+    {
+      "name": "bone_scarab \u2022 Lateral exposed abdomen segment R3",
+      "vertices": 234,
+      "material": [
+        "Sepulchral \u2022 dark arthropod chitin"
+      ]
+    },
+    {
+      "name": "bone_scarab \u2022 Pointed center forehead carina",
+      "vertices": 406,
+      "material": [
+        "Sepulchral \u2022 ancient ivory"
+      ]
+    },
+    {
+      "name": "bone_scarab \u2022 Ridged dorsal brow L",
+      "vertices": 264,
+      "material": [
+        "Sepulchral \u2022 ancient ivory"
+      ]
+    },
+    {
+      "name": "bone_scarab \u2022 Ridged dorsal brow R",
+      "vertices": 264,
+      "material": [
+        "Sepulchral \u2022 ancient ivory"
+      ]
+    },
+    {
+      "name": "bone_scarab \u2022 Secondary tine L0",
+      "vertices": 130,
+      "material": [
+        "Sepulchral \u2022 ancient ivory"
+      ]
+    },
+    {
+      "name": "bone_scarab \u2022 Secondary tine L1",
+      "vertices": 130,
+      "material": [
+        "Sepulchral \u2022 ancient ivory"
+      ]
+    },
+    {
+      "name": "bone_scarab \u2022 Secondary tine L2",
+      "vertices": 130,
+      "material": [
+        "Sepulchral \u2022 ancient ivory"
+      ]
+    },
+    {
+      "name": "bone_scarab \u2022 Secondary tine R0",
+      "vertices": 130,
+      "material": [
+        "Sepulchral \u2022 ancient ivory"
+      ]
+    },
+    {
+      "name": "bone_scarab \u2022 Secondary tine R1",
+      "vertices": 130,
+      "material": [
+        "Sepulchral \u2022 ancient ivory"
+      ]
+    },
+    {
+      "name": "bone_scarab \u2022 Secondary tine R2",
+      "vertices": 130,
+      "material": [
+        "Sepulchral \u2022 ancient ivory"
+      ]
+    },
+    {
+      "name": "bone_scarab \u2022 Shaped tibial section L0",
+      "vertices": 294,
+      "material": [
+        "Sepulchral \u2022 dark arthropod chitin"
+      ]
+    },
+    {
+      "name": "bone_scarab \u2022 Shaped tibial section L1",
+      "vertices": 294,
+      "material": [
+        "Sepulchral \u2022 dark arthropod chitin"
+      ]
+    },
+    {
+      "name": "bone_scarab \u2022 Shaped tibial section L2",
+      "vertices": 294,
+      "material": [
+        "Sepulchral \u2022 dark arthropod chitin"
+      ]
+    },
+    {
+      "name": "bone_scarab \u2022 Shaped tibial section R0",
+      "vertices": 294,
+      "material": [
+        "Sepulchral \u2022 dark arthropod chitin"
+      ]
+    },
+    {
+      "name": "bone_scarab \u2022 Shaped tibial section R1",
+      "vertices": 294,
+      "material": [
+        "Sepulchral \u2022 dark arthropod chitin"
+      ]
+    },
+    {
+      "name": "bone_scarab \u2022 Shaped tibial section R2",
+      "vertices": 294,
+      "material": [
+        "Sepulchral \u2022 dark arthropod chitin"
+      ]
+    },
+    {
+      "name": "bone_scarab \u2022 Skull-like head of beetle",
+      "vertices": 1190,
+      "material": [
+        "Sepulchral \u2022 dark arthropod chitin"
+      ]
+    },
+    {
+      "name": "bone_scarab \u2022 Tarnished embedded funerary cabochon",
+      "vertices": 310,
+      "material": [
+        "Sepulchral \u2022 hand burnished bronze"
+      ]
+    },
+    {
+      "name": "bone_scarab \u2022 Tiny dark age fissure L0",
+      "vertices": 90,
+      "material": [
+        "Sepulchral \u2022 occluded hollows"
+      ]
+    },
+    {
+      "name": "bone_scarab \u2022 Tiny dark age fissure L1",
+      "vertices": 90,
+      "material": [
+        "Sepulchral \u2022 occluded hollows"
+      ]
+    },
+    {
+      "name": "bone_scarab \u2022 Tiny dark age fissure L2",
+      "vertices": 90,
+      "material": [
+        "Sepulchral \u2022 occluded hollows"
+      ]
+    },
+    {
+      "name": "bone_scarab \u2022 Tiny dark age fissure R0",
+      "vertices": 90,
+      "material": [
+        "Sepulchral \u2022 occluded hollows"
+      ]
+    },
+    {
+      "name": "bone_scarab \u2022 Tiny dark age fissure R1",
+      "vertices": 90,
+      "material": [
+        "Sepulchral \u2022 occluded hollows"
+      ]
+    },
+    {
+      "name": "bone_scarab \u2022 Tiny dark age fissure R2",
+      "vertices": 90,
+      "material": [
+        "Sepulchral \u2022 occluded hollows"
+      ]
+    },
+    {
+      "name": "bone_scarab \u2022 Warm amber glimmer L",
+      "vertices": 310,
+      "material": [
+        "Sepulchral \u2022 small soul light"
+      ]
+    },
+    {
+      "name": "bone_scarab \u2022 Warm amber glimmer R",
+      "vertices": 310,
+      "material": [
+        "Sepulchral \u2022 small soul light"
+      ]
+    }
+  ],
+  "bone_thrall": [
+    {
+      "name": "bone_thrall \u2022 Belt buckle",
+      "vertices": 288,
+      "material": [
+        "Sepulchral \u2022 hand burnished bronze"
+      ]
+    },
+    {
+      "name": "bone_thrall \u2022 Bony digit knuckle digitL0",
+      "vertices": 244,
+      "material": [
+        "Sepulchral \u2022 ancient ivory"
+      ]
+    },
+    {
+      "name": "bone_thrall \u2022 Bony digit knuckle digitL1",
+      "vertices": 244,
+      "material": [
+        "Sepulchral \u2022 ancient ivory"
+      ]
+    },
+    {
+      "name": "bone_thrall \u2022 Bony digit knuckle digitL2",
+      "vertices": 244,
+      "material": [
+        "Sepulchral \u2022 ancient ivory"
+      ]
+    },
+    {
+      "name": "bone_thrall \u2022 Bony digit knuckle digitL3",
+      "vertices": 244,
+      "material": [
+        "Sepulchral \u2022 ancient ivory"
+      ]
+    },
+    {
+      "name": "bone_thrall \u2022 Bony digit knuckle digitR0",
+      "vertices": 244,
+      "material": [
+        "Sepulchral \u2022 ancient ivory"
+      ]
+    },
+    {
+      "name": "bone_thrall \u2022 Bony digit knuckle digitR1",
+      "vertices": 244,
+      "material": [
+        "Sepulchral \u2022 ancient ivory"
+      ]
+    },
+    {
+      "name": "bone_thrall \u2022 Bony digit knuckle digitR2",
+      "vertices": 244,
+      "material": [
+        "Sepulchral \u2022 ancient ivory"
+      ]
+    },
+    {
+      "name": "bone_thrall \u2022 Bony digit knuckle digitR3",
+      "vertices": 244,
+      "material": [
+        "Sepulchral \u2022 ancient ivory"
+      ]
+    },
+    {
+      "name": "bone_thrall \u2022 Bony digit knuckle thumbL",
+      "vertices": 244,
+      "material": [
+        "Sepulchral \u2022 ancient ivory"
+      ]
+    },
+    {
+      "name": "bone_thrall \u2022 Bony digit knuckle thumbR",
+      "vertices": 244,
+      "material": [
+        "Sepulchral \u2022 ancient ivory"
+      ]
+    },
+    {
+      "name": "bone_thrall \u2022 Calcaneus heel L",
+      "vertices": 338,
+      "material": [
+        "Sepulchral \u2022 ancient ivory"
+      ]
+    },
+    {
+      "name": "bone_thrall \u2022 Calcaneus heel R",
+      "vertices": 338,
+      "material": [
+        "Sepulchral \u2022 ancient ivory"
+      ]
+    },
+    {
+      "name": "bone_thrall \u2022 Clavicle S curve L",
+      "vertices": 276,
+      "material": [
+        "Sepulchral \u2022 ancient ivory"
+      ]
+    },
+    {
+      "name": "bone_thrall \u2022 Clavicle S curve R",
+      "vertices": 276,
+      "material": [
+        "Sepulchral \u2022 ancient ivory"
+      ]
+    },
+    {
+      "name": "bone_thrall \u2022 Curved distal finger phalanx digitL0",
+      "vertices": 99,
+      "material": [
+        "Sepulchral \u2022 ancient ivory"
+      ]
+    },
+    {
+      "name": "bone_thrall \u2022 Curved distal finger phalanx digitL1",
+      "vertices": 99,
+      "material": [
+        "Sepulchral \u2022 ancient ivory"
+      ]
+    },
+    {
+      "name": "bone_thrall \u2022 Curved distal finger phalanx digitL2",
+      "vertices": 99,
+      "material": [
+        "Sepulchral \u2022 ancient ivory"
+      ]
+    },
+    {
+      "name": "bone_thrall \u2022 Curved distal finger phalanx digitL3",
+      "vertices": 99,
+      "material": [
+        "Sepulchral \u2022 ancient ivory"
+      ]
+    },
+    {
+      "name": "bone_thrall \u2022 Curved distal finger phalanx digitR0",
+      "vertices": 99,
+      "material": [
+        "Sepulchral \u2022 ancient ivory"
+      ]
+    },
+    {
+      "name": "bone_thrall \u2022 Curved distal finger phalanx digitR1",
+      "vertices": 99,
+      "material": [
+        "Sepulchral \u2022 ancient ivory"
+      ]
+    },
+    {
+      "name": "bone_thrall \u2022 Curved distal finger phalanx digitR2",
+      "vertices": 99,
+      "material": [
+        "Sepulchral \u2022 ancient ivory"
+      ]
+    },
+    {
+      "name": "bone_thrall \u2022 Curved distal finger phalanx digitR3",
+      "vertices": 99,
+      "material": [
+        "Sepulchral \u2022 ancient ivory"
+      ]
+    },
+    {
+      "name": "bone_thrall \u2022 Curved distal finger phalanx thumbL",
+      "vertices": 99,
+      "material": [
+        "Sepulchral \u2022 ancient ivory"
+      ]
+    },
+    {
+      "name": "bone_thrall \u2022 Curved distal finger phalanx thumbR",
+      "vertices": 99,
+      "material": [
+        "Sepulchral \u2022 ancient ivory"
+      ]
+    },
+    {
+      "name": "bone_thrall \u2022 Curved femur shaft L",
+      "vertices": 294,
+      "material": [
+        "Sepulchral \u2022 ancient ivory"
+      ]
+    },
+    {
+      "name": "bone_thrall \u2022 Curved femur shaft R",
+      "vertices": 294,
+      "material": [
+        "Sepulchral \u2022 ancient ivory"
+      ]
+    },
+    {
+      "name": "bone_thrall \u2022 Deep warm-black actual orbital recess",
+      "vertices": 512,
+      "material": [
+        "Sepulchral \u2022 occluded hollows"
+      ]
+    },
+    {
+      "name": "bone_thrall \u2022 Deep warm-black actual orbital recess.001",
+      "vertices": 512,
+      "material": [
+        "Sepulchral \u2022 occluded hollows"
+      ]
+    },
+    {
+      "name": "bone_thrall \u2022 Dorsal surviving wrist tendon L",
+      "vertices": 120,
+      "material": [
+        "Sepulchral \u2022 dark arthropod chitin"
+      ]
+    },
+    {
+      "name": "bone_thrall \u2022 Dorsal surviving wrist tendon R",
+      "vertices": 120,
+      "material": [
+        "Sepulchral \u2022 dark arthropod chitin"
+      ]
+    },
+    {
+      "name": "bone_thrall \u2022 Femur spherical head L",
+      "vertices": 244,
+      "material": [
+        "Sepulchral \u2022 ancient ivory"
+      ]
+    },
+    {
+      "name": "bone_thrall \u2022 Femur spherical head R",
+      "vertices": 244,
+      "material": [
+        "Sepulchral \u2022 ancient ivory"
+      ]
+    },
+    {
+      "name": "bone_thrall \u2022 Flared iliac wing L",
+      "vertices": 540,
+      "material": [
+        "Sepulchral \u2022 ancient ivory"
+      ]
+    },
+    {
+      "name": "bone_thrall \u2022 Flared iliac wing R",
+      "vertices": 540,
+      "material": [
+        "Sepulchral \u2022 ancient ivory"
+      ]
+    },
+    {
+      "name": "bone_thrall \u2022 Funeral belt",
+      "vertices": 602,
+      "material": [
+        "Sepulchral \u2022 funerary woven shroud"
+      ]
+    },
+    {
+      "name": "bone_thrall \u2022 Heavy triangular tibia L",
+      "vertices": 294,
+      "material": [
+        "Sepulchral \u2022 ancient ivory"
+      ]
+    },
+    {
+      "name": "bone_thrall \u2022 Heavy triangular tibia R",
+      "vertices": 294,
+      "material": [
+        "Sepulchral \u2022 ancient ivory"
+      ]
+    },
+    {
+      "name": "bone_thrall \u2022 Humeral elbow condyles L",
+      "vertices": 244,
+      "material": [
+        "Sepulchral \u2022 ancient ivory"
+      ]
+    },
+    {
+      "name": "bone_thrall \u2022 Humeral elbow condyles R",
+      "vertices": 244,
+      "material": [
+        "Sepulchral \u2022 ancient ivory"
+      ]
+    },
+    {
+      "name": "bone_thrall \u2022 Humerus with deltoid ridge L",
+      "vertices": 294,
+      "material": [
+        "Sepulchral \u2022 ancient ivory"
+      ]
+    },
+    {
+      "name": "bone_thrall \u2022 Humerus with deltoid ridge R",
+      "vertices": 294,
+      "material": [
+        "Sepulchral \u2022 ancient ivory"
+      ]
+    },
+    {
+      "name": "bone_thrall \u2022 Independent fibula L",
+      "vertices": 294,
+      "material": [
+        "Sepulchral \u2022 ancient ivory"
+      ]
+    },
+    {
+      "name": "bone_thrall \u2022 Independent fibula R",
+      "vertices": 294,
+      "material": [
+        "Sepulchral \u2022 ancient ivory"
+      ]
+    },
+    {
+      "name": "bone_thrall \u2022 Independent toe L0",
+      "vertices": 117,
+      "material": [
+        "Sepulchral \u2022 ancient ivory"
+      ]
+    },
+    {
+      "name": "bone_thrall \u2022 Independent toe L1",
+      "vertices": 117,
+      "material": [
+        "Sepulchral \u2022 ancient ivory"
+      ]
+    },
+    {
+      "name": "bone_thrall \u2022 Independent toe L2",
+      "vertices": 117,
+      "material": [
+        "Sepulchral \u2022 ancient ivory"
+      ]
+    },
+    {
+      "name": "bone_thrall \u2022 Independent toe L3",
+      "vertices": 117,
+      "material": [
+        "Sepulchral \u2022 ancient ivory"
+      ]
+    },
+    {
+      "name": "bone_thrall \u2022 Independent toe L4",
+      "vertices": 117,
+      "material": [
+        "Sepulchral \u2022 ancient ivory"
+      ]
+    },
+    {
+      "name": "bone_thrall \u2022 Independent toe R0",
+      "vertices": 117,
+      "material": [
+        "Sepulchral \u2022 ancient ivory"
+      ]
+    },
+    {
+      "name": "bone_thrall \u2022 Independent toe R1",
+      "vertices": 117,
+      "material": [
+        "Sepulchral \u2022 ancient ivory"
+      ]
+    },
+    {
+      "name": "bone_thrall \u2022 Independent toe R2",
+      "vertices": 117,
+      "material": [
+        "Sepulchral \u2022 ancient ivory"
+      ]
+    },
+    {
+      "name": "bone_thrall \u2022 Independent toe R3",
+      "vertices": 117,
+      "material": [
+        "Sepulchral \u2022 ancient ivory"
+      ]
+    },
+    {
+      "name": "bone_thrall \u2022 Independent toe R4",
+      "vertices": 117,
+      "material": [
+        "Sepulchral \u2022 ancient ivory"
+      ]
+    },
+    {
+      "name": "bone_thrall \u2022 Individually curved rib 0-1",
+      "vertices": 455,
+      "material": [
+        "Sepulchral \u2022 ancient ivory"
+      ]
+    },
+    {
+      "name": "bone_thrall \u2022 Individually curved rib 01",
+      "vertices": 455,
+      "material": [
+        "Sepulchral \u2022 ancient ivory"
+      ]
+    },
+    {
+      "name": "bone_thrall \u2022 Individually curved rib 1-1",
+      "vertices": 455,
+      "material": [
+        "Sepulchral \u2022 ancient ivory"
+      ]
+    },
+    {
+      "name": "bone_thrall \u2022 Individually curved rib 11",
+      "vertices": 455,
+      "material": [
+        "Sepulchral \u2022 ancient ivory"
+      ]
+    },
+    {
+      "name": "bone_thrall \u2022 Individually curved rib 2-1",
+      "vertices": 455,
+      "material": [
+        "Sepulchral \u2022 ancient ivory"
+      ]
+    },
+    {
+      "name": "bone_thrall \u2022 Individually curved rib 21",
+      "vertices": 455,
+      "material": [
+        "Sepulchral \u2022 ancient ivory"
+      ]
+    },
+    {
+      "name": "bone_thrall \u2022 Individually curved rib 3-1",
+      "vertices": 455,
+      "material": [
+        "Sepulchral \u2022 ancient ivory"
+      ]
+    },
+    {
+      "name": "bone_thrall \u2022 Individually curved rib 31",
+      "vertices": 455,
+      "material": [
+        "Sepulchral \u2022 ancient ivory"
+      ]
+    },
+    {
+      "name": "bone_thrall \u2022 Individually curved rib 4-1",
+      "vertices": 455,
+      "material": [
+        "Sepulchral \u2022 ancient ivory"
+      ]
+    },
+    {
+      "name": "bone_thrall \u2022 Individually curved rib 41",
+      "vertices": 455,
+      "material": [
+        "Sepulchral \u2022 ancient ivory"
+      ]
+    },
+    {
+      "name": "bone_thrall \u2022 Individually curved rib 5-1",
+      "vertices": 455,
+      "material": [
+        "Sepulchral \u2022 ancient ivory"
+      ]
+    },
+    {
+      "name": "bone_thrall \u2022 Individually curved rib 51",
+      "vertices": 455,
+      "material": [
+        "Sepulchral \u2022 ancient ivory"
+      ]
+    },
+    {
+      "name": "bone_thrall \u2022 Individually curved rib 6-1",
+      "vertices": 455,
+      "material": [
+        "Sepulchral \u2022 ancient ivory"
+      ]
+    },
+    {
+      "name": "bone_thrall \u2022 Individually curved rib 61",
+      "vertices": 455,
+      "material": [
+        "Sepulchral \u2022 ancient ivory"
+      ]
+    },
+    {
+      "name": "bone_thrall \u2022 Individually curved rib 7-1",
+      "vertices": 455,
+      "material": [
+        "Sepulchral \u2022 ancient ivory"
+      ]
+    },
+    {
+      "name": "bone_thrall \u2022 Individually curved rib 71",
+      "vertices": 455,
+      "material": [
+        "Sepulchral \u2022 ancient ivory"
+      ]
+    },
+    {
+      "name": "bone_thrall \u2022 Individually curved rib 8-1",
+      "vertices": 455,
+      "material": [
+        "Sepulchral \u2022 ancient ivory"
+      ]
+    },
+    {
+      "name": "bone_thrall \u2022 Individually curved rib 81",
+      "vertices": 455,
+      "material": [
+        "Sepulchral \u2022 ancient ivory"
+      ]
+    },
+    {
+      "name": "bone_thrall \u2022 Individually curved rib 9-1",
+      "vertices": 455,
+      "material": [
+        "Sepulchral \u2022 ancient ivory"
+      ]
+    },
+    {
+      "name": "bone_thrall \u2022 Individually curved rib 91",
+      "vertices": 455,
+      "material": [
+        "Sepulchral \u2022 ancient ivory"
+      ]
+    },
+    {
+      "name": "bone_thrall \u2022 Long carved metacarpal digitL0",
+      "vertices": 120,
+      "material": [
+        "Sepulchral \u2022 ancient ivory"
+      ]
+    },
+    {
+      "name": "bone_thrall \u2022 Long carved metacarpal digitL1",
+      "vertices": 120,
+      "material": [
+        "Sepulchral \u2022 ancient ivory"
+      ]
+    },
+    {
+      "name": "bone_thrall \u2022 Long carved metacarpal digitL2",
+      "vertices": 120,
+      "material": [
+        "Sepulchral \u2022 ancient ivory"
+      ]
+    },
+    {
+      "name": "bone_thrall \u2022 Long carved metacarpal digitL3",
+      "vertices": 120,
+      "material": [
+        "Sepulchral \u2022 ancient ivory"
+      ]
+    },
+    {
+      "name": "bone_thrall \u2022 Long carved metacarpal digitR0",
+      "vertices": 120,
+      "material": [
+        "Sepulchral \u2022 ancient ivory"
+      ]
+    },
+    {
+      "name": "bone_thrall \u2022 Long carved metacarpal digitR1",
+      "vertices": 120,
+      "material": [
+        "Sepulchral \u2022 ancient ivory"
+      ]
+    },
+    {
+      "name": "bone_thrall \u2022 Long carved metacarpal digitR2",
+      "vertices": 120,
+      "material": [
+        "Sepulchral \u2022 ancient ivory"
+      ]
+    },
+    {
+      "name": "bone_thrall \u2022 Long carved metacarpal digitR3",
+      "vertices": 120,
+      "material": [
+        "Sepulchral \u2022 ancient ivory"
+      ]
+    },
+    {
+      "name": "bone_thrall \u2022 Long carved metacarpal thumbL",
+      "vertices": 120,
+      "material": [
+        "Sepulchral \u2022 ancient ivory"
+      ]
+    },
+    {
+      "name": "bone_thrall \u2022 Long carved metacarpal thumbR",
+      "vertices": 120,
+      "material": [
+        "Sepulchral \u2022 ancient ivory"
+      ]
+    },
+    {
+      "name": "bone_thrall \u2022 Long front burial apron",
+      "vertices": 1512,
+      "material": [
+        "Sepulchral \u2022 funerary woven shroud"
+      ]
+    },
+    {
+      "name": "bone_thrall \u2022 Metatarsal L0",
+      "vertices": 130,
+      "material": [
+        "Sepulchral \u2022 ancient ivory"
+      ]
+    },
+    {
+      "name": "bone_thrall \u2022 Metatarsal L1",
+      "vertices": 130,
+      "material": [
+        "Sepulchral \u2022 ancient ivory"
+      ]
+    },
+    {
+      "name": "bone_thrall \u2022 Metatarsal L2",
+      "vertices": 130,
+      "material": [
+        "Sepulchral \u2022 ancient ivory"
+      ]
+    },
+    {
+      "name": "bone_thrall \u2022 Metatarsal L3",
+      "vertices": 130,
+      "material": [
+        "Sepulchral \u2022 ancient ivory"
+      ]
+    },
+    {
+      "name": "bone_thrall \u2022 Metatarsal L4",
+      "vertices": 130,
+      "material": [
+        "Sepulchral \u2022 ancient ivory"
+      ]
+    },
+    {
+      "name": "bone_thrall \u2022 Metatarsal R0",
+      "vertices": 130,
+      "material": [
+        "Sepulchral \u2022 ancient ivory"
+      ]
+    },
+    {
+      "name": "bone_thrall \u2022 Metatarsal R1",
+      "vertices": 130,
+      "material": [
+        "Sepulchral \u2022 ancient ivory"
+      ]
+    },
+    {
+      "name": "bone_thrall \u2022 Metatarsal R2",
+      "vertices": 130,
+      "material": [
+        "Sepulchral \u2022 ancient ivory"
+      ]
+    },
+    {
+      "name": "bone_thrall \u2022 Metatarsal R3",
+      "vertices": 130,
+      "material": [
+        "Sepulchral \u2022 ancient ivory"
+      ]
+    },
+    {
+      "name": "bone_thrall \u2022 Metatarsal R4",
+      "vertices": 130,
+      "material": [
+        "Sepulchral \u2022 ancient ivory"
+      ]
+    },
+    {
+      "name": "bone_thrall \u2022 Middle finger articulation digitL0",
+      "vertices": 244,
+      "material": [
+        "Sepulchral \u2022 ancient ivory"
+      ]
+    },
+    {
+      "name": "bone_thrall \u2022 Middle finger articulation digitL1",
+      "vertices": 244,
+      "material": [
+        "Sepulchral \u2022 ancient ivory"
+      ]
+    },
+    {
+      "name": "bone_thrall \u2022 Middle finger articulation digitL2",
+      "vertices": 244,
+      "material": [
+        "Sepulchral \u2022 ancient ivory"
+      ]
+    },
+    {
+      "name": "bone_thrall \u2022 Middle finger articulation digitL3",
+      "vertices": 244,
+      "material": [
+        "Sepulchral \u2022 ancient ivory"
+      ]
+    },
+    {
+      "name": "bone_thrall \u2022 Middle finger articulation digitR0",
+      "vertices": 244,
+      "material": [
+        "Sepulchral \u2022 ancient ivory"
+      ]
+    },
+    {
+      "name": "bone_thrall \u2022 Middle finger articulation digitR1",
+      "vertices": 244,
+      "material": [
+        "Sepulchral \u2022 ancient ivory"
+      ]
+    },
+    {
+      "name": "bone_thrall \u2022 Middle finger articulation digitR2",
+      "vertices": 244,
+      "material": [
+        "Sepulchral \u2022 ancient ivory"
+      ]
+    },
+    {
+      "name": "bone_thrall \u2022 Middle finger articulation digitR3",
+      "vertices": 244,
+      "material": [
+        "Sepulchral \u2022 ancient ivory"
+      ]
+    },
+    {
+      "name": "bone_thrall \u2022 Middle finger articulation thumbL",
+      "vertices": 244,
+      "material": [
+        "Sepulchral \u2022 ancient ivory"
+      ]
+    },
+    {
+      "name": "bone_thrall \u2022 Middle finger articulation thumbR",
+      "vertices": 244,
+      "material": [
+        "Sepulchral \u2022 ancient ivory"
+      ]
+    },
+    {
+      "name": "bone_thrall \u2022 Over-the-shoulder funeral mantle",
+      "vertices": 1560,
+      "material": [
+        "Sepulchral \u2022 funerary woven shroud"
+      ]
+    },
+    {
+      "name": "bone_thrall \u2022 Paired distal femoral condyles L",
+      "vertices": 244,
+      "material": [
+        "Sepulchral \u2022 ancient ivory"
+      ]
+    },
+    {
+      "name": "bone_thrall \u2022 Paired distal femoral condyles R",
+      "vertices": 244,
+      "material": [
+        "Sepulchral \u2022 ancient ivory"
+      ]
+    },
+    {
+      "name": "bone_thrall \u2022 Patella L",
+      "vertices": 310,
+      "material": [
+        "Sepulchral \u2022 ancient ivory"
+      ]
+    },
+    {
+      "name": "bone_thrall \u2022 Patella R",
+      "vertices": 310,
+      "material": [
+        "Sepulchral \u2022 ancient ivory"
+      ]
+    },
+    {
+      "name": "bone_thrall \u2022 Pelvic bony ring with true opening L",
+      "vertices": 462,
+      "material": [
+        "Sepulchral \u2022 ancient ivory"
+      ]
+    },
+    {
+      "name": "bone_thrall \u2022 Pelvic bony ring with true opening R",
+      "vertices": 462,
+      "material": [
+        "Sepulchral \u2022 ancient ivory"
+      ]
+    },
+    {
+      "name": "bone_thrall \u2022 Posterior spinous process 0",
+      "vertices": 99,
+      "material": [
+        "Sepulchral \u2022 ancient ivory"
+      ]
+    },
+    {
+      "name": "bone_thrall \u2022 Posterior spinous process 1",
+      "vertices": 99,
+      "material": [
+        "Sepulchral \u2022 ancient ivory"
+      ]
+    },
+    {
+      "name": "bone_thrall \u2022 Posterior spinous process 10",
+      "vertices": 99,
+      "material": [
+        "Sepulchral \u2022 ancient ivory"
+      ]
+    },
+    {
+      "name": "bone_thrall \u2022 Posterior spinous process 11",
+      "vertices": 99,
+      "material": [
+        "Sepulchral \u2022 ancient ivory"
+      ]
+    },
+    {
+      "name": "bone_thrall \u2022 Posterior spinous process 12",
+      "vertices": 99,
+      "material": [
+        "Sepulchral \u2022 ancient ivory"
+      ]
+    },
+    {
+      "name": "bone_thrall \u2022 Posterior spinous process 13",
+      "vertices": 99,
+      "material": [
+        "Sepulchral \u2022 ancient ivory"
+      ]
+    },
+    {
+      "name": "bone_thrall \u2022 Posterior spinous process 14",
+      "vertices": 99,
+      "material": [
+        "Sepulchral \u2022 ancient ivory"
+      ]
+    },
+    {
+      "name": "bone_thrall \u2022 Posterior spinous process 2",
+      "vertices": 99,
+      "material": [
+        "Sepulchral \u2022 ancient ivory"
+      ]
+    },
+    {
+      "name": "bone_thrall \u2022 Posterior spinous process 3",
+      "vertices": 99,
+      "material": [
+        "Sepulchral \u2022 ancient ivory"
+      ]
+    },
+    {
+      "name": "bone_thrall \u2022 Posterior spinous process 4",
+      "vertices": 99,
+      "material": [
+        "Sepulchral \u2022 ancient ivory"
+      ]
+    },
+    {
+      "name": "bone_thrall \u2022 Posterior spinous process 5",
+      "vertices": 99,
+      "material": [
+        "Sepulchral \u2022 ancient ivory"
+      ]
+    },
+    {
+      "name": "bone_thrall \u2022 Posterior spinous process 6",
+      "vertices": 99,
+      "material": [
+        "Sepulchral \u2022 ancient ivory"
+      ]
+    },
+    {
+      "name": "bone_thrall \u2022 Posterior spinous process 7",
+      "vertices": 99,
+      "material": [
+        "Sepulchral \u2022 ancient ivory"
+      ]
+    },
+    {
+      "name": "bone_thrall \u2022 Posterior spinous process 8",
+      "vertices": 99,
+      "material": [
+        "Sepulchral \u2022 ancient ivory"
+      ]
+    },
+    {
+      "name": "bone_thrall \u2022 Posterior spinous process 9",
+      "vertices": 99,
+      "material": [
+        "Sepulchral \u2022 ancient ivory"
+      ]
+    },
+    {
+      "name": "bone_thrall \u2022 Proximal finger phalanx digitL0",
+      "vertices": 108,
+      "material": [
+        "Sepulchral \u2022 ancient ivory"
+      ]
+    },
+    {
+      "name": "bone_thrall \u2022 Proximal finger phalanx digitL1",
+      "vertices": 108,
+      "material": [
+        "Sepulchral \u2022 ancient ivory"
+      ]
+    },
+    {
+      "name": "bone_thrall \u2022 Proximal finger phalanx digitL2",
+      "vertices": 108,
+      "material": [
+        "Sepulchral \u2022 ancient ivory"
+      ]
+    },
+    {
+      "name": "bone_thrall \u2022 Proximal finger phalanx digitL3",
+      "vertices": 108,
+      "material": [
+        "Sepulchral \u2022 ancient ivory"
+      ]
+    },
+    {
+      "name": "bone_thrall \u2022 Proximal finger phalanx digitR0",
+      "vertices": 108,
+      "material": [
+        "Sepulchral \u2022 ancient ivory"
+      ]
+    },
+    {
+      "name": "bone_thrall \u2022 Proximal finger phalanx digitR1",
+      "vertices": 108,
+      "material": [
+        "Sepulchral \u2022 ancient ivory"
+      ]
+    },
+    {
+      "name": "bone_thrall \u2022 Proximal finger phalanx digitR2",
+      "vertices": 108,
+      "material": [
+        "Sepulchral \u2022 ancient ivory"
+      ]
+    },
+    {
+      "name": "bone_thrall \u2022 Proximal finger phalanx digitR3",
+      "vertices": 108,
+      "material": [
+        "Sepulchral \u2022 ancient ivory"
+      ]
+    },
+    {
+      "name": "bone_thrall \u2022 Proximal finger phalanx thumbL",
+      "vertices": 108,
+      "material": [
+        "Sepulchral \u2022 ancient ivory"
+      ]
+    },
+    {
+      "name": "bone_thrall \u2022 Proximal finger phalanx thumbR",
+      "vertices": 108,
+      "material": [
+        "Sepulchral \u2022 ancient ivory"
+      ]
+    },
+    {
+      "name": "bone_thrall \u2022 Scapular spine and hooked acromion L",
+      "vertices": 288,
+      "material": [
+        "Sepulchral \u2022 ancient ivory"
+      ]
+    },
+    {
+      "name": "bone_thrall \u2022 Scapular spine and hooked acromion R",
+      "vertices": 288,
+      "material": [
+        "Sepulchral \u2022 ancient ivory"
+      ]
+    },
+    {
+      "name": "bone_thrall \u2022 Sculpted luminous pupil",
+      "vertices": 422,
+      "material": [
+        "Sepulchral \u2022 small soul light"
+      ]
+    },
+    {
+      "name": "bone_thrall \u2022 Sculpted luminous pupil.001",
+      "vertices": 422,
+      "material": [
+        "Sepulchral \u2022 small soul light"
+      ]
+    },
+    {
+      "name": "bone_thrall \u2022 Separate radius L",
+      "vertices": 294,
+      "material": [
+        "Sepulchral \u2022 ancient ivory"
+      ]
+    },
+    {
+      "name": "bone_thrall \u2022 Separate radius R",
+      "vertices": 294,
+      "material": [
+        "Sepulchral \u2022 ancient ivory"
+      ]
+    },
+    {
+      "name": "bone_thrall \u2022 Separate ulna L",
+      "vertices": 294,
+      "material": [
+        "Sepulchral \u2022 ancient ivory"
+      ]
+    },
+    {
+      "name": "bone_thrall \u2022 Separate ulna R",
+      "vertices": 294,
+      "material": [
+        "Sepulchral \u2022 ancient ivory"
+      ]
+    },
+    {
+      "name": "bone_thrall \u2022 Split hip shroud",
+      "vertices": 800,
+      "material": [
+        "Sepulchral \u2022 funerary woven shroud"
+      ]
+    },
+    {
+      "name": "bone_thrall \u2022 Sternum manubrium body and xiphoid",
+      "vertices": 660,
+      "material": [
+        "Sepulchral \u2022 ancient ivory"
+      ]
+    },
+    {
+      "name": "bone_thrall \u2022 Talus ankle L",
+      "vertices": 244,
+      "material": [
+        "Sepulchral \u2022 ancient ivory"
+      ]
+    },
+    {
+      "name": "bone_thrall \u2022 Talus ankle R",
+      "vertices": 244,
+      "material": [
+        "Sepulchral \u2022 ancient ivory"
+      ]
+    },
+    {
+      "name": "bone_thrall \u2022 Tarnished shoulder brooch",
+      "vertices": 288,
+      "material": [
+        "Sepulchral \u2022 hand burnished bronze"
+      ]
+    },
+    {
+      "name": "bone_thrall \u2022 Tiny eye reflection",
+      "vertices": 146,
+      "material": [
+        "Sepulchral \u2022 small soul light"
+      ]
+    },
+    {
+      "name": "bone_thrall \u2022 Tiny eye reflection.001",
+      "vertices": 146,
+      "material": [
+        "Sepulchral \u2022 small soul light"
+      ]
+    },
+    {
+      "name": "bone_thrall \u2022 Transverse vertebral process",
+      "vertices": 81,
+      "material": [
+        "Sepulchral \u2022 ancient ivory"
+      ]
+    },
+    {
+      "name": "bone_thrall \u2022 Transverse vertebral process.001",
+      "vertices": 81,
+      "material": [
+        "Sepulchral \u2022 ancient ivory"
+      ]
+    },
+    {
+      "name": "bone_thrall \u2022 Transverse vertebral process.002",
+      "vertices": 81,
+      "material": [
+        "Sepulchral \u2022 ancient ivory"
+      ]
+    },
+    {
+      "name": "bone_thrall \u2022 Transverse vertebral process.003",
+      "vertices": 81,
+      "material": [
+        "Sepulchral \u2022 ancient ivory"
+      ]
+    },
+    {
+      "name": "bone_thrall \u2022 Transverse vertebral process.004",
+      "vertices": 81,
+      "material": [
+        "Sepulchral \u2022 ancient ivory"
+      ]
+    },
+    {
+      "name": "bone_thrall \u2022 Transverse vertebral process.005",
+      "vertices": 81,
+      "material": [
+        "Sepulchral \u2022 ancient ivory"
+      ]
+    },
+    {
+      "name": "bone_thrall \u2022 Transverse vertebral process.006",
+      "vertices": 81,
+      "material": [
+        "Sepulchral \u2022 ancient ivory"
+      ]
+    },
+    {
+      "name": "bone_thrall \u2022 Transverse vertebral process.007",
+      "vertices": 81,
+      "material": [
+        "Sepulchral \u2022 ancient ivory"
+      ]
+    },
+    {
+      "name": "bone_thrall \u2022 Transverse vertebral process.008",
+      "vertices": 81,
+      "material": [
+        "Sepulchral \u2022 ancient ivory"
+      ]
+    },
+    {
+      "name": "bone_thrall \u2022 Transverse vertebral process.009",
+      "vertices": 81,
+      "material": [
+        "Sepulchral \u2022 ancient ivory"
+      ]
+    },
+    {
+      "name": "bone_thrall \u2022 Transverse vertebral process.010",
+      "vertices": 81,
+      "material": [
+        "Sepulchral \u2022 ancient ivory"
+      ]
+    },
+    {
+      "name": "bone_thrall \u2022 Transverse vertebral process.011",
+      "vertices": 81,
+      "material": [
+        "Sepulchral \u2022 ancient ivory"
+      ]
+    },
+    {
+      "name": "bone_thrall \u2022 Transverse vertebral process.012",
+      "vertices": 81,
+      "material": [
+        "Sepulchral \u2022 ancient ivory"
+      ]
+    },
+    {
+      "name": "bone_thrall \u2022 Transverse vertebral process.013",
+      "vertices": 81,
+      "material": [
+        "Sepulchral \u2022 ancient ivory"
+      ]
+    },
+    {
+      "name": "bone_thrall \u2022 Transverse vertebral process.014",
+      "vertices": 81,
+      "material": [
+        "Sepulchral \u2022 ancient ivory"
+      ]
+    },
+    {
+      "name": "bone_thrall \u2022 Transverse vertebral process.015",
+      "vertices": 81,
+      "material": [
+        "Sepulchral \u2022 ancient ivory"
+      ]
+    },
+    {
+      "name": "bone_thrall \u2022 Transverse vertebral process.016",
+      "vertices": 81,
+      "material": [
+        "Sepulchral \u2022 ancient ivory"
+      ]
+    },
+    {
+      "name": "bone_thrall \u2022 Transverse vertebral process.017",
+      "vertices": 81,
+      "material": [
+        "Sepulchral \u2022 ancient ivory"
+      ]
+    },
+    {
+      "name": "bone_thrall \u2022 Transverse vertebral process.018",
+      "vertices": 81,
+      "material": [
+        "Sepulchral \u2022 ancient ivory"
+      ]
+    },
+    {
+      "name": "bone_thrall \u2022 Transverse vertebral process.019",
+      "vertices": 81,
+      "material": [
+        "Sepulchral \u2022 ancient ivory"
+      ]
+    },
+    {
+      "name": "bone_thrall \u2022 Transverse vertebral process.020",
+      "vertices": 81,
+      "material": [
+        "Sepulchral \u2022 ancient ivory"
+      ]
+    },
+    {
+      "name": "bone_thrall \u2022 Transverse vertebral process.021",
+      "vertices": 81,
+      "material": [
+        "Sepulchral \u2022 ancient ivory"
+      ]
+    },
+    {
+      "name": "bone_thrall \u2022 Transverse vertebral process.022",
+      "vertices": 81,
+      "material": [
+        "Sepulchral \u2022 ancient ivory"
+      ]
+    },
+    {
+      "name": "bone_thrall \u2022 Transverse vertebral process.023",
+      "vertices": 81,
+      "material": [
+        "Sepulchral \u2022 ancient ivory"
+      ]
+    },
+    {
+      "name": "bone_thrall \u2022 Transverse vertebral process.024",
+      "vertices": 81,
+      "material": [
+        "Sepulchral \u2022 ancient ivory"
+      ]
+    },
+    {
+      "name": "bone_thrall \u2022 Transverse vertebral process.025",
+      "vertices": 81,
+      "material": [
+        "Sepulchral \u2022 ancient ivory"
+      ]
+    },
+    {
+      "name": "bone_thrall \u2022 Transverse vertebral process.026",
+      "vertices": 81,
+      "material": [
+        "Sepulchral \u2022 ancient ivory"
+      ]
+    },
+    {
+      "name": "bone_thrall \u2022 Transverse vertebral process.027",
+      "vertices": 81,
+      "material": [
+        "Sepulchral \u2022 ancient ivory"
+      ]
+    },
+    {
+      "name": "bone_thrall \u2022 Transverse vertebral process.028",
+      "vertices": 81,
+      "material": [
+        "Sepulchral \u2022 ancient ivory"
+      ]
+    },
+    {
+      "name": "bone_thrall \u2022 Transverse vertebral process.029",
+      "vertices": 81,
+      "material": [
+        "Sepulchral \u2022 ancient ivory"
+      ]
+    },
+    {
+      "name": "bone_thrall \u2022 Triangular shoulder blade L",
+      "vertices": 476,
+      "material": [
+        "Sepulchral \u2022 ancient ivory"
+      ]
+    },
+    {
+      "name": "bone_thrall \u2022 Triangular shoulder blade R",
+      "vertices": 476,
+      "material": [
+        "Sepulchral \u2022 ancient ivory"
+      ]
+    },
+    {
+      "name": "bone_thrall \u2022 Vertebral centrum 0",
+      "vertices": 182,
+      "material": [
+        "Sepulchral \u2022 ancient ivory"
+      ]
+    },
+    {
+      "name": "bone_thrall \u2022 Vertebral centrum 1",
+      "vertices": 182,
+      "material": [
+        "Sepulchral \u2022 ancient ivory"
+      ]
+    },
+    {
+      "name": "bone_thrall \u2022 Vertebral centrum 10",
+      "vertices": 182,
+      "material": [
+        "Sepulchral \u2022 ancient ivory"
+      ]
+    },
+    {
+      "name": "bone_thrall \u2022 Vertebral centrum 11",
+      "vertices": 182,
+      "material": [
+        "Sepulchral \u2022 ancient ivory"
+      ]
+    },
+    {
+      "name": "bone_thrall \u2022 Vertebral centrum 12",
+      "vertices": 182,
+      "material": [
+        "Sepulchral \u2022 ancient ivory"
+      ]
+    },
+    {
+      "name": "bone_thrall \u2022 Vertebral centrum 13",
+      "vertices": 182,
+      "material": [
+        "Sepulchral \u2022 ancient ivory"
+      ]
+    },
+    {
+      "name": "bone_thrall \u2022 Vertebral centrum 14",
+      "vertices": 182,
+      "material": [
+        "Sepulchral \u2022 ancient ivory"
+      ]
+    },
+    {
+      "name": "bone_thrall \u2022 Vertebral centrum 2",
+      "vertices": 182,
+      "material": [
+        "Sepulchral \u2022 ancient ivory"
+      ]
+    },
+    {
+      "name": "bone_thrall \u2022 Vertebral centrum 3",
+      "vertices": 182,
+      "material": [
+        "Sepulchral \u2022 ancient ivory"
+      ]
+    },
+    {
+      "name": "bone_thrall \u2022 Vertebral centrum 4",
+      "vertices": 182,
+      "material": [
+        "Sepulchral \u2022 ancient ivory"
+      ]
+    },
+    {
+      "name": "bone_thrall \u2022 Vertebral centrum 5",
+      "vertices": 182,
+      "material": [
+        "Sepulchral \u2022 ancient ivory"
+      ]
+    },
+    {
+      "name": "bone_thrall \u2022 Vertebral centrum 6",
+      "vertices": 182,
+      "material": [
+        "Sepulchral \u2022 ancient ivory"
+      ]
+    },
+    {
+      "name": "bone_thrall \u2022 Vertebral centrum 7",
+      "vertices": 182,
+      "material": [
+        "Sepulchral \u2022 ancient ivory"
+      ]
+    },
+    {
+      "name": "bone_thrall \u2022 Vertebral centrum 8",
+      "vertices": 182,
+      "material": [
+        "Sepulchral \u2022 ancient ivory"
+      ]
+    },
+    {
+      "name": "bone_thrall \u2022 Vertebral centrum 9",
+      "vertices": 182,
+      "material": [
+        "Sepulchral \u2022 ancient ivory"
+      ]
+    },
+    {
+      "name": "Cranium \u2022 parietal, occipital and frontal form",
+      "vertices": 37318,
+      "material": [
+        "Sepulchral \u2022 ancient ivory"
+      ]
+    },
+    {
+      "name": "Lower anatomically shaped tooth 0",
+      "vertices": 98,
+      "material": [
+        "Sepulchral \u2022 ancient ivory"
+      ]
+    },
+    {
+      "name": "Lower anatomically shaped tooth 1",
+      "vertices": 98,
+      "material": [
+        "Sepulchral \u2022 ancient ivory"
+      ]
+    },
+    {
+      "name": "Lower anatomically shaped tooth 10",
+      "vertices": 98,
+      "material": [
+        "Sepulchral \u2022 ancient ivory"
+      ]
+    },
+    {
+      "name": "Lower anatomically shaped tooth 11",
+      "vertices": 98,
+      "material": [
+        "Sepulchral \u2022 ancient ivory"
+      ]
+    },
+    {
+      "name": "Lower anatomically shaped tooth 2",
+      "vertices": 98,
+      "material": [
+        "Sepulchral \u2022 ancient ivory"
+      ]
+    },
+    {
+      "name": "Lower anatomically shaped tooth 4",
+      "vertices": 98,
+      "material": [
+        "Sepulchral \u2022 ancient ivory"
+      ]
+    },
+    {
+      "name": "Lower anatomically shaped tooth 5",
+      "vertices": 98,
+      "material": [
+        "Sepulchral \u2022 ancient ivory"
+      ]
+    },
+    {
+      "name": "Lower anatomically shaped tooth 6",
+      "vertices": 98,
+      "material": [
+        "Sepulchral \u2022 ancient ivory"
+      ]
+    },
+    {
+      "name": "Lower anatomically shaped tooth 7",
+      "vertices": 98,
+      "material": [
+        "Sepulchral \u2022 ancient ivory"
+      ]
+    },
+    {
+      "name": "Lower anatomically shaped tooth 8",
+      "vertices": 98,
+      "material": [
+        "Sepulchral \u2022 ancient ivory"
+      ]
+    },
+    {
+      "name": "Lower anatomically shaped tooth 9",
+      "vertices": 98,
+      "material": [
+        "Sepulchral \u2022 ancient ivory"
+      ]
+    },
+    {
+      "name": "Mandible \u2022 chin, body, ramus and condyle",
+      "vertices": 4594,
+      "material": [
+        "Sepulchral \u2022 ancient ivory"
+      ]
+    },
+    {
+      "name": "Nasal septum \u2022 retained bone",
+      "vertices": 48,
+      "material": [
+        "Sepulchral \u2022 ancient ivory"
+      ]
+    },
+    {
+      "name": "Upper anatomically shaped tooth 0",
+      "vertices": 98,
+      "material": [
+        "Sepulchral \u2022 ancient ivory"
+      ]
+    },
+    {
+      "name": "Upper anatomically shaped tooth 1",
+      "vertices": 98,
+      "material": [
+        "Sepulchral \u2022 ancient ivory"
+      ]
+    },
+    {
+      "name": "Upper anatomically shaped tooth 11",
+      "vertices": 98,
+      "material": [
+        "Sepulchral \u2022 ancient ivory"
+      ]
+    },
+    {
+      "name": "Upper anatomically shaped tooth 2",
+      "vertices": 98,
+      "material": [
+        "Sepulchral \u2022 ancient ivory"
+      ]
+    },
+    {
+      "name": "Upper anatomically shaped tooth 3",
+      "vertices": 98,
+      "material": [
+        "Sepulchral \u2022 ancient ivory"
+      ]
+    },
+    {
+      "name": "Upper anatomically shaped tooth 4",
+      "vertices": 98,
+      "material": [
+        "Sepulchral \u2022 ancient ivory"
+      ]
+    },
+    {
+      "name": "Upper anatomically shaped tooth 5",
+      "vertices": 98,
+      "material": [
+        "Sepulchral \u2022 ancient ivory"
+      ]
+    },
+    {
+      "name": "Upper anatomically shaped tooth 6",
+      "vertices": 98,
+      "material": [
+        "Sepulchral \u2022 ancient ivory"
+      ]
+    },
+    {
+      "name": "Upper anatomically shaped tooth 7",
+      "vertices": 98,
+      "material": [
+        "Sepulchral \u2022 ancient ivory"
+      ]
+    },
+    {
+      "name": "Upper anatomically shaped tooth 8",
+      "vertices": 98,
+      "material": [
+        "Sepulchral \u2022 ancient ivory"
+      ]
+    },
+    {
+      "name": "Upper anatomically shaped tooth 9",
+      "vertices": 98,
+      "material": [
+        "Sepulchral \u2022 ancient ivory"
+      ]
+    }
+  ],
+  "grave_crawler": [
+    {
+      "name": "grave_crawler \u2022 Actual lower mandible body",
+      "vertices": 1036,
+      "material": [
+        "Sepulchral \u2022 ancient ivory"
+      ]
+    },
+    {
+      "name": "grave_crawler \u2022 Angled knee spur L0",
+      "vertices": 176,
+      "material": [
+        "Sepulchral \u2022 ancient ivory"
+      ]
+    },
+    {
+      "name": "grave_crawler \u2022 Angled knee spur L1",
+      "vertices": 176,
+      "material": [
+        "Sepulchral \u2022 ancient ivory"
+      ]
+    },
+    {
+      "name": "grave_crawler \u2022 Angled knee spur L2",
+      "vertices": 176,
+      "material": [
+        "Sepulchral \u2022 ancient ivory"
+      ]
+    },
+    {
+      "name": "grave_crawler \u2022 Angled knee spur R0",
+      "vertices": 176,
+      "material": [
+        "Sepulchral \u2022 ancient ivory"
+      ]
+    },
+    {
+      "name": "grave_crawler \u2022 Angled knee spur R1",
+      "vertices": 176,
+      "material": [
+        "Sepulchral \u2022 ancient ivory"
+      ]
+    },
+    {
+      "name": "grave_crawler \u2022 Angled knee spur R2",
+      "vertices": 176,
+      "material": [
+        "Sepulchral \u2022 ancient ivory"
+      ]
+    },
+    {
+      "name": "grave_crawler \u2022 Angular skull orbital flange L",
+      "vertices": 375,
+      "material": [
+        "Sepulchral \u2022 ancient ivory"
+      ]
+    },
+    {
+      "name": "grave_crawler \u2022 Angular skull orbital flange R",
+      "vertices": 375,
+      "material": [
+        "Sepulchral \u2022 ancient ivory"
+      ]
+    },
+    {
+      "name": "grave_crawler \u2022 Animal skull elongated frontal and nasal bone",
+      "vertices": 2300,
+      "material": [
+        "Sepulchral \u2022 ancient ivory"
+      ]
+    },
+    {
+      "name": "grave_crawler \u2022 Articulation of hooked lower limb L0",
+      "vertices": 244,
+      "material": [
+        "Sepulchral \u2022 ancient ivory"
+      ]
+    },
+    {
+      "name": "grave_crawler \u2022 Articulation of hooked lower limb L1",
+      "vertices": 244,
+      "material": [
+        "Sepulchral \u2022 ancient ivory"
+      ]
+    },
+    {
+      "name": "grave_crawler \u2022 Articulation of hooked lower limb L2",
+      "vertices": 244,
+      "material": [
+        "Sepulchral \u2022 ancient ivory"
+      ]
+    },
+    {
+      "name": "grave_crawler \u2022 Articulation of hooked lower limb R0",
+      "vertices": 244,
+      "material": [
+        "Sepulchral \u2022 ancient ivory"
+      ]
+    },
+    {
+      "name": "grave_crawler \u2022 Articulation of hooked lower limb R1",
+      "vertices": 244,
+      "material": [
+        "Sepulchral \u2022 ancient ivory"
+      ]
+    },
+    {
+      "name": "grave_crawler \u2022 Articulation of hooked lower limb R2",
+      "vertices": 244,
+      "material": [
+        "Sepulchral \u2022 ancient ivory"
+      ]
+    },
+    {
+      "name": "grave_crawler \u2022 Back plate L",
+      "vertices": 322,
+      "material": [
+        "Sepulchral \u2022 ancient ivory"
+      ]
+    },
+    {
+      "name": "grave_crawler \u2022 Back plate R",
+      "vertices": 322,
+      "material": [
+        "Sepulchral \u2022 ancient ivory"
+      ]
+    },
+    {
+      "name": "grave_crawler \u2022 Backward swept skull crest L0",
+      "vertices": 390,
+      "material": [
+        "Sepulchral \u2022 ancient ivory"
+      ]
+    },
+    {
+      "name": "grave_crawler \u2022 Backward swept skull crest L1",
+      "vertices": 390,
+      "material": [
+        "Sepulchral \u2022 ancient ivory"
+      ]
+    },
+    {
+      "name": "grave_crawler \u2022 Backward swept skull crest R0",
+      "vertices": 390,
+      "material": [
+        "Sepulchral \u2022 ancient ivory"
+      ]
+    },
+    {
+      "name": "grave_crawler \u2022 Backward swept skull crest R1",
+      "vertices": 390,
+      "material": [
+        "Sepulchral \u2022 ancient ivory"
+      ]
+    },
+    {
+      "name": "grave_crawler \u2022 Ball and socket hip joint L0",
+      "vertices": 244,
+      "material": [
+        "Sepulchral \u2022 ancient ivory"
+      ]
+    },
+    {
+      "name": "grave_crawler \u2022 Ball and socket hip joint L1",
+      "vertices": 244,
+      "material": [
+        "Sepulchral \u2022 ancient ivory"
+      ]
+    },
+    {
+      "name": "grave_crawler \u2022 Ball and socket hip joint L2",
+      "vertices": 244,
+      "material": [
+        "Sepulchral \u2022 ancient ivory"
+      ]
+    },
+    {
+      "name": "grave_crawler \u2022 Ball and socket hip joint R0",
+      "vertices": 244,
+      "material": [
+        "Sepulchral \u2022 ancient ivory"
+      ]
+    },
+    {
+      "name": "grave_crawler \u2022 Ball and socket hip joint R1",
+      "vertices": 244,
+      "material": [
+        "Sepulchral \u2022 ancient ivory"
+      ]
+    },
+    {
+      "name": "grave_crawler \u2022 Ball and socket hip joint R2",
+      "vertices": 244,
+      "material": [
+        "Sepulchral \u2022 ancient ivory"
+      ]
+    },
+    {
+      "name": "grave_crawler \u2022 Caudal pointed crest 0",
+      "vertices": 117,
+      "material": [
+        "Sepulchral \u2022 ancient ivory"
+      ]
+    },
+    {
+      "name": "grave_crawler \u2022 Caudal pointed crest 1",
+      "vertices": 117,
+      "material": [
+        "Sepulchral \u2022 ancient ivory"
+      ]
+    },
+    {
+      "name": "grave_crawler \u2022 Caudal pointed crest 10",
+      "vertices": 117,
+      "material": [
+        "Sepulchral \u2022 ancient ivory"
+      ]
+    },
+    {
+      "name": "grave_crawler \u2022 Caudal pointed crest 11",
+      "vertices": 117,
+      "material": [
+        "Sepulchral \u2022 ancient ivory"
+      ]
+    },
+    {
+      "name": "grave_crawler \u2022 Caudal pointed crest 2",
+      "vertices": 117,
+      "material": [
+        "Sepulchral \u2022 ancient ivory"
+      ]
+    },
+    {
+      "name": "grave_crawler \u2022 Caudal pointed crest 3",
+      "vertices": 117,
+      "material": [
+        "Sepulchral \u2022 ancient ivory"
+      ]
+    },
+    {
+      "name": "grave_crawler \u2022 Caudal pointed crest 4",
+      "vertices": 117,
+      "material": [
+        "Sepulchral \u2022 ancient ivory"
+      ]
+    },
+    {
+      "name": "grave_crawler \u2022 Caudal pointed crest 5",
+      "vertices": 117,
+      "material": [
+        "Sepulchral \u2022 ancient ivory"
+      ]
+    },
+    {
+      "name": "grave_crawler \u2022 Caudal pointed crest 6",
+      "vertices": 117,
+      "material": [
+        "Sepulchral \u2022 ancient ivory"
+      ]
+    },
+    {
+      "name": "grave_crawler \u2022 Caudal pointed crest 7",
+      "vertices": 117,
+      "material": [
+        "Sepulchral \u2022 ancient ivory"
+      ]
+    },
+    {
+      "name": "grave_crawler \u2022 Caudal pointed crest 8",
+      "vertices": 117,
+      "material": [
+        "Sepulchral \u2022 ancient ivory"
+      ]
+    },
+    {
+      "name": "grave_crawler \u2022 Caudal pointed crest 9",
+      "vertices": 117,
+      "material": [
+        "Sepulchral \u2022 ancient ivory"
+      ]
+    },
+    {
+      "name": "grave_crawler \u2022 Cervical tendon column",
+      "vertices": 1148,
+      "material": [
+        "Sepulchral \u2022 dark arthropod chitin"
+      ]
+    },
+    {
+      "name": "grave_crawler \u2022 Continuous axial dry sinew",
+      "vertices": 1736,
+      "material": [
+        "Sepulchral \u2022 dark arthropod chitin"
+      ]
+    },
+    {
+      "name": "grave_crawler \u2022 Curved primary claw L0",
+      "vertices": 234,
+      "material": [
+        "Sepulchral \u2022 ancient ivory"
+      ]
+    },
+    {
+      "name": "grave_crawler \u2022 Curved primary claw L1",
+      "vertices": 234,
+      "material": [
+        "Sepulchral \u2022 ancient ivory"
+      ]
+    },
+    {
+      "name": "grave_crawler \u2022 Curved primary claw L2",
+      "vertices": 234,
+      "material": [
+        "Sepulchral \u2022 ancient ivory"
+      ]
+    },
+    {
+      "name": "grave_crawler \u2022 Curved primary claw R0",
+      "vertices": 234,
+      "material": [
+        "Sepulchral \u2022 ancient ivory"
+      ]
+    },
+    {
+      "name": "grave_crawler \u2022 Curved primary claw R1",
+      "vertices": 234,
+      "material": [
+        "Sepulchral \u2022 ancient ivory"
+      ]
+    },
+    {
+      "name": "grave_crawler \u2022 Curved primary claw R2",
+      "vertices": 234,
+      "material": [
+        "Sepulchral \u2022 ancient ivory"
+      ]
+    },
+    {
+      "name": "grave_crawler \u2022 Deep orbital shadow cavity L",
+      "vertices": 524,
+      "material": [
+        "Sepulchral \u2022 occluded hollows"
+      ]
+    },
+    {
+      "name": "grave_crawler \u2022 Deep orbital shadow cavity R",
+      "vertices": 524,
+      "material": [
+        "Sepulchral \u2022 occluded hollows"
+      ]
+    },
+    {
+      "name": "grave_crawler \u2022 Dorsal vertebral centrum 0",
+      "vertices": 233,
+      "material": [
+        "Sepulchral \u2022 ancient ivory"
+      ]
+    },
+    {
+      "name": "grave_crawler \u2022 Dorsal vertebral centrum 1",
+      "vertices": 233,
+      "material": [
+        "Sepulchral \u2022 ancient ivory"
+      ]
+    },
+    {
+      "name": "grave_crawler \u2022 Dorsal vertebral centrum 10",
+      "vertices": 233,
+      "material": [
+        "Sepulchral \u2022 ancient ivory"
+      ]
+    },
+    {
+      "name": "grave_crawler \u2022 Dorsal vertebral centrum 11",
+      "vertices": 233,
+      "material": [
+        "Sepulchral \u2022 ancient ivory"
+      ]
+    },
+    {
+      "name": "grave_crawler \u2022 Dorsal vertebral centrum 2",
+      "vertices": 233,
+      "material": [
+        "Sepulchral \u2022 ancient ivory"
+      ]
+    },
+    {
+      "name": "grave_crawler \u2022 Dorsal vertebral centrum 3",
+      "vertices": 233,
+      "material": [
+        "Sepulchral \u2022 ancient ivory"
+      ]
+    },
+    {
+      "name": "grave_crawler \u2022 Dorsal vertebral centrum 4",
+      "vertices": 233,
+      "material": [
+        "Sepulchral \u2022 ancient ivory"
+      ]
+    },
+    {
+      "name": "grave_crawler \u2022 Dorsal vertebral centrum 5",
+      "vertices": 233,
+      "material": [
+        "Sepulchral \u2022 ancient ivory"
+      ]
+    },
+    {
+      "name": "grave_crawler \u2022 Dorsal vertebral centrum 6",
+      "vertices": 233,
+      "material": [
+        "Sepulchral \u2022 ancient ivory"
+      ]
+    },
+    {
+      "name": "grave_crawler \u2022 Dorsal vertebral centrum 7",
+      "vertices": 233,
+      "material": [
+        "Sepulchral \u2022 ancient ivory"
+      ]
+    },
+    {
+      "name": "grave_crawler \u2022 Dorsal vertebral centrum 8",
+      "vertices": 233,
+      "material": [
+        "Sepulchral \u2022 ancient ivory"
+      ]
+    },
+    {
+      "name": "grave_crawler \u2022 Dorsal vertebral centrum 9",
+      "vertices": 233,
+      "material": [
+        "Sepulchral \u2022 ancient ivory"
+      ]
+    },
+    {
+      "name": "grave_crawler \u2022 Dry knee binding L0",
+      "vertices": 120,
+      "material": [
+        "Sepulchral \u2022 dark arthropod chitin"
+      ]
+    },
+    {
+      "name": "grave_crawler \u2022 Dry knee binding L1",
+      "vertices": 120,
+      "material": [
+        "Sepulchral \u2022 dark arthropod chitin"
+      ]
+    },
+    {
+      "name": "grave_crawler \u2022 Dry knee binding L2",
+      "vertices": 120,
+      "material": [
+        "Sepulchral \u2022 dark arthropod chitin"
+      ]
+    },
+    {
+      "name": "grave_crawler \u2022 Dry knee binding R0",
+      "vertices": 120,
+      "material": [
+        "Sepulchral \u2022 dark arthropod chitin"
+      ]
+    },
+    {
+      "name": "grave_crawler \u2022 Dry knee binding R1",
+      "vertices": 120,
+      "material": [
+        "Sepulchral \u2022 dark arthropod chitin"
+      ]
+    },
+    {
+      "name": "grave_crawler \u2022 Dry knee binding R2",
+      "vertices": 120,
+      "material": [
+        "Sepulchral \u2022 dark arthropod chitin"
+      ]
+    },
+    {
+      "name": "grave_crawler \u2022 Exposed cervical collar 0",
+      "vertices": 228,
+      "material": [
+        "Sepulchral \u2022 ancient ivory"
+      ]
+    },
+    {
+      "name": "grave_crawler \u2022 Exposed cervical collar 1",
+      "vertices": 228,
+      "material": [
+        "Sepulchral \u2022 ancient ivory"
+      ]
+    },
+    {
+      "name": "grave_crawler \u2022 Exposed cervical collar 2",
+      "vertices": 228,
+      "material": [
+        "Sepulchral \u2022 ancient ivory"
+      ]
+    },
+    {
+      "name": "grave_crawler \u2022 Exposed cervical collar 3",
+      "vertices": 228,
+      "material": [
+        "Sepulchral \u2022 ancient ivory"
+      ]
+    },
+    {
+      "name": "grave_crawler \u2022 Exposed cervical collar 4",
+      "vertices": 228,
+      "material": [
+        "Sepulchral \u2022 ancient ivory"
+      ]
+    },
+    {
+      "name": "grave_crawler \u2022 Hooked opposing claw L0",
+      "vertices": 130,
+      "material": [
+        "Sepulchral \u2022 ancient ivory"
+      ]
+    },
+    {
+      "name": "grave_crawler \u2022 Hooked opposing claw L1",
+      "vertices": 130,
+      "material": [
+        "Sepulchral \u2022 ancient ivory"
+      ]
+    },
+    {
+      "name": "grave_crawler \u2022 Hooked opposing claw L2",
+      "vertices": 130,
+      "material": [
+        "Sepulchral \u2022 ancient ivory"
+      ]
+    },
+    {
+      "name": "grave_crawler \u2022 Hooked opposing claw R0",
+      "vertices": 130,
+      "material": [
+        "Sepulchral \u2022 ancient ivory"
+      ]
+    },
+    {
+      "name": "grave_crawler \u2022 Hooked opposing claw R1",
+      "vertices": 130,
+      "material": [
+        "Sepulchral \u2022 ancient ivory"
+      ]
+    },
+    {
+      "name": "grave_crawler \u2022 Hooked opposing claw R2",
+      "vertices": 130,
+      "material": [
+        "Sepulchral \u2022 ancient ivory"
+      ]
+    },
+    {
+      "name": "grave_crawler \u2022 Lateral independent splint bone L0",
+      "vertices": 160,
+      "material": [
+        "Sepulchral \u2022 ancient ivory"
+      ]
+    },
+    {
+      "name": "grave_crawler \u2022 Lateral independent splint bone L1",
+      "vertices": 160,
+      "material": [
+        "Sepulchral \u2022 ancient ivory"
+      ]
+    },
+    {
+      "name": "grave_crawler \u2022 Lateral independent splint bone L2",
+      "vertices": 160,
+      "material": [
+        "Sepulchral \u2022 ancient ivory"
+      ]
+    },
+    {
+      "name": "grave_crawler \u2022 Lateral independent splint bone R0",
+      "vertices": 160,
+      "material": [
+        "Sepulchral \u2022 ancient ivory"
+      ]
+    },
+    {
+      "name": "grave_crawler \u2022 Lateral independent splint bone R1",
+      "vertices": 160,
+      "material": [
+        "Sepulchral \u2022 ancient ivory"
+      ]
+    },
+    {
+      "name": "grave_crawler \u2022 Lateral independent splint bone R2",
+      "vertices": 160,
+      "material": [
+        "Sepulchral \u2022 ancient ivory"
+      ]
+    },
+    {
+      "name": "grave_crawler \u2022 Long curved tibial bone L0",
+      "vertices": 294,
+      "material": [
+        "Sepulchral \u2022 ancient ivory"
+      ]
+    },
+    {
+      "name": "grave_crawler \u2022 Long curved tibial bone L1",
+      "vertices": 294,
+      "material": [
+        "Sepulchral \u2022 ancient ivory"
+      ]
+    },
+    {
+      "name": "grave_crawler \u2022 Long curved tibial bone L2",
+      "vertices": 294,
+      "material": [
+        "Sepulchral \u2022 ancient ivory"
+      ]
+    },
+    {
+      "name": "grave_crawler \u2022 Long curved tibial bone R0",
+      "vertices": 294,
+      "material": [
+        "Sepulchral \u2022 ancient ivory"
+      ]
+    },
+    {
+      "name": "grave_crawler \u2022 Long curved tibial bone R1",
+      "vertices": 294,
+      "material": [
+        "Sepulchral \u2022 ancient ivory"
+      ]
+    },
+    {
+      "name": "grave_crawler \u2022 Long curved tibial bone R2",
+      "vertices": 294,
+      "material": [
+        "Sepulchral \u2022 ancient ivory"
+      ]
+    },
+    {
+      "name": "grave_crawler \u2022 Lower recurved fang L0",
+      "vertices": 140,
+      "material": [
+        "Sepulchral \u2022 ancient ivory"
+      ]
+    },
+    {
+      "name": "grave_crawler \u2022 Lower recurved fang L1",
+      "vertices": 140,
+      "material": [
+        "Sepulchral \u2022 ancient ivory"
+      ]
+    },
+    {
+      "name": "grave_crawler \u2022 Lower recurved fang L2",
+      "vertices": 140,
+      "material": [
+        "Sepulchral \u2022 ancient ivory"
+      ]
+    },
+    {
+      "name": "grave_crawler \u2022 Lower recurved fang L3",
+      "vertices": 140,
+      "material": [
+        "Sepulchral \u2022 ancient ivory"
+      ]
+    },
+    {
+      "name": "grave_crawler \u2022 Lower recurved fang R0",
+      "vertices": 140,
+      "material": [
+        "Sepulchral \u2022 ancient ivory"
+      ]
+    },
+    {
+      "name": "grave_crawler \u2022 Lower recurved fang R1",
+      "vertices": 140,
+      "material": [
+        "Sepulchral \u2022 ancient ivory"
+      ]
+    },
+    {
+      "name": "grave_crawler \u2022 Lower recurved fang R2",
+      "vertices": 140,
+      "material": [
+        "Sepulchral \u2022 ancient ivory"
+      ]
+    },
+    {
+      "name": "grave_crawler \u2022 Lower recurved fang R3",
+      "vertices": 140,
+      "material": [
+        "Sepulchral \u2022 ancient ivory"
+      ]
+    },
+    {
+      "name": "grave_crawler \u2022 Needle slender distal bone L0",
+      "vertices": 294,
+      "material": [
+        "Sepulchral \u2022 ancient ivory"
+      ]
+    },
+    {
+      "name": "grave_crawler \u2022 Needle slender distal bone L1",
+      "vertices": 294,
+      "material": [
+        "Sepulchral \u2022 ancient ivory"
+      ]
+    },
+    {
+      "name": "grave_crawler \u2022 Needle slender distal bone L2",
+      "vertices": 294,
+      "material": [
+        "Sepulchral \u2022 ancient ivory"
+      ]
+    },
+    {
+      "name": "grave_crawler \u2022 Needle slender distal bone R0",
+      "vertices": 294,
+      "material": [
+        "Sepulchral \u2022 ancient ivory"
+      ]
+    },
+    {
+      "name": "grave_crawler \u2022 Needle slender distal bone R1",
+      "vertices": 294,
+      "material": [
+        "Sepulchral \u2022 ancient ivory"
+      ]
+    },
+    {
+      "name": "grave_crawler \u2022 Needle slender distal bone R2",
+      "vertices": 294,
+      "material": [
+        "Sepulchral \u2022 ancient ivory"
+      ]
+    },
+    {
+      "name": "grave_crawler \u2022 Old restraint neck ring",
+      "vertices": 288,
+      "material": [
+        "Sepulchral \u2022 hand burnished bronze"
+      ]
+    },
+    {
+      "name": "grave_crawler \u2022 Open rib cage 0-1",
+      "vertices": 312,
+      "material": [
+        "Sepulchral \u2022 ancient ivory"
+      ]
+    },
+    {
+      "name": "grave_crawler \u2022 Open rib cage 01",
+      "vertices": 312,
+      "material": [
+        "Sepulchral \u2022 ancient ivory"
+      ]
+    },
+    {
+      "name": "grave_crawler \u2022 Open rib cage 1-1",
+      "vertices": 312,
+      "material": [
+        "Sepulchral \u2022 ancient ivory"
+      ]
+    },
+    {
+      "name": "grave_crawler \u2022 Open rib cage 11",
+      "vertices": 312,
+      "material": [
+        "Sepulchral \u2022 ancient ivory"
+      ]
+    },
+    {
+      "name": "grave_crawler \u2022 Open rib cage 2-1",
+      "vertices": 312,
+      "material": [
+        "Sepulchral \u2022 ancient ivory"
+      ]
+    },
+    {
+      "name": "grave_crawler \u2022 Open rib cage 21",
+      "vertices": 312,
+      "material": [
+        "Sepulchral \u2022 ancient ivory"
+      ]
+    },
+    {
+      "name": "grave_crawler \u2022 Open rib cage 3-1",
+      "vertices": 312,
+      "material": [
+        "Sepulchral \u2022 ancient ivory"
+      ]
+    },
+    {
+      "name": "grave_crawler \u2022 Open rib cage 31",
+      "vertices": 312,
+      "material": [
+        "Sepulchral \u2022 ancient ivory"
+      ]
+    },
+    {
+      "name": "grave_crawler \u2022 Open rib cage 4-1",
+      "vertices": 312,
+      "material": [
+        "Sepulchral \u2022 ancient ivory"
+      ]
+    },
+    {
+      "name": "grave_crawler \u2022 Open rib cage 41",
+      "vertices": 312,
+      "material": [
+        "Sepulchral \u2022 ancient ivory"
+      ]
+    },
+    {
+      "name": "grave_crawler \u2022 Open rib cage 5-1",
+      "vertices": 312,
+      "material": [
+        "Sepulchral \u2022 ancient ivory"
+      ]
+    },
+    {
+      "name": "grave_crawler \u2022 Open rib cage 51",
+      "vertices": 312,
+      "material": [
+        "Sepulchral \u2022 ancient ivory"
+      ]
+    },
+    {
+      "name": "grave_crawler \u2022 Open rib cage 6-1",
+      "vertices": 312,
+      "material": [
+        "Sepulchral \u2022 ancient ivory"
+      ]
+    },
+    {
+      "name": "grave_crawler \u2022 Open rib cage 61",
+      "vertices": 312,
+      "material": [
+        "Sepulchral \u2022 ancient ivory"
+      ]
+    },
+    {
+      "name": "grave_crawler \u2022 Open rib cage 7-1",
+      "vertices": 312,
+      "material": [
+        "Sepulchral \u2022 ancient ivory"
+      ]
+    },
+    {
+      "name": "grave_crawler \u2022 Open rib cage 71",
+      "vertices": 312,
+      "material": [
+        "Sepulchral \u2022 ancient ivory"
+      ]
+    },
+    {
+      "name": "grave_crawler \u2022 Open rib cage 8-1",
+      "vertices": 312,
+      "material": [
+        "Sepulchral \u2022 ancient ivory"
+      ]
+    },
+    {
+      "name": "grave_crawler \u2022 Open rib cage 81",
+      "vertices": 312,
+      "material": [
+        "Sepulchral \u2022 ancient ivory"
+      ]
+    },
+    {
+      "name": "grave_crawler \u2022 Open-looking cheek arch L",
+      "vertices": 392,
+      "material": [
+        "Sepulchral \u2022 ancient ivory"
+      ]
+    },
+    {
+      "name": "grave_crawler \u2022 Open-looking cheek arch R",
+      "vertices": 392,
+      "material": [
+        "Sepulchral \u2022 ancient ivory"
+      ]
+    },
+    {
+      "name": "grave_crawler \u2022 Scythe-like scapular ridge L",
+      "vertices": 375,
+      "material": [
+        "Sepulchral \u2022 ancient ivory"
+      ]
+    },
+    {
+      "name": "grave_crawler \u2022 Scythe-like scapular ridge R",
+      "vertices": 375,
+      "material": [
+        "Sepulchral \u2022 ancient ivory"
+      ]
+    },
+    {
+      "name": "grave_crawler \u2022 Segmented caudal vertebra 0",
+      "vertices": 182,
+      "material": [
+        "Sepulchral \u2022 ancient ivory"
+      ]
+    },
+    {
+      "name": "grave_crawler \u2022 Segmented caudal vertebra 1",
+      "vertices": 182,
+      "material": [
+        "Sepulchral \u2022 ancient ivory"
+      ]
+    },
+    {
+      "name": "grave_crawler \u2022 Segmented caudal vertebra 10",
+      "vertices": 182,
+      "material": [
+        "Sepulchral \u2022 ancient ivory"
+      ]
+    },
+    {
+      "name": "grave_crawler \u2022 Segmented caudal vertebra 11",
+      "vertices": 182,
+      "material": [
+        "Sepulchral \u2022 ancient ivory"
+      ]
+    },
+    {
+      "name": "grave_crawler \u2022 Segmented caudal vertebra 2",
+      "vertices": 182,
+      "material": [
+        "Sepulchral \u2022 ancient ivory"
+      ]
+    },
+    {
+      "name": "grave_crawler \u2022 Segmented caudal vertebra 3",
+      "vertices": 182,
+      "material": [
+        "Sepulchral \u2022 ancient ivory"
+      ]
+    },
+    {
+      "name": "grave_crawler \u2022 Segmented caudal vertebra 4",
+      "vertices": 182,
+      "material": [
+        "Sepulchral \u2022 ancient ivory"
+      ]
+    },
+    {
+      "name": "grave_crawler \u2022 Segmented caudal vertebra 5",
+      "vertices": 182,
+      "material": [
+        "Sepulchral \u2022 ancient ivory"
+      ]
+    },
+    {
+      "name": "grave_crawler \u2022 Segmented caudal vertebra 6",
+      "vertices": 182,
+      "material": [
+        "Sepulchral \u2022 ancient ivory"
+      ]
+    },
+    {
+      "name": "grave_crawler \u2022 Segmented caudal vertebra 7",
+      "vertices": 182,
+      "material": [
+        "Sepulchral \u2022 ancient ivory"
+      ]
+    },
+    {
+      "name": "grave_crawler \u2022 Segmented caudal vertebra 8",
+      "vertices": 182,
+      "material": [
+        "Sepulchral \u2022 ancient ivory"
+      ]
+    },
+    {
+      "name": "grave_crawler \u2022 Segmented caudal vertebra 9",
+      "vertices": 182,
+      "material": [
+        "Sepulchral \u2022 ancient ivory"
+      ]
+    },
+    {
+      "name": "grave_crawler \u2022 Sharp knee articulation L0",
+      "vertices": 244,
+      "material": [
+        "Sepulchral \u2022 ancient ivory"
+      ]
+    },
+    {
+      "name": "grave_crawler \u2022 Sharp knee articulation L1",
+      "vertices": 244,
+      "material": [
+        "Sepulchral \u2022 ancient ivory"
+      ]
+    },
+    {
+      "name": "grave_crawler \u2022 Sharp knee articulation L2",
+      "vertices": 244,
+      "material": [
+        "Sepulchral \u2022 ancient ivory"
+      ]
+    },
+    {
+      "name": "grave_crawler \u2022 Sharp knee articulation R0",
+      "vertices": 244,
+      "material": [
+        "Sepulchral \u2022 ancient ivory"
+      ]
+    },
+    {
+      "name": "grave_crawler \u2022 Sharp knee articulation R1",
+      "vertices": 244,
+      "material": [
+        "Sepulchral \u2022 ancient ivory"
+      ]
+    },
+    {
+      "name": "grave_crawler \u2022 Sharp knee articulation R2",
+      "vertices": 244,
+      "material": [
+        "Sepulchral \u2022 ancient ivory"
+      ]
+    },
+    {
+      "name": "grave_crawler \u2022 Sweeping femur L0",
+      "vertices": 294,
+      "material": [
+        "Sepulchral \u2022 ancient ivory"
+      ]
+    },
+    {
+      "name": "grave_crawler \u2022 Sweeping femur L1",
+      "vertices": 294,
+      "material": [
+        "Sepulchral \u2022 ancient ivory"
+      ]
+    },
+    {
+      "name": "grave_crawler \u2022 Sweeping femur L2",
+      "vertices": 294,
+      "material": [
+        "Sepulchral \u2022 ancient ivory"
+      ]
+    },
+    {
+      "name": "grave_crawler \u2022 Sweeping femur R0",
+      "vertices": 294,
+      "material": [
+        "Sepulchral \u2022 ancient ivory"
+      ]
+    },
+    {
+      "name": "grave_crawler \u2022 Sweeping femur R1",
+      "vertices": 294,
+      "material": [
+        "Sepulchral \u2022 ancient ivory"
+      ]
+    },
+    {
+      "name": "grave_crawler \u2022 Sweeping femur R2",
+      "vertices": 294,
+      "material": [
+        "Sepulchral \u2022 ancient ivory"
+      ]
+    },
+    {
+      "name": "grave_crawler \u2022 Tail dorsal sinew",
+      "vertices": 624,
+      "material": [
+        "Sepulchral \u2022 dark arthropod chitin"
+      ]
+    },
+    {
+      "name": "grave_crawler \u2022 Tall asymmetric pointed spinous process 0",
+      "vertices": 176,
+      "material": [
+        "Sepulchral \u2022 ancient ivory"
+      ]
+    },
+    {
+      "name": "grave_crawler \u2022 Tall asymmetric pointed spinous process 1",
+      "vertices": 176,
+      "material": [
+        "Sepulchral \u2022 ancient ivory"
+      ]
+    },
+    {
+      "name": "grave_crawler \u2022 Tall asymmetric pointed spinous process 10",
+      "vertices": 176,
+      "material": [
+        "Sepulchral \u2022 ancient ivory"
+      ]
+    },
+    {
+      "name": "grave_crawler \u2022 Tall asymmetric pointed spinous process 11",
+      "vertices": 176,
+      "material": [
+        "Sepulchral \u2022 ancient ivory"
+      ]
+    },
+    {
+      "name": "grave_crawler \u2022 Tall asymmetric pointed spinous process 2",
+      "vertices": 176,
+      "material": [
+        "Sepulchral \u2022 ancient ivory"
+      ]
+    },
+    {
+      "name": "grave_crawler \u2022 Tall asymmetric pointed spinous process 3",
+      "vertices": 176,
+      "material": [
+        "Sepulchral \u2022 ancient ivory"
+      ]
+    },
+    {
+      "name": "grave_crawler \u2022 Tall asymmetric pointed spinous process 4",
+      "vertices": 176,
+      "material": [
+        "Sepulchral \u2022 ancient ivory"
+      ]
+    },
+    {
+      "name": "grave_crawler \u2022 Tall asymmetric pointed spinous process 5",
+      "vertices": 176,
+      "material": [
+        "Sepulchral \u2022 ancient ivory"
+      ]
+    },
+    {
+      "name": "grave_crawler \u2022 Tall asymmetric pointed spinous process 6",
+      "vertices": 176,
+      "material": [
+        "Sepulchral \u2022 ancient ivory"
+      ]
+    },
+    {
+      "name": "grave_crawler \u2022 Tall asymmetric pointed spinous process 7",
+      "vertices": 176,
+      "material": [
+        "Sepulchral \u2022 ancient ivory"
+      ]
+    },
+    {
+      "name": "grave_crawler \u2022 Tall asymmetric pointed spinous process 8",
+      "vertices": 176,
+      "material": [
+        "Sepulchral \u2022 ancient ivory"
+      ]
+    },
+    {
+      "name": "grave_crawler \u2022 Tall asymmetric pointed spinous process 9",
+      "vertices": 176,
+      "material": [
+        "Sepulchral \u2022 ancient ivory"
+      ]
+    },
+    {
+      "name": "grave_crawler \u2022 Torn side shoulder textile",
+      "vertices": 884,
+      "material": [
+        "Sepulchral \u2022 funerary woven shroud"
+      ]
+    },
+    {
+      "name": "grave_crawler \u2022 Underside keel and sternum",
+      "vertices": 495,
+      "material": [
+        "Sepulchral \u2022 ancient ivory"
+      ]
+    },
+    {
+      "name": "grave_crawler \u2022 Upper recurved fang L0",
+      "vertices": 176,
+      "material": [
+        "Sepulchral \u2022 ancient ivory"
+      ]
+    },
+    {
+      "name": "grave_crawler \u2022 Upper recurved fang L1",
+      "vertices": 176,
+      "material": [
+        "Sepulchral \u2022 ancient ivory"
+      ]
+    },
+    {
+      "name": "grave_crawler \u2022 Upper recurved fang L2",
+      "vertices": 176,
+      "material": [
+        "Sepulchral \u2022 ancient ivory"
+      ]
+    },
+    {
+      "name": "grave_crawler \u2022 Upper recurved fang L3",
+      "vertices": 176,
+      "material": [
+        "Sepulchral \u2022 ancient ivory"
+      ]
+    },
+    {
+      "name": "grave_crawler \u2022 Upper recurved fang R0",
+      "vertices": 176,
+      "material": [
+        "Sepulchral \u2022 ancient ivory"
+      ]
+    },
+    {
+      "name": "grave_crawler \u2022 Upper recurved fang R1",
+      "vertices": 176,
+      "material": [
+        "Sepulchral \u2022 ancient ivory"
+      ]
+    },
+    {
+      "name": "grave_crawler \u2022 Upper recurved fang R2",
+      "vertices": 176,
+      "material": [
+        "Sepulchral \u2022 ancient ivory"
+      ]
+    },
+    {
+      "name": "grave_crawler \u2022 Upper recurved fang R3",
+      "vertices": 176,
+      "material": [
+        "Sepulchral \u2022 ancient ivory"
+      ]
+    },
+    {
+      "name": "grave_crawler \u2022 Violet glowing recessed orb L",
+      "vertices": 418,
+      "material": [
+        "Sepulchral \u2022 small soul light"
+      ]
+    },
+    {
+      "name": "grave_crawler \u2022 Violet glowing recessed orb R",
+      "vertices": 418,
+      "material": [
+        "Sepulchral \u2022 small soul light"
+      ]
+    }
+  ],
+  "grave_moth": [
+    {
+      "name": "grave_moth \u2022 Abdominal scale ridge 0",
+      "vertices": 296,
+      "material": [
+        "Sepulchral \u2022 moth dust scales"
+      ]
+    },
+    {
+      "name": "grave_moth \u2022 Abdominal scale ridge 1",
+      "vertices": 296,
+      "material": [
+        "Sepulchral \u2022 moth dust scales"
+      ]
+    },
+    {
+      "name": "grave_moth \u2022 Abdominal scale ridge 2",
+      "vertices": 296,
+      "material": [
+        "Sepulchral \u2022 moth dust scales"
+      ]
+    },
+    {
+      "name": "grave_moth \u2022 Abdominal scale ridge 3",
+      "vertices": 296,
+      "material": [
+        "Sepulchral \u2022 moth dust scales"
+      ]
+    },
+    {
+      "name": "grave_moth \u2022 Abdominal scale ridge 4",
+      "vertices": 296,
+      "material": [
+        "Sepulchral \u2022 moth dust scales"
+      ]
+    },
+    {
+      "name": "grave_moth \u2022 Abdominal scale ridge 5",
+      "vertices": 296,
+      "material": [
+        "Sepulchral \u2022 moth dust scales"
+      ]
+    },
+    {
+      "name": "grave_moth \u2022 Compound eye with subtle repeated facets L",
+      "vertices": 1178,
+      "material": [
+        "Sepulchral \u2022 lustrous eye"
+      ]
+    },
+    {
+      "name": "grave_moth \u2022 Compound eye with subtle repeated facets R",
+      "vertices": 1178,
+      "material": [
+        "Sepulchral \u2022 lustrous eye"
+      ]
+    },
+    {
+      "name": "grave_moth \u2022 Coxa and sculpted articulated femur L0",
+      "vertices": 360,
+      "material": [
+        "Sepulchral \u2022 dark arthropod chitin"
+      ]
+    },
+    {
+      "name": "grave_moth \u2022 Coxa and sculpted articulated femur L1",
+      "vertices": 360,
+      "material": [
+        "Sepulchral \u2022 dark arthropod chitin"
+      ]
+    },
+    {
+      "name": "grave_moth \u2022 Coxa and sculpted articulated femur L2",
+      "vertices": 360,
+      "material": [
+        "Sepulchral \u2022 dark arthropod chitin"
+      ]
+    },
+    {
+      "name": "grave_moth \u2022 Coxa and sculpted articulated femur R0",
+      "vertices": 360,
+      "material": [
+        "Sepulchral \u2022 dark arthropod chitin"
+      ]
+    },
+    {
+      "name": "grave_moth \u2022 Coxa and sculpted articulated femur R1",
+      "vertices": 360,
+      "material": [
+        "Sepulchral \u2022 dark arthropod chitin"
+      ]
+    },
+    {
+      "name": "grave_moth \u2022 Coxa and sculpted articulated femur R2",
+      "vertices": 360,
+      "material": [
+        "Sepulchral \u2022 dark arthropod chitin"
+      ]
+    },
+    {
+      "name": "grave_moth \u2022 Curving tarsal hooked claws L0",
+      "vertices": 168,
+      "material": [
+        "Sepulchral \u2022 dark arthropod chitin"
+      ]
+    },
+    {
+      "name": "grave_moth \u2022 Curving tarsal hooked claws L1",
+      "vertices": 168,
+      "material": [
+        "Sepulchral \u2022 dark arthropod chitin"
+      ]
+    },
+    {
+      "name": "grave_moth \u2022 Curving tarsal hooked claws L2",
+      "vertices": 168,
+      "material": [
+        "Sepulchral \u2022 dark arthropod chitin"
+      ]
+    },
+    {
+      "name": "grave_moth \u2022 Curving tarsal hooked claws R0",
+      "vertices": 168,
+      "material": [
+        "Sepulchral \u2022 dark arthropod chitin"
+      ]
+    },
+    {
+      "name": "grave_moth \u2022 Curving tarsal hooked claws R1",
+      "vertices": 168,
+      "material": [
+        "Sepulchral \u2022 dark arthropod chitin"
+      ]
+    },
+    {
+      "name": "grave_moth \u2022 Curving tarsal hooked claws R2",
+      "vertices": 168,
+      "material": [
+        "Sepulchral \u2022 dark arthropod chitin"
+      ]
+    },
+    {
+      "name": "grave_moth \u2022 Distinct head capsule",
+      "vertices": 738,
+      "material": [
+        "Sepulchral \u2022 dark arthropod chitin"
+      ]
+    },
+    {
+      "name": "grave_moth \u2022 Feathery antenna support L",
+      "vertices": 360,
+      "material": [
+        "Sepulchral \u2022 dark arthropod chitin"
+      ]
+    },
+    {
+      "name": "grave_moth \u2022 Feathery antenna support R",
+      "vertices": 360,
+      "material": [
+        "Sepulchral \u2022 dark arthropod chitin"
+      ]
+    },
+    {
+      "name": "grave_moth \u2022 Furry thorax",
+      "vertices": 1558,
+      "material": [
+        "Sepulchral \u2022 moth dust scales"
+      ]
+    },
+    {
+      "name": "grave_moth \u2022 Individual chest ruff tuft 0",
+      "vertices": 112,
+      "material": [
+        "Sepulchral \u2022 moth dust scales"
+      ]
+    },
+    {
+      "name": "grave_moth \u2022 Individual chest ruff tuft 1",
+      "vertices": 112,
+      "material": [
+        "Sepulchral \u2022 moth dust scales"
+      ]
+    },
+    {
+      "name": "grave_moth \u2022 Individual chest ruff tuft 10",
+      "vertices": 112,
+      "material": [
+        "Sepulchral \u2022 moth dust scales"
+      ]
+    },
+    {
+      "name": "grave_moth \u2022 Individual chest ruff tuft 11",
+      "vertices": 112,
+      "material": [
+        "Sepulchral \u2022 moth dust scales"
+      ]
+    },
+    {
+      "name": "grave_moth \u2022 Individual chest ruff tuft 12",
+      "vertices": 112,
+      "material": [
+        "Sepulchral \u2022 moth dust scales"
+      ]
+    },
+    {
+      "name": "grave_moth \u2022 Individual chest ruff tuft 13",
+      "vertices": 112,
+      "material": [
+        "Sepulchral \u2022 moth dust scales"
+      ]
+    },
+    {
+      "name": "grave_moth \u2022 Individual chest ruff tuft 14",
+      "vertices": 112,
+      "material": [
+        "Sepulchral \u2022 moth dust scales"
+      ]
+    },
+    {
+      "name": "grave_moth \u2022 Individual chest ruff tuft 15",
+      "vertices": 112,
+      "material": [
+        "Sepulchral \u2022 moth dust scales"
+      ]
+    },
+    {
+      "name": "grave_moth \u2022 Individual chest ruff tuft 16",
+      "vertices": 112,
+      "material": [
+        "Sepulchral \u2022 moth dust scales"
+      ]
+    },
+    {
+      "name": "grave_moth \u2022 Individual chest ruff tuft 17",
+      "vertices": 112,
+      "material": [
+        "Sepulchral \u2022 moth dust scales"
+      ]
+    },
+    {
+      "name": "grave_moth \u2022 Individual chest ruff tuft 18",
+      "vertices": 112,
+      "material": [
+        "Sepulchral \u2022 moth dust scales"
+      ]
+    },
+    {
+      "name": "grave_moth \u2022 Individual chest ruff tuft 19",
+      "vertices": 112,
+      "material": [
+        "Sepulchral \u2022 moth dust scales"
+      ]
+    },
+    {
+      "name": "grave_moth \u2022 Individual chest ruff tuft 2",
+      "vertices": 112,
+      "material": [
+        "Sepulchral \u2022 moth dust scales"
+      ]
+    },
+    {
+      "name": "grave_moth \u2022 Individual chest ruff tuft 20",
+      "vertices": 112,
+      "material": [
+        "Sepulchral \u2022 moth dust scales"
+      ]
+    },
+    {
+      "name": "grave_moth \u2022 Individual chest ruff tuft 21",
+      "vertices": 112,
+      "material": [
+        "Sepulchral \u2022 moth dust scales"
+      ]
+    },
+    {
+      "name": "grave_moth \u2022 Individual chest ruff tuft 22",
+      "vertices": 112,
+      "material": [
+        "Sepulchral \u2022 moth dust scales"
+      ]
+    },
+    {
+      "name": "grave_moth \u2022 Individual chest ruff tuft 23",
+      "vertices": 112,
+      "material": [
+        "Sepulchral \u2022 moth dust scales"
+      ]
+    },
+    {
+      "name": "grave_moth \u2022 Individual chest ruff tuft 24",
+      "vertices": 112,
+      "material": [
+        "Sepulchral \u2022 moth dust scales"
+      ]
+    },
+    {
+      "name": "grave_moth \u2022 Individual chest ruff tuft 25",
+      "vertices": 112,
+      "material": [
+        "Sepulchral \u2022 moth dust scales"
+      ]
+    },
+    {
+      "name": "grave_moth \u2022 Individual chest ruff tuft 26",
+      "vertices": 112,
+      "material": [
+        "Sepulchral \u2022 moth dust scales"
+      ]
+    },
+    {
+      "name": "grave_moth \u2022 Individual chest ruff tuft 27",
+      "vertices": 112,
+      "material": [
+        "Sepulchral \u2022 moth dust scales"
+      ]
+    },
+    {
+      "name": "grave_moth \u2022 Individual chest ruff tuft 28",
+      "vertices": 112,
+      "material": [
+        "Sepulchral \u2022 moth dust scales"
+      ]
+    },
+    {
+      "name": "grave_moth \u2022 Individual chest ruff tuft 29",
+      "vertices": 112,
+      "material": [
+        "Sepulchral \u2022 moth dust scales"
+      ]
+    },
+    {
+      "name": "grave_moth \u2022 Individual chest ruff tuft 3",
+      "vertices": 112,
+      "material": [
+        "Sepulchral \u2022 moth dust scales"
+      ]
+    },
+    {
+      "name": "grave_moth \u2022 Individual chest ruff tuft 30",
+      "vertices": 112,
+      "material": [
+        "Sepulchral \u2022 moth dust scales"
+      ]
+    },
+    {
+      "name": "grave_moth \u2022 Individual chest ruff tuft 31",
+      "vertices": 112,
+      "material": [
+        "Sepulchral \u2022 moth dust scales"
+      ]
+    },
+    {
+      "name": "grave_moth \u2022 Individual chest ruff tuft 4",
+      "vertices": 112,
+      "material": [
+        "Sepulchral \u2022 moth dust scales"
+      ]
+    },
+    {
+      "name": "grave_moth \u2022 Individual chest ruff tuft 5",
+      "vertices": 112,
+      "material": [
+        "Sepulchral \u2022 moth dust scales"
+      ]
+    },
+    {
+      "name": "grave_moth \u2022 Individual chest ruff tuft 6",
+      "vertices": 112,
+      "material": [
+        "Sepulchral \u2022 moth dust scales"
+      ]
+    },
+    {
+      "name": "grave_moth \u2022 Individual chest ruff tuft 7",
+      "vertices": 112,
+      "material": [
+        "Sepulchral \u2022 moth dust scales"
+      ]
+    },
+    {
+      "name": "grave_moth \u2022 Individual chest ruff tuft 8",
+      "vertices": 112,
+      "material": [
+        "Sepulchral \u2022 moth dust scales"
+      ]
+    },
+    {
+      "name": "grave_moth \u2022 Individual chest ruff tuft 9",
+      "vertices": 112,
+      "material": [
+        "Sepulchral \u2022 moth dust scales"
+      ]
+    },
+    {
+      "name": "grave_moth \u2022 Individually sculpted veined wing LB",
+      "vertices": 4464,
+      "material": [
+        "Sepulchral \u2022 moth dust scales"
+      ]
+    },
+    {
+      "name": "grave_moth \u2022 Individually sculpted veined wing LF",
+      "vertices": 4464,
+      "material": [
+        "Sepulchral \u2022 moth dust scales"
+      ]
+    },
+    {
+      "name": "grave_moth \u2022 Individually sculpted veined wing RB",
+      "vertices": 4464,
+      "material": [
+        "Sepulchral \u2022 moth dust scales"
+      ]
+    },
+    {
+      "name": "grave_moth \u2022 Individually sculpted veined wing RF",
+      "vertices": 4464,
+      "material": [
+        "Sepulchral \u2022 moth dust scales"
+      ]
+    },
+    {
+      "name": "grave_moth \u2022 Knee gliding joint L0",
+      "vertices": 164,
+      "material": [
+        "Sepulchral \u2022 dark arthropod chitin"
+      ]
+    },
+    {
+      "name": "grave_moth \u2022 Knee gliding joint L1",
+      "vertices": 164,
+      "material": [
+        "Sepulchral \u2022 dark arthropod chitin"
+      ]
+    },
+    {
+      "name": "grave_moth \u2022 Knee gliding joint L2",
+      "vertices": 164,
+      "material": [
+        "Sepulchral \u2022 dark arthropod chitin"
+      ]
+    },
+    {
+      "name": "grave_moth \u2022 Knee gliding joint R0",
+      "vertices": 164,
+      "material": [
+        "Sepulchral \u2022 dark arthropod chitin"
+      ]
+    },
+    {
+      "name": "grave_moth \u2022 Knee gliding joint R1",
+      "vertices": 164,
+      "material": [
+        "Sepulchral \u2022 dark arthropod chitin"
+      ]
+    },
+    {
+      "name": "grave_moth \u2022 Knee gliding joint R2",
+      "vertices": 164,
+      "material": [
+        "Sepulchral \u2022 dark arthropod chitin"
+      ]
+    },
+    {
+      "name": "grave_moth \u2022 Lustre of moth compound eye L",
+      "vertices": 262,
+      "material": [
+        "Sepulchral \u2022 lustrous eye"
+      ]
+    },
+    {
+      "name": "grave_moth \u2022 Lustre of moth compound eye R",
+      "vertices": 262,
+      "material": [
+        "Sepulchral \u2022 lustrous eye"
+      ]
+    },
+    {
+      "name": "grave_moth \u2022 Pale wing vein LB0",
+      "vertices": 224,
+      "material": [
+        "Sepulchral \u2022 moth dust scales"
+      ]
+    },
+    {
+      "name": "grave_moth \u2022 Pale wing vein LB1",
+      "vertices": 224,
+      "material": [
+        "Sepulchral \u2022 moth dust scales"
+      ]
+    },
+    {
+      "name": "grave_moth \u2022 Pale wing vein LB2",
+      "vertices": 224,
+      "material": [
+        "Sepulchral \u2022 moth dust scales"
+      ]
+    },
+    {
+      "name": "grave_moth \u2022 Pale wing vein LB3",
+      "vertices": 224,
+      "material": [
+        "Sepulchral \u2022 moth dust scales"
+      ]
+    },
+    {
+      "name": "grave_moth \u2022 Pale wing vein LB4",
+      "vertices": 224,
+      "material": [
+        "Sepulchral \u2022 moth dust scales"
+      ]
+    },
+    {
+      "name": "grave_moth \u2022 Pale wing vein LB5",
+      "vertices": 224,
+      "material": [
+        "Sepulchral \u2022 moth dust scales"
+      ]
+    },
+    {
+      "name": "grave_moth \u2022 Pale wing vein LB6",
+      "vertices": 224,
+      "material": [
+        "Sepulchral \u2022 moth dust scales"
+      ]
+    },
+    {
+      "name": "grave_moth \u2022 Pale wing vein LF0",
+      "vertices": 224,
+      "material": [
+        "Sepulchral \u2022 moth dust scales"
+      ]
+    },
+    {
+      "name": "grave_moth \u2022 Pale wing vein LF1",
+      "vertices": 224,
+      "material": [
+        "Sepulchral \u2022 moth dust scales"
+      ]
+    },
+    {
+      "name": "grave_moth \u2022 Pale wing vein LF2",
+      "vertices": 224,
+      "material": [
+        "Sepulchral \u2022 moth dust scales"
+      ]
+    },
+    {
+      "name": "grave_moth \u2022 Pale wing vein LF3",
+      "vertices": 224,
+      "material": [
+        "Sepulchral \u2022 moth dust scales"
+      ]
+    },
+    {
+      "name": "grave_moth \u2022 Pale wing vein LF4",
+      "vertices": 224,
+      "material": [
+        "Sepulchral \u2022 moth dust scales"
+      ]
+    },
+    {
+      "name": "grave_moth \u2022 Pale wing vein LF5",
+      "vertices": 224,
+      "material": [
+        "Sepulchral \u2022 moth dust scales"
+      ]
+    },
+    {
+      "name": "grave_moth \u2022 Pale wing vein LF6",
+      "vertices": 224,
+      "material": [
+        "Sepulchral \u2022 moth dust scales"
+      ]
+    },
+    {
+      "name": "grave_moth \u2022 Pale wing vein RB0",
+      "vertices": 224,
+      "material": [
+        "Sepulchral \u2022 moth dust scales"
+      ]
+    },
+    {
+      "name": "grave_moth \u2022 Pale wing vein RB1",
+      "vertices": 224,
+      "material": [
+        "Sepulchral \u2022 moth dust scales"
+      ]
+    },
+    {
+      "name": "grave_moth \u2022 Pale wing vein RB2",
+      "vertices": 224,
+      "material": [
+        "Sepulchral \u2022 moth dust scales"
+      ]
+    },
+    {
+      "name": "grave_moth \u2022 Pale wing vein RB3",
+      "vertices": 224,
+      "material": [
+        "Sepulchral \u2022 moth dust scales"
+      ]
+    },
+    {
+      "name": "grave_moth \u2022 Pale wing vein RB4",
+      "vertices": 224,
+      "material": [
+        "Sepulchral \u2022 moth dust scales"
+      ]
+    },
+    {
+      "name": "grave_moth \u2022 Pale wing vein RB5",
+      "vertices": 224,
+      "material": [
+        "Sepulchral \u2022 moth dust scales"
+      ]
+    },
+    {
+      "name": "grave_moth \u2022 Pale wing vein RB6",
+      "vertices": 224,
+      "material": [
+        "Sepulchral \u2022 moth dust scales"
+      ]
+    },
+    {
+      "name": "grave_moth \u2022 Pale wing vein RF0",
+      "vertices": 224,
+      "material": [
+        "Sepulchral \u2022 moth dust scales"
+      ]
+    },
+    {
+      "name": "grave_moth \u2022 Pale wing vein RF1",
+      "vertices": 224,
+      "material": [
+        "Sepulchral \u2022 moth dust scales"
+      ]
+    },
+    {
+      "name": "grave_moth \u2022 Pale wing vein RF2",
+      "vertices": 224,
+      "material": [
+        "Sepulchral \u2022 moth dust scales"
+      ]
+    },
+    {
+      "name": "grave_moth \u2022 Pale wing vein RF3",
+      "vertices": 224,
+      "material": [
+        "Sepulchral \u2022 moth dust scales"
+      ]
+    },
+    {
+      "name": "grave_moth \u2022 Pale wing vein RF4",
+      "vertices": 224,
+      "material": [
+        "Sepulchral \u2022 moth dust scales"
+      ]
+    },
+    {
+      "name": "grave_moth \u2022 Pale wing vein RF5",
+      "vertices": 224,
+      "material": [
+        "Sepulchral \u2022 moth dust scales"
+      ]
+    },
+    {
+      "name": "grave_moth \u2022 Pale wing vein RF6",
+      "vertices": 224,
+      "material": [
+        "Sepulchral \u2022 moth dust scales"
+      ]
+    },
+    {
+      "name": "grave_moth \u2022 Shaped tibial section L0",
+      "vertices": 294,
+      "material": [
+        "Sepulchral \u2022 dark arthropod chitin"
+      ]
+    },
+    {
+      "name": "grave_moth \u2022 Shaped tibial section L1",
+      "vertices": 294,
+      "material": [
+        "Sepulchral \u2022 dark arthropod chitin"
+      ]
+    },
+    {
+      "name": "grave_moth \u2022 Shaped tibial section L2",
+      "vertices": 294,
+      "material": [
+        "Sepulchral \u2022 dark arthropod chitin"
+      ]
+    },
+    {
+      "name": "grave_moth \u2022 Shaped tibial section R0",
+      "vertices": 294,
+      "material": [
+        "Sepulchral \u2022 dark arthropod chitin"
+      ]
+    },
+    {
+      "name": "grave_moth \u2022 Shaped tibial section R1",
+      "vertices": 294,
+      "material": [
+        "Sepulchral \u2022 dark arthropod chitin"
+      ]
+    },
+    {
+      "name": "grave_moth \u2022 Shaped tibial section R2",
+      "vertices": 294,
+      "material": [
+        "Sepulchral \u2022 dark arthropod chitin"
+      ]
+    },
+    {
+      "name": "grave_moth \u2022 Soft feathered orbital brow L",
+      "vertices": 247,
+      "material": [
+        "Sepulchral \u2022 moth dust scales"
+      ]
+    },
+    {
+      "name": "grave_moth \u2022 Soft feathered orbital brow R",
+      "vertices": 247,
+      "material": [
+        "Sepulchral \u2022 moth dust scales"
+      ]
+    },
+    {
+      "name": "grave_moth \u2022 Tapered gently segmented abdomen",
+      "vertices": 1496,
+      "material": [
+        "Sepulchral \u2022 moth dust scales"
+      ]
+    },
+    {
+      "name": "grave_moth \u2022 True paired antenna filament L0-1",
+      "vertices": 60,
+      "material": [
+        "Sepulchral \u2022 moth dust scales"
+      ]
+    },
+    {
+      "name": "grave_moth \u2022 True paired antenna filament L01",
+      "vertices": 60,
+      "material": [
+        "Sepulchral \u2022 moth dust scales"
+      ]
+    },
+    {
+      "name": "grave_moth \u2022 True paired antenna filament L1-1",
+      "vertices": 60,
+      "material": [
+        "Sepulchral \u2022 moth dust scales"
+      ]
+    },
+    {
+      "name": "grave_moth \u2022 True paired antenna filament L11",
+      "vertices": 60,
+      "material": [
+        "Sepulchral \u2022 moth dust scales"
+      ]
+    },
+    {
+      "name": "grave_moth \u2022 True paired antenna filament L2-1",
+      "vertices": 60,
+      "material": [
+        "Sepulchral \u2022 moth dust scales"
+      ]
+    },
+    {
+      "name": "grave_moth \u2022 True paired antenna filament L21",
+      "vertices": 60,
+      "material": [
+        "Sepulchral \u2022 moth dust scales"
+      ]
+    },
+    {
+      "name": "grave_moth \u2022 True paired antenna filament L3-1",
+      "vertices": 60,
+      "material": [
+        "Sepulchral \u2022 moth dust scales"
+      ]
+    },
+    {
+      "name": "grave_moth \u2022 True paired antenna filament L31",
+      "vertices": 60,
+      "material": [
+        "Sepulchral \u2022 moth dust scales"
+      ]
+    },
+    {
+      "name": "grave_moth \u2022 True paired antenna filament L4-1",
+      "vertices": 60,
+      "material": [
+        "Sepulchral \u2022 moth dust scales"
+      ]
+    },
+    {
+      "name": "grave_moth \u2022 True paired antenna filament L41",
+      "vertices": 60,
+      "material": [
+        "Sepulchral \u2022 moth dust scales"
+      ]
+    },
+    {
+      "name": "grave_moth \u2022 True paired antenna filament L5-1",
+      "vertices": 60,
+      "material": [
+        "Sepulchral \u2022 moth dust scales"
+      ]
+    },
+    {
+      "name": "grave_moth \u2022 True paired antenna filament L51",
+      "vertices": 60,
+      "material": [
+        "Sepulchral \u2022 moth dust scales"
+      ]
+    },
+    {
+      "name": "grave_moth \u2022 True paired antenna filament L6-1",
+      "vertices": 60,
+      "material": [
+        "Sepulchral \u2022 moth dust scales"
+      ]
+    },
+    {
+      "name": "grave_moth \u2022 True paired antenna filament L61",
+      "vertices": 60,
+      "material": [
+        "Sepulchral \u2022 moth dust scales"
+      ]
+    },
+    {
+      "name": "grave_moth \u2022 True paired antenna filament L7-1",
+      "vertices": 60,
+      "material": [
+        "Sepulchral \u2022 moth dust scales"
+      ]
+    },
+    {
+      "name": "grave_moth \u2022 True paired antenna filament L71",
+      "vertices": 60,
+      "material": [
+        "Sepulchral \u2022 moth dust scales"
+      ]
+    },
+    {
+      "name": "grave_moth \u2022 True paired antenna filament L8-1",
+      "vertices": 60,
+      "material": [
+        "Sepulchral \u2022 moth dust scales"
+      ]
+    },
+    {
+      "name": "grave_moth \u2022 True paired antenna filament L81",
+      "vertices": 60,
+      "material": [
+        "Sepulchral \u2022 moth dust scales"
+      ]
+    },
+    {
+      "name": "grave_moth \u2022 True paired antenna filament L9-1",
+      "vertices": 60,
+      "material": [
+        "Sepulchral \u2022 moth dust scales"
+      ]
+    },
+    {
+      "name": "grave_moth \u2022 True paired antenna filament L91",
+      "vertices": 60,
+      "material": [
+        "Sepulchral \u2022 moth dust scales"
+      ]
+    },
+    {
+      "name": "grave_moth \u2022 True paired antenna filament R0-1",
+      "vertices": 60,
+      "material": [
+        "Sepulchral \u2022 moth dust scales"
+      ]
+    },
+    {
+      "name": "grave_moth \u2022 True paired antenna filament R01",
+      "vertices": 60,
+      "material": [
+        "Sepulchral \u2022 moth dust scales"
+      ]
+    },
+    {
+      "name": "grave_moth \u2022 True paired antenna filament R1-1",
+      "vertices": 60,
+      "material": [
+        "Sepulchral \u2022 moth dust scales"
+      ]
+    },
+    {
+      "name": "grave_moth \u2022 True paired antenna filament R11",
+      "vertices": 60,
+      "material": [
+        "Sepulchral \u2022 moth dust scales"
+      ]
+    },
+    {
+      "name": "grave_moth \u2022 True paired antenna filament R2-1",
+      "vertices": 60,
+      "material": [
+        "Sepulchral \u2022 moth dust scales"
+      ]
+    },
+    {
+      "name": "grave_moth \u2022 True paired antenna filament R21",
+      "vertices": 60,
+      "material": [
+        "Sepulchral \u2022 moth dust scales"
+      ]
+    },
+    {
+      "name": "grave_moth \u2022 True paired antenna filament R3-1",
+      "vertices": 60,
+      "material": [
+        "Sepulchral \u2022 moth dust scales"
+      ]
+    },
+    {
+      "name": "grave_moth \u2022 True paired antenna filament R31",
+      "vertices": 60,
+      "material": [
+        "Sepulchral \u2022 moth dust scales"
+      ]
+    },
+    {
+      "name": "grave_moth \u2022 True paired antenna filament R4-1",
+      "vertices": 60,
+      "material": [
+        "Sepulchral \u2022 moth dust scales"
+      ]
+    },
+    {
+      "name": "grave_moth \u2022 True paired antenna filament R41",
+      "vertices": 60,
+      "material": [
+        "Sepulchral \u2022 moth dust scales"
+      ]
+    },
+    {
+      "name": "grave_moth \u2022 True paired antenna filament R5-1",
+      "vertices": 60,
+      "material": [
+        "Sepulchral \u2022 moth dust scales"
+      ]
+    },
+    {
+      "name": "grave_moth \u2022 True paired antenna filament R51",
+      "vertices": 60,
+      "material": [
+        "Sepulchral \u2022 moth dust scales"
+      ]
+    },
+    {
+      "name": "grave_moth \u2022 True paired antenna filament R6-1",
+      "vertices": 60,
+      "material": [
+        "Sepulchral \u2022 moth dust scales"
+      ]
+    },
+    {
+      "name": "grave_moth \u2022 True paired antenna filament R61",
+      "vertices": 60,
+      "material": [
+        "Sepulchral \u2022 moth dust scales"
+      ]
+    },
+    {
+      "name": "grave_moth \u2022 True paired antenna filament R7-1",
+      "vertices": 60,
+      "material": [
+        "Sepulchral \u2022 moth dust scales"
+      ]
+    },
+    {
+      "name": "grave_moth \u2022 True paired antenna filament R71",
+      "vertices": 60,
+      "material": [
+        "Sepulchral \u2022 moth dust scales"
+      ]
+    },
+    {
+      "name": "grave_moth \u2022 True paired antenna filament R8-1",
+      "vertices": 60,
+      "material": [
+        "Sepulchral \u2022 moth dust scales"
+      ]
+    },
+    {
+      "name": "grave_moth \u2022 True paired antenna filament R81",
+      "vertices": 60,
+      "material": [
+        "Sepulchral \u2022 moth dust scales"
+      ]
+    },
+    {
+      "name": "grave_moth \u2022 True paired antenna filament R9-1",
+      "vertices": 60,
+      "material": [
+        "Sepulchral \u2022 moth dust scales"
+      ]
+    },
+    {
+      "name": "grave_moth \u2022 True paired antenna filament R91",
+      "vertices": 60,
+      "material": [
+        "Sepulchral \u2022 moth dust scales"
+      ]
+    }
+  ],
+  "shade": [
+    {
+      "name": "shade \u2022 Bony digit knuckle digitL0",
+      "vertices": 244,
+      "material": [
+        "Sepulchral \u2022 ancient ivory"
+      ]
+    },
+    {
+      "name": "shade \u2022 Bony digit knuckle digitL1",
+      "vertices": 244,
+      "material": [
+        "Sepulchral \u2022 ancient ivory"
+      ]
+    },
+    {
+      "name": "shade \u2022 Bony digit knuckle digitL2",
+      "vertices": 244,
+      "material": [
+        "Sepulchral \u2022 ancient ivory"
+      ]
+    },
+    {
+      "name": "shade \u2022 Bony digit knuckle digitL3",
+      "vertices": 244,
+      "material": [
+        "Sepulchral \u2022 ancient ivory"
+      ]
+    },
+    {
+      "name": "shade \u2022 Bony digit knuckle digitR0",
+      "vertices": 244,
+      "material": [
+        "Sepulchral \u2022 ancient ivory"
+      ]
+    },
+    {
+      "name": "shade \u2022 Bony digit knuckle digitR1",
+      "vertices": 244,
+      "material": [
+        "Sepulchral \u2022 ancient ivory"
+      ]
+    },
+    {
+      "name": "shade \u2022 Bony digit knuckle digitR2",
+      "vertices": 244,
+      "material": [
+        "Sepulchral \u2022 ancient ivory"
+      ]
+    },
+    {
+      "name": "shade \u2022 Bony digit knuckle digitR3",
+      "vertices": 244,
+      "material": [
+        "Sepulchral \u2022 ancient ivory"
+      ]
+    },
+    {
+      "name": "shade \u2022 Bony digit knuckle thumbL",
+      "vertices": 244,
+      "material": [
+        "Sepulchral \u2022 ancient ivory"
+      ]
+    },
+    {
+      "name": "shade \u2022 Bony digit knuckle thumbR",
+      "vertices": 244,
+      "material": [
+        "Sepulchral \u2022 ancient ivory"
+      ]
+    },
+    {
+      "name": "shade \u2022 Carved funerary cheek accent",
+      "vertices": 98,
+      "material": [
+        "Sepulchral \u2022 hand burnished bronze"
+      ]
+    },
+    {
+      "name": "shade \u2022 Carved funerary cheek accent.001",
+      "vertices": 98,
+      "material": [
+        "Sepulchral \u2022 hand burnished bronze"
+      ]
+    },
+    {
+      "name": "shade \u2022 Curved distal finger phalanx digitL0",
+      "vertices": 99,
+      "material": [
+        "Sepulchral \u2022 ancient ivory"
+      ]
+    },
+    {
+      "name": "shade \u2022 Curved distal finger phalanx digitL1",
+      "vertices": 99,
+      "material": [
+        "Sepulchral \u2022 ancient ivory"
+      ]
+    },
+    {
+      "name": "shade \u2022 Curved distal finger phalanx digitL2",
+      "vertices": 99,
+      "material": [
+        "Sepulchral \u2022 ancient ivory"
+      ]
+    },
+    {
+      "name": "shade \u2022 Curved distal finger phalanx digitL3",
+      "vertices": 99,
+      "material": [
+        "Sepulchral \u2022 ancient ivory"
+      ]
+    },
+    {
+      "name": "shade \u2022 Curved distal finger phalanx digitR0",
+      "vertices": 99,
+      "material": [
+        "Sepulchral \u2022 ancient ivory"
+      ]
+    },
+    {
+      "name": "shade \u2022 Curved distal finger phalanx digitR1",
+      "vertices": 99,
+      "material": [
+        "Sepulchral \u2022 ancient ivory"
+      ]
+    },
+    {
+      "name": "shade \u2022 Curved distal finger phalanx digitR2",
+      "vertices": 99,
+      "material": [
+        "Sepulchral \u2022 ancient ivory"
+      ]
+    },
+    {
+      "name": "shade \u2022 Curved distal finger phalanx digitR3",
+      "vertices": 99,
+      "material": [
+        "Sepulchral \u2022 ancient ivory"
+      ]
+    },
+    {
+      "name": "shade \u2022 Curved distal finger phalanx thumbL",
+      "vertices": 99,
+      "material": [
+        "Sepulchral \u2022 ancient ivory"
+      ]
+    },
+    {
+      "name": "shade \u2022 Curved distal finger phalanx thumbR",
+      "vertices": 99,
+      "material": [
+        "Sepulchral \u2022 ancient ivory"
+      ]
+    },
+    {
+      "name": "shade \u2022 Deep warm-black actual orbital recess",
+      "vertices": 512,
+      "material": [
+        "Sepulchral \u2022 occluded hollows"
+      ]
+    },
+    {
+      "name": "shade \u2022 Deep warm-black actual orbital recess.001",
+      "vertices": 512,
+      "material": [
+        "Sepulchral \u2022 occluded hollows"
+      ]
+    },
+    {
+      "name": "shade \u2022 Dorsal surviving wrist tendon L",
+      "vertices": 120,
+      "material": [
+        "Sepulchral \u2022 dark arthropod chitin"
+      ]
+    },
+    {
+      "name": "shade \u2022 Dorsal surviving wrist tendon R",
+      "vertices": 120,
+      "material": [
+        "Sepulchral \u2022 dark arthropod chitin"
+      ]
+    },
+    {
+      "name": "shade \u2022 Draped shoulder cowl",
+      "vertices": 2430,
+      "material": [
+        "Sepulchral \u2022 funerary woven shroud"
+      ]
+    },
+    {
+      "name": "shade \u2022 Draped shoulder cowl fitted rolled edge",
+      "vertices": 200,
+      "material": [
+        "Sepulchral \u2022 funerary woven shroud"
+      ]
+    },
+    {
+      "name": "shade \u2022 Draped shoulder cowl fitted rolled edge.001",
+      "vertices": 200,
+      "material": [
+        "Sepulchral \u2022 funerary woven shroud"
+      ]
+    },
+    {
+      "name": "shade \u2022 Free hanging torn shroud panel 0",
+      "vertices": 1330,
+      "material": [
+        "Sepulchral \u2022 funerary woven shroud"
+      ]
+    },
+    {
+      "name": "shade \u2022 Free hanging torn shroud panel 1",
+      "vertices": 1330,
+      "material": [
+        "Sepulchral \u2022 funerary woven shroud"
+      ]
+    },
+    {
+      "name": "shade \u2022 Free hanging torn shroud panel 2",
+      "vertices": 1330,
+      "material": [
+        "Sepulchral \u2022 funerary woven shroud"
+      ]
+    },
+    {
+      "name": "shade \u2022 Free hanging torn shroud panel 3",
+      "vertices": 1330,
+      "material": [
+        "Sepulchral \u2022 funerary woven shroud"
+      ]
+    },
+    {
+      "name": "shade \u2022 Free hanging torn shroud panel 4",
+      "vertices": 1330,
+      "material": [
+        "Sepulchral \u2022 funerary woven shroud"
+      ]
+    },
+    {
+      "name": "shade \u2022 Funerary neck clasp",
+      "vertices": 288,
+      "material": [
+        "Sepulchral \u2022 hand burnished bronze"
+      ]
+    },
+    {
+      "name": "shade \u2022 Hammered bronze sleeve cuff L",
+      "vertices": 288,
+      "material": [
+        "Sepulchral \u2022 hand burnished bronze"
+      ]
+    },
+    {
+      "name": "shade \u2022 Hammered bronze sleeve cuff R",
+      "vertices": 288,
+      "material": [
+        "Sepulchral \u2022 hand burnished bronze"
+      ]
+    },
+    {
+      "name": "shade \u2022 Individually carved ivory death mask",
+      "vertices": 6490,
+      "material": [
+        "Sepulchral \u2022 ancient ivory"
+      ]
+    },
+    {
+      "name": "shade \u2022 Individually carved ivory death mask sculpted eye",
+      "vertices": 333,
+      "material": [
+        "Sepulchral \u2022 ancient ivory"
+      ]
+    },
+    {
+      "name": "shade \u2022 Individually carved ivory death mask sculpted eyelid ",
+      "vertices": 333,
+      "material": [
+        "Sepulchral \u2022 ancient ivory"
+      ]
+    },
+    {
+      "name": "shade \u2022 Interior void behind actual mask",
+      "vertices": 974,
+      "material": [
+        "Sepulchral \u2022 occluded hollows"
+      ]
+    },
+    {
+      "name": "shade \u2022 Long carved metacarpal digitL0",
+      "vertices": 120,
+      "material": [
+        "Sepulchral \u2022 ancient ivory"
+      ]
+    },
+    {
+      "name": "shade \u2022 Long carved metacarpal digitL1",
+      "vertices": 120,
+      "material": [
+        "Sepulchral \u2022 ancient ivory"
+      ]
+    },
+    {
+      "name": "shade \u2022 Long carved metacarpal digitL2",
+      "vertices": 120,
+      "material": [
+        "Sepulchral \u2022 ancient ivory"
+      ]
+    },
+    {
+      "name": "shade \u2022 Long carved metacarpal digitL3",
+      "vertices": 120,
+      "material": [
+        "Sepulchral \u2022 ancient ivory"
+      ]
+    },
+    {
+      "name": "shade \u2022 Long carved metacarpal digitR0",
+      "vertices": 120,
+      "material": [
+        "Sepulchral \u2022 ancient ivory"
+      ]
+    },
+    {
+      "name": "shade \u2022 Long carved metacarpal digitR1",
+      "vertices": 120,
+      "material": [
+        "Sepulchral \u2022 ancient ivory"
+      ]
+    },
+    {
+      "name": "shade \u2022 Long carved metacarpal digitR2",
+      "vertices": 120,
+      "material": [
+        "Sepulchral \u2022 ancient ivory"
+      ]
+    },
+    {
+      "name": "shade \u2022 Long carved metacarpal digitR3",
+      "vertices": 120,
+      "material": [
+        "Sepulchral \u2022 ancient ivory"
+      ]
+    },
+    {
+      "name": "shade \u2022 Long carved metacarpal thumbL",
+      "vertices": 120,
+      "material": [
+        "Sepulchral \u2022 ancient ivory"
+      ]
+    },
+    {
+      "name": "shade \u2022 Long carved metacarpal thumbR",
+      "vertices": 120,
+      "material": [
+        "Sepulchral \u2022 ancient ivory"
+      ]
+    },
+    {
+      "name": "shade \u2022 Long split sleeve tail L",
+      "vertices": 986,
+      "material": [
+        "Sepulchral \u2022 funerary woven shroud"
+      ]
+    },
+    {
+      "name": "shade \u2022 Long split sleeve tail R",
+      "vertices": 986,
+      "material": [
+        "Sepulchral \u2022 funerary woven shroud"
+      ]
+    },
+    {
+      "name": "shade \u2022 Mask inlaid bronze brow ridge",
+      "vertices": 136,
+      "material": [
+        "Sepulchral \u2022 hand burnished bronze"
+      ]
+    },
+    {
+      "name": "shade \u2022 Mask inlaid bronze brow ridge.001",
+      "vertices": 136,
+      "material": [
+        "Sepulchral \u2022 hand burnished bronze"
+      ]
+    },
+    {
+      "name": "shade \u2022 Mask painted dark cheek fissure",
+      "vertices": 126,
+      "material": [
+        "Sepulchral \u2022 occluded hollows"
+      ]
+    },
+    {
+      "name": "shade \u2022 Mask painted dark cheek fissure.001",
+      "vertices": 126,
+      "material": [
+        "Sepulchral \u2022 occluded hollows"
+      ]
+    },
+    {
+      "name": "shade \u2022 Middle finger articulation digitL0",
+      "vertices": 244,
+      "material": [
+        "Sepulchral \u2022 ancient ivory"
+      ]
+    },
+    {
+      "name": "shade \u2022 Middle finger articulation digitL1",
+      "vertices": 244,
+      "material": [
+        "Sepulchral \u2022 ancient ivory"
+      ]
+    },
+    {
+      "name": "shade \u2022 Middle finger articulation digitL2",
+      "vertices": 244,
+      "material": [
+        "Sepulchral \u2022 ancient ivory"
+      ]
+    },
+    {
+      "name": "shade \u2022 Middle finger articulation digitL3",
+      "vertices": 244,
+      "material": [
+        "Sepulchral \u2022 ancient ivory"
+      ]
+    },
+    {
+      "name": "shade \u2022 Middle finger articulation digitR0",
+      "vertices": 244,
+      "material": [
+        "Sepulchral \u2022 ancient ivory"
+      ]
+    },
+    {
+      "name": "shade \u2022 Middle finger articulation digitR1",
+      "vertices": 244,
+      "material": [
+        "Sepulchral \u2022 ancient ivory"
+      ]
+    },
+    {
+      "name": "shade \u2022 Middle finger articulation digitR2",
+      "vertices": 244,
+      "material": [
+        "Sepulchral \u2022 ancient ivory"
+      ]
+    },
+    {
+      "name": "shade \u2022 Middle finger articulation digitR3",
+      "vertices": 244,
+      "material": [
+        "Sepulchral \u2022 ancient ivory"
+      ]
+    },
+    {
+      "name": "shade \u2022 Middle finger articulation thumbL",
+      "vertices": 244,
+      "material": [
+        "Sepulchral \u2022 ancient ivory"
+      ]
+    },
+    {
+      "name": "shade \u2022 Middle finger articulation thumbR",
+      "vertices": 244,
+      "material": [
+        "Sepulchral \u2022 ancient ivory"
+      ]
+    },
+    {
+      "name": "shade \u2022 Open funeral hood",
+      "vertices": 5192,
+      "material": [
+        "Sepulchral \u2022 funerary woven shroud"
+      ]
+    },
+    {
+      "name": "shade \u2022 Open funeral hood fitted rolled edge",
+      "vertices": 200,
+      "material": [
+        "Sepulchral \u2022 funerary woven shroud"
+      ]
+    },
+    {
+      "name": "shade \u2022 Open funeral hood fitted rolled edge.001",
+      "vertices": 200,
+      "material": [
+        "Sepulchral \u2022 funerary woven shroud"
+      ]
+    },
+    {
+      "name": "shade \u2022 Proximal finger phalanx digitL0",
+      "vertices": 108,
+      "material": [
+        "Sepulchral \u2022 ancient ivory"
+      ]
+    },
+    {
+      "name": "shade \u2022 Proximal finger phalanx digitL1",
+      "vertices": 108,
+      "material": [
+        "Sepulchral \u2022 ancient ivory"
+      ]
+    },
+    {
+      "name": "shade \u2022 Proximal finger phalanx digitL2",
+      "vertices": 108,
+      "material": [
+        "Sepulchral \u2022 ancient ivory"
+      ]
+    },
+    {
+      "name": "shade \u2022 Proximal finger phalanx digitL3",
+      "vertices": 108,
+      "material": [
+        "Sepulchral \u2022 ancient ivory"
+      ]
+    },
+    {
+      "name": "shade \u2022 Proximal finger phalanx digitR0",
+      "vertices": 108,
+      "material": [
+        "Sepulchral \u2022 ancient ivory"
+      ]
+    },
+    {
+      "name": "shade \u2022 Proximal finger phalanx digitR1",
+      "vertices": 108,
+      "material": [
+        "Sepulchral \u2022 ancient ivory"
+      ]
+    },
+    {
+      "name": "shade \u2022 Proximal finger phalanx digitR2",
+      "vertices": 108,
+      "material": [
+        "Sepulchral \u2022 ancient ivory"
+      ]
+    },
+    {
+      "name": "shade \u2022 Proximal finger phalanx digitR3",
+      "vertices": 108,
+      "material": [
+        "Sepulchral \u2022 ancient ivory"
+      ]
+    },
+    {
+      "name": "shade \u2022 Proximal finger phalanx thumbL",
+      "vertices": 108,
+      "material": [
+        "Sepulchral \u2022 ancient ivory"
+      ]
+    },
+    {
+      "name": "shade \u2022 Proximal finger phalanx thumbR",
+      "vertices": 108,
+      "material": [
+        "Sepulchral \u2022 ancient ivory"
+      ]
+    },
+    {
+      "name": "shade \u2022 Sculpted luminous pupil",
+      "vertices": 422,
+      "material": [
+        "Sepulchral \u2022 small soul light"
+      ]
+    },
+    {
+      "name": "shade \u2022 Sculpted luminous pupil.001",
+      "vertices": 422,
+      "material": [
+        "Sepulchral \u2022 small soul light"
+      ]
+    },
+    {
+      "name": "shade \u2022 Soft dark inner cloth core",
+      "vertices": 1520,
+      "material": [
+        "Sepulchral \u2022 funerary woven shroud"
+      ]
+    },
+    {
+      "name": "shade \u2022 surface fitted funerary mask inlay 0",
+      "vertices": 203,
+      "material": [
+        "Sepulchral \u2022 hand burnished bronze"
+      ]
+    },
+    {
+      "name": "shade \u2022 surface fitted funerary mask inlay 1",
+      "vertices": 105,
+      "material": [
+        "Sepulchral \u2022 hand burnished bronze"
+      ]
+    },
+    {
+      "name": "shade \u2022 surface fitted funerary mask inlay 2",
+      "vertices": 154,
+      "material": [
+        "Sepulchral \u2022 hand burnished bronze"
+      ]
+    },
+    {
+      "name": "shade \u2022 surface fitted funerary mask inlay 3",
+      "vertices": 154,
+      "material": [
+        "Sepulchral \u2022 hand burnished bronze"
+      ]
+    },
+    {
+      "name": "shade \u2022 surface fitted funerary mask inlay 4",
+      "vertices": 105,
+      "material": [
+        "Sepulchral \u2022 hand burnished bronze"
+      ]
+    },
+    {
+      "name": "shade \u2022 Suspended antique brass pendant",
+      "vertices": 180,
+      "material": [
+        "Sepulchral \u2022 hand burnished bronze"
+      ]
+    },
+    {
+      "name": "shade \u2022 tailored shroud stitch 0.105 0",
+      "vertices": 21,
+      "material": [
+        "Sepulchral \u2022 woven aged gold thread"
+      ]
+    },
+    {
+      "name": "shade \u2022 tailored shroud stitch 0.105 0.001",
+      "vertices": 21,
+      "material": [
+        "Sepulchral \u2022 woven aged gold thread"
+      ]
+    },
+    {
+      "name": "shade \u2022 tailored shroud stitch 0.105 1",
+      "vertices": 21,
+      "material": [
+        "Sepulchral \u2022 woven aged gold thread"
+      ]
+    },
+    {
+      "name": "shade \u2022 tailored shroud stitch 0.105 1.001",
+      "vertices": 21,
+      "material": [
+        "Sepulchral \u2022 woven aged gold thread"
+      ]
+    },
+    {
+      "name": "shade \u2022 tailored shroud stitch 0.105 2",
+      "vertices": 21,
+      "material": [
+        "Sepulchral \u2022 woven aged gold thread"
+      ]
+    },
+    {
+      "name": "shade \u2022 tailored shroud stitch 0.105 2.001",
+      "vertices": 21,
+      "material": [
+        "Sepulchral \u2022 woven aged gold thread"
+      ]
+    },
+    {
+      "name": "shade \u2022 tailored shroud stitch 0.105 3",
+      "vertices": 21,
+      "material": [
+        "Sepulchral \u2022 woven aged gold thread"
+      ]
+    },
+    {
+      "name": "shade \u2022 tailored shroud stitch 0.105 3.001",
+      "vertices": 21,
+      "material": [
+        "Sepulchral \u2022 woven aged gold thread"
+      ]
+    },
+    {
+      "name": "shade \u2022 tailored shroud stitch 0.105 4",
+      "vertices": 21,
+      "material": [
+        "Sepulchral \u2022 woven aged gold thread"
+      ]
+    },
+    {
+      "name": "shade \u2022 tailored shroud stitch 0.105 4.001",
+      "vertices": 21,
+      "material": [
+        "Sepulchral \u2022 woven aged gold thread"
+      ]
+    },
+    {
+      "name": "shade \u2022 tailored shroud stitch 0.105 5",
+      "vertices": 21,
+      "material": [
+        "Sepulchral \u2022 woven aged gold thread"
+      ]
+    },
+    {
+      "name": "shade \u2022 tailored shroud stitch 0.105 5.001",
+      "vertices": 21,
+      "material": [
+        "Sepulchral \u2022 woven aged gold thread"
+      ]
+    },
+    {
+      "name": "shade \u2022 tailored shroud stitch 0.105 6",
+      "vertices": 21,
+      "material": [
+        "Sepulchral \u2022 woven aged gold thread"
+      ]
+    },
+    {
+      "name": "shade \u2022 tailored shroud stitch 0.105 6.001",
+      "vertices": 21,
+      "material": [
+        "Sepulchral \u2022 woven aged gold thread"
+      ]
+    },
+    {
+      "name": "shade \u2022 tailored shroud stitch 0.105 7",
+      "vertices": 21,
+      "material": [
+        "Sepulchral \u2022 woven aged gold thread"
+      ]
+    },
+    {
+      "name": "shade \u2022 tailored shroud stitch 0.105 7.001",
+      "vertices": 21,
+      "material": [
+        "Sepulchral \u2022 woven aged gold thread"
+      ]
+    },
+    {
+      "name": "shade \u2022 tailored shroud stitch 0.105 8",
+      "vertices": 21,
+      "material": [
+        "Sepulchral \u2022 woven aged gold thread"
+      ]
+    },
+    {
+      "name": "shade \u2022 tailored shroud stitch 0.105 8.001",
+      "vertices": 21,
+      "material": [
+        "Sepulchral \u2022 woven aged gold thread"
+      ]
+    },
+    {
+      "name": "shade \u2022 tailored shroud stitch 0.105 9",
+      "vertices": 21,
+      "material": [
+        "Sepulchral \u2022 woven aged gold thread"
+      ]
+    },
+    {
+      "name": "shade \u2022 tailored shroud stitch 0.105 9.001",
+      "vertices": 21,
+      "material": [
+        "Sepulchral \u2022 woven aged gold thread"
+      ]
+    },
+    {
+      "name": "shade \u2022 tailored shroud stitch 0.895 0",
+      "vertices": 21,
+      "material": [
+        "Sepulchral \u2022 woven aged gold thread"
+      ]
+    },
+    {
+      "name": "shade \u2022 tailored shroud stitch 0.895 0.001",
+      "vertices": 21,
+      "material": [
+        "Sepulchral \u2022 woven aged gold thread"
+      ]
+    },
+    {
+      "name": "shade \u2022 tailored shroud stitch 0.895 1",
+      "vertices": 21,
+      "material": [
+        "Sepulchral \u2022 woven aged gold thread"
+      ]
+    },
+    {
+      "name": "shade \u2022 tailored shroud stitch 0.895 1.001",
+      "vertices": 21,
+      "material": [
+        "Sepulchral \u2022 woven aged gold thread"
+      ]
+    },
+    {
+      "name": "shade \u2022 tailored shroud stitch 0.895 2",
+      "vertices": 21,
+      "material": [
+        "Sepulchral \u2022 woven aged gold thread"
+      ]
+    },
+    {
+      "name": "shade \u2022 tailored shroud stitch 0.895 2.001",
+      "vertices": 21,
+      "material": [
+        "Sepulchral \u2022 woven aged gold thread"
+      ]
+    },
+    {
+      "name": "shade \u2022 tailored shroud stitch 0.895 3",
+      "vertices": 21,
+      "material": [
+        "Sepulchral \u2022 woven aged gold thread"
+      ]
+    },
+    {
+      "name": "shade \u2022 tailored shroud stitch 0.895 3.001",
+      "vertices": 21,
+      "material": [
+        "Sepulchral \u2022 woven aged gold thread"
+      ]
+    },
+    {
+      "name": "shade \u2022 tailored shroud stitch 0.895 4",
+      "vertices": 21,
+      "material": [
+        "Sepulchral \u2022 woven aged gold thread"
+      ]
+    },
+    {
+      "name": "shade \u2022 tailored shroud stitch 0.895 4.001",
+      "vertices": 21,
+      "material": [
+        "Sepulchral \u2022 woven aged gold thread"
+      ]
+    },
+    {
+      "name": "shade \u2022 tailored shroud stitch 0.895 5",
+      "vertices": 21,
+      "material": [
+        "Sepulchral \u2022 woven aged gold thread"
+      ]
+    },
+    {
+      "name": "shade \u2022 tailored shroud stitch 0.895 5.001",
+      "vertices": 21,
+      "material": [
+        "Sepulchral \u2022 woven aged gold thread"
+      ]
+    },
+    {
+      "name": "shade \u2022 tailored shroud stitch 0.895 6",
+      "vertices": 21,
+      "material": [
+        "Sepulchral \u2022 woven aged gold thread"
+      ]
+    },
+    {
+      "name": "shade \u2022 tailored shroud stitch 0.895 6.001",
+      "vertices": 21,
+      "material": [
+        "Sepulchral \u2022 woven aged gold thread"
+      ]
+    },
+    {
+      "name": "shade \u2022 tailored shroud stitch 0.895 7",
+      "vertices": 21,
+      "material": [
+        "Sepulchral \u2022 woven aged gold thread"
+      ]
+    },
+    {
+      "name": "shade \u2022 tailored shroud stitch 0.895 7.001",
+      "vertices": 21,
+      "material": [
+        "Sepulchral \u2022 woven aged gold thread"
+      ]
+    },
+    {
+      "name": "shade \u2022 tailored shroud stitch 0.895 8",
+      "vertices": 21,
+      "material": [
+        "Sepulchral \u2022 woven aged gold thread"
+      ]
+    },
+    {
+      "name": "shade \u2022 tailored shroud stitch 0.895 8.001",
+      "vertices": 21,
+      "material": [
+        "Sepulchral \u2022 woven aged gold thread"
+      ]
+    },
+    {
+      "name": "shade \u2022 tailored shroud stitch 0.895 9",
+      "vertices": 21,
+      "material": [
+        "Sepulchral \u2022 woven aged gold thread"
+      ]
+    },
+    {
+      "name": "shade \u2022 tailored shroud stitch 0.895 9.001",
+      "vertices": 21,
+      "material": [
+        "Sepulchral \u2022 woven aged gold thread"
+      ]
+    },
+    {
+      "name": "shade \u2022 Tiny eye reflection",
+      "vertices": 146,
+      "material": [
+        "Sepulchral \u2022 small soul light"
+      ]
+    },
+    {
+      "name": "shade \u2022 Tiny eye reflection.001",
+      "vertices": 146,
+      "material": [
+        "Sepulchral \u2022 small soul light"
+      ]
+    },
+    {
+      "name": "shade \u2022 Twisted cloth underarm L",
+      "vertices": 675,
+      "material": [
+        "Sepulchral \u2022 funerary woven shroud"
+      ]
+    },
+    {
+      "name": "shade \u2022 Twisted cloth underarm R",
+      "vertices": 675,
+      "material": [
+        "Sepulchral \u2022 funerary woven shroud"
+      ]
+    },
+    {
+      "name": "shade \u2022 Upper arm beneath sleeve L",
+      "vertices": 288,
+      "material": [
+        "Sepulchral \u2022 funerary woven shroud"
+      ]
+    },
+    {
+      "name": "shade \u2022 Upper arm beneath sleeve R",
+      "vertices": 288,
+      "material": [
+        "Sepulchral \u2022 funerary woven shroud"
+      ]
+    }
+  ],
+  "shroudling": [
+    {
+      "name": "shroudling \u2022 Bony digit knuckle digitL0",
+      "vertices": 244,
+      "material": [
+        "Sepulchral \u2022 ancient ivory"
+      ]
+    },
+    {
+      "name": "shroudling \u2022 Bony digit knuckle digitL1",
+      "vertices": 244,
+      "material": [
+        "Sepulchral \u2022 ancient ivory"
+      ]
+    },
+    {
+      "name": "shroudling \u2022 Bony digit knuckle digitL2",
+      "vertices": 244,
+      "material": [
+        "Sepulchral \u2022 ancient ivory"
+      ]
+    },
+    {
+      "name": "shroudling \u2022 Bony digit knuckle digitL3",
+      "vertices": 244,
+      "material": [
+        "Sepulchral \u2022 ancient ivory"
+      ]
+    },
+    {
+      "name": "shroudling \u2022 Bony digit knuckle digitR0",
+      "vertices": 244,
+      "material": [
+        "Sepulchral \u2022 ancient ivory"
+      ]
+    },
+    {
+      "name": "shroudling \u2022 Bony digit knuckle digitR1",
+      "vertices": 244,
+      "material": [
+        "Sepulchral \u2022 ancient ivory"
+      ]
+    },
+    {
+      "name": "shroudling \u2022 Bony digit knuckle digitR2",
+      "vertices": 244,
+      "material": [
+        "Sepulchral \u2022 ancient ivory"
+      ]
+    },
+    {
+      "name": "shroudling \u2022 Bony digit knuckle digitR3",
+      "vertices": 244,
+      "material": [
+        "Sepulchral \u2022 ancient ivory"
+      ]
+    },
+    {
+      "name": "shroudling \u2022 Bony digit knuckle thumbL",
+      "vertices": 244,
+      "material": [
+        "Sepulchral \u2022 ancient ivory"
+      ]
+    },
+    {
+      "name": "shroudling \u2022 Bony digit knuckle thumbR",
+      "vertices": 244,
+      "material": [
+        "Sepulchral \u2022 ancient ivory"
+      ]
+    },
+    {
+      "name": "shroudling \u2022 Carved funerary cheek accent",
+      "vertices": 98,
+      "material": [
+        "Sepulchral \u2022 hand burnished bronze"
+      ]
+    },
+    {
+      "name": "shroudling \u2022 Carved funerary cheek accent.001",
+      "vertices": 98,
+      "material": [
+        "Sepulchral \u2022 hand burnished bronze"
+      ]
+    },
+    {
+      "name": "shroudling \u2022 Curved distal finger phalanx digitL0",
+      "vertices": 99,
+      "material": [
+        "Sepulchral \u2022 ancient ivory"
+      ]
+    },
+    {
+      "name": "shroudling \u2022 Curved distal finger phalanx digitL1",
+      "vertices": 99,
+      "material": [
+        "Sepulchral \u2022 ancient ivory"
+      ]
+    },
+    {
+      "name": "shroudling \u2022 Curved distal finger phalanx digitL2",
+      "vertices": 99,
+      "material": [
+        "Sepulchral \u2022 ancient ivory"
+      ]
+    },
+    {
+      "name": "shroudling \u2022 Curved distal finger phalanx digitL3",
+      "vertices": 99,
+      "material": [
+        "Sepulchral \u2022 ancient ivory"
+      ]
+    },
+    {
+      "name": "shroudling \u2022 Curved distal finger phalanx digitR0",
+      "vertices": 99,
+      "material": [
+        "Sepulchral \u2022 ancient ivory"
+      ]
+    },
+    {
+      "name": "shroudling \u2022 Curved distal finger phalanx digitR1",
+      "vertices": 99,
+      "material": [
+        "Sepulchral \u2022 ancient ivory"
+      ]
+    },
+    {
+      "name": "shroudling \u2022 Curved distal finger phalanx digitR2",
+      "vertices": 99,
+      "material": [
+        "Sepulchral \u2022 ancient ivory"
+      ]
+    },
+    {
+      "name": "shroudling \u2022 Curved distal finger phalanx digitR3",
+      "vertices": 99,
+      "material": [
+        "Sepulchral \u2022 ancient ivory"
+      ]
+    },
+    {
+      "name": "shroudling \u2022 Curved distal finger phalanx thumbL",
+      "vertices": 99,
+      "material": [
+        "Sepulchral \u2022 ancient ivory"
+      ]
+    },
+    {
+      "name": "shroudling \u2022 Curved distal finger phalanx thumbR",
+      "vertices": 99,
+      "material": [
+        "Sepulchral \u2022 ancient ivory"
+      ]
+    },
+    {
+      "name": "shroudling \u2022 Deep central eye pupil",
+      "vertices": 244,
+      "material": [
+        "Sepulchral \u2022 lustrous eye"
+      ]
+    },
+    {
+      "name": "shroudling \u2022 Deep central eye pupil.001",
+      "vertices": 244,
+      "material": [
+        "Sepulchral \u2022 lustrous eye"
+      ]
+    },
+    {
+      "name": "shroudling \u2022 Deep warm-black actual orbital recess",
+      "vertices": 512,
+      "material": [
+        "Sepulchral \u2022 occluded hollows"
+      ]
+    },
+    {
+      "name": "shroudling \u2022 Deep warm-black actual orbital recess.001",
+      "vertices": 512,
+      "material": [
+        "Sepulchral \u2022 occluded hollows"
+      ]
+    },
+    {
+      "name": "shroudling \u2022 Dorsal surviving wrist tendon L",
+      "vertices": 120,
+      "material": [
+        "Sepulchral \u2022 dark arthropod chitin"
+      ]
+    },
+    {
+      "name": "shroudling \u2022 Dorsal surviving wrist tendon R",
+      "vertices": 120,
+      "material": [
+        "Sepulchral \u2022 dark arthropod chitin"
+      ]
+    },
+    {
+      "name": "shroudling \u2022 Draped shoulder cowl",
+      "vertices": 2430,
+      "material": [
+        "Sepulchral \u2022 funerary woven shroud"
+      ]
+    },
+    {
+      "name": "shroudling \u2022 Draped shoulder cowl fitted rolled edge",
+      "vertices": 200,
+      "material": [
+        "Sepulchral \u2022 funerary woven shroud"
+      ]
+    },
+    {
+      "name": "shroudling \u2022 Draped shoulder cowl fitted rolled edge.001",
+      "vertices": 200,
+      "material": [
+        "Sepulchral \u2022 funerary woven shroud"
+      ]
+    },
+    {
+      "name": "shroudling \u2022 Free hanging torn shroud panel 0",
+      "vertices": 1330,
+      "material": [
+        "Sepulchral \u2022 funerary woven shroud"
+      ]
+    },
+    {
+      "name": "shroudling \u2022 Free hanging torn shroud panel 1",
+      "vertices": 1330,
+      "material": [
+        "Sepulchral \u2022 funerary woven shroud"
+      ]
+    },
+    {
+      "name": "shroudling \u2022 Free hanging torn shroud panel 2",
+      "vertices": 1330,
+      "material": [
+        "Sepulchral \u2022 funerary woven shroud"
+      ]
+    },
+    {
+      "name": "shroudling \u2022 Free hanging torn shroud panel 3",
+      "vertices": 1330,
+      "material": [
+        "Sepulchral \u2022 funerary woven shroud"
+      ]
+    },
+    {
+      "name": "shroudling \u2022 Free hanging torn shroud panel 4",
+      "vertices": 1330,
+      "material": [
+        "Sepulchral \u2022 funerary woven shroud"
+      ]
+    },
+    {
+      "name": "shroudling \u2022 Funerary neck clasp",
+      "vertices": 288,
+      "material": [
+        "Sepulchral \u2022 hand burnished bronze"
+      ]
+    },
+    {
+      "name": "shroudling \u2022 Hammered bronze sleeve cuff L",
+      "vertices": 288,
+      "material": [
+        "Sepulchral \u2022 hand burnished bronze"
+      ]
+    },
+    {
+      "name": "shroudling \u2022 Hammered bronze sleeve cuff R",
+      "vertices": 288,
+      "material": [
+        "Sepulchral \u2022 hand burnished bronze"
+      ]
+    },
+    {
+      "name": "shroudling \u2022 Individually carved ivory death mask",
+      "vertices": 6490,
+      "material": [
+        "Sepulchral \u2022 ancient ivory"
+      ]
+    },
+    {
+      "name": "shroudling \u2022 Individually carved ivory death mask sculpte",
+      "vertices": 333,
+      "material": [
+        "Sepulchral \u2022 ancient ivory"
+      ]
+    },
+    {
+      "name": "shroudling \u2022 Individually carved ivory death mask sculpted ey",
+      "vertices": 333,
+      "material": [
+        "Sepulchral \u2022 ancient ivory"
+      ]
+    },
+    {
+      "name": "shroudling \u2022 Interior void behind actual mask",
+      "vertices": 974,
+      "material": [
+        "Sepulchral \u2022 occluded hollows"
+      ]
+    },
+    {
+      "name": "shroudling \u2022 Long carved metacarpal digitL0",
+      "vertices": 120,
+      "material": [
+        "Sepulchral \u2022 ancient ivory"
+      ]
+    },
+    {
+      "name": "shroudling \u2022 Long carved metacarpal digitL1",
+      "vertices": 120,
+      "material": [
+        "Sepulchral \u2022 ancient ivory"
+      ]
+    },
+    {
+      "name": "shroudling \u2022 Long carved metacarpal digitL2",
+      "vertices": 120,
+      "material": [
+        "Sepulchral \u2022 ancient ivory"
+      ]
+    },
+    {
+      "name": "shroudling \u2022 Long carved metacarpal digitL3",
+      "vertices": 120,
+      "material": [
+        "Sepulchral \u2022 ancient ivory"
+      ]
+    },
+    {
+      "name": "shroudling \u2022 Long carved metacarpal digitR0",
+      "vertices": 120,
+      "material": [
+        "Sepulchral \u2022 ancient ivory"
+      ]
+    },
+    {
+      "name": "shroudling \u2022 Long carved metacarpal digitR1",
+      "vertices": 120,
+      "material": [
+        "Sepulchral \u2022 ancient ivory"
+      ]
+    },
+    {
+      "name": "shroudling \u2022 Long carved metacarpal digitR2",
+      "vertices": 120,
+      "material": [
+        "Sepulchral \u2022 ancient ivory"
+      ]
+    },
+    {
+      "name": "shroudling \u2022 Long carved metacarpal digitR3",
+      "vertices": 120,
+      "material": [
+        "Sepulchral \u2022 ancient ivory"
+      ]
+    },
+    {
+      "name": "shroudling \u2022 Long carved metacarpal thumbL",
+      "vertices": 120,
+      "material": [
+        "Sepulchral \u2022 ancient ivory"
+      ]
+    },
+    {
+      "name": "shroudling \u2022 Long carved metacarpal thumbR",
+      "vertices": 120,
+      "material": [
+        "Sepulchral \u2022 ancient ivory"
+      ]
+    },
+    {
+      "name": "shroudling \u2022 Long split sleeve tail L",
+      "vertices": 986,
+      "material": [
+        "Sepulchral \u2022 funerary woven shroud"
+      ]
+    },
+    {
+      "name": "shroudling \u2022 Long split sleeve tail R",
+      "vertices": 986,
+      "material": [
+        "Sepulchral \u2022 funerary woven shroud"
+      ]
+    },
+    {
+      "name": "shroudling \u2022 Middle finger articulation digitL0",
+      "vertices": 244,
+      "material": [
+        "Sepulchral \u2022 ancient ivory"
+      ]
+    },
+    {
+      "name": "shroudling \u2022 Middle finger articulation digitL1",
+      "vertices": 244,
+      "material": [
+        "Sepulchral \u2022 ancient ivory"
+      ]
+    },
+    {
+      "name": "shroudling \u2022 Middle finger articulation digitL2",
+      "vertices": 244,
+      "material": [
+        "Sepulchral \u2022 ancient ivory"
+      ]
+    },
+    {
+      "name": "shroudling \u2022 Middle finger articulation digitL3",
+      "vertices": 244,
+      "material": [
+        "Sepulchral \u2022 ancient ivory"
+      ]
+    },
+    {
+      "name": "shroudling \u2022 Middle finger articulation digitR0",
+      "vertices": 244,
+      "material": [
+        "Sepulchral \u2022 ancient ivory"
+      ]
+    },
+    {
+      "name": "shroudling \u2022 Middle finger articulation digitR1",
+      "vertices": 244,
+      "material": [
+        "Sepulchral \u2022 ancient ivory"
+      ]
+    },
+    {
+      "name": "shroudling \u2022 Middle finger articulation digitR2",
+      "vertices": 244,
+      "material": [
+        "Sepulchral \u2022 ancient ivory"
+      ]
+    },
+    {
+      "name": "shroudling \u2022 Middle finger articulation digitR3",
+      "vertices": 244,
+      "material": [
+        "Sepulchral \u2022 ancient ivory"
+      ]
+    },
+    {
+      "name": "shroudling \u2022 Middle finger articulation thumbL",
+      "vertices": 244,
+      "material": [
+        "Sepulchral \u2022 ancient ivory"
+      ]
+    },
+    {
+      "name": "shroudling \u2022 Middle finger articulation thumbR",
+      "vertices": 244,
+      "material": [
+        "Sepulchral \u2022 ancient ivory"
+      ]
+    },
+    {
+      "name": "shroudling \u2022 Open funeral hood",
+      "vertices": 5192,
+      "material": [
+        "Sepulchral \u2022 funerary woven shroud"
+      ]
+    },
+    {
+      "name": "shroudling \u2022 Open funeral hood fitted rolled edge",
+      "vertices": 200,
+      "material": [
+        "Sepulchral \u2022 funerary woven shroud"
+      ]
+    },
+    {
+      "name": "shroudling \u2022 Open funeral hood fitted rolled edge.001",
+      "vertices": 200,
+      "material": [
+        "Sepulchral \u2022 funerary woven shroud"
+      ]
+    },
+    {
+      "name": "shroudling \u2022 Proximal finger phalanx digitL0",
+      "vertices": 108,
+      "material": [
+        "Sepulchral \u2022 ancient ivory"
+      ]
+    },
+    {
+      "name": "shroudling \u2022 Proximal finger phalanx digitL1",
+      "vertices": 108,
+      "material": [
+        "Sepulchral \u2022 ancient ivory"
+      ]
+    },
+    {
+      "name": "shroudling \u2022 Proximal finger phalanx digitL2",
+      "vertices": 108,
+      "material": [
+        "Sepulchral \u2022 ancient ivory"
+      ]
+    },
+    {
+      "name": "shroudling \u2022 Proximal finger phalanx digitL3",
+      "vertices": 108,
+      "material": [
+        "Sepulchral \u2022 ancient ivory"
+      ]
+    },
+    {
+      "name": "shroudling \u2022 Proximal finger phalanx digitR0",
+      "vertices": 108,
+      "material": [
+        "Sepulchral \u2022 ancient ivory"
+      ]
+    },
+    {
+      "name": "shroudling \u2022 Proximal finger phalanx digitR1",
+      "vertices": 108,
+      "material": [
+        "Sepulchral \u2022 ancient ivory"
+      ]
+    },
+    {
+      "name": "shroudling \u2022 Proximal finger phalanx digitR2",
+      "vertices": 108,
+      "material": [
+        "Sepulchral \u2022 ancient ivory"
+      ]
+    },
+    {
+      "name": "shroudling \u2022 Proximal finger phalanx digitR3",
+      "vertices": 108,
+      "material": [
+        "Sepulchral \u2022 ancient ivory"
+      ]
+    },
+    {
+      "name": "shroudling \u2022 Proximal finger phalanx thumbL",
+      "vertices": 108,
+      "material": [
+        "Sepulchral \u2022 ancient ivory"
+      ]
+    },
+    {
+      "name": "shroudling \u2022 Proximal finger phalanx thumbR",
+      "vertices": 108,
+      "material": [
+        "Sepulchral \u2022 ancient ivory"
+      ]
+    },
+    {
+      "name": "shroudling \u2022 Sculpted luminous pupil",
+      "vertices": 422,
+      "material": [
+        "Sepulchral \u2022 small soul light"
+      ]
+    },
+    {
+      "name": "shroudling \u2022 Sculpted luminous pupil.001",
+      "vertices": 422,
+      "material": [
+        "Sepulchral \u2022 small soul light"
+      ]
+    },
+    {
+      "name": "shroudling \u2022 Soft dark inner cloth core",
+      "vertices": 1520,
+      "material": [
+        "Sepulchral \u2022 funerary woven shroud"
+      ]
+    },
+    {
+      "name": "shroudling \u2022 surface fitted funerary mask inlay 0",
+      "vertices": 203,
+      "material": [
+        "Sepulchral \u2022 hand burnished bronze"
+      ]
+    },
+    {
+      "name": "shroudling \u2022 surface fitted funerary mask inlay 1",
+      "vertices": 105,
+      "material": [
+        "Sepulchral \u2022 hand burnished bronze"
+      ]
+    },
+    {
+      "name": "shroudling \u2022 surface fitted funerary mask inlay 2",
+      "vertices": 105,
+      "material": [
+        "Sepulchral \u2022 hand burnished bronze"
+      ]
+    },
+    {
+      "name": "shroudling \u2022 surface fitted funerary mask inlay 3",
+      "vertices": 105,
+      "material": [
+        "Sepulchral \u2022 hand burnished bronze"
+      ]
+    },
+    {
+      "name": "shroudling \u2022 surface fitted funerary mask inlay 4",
+      "vertices": 105,
+      "material": [
+        "Sepulchral \u2022 hand burnished bronze"
+      ]
+    },
+    {
+      "name": "shroudling \u2022 Suspended antique brass pendant",
+      "vertices": 180,
+      "material": [
+        "Sepulchral \u2022 hand burnished bronze"
+      ]
+    },
+    {
+      "name": "shroudling \u2022 tailored shroud stitch 0.105 0",
+      "vertices": 21,
+      "material": [
+        "Sepulchral \u2022 woven aged gold thread"
+      ]
+    },
+    {
+      "name": "shroudling \u2022 tailored shroud stitch 0.105 1",
+      "vertices": 21,
+      "material": [
+        "Sepulchral \u2022 woven aged gold thread"
+      ]
+    },
+    {
+      "name": "shroudling \u2022 tailored shroud stitch 0.105 2",
+      "vertices": 21,
+      "material": [
+        "Sepulchral \u2022 woven aged gold thread"
+      ]
+    },
+    {
+      "name": "shroudling \u2022 tailored shroud stitch 0.105 3",
+      "vertices": 21,
+      "material": [
+        "Sepulchral \u2022 woven aged gold thread"
+      ]
+    },
+    {
+      "name": "shroudling \u2022 tailored shroud stitch 0.105 4",
+      "vertices": 21,
+      "material": [
+        "Sepulchral \u2022 woven aged gold thread"
+      ]
+    },
+    {
+      "name": "shroudling \u2022 tailored shroud stitch 0.105 5",
+      "vertices": 21,
+      "material": [
+        "Sepulchral \u2022 woven aged gold thread"
+      ]
+    },
+    {
+      "name": "shroudling \u2022 tailored shroud stitch 0.105 6",
+      "vertices": 21,
+      "material": [
+        "Sepulchral \u2022 woven aged gold thread"
+      ]
+    },
+    {
+      "name": "shroudling \u2022 tailored shroud stitch 0.105 7",
+      "vertices": 21,
+      "material": [
+        "Sepulchral \u2022 woven aged gold thread"
+      ]
+    },
+    {
+      "name": "shroudling \u2022 tailored shroud stitch 0.105 8",
+      "vertices": 21,
+      "material": [
+        "Sepulchral \u2022 woven aged gold thread"
+      ]
+    },
+    {
+      "name": "shroudling \u2022 tailored shroud stitch 0.105 9",
+      "vertices": 21,
+      "material": [
+        "Sepulchral \u2022 woven aged gold thread"
+      ]
+    },
+    {
+      "name": "shroudling \u2022 tailored shroud stitch 0.895 0",
+      "vertices": 21,
+      "material": [
+        "Sepulchral \u2022 woven aged gold thread"
+      ]
+    },
+    {
+      "name": "shroudling \u2022 tailored shroud stitch 0.895 1",
+      "vertices": 21,
+      "material": [
+        "Sepulchral \u2022 woven aged gold thread"
+      ]
+    },
+    {
+      "name": "shroudling \u2022 tailored shroud stitch 0.895 2",
+      "vertices": 21,
+      "material": [
+        "Sepulchral \u2022 woven aged gold thread"
+      ]
+    },
+    {
+      "name": "shroudling \u2022 tailored shroud stitch 0.895 3",
+      "vertices": 21,
+      "material": [
+        "Sepulchral \u2022 woven aged gold thread"
+      ]
+    },
+    {
+      "name": "shroudling \u2022 tailored shroud stitch 0.895 4",
+      "vertices": 21,
+      "material": [
+        "Sepulchral \u2022 woven aged gold thread"
+      ]
+    },
+    {
+      "name": "shroudling \u2022 tailored shroud stitch 0.895 5",
+      "vertices": 21,
+      "material": [
+        "Sepulchral \u2022 woven aged gold thread"
+      ]
+    },
+    {
+      "name": "shroudling \u2022 tailored shroud stitch 0.895 6",
+      "vertices": 21,
+      "material": [
+        "Sepulchral \u2022 woven aged gold thread"
+      ]
+    },
+    {
+      "name": "shroudling \u2022 tailored shroud stitch 0.895 7",
+      "vertices": 21,
+      "material": [
+        "Sepulchral \u2022 woven aged gold thread"
+      ]
+    },
+    {
+      "name": "shroudling \u2022 tailored shroud stitch 0.895 8",
+      "vertices": 21,
+      "material": [
+        "Sepulchral \u2022 woven aged gold thread"
+      ]
+    },
+    {
+      "name": "shroudling \u2022 tailored shroud stitch 0.895 9",
+      "vertices": 21,
+      "material": [
+        "Sepulchral \u2022 woven aged gold thread"
+      ]
+    },
+    {
+      "name": "shroudling \u2022 Tiny eye reflection",
+      "vertices": 146,
+      "material": [
+        "Sepulchral \u2022 small soul light"
+      ]
+    },
+    {
+      "name": "shroudling \u2022 Tiny eye reflection.001",
+      "vertices": 146,
+      "material": [
+        "Sepulchral \u2022 small soul light"
+      ]
+    },
+    {
+      "name": "shroudling \u2022 Twisted cloth underarm L",
+      "vertices": 675,
+      "material": [
+        "Sepulchral \u2022 funerary woven shroud"
+      ]
+    },
+    {
+      "name": "shroudling \u2022 Twisted cloth underarm R",
+      "vertices": 675,
+      "material": [
+        "Sepulchral \u2022 funerary woven shroud"
+      ]
+    },
+    {
+      "name": "shroudling \u2022 Upper arm beneath sleeve L",
+      "vertices": 288,
+      "material": [
+        "Sepulchral \u2022 funerary woven shroud"
+      ]
+    },
+    {
+      "name": "shroudling \u2022 Upper arm beneath sleeve R",
+      "vertices": 288,
+      "material": [
+        "Sepulchral \u2022 funerary woven shroud"
+      ]
+    }
+  ]
+}
