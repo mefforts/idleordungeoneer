@@ -1,0 +1,36 @@
+name: Exact Ember and Iron final native input review
+on:
+  push:
+    branches: [studio-native-touch-reviewed]
+    paths: ['.github/workflows/native-input-final.yml']
+permissions:
+  contents: read
+jobs:
+  browser:
+    strategy:
+      fail-fast: false
+      matrix:
+        test: [native-gestures]
+    runs-on: ubuntu-latest
+    timeout-minutes: 18
+    steps:
+      - uses: actions/checkout@v4
+        with: {ref: '66c1549c75ee2d166072f85ebac66e0c530eabc5',fetch-depth: 0}
+      - uses: actions/setup-node@v4
+        with: {node-version: '22'}
+      - run: |
+          test "$(git diff --name-only 3c64cb414c48fb068e8df681d72c8333f19ab790 HEAD)" = tests/native-gestures.cjs
+          echo '77c19e6381320f6ee45cea0bdffaedc5a248164b6fdbb112aa050ef0c8fc4238  index.html' | sha256sum -c -
+          echo '5b2032e19472b580ed4ad33be931b58f9e6b3b7df7490c27ad60b9a49a267da0  online.html' | sha256sum -c -
+          echo 'af4d53b96c2190d24e02f2549c569805cd9a855acc98a80acea99defb12eb88e  downloads/Idle_or_Dungeoneer_Latest.zip' | sha256sum -c -
+          npm ci
+      - run: npx playwright install --with-deps chromium
+      - run: |
+          export CHROMIUM_PATH="$(node -p "require('playwright').chromium.executablePath()")"
+          mkdir -p test-results
+          NODE_OPTIONS=--max-old-space-size=4096 node tests/${{ matrix.test }}.cjs
+  ready:
+    needs: browser
+    runs-on: ubuntu-latest
+    steps:
+      - run: echo "Exact previously reviewed release payloads and all final native input tests passed for 66c1549c75ee2d166072f85ebac66e0c530eabc5"
