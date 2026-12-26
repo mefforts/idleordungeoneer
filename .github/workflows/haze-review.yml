@@ -35,6 +35,8 @@ jobs:
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add art/studio-haze-review
           git commit -m "Actual mobile atmospheric volume comparison"
-          git push origin HEAD:refs/heads/haze-review-2
+          git push origin HEAD:refs/heads/haze-review-3
 
 # Compare identical synchronous scene states before capturing each frame.
+
+# Restore the automatic frame loop between controlled scene comparisons.
