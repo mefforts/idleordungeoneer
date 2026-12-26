@@ -1,0 +1,78 @@
+name: Original Firmament six-species native studio
+on:
+  push:
+    branches: [studio-rift-native]
+    paths: ['.github/workflows/rift-bestiary-native.yml']
+permissions:
+  contents: write
+jobs:
+  native:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+        with: {fetch-depth: 0}
+      - uses: actions/setup-python@v5
+        with: {python-version: '3.12'}
+      - name: Install native studio and image review tools
+        run: |
+          sudo apt-get -o Acquire::Retries=2 -o Acquire::http::Timeout=25 update -qq
+          sudo apt-get -o Acquire::Retries=2 -o Acquire::http::Timeout=25 install -y blender python3-numpy
+          python -m pip install numpy Pillow
+      - name: Sculpt, skin, fit contact gaits and render actual original meshes
+        run: |
+          mkdir -p /tmp/rift-studio art/rift-bestiary/native art/rift-bestiary/review
+          blender -b -t 4 --python-exit-code 1 -P art/rift-bestiary/code/export_bestiary.py -- /tmp/rift-studio --review | tee /tmp/rift-sculpt.log
+          test -s /tmp/rift-studio/Rift-Bestiary.blend
+          test -s /tmp/rift-studio/riftCreatures.glb
+          cp /tmp/rift-studio/Rift-Bestiary.blend art/rift-bestiary/native/
+          cp /tmp/rift-studio/riftCreatures.glb art/rift-bestiary/runtime-review.glb
+          cp /tmp/rift-studio/native-inventory.json art/rift-bestiary/review/
+          python - <<'PY'
+          from pathlib import Path
+          from PIL import Image
+          files=list(Path('/tmp/rift-studio').glob('*.png'))
+          assert len(files)==24,len(files)
+          for p in files:
+              im=Image.open(p).convert('RGB')
+              im.save(Path('art/rift-bestiary/review')/(p.stem+'.jpg'),quality=88,optimize=True)
+          PY
+      - name: Independent GLB structure, clips, skin, distance detail and triangle verification
+        run: |
+          python - <<'PY'
+          import struct,json
+          from pathlib import Path
+          p=Path('art/rift-bestiary/runtime-review.glb');b=p.read_bytes();n=struct.unpack_from('<I',b,12)[0];j=json.loads(b[20:20+n])
+          ids={'riftling','shard_crawler','astral_jelly','star_moth','void_hound','rift_wisp'}
+          assert {n.get('extras',{}).get('creature') for n in j['nodes'] if n.get('extras',{}).get('creature')}==ids
+          assert {a['name'] for a in j['animations']}=={k+' • '+a for k in ids for a in ('idle','travel','attack')}
+          assert len(j['skins'])==6
+          assert all('WEIGHTS_1' not in p['attributes'] for m in j['meshes'] for p in m['primitives'])
+          inventory=json.loads(Path('art/rift-bestiary/review/native-inventory.json').read_text())
+          assert set(inventory)==ids and all(inventory[k]['bones']>=7 and 0<inventory[k]['far']<inventory[k]['core'] and inventory[k]['core']+inventory[k].get('face',0)<=18500 for k in inventory)
+          assert all(inventory[k].get('gaitStride',0)>0 for k in ids)
+          n=sum(j['accessors'][p['indices']]['count']//3 for m in j['meshes'] for p in m['primitives'])
+          assert n<138000,n
+          print('NATIVE FIRMAMENT CATALOG',n,'triangles all tiers',len(j['animations']),'animations',len(j['skins']),'six skins',p.stat().st_size,'bytes')
+          log=Path('/tmp/rift-sculpt.log').read_text()
+          assert len([l for l in log.splitlines() if 'GROUNDED NATIVE GAIT' in l])==4
+          Path('art/rift-bestiary/review/gait-audit.txt').write_text('\n'.join(l for l in log.splitlines() if 'GROUNDED NATIVE GAIT' in l or 'CONTINUOUS SCULPT' in l)+'\n')
+          for p in Path('art/rift-bestiary').rglob('*'):
+              if p.is_file():assert p.stat().st_size<95_000_000,p
+          PY
+      - name: Stage native reviewed sources without editing main or an existing catalog
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add art/rift-bestiary
+          git diff --cached --check
+          git commit -m "Six original native Firmament sculptures, four contact audits and eighteen clips"
+          sha=$(git rev-parse HEAD)
+          git push origin "$sha:refs/heads/rift-native-review-${{ github.run_number }}"
+          echo "Candidate: $sha"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: original-firmament-native-review
+          path: art/rift-bestiary/review/
+          if-no-files-found: ignore
