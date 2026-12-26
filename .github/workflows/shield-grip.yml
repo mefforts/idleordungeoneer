@@ -2,7 +2,7 @@ name: Native fitted shield wrist retention review
 on:
   push:
     branches: [studio-shield-wrist]
-    paths: ['.github/workflows/shield-grip.yml']
+    paths: ['.github/workflows/shield-grip.yml','art/armory/shield_grip.py','art/armory/shield_grip_review.py']
 permissions:
   contents: write
 jobs:
@@ -23,4 +23,4 @@ jobs:
           git add art/studio-shield-grip/*.jpg
           git diff --cached --check
           git commit -m "Native shield handle, actual fist contact and posed review"
-          git push origin HEAD:refs/heads/shield-wrist-review-1
+          git push origin HEAD:refs/heads/shield-wrist-review-2
