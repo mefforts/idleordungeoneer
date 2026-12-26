@@ -1,0 +1,55 @@
+name: Shared textures - lossless experiment
+on:
+  push:
+    branches: [experiment-shared-texture-streams]
+    paths: ['.github/workflows/shared-textures-experiment.yml']
+permissions:
+  contents: read
+jobs:
+  roundtrip:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: {node-version: '22'}
+      - uses: actions/setup-python@v5
+        with: {python-version: '3.12'}
+      - run: pip install numpy
+      - run: npm ci
+      - name: Compare exact decoded catalog hashes and measure savings
+        run: |
+          cp assets/sculpture/manifest.json /tmp/before.json
+          wc -c index.html
+          python3 scripts/share-sculpture-images.py
+          test -s assets/sculpture/shared-images.bin
+          python3 - <<'PY'
+          import json
+          from pathlib import Path
+          before=json.loads(Path('/tmp/before.json').read_text())
+          after=json.loads(Path('assets/sculpture/manifest.json').read_text())
+          assert before.keys()==after.keys()
+          for name in before:
+              assert before[name]['restoredSha256']==after[name]['restoredSha256'], name
+          PY
+          sha256sum assets/sculpture/* > /tmp/before-second
+          python3 scripts/share-sculpture-images.py
+          sha256sum -c /tmp/before-second
+      - name: Build and verify every decoded scene
+        run: |
+          npm run build
+          wc -c index.html
+          NODE_OPTIONS=--max-old-space-size=4096 node tests/shared-sculpture-images.cjs
+          NODE_OPTIONS=--max-old-space-size=4096 node tests/3d-sculpture.cjs
+          npm run check:balance
+      - name: Browser render verification
+        run: |
+          npx playwright install --with-deps chromium
+          export CHROMIUM_PATH="$(node -p "require('playwright').chromium.executablePath()")"
+          NODE_OPTIONS=--max-old-space-size=4096 node tests/3d-sculpture-browser.cjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: shared-texture-render-check
+          path: test-results/*.png
+          if-no-files-found: ignore
