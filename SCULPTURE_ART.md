@@ -128,4 +128,14 @@ The retained 16,280-point craniofacial surface receives coherent fitted orbital 
 ## Processional Court
 
 Actual native before/after review for the facial anatomy and original Pale Sovereign is in art/armory/review-ink/ and art/crypt/review-forged/. Native shoulder plates replace 72 original isolated ornament islands, while retaining all other geometry and weights, and all three original action clips. Actual mobile runtime review of the tighter landmark composition is in art/review-mobile/processional-sites/.
-\n## Firmament\n\nSix existing Astral Rift inhabitants were rebuilt with native sculpt source, custom original material maps, weighted near/far geometry and independent idle/travel/attack animation. The native master and source are retained in art/rift-bestiary/; the actual native renders and phone viewport captures are included there. Four existing woodland stone landmarks retain gameplay bounds while adding closed, BVH-seated ancestral faces and leaf reliefs. The mobile terrain uses finely subdivided world-locked shader vertex displacement and physically aligned normals, with no alteration to the flat gameplay simulation. See art/overgrowth/review-stonework/ and art/review-mobile/terrain-relief/.\n\n## Forged Court\n\nNative armor shoulder sculpt curves and bones are retained in art/armory/forged_shoulders.py, with actual native before/after pose imagery in art/armory/review-forging/. Six exact mobile armor color comparisons are in art/review-mobile/forged-colors/. The native environment scale hierarchy is reviewed in art/review-mobile/monumental-scene/. All unrelated native catalogs retain their decoded SHA-256 digests.\n
+\n## Firmament
+
+Six existing Astral Rift inhabitants were rebuilt with native sculpt source, custom original material maps, weighted near/far geometry and independent idle/travel/attack animation. The native master and source are retained in art/rift-bestiary/; the actual native renders and phone viewport captures are included there. Four existing woodland stone landmarks retain gameplay bounds while adding closed, BVH-seated ancestral faces and leaf reliefs. The mobile terrain uses finely subdivided world-locked shader vertex displacement and physically aligned normals, with no alteration to the flat gameplay simulation. See art/overgrowth/review-stonework/ and art/review-mobile/terrain-relief/.
+
+## Forged Court
+
+Native armor shoulder sculpt curves and bones are retained in art/armory/forged_shoulders.py, with actual native before/after pose imagery in art/armory/review-forging/. Six exact mobile armor color comparisons are in art/review-mobile/forged-colors/. The native environment scale hierarchy is reviewed in art/review-mobile/monumental-scene/. All unrelated native catalogs retain their decoded SHA-256 digests.\n
+
+## Ashen Oath
+
+Original native waist lattice, shield couture and Ash Imp sculpt scripts and corresponding before/after imagery remain editable in the repository. The waist contact and shield grip audits preserve the prior armory, including 213 native skeletal controls. The equipment angle is reviewed with six real mobile loadouts.

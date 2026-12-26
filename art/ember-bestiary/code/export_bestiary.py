@@ -14,20 +14,36 @@ from furnace_hound import build_hound
 from obsidian_crawler import build_crawler
 out=Path(sys.argv[sys.argv.index('--')+1]);out.mkdir(parents=True,exist_ok=True)
 review='--review' in sys.argv
-sk.clear();rigs=[]
-for fn in [build_emberling,build_imp,build_beetle,build_wisp,build_hound,build_crawler]:
- r=fn();parts=list(sk.PARTS);rigs.append((r,parts));fit_grounded_gait(r,parts)
- for clip in [a for a in bpy.data.actions if a.name.startswith(r['creature']+' • ')]:
-  tr=r.animation_data.nla_tracks.new();tr.name=clip.name;strip=tr.strips.new(clip.name,0,clip);strip.name=clip.name;tr.mute=True
- r.animation_data.action=None
- print('BUILT',r['creature'],len(parts),'meshes',len(r.data.bones),'bones',flush=True)
-sk.SC.render.fps=30
-cam=sk.setup_studio();sk.SC.cycles.samples=32;sk.SC.cycles.use_denoising=False
-for i,(r,_) in enumerate(rigs):r.location=((i%3-1)*2.70,(i//3)*2.85,0)
-sk.camera(cam,(3,-9,7),(0,1.2,.7),8.8);sk.SC.render.resolution_x=1500;sk.SC.render.resolution_y=1050
-for im in bpy.data.images:
- if im.packed_file and im.name.endswith('.png'):im.filepath='//../materials/'+im.name
-bpy.ops.wm.save_as_mainfile(filepath=str(out/'Embervault-Bestiary.blend'),compress=True)
+if '--native-edit' in sys.argv:
+ rigs=[]
+ for r in bpy.data.objects:
+  if r.type=='ARMATURE' and r.get('creature'):
+   rigs.append((r,[o for o in r.children if o.type=='MESH']))
+ order=['emberling','ash_imp','slag_beetle','soot_wisp','furnace_hound','obsidian_crawler']
+ rigs.sort(key=lambda q:order.index(q[0]['creature']))
+ assert [r['creature'] for r,_ in rigs]==order
+ for r,_ in rigs:
+  r.animation_data.action=None
+  for p in r.pose.bones:p.matrix_basis.identity()
+  for tr in r.animation_data.nla_tracks:tr.mute=True
+ sk.MATS={m.name:m for m in bpy.data.materials if m.name.startswith('Embervault bestiary • ')}
+ assert len(sk.MATS)>=6
+ cam=sk.SC.camera
+else:
+ sk.clear();rigs=[]
+ for fn in [build_emberling,build_imp,build_beetle,build_wisp,build_hound,build_crawler]:
+  r=fn();parts=list(sk.PARTS);rigs.append((r,parts));fit_grounded_gait(r,parts)
+  for clip in [a for a in bpy.data.actions if a.name.startswith(r['creature']+' • ')]:
+   tr=r.animation_data.nla_tracks.new();tr.name=clip.name;strip=tr.strips.new(clip.name,0,clip);strip.name=clip.name;tr.mute=True
+  r.animation_data.action=None
+  print('BUILT',r['creature'],len(parts),'meshes',len(r.data.bones),'bones',flush=True)
+ sk.SC.render.fps=30
+ cam=sk.setup_studio();sk.SC.cycles.samples=32;sk.SC.cycles.use_denoising=False
+ for i,(r,_) in enumerate(rigs):r.location=((i%3-1)*2.70,(i//3)*2.85,0)
+ sk.camera(cam,(3,-9,7),(0,1.2,.7),8.8);sk.SC.render.resolution_x=1500;sk.SC.render.resolution_y=1050
+ for im in bpy.data.images:
+  if im.packed_file and im.name.endswith('.png'):im.filepath='//../materials/'+im.name
+ bpy.ops.wm.save_as_mainfile(filepath=str(out/'Embervault-Bestiary.blend'),compress=True)
 for r,_ in rigs:r.location=(0,0,0)
 bpy.context.view_layer.update()
 if review:

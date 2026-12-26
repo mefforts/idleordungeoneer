@@ -1,0 +1,428 @@
+{
+  "lattice": {
+    "panels": 8,
+    "allParts": 32,
+    "vertices": 22000,
+    "pinnedVertices": 2592,
+    "sculptedVertices": 14680,
+    "maxSculptDisplacement": 0.02030553966431,
+    "newCenterControls": 20,
+    "oldBoneCount": 193,
+    "boneCount": 213,
+    "unchangedNonWaistMeshes": 1605,
+    "originalUVTopologyExact": true,
+    "clips": [
+      {
+        "clip": "Armory \u2022 bow advance",
+        "frames": 25,
+        "keyedPoses": 500,
+        "maxBend": 0.013,
+        "oldPoseDrift": 0
+      },
+      {
+        "clip": "Armory \u2022 bow draw",
+        "frames": 27,
+        "keyedPoses": 540,
+        "maxBend": 0.007371116999738743,
+        "oldPoseDrift": 0
+      },
+      {
+        "clip": "Armory \u2022 bow stance",
+        "frames": 49,
+        "keyedPoses": 980,
+        "maxBend": 0.003584968202210555,
+        "oldPoseDrift": 0
+      },
+      {
+        "clip": "Armory \u2022 glaive advance",
+        "frames": 25,
+        "keyedPoses": 500,
+        "maxBend": 0.013,
+        "oldPoseDrift": 0
+      },
+      {
+        "clip": "Armory \u2022 glaive stance",
+        "frames": 49,
+        "keyedPoses": 980,
+        "maxBend": 0.003584968202210555,
+        "oldPoseDrift": 0
+      },
+      {
+        "clip": "Armory \u2022 glaive thrust",
+        "frames": 27,
+        "keyedPoses": 540,
+        "maxBend": 0.007371116999738743,
+        "oldPoseDrift": 0
+      },
+      {
+        "clip": "Armory \u2022 greatsword advance",
+        "frames": 25,
+        "keyedPoses": 500,
+        "maxBend": 0.013,
+        "oldPoseDrift": 0
+      },
+      {
+        "clip": "Armory \u2022 greatsword cleave",
+        "frames": 27,
+        "keyedPoses": 540,
+        "maxBend": 0.007371116999738743,
+        "oldPoseDrift": 0
+      },
+      {
+        "clip": "Armory \u2022 greatsword stance",
+        "frames": 49,
+        "keyedPoses": 980,
+        "maxBend": 0.003584968202210555,
+        "oldPoseDrift": 0
+      },
+      {
+        "clip": "Armory \u2022 shield advance",
+        "frames": 25,
+        "keyedPoses": 500,
+        "maxBend": 0.013,
+        "oldPoseDrift": 0
+      },
+      {
+        "clip": "Armory \u2022 shield riposte",
+        "frames": 27,
+        "keyedPoses": 540,
+        "maxBend": 0.007371116999738743,
+        "oldPoseDrift": 0
+      },
+      {
+        "clip": "Armory \u2022 shield stance",
+        "frames": 49,
+        "keyedPoses": 980,
+        "maxBend": 0.003584968202210555,
+        "oldPoseDrift": 0
+      },
+      {
+        "clip": "Armory \u2022 staff advance",
+        "frames": 25,
+        "keyedPoses": 500,
+        "maxBend": 0.013,
+        "oldPoseDrift": 0
+      },
+      {
+        "clip": "Armory \u2022 staff cast",
+        "frames": 27,
+        "keyedPoses": 540,
+        "maxBend": 0.007371116999738743,
+        "oldPoseDrift": 0
+      },
+      {
+        "clip": "Armory \u2022 staff stance",
+        "frames": 49,
+        "keyedPoses": 980,
+        "maxBend": 0.003584968202210555,
+        "oldPoseDrift": 0
+      },
+      {
+        "clip": "Attack \u2022 crescent slash",
+        "frames": 26,
+        "keyedPoses": 520,
+        "maxBend": 0.007371116999738743,
+        "oldPoseDrift": 0
+      },
+      {
+        "clip": "Defeat \u2022 collapse",
+        "frames": 30,
+        "keyedPoses": 600,
+        "maxBend": 0.013,
+        "oldPoseDrift": 0
+      },
+      {
+        "clip": "Evade \u2022 sidestep",
+        "frames": 23,
+        "keyedPoses": 460,
+        "maxBend": 0.006921275457810647,
+        "oldPoseDrift": 0
+      },
+      {
+        "clip": "Guard \u2022 brace",
+        "frames": 37,
+        "keyedPoses": 740,
+        "maxBend": 0.003916405401695853,
+        "oldPoseDrift": 0
+      },
+      {
+        "clip": "Idle \u2022 drawn weapon",
+        "frames": 48,
+        "keyedPoses": 960,
+        "maxBend": 0.0035849419818755257,
+        "oldPoseDrift": 0
+      },
+      {
+        "clip": "Run \u2022 forward",
+        "frames": 25,
+        "keyedPoses": 500,
+        "maxBend": 0.007696244263317742,
+        "oldPoseDrift": 0
+      }
+    ]
+  },
+  "before": [
+    {
+      "kit": "wayfarer",
+      "panel": "wayfarer cloak \u2022 double-sided tailored textile",
+      "samples": 19404,
+      "inside": 0,
+      "deep": 0,
+      "worst": 0.0,
+      "colliders": {},
+      "worstPose": null
+    },
+    {
+      "kit": "oathbound",
+      "panel": "Oath scarf L \u2022 double-sided tailored textile",
+      "samples": 4536,
+      "inside": 0,
+      "deep": 0,
+      "worst": 0.0,
+      "colliders": {},
+      "worstPose": null
+    },
+    {
+      "kit": "oathbound",
+      "panel": "Oath scarf R \u2022 double-sided tailored textile",
+      "samples": 4536,
+      "inside": 0,
+      "deep": 0,
+      "worst": 0.0,
+      "colliders": {},
+      "worstPose": null
+    },
+    {
+      "kit": "oathbound",
+      "panel": "oathbound cloak \u2022 double-sided tailored textile",
+      "samples": 19404,
+      "inside": 0,
+      "deep": 0,
+      "worst": 0.0,
+      "colliders": {},
+      "worstPose": null
+    },
+    {
+      "kit": "oathbound",
+      "panel": "oathbound frontL \u2022 double-sided tailored textile",
+      "samples": 6720,
+      "inside": 0,
+      "deep": 0,
+      "worst": 0.0,
+      "colliders": {},
+      "worstPose": null
+    },
+    {
+      "kit": "oathbound",
+      "panel": "oathbound frontR \u2022 double-sided tailored textile",
+      "samples": 6720,
+      "inside": 0,
+      "deep": 0,
+      "worst": 0.0,
+      "colliders": {},
+      "worstPose": null
+    },
+    {
+      "kit": "oathbound",
+      "panel": "oathbound sideL \u2022 double-sided tailored textile",
+      "samples": 6720,
+      "inside": 0,
+      "deep": 0,
+      "worst": 0.0,
+      "colliders": {},
+      "worstPose": null
+    },
+    {
+      "kit": "oathbound",
+      "panel": "oathbound sideR \u2022 double-sided tailored textile",
+      "samples": 6720,
+      "inside": 0,
+      "deep": 0,
+      "worst": 0.0,
+      "colliders": {},
+      "worstPose": null
+    },
+    {
+      "kit": "riftwarden",
+      "panel": "riftwarden cloak \u2022 double-sided tailored textile",
+      "samples": 19404,
+      "inside": 0,
+      "deep": 0,
+      "worst": 0.0,
+      "colliders": {},
+      "worstPose": null
+    },
+    {
+      "kit": "riftwarden",
+      "panel": "riftwarden frontL \u2022 double-sided tailored textile",
+      "samples": 6720,
+      "inside": 0,
+      "deep": 0,
+      "worst": 0.0,
+      "colliders": {},
+      "worstPose": null
+    },
+    {
+      "kit": "riftwarden",
+      "panel": "riftwarden frontR \u2022 double-sided tailored textile",
+      "samples": 6720,
+      "inside": 0,
+      "deep": 0,
+      "worst": 0.0,
+      "colliders": {},
+      "worstPose": null
+    },
+    {
+      "kit": "riftwarden",
+      "panel": "riftwarden sideL \u2022 double-sided tailored textile",
+      "samples": 6720,
+      "inside": 0,
+      "deep": 0,
+      "worst": 0.0,
+      "colliders": {},
+      "worstPose": null
+    },
+    {
+      "kit": "riftwarden",
+      "panel": "riftwarden sideR \u2022 double-sided tailored textile",
+      "samples": 6720,
+      "inside": 0,
+      "deep": 0,
+      "worst": 0.0,
+      "colliders": {},
+      "worstPose": null
+    }
+  ],
+  "after": [
+    {
+      "kit": "wayfarer",
+      "panel": "wayfarer cloak \u2022 double-sided tailored textile",
+      "samples": 19404,
+      "inside": 0,
+      "deep": 0,
+      "worst": 0.0,
+      "colliders": {},
+      "worstPose": null
+    },
+    {
+      "kit": "oathbound",
+      "panel": "Oath scarf L \u2022 double-sided tailored textile",
+      "samples": 4536,
+      "inside": 0,
+      "deep": 0,
+      "worst": 0.0,
+      "colliders": {},
+      "worstPose": null
+    },
+    {
+      "kit": "oathbound",
+      "panel": "Oath scarf R \u2022 double-sided tailored textile",
+      "samples": 4536,
+      "inside": 0,
+      "deep": 0,
+      "worst": 0.0,
+      "colliders": {},
+      "worstPose": null
+    },
+    {
+      "kit": "oathbound",
+      "panel": "oathbound cloak \u2022 double-sided tailored textile",
+      "samples": 19404,
+      "inside": 0,
+      "deep": 0,
+      "worst": 0.0,
+      "colliders": {},
+      "worstPose": null
+    },
+    {
+      "kit": "oathbound",
+      "panel": "oathbound frontL \u2022 double-sided tailored textile",
+      "samples": 6720,
+      "inside": 0,
+      "deep": 0,
+      "worst": 0.0,
+      "colliders": {},
+      "worstPose": null
+    },
+    {
+      "kit": "oathbound",
+      "panel": "oathbound frontR \u2022 double-sided tailored textile",
+      "samples": 6720,
+      "inside": 0,
+      "deep": 0,
+      "worst": 0.0,
+      "colliders": {},
+      "worstPose": null
+    },
+    {
+      "kit": "oathbound",
+      "panel": "oathbound sideL \u2022 double-sided tailored textile",
+      "samples": 6720,
+      "inside": 0,
+      "deep": 0,
+      "worst": 0.0,
+      "colliders": {},
+      "worstPose": null
+    },
+    {
+      "kit": "oathbound",
+      "panel": "oathbound sideR \u2022 double-sided tailored textile",
+      "samples": 6720,
+      "inside": 0,
+      "deep": 0,
+      "worst": 0.0,
+      "colliders": {},
+      "worstPose": null
+    },
+    {
+      "kit": "riftwarden",
+      "panel": "riftwarden cloak \u2022 double-sided tailored textile",
+      "samples": 19404,
+      "inside": 0,
+      "deep": 0,
+      "worst": 0.0,
+      "colliders": {},
+      "worstPose": null
+    },
+    {
+      "kit": "riftwarden",
+      "panel": "riftwarden frontL \u2022 double-sided tailored textile",
+      "samples": 6720,
+      "inside": 0,
+      "deep": 0,
+      "worst": 0.0,
+      "colliders": {},
+      "worstPose": null
+    },
+    {
+      "kit": "riftwarden",
+      "panel": "riftwarden frontR \u2022 double-sided tailored textile",
+      "samples": 6720,
+      "inside": 0,
+      "deep": 0,
+      "worst": 0.0,
+      "colliders": {},
+      "worstPose": null
+    },
+    {
+      "kit": "riftwarden",
+      "panel": "riftwarden sideL \u2022 double-sided tailored textile",
+      "samples": 6720,
+      "inside": 0,
+      "deep": 0,
+      "worst": 0.0,
+      "colliders": {},
+      "worstPose": null
+    },
+    {
+      "kit": "riftwarden",
+      "panel": "riftwarden sideR \u2022 double-sided tailored textile",
+      "samples": 6720,
+      "inside": 0,
+      "deep": 0,
+      "worst": 0.0,
+      "colliders": {},
+      "worstPose": null
+    }
+  ]
+}

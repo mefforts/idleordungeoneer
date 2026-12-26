@@ -1,0 +1,20 @@
+{
+  "maskPlateVertices": 2430,
+  "hornVertices": 3796,
+  "earVertices": 2056,
+  "skinVertices": 14230,
+  "digitCreases": 380,
+  "clothVertices": 1426,
+  "maxAnatomicalDisplacement": 0.006081397350821717,
+  "maxBoundDrift": 0.0,
+  "otherCreaturesExact": 5,
+  "originalBoneCount": 26,
+  "oldClips": [
+    "ash_imp \u2022 attack",
+    "ash_imp \u2022 idle",
+    "ash_imp \u2022 travel"
+  ],
+  "unchangedParts": 71,
+  "originalSkinWeightsUVTopologyExact": true,
+  "originalGroundMinExact": true
+}
