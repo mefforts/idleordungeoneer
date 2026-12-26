@@ -1,0 +1,23 @@
+{
+  "trees": {
+    "ancient_oak": {
+      "individualNativeLeaves": 3390,
+      "verticesRefined": 23730,
+      "meanOffset": 0.010904146678791596,
+      "boundDrift": 0.0,
+      "warmTips": 822,
+      "topologyExact": true
+    },
+    "twisted_oak": {
+      "individualNativeLeaves": 2825,
+      "verticesRefined": 19775,
+      "meanOffset": 0.01118202995306141,
+      "boundDrift": 0.0,
+      "warmTips": 682,
+      "topologyExact": true
+    }
+  },
+  "unchangedOtherMeshes": 4461,
+  "additionalTriangles": 0,
+  "leafMaps": 2
+}

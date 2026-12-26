@@ -47,7 +47,7 @@ for root,parts in modules:
                 for j in [0,1,4,7,6,3,5]:
                     verts.append(tuple(old.vertices[i+j].co));colors.append(tuple(pigment.data[i+j].color));uv.append(uvby[i+j])
                 for j in range(6):faces.append((b+j,b+(j+1)%6,b+6))
-            me=bpy.data.meshes.new(name+' dense distance foliage');me.from_pydata(verts,[],faces);me.update();me.materials.append(MOSS())
+            me=bpy.data.meshes.new(name+' dense distance foliage');me.from_pydata(verts,[],faces);me.update();me.materials.append(old.materials[0])
             pv=me.color_attributes.new(name='Pigment',type='FLOAT_COLOR',domain='POINT');me.color_attributes.active_color=pv
             for i,c in enumerate(colors):pv.data[i].color=c
             lay=me.uv_layers.new(name='UVMap')
