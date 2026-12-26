@@ -1,0 +1,26 @@
+name: Inspect exact game combat APIs for technique balance
+on:
+  push:
+    branches: [studio-combat-builds]
+    paths: ['.github/workflows/combat-api-review.yml']
+permissions:
+  contents: read
+jobs:
+  review:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: {node-version: '22'}
+      - run: npm ci
+      - run: |
+          node - <<'JS'
+          const fs=require('fs'),{parse}=require('acorn'),s=fs.readFileSync('index.html','utf8');
+          const n=['attackReach','attackCooldown','attackDamage','weaponInfo','weaponHitDamage','combatStyle','playerStats','refreshUI','defaults','installSystemsUI','refreshCombatStyle','update','autoBattlePlan','combatReward','attack','resetRun','save'];
+          for(const m of s.matchAll(/<script(?:\s[^>]*)?>([\s\S]*?)<\/script>/gi)){
+             const body=m[1];if(!body.includes('function attackReach('))continue;
+             const ast=parse(body,{ecmaVersion:'latest',allowReturnOutsideFunction:true});
+             function visit(a){if(!a||typeof a!=='object')return;if(a.type==='FunctionDeclaration'&&n.includes(a.id?.name))console.log('FUNCTION',a.id.name,body.slice(a.start,a.id.name==='update'?Math.min(a.end,a.start+25000):a.end));for(const [k,v] of Object.entries(a))if(k!=='start'&&k!=='end')Array.isArray(v)?v.forEach(visit):visit(v);}
+             visit(ast);
+          }
+          JS
