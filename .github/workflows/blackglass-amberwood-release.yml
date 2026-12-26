@@ -1,0 +1,51 @@
+name: Amberwood Path release validation
+on:
+  push:
+    branches: [release-transport-12-9]
+    paths: [release-transport/READY]
+permissions:
+  contents: write
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+        with: {fetch-depth: 0}
+      - name: Restore exact reviewed candidate
+        run: |
+          cat release-transport/part-* > /tmp/candidate.bundle
+          echo '7fba3cde71bcdc501dd6e8fe4c4dd567098e70e3279b595d5507f7c63176d849  /tmp/candidate.bundle' | sha256sum -c -
+          git bundle verify /tmp/candidate.bundle
+          git fetch /tmp/candidate.bundle HEAD:refs/heads/reviewed-12-9
+          test "$(git rev-parse reviewed-12-9)" = "6eea91c94f551be4f79ee1a0df75fb19f2610185"
+          test "$(git rev-parse reviewed-12-9^)" = "3b891f75018870320b6162247168c70ca08b0cbc"
+          git checkout --detach reviewed-12-9
+          echo 'b926888244878434b8e66b4f7fee7100dd6d0ab333a19596e83610f5d50c8e9a  index.html' | sha256sum -c -
+          echo 'aab43f00bf138a9e1391d95663d4e86845231303b3c155c4687d237a44dd58c4  downloads/Idle_or_Dungeoneer_Latest.zip' | sha256sum -c -
+          unzip -t downloads/Idle_or_Dungeoneer_Latest.zip
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm ci
+      - run: npx playwright install --with-deps chromium
+      - name: Validate exact asset and browser build
+        run: |
+          export CHROMIUM_PATH="$(node -p "require('playwright').chromium.executablePath()")"
+          node tests/3d-sculpture.cjs
+          node tests/3d-models.cjs
+          node tests/3d-render-budget.cjs
+          node tests/3d-terrain.cjs
+          npm run check:balance
+          node tests/3d-sculpture-browser.cjs
+          node tests/3d-wardrobe.cjs
+          node tests/auto-battle.cjs
+          node tests/environments.cjs
+      - name: Promote only a passing reviewed commit
+        run: git push origin "6eea91c94f551be4f79ee1a0df75fb19f2610185:refs/heads/release-ready-12-9"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: amberwood-browser-review
+          path: test-results/blackglass-*.png
+          if-no-files-found: ignore
