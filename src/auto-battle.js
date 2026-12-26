@@ -13,15 +13,15 @@ const AUTO_BATTLE_PROFILES=Object.freeze({
  salvager:{name:'Salvager',floor:35,caution:1.20,pursuit:.92,heal:.84,loot:180,desc:'Collect nearby drops when the route remains defensible.'}
 });
 function autoBattleProfile(){const key=data.autoBattleProfile,profile=Object.hasOwn(AUTO_BATTLE_PROFILES,key)?AUTO_BATTLE_PROFILES[key]:null;return profile&&data.cleared>=profile.floor?profile:AUTO_BATTLE_PROFILES.balanced;}
-function normalizeAutoBattle(){data.autoBattle=data.autoBattle===true;const profile=Object.hasOwn(AUTO_BATTLE_PROFILES,data.autoBattleProfile)?AUTO_BATTLE_PROFILES[data.autoBattleProfile]:null;if(!profile||data.cleared<profile.floor)data.autoBattleProfile='balanced';}
+function normalizeAutoBattle(){normalizeDelveVows();data.autoBattle=data.autoBattle===true;const profile=Object.hasOwn(AUTO_BATTLE_PROFILES,data.autoBattleProfile)?AUTO_BATTLE_PROFILES[data.autoBattleProfile]:null;if(!profile||data.cleared<profile.floor)data.autoBattleProfile='balanced';}
 function renderAutoBattleSettings(root){
  const section=document.createElement('section');section.className='settings-group auto-tactics-settings';
  const current=autoBattleProfile(),next=Object.values(AUTO_BATTLE_PROFILES).find(p=>p.floor>data.cleared);
- section.innerHTML='<div class="settings-item"><div><strong>Auto delve doctrine</strong><small id="autoDoctrineDescription">'+current.desc+'</small></div><select id="autoDoctrine" aria-label="Auto delve doctrine">'+Object.entries(AUTO_BATTLE_PROFILES).map(([id,p])=>'<option value="'+id+'" '+(p.floor>data.cleared?'disabled':'')+' '+(p===current?'selected':'')+'>'+p.name+(p.floor>data.cleared?' · floor '+p.floor:'')+'</option>').join('')+'</select></div><p class="auto-doctrine-note">'+(next?next.name+' unlocks after floor '+next.floor+'. ':'All doctrines unlocked. ')+'Doctrines change decisions, not combat stats.</p>';
+ section.innerHTML='<div class="settings-item"><div><strong>Auto delve doctrine</strong><small id="autoDoctrineDescription">'+current.desc+'</small></div><select id="autoDoctrine" aria-label="Auto delve doctrine">'+Object.entries(AUTO_BATTLE_PROFILES).map(([id,p])=>'<option value="'+id+'" '+(p.floor>data.cleared?'disabled':'')+' '+(p===current?'selected':'')+'>'+p.name+(p.floor>data.cleared?' · floor '+p.floor:'')+'</option>').join('')+'</select></div><p class="auto-doctrine-note">'+(next?next.name+' unlocks after floor '+next.floor+'. ':'All doctrines unlocked. ')+'Doctrines change decisions, not combat stats. Guardian Oaths grant up to +5 percentage points of auto speed.</p>';
  root.append(section);const select=section.querySelector('#autoDoctrine');select.onchange=()=>{const next=AUTO_BATTLE_PROFILES[select.value];if(next&&next.floor<=data.cleared){data.autoBattleProfile=select.value;game.autoDecision=null;section.querySelector('#autoDoctrineDescription').textContent=next.desc;save();}};
 }
 
-function autoBattleRate(cleared=data.cleared){return AUTO_BATTLE_MILESTONES.filter(t=>cleared>=t.floor).at(-1)?.rate||.5;}
+function autoBattleRate(cleared=data.cleared){return Math.round(((AUTO_BATTLE_MILESTONES.filter(t=>cleared>=t.floor).at(-1)?.rate||.5)+delveVowBonus(cleared))*100)/100;}
 function autoBattleNext(){return AUTO_BATTLE_MILESTONES.find(t=>t.floor>data.cleared);}
 function autoBattleManualInput(){
  return !!(game.joystick.pointer!==null||game.mouseMove.active||
@@ -29,7 +29,7 @@ function autoBattleManualInput(){
  performance.now()<(game.autoManualUntil||0));
 }
 function autoBattleEngaged(){
- return data.autoBattle===true&&game.scene==='combat'&&game.status==='running'&&!game.manualPaused&&!game.menuPaused&&!game.customizing&&!drawerKind&&!document.hidden&&$('overlay').classList.contains('hidden')&&tourIndex<0&&!autoBattleManualInput();
+ return !activeDelveVow()&&data.autoBattle===true&&game.scene==='combat'&&game.status==='running'&&!game.manualPaused&&!game.menuPaused&&!game.customizing&&!drawerKind&&!document.hidden&&$('overlay').classList.contains('hidden')&&tourIndex<0&&!autoBattleManualInput();
 }
 function autoBattleOutOfAmmo(){const key=ammunitionResource();return !!key&&ammunitionCharge(key)<=0&&(data[key]||0)<1;}
 function autoBattleClock(){return autoBattleEngaged()?autoBattleRate():1;}
@@ -329,11 +329,11 @@ function refreshAutoBattleUI(){
  const host=$('autoBattleControls');if(!host)return;
  const visible=game.scene==='combat'&&(game.status==='running'||!!game.autoInterlude)&&!drawerKind&&$('overlay').classList.contains('hidden')&&!game.customizing&&tourIndex<0;
  host.classList.toggle('hidden',!visible);
- const active=data.autoBattle===true,manual=active&&autoBattleManualInput(),engaged=autoBattleEngaged(),pending=game.autoInterlude,next=autoBattleNext();
- $('autoBattleToggle').setAttribute('aria-pressed',String(active));host.classList.toggle('auto-enabled',active);
+ const vow=activeDelveVow(),active=data.autoBattle===true,manual=active&&autoBattleManualInput(),engaged=autoBattleEngaged(),pending=game.autoInterlude,next=autoBattleNext();
+ $('autoBattleToggle').disabled=!!vow;$('autoBattleToggle').setAttribute('aria-pressed',String(active&&!vow));host.classList.toggle('auto-enabled',active);
  $('autoBattleRate').textContent=autoBattleRate()+'×';
  const status=game.manualPaused?'Paused':pending?(pending.kind==='retry'?'Retry wave '+(pending.phase+1):'Next floor')+' · '+Math.ceil(pending.left)+'s':engaged&&autoBattleOutOfAmmo()?'Waiting for ammo':engaged?(game.autoDecision?.label||'Auto battling'):manual?'Manual control':active?'Standby':'Manual combat';
- $('autoBattleStatus').textContent=status;
- $('autoBattleNext').textContent=next?'Next: '+next.rate+'× after floor '+next.floor:'Max auto speed';
+ $('autoBattleStatus').textContent=vow?delveVowName(vow.mask)+' · Manual':status;
+ $('autoBattleNext').textContent=vow?delveVowStatus(vow):next?'Next: '+Math.round((next.rate+delveVowBonus())*100)/100+'× after floor '+next.floor:'Max frontier speed'+(delveVowBonus()<.05?' · Oaths +'+Math.round(delveVowBonus()*100)+'%':'');
  const view=$('combatViewToggle');view.textContent=data.combatView3D===false||delve3DFailed?'2D':'3D';view.setAttribute('aria-pressed',String(data.combatView3D!==false&&!delve3DFailed));const quality=$('sculptureViewToggle'),failed=!!delve3D?.sculptureFailed||D3_SCULPTURE_ASSETS.hero.state==='failed',hd=data.sculptureDetail!==false&&!failed;quality.disabled=failed;quality.classList.toggle('hidden',data.combatView3D===false||delve3DFailed);quality.textContent=hd?'HD':'Lite';quality.setAttribute('aria-pressed',String(hd));quality.title=failed?'Detailed models unavailable on this device; classic 3D remains active':hd?'Detailed 3D models; switch to lightweight classic 3D':'Classic 3D models; switch to detailed sculpture';view.title=delve3DFailed?'3D unavailable on this device; classic renderer is active':'Switch between new 3D and classic 2D combat';
 }
