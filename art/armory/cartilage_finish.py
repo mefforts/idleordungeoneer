@@ -55,6 +55,11 @@ def form(p):
  dy-=.0011*oval(ax,z,.041,1.625,.025,.020)*front
  dz=.0009*oval(ax,z,.019,1.581,.021,.012)*front
  dy-=.0013*oval(x,z,0,1.581,.030,.013)*front
+ # Give the inherited narrow eye silhouette a broader upper arch without
+ # touching the headgear sockets or moving an independent eyelid.
+ cx=s*.0375;cz=1.6823+(s>0)*.0006;u=(x-cx)/.0227;mid=cz+s*u*.0038;vv=z-mid
+ orbital=(1-S(.020,.036,abs(x-cx)))*(1-S(.009,.024,abs(vv)))*S(.012,.047,-y)
+ dz+=vv*(.15 if vv>=0 else .10)*orbital
  return Vector((x+dx,y+dy,z+dz))
 for o in head_parts:
  if o.name.startswith('Pinna'):continue
@@ -120,26 +125,27 @@ def ear(o):
   u=r*cos(a);v=r*sin(a)
   # Rounded upper helix and narrower fleshy lobule, with a slight natural
   # forward lean at the superior root. Keep the original bounding box.
-  u=u*(.83+.16*S(-.68,.38,v))-.055*v
-  v=v*(.985-.025*max(0,-u))
+  u=u*(.94+.06*S(-.68,.38,v))-.045*v
+  v=v*(.993-.018*max(0,-u))
   return clamp(u,-1,1),clamp(v,-1,1)
  def point(r,a,back):
   u,v=shape(r,a);y=yc+wy*u;z=zc+hz*v
   # Posterior antihelix follows a continuous Y-shaped cartilage curve.
   main=pathdist(u,v,[(.22,-.57),(.30,-.28),(.29,.05),(.15,.28),(-.05,.42),(-.25,.52)])
   crura=pathdist(u,v,[(.15,.28),(.36,.42),(.30,.66)])
-  helix=G(r,.84,.105)*(.76+.24*S(-.6,.45,v))
-  anti=.24*G(main,0,.105)+.18*G(crura,0,.092)
+  helix=G(r,.86,.16)*(.83+.17*S(-.6,.45,v))
+  anti=.13*G(main,0,.15)+.11*G(crura,0,.14)
   bowl=oval(u,v,-.19,-.08,.31,.34);scapha=G(r,.66,.078)*S(-.42,.50,v)
   tragus=oval(u,v,-.57,-.08,.16,.20)
   antitragus=oval(u,v,.29,-.46,.17,.15)
   lobe=oval(u,v,-.08,-.76,.46,.27)
-  if back:depth=.025+.32*r**1.45
-  else:depth=.33+.50*helix+anti-.20*bowl-.065*scapha+.32*tragus+.22*antitragus+.12*lobe
+  if back:depth=.04+.29*r**1.45
+  else:depth=.46+.41*helix+anti-.15*bowl-.043*scapha+.19*tragus+.14*antitragus+.17*lobe
+  if not back:depth=max(depth,.04+.29*r**1.45+.14)
   depth=clamp(depth,.025,.99);x=sign*(xlo+(xhi-xlo)*depth)
-  warm=.060*helix+.028*lobe+.026*tragus
-  shade=.10*bowl+.031*scapha
-  color=(.465+warm-shade,.273+warm*.24-shade*.72,.209+warm*.19-shade*.55,1)
+  warm=.040*helix+.028*lobe+.022*tragus
+  shade=.042*bowl+.013*scapha
+  color=(.485+warm-shade,.298+warm*.24-shade*.72,.235+warm*.19-shade*.55,1)
   return (x,y,z),color,((u+1)*.5,(v+1)*.5)
  for back in (False,True):
   q,c,t=point(0,0,back);vs.append(q);colors.append(c);uv.append(t)
@@ -197,18 +203,13 @@ def vertexpaint(o,matname,fn):
  o.data.update()
 for o in head_parts:
  if o.name.startswith('Jade iris'):
-  center=o.data.vertices[0].co.copy();radius=max(.010,max(math.hypot(v.co.x-center.x,v.co.z-center.z) for v in o.data.vertices))
-  def iris(p):
-   u=(p.x-center.x)/radius;v=(p.z-center.z)/radius;r=math.hypot(u,v);a=math.atan2(v,u)
-   pupil=1-S(.29,.39,r);rim=S(.77,.97,r)
-   lower=1-S(-.50,.46,v);inner=G(r,.54,.23)
-   strands=.62+.38*(.5+.5*cos(a*19+.45*sin(a*5)+r*10))
-   jade=np.array([.026,.147,.157])+np.array([.076,.238,.175])*lower*inner*strands
-   jade+=np.array([.017,.034,.033])*G(r,.42,.08)*(.5+.5*sin(a*11)**2)
-   shade=np.array([.007,.025,.027]);jade=jade*(1-rim)+shade*rim
-   jade=jade*(1-pupil)+np.array([.004,.011,.015])*pupil
-   return (*np.clip(jade,.002,.86),1)
-  vertexpaint(o,'iris',iris)
+  # Preserve the actual original high-contrast limbal texture, its radial
+  # authored image and mapping. Coherent orbital mapping above broadens
+  # the aperture; do not replace fine iris paint by a coarse vertex ramp.
+  for mat in o.data.materials:
+   bs=mat.node_tree.nodes.get('Principled BSDF')
+   if bs:bs.inputs['Roughness'].default_value=.34
+  o.data.update()
  elif o.name.startswith('Seated corneal'):
   V=np.array([tuple(v.co) for v in o.data.vertices]);lo=V.min(axis=0);hi=V.max(axis=0);c=(lo+hi)*.5;sign=1 if c[0]>0 else -1
   def sclera(p):
@@ -220,7 +221,7 @@ for o in head_parts:
   vertexpaint(o,'sclera',sclera)
  elif o.name.startswith('Soft eye reflection'):
   center=sum((v.co for v in o.data.vertices),Vector())/len(o.data.vertices)
-  for v in o.data.vertices:v.co=center+(v.co-center)*.88
+  for v in o.data.vertices:v.co=center+(v.co-center)*.96
   o.data.update()
 # The original hairstyle remains recognizable. The hand-shaped swept
 # masses have less inflated roots and a single coherent specular pigment
@@ -296,5 +297,5 @@ scene.frame_set(oldframe)
 for t,m in tracks:t.mute=m
 bpy.context.view_layer.update()
 print('NATIVE ANATOMY FINISH',json.dumps({'headVertices':len(head.data.vertices),'headTopologyUnchanged':True,'headWeightsUnchanged':True,'maxHeadContourShift':face_drift,'ears':len(ears),'hairSurfaces':len(hair),'boneRestDrift':drift,'boneCount':len(bone_rest)}),flush=True)
-scene['cartilage_finish']='Original closed anatomical pinna cartilage; coherent fitted facial planes, actual shaded sclera and painted iris; shaped existing hair lock roots and stubble taper; all original rig controls retained.'
+scene['cartilage_finish']='Original closed anatomical pinna cartilage; coherent fitted facial planes, actual shaded sclera and retained original iris texture; shaped existing hair lock roots and stubble taper; all original rig controls retained.'
 bpy.ops.wm.save_as_mainfile(filepath=sys.argv[sys.argv.index('--')+1],compress=True)
