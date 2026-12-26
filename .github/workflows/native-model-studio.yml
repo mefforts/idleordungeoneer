@@ -1,0 +1,23 @@
+name: Blackglass native-model studio inspection
+on:
+  push:
+    branches: [studio-cloth-refinement]
+    paths: ['.github/workflows/native-model-studio.yml']
+permissions:
+  contents: read
+jobs:
+  inspect:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - name: Inventory existing native hero sources and exported assets
+        run: |
+          git ls-files art | grep -Ei '(\.blend$|\.py$|README)' | head -250
+          git ls-files scripts | grep -Ei '(sculpt|rig|model|cloth)'
+          git ls-files assets/sculpture | head -80
+      - name: Install the native renderer
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y blender
+          blender --version | head -8
