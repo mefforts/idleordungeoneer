@@ -1,0 +1,144 @@
+name: Blackglass 12.19.1 Forged Court staged release
+on:
+  push:
+    branches: [release-studio-12-19-1]
+    paths: ['.github/workflows/forged-court-release.yml']
+permissions:
+  contents: write
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 35
+    outputs:
+      sha: ${{ steps.publish.outputs.sha }}
+      html_sha: ${{ steps.publish.outputs.html_sha }}
+      zip_sha: ${{ steps.publish.outputs.zip_sha }}
+      online_sha: ${{ steps.publish.outputs.online_sha }}
+    steps:
+      - uses: actions/checkout@v4
+        with: {fetch-depth: 0}
+      - uses: actions/setup-node@v4
+        with: {node-version: '22'}
+      - uses: actions/setup-python@v5
+        with: {python-version: '3.12'}
+      - run: python -m pip install numpy Pillow
+      - name: Integrate only exact independently verified source and catalog candidates
+        run: |
+          git checkout --detach 161f59a39b0d2adaca1d97f3254645221796d730
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git checkout 5b2e36ff00e7e6fefa94743477f2fea2ea6912e8 -- art/armory/{forged_shoulders.py,forged_review.py,native/Oathbound-Armory.blend,review-forging}
+          git checkout a31f662a1665533e43d47e0303a13afddc45df8d -- art/review-mobile/forged-colors tests/forged-material.cjs
+          git checkout d3a83431324bafe1594a1541898f14ba31577f74 -- art/review-mobile/monumental-scene
+          git diff 3f9d1260404e1ede1b83211d15f69abdf5d13252 a31f662a1665533e43d47e0303a13afddc45df8d -- src/combat-sculpture.js | git apply -3
+          git diff 3f9d1260404e1ede1b83211d15f69abdf5d13252 d3a83431324bafe1594a1541898f14ba31577f74 -- src/combat-sculpture.js src/combat-environment-3d.js | git apply -3
+          python scripts/merge-reviewed-catalogs.py hero=5b2e36ff00e7e6fefa94743477f2fea2ea6912e8 heroCombat=5b2e36ff00e7e6fefa94743477f2fea2ea6912e8
+          python - <<'PY'
+          import json,subprocess
+          from pathlib import Path
+          old=json.loads(subprocess.check_output(['git','show','161f59a39b0d2adaca1d97f3254645221796d730:assets/sculpture/manifest.json']))
+          native=json.loads(subprocess.check_output(['git','show','5b2e36ff00e7e6fefa94743477f2fea2ea6912e8:assets/sculpture/manifest.json']))
+          m=json.loads(Path('assets/sculpture/manifest.json').read_text())
+          assert m.keys()==old.keys()
+          for k in old:
+              assert m[k]['restoredSha256']==(native[k]['restoredSha256'] if k in ('hero','heroCombat') else old[k]['restoredSha256']),k
+          a=json.loads(Path('art/armory/review-forging/audit.json').read_text())
+          assert a['topologyWeightsExact'] and a['untouchedVertexExact'] and a['boneCount']==193 and len(a['sets'])==16
+          c=Path('src/combat-sculpture.js').read_text()
+          assert 'd3ForgedPaletteColor' in c and 'ancient_oak:[1.79' in c and 'riftCreatures' in c
+          assert 'groundElevation' in Path('src/combat-environment-3d.js').read_text()
+          PY
+      - name: Document original modular armor, palette and landmark hierarchy
+        run: |
+          npm version 12.19.1 --no-git-tag-version --ignore-scripts
+          python - <<'PY'
+          from pathlib import Path
+          p=Path('README.md');s=p.read_text();a='**Current build: 12.19.0 Blackglass — Firmament.**';assert s.count(a)==1
+          s=s.replace(a,'**Current build: 12.19.1 Blackglass — Forged Court.**')
+          a='**Firmament:**';assert s.count(a)==1
+          note='**Forged Court:** Three original modular equipment sets have more distinct sculpted shoulder silhouettes, pronounced asymmetrical steel crests, swept Riftwarden profiles, coherent wrapped edges, and pinned attachment geometry. All original topology, weights and 193-bone rig remain intact. Armor colors read as alloy and dyed cloth while keeping the original selectable complexion, hair, eye and unarmored appearance exactly. The major original landmarks have a deliberate vertical hierarchy with occlusion and shadow casting adjusted to their visible footprint; movement and collision positions are unchanged. No combat statistics or idle speed changes.\\n\\n'
+          p.write_text(s.replace(a,note+a))
+          p=Path('SCULPTURE_ART.md');p.write_text(p.read_text()+'\\n## Forged Court\\n\\nNative armor shoulder sculpt curves and bones are retained in art/armory/forged_shoulders.py, with actual native before/after pose imagery in art/armory/review-forging/. Six exact mobile armor color comparisons are in art/review-mobile/forged-colors/. The native environment scale hierarchy is reviewed in art/review-mobile/monumental-scene/. All unrelated native catalogs retain their decoded SHA-256 digests.\\n')
+          PY
+          npm ci
+      - name: Rebuild exact standalone and online editions and verify the archive
+        run: |
+          npm run build
+          python scripts/package-release.py
+          unzip -t downloads/Idle_or_Dungeoneer_Latest.zip
+          python - <<'PY'
+          from pathlib import Path
+          import zipfile
+          with zipfile.ZipFile('downloads/Idle_or_Dungeoneer_Latest.zip') as z:
+              assert z.read('Idle_or_Dungeoneer/index.html')==Path('index.html').read_bytes()
+          PY
+          NODE_OPTIONS=--max-old-space-size=4096 node tests/shared-sculpture-images.cjs
+          NODE_OPTIONS=--max-old-space-size=4096 node tests/3d-sculpture.cjs
+          node tests/3d-render-budget.cjs
+          node tests/living-atmosphere.cjs
+          node tests/ground-site-frames.cjs
+          node tests/environment-composition.cjs
+          node tests/auto-tactics.cjs
+          npm run check:balance
+      - name: Stage exact reviewed Forged Court release
+        id: publish
+        run: |
+          git add README.md SCULPTURE_ART.md package.json package-lock.json index.html online.html downloads/Idle_or_Dungeoneer_Latest.zip assets/sculpture
+          git add art/armory/{forged_shoulders.py,forged_review.py,native/Oathbound-Armory.blend,review-forging} art/review-mobile/{forged-colors,monumental-scene}
+          git add src/{combat-sculpture.js,combat-environment-3d.js} tests/forged-material.cjs
+          git diff --cached --check
+          git diff --cached --stat
+          python - <<'PY'
+          import os,subprocess
+          paths=subprocess.check_output(['git','diff','--cached','--name-only','-z']).decode().split('\0')
+          for p in filter(None,paths):
+              assert os.path.isfile(p) and os.path.getsize(p)<100_000_000,p
+              assert not any(x in p.lower() for x in ['.env','credential','secret','private','save-export','diagnostic']),p
+          PY
+          git commit -m "Blackglass 12.19.1 Forged Court — sculpted modular armor and monumental environment silhouettes"
+          sha=$(git rev-parse HEAD)
+          git push origin "$sha:refs/heads/forged-court-release-candidate-${{ github.run_number }}"
+          echo "sha=$sha" >> "$GITHUB_OUTPUT"
+          echo "html_sha=$(sha256sum index.html | cut -d' ' -f1)" >> "$GITHUB_OUTPUT"
+          echo "zip_sha=$(sha256sum downloads/Idle_or_Dungeoneer_Latest.zip | cut -d' ' -f1)" >> "$GITHUB_OUTPUT"
+          echo "online_sha=$(sha256sum online.html | cut -d' ' -f1)" >> "$GITHUB_OUTPUT"
+  browser:
+    needs: build
+    strategy:
+      fail-fast: false
+      max-parallel: 7
+      matrix:
+        test: [3d-sculpture-browser,3d-wardrobe,bestiary-inspection,online-build,atmospheric-volumes,combat-camera,workshop-paths,auto-battle,delve-vows,delve-travel,zone-depths,gestures,presentation,current-experience,offscreen-threats,blade-motion-trails,adventurer-cel,weapon-forms,terrain-patina,hero-grounded-gait,auto-retry-learning,ember-bestiary,adaptive-framing,organic-motion,native-gestures,rift-bestiary,forged-material]
+    runs-on: ubuntu-latest
+    timeout-minutes: 16
+    steps:
+      - uses: actions/checkout@v4
+        with: {ref: "${{ needs.build.outputs.sha }}"}
+      - uses: actions/setup-node@v4
+        with: {node-version: '22'}
+      - run: npm ci
+      - run: npx playwright install --with-deps chromium
+      - run: |
+          echo '${{ needs.build.outputs.html_sha }}  index.html' | sha256sum -c -
+          echo '${{ needs.build.outputs.online_sha }}  online.html' | sha256sum -c -
+          echo '${{ needs.build.outputs.zip_sha }}  downloads/Idle_or_Dungeoneer_Latest.zip' | sha256sum -c -
+          export CHROMIUM_PATH="$(node -p "require('playwright').chromium.executablePath()")"
+          mkdir -p test-results
+          ACTOR_REVIEW_DIR=test-results ACTOR_REVIEW_VARIANT=after NODE_OPTIONS=--max-old-space-size=4096 node tests/${{ matrix.test }}.cjs
+      - uses: actions/upload-artifact@v4
+        if: always() && (matrix.test == 'adaptive-framing' || matrix.test == 'ember-bestiary' || matrix.test == '3d-sculpture-browser')
+        with:
+          name: forged-court-${{ matrix.test }}
+          path: test-results/
+          if-no-files-found: ignore
+  ready:
+    needs: [build,browser]
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - run: |
+          echo "The native build, archive equality check and all 27 independently hash-verified browser groups passed."
+          echo "Candidate: ${{ needs.build.outputs.sha }}"
+          echo "Standalone SHA-256: ${{ needs.build.outputs.html_sha }}"
+          echo "Online SHA-256: ${{ needs.build.outputs.online_sha }}"
+          echo "Archive SHA-256: ${{ needs.build.outputs.zip_sha }}"
