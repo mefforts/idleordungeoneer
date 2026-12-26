@@ -1,6 +1,6 @@
 {
   "name": "idle-or-dungeoneer",
-  "version": "12.19.5",
+  "version": "12.19.6",
   "private": true,
   "description": "A standalone fantasy RPG with a minimal runestone HUD, linked crafting and a readable Codex.",
   "scripts": {

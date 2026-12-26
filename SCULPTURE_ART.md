@@ -154,3 +154,8 @@ Native source Blender masters, before/after renders and measured source audits a
 ## Soulglass
 
 The revised original staff master and fixed-view before/after renders are retained with the source Blender audit. The Moss Beetle and Wraithwood original-mesh passes preserve their original topology, rig weights where present, UV maps and scene footprint; each has its native source, sculpt and render script, and fixed-view native review audit retained alongside the original assets.
+
+
+## Ashen Recurve
+
+The original bow, its fitted limb details, and four exact before/after native views and audit are retained with the original armory master.

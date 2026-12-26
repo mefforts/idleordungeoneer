@@ -2,7 +2,9 @@
 
 **[Play in your browser](https://mefforts.github.io/idleordungeoneer/)** · **[Download the latest ZIP](https://github.com/mefforts/idleordungeoneer/raw/refs/heads/main/downloads/Idle_or_Dungeoneer_Latest.zip)**
 
-**Current build: 12.19.5 Blackglass — Soulglass.** A standalone fantasy RPG about delving, gathering and crafting. Extract the ZIP and open `index.html` in a modern browser. The game, artwork and environments are embedded; the download needs no installation or internet connection.
+**Current build: 12.19.6 Blackglass — Ashen Recurve.** A standalone fantasy RPG about delving, gathering and crafting. Extract the ZIP and open `index.html` in a modern browser. The game, artwork and environments are embedded; the download needs no installation or internet connection.
+
+**Ashen Recurve:** Existing bow limbs have been widened and hand-shaped on their original weighted native geometry, with eight fitted silver and brass details and 200 actual surface seat samples. Its 2,202 original tip vertices, grip, string, 213-bone rig and 21 animation clips remain exact. No new asset families, changes to combat statistics or idle speed.
 
 **Soulglass:** The original modular soulglass staff has a 38% broader sculpted crescent, twelve fitted closed metalwork details and restrained colored glass. Its tip length, grip and shaft meshes, 213-bone armature and 21 clips remain intact on the same native adventurer master as Emberlight. The existing Moss Beetle gains carved jade wing cases, joint-connected chitin, dark earthy crevices and a more organic silhouette. Existing Wraithwood trunks, branches and roots gain directional native sculpted bark grain and split sapwood across 28,676 vertices; ground alignment and all other landmarks remain exact. No new asset families, combat balance or idle speed changes.
 
