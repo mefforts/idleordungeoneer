@@ -1,0 +1,58 @@
+name: Cinematic Delve release validation
+on:
+  push:
+    branches: [release-transport-12-15]
+    paths: [release-transport/READY]
+permissions:
+  contents: write
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+        with: {fetch-depth: 0}
+      - name: Restore reviewed source changes
+        run: |
+          cp release-transport/files.tar.zst /tmp/reviewed.tar.zst
+          echo 'ad077a34aa8af35c29dfce47acfcdc041ce955c64e381494cef7250a52b06a64  /tmp/reviewed.tar.zst' | sha256sum -c -
+          cp release-transport/commit.raw /tmp/commit.raw
+          git checkout --detach 817ca22b7aa196410d7827b2d8a0c041d61e1d01
+          zstd -q -d -c /tmp/reviewed.tar.zst | tar -xf -
+      - uses: actions/setup-node@v4
+        with: {node-version: '22'}
+      - run: npm ci
+      - name: Rebuild byte-identical candidate and verify package
+        run: |
+          npm run build
+          echo '6d059487eec49857a17fc9055767a2da64145237361c034c79ba23050df2e938  index.html' | sha256sum -c -
+          python3 scripts/package-release.py
+          echo '2d0803b681b79f870301836683c2a4b2a5f0ea4b36fd9c8d6e212ca12efb6ea0  downloads/Idle_or_Dungeoneer_Latest.zip' | sha256sum -c -
+          unzip -t downloads/Idle_or_Dungeoneer_Latest.zip
+          git add -A
+          test "$(git write-tree)" = "97001a3f94148ca8264b6f0725a697a04e7b0a79"
+          test "$(git hash-object -t commit -w /tmp/commit.raw)" = "8a926ffd055f46a795f35dfe5b224a4196f04ef1"
+          git checkout --detach 8a926ffd055f46a795f35dfe5b224a4196f04ef1
+          test "$(git rev-parse HEAD^)" = "817ca22b7aa196410d7827b2d8a0c041d61e1d01"
+      - run: npx playwright install --with-deps chromium
+      - name: Validate exact asset and browser build
+        run: |
+          export CHROMIUM_PATH="$(node -p "require('playwright').chromium.executablePath()")"
+          node tests/3d-sculpture.cjs
+          node tests/3d-models.cjs
+          node tests/3d-render-budget.cjs
+          node tests/3d-terrain.cjs
+          node tests/environment-composition.cjs
+          npm run check:balance
+          node tests/3d-sculpture-browser.cjs
+          node tests/3d-wardrobe.cjs
+          node tests/auto-battle.cjs
+          node tests/environments.cjs
+      - name: Publish only a passing reviewed commit to review branch
+        run: git push origin "8a926ffd055f46a795f35dfe5b224a4196f04ef1:refs/heads/release-ready-12-15"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: cinematic-browser-review
+          path: test-results/blackglass-*.png
+          if-no-files-found: ignore
