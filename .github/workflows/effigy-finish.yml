@@ -1,0 +1,38 @@
+name: Native fallen memorial fracture and bronze detail review
+on:
+  push:
+    branches: [studio-effigy-restoration]
+    paths: ['.github/workflows/effigy-finish.yml']
+permissions:
+  contents: write
+jobs:
+  review:
+    runs-on: ubuntu-latest
+    timeout-minutes: 18
+    steps:
+      - uses: actions/checkout@v4
+      - run: |
+          sudo apt-get -o Acquire::Retries=2 -o Acquire::http::Timeout=25 -o Acquire::https::Timeout=25 update -qq
+          sudo apt-get -o Acquire::Retries=2 -o Acquire::http::Timeout=25 -o Acquire::https::Timeout=25 install -y blender
+      - run: |
+          blender -b art/crypt/native/Blackglass-Architecture.blend -t 4 --python-exit-code 1 -P art/crypt/effigy_finish.py -- /tmp/Effigy.blend
+          blender -b /tmp/Effigy.blend -t 4 --python-exit-code 1 -P art/landmark_audit.py -- art/studio-effigy-review fallen_effigy
+          blender -b /tmp/Effigy.blend -t 4 --python-exit-code 1 -P art/crypt/export_gallery.py -- /tmp/landmarks.glb
+          python - <<'PY'
+          import json,struct
+          with open('/tmp/landmarks.glb','rb') as f:
+              assert f.read(4)==b'glTF';f.read(8);n=struct.unpack('<I',f.read(4))[0];assert f.read(4)==b'JSON';j=json.loads(f.read(n))
+          ids=[i for i,m in enumerate(j['materials']) if 'age-stained sculpted stone' in m['name']]
+          print('MEMORIAL MATERIALS',[(j['materials'][i]['name'],list(j['materials'][i].get('pbrMetallicRoughness',{})),list(j['materials'][i])) for i in ids])
+          assert ids
+          for i in ids: assert 'baseColorTexture' in j['materials'][i].get('pbrMetallicRoughness',{}),(j['materials'][i]['name'],'painted stone texture retained')
+          primitives=[p for m in j['meshes'] for p in m['primitives'] if p.get('material') in ids]
+          assert primitives and all('COLOR_0' in p['attributes'] for p in primitives),'vertex weathering retained'
+          print('MEMORIAL RUNTIME PAINTED FACETS',len(primitives))
+          PY
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add art/studio-effigy-review/*.jpg
+          git diff --cached --check
+          git commit -m "Native fallen memorial actual fracture and gilded seal review"
+          git push origin HEAD:refs/heads/effigy-finish-review-1
