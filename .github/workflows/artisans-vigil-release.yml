@@ -1,0 +1,265 @@
+name: Artisan's Vigil staged release
+on:
+  push:
+    branches: [release-studio-12-16-7]
+    paths: ['.github/workflows/artisans-vigil-release.yml']
+permissions:
+  contents: write
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 42
+    outputs:
+      sha: ${{ steps.publish.outputs.sha }}
+      html_sha: ${{ steps.publish.outputs.html_sha }}
+      zip_sha: ${{ steps.publish.outputs.zip_sha }}
+      online_sha: ${{ steps.publish.outputs.online_sha }}
+    steps:
+      - uses: actions/checkout@v4
+        with: {fetch-depth: 0}
+      - uses: actions/setup-node@v4
+        with: {node-version: '22'}
+      - uses: actions/setup-python@v5
+        with: {python-version: '3.12'}
+      - name: Merge independently reviewed changes over the exact Guardian Oaths release
+        run: |
+          git checkout --detach ab5b3d858b9be7c48d60f4c9e8cd908ad589cc95
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git checkout c25dbdc1d047b1923f5b58f7f6b0b2062d286ba9 -- src/{workshop-paths.js,workshop-paths.css,systems.js,skill-progression.js} tests/workshop-paths.cjs
+          git checkout 96b1245bb9a31d6b7bc2b0cdd5ec71ecd6ed2f5f -- art/armory/{hand_finish.py,validate_hand_finish.py,hand_finish_review.py,hand_leather.py}
+          git checkout c5facf39159100f8d79eb7742dfe6601a42a52ee -- art/architectural_reliefs.py
+          git checkout f9978da99318f4ff42e85453f9c4271868abd6b0 -- src/{combat-haze.js,combat-3d.js} tests/atmospheric-volumes.cjs
+          python - <<'PY'
+          from pathlib import Path
+          p=Path('src/zone-progression.js');s=p.read_text()
+          a='data.stationSaved,data.craftGoal,data.idleJobs'
+          assert s.count(a)==1
+          p.write_text(s.replace(a,'data.stationSaved,data.workshopPaths,data.craftGoal,data.idleJobs'))
+          p=Path('scripts/sync-systems.cjs');s=p.read_text()
+          for a,b in [("'skill-progression','work-navigation'","'skill-progression','workshop-paths','work-navigation'"),("'workshop-update','auto-battle','delve-vows'].map","'workshop-update','workshop-paths','auto-battle','delve-vows'].map"),("'combat-sculpture','combat-camera'].map","'combat-sculpture','combat-camera','combat-haze'].map")]:
+              assert s.count(a)==1,a;s=s.replace(a,b)
+          p.write_text(s)
+          PY
+      - name: Install native Blender and build dependencies
+        run: |
+          sudo apt-get -o Acquire::Retries=2 -o Acquire::http::Timeout=25 -o Acquire::https::Timeout=25 update -qq
+          sudo apt-get -o Acquire::Retries=2 -o Acquire::http::Timeout=25 -o Acquire::https::Timeout=25 install -y blender python3-numpy
+          pip install numpy Pillow
+          npm ci
+      - name: Sculpt, skin, validate and export revised hand surfaces and landmark reliefs
+        run: |
+          blender -b art/armory/native/Oathbound-Armory.blend -t 4 --python-exit-code 1 -P art/armory/hand_finish.py -- /tmp/Armory-Hands.blend
+          blender -b /tmp/Armory-Hands.blend -t 4 --python-exit-code 1 -P art/armory/hand_leather.py -- /tmp/Armory-Leather.blend
+          cp /tmp/Armory-Leather.blend art/armory/native/Oathbound-Armory.blend
+          blender -b art/armory/native/Oathbound-Armory.blend -t 4 --python-exit-code 1 -P art/armory/validate_hand_finish.py
+          blender -b art/armory/native/Oathbound-Armory.blend -t 4 --python-exit-code 1 -P art/armory/export_armory.py -- /tmp/hero.glb
+          blender -b art/armory/native/Oathbound-Armory.blend -t 4 --python-exit-code 1 -P art/armory/export_armory.py -- /tmp/heroCombat.glb --combat
+          blender -b art/firmament/native/Fractured-Firmament.blend -t 4 --python-exit-code 1 -P art/architectural_reliefs.py -- night /tmp/Firmament-reliefs.blend
+          blender -b art/embervault/native/Embervault-Native.blend -t 4 --python-exit-code 1 -P art/architectural_reliefs.py -- fire /tmp/Embervault-reliefs.blend
+          cp /tmp/Firmament-reliefs.blend art/firmament/native/Fractured-Firmament.blend
+          cp /tmp/Embervault-reliefs.blend art/embervault/native/Embervault-Native.blend
+          blender -b art/firmament/native/Fractured-Firmament.blend -t 4 --python-exit-code 1 -P art/firmament/export_firmament.py -- /tmp/rift.glb
+          blender -b art/embervault/native/Embervault-Native.blend -t 4 --python-exit-code 1 -P art/embervault/export_foundry.py -- /tmp/foundry.glb
+          python - <<'PY'
+          import json,struct
+          from pathlib import Path
+          old=json.loads(Path('assets/sculpture/manifest.json').read_text())
+          for name in ('hero','heroCombat','rift','foundry'):
+              f=Path('/tmp/'+name+'.glb')
+              with f.open('rb') as p:
+                  assert p.read(4)==b'glTF';p.read(8);n=struct.unpack('<I',p.read(4))[0];assert p.read(4)==b'JSON';j=json.loads(p.read(n))
+              clips=sorted(a['name'] for a in j.get('animations',[]));assert clips==sorted(old[name].get('clips',[])),(name,clips)
+              triangles=sum(j['accessors'][p['indices']]['count']//3 for m in j['meshes'] for p in m['primitives'] if 'indices' in p)
+              assert triangles<old[name]['triangles']*1.12,(name,triangles,old[name]['triangles'])
+              print('NATIVE EXPORT',name,'clips',len(clips),'triangles',triangles,'old',old[name]['triangles'])
+          PY
+          python scripts/pack-sculpture.py --add hero /tmp/hero.glb heroCombat /tmp/heroCombat.glb foundry /tmp/foundry.glb rift /tmp/rift.glb
+          python scripts/compact-sculpture.py hero heroCombat foundry rift
+          python scripts/pack-sculpture-streams.py hero heroCombat foundry rift
+          python scripts/share-sculpture-images.py
+      - name: Document native art refinements and workshop disciplines
+        run: |
+          npm version 12.16.7 --no-git-tag-version --ignore-scripts
+          python - <<'PY'
+          from pathlib import Path
+          import json
+          p=Path('README.md');s=p.read_text()
+          before='**Current build: 12.16.6 Blackglass — Guardian Oaths.**'
+          assert s.count(before)==1
+          s=s.replace(before,"**Current build: 12.16.7 Blackglass — Artisan's Vigil.**")
+          marker='**Guardian Oaths:**'
+          note="""**Artisan's Vigil:** Every workshop discipline can choose a focus at level 5 and improve it at level 15: Industry increases idle and offline work rate, Craft increases active work rate, and Scholarship increases that discipline's work XP. The first choice is free; subsequent choices cost gold, and existing fractional work is preserved. Native fitted glove construction now includes sculpted knuckle and tendon forms, leather pigment, independently weighted knuckle caps and articulated dorsal armor lames. The celestial gateway and foundry furnace gain original cast figures, carved reliefs and sculpted ornaments in their existing footprints. Soft depth-tested world haze is rendered as at most three instanced volumes on higher quality; low quality disables it and reduced motion remains static.\n\n"""
+          assert s.count(marker)==1;p.write_text(s.replace(marker,note+marker))
+          p=Path('SCULPTURE_ART.md')
+          p.write_text(p.read_text()+"""
+          ## Artisan's Vigil
+
+          The Oathbound-Armory native master retains its original connected glove mesh and rig. The hand finish pass shapes dorsal tendons and knuckles, adds palm flexion creases and natural leather pigment. Three wardrobe sets use 32 fitted, independently weighted surfaces in total, with lower-detail combat meshes and preserved action names. Native validation evaluates deformation at 24 locomotion and attack poses across the kits. Fingertip and handle contact remain areas for further refinement. The existing Fractured-Firmament and Embervault native masters gain original fitted Night Archivist and Firekeeper architectural reliefs and geometry for the celestial ring instrument. Existing landmark footprints, export LOD limits, and gameplay collision rules are retained. Haze uses world-anchored depth-tested instanced geometry, bounded by render quality.
+          """.replace('\n          ','\n'))
+          p=Path('package.json');d=json.loads(p.read_text())
+          d['scripts']['test']+=' && node tests/workshop-paths.cjs && node tests/atmospheric-volumes.cjs'
+          p.write_text(json.dumps(d,indent=2)+'\n')
+          PY
+      - name: Build exact editions and validate archive, packing, art and balance
+        run: |
+          npm run build
+          python scripts/package-release.py
+          unzip -t downloads/Idle_or_Dungeoneer_Latest.zip
+          python - <<'PY'
+          from pathlib import Path
+          import zipfile
+          with zipfile.ZipFile('downloads/Idle_or_Dungeoneer_Latest.zip') as z:
+              assert z.read('Idle_or_Dungeoneer/index.html')==Path('index.html').read_bytes()
+          PY
+          NODE_OPTIONS=--max-old-space-size=4096 node tests/shared-sculpture-images.cjs
+          NODE_OPTIONS=--max-old-space-size=4096 node tests/3d-sculpture.cjs
+          node tests/living-atmosphere.cjs
+          node tests/ground-site-frames.cjs
+          node tests/3d-render-budget.cjs
+          node tests/environment-composition.cjs
+          node tests/coherent-lighting.cjs
+          node tests/3d-terrain.cjs
+          node tests/auto-tactics.cjs
+          npm run check:balance
+      - name: Stage only reviewed changes and immutable candidate
+        id: publish
+        run: |
+          git add README.md SCULPTURE_ART.md package.json package-lock.json index.html online.html downloads/Idle_or_Dungeoneer_Latest.zip
+          git add art/armory/{hand_finish.py,validate_hand_finish.py,hand_finish_review.py,hand_leather.py} art/armory/native/Oathbound-Armory.blend art/architectural_reliefs.py art/firmament/native/Fractured-Firmament.blend art/embervault/native/Embervault-Native.blend
+          git add src/{workshop-paths.js,workshop-paths.css,systems.js,skill-progression.js,zone-progression.js,combat-haze.js,combat-3d.js} scripts/sync-systems.cjs tests/{workshop-paths.cjs,atmospheric-volumes.cjs}
+          git add assets/sculpture/{hero,heroCombat,regent,landmarks,foundry,rift,forest,cryptCreatures,grove,guardians,understory}.glb.gz assets/sculpture/{shared-images.bin,manifest.json}
+          git diff --cached --check
+          git diff --cached --stat
+          python - <<'PY'
+          import os,subprocess
+          paths=subprocess.check_output(['git','diff','--cached','--name-only','-z']).decode().split('\0')
+          for p in filter(None,paths):
+              assert os.path.isfile(p) and os.path.getsize(p)<100_000_000,p
+              assert not any(x in p.lower() for x in ['.env','credential','secret','private','save-export','diagnostic']),p
+          PY
+          if git diff --cached --name-only | grep -E '(^|/)\.github/'; then exit 1; fi
+          git commit -m "Blackglass 12.16.7 Artisan's Vigil — fitted hands, carved reliefs, haze and workshop paths"
+          sha=$(git rev-parse HEAD)
+          git push origin "$sha:refs/heads/artisans-vigil-candidate-${{ github.run_number }}"
+          echo "sha=$sha" >> "$GITHUB_OUTPUT"
+          echo "html_sha=$(sha256sum index.html | cut -d' ' -f1)" >> "$GITHUB_OUTPUT"
+          echo "zip_sha=$(sha256sum downloads/Idle_or_Dungeoneer_Latest.zip | cut -d' ' -f1)" >> "$GITHUB_OUTPUT"
+          echo "online_sha=$(sha256sum online.html | cut -d' ' -f1)" >> "$GITHUB_OUTPUT"
+  visual:
+    needs: build
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with: {ref: "${{ needs.build.outputs.sha }}"}
+      - uses: actions/setup-node@v4
+        with: {node-version: '22'}
+      - run: npm ci
+      - run: npx playwright install --with-deps chromium
+      - run: |
+          echo '${{ needs.build.outputs.html_sha }}  index.html' | sha256sum -c -
+          echo '${{ needs.build.outputs.online_sha }}  online.html' | sha256sum -c -
+          export CHROMIUM_PATH="$(node -p "require('playwright').chromium.executablePath()")"
+          NODE_OPTIONS=--max-old-space-size=4096 node tests/3d-sculpture-browser.cjs
+          NODE_OPTIONS=--max-old-space-size=4096 node tests/3d-wardrobe.cjs
+          NODE_OPTIONS=--max-old-space-size=4096 node tests/bestiary-inspection.cjs
+  atmosphere:
+    needs: build
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with: {ref: "${{ needs.build.outputs.sha }}"}
+      - uses: actions/setup-node@v4
+        with: {node-version: '22'}
+      - run: npm ci
+      - run: npx playwright install --with-deps chromium
+      - run: |
+          echo '${{ needs.build.outputs.html_sha }}  index.html' | sha256sum -c -
+          echo '${{ needs.build.outputs.online_sha }}  online.html' | sha256sum -c -
+          export CHROMIUM_PATH="$(node -p "require('playwright').chromium.executablePath()")"
+          NODE_OPTIONS=--max-old-space-size=4096 node tests/atmospheric-volumes.cjs
+          NODE_OPTIONS=--max-old-space-size=4096 node tests/combat-camera.cjs
+          NODE_OPTIONS=--max-old-space-size=4096 node tests/online-build.cjs
+  workshop:
+    needs: build
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with: {ref: "${{ needs.build.outputs.sha }}"}
+      - uses: actions/setup-node@v4
+        with: {node-version: '22'}
+      - run: npm ci
+      - run: npx playwright install --with-deps chromium
+      - run: |
+          echo '${{ needs.build.outputs.html_sha }}  index.html' | sha256sum -c -
+          echo '${{ needs.build.outputs.online_sha }}  online.html' | sha256sum -c -
+          export CHROMIUM_PATH="$(node -p "require('playwright').chromium.executablePath()")"
+          NODE_OPTIONS=--max-old-space-size=4096 node tests/workshop-paths.cjs
+          NODE_OPTIONS=--max-old-space-size=4096 node tests/delve-travel.cjs
+          NODE_OPTIONS=--max-old-space-size=4096 node tests/zone-depths.cjs
+  combat:
+    needs: build
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with: {ref: "${{ needs.build.outputs.sha }}"}
+      - uses: actions/setup-node@v4
+        with: {node-version: '22'}
+      - run: npm ci
+      - run: npx playwright install --with-deps chromium
+      - run: |
+          echo '${{ needs.build.outputs.html_sha }}  index.html' | sha256sum -c -
+          echo '${{ needs.build.outputs.online_sha }}  online.html' | sha256sum -c -
+          export CHROMIUM_PATH="$(node -p "require('playwright').chromium.executablePath()")"
+          NODE_OPTIONS=--max-old-space-size=4096 node tests/auto-battle.cjs
+          NODE_OPTIONS=--max-old-space-size=4096 node tests/delve-vows.cjs
+          NODE_OPTIONS=--max-old-space-size=4096 node tests/gestures.cjs
+  presentation:
+    needs: build
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with: {ref: "${{ needs.build.outputs.sha }}"}
+      - uses: actions/setup-node@v4
+        with: {node-version: '22'}
+      - run: npm ci
+      - run: npx playwright install --with-deps chromium
+      - run: |
+          echo '${{ needs.build.outputs.html_sha }}  index.html' | sha256sum -c -
+          echo '${{ needs.build.outputs.online_sha }}  online.html' | sha256sum -c -
+          export CHROMIUM_PATH="$(node -p "require('playwright').chromium.executablePath()")"
+          NODE_OPTIONS=--max-old-space-size=4096 node tests/presentation.cjs
+          NODE_OPTIONS=--max-old-space-size=4096 node tests/current-experience.cjs
+  offscreen:
+    needs: build
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with: {ref: "${{ needs.build.outputs.sha }}"}
+      - uses: actions/setup-node@v4
+        with: {node-version: '22'}
+      - run: npm ci
+      - run: npx playwright install --with-deps chromium
+      - run: |
+          echo '${{ needs.build.outputs.html_sha }}  index.html' | sha256sum -c -
+          echo '${{ needs.build.outputs.online_sha }}  online.html' | sha256sum -c -
+          export CHROMIUM_PATH="$(node -p "require('playwright').chromium.executablePath()")"
+          NODE_OPTIONS=--max-old-space-size=4096 node tests/offscreen-threats.cjs
+  ready:
+    needs: [build,visual,atmosphere,workshop,combat,presentation,offscreen]
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with: {ref: "${{ needs.build.outputs.sha }}"}
+      - run: |
+          echo '${{ needs.build.outputs.html_sha }}  index.html' | sha256sum -c -
+          echo '${{ needs.build.outputs.online_sha }}  online.html' | sha256sum -c -
+          echo '${{ needs.build.outputs.zip_sha }}  downloads/Idle_or_Dungeoneer_Latest.zip' | sha256sum -c -
+          unzip -t downloads/Idle_or_Dungeoneer_Latest.zip
+          git push origin "${{ needs.build.outputs.sha }}:refs/heads/artisans-vigil-ready-${{ github.run_number }}"
