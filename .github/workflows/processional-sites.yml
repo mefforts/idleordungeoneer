@@ -1,0 +1,50 @@
+name: Mobile processional site composition and walkable routes
+on:
+  push:
+    branches: [studio-processional-sites]
+    paths: ['.github/workflows/processional-sites.yml']
+permissions:
+  contents: write
+jobs:
+  review:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with: {fetch-depth: 0}
+      - uses: actions/setup-node@v4
+        with: {node-version: '22'}
+      - uses: actions/setup-python@v5
+        with: {python-version: '3.12'}
+      - run: |
+          npm ci
+          python -m pip install Pillow
+          npx playwright install --with-deps chromium
+      - name: Capture actual fixed and cinematic mobile browser frames
+        run: |
+          npm run build
+          export CHROMIUM_PATH="$(node -p "require('playwright').chromium.executablePath()")"
+          node tests/3d-render-budget.cjs
+          node tests/coherent-lighting.cjs
+          node tests/environment-composition.cjs
+          node tests/ground-site-frames.cjs
+          node tests/auto-tactics.cjs
+          NODE_OPTIONS=--max-old-space-size=4096 node tests/terrain-patina.cjs
+          NODE_OPTIONS=--max-old-space-size=4096 node tests/auto-battle.cjs
+          NODE_OPTIONS=--max-old-space-size=4096 node tests/3d-sculpture-browser.cjs
+          NODE_OPTIONS=--max-old-space-size=4096 node tests/adaptive-framing.cjs
+          python - <<'PY'
+          from PIL import Image
+          from pathlib import Path
+          out=Path('art/review-mobile/processional-sites');out.mkdir(parents=True,exist_ok=True)
+          for p in Path('test-results').glob('*'):
+              if p.suffix.lower() not in ('.jpg','.png') or not p.name.startswith(('blackglass-','cinematic-','tactical-','after-')):continue
+              with Image.open(p) as im:
+                  im.convert('RGB').save(out/(p.stem+'.jpg'),quality=91,subsampling=0)
+          assert len(list(out.glob('*.jpg')))>=18
+          PY
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add art/review-mobile/processional-sites
+          git commit -m "Actual cinematic mobile views of recomposed existing landmark sites"
+          git push origin "HEAD:refs/heads/processional-review-${{ github.run_number }}"
