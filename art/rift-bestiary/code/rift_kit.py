@@ -129,7 +129,7 @@ def fitted_mask(name,skin,outline,bone,base='#7d92ad',edge='#b8cbd3',depth=.021,
 def face_curve(name,mask,points,width,bone,base=TEAL,mat=None,raise_by=.007):
  tree=surface_tree(mask);no=Vector((0,-1,0));n=[surface_point(tree,p,no)+no*raise_by for p in points]
  return filament(name,n,width,bone,base,mat)
-def eye(name,c,w,h,bone,slant=0,iris=TEAL,skin=None,side=0,predatory=False):
+def eye(name,c,w,h,bone,slant=0,iris=TEAL,skin=None,side=0,predatory=False,sclera_colors=('#b9c3c9','#7a90ae'),iris_width=None):
  # Thin closed almond optic with a continuously sculpted radial iris,
  # vertex pigment, eyelid and limbus built into the SAME surface. The
  # first pass's separate protruding eye discs are deliberately gone.
@@ -149,9 +149,9 @@ def eye(name,c,w,h,bone,slant=0,iris=TEAL,skin=None,side=0,predatory=False):
     # True depth is under one hundredth of a model unit, and tapers to the eyelid.
     d=-.003 if back else .004+.010*(1-r*r)**.7
     V.append(tuple(q(x,z,d)));UV.append((.5+.5*ux,.5+.5*vz))
-    ir=sqrt(((ux+.035)/(.46 if predatory else .54))**2+((vz+.015)/.88)**2)
+    ir=sqrt(((ux+.035)/(iris_width if iris_width is not None else (.46 if predatory else .54)))**2+((vz+.015)/.88)**2)
     ang=math.atan2(vz,ux+.035);fiber=.85+.15*cos(ang*21+.6*sin(ang*5))**2
-    sclera=mix('#b9c3c9','#7a90ae',.43*gauss(vz,.75,.24)+.14*gauss(r,.96,.17))
+    sclera=mix(sclera_colors[0],sclera_colors[1],.43*gauss(vz,.75,.24)+.14*gauss(r,.96,.17))
     pigment=mix(iris,IVORY,.26*gauss(ir,.49,.33));pigment=grade(pigment,fiber*(1-.60*smooth((ir-.73)/.27)))
     pigment=mix(pigment,sclera,smooth((ir-.94)/.12))
     pr=sqrt(((ux+.035)/(.13 if predatory else .245))**2+((vz+.015)/(.67 if predatory else .49))**2)
@@ -247,9 +247,10 @@ def wing(name,root,outline,normal,bone,base=NIGHT,accent=VIO,pattern=0):
     star=.25+.21*abs(cos(theta*2))**7
     wingc=mix(base,accent,.43+.30*gauss(t,.70,.29)*(.75+.25*sin(a*3+pattern)))
     wingc=mix(wingc,'#141c38',.54*gauss(t,.99,.12)+.40*gauss(rr,1.05,.23))
-    wingc=mix(wingc,TEAL,.49*gauss(rr,.72,.14)+.18*gauss(t,.51,.16)*abs(cos(a*5))**5)
+    wingc=mix(wingc,'#82b3ad',.76*gauss(rr,.72,.18)+.20*gauss(t,.51,.16)*abs(cos(a*5))**5)
+    wingc=mix(wingc,'#cfa674',.43*gauss(rr,.94,.06)+.22*gauss(t,.94,.065))
     wingc=mix(wingc,'#222b4d',.79*gauss(rr,.34,.30))
-    wingc=mix(wingc,IVORY,.78*smooth((star-rr)/.15))
+    wingc=mix(wingc,IVORY,.92*smooth((star-rr)/.15))
     for fx,fz,sz in ((.46,.41,.043),(.58,.28,.031),(.86,.48,.033)):
      d=sqrt(((x-fx)*.95)**2+((z-fz)*.66)**2);wingc=mix(wingc,BLUE,.50*gauss(d,0,sz))
     C.append(grade(wingc,(.70+.31*sin(pi*t)+.14*gauss(t,.84,.10))*(.82 if back else 1)))
