@@ -1,4 +1,4 @@
-name: Native oak aspect and cinematic mobile camera refinement
+name: Native oak aspect and cinematic mobile camera review v2
 on:
   push:
     branches: [studio-native-proportions]
