@@ -182,6 +182,7 @@ gl_FragColor.rgb=max(vec3(0.),actorColor)*1.17/(1.+.14*actorColor);
    Use a soft transition instead of a hard step to avoid shimmer on small limbs. */
 vec3 inkAlbedo=max(vec3(0.),diffuseColor.rgb);
 vec3 directRGB=max(vec3(0.),gl_FragColor.rgb);
+${ember?'directRGB=directRGB/(1.+.42*directRGB);':''}
 ${heat?`directRGB+=inkAlbedo*${heat.toFixed(3)};`:''}
 float keyDot=dot(contourN,normalize(vec3(-.47,.72,.51)));
 float celLight=smoothstep(-.18,.13,keyDot);
@@ -189,16 +190,16 @@ float celHigh=smoothstep(.49,.72,keyDot);
 vec3 paintShadow=inkAlbedo*${ember?'vec3(.46,.53,.76)':'vec3(.60,.68,.84)'};
 vec3 paintLight=inkAlbedo*${ember?'vec3(1.64,1.36,1.13)':'vec3(1.46,1.30,1.14)'};
 vec3 paintValue=mix(paintShadow,paintLight,celLight)+inkAlbedo*.16*celHigh;
-vec3 painted=mix(directRGB,paintValue,.34);
+vec3 painted=mix(directRGB,paintValue,${ember?'.61':'.34'});
 painted+=inkAlbedo*bounce*.33;
 float rich=dot(painted,vec3(.2126,.7152,.0722));
-painted=max(vec3(0.),mix(vec3(rich),painted,1.20));
+painted=max(vec3(0.),mix(vec3(rich),painted,${ember?'1.39':'1.20'}));
 ${field?'painted*=mix(vec3(1.),bgWorldLight(vCinematicWorld,groveStage,foundryStage,cryptStage,riftStage),.22);':''}
 /* Two narrow silhouette values: warm edge light just inside the cool ink.
    The edge is part of the original surface, so no extra mesh draw calls. */
 float rimBand=smoothstep(.28,.48,1.-facing)*smoothstep(.0,.28,facing);
-painted+=rimBand*mix(vec3(.025,.072,.135),vec3(.21,.145,.060),contourKey)*.62;
-float ink=(1.-smoothstep(.035,.19,facing))*.68;
+painted+=rimBand*mix(vec3(.025,.072,.135),vec3(.21,.145,.060),contourKey)*${ember?'.80':'.62'};
+float ink=(1.-smoothstep(.035,.19,facing))*${ember?'.57':'.68'};
 vec3 inkColor=painted*.16+vec3(.008,.012,.021);
 painted=mix(painted,inkColor,ink);
 gl_FragColor.rgb=pow(max(vec3(0.),painted),vec3(.94))*1.22/(1.+.18*painted);
@@ -211,7 +212,7 @@ gl_FragColor.rgb=clamp((portraitLinear*(2.51*portraitLinear+.03))/(portraitLinea
 `}
 `);
  };
- mat.customProgramCacheKey=()=> 'blackglass-actor-contour-v6:'+combat+':'+subject+':'+ember+':'+heat;mat.needsUpdate=true;
+ mat.customProgramCacheKey=()=> 'blackglass-actor-contour-v7:'+combat+':'+subject+':'+ember+':'+heat;mat.needsUpdate=true;
 }
 function d3SculptureHero(spec,combat=false){
  const root=d3SculptureActor(combat?'heroCombat':'hero'),u=root.userData,look=spec.look;
