@@ -1,0 +1,23 @@
+name: Real weapon techniques, combat balance and mobile equipment
+on:
+  push:
+    branches: [studio-combat-builds]
+    paths: ['.github/workflows/weapon-forms.yml']
+permissions:
+  contents: read
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: {node-version: '22'}
+      - run: npm ci
+      - run: npx playwright install --with-deps chromium
+      - run: |
+          npm run build
+          npm run check:balance
+          node tests/auto-tactics.cjs
+          export CHROMIUM_PATH="$(node -p "require('playwright').chromium.executablePath()")"
+          NODE_OPTIONS=--max-old-space-size=4096 node tests/weapon-forms.cjs
