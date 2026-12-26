@@ -96,6 +96,10 @@ function renderCodexDetail(id){
  const known=codexCanRead(entry);
  $('codexIndex').classList.add('hidden');const host=$('codexReading');host.classList.remove('hidden');
  $('codexBack').classList.remove('hidden');host.innerHTML='<header class="codex-entry-heading"><span class="codex-icon">'+(id==='controls'?uiIcon('move'):known?artHTML('codex-'+id):'<span class="codex-mystery">?</span>')+'</span><div><small>'+entry.cat+'</small><h3>'+(known?entry.name:'Undiscovered')+'</h3></div></header><div class="codex-prose">'+(known?codexDetailHtml(entry):codexParagraph('Discover this entry while exploring, gathering or crafting.'))+'</div>';
+ if(known&&data.combatView3D!==false&&data.sculptureDetail!==false&&d3BestiarySpec(entry)){
+  const inspect=document.createElement('button');inspect.type='button';inspect.className='codex-action';inspect.id='codexInspectModel';inspect.textContent='Inspect model';inspect.onclick=()=>d3OpenBestiaryInspector(entry,inspect);
+  host.querySelector('.codex-entry-heading').after(inspect);
+ }
  $('overlayCard').scrollTop=0;$('codexBack').onclick=()=>{codexDetailId='';$('codexBack').classList.add('hidden');host.classList.add('hidden');$('codexIndex').classList.remove('hidden');$('overlayCard').scrollTop=codexGridScroll;$('codexEntries').querySelector('[data-read-codex="'+id+'"]')?.focus({preventScroll:true});};
  host.querySelectorAll('[data-codex-activity]').forEach(b=>b.onclick=()=>{const key=b.dataset.codexActivity;closeCodex();if(canUseSkill(key))enterActivity(key);else{workshopTier=SKILLS[key].tier||1;openWorkshop(disciplineFor(key),SKILLS[key].cost?'refine':'gather');toast('Locked',skillLockReason(key));}});
  host.querySelectorAll('[data-codex-bench]').forEach(b=>b.onclick=()=>{closeCodex();openWorkshop(b.dataset.codexBench,b.dataset.codexView||'equipment');});
