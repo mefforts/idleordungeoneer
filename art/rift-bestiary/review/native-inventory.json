@@ -1,0 +1,44 @@
+{
+  "riftling": {
+    "bones": 12,
+    "gaitStride": 0.45,
+    "core": 10800,
+    "far": 4320,
+    "face": 2100
+  },
+  "shard_crawler": {
+    "bones": 27,
+    "gaitStride": 0.34,
+    "core": 14500,
+    "far": 5800,
+    "face": 1700
+  },
+  "astral_jelly": {
+    "bones": 19,
+    "gaitStride": 0.45,
+    "core": 12000,
+    "far": 4800,
+    "face": 1800
+  },
+  "star_moth": {
+    "bones": 15,
+    "gaitStride": 0.45,
+    "core": 14500,
+    "far": 5800,
+    "face": 1800
+  },
+  "void_hound": {
+    "bones": 22,
+    "gaitStride": 0.4,
+    "core": 16000,
+    "far": 6400,
+    "face": 2300
+  },
+  "rift_wisp": {
+    "bones": 12,
+    "gaitStride": 0.45,
+    "core": 8600,
+    "far": 4400,
+    "face": 1900
+  }
+}
