@@ -1,0 +1,21 @@
+{
+  "nativeLimbComponents": 22,
+  "sculptedOriginalVertices": 8724,
+  "originalWidth": [
+    0.07202231884002686,
+    0.07202231884002686
+  ],
+  "newWidth": [
+    0.1068301796913147,
+    0.1068301796913147
+  ],
+  "maxMotion": 0.018545508467078545,
+  "originalTipVerticesExact": 2202,
+  "newClosedFittedParts": 8,
+  "seatedSurfaceSamples": 200,
+  "maxSeatDistance": 0.0027304154355078936,
+  "otherMeshesExact": 1651,
+  "originalWeightsUVTopologyExact": true,
+  "bones": 213,
+  "clips": 21
+}
