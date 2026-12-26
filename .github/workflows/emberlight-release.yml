@@ -1,0 +1,164 @@
+name: Blackglass 12.19.4 Emberlight staged release
+on:
+  push:
+    branches: [release-studio-12-19-4]
+    paths: ['.github/workflows/emberlight-release.yml']
+permissions:
+  contents: write
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 35
+    outputs:
+      sha: ${{ steps.publish.outputs.sha }}
+      html_sha: ${{ steps.publish.outputs.html_sha }}
+      zip_sha: ${{ steps.publish.outputs.zip_sha }}
+      online_sha: ${{ steps.publish.outputs.online_sha }}
+    steps:
+      - uses: actions/checkout@v4
+        with: {fetch-depth: 0}
+      - uses: actions/setup-node@v4
+        with: {node-version: '22'}
+      - uses: actions/setup-python@v5
+        with: {python-version: '3.12'}
+      - run: python -m pip install numpy Pillow
+      - name: Integrate independently reviewed native Emberlight upgrades
+        run: |
+          git checkout --detach 15e78ed4ca2a30cbb83f31b7d541770be0d98792
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git checkout a83011153817858fdd9ff2089edeee9e6a2be275 -- art/armory/{strand_gaze.py,review-strand-gaze,native/Oathbound-Armory.blend}
+          git checkout b745759ff683b348c1caf045ea1973c1b4ecb2ef -- art/ember-bestiary/{code/furnace_hound_couture.py,code/review_furnace_hound_couture.py,native/Embervault-Bestiary.blend,review-furnace-hound-couture}
+          git diff 7b5e12ef6bc3a8dd2ddf6b0ec7a788dc804560d4 1bf1d47955fefca8d4cac715bb4a1c79cbc9d21f -- src/combat-blade-trail.js src/combat-3d.js src/dungeoneering.js tests/native-impact.cjs | git apply -3
+          git diff 15e78ed4ca2a30cbb83f31b7d541770be0d98792 c2cb5dc1300112d307c08a4c507db1f7e3f3a217 -- src/combat-environment-3d.js src/combat-sculpture.js tests/native-architecture.cjs | git apply -3
+          git diff c2cb5dc1300112d307c08a4c507db1f7e3f3a217 6f789df0b30eaefbbbc9d375d6638a059a2d73a5 -- src/combat-3d.js src/combat-sculpture.js tests/native-contact.cjs | git apply -3
+          git diff 15e78ed4ca2a30cbb83f31b7d541770be0d98792 1a290d7729ac24b0af32ad4cd300fa88e5083c9b -- src/combat-environment-3d.js src/combat-sculpture.js src/combat-3d.js tests/native-fixture-light.cjs | git apply -3
+          git checkout 833491c1816ae426bd2da98efa6a6f341a890cee -- art/review-mobile/native-impact
+          git checkout 6861c1b7083ed5cd27563bc8c2b17d62983cd4a9 -- art/review-mobile/native-architecture
+          git checkout 7c4c23b015f0a7102e30439cb69b7c85e02ca17c -- art/review-mobile/native-fixture-light
+          git checkout 8c7ac3f1531598b60d4183a01223f48f5f993c16 -- art/review-mobile/native-contact
+          python - <<'PY'
+          from pathlib import Path
+          p=Path('src/combat-3d.js');s=p.read_text()
+          a='const original=o.material,m=original.clone();m.transparent=true;';assert s.count(a)==1
+          s=s.replace(a,'const original=o.material,m=original.clone();/* Keep the authored light field and program key during native occlusion. */m.onBeforeCompile=original.onBeforeCompile;m.customProgramCacheKey=original.customProgramCacheKey;m.transparent=true;')
+          p.write_text(s)
+          p=Path('tests/native-proportions.cjs');s=p.read_text()
+          a='contoursSolid:(u.faded||[]).filter(q=>!q.canopy&&q.o.material===q.original).length';assert s.count(a)==1
+          s=s.replace(a,a+',coherent:(u.faded||[]).every(q=>q.fade.onBeforeCompile===q.original.onBeforeCompile&&q.fade.customProgramCacheKey()===q.original.customProgramCacheKey())')
+          a='q.crownOnly.canopyFaded>0&&q.crownOnly.contoursSolid>0';assert s.count(a)==1
+          s=s.replace(a,a+'&&q.crownOnly.coherent');p.write_text(s)
+          PY
+          python scripts/merge-reviewed-catalogs.py hero=a83011153817858fdd9ff2089edeee9e6a2be275 heroCombat=a83011153817858fdd9ff2089edeee9e6a2be275 emberCreatures=b745759ff683b348c1caf045ea1973c1b4ecb2ef
+          python - <<'PY'
+          import json,subprocess
+          from pathlib import Path
+          def manifest(ref):return json.loads(subprocess.check_output(['git','show',ref+':assets/sculpture/manifest.json']))
+          a=manifest('15e78ed4ca2a30cbb83f31b7d541770be0d98792');h=manifest('a83011153817858fdd9ff2089edeee9e6a2be275');e=manifest('b745759ff683b348c1caf045ea1973c1b4ecb2ef')
+          b=json.loads(Path('assets/sculpture/manifest.json').read_text())
+          assert a.keys()==b.keys()
+          for k in a:
+              assert b[k]['restoredSha256']==(h[k]['restoredSha256'] if k in ('hero','heroCombat') else e[k]['restoredSha256'] if k=='emberCreatures' else a[k]['restoredSha256']),k
+          x=json.loads(Path('art/armory/review-strand-gaze/audit.json').read_text())
+          assert x['locks']==42 and x['newClosedStrands']==6 and x['refinedIrisMaps']==1 and x['bones']==213 and x['clips']==21 and x['originalWeightsUVTopologyExact']
+          y=json.loads(Path('art/ember-bestiary/review-furnace-hound-couture/audit.json').read_text())
+          assert y['sculptedSkinVertices']>40000 and y['carvedArmorPlates']==31 and y['otherCreaturesExact']==5 and y['originalWeightsUVTopologyExact'] and y['originalFloorExact'] and len(y['clips'])==3
+          assert 'd3NativeArchMask' in Path('src/combat-environment-3d.js').read_text()
+          assert 'd3NativeContactPatch' in Path('src/combat-sculpture.js').read_text()
+          assert Path('src/combat-blade-trail.js').read_bytes()==subprocess.check_output(['git','show','1bf1d47955fefca8d4cac715bb4a1c79cbc9d21f:src/combat-blade-trail.js'])
+          PY
+      - name: Document original sculpt, confirmed hits and physical environment lighting
+        run: |
+          npm version 12.19.4 --no-git-tag-version --ignore-scripts
+          python - <<'PY'
+          from pathlib import Path
+          p=Path('README.md');s=p.read_text();a='**Current build: 12.19.3 Blackglass — Cathedral Grove.**';assert s.count(a)==1
+          s=s.replace(a,'**Current build: 12.19.4 Blackglass — Emberlight.**')
+          a='**Cathedral Grove:**';assert s.count(a)==1
+          note='**Emberlight:** The original Furnace Hound receives continuous anatomical relief across 44,998 skin vertices, 31 carved native armor plates and nuanced basalt pigment while its rig, three clips, floor and the other five Embervault creatures remain intact. The adventurer retains its 42 native sculpted hair locks, gaining six fitted loose strands, refined original iris artwork and connected facial surface refinement. Actual native fixture proportions are restored across the four biomes, including projected depth silhouettes that preserve the real gaps in monumental arches. Cached static contact patches project actual low native mesh triangles from all 48 original landmarks, leaving true gaps between foundation feet and sharing the existing shadow draw budget. Occlusion preserves authored shader lighting on faded surfaces. World-space reflected light follows the genuine foundry, crypt and rift emitters, and confirmed direct melee or magic impacts emit a bounded, depth-tested burst on the struck native surface. Equipment variants, existing combat balance, idle speed, player projection and physical collisions remain unchanged.'
+          p.write_text(s.replace(a,note+'\n\n'+a))
+          p=Path('SCULPTURE_ART.md');s=p.read_text()
+          p.write_text(s+'\n\n## Emberlight\n\nNative source Blender masters, before/after renders and measured source audits are retained for the existing adventurer and Furnace Hound. Mobile reviews record actual architectural aspect and arch apertures, coherent fixture lighting, confirmed native hit surfaces and native surface contact patches.\n')
+          PY
+          npm ci
+      - name: Rebuild exact standalone and online editions and verify the archive
+        run: |
+          npm run build
+          python scripts/package-release.py
+          unzip -t downloads/Idle_or_Dungeoneer_Latest.zip
+          python - <<'PY'
+          from pathlib import Path
+          import zipfile
+          with zipfile.ZipFile('downloads/Idle_or_Dungeoneer_Latest.zip') as z:
+              assert z.read('Idle_or_Dungeoneer/index.html')==Path('index.html').read_bytes()
+          PY
+          NODE_OPTIONS=--max-old-space-size=4096 node tests/shared-sculpture-images.cjs
+          NODE_OPTIONS=--max-old-space-size=4096 node tests/3d-sculpture.cjs
+          node tests/3d-render-budget.cjs
+          node tests/living-atmosphere.cjs
+          node tests/ground-site-frames.cjs
+          node tests/environment-composition.cjs
+          node tests/auto-tactics.cjs
+          npm run check:balance
+      - name: Stage exact reviewed Emberlight release
+        id: publish
+        run: |
+          git add README.md SCULPTURE_ART.md package.json package-lock.json index.html online.html downloads/Idle_or_Dungeoneer_Latest.zip assets/sculpture
+          git add art/armory/{strand_gaze.py,review-strand-gaze,native/Oathbound-Armory.blend} art/ember-bestiary/{code/furnace_hound_couture.py,code/review_furnace_hound_couture.py,native/Embervault-Bestiary.blend,review-furnace-hound-couture}
+          git add src/{combat-sculpture.js,combat-environment-3d.js,combat-3d.js,combat-blade-trail.js,dungeoneering.js} tests/{native-impact.cjs,native-architecture.cjs,native-fixture-light.cjs,native-proportions.cjs,native-contact.cjs} art/review-mobile/{native-impact,native-architecture,native-fixture-light,native-contact}
+          git diff --cached --check
+          git diff --cached --stat
+          python - <<'PY'
+          import os,subprocess
+          paths=subprocess.check_output(['git','diff','--cached','--name-only','-z']).decode().split('\0')
+          for p in filter(None,paths):
+              assert os.path.isfile(p) and os.path.getsize(p)<100_000_000,p
+              assert not any(x in p.lower() for x in ['.env','credential','secret','private','save-export','diagnostic']),p
+          PY
+          git commit -m "Blackglass 12.19.4 Emberlight — native hound anatomy, original face, architectural lighting and impacts"
+          sha=$(git rev-parse HEAD)
+          git push origin "$sha:refs/heads/emberlight-release-candidate-${{ github.run_number }}"
+          echo "sha=$sha" >> "$GITHUB_OUTPUT"
+          echo "html_sha=$(sha256sum index.html | cut -d' ' -f1)" >> "$GITHUB_OUTPUT"
+          echo "zip_sha=$(sha256sum downloads/Idle_or_Dungeoneer_Latest.zip | cut -d' ' -f1)" >> "$GITHUB_OUTPUT"
+          echo "online_sha=$(sha256sum online.html | cut -d' ' -f1)" >> "$GITHUB_OUTPUT"
+  browser:
+    needs: build
+    strategy:
+      fail-fast: false
+      max-parallel: 7
+      matrix:
+        test: [3d-sculpture-browser,3d-wardrobe,bestiary-inspection,online-build,atmospheric-volumes,combat-camera,workshop-paths,auto-battle,delve-vows,delve-travel,zone-depths,gestures,presentation,current-experience,offscreen-threats,blade-motion-trails,adventurer-cel,weapon-forms,terrain-patina,hero-grounded-gait,auto-retry-learning,ember-bestiary,adaptive-framing,organic-motion,native-gestures,rift-bestiary,forged-material,inspection-orbit,native-proportions,native-impact,native-architecture,native-fixture-light,native-contact]
+    runs-on: ubuntu-latest
+    timeout-minutes: 16
+    steps:
+      - uses: actions/checkout@v4
+        with: {ref: "${{ needs.build.outputs.sha }}"}
+      - uses: actions/setup-node@v4
+        with: {node-version: '22'}
+      - run: npm ci
+      - run: npx playwright install --with-deps chromium
+      - run: |
+          echo '${{ needs.build.outputs.html_sha }}  index.html' | sha256sum -c -
+          echo '${{ needs.build.outputs.online_sha }}  online.html' | sha256sum -c -
+          echo '${{ needs.build.outputs.zip_sha }}  downloads/Idle_or_Dungeoneer_Latest.zip' | sha256sum -c -
+          export CHROMIUM_PATH="$(node -p "require('playwright').chromium.executablePath()")"
+          mkdir -p test-results
+          ACTOR_REVIEW_DIR=test-results ACTOR_REVIEW_VARIANT=after NODE_OPTIONS=--max-old-space-size=4096 node tests/${{ matrix.test }}.cjs
+      - uses: actions/upload-artifact@v4
+        if: always() && (matrix.test == 'adaptive-framing' || matrix.test == 'ember-bestiary' || matrix.test == '3d-sculpture-browser')
+        with:
+          name: emberlight-${{ matrix.test }}
+          path: test-results/
+          if-no-files-found: ignore
+  ready:
+    needs: [build,browser]
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - run: |
+          echo "The native build, archive equality check and all 33 independently hash-verified browser groups passed."
+          echo "Candidate: ${{ needs.build.outputs.sha }}"
+          echo "Standalone SHA-256: ${{ needs.build.outputs.html_sha }}"
+          echo "Online SHA-256: ${{ needs.build.outputs.online_sha }}"
+          echo "Archive SHA-256: ${{ needs.build.outputs.zip_sha }}"
