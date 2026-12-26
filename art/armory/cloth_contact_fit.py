@@ -6,8 +6,10 @@ from mathutils.bvhtree import BVHTree
 from collections import defaultdict
 rig=next(o for o in bpy.data.objects if o.type=='ARMATURE');scene=bpy.context.scene
 rig.hide_set(False);rig.hide_viewport=False
-for t in rig.animation_data.nla_tracks:t.mute=True
+saved_tracks=[(t,t.mute) for t in rig.animation_data.nla_tracks]
+for t,_ in saved_tracks:t.mute=True
 mesh=[o for o in bpy.data.objects if o.type=='MESH']
+saved_hidden={o:(o.hide_viewport,o.hide_get()) for o in mesh}
 def solid(o):
  bm=bmesh.new();bm.from_mesh(o.data)
  edges=len(bm.edges);closed=edges and sum(e.is_manifold for e in bm.edges)/edges>.97
@@ -178,6 +180,8 @@ for a in allactions:
 rig.animation_data.action=old
 if old and getattr(old,'slots',None):rig.animation_data.action_slot=old.slots[0]
 scene.frame_set(oldframe)
-for o in mesh:o.hide_viewport=False;o.hide_set(False)
+for o,(hv,hs) in saved_hidden.items():o.hide_viewport=hv;o.hide_set(hs)
+for t,m in saved_tracks:t.mute=m
+bpy.context.view_layer.update()
 scene['cloth_contact_refinement']='Directional native garment control corrections constrained by actual closed posed anatomy and armor BVHs; pinned rows, original UVs, all garment and embroidery weights and non-cloth animation paths retained.'
 bpy.ops.wm.save_as_mainfile(filepath=sys.argv[sys.argv.index('--')+1],compress=True)
