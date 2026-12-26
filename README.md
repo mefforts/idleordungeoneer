@@ -2,7 +2,9 @@
 
 **[Play in your browser](https://mefforts.github.io/idleordungeoneer/)** · **[Download the latest ZIP](https://github.com/mefforts/idleordungeoneer/raw/refs/heads/main/downloads/Idle_or_Dungeoneer_Latest.zip)**
 
-**Current build: 12.16.4 Blackglass — Amber & Ivory.** A standalone fantasy RPG about delving, gathering and crafting. Extract the ZIP and open `index.html` in a modern browser. The game, artwork and environments are embedded; the download needs no installation or internet connection.
+**Current build: 12.16.5 Blackglass — Porcelain Crown.** A standalone fantasy RPG about delving, gathering and crafting. Extract the ZIP and open `index.html` in a modern browser. The game, artwork and environments are embedded; the download needs no installation or internet connection.
+
+**Porcelain Crown:** The Pale Sovereign gains carved porcelain mask inlay, an asymmetric broken diadem, fitted chest relics and weighted mantle embroidery. Its original runtime mesh was recovered into an editable native Blender source, preserving all 135 original bones and all three motion clips. The optional [faster online edition](https://mefforts.github.io/idleordungeoneer/online.html) loads only relevant 3D catalogs as needed, reuses exact existing hosted artwork and verifies model bytes before decoding. It shares the same browser save with the original page. The original root page and ZIP remain self-contained and offline-capable.
 
 **Amber & Ivory:** The twelve existing woodland and Crypt creatures have individually refined material palettes and facial details. The Bramble Hound has a more tapered muzzle and angular eyes, the beetle and crawler use distinct shell coloration, and the spirits carry fitted funerary mask inlays and actual weighted shroud stitching. The Thrall and Scarab have surface-fitted burial relic details. Native near-detail and mobile-distance meshes retain their original triangle budgets and three clips. Creature locomotion now derives its visual cadence from actual displacement, settles when blocked, and blends into attacks and hits on near native rigs. No hitboxes, attack timers, enemy statistics or save progression change.
 

@@ -88,3 +88,7 @@ The hero face refinement is applied to connected native skin, eye, iris, lash an
 ## Amber & Ivory
 
 The original six forest and six crypt native masters receive character-specific material treatment, coherent facial reshaping on the Bramble Hound, fitted metal mask ornamentation, weighted shroud stitching, and two further fitted relic details. The new surface geometry follows the original bind meshes, and the armor and elytra relief use barycentric interpolated skin weights. Original action names and near/far core budgets remain. The visual locomotion state belongs to each cloned rig, uses actual world displacement, and resets on rewind, pause or reduced motion; near rigs blend the actual original clips while low-quality and far rigs use direct pose sampling. Attack timing and game state remain independent of presentation.
+
+## Porcelain Crown
+
+The existing Pale Sovereign runtime GLB was losslessly restored from the current shared-image payload and imported into Blender because an editable original sculpt was not available in the tracked source. The new master is art/crypt/native/Pale-Sovereign.blend. Its original 135 joints and three action names are preserved. New porcelain inlays, chest marks and weighted fabric trim use fitted actual bind geometry and barycentric source weights. The source is a native, editable refinement of the runtime model, not the recovered original sculpt history.

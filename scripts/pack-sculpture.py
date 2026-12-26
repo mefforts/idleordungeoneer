@@ -61,7 +61,7 @@ if __name__=="__main__":
     elif len(sys.argv)>=4 and sys.argv[1]=="--add" and (len(sys.argv)-2)%2==0:
         manifest=json.loads((OUT/"manifest.json").read_text())
         for name,p in zip(sys.argv[2::2],sys.argv[3::2]):
-            if name not in ("hero","forest","grove","guardians","understory","heroCombat","landmarks","foundry","rift","cryptCreatures"):raise SystemExit("Unsupported additional catalog name")
+            if name not in ("regent","hero","forest","grove","guardians","understory","heroCombat","landmarks","foundry","rift","cryptCreatures"):raise SystemExit("Unsupported additional catalog name")
             manifest[name]=pack(p,name)
     else:raise SystemExit(__doc__+"\nOr: python scripts/pack-sculpture.py --add forest FOREST.glb grove GROVE.glb")
     (OUT/"manifest.json").write_text(json.dumps(manifest,indent=2)+"\n")
