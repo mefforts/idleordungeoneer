@@ -1,4 +1,4 @@
-name: Native Firmament relief review (welded near-tier seams)
+name: Native Firmament relief review (individual wedge budgets)
 on:
   push:
     branches: [studio-astral-reliefs]
