@@ -27,7 +27,7 @@ jobs:
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git cherry-pick --no-commit dcba981ab167e9bd5ffbec4693fc50553d2f7035 62971d1e8875ad9cad28d63da1abdd9577ac3162 4d4c38070f4819607eda8874cd501aeff21f0659 ba0db0b621f99a66d0020023ca63e8771511c5b4 ff5c01bae2c22d1ee06bc1642e251b234b9658db 88dae691503e24c0688ca2c2242cc4ad9e084cf3
           git cherry-pick --no-commit 6097a44080a6b204bc4d9669f0e6d5e29c24e88f 2d4cf57b8458410fdfe0d99c859f7865a3ab3b03 4e4a3540c75045827e817c8b09b899098eda83f9
-          git cherry-pick --no-commit 4adc6631833de5df2e725525c541d87820dcc4b6 0e5698eeaa9e0b0dd4be0a27394add40487bcf37 5e7ea49f914425d322789f99eb19c155072202c2 bc834855220116ccd1041462ebcf22b1cb4760 9773bc5ff6903bd3f43cc4a41a083d222814ec2f 99947f932a0308f83d9a0767ef879de76b1f91c6 e14fcb196e98f3ee96e24c7eebe7938f69a626d1
+          git checkout eb2233098c97945b265c722757359c5897bd2f78 -- art/armory/{contact_sheet.py,plate_refine.py,tailoring_refine.py,validate_tailoring.py,export_armory.py}
       - name: Install native Blender and packing dependencies
         run: |
           sudo apt-get update -qq
