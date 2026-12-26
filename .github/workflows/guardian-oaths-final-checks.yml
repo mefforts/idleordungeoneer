@@ -6,7 +6,26 @@ on:
 permissions:
   contents: write
 jobs:
+  fixture:
+    runs-on: ubuntu-latest
+    outputs:
+      sha: ${{ steps.prepare.outputs.sha }}
+    steps:
+      - uses: actions/checkout@v4
+        with: {fetch-depth: 0, ref: '382feeb50e3a94cf53ebbe1e203696b64724c90e'}
+      - id: prepare
+        run: |
+          git checkout d7071aa186a8771336333604b02df5a96594bcd3 -- tests/offscreen-threats.cjs tests/presentation.cjs
+          git diff --cached --check
+          git diff --cached --stat
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -m "Use direct HTTP fixtures and actual boot readiness for large standalone browser tests"
+          sha=$(git rev-parse HEAD)
+          git push origin "$sha:refs/heads/guardian-oaths-candidate-final-${{ github.run_number }}"
+          echo "sha=$sha" >> "$GITHUB_OUTPUT"
   regression:
+    needs: fixture
     runs-on: ubuntu-latest
     timeout-minutes: 16
     strategy:
@@ -15,7 +34,7 @@ jobs:
         test: [offscreen-threats, presentation, current-experience]
     steps:
       - uses: actions/checkout@v4
-        with: {ref: '382feeb50e3a94cf53ebbe1e203696b64724c90e'}
+        with: {ref: '${{ needs.fixture.outputs.sha }}'}
       - uses: actions/setup-node@v4
         with: {node-version: '22'}
       - run: npm ci
@@ -25,14 +44,14 @@ jobs:
           export CHROMIUM_PATH="$(node -p "require('playwright').chromium.executablePath()")"
           NODE_OPTIONS=--max-old-space-size=4096 node tests/${{ matrix.test }}.cjs
   ready:
-    needs: regression
+    needs: [fixture,regression]
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-        with: {ref: '382feeb50e3a94cf53ebbe1e203696b64724c90e'}
+        with: {ref: '${{ needs.fixture.outputs.sha }}'}
       - run: |
           echo '7263e0870c18dc7142fe148b2bc9f3eb37e17055ebcc67cab90ada5d5f251c20  index.html' | sha256sum -c -
           echo '7cc2a0cf7308418d39e6582541253fd173d5db96e808723ba1d006e4edfb2be9  online.html' | sha256sum -c -
           echo '0c4de4f4b863d804348ddb4db0ef91c2e823a559feef4ebaf4501ff2baedbd9b  downloads/Idle_or_Dungeoneer_Latest.zip' | sha256sum -c -
           unzip -t downloads/Idle_or_Dungeoneer_Latest.zip
-          git push origin '382feeb50e3a94cf53ebbe1e203696b64724c90e:refs/heads/guardian-oaths-ready-isolated'
+          git push origin '${{ needs.fixture.outputs.sha }}:refs/heads/guardian-oaths-ready-isolated'
