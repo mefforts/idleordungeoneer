@@ -9442,7 +9442,9 @@ let d3InspectAngle=.28,d3InspectDrag=null,d3InspectDetail=false;
 
 let d3Bestiary=null,d3BestiarySerial=0;
 
-const DELVE_CAMERA_MODES=Object.freeze({wide:{name:'Tactical',zoom:1},closer:{name:'Closer',zoom:1.18},detail:{name:'Close detail',zoom:1.32}});
+const DELVE_CAMERA_MODES=Object.freeze({cinematic:{name:'Cinematic',zoom:1.54,dynamic:true},wide:{name:'Tactical',zoom:1},closer:{name:'Closer',zoom:1.18},detail:{name:'Close detail',zoom:1.32}});
+
+let delveCameraState=null;
 
 const D3_HAZE_CAP=3;
 
@@ -16095,7 +16097,7 @@ function d3UpdateGroundSites(d,kind,stage,w,h,enabled){
 function d3CoherentLightGLSL(){return `
 float bgSoftBand(float a,float b,float x){return smoothstep(a,b,x);}
 vec3 bgWorldLight(vec2 wp,float g,float f,float c,float r){
- vec2 p=wp*vec2(1.,.5877852523);
+ vec2 p=wp*vec2(1.,${1/DELVE_3D_Z});
  if(g>0.){
   // Broad angled shafts filtered by irregular overlapping canopy. The fine
   // holes are deliberately low contrast, not flickering combat particles.
@@ -16108,7 +16110,7 @@ vec3 bgWorldLight(vec2 wp,float g,float f,float c,float r){
  }
  if(f>0.){
   float wash=smoothstep(-.65,.78,sin(p.x*.009-p.y*.0035)+.44*sin(p.y*.016));
-  return mix(vec3(.60,.71,.86),vec3(1.26,1.08,.86),wash);
+  return mix(vec3(.71,.83,1.04),vec3(1.44,1.15,.86),wash);
  }
  if(c>0.){
   // Cool nave shade with long pale light between imagined upper bays.
@@ -16352,7 +16354,7 @@ if(groveStage+foundryStage+cryptStage+riftStage>0.)sampledDiffuseColor.rgb*=bgTe
 diffuseColor*=sampledDiffuseColor;
 #endif`);
   shader.fragmentShader=shader.fragmentShader.replace('#include <normal_fragment_maps>',THREE.ShaderChunk.normal_fragment_maps.replace('vec3 mapN = texture2D( normalMap, vNormalMapUv ).xyz * 2.0 - 1.0;','vec2 amberwoodNormalUV=groveStage>0.0?groveUV(vNormalMapUv):vNormalMapUv;vec3 mapN=texture2D(normalMap,amberwoodNormalUV).xyz*2.0-1.0;').replace('mapN.xy *= normalScale;','if(groveStage>0.0){mapN=terrainRelief(mapN,amberwoodNormalUV,woodlandWeights());}else if(cryptStage>0.0){mapN=cryptRelief(mapN,amberwoodNormalUV,cryptWeights());}else if(foundryStage>0.0){mapN=terrainRelief(mapN,amberwoodNormalUV,foundryWeights());}else if(riftStage>0.0){mapN=terrainRelief(mapN,amberwoodNormalUV,riftWeights());}\nmapN.xy *= normalScale;'));
-  shader.fragmentShader=shader.fragmentShader.replace('#include <tonemapping_fragment>',`vec2 groundPosition=gl_FragCoord.xy/groundViewport;float edgeShade=smoothstep(.24,.79,length((groundPosition-vec2(.5,.52))*vec2(.91,1.0)));gl_FragColor.rgb*=1.0-edgeShade*.31;
+  shader.fragmentShader=shader.fragmentShader.replace('#include <tonemapping_fragment>',`vec2 groundPosition=gl_FragCoord.xy/groundViewport;float edgeShade=smoothstep(.24,.79,length((groundPosition-vec2(.5,.52))*vec2(.91,1.0)));gl_FragColor.rgb*=1.0-edgeShade*.21;
 #include <tonemapping_fragment>`);
  };
 }
@@ -17096,6 +17098,7 @@ gl_FragColor.rgb=max(vec3(0.),actorColor)*1.17/(1.+.14*actorColor);
    Use a soft transition instead of a hard step to avoid shimmer on small limbs. */
 vec3 inkAlbedo=max(vec3(0.),diffuseColor.rgb);
 vec3 directRGB=max(vec3(0.),gl_FragColor.rgb);
+${ember?'directRGB=directRGB/(1.+.42*directRGB);':''}
 ${heat?`directRGB+=inkAlbedo*${heat.toFixed(3)};`:''}
 float keyDot=dot(contourN,normalize(vec3(-.47,.72,.51)));
 float celLight=smoothstep(-.18,.13,keyDot);
@@ -17103,16 +17106,16 @@ float celHigh=smoothstep(.49,.72,keyDot);
 vec3 paintShadow=inkAlbedo*${ember?'vec3(.46,.53,.76)':'vec3(.60,.68,.84)'};
 vec3 paintLight=inkAlbedo*${ember?'vec3(1.64,1.36,1.13)':'vec3(1.46,1.30,1.14)'};
 vec3 paintValue=mix(paintShadow,paintLight,celLight)+inkAlbedo*.16*celHigh;
-vec3 painted=mix(directRGB,paintValue,.34);
+vec3 painted=mix(directRGB,paintValue,${ember?'.61':'.34'});
 painted+=inkAlbedo*bounce*.33;
 float rich=dot(painted,vec3(.2126,.7152,.0722));
-painted=max(vec3(0.),mix(vec3(rich),painted,1.20));
+painted=max(vec3(0.),mix(vec3(rich),painted,${ember?'1.39':'1.20'}));
 ${field?'painted*=mix(vec3(1.),bgWorldLight(vCinematicWorld,groveStage,foundryStage,cryptStage,riftStage),.22);':''}
 /* Two narrow silhouette values: warm edge light just inside the cool ink.
    The edge is part of the original surface, so no extra mesh draw calls. */
 float rimBand=smoothstep(.28,.48,1.-facing)*smoothstep(.0,.28,facing);
-painted+=rimBand*mix(vec3(.025,.072,.135),vec3(.21,.145,.060),contourKey)*.62;
-float ink=(1.-smoothstep(.035,.19,facing))*.68;
+painted+=rimBand*mix(vec3(.025,.072,.135),vec3(.21,.145,.060),contourKey)*${ember?'.80':'.62'};
+float ink=(1.-smoothstep(.035,.19,facing))*${ember?'.57':'.68'};
 vec3 inkColor=painted*.16+vec3(.008,.012,.021);
 painted=mix(painted,inkColor,ink);
 gl_FragColor.rgb=pow(max(vec3(0.),painted),vec3(.94))*1.22/(1.+.18*painted);
@@ -17125,7 +17128,7 @@ gl_FragColor.rgb=clamp((portraitLinear*(2.51*portraitLinear+.03))/(portraitLinea
 `}
 `);
  };
- mat.customProgramCacheKey=()=> 'blackglass-actor-contour-v6:'+combat+':'+subject+':'+ember+':'+heat;mat.needsUpdate=true;
+ mat.customProgramCacheKey=()=> 'blackglass-actor-contour-v7:'+combat+':'+subject+':'+ember+':'+heat;mat.needsUpdate=true;
 }
 
 function d3SculptureHero(spec,combat=false){
@@ -17831,12 +17834,55 @@ async function d3OpenBestiaryInspector(entry,button){
  }catch(_){$('bestiaryInspectStatus').textContent='Detailed model unavailable on this device.';return false;}
 }
 
-function delveCameraMode(){return Object.hasOwn(DELVE_CAMERA_MODES,data.combatFraming)?DELVE_CAMERA_MODES[data.combatFraming]:DELVE_CAMERA_MODES.wide;}
+function delveCameraMode(){
+ const value=data.combatFraming;
+ if(value===undefined||value===null||value==='')return DELVE_CAMERA_MODES.cinematic;
+ return Object.hasOwn(DELVE_CAMERA_MODES,value)?DELVE_CAMERA_MODES[value]:DELVE_CAMERA_MODES.wide;
+}
+
+function delveCameraTarget(w,h){
+ const mode=delveCameraMode();if(!mode.dynamic)return mode.zoom;
+ const portrait=h>w*1.18,limit=portrait?1.54:1.34;
+ // Reduced-motion players receive a stable closer view: no dynamic zoom.
+ if(reducedMotion())return portrait?1.23:1.12;
+ const p=game.player,cx=game.camX,cy=game.camY;
+ if(!p||![cx,cy,p.x,p.y].every(Number.isFinite))return limit;
+ let neededX=Math.abs(p.x-cx)+45,neededY=Math.abs(p.y-cy)+78;
+ let count=0;
+ // Keep the active engagement framed, not every remote incoming enemy.
+ // Existing offscreen direction indicators continue to announce threats.
+ const reach=typeof attackReach==='function'?attackReach():85,engagement=Math.min(280,Math.max(185,reach+65));
+ for(const e of game.enemies||[]){
+  if(!(e.hp>0)||!Number.isFinite(e.x)||!Number.isFinite(e.y))continue;
+  const d=Math.hypot(e.x-p.x,e.y-p.y),important=e.boss||e.bossElite||d<engagement||((e.cast||e.charge?.remaining>0)&&d<Math.max(w,h)*.48);
+  if(!important)continue;
+  const r=Math.max(8,e.rad||13);count++;
+  neededX=Math.max(neededX,Math.abs(e.x-cx)+r+24);
+  neededY=Math.max(neededY,Math.abs(e.y-cy)+r+42);
+ }
+ // Widen proactively for large nearby crowds or broad boss windups.
+ const crowd=count>14?1.12:count>9?1.28:limit;
+ const fit=Math.min(w*.5/Math.max(1,neededX),h*.5/Math.max(1,neededY),limit,crowd);
+ return Math.max(1,fit);
+}
+
+function delveCameraZoom(w,h,now=performance.now()){
+ const mode=delveCameraMode(),target=delveCameraTarget(w,h),paused=game.menuPaused||game.manualPaused||game.status!=='running'||reducedMotion();
+ const prev=delveCameraState,dt=prev?(now-prev.time)/1000:0;
+ // Initial scene and stable paused frames use an exact target. Playing
+ // encounters open quickly when a threat approaches an edge, close slowly.
+ let zoom=target;
+ if(mode.dynamic&&!paused&&prev&&prev.mode===mode&&prev.w===w&&prev.h===h&&dt>=0&&dt<.40){
+  const ease=1-Math.exp(-dt*(target<prev.zoom?13:3.8));
+  zoom=prev.zoom+(target-prev.zoom)*ease;if(Math.abs(zoom-target)<.0015)zoom=target;
+ }
+ delveCameraState={mode,w,h,time:now,zoom,target};return zoom;
+}
 
 function renderCombatCameraSettings(root){
  const group=document.createElement('section');group.className='settings-group combat-framing-settings';
- group.innerHTML='<div class="settings-item"><div><strong>Combat framing</strong><small>Closer view, same world and combat rules.</small></div><select id="combatFraming" aria-label="Combat framing">'+Object.entries(DELVE_CAMERA_MODES).map(([id,m])=>'<option value="'+id+'" '+(m===delveCameraMode()?'selected':'')+'>'+m.name+' · '+m.zoom+'×</option>').join('')+'</select></div>';
- root.append(group);$('combatFraming').onchange=()=>{const key=$('combatFraming').value;if(!Object.hasOwn(DELVE_CAMERA_MODES,key))return;data.combatFraming=key;save();render();};
+ group.innerHTML='<div class="settings-item"><div><strong>Combat framing</strong><small>Cinematic moves closer and widens for nearby threats. Combat rules stay the same.</small></div><select id="combatFraming" aria-label="Combat framing">'+Object.entries(DELVE_CAMERA_MODES).map(([id,m])=>'<option value="'+id+'" '+(m===delveCameraMode()?'selected':'')+'>'+m.name+(m.dynamic?' · adaptive':(' · '+m.zoom+'×'))+'</option>').join('')+'</select></div>';
+ root.append(group);$('combatFraming').onchange=()=>{const key=$('combatFraming').value;if(!Object.hasOwn(DELVE_CAMERA_MODES,key))return;data.combatFraming=key;delveCameraState=null;save();render();};
 }
 
 function d3HazeMesh(d,kind){
@@ -18721,16 +18767,16 @@ function drawRoomIllustrations(key,w,h,t){
 function drawSkillRoom(w,h,key){drawWorkstationScene(w,h,key);}
 function render(){
  const baseW=game.viewWidth,baseH=game.viewHeight;if(!baseW||!baseH)return;
- const combat=game.scene==='combat',zoom=combat?delveCameraMode().zoom:1,w=baseW/zoom,h=baseH/zoom;
+ const combat=game.scene==='combat';if(!combat)delveCameraState=null;
+ const zoom=combat?delveCameraZoom(baseW,baseH):1,w=baseW/zoom,h=baseH/zoom;
  ctx.setTransform(canvas.width/w,0,0,canvas.width/w,0,0);ctx.clearRect(0,0,w,h);
  if(combat){
   // Presentation helpers that anchor threats and labels to viewport bounds
-  // need the actual visible rectangle. Restore the simulation values before
-  // another update can run, including when the renderer throws.
+  // need the actual visible rectangle. Restore the unchanged simulation.
   game.viewWidth=w;game.viewHeight=h;
   try{drawCombat(w,h);}finally{game.viewWidth=baseW;game.viewHeight=baseH;}
  }else{hideDelve3D();drawWorkstationScene(w,h,game.scene);}
- const g=ctx.createRadialGradient(w*.5,h*.45,Math.min(w,h)*.3,w*.5,h*.5,Math.max(w,h)*.8);g.addColorStop(0,'#07191e00');g.addColorStop(1,'#071c2c66');quad(0,0,w,h,g);
+ const g=ctx.createRadialGradient(w*.5,h*.45,Math.min(w,h)*.3,w*.5,h*.5,Math.max(w,h)*.8);g.addColorStop(0,'#07191e00');g.addColorStop(1,combat?'#071c2c40':'#071c2c66');quad(0,0,w,h,g);
  if(drawerKind==='gear')drawAvatarPreview();
 }
 function installCampUI(){
