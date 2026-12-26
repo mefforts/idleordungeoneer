@@ -16,7 +16,7 @@ for kit,act,attack in [('wayfarer','bow advance','bow draw'),('oathbound','shiel
     samples=[]
     for label,frame in [(act,1),(act,12),(act,21),(attack,6),(attack,14),(attack,20)]:
         action=bpy.data.actions['Armory • '+label];rig.animation_data.action=action
-        frame=max(action.frame_range[0],min(action.frame_range[1],frame));scene.frame_set(frame)
+        frame=max(action.frame_range[0],min(action.frame_range[1],frame));scene.frame_set(int(frame))
         deps=bpy.context.evaluated_depsgraph_get();deps.update()
         posed=cape.evaluated_get(deps);tree=BVHTree.FromObject(cape,deps)
         inv=posed.matrix_world.inverted()
