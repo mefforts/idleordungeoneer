@@ -28,8 +28,8 @@ function scaledTrainingXp(amount,tier,xp){
  return Math.round(total*1e6)/1e6;
 }
 function awardDisciplineXp(group,amount,tier=1,activityField){
- const field=DISCIPLINES[group]?.xp;if(!field)return 0;const gain=scaledTrainingXp(amount*trainingXpMultiplier(group,tier),tier,data[field]||0);
+ const field=DISCIPLINES[group]?.xp;if(!field)return 0;const gain=scaledTrainingXp(amount*trainingXpMultiplier(group,tier)*workshopPathTraining(group),tier,data[field]||0);
  data[field]=(data[field]||0)+gain;if(activityField&&activityField!==field)data[activityField]=(data[activityField]||0)+gain;return gain;
 }
-function workTrainingXp(key,active=true){const s=SKILLS[key];return s?scaledTrainingXp(s.gain*trainingXpMultiplier(disciplineFor(key),s.tier||1),s.tier||1,data[DISCIPLINES[disciplineFor(key)].xp]||0):0;}
+function workTrainingXp(key,active=true){const s=SKILLS[key];return s?scaledTrainingXp(s.gain*trainingXpMultiplier(disciplineFor(key),s.tier||1)*workshopPathTraining(disciplineFor(key)),s.tier||1,data[DISCIPLINES[disciplineFor(key)].xp]||0):0;}
 function trainingBandText(group){const level=disciplineLevel(group),tier=level>=20?3:level>=10?2:1;return tier===1?'Tier 1 trains toward level 10':tier===2?'Train tier 2 toward 20 · tier 1 gives 10% XP':'Train tier 3 beyond 20 · older materials give very little XP';}

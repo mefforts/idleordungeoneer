@@ -247,6 +247,7 @@ function renderDelve3D(w,h){
   }
   d3CryptFixtureLights(d,kind===2&&detail&&sculptLandmarks&&!!floorArt);d3FoundryFixtureLights(d,kind===1&&detail&&sculptFoundry&&!!floorArt);d3RiftFixtureLights(d,kind===3&&detail&&sculptRift&&!!floorArt);
   d3FixtureHalos(d,kind===2?d.cryptLamps:kind===1?d.foundryLamps:kind===3?d.riftLamps:null,kind);
+  d3UpdateHazeVolumes(d,kind,stage,w,h,detail&&!!floorArt);
    d3SculptureShadowPass(d,w,h,sculptHero&&(groveLighting&&sculptGrove||kind===2&&detail&&!!floorArt&&sculptLandmarks||foundryLighting&&sculptFoundry||riftLighting&&sculptRift));
   d.renderer.domElement.classList.remove('hidden');canvas.classList.add('delve-3d-overlay');d.renderer.render(scene,camera);d.lastRenderAt=performance.now();d.renderSerial++;return true;
  }catch(_){if(d3SculptureEnabled()){d.sculptureFailed=true;return renderDelve3D(w,h);}delve3DFailed=true;hideDelve3D();return false;}

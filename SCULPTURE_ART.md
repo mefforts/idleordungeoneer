@@ -96,3 +96,7 @@ The existing Pale Sovereign runtime GLB was losslessly restored from the current
 ## Guardian Oaths
 
 Combat detailed PBR materials retain the authored textures and real lights but blend the surface albedo into broad soft cel-value bands. Slight chromatic shadow separation and a narrow normal-dependent ink edge improve small-silhouette readability, without additional geometry or a second render pass. Equipment inspection retains its previous studio treatment. The optional closer orthographic combat framing applies uniformly to WebGL and the 2D overlay; draw-time viewport extents are restored before any simulation step. The original tactical framing remains the default.
+
+## Artisan's Vigil
+
+The Oathbound-Armory native master retains its original connected glove mesh and rig. The hand finish pass shapes dorsal tendons and knuckles, adds palm flexion creases and natural leather pigment. Three wardrobe sets use 32 fitted, independently weighted surfaces in total, with lower-detail combat meshes and preserved action names. Native validation evaluates deformation at 24 locomotion and attack poses across the kits. Fingertip and handle contact remain areas for further refinement. The existing Fractured-Firmament and Embervault native masters gain original fitted Night Archivist and Firekeeper architectural reliefs and geometry for the celestial ring instrument. Existing landmark footprints, export LOD limits, and gameplay collision rules are retained. Haze uses world-anchored depth-tested instanced geometry, bounded by render quality.

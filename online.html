@@ -33,7 +33,7 @@ html.game-loading #app{visibility:hidden!important}
   <meta name="theme-color" content="#29251f" />
   <meta name="description" content="Idle or Dungeoneer: a survival dungeon and idle crafting RPG." />
   <title>Idle or Dungeoneer — Living Skills</title>
-<meta name="idle-dungeoneer-build" content="12.16.6">
+<meta name="idle-dungeoneer-build" content="12.16.7">
 <script id="combatThreeLibrary">/*
 The MIT License
 
@@ -7936,6 +7936,24 @@ body.blessing-choices-open .elite-reward-choices{gap:9px}body.blessing-choices-o
 
 .player-ui .skill-mode-choices #skillGather,.player-ui .skill-mode-choices #skillCraft{width:52px;min-width:44px;height:44px;min-height:44px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;padding:3px;font:9px/1.1 system-ui}.player-ui .skill-mode-choices :is(#skillGather,#skillCraft) .ui-glyph{width:18px;height:18px}
 
+/* Workshop specialization. Compact, optional disclosure inside existing drawer. */
+.workshop-paths{margin:10px 0;padding:0;border:1px solid rgba(181,167,133,.22);border-radius:9px;background:linear-gradient(125deg,rgba(109,92,65,.16),rgba(17,26,28,.50));color:var(--text,#e3decd);overflow:hidden}
+.workshop-paths summary{list-style:none;display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:44px;padding:9px 12px;cursor:pointer}
+.workshop-paths summary::-webkit-details-marker{display:none}
+.workshop-paths summary span:first-child{display:flex;flex:1;align-items:center;justify-content:space-between;gap:8px;min-width:0}
+.workshop-paths summary small{font-size:12px;color:#b9a981;font-weight:600;text-align:right}
+.workshop-paths .workshop-path-chevron{font-size:20px;color:#b9a981;line-height:1}
+.workshop-paths[open] .workshop-path-chevron{transform:rotate(180deg)}
+.workshop-paths p{margin:0;padding:6px 12px 9px;font-size:12px;line-height:1.5;color:#babdb2}
+.workshop-path-options{display:grid;gap:5px;padding:0 8px 8px}
+.workshop-path-options button{min-height:53px;display:flex;align-items:center;justify-content:space-between;text-align:left;gap:8px;padding:7px 10px;background:rgba(28,38,38,.9);border:1px solid rgba(163,177,151,.23);border-radius:6px;white-space:normal}
+.workshop-path-options button span{min-width:0;display:flex;flex-direction:column;gap:3px}
+.workshop-path-options button small{font-size:12px;color:#c3c8bc;line-height:1.3}
+.workshop-path-options button em{font-style:normal;font-size:11px;color:#d9bd87;text-align:right;flex-shrink:0}
+.workshop-path-options button[aria-pressed=true]{border-color:#80b9a5;background:rgba(47,76,70,.9);opacity:1}
+.workshop-path-options button[aria-pressed=true] em{color:#bfead7}
+.workshop-path-options button:disabled:not([aria-pressed=true]){opacity:.55}
+
 /* Compact, reachable controls. The HUD never obstructs the arena center. */
 .auto-battle-controls{position:absolute;z-index:21;left:50%;transform:translateX(-50%);bottom:max(19px,env(safe-area-inset-bottom));display:flex;align-items:center;gap:9px;padding:5px;border:1px solid #bca57c83;border-radius:13px;background:linear-gradient(150deg,#232c2bef,#111819f5);box-shadow:0 6px 20px #0009,0 0 0 1px #0006;color:#f1e7d0;max-width:calc(100% - 120px);font:500 12px/1.15 system-ui;pointer-events:auto}
 .auto-battle-controls button{border:1px solid #7e71635c;background:#282e2c;color:#eae2ce;border-radius:8px;min-height:44px;min-width:44px;cursor:pointer;touch-action:manipulation}
@@ -9175,6 +9193,16 @@ const ZONE_THREE_DAMAGE=1.6;
 
 const GRAVE_PULSE={speed:320,openingSpeedFactor:.75,runningFactor:1.25,width:32,minimumSpacing:320,dashReadyLead:.4,interval:1.2,maximum:3};
 
+const WORKSHOP_PATHS=Object.freeze({
+ industry:{name:'Industry',description:'Faster idle and offline work',base:.12,advanced:.20},
+ craft:{name:'Craft',description:'Faster hands-on work',base:.12,advanced:.20},
+ study:{name:'Scholarship',description:'More discipline XP from all work',base:.15,advanced:.25}
+});
+
+const WORKSHOP_PATH_UNLOCK=5,WORKSHOP_PATH_ADVANCED=15;
+
+let workshopPathExpanded='';
+
 const WORK_PARTNERS={mine:'forge',forge:'mine',silverMine:'silverSmelt',silverSmelt:'silverMine',coal:'steelSmelt',steelSmelt:'coal',mithrilMine:'mithrilSmelt',mithrilSmelt:'mithrilMine',wood:'fletch',fletch:'wood',willow:'steelFletch',steelFletch:'willow',yew:'mithrilFletch',mithrilFletch:'yew',ward:'rune',rune:'ward',aetherWeave:'ward',greaterRune:'aetherWeave',verdantWeave:'aetherWeave',verdantRune:'verdantWeave',scavenge:'relicClean',relicClean:'scavenge',ancientScavenge:'cleanAncient',cleanAncient:'ancientScavenge',deepScavenge:'restoreEnchanted',restoreEnchanted:'deepScavenge',polish:'relicClean',garnetSearch:'garnetCut',garnetCut:'garnetSearch',sapphireSearch:'sapphireCut',sapphireCut:'sapphireSearch'};
 
 const ENCOUNTER_HEALTH=BALANCE_CONFIG.combat.health;
@@ -9396,6 +9424,15 @@ let d3Bestiary=null,d3BestiarySerial=0;
 
 const DELVE_CAMERA_MODES=Object.freeze({wide:{name:'Tactical',zoom:1},closer:{name:'Closer',zoom:1.18},detail:{name:'Close detail',zoom:1.32}});
 
+const D3_HAZE_CAP=3;
+
+const D3_HAZE_STYLES=[
+ {color:0xffe5a7,opacity:.125,top:.34,bottom:1},
+ {color:0x9a6b4e,opacity:.15,top:1,bottom:.32},
+ {color:0xc7dcff,opacity:.115,top:.32,bottom:1},
+ {color:0x9acbf7,opacity:.12,top:.48,bottom:.78}
+];
+
 function balanceDungeon(index=zoneNumber(),config=BALANCE_CONFIG){
  index=Math.max(0,Math.floor(Number(index)||0));let low=0,high=config.dungeons.length-1;
  while(low<high){const mid=Math.ceil((low+high)/2);if(config.dungeons[mid].firstZone<=index)low=mid;else high=mid-1;}return config.dungeons[low];
@@ -9584,7 +9621,7 @@ function normalizeProgression(){
   data.skillsNudgeSeen=!!data.skillsNudgeSeen||data.unlockedWeapons?.length>1;
   data.idleNoticeSlots=Math.min(2,finiteRank(data.idleNoticeSlots));data.idleFirstAssigned=!!data.idleFirstAssigned||data.idleJobs?.some(Boolean)||false;
   if(data.idleJobs?.filter(Boolean).length>=idleSlotsUnlocked()&&idleSlotsUnlocked()>0)data.idleNoticeSlots=idleSlotsUnlocked();
-  data.progressionVersion=5;normalizeArtisanProgression();normalizeSkillXpCurve();normalizeSkillingBuffs();normalizeArenaData();normalizeMonsterLoot();normalizeEquipment();normalizeTierProgression();normalizePreparationEconomy();normalizeDungeoneering();normalizeZoneShopProgression();normalizeFirstWeaponHint();normalizeAmmunition();normalizeMasteryMilestones();normalizeRareEliteProgression();normalizeAutoBattle();projectCombatStyle();
+  data.progressionVersion=5;normalizeArtisanProgression();normalizeSkillXpCurve();normalizeWorkshopPaths();normalizeSkillingBuffs();normalizeArenaData();normalizeMonsterLoot();normalizeEquipment();normalizeTierProgression();normalizePreparationEconomy();normalizeDungeoneering();normalizeZoneShopProgression();normalizeFirstWeaponHint();normalizeAmmunition();normalizeMasteryMilestones();normalizeRareEliteProgression();normalizeAutoBattle();projectCombatStyle();
 }
 
 function stationRank(group){return data.stationLevels?.[group]||0;}
@@ -9593,7 +9630,7 @@ function toolForSkill(key){return Object.keys(TOOL_DEFS).find(id=>TOOL_DEFS[id].
 
 function skillInterval(key,active=true){
   const rank=stationRank(disciplineFor(key)),tool=toolForSkill(key);
-  return (ACTIVE_INTERVAL[key]/(active?1:BALANCE_CONFIG.production.idleRate))/(1+rank*BALANCE_CONFIG.production.station.speedPerRank+(active&&tool&&data.tools?.[tool]? BALANCE_CONFIG.production.tool.baseSpeed+toolRank(tool)*TOOL_REFINEMENT.speedStep:0));
+  return (ACTIVE_INTERVAL[key]/(active?1:BALANCE_CONFIG.production.idleRate))/(1+rank*BALANCE_CONFIG.production.station.speedPerRank+(active&&tool&&data.tools?.[tool]? BALANCE_CONFIG.production.tool.baseSpeed+toolRank(tool)*TOOL_REFINEMENT.speedStep:0))/workshopPathSpeed(key,active);
 }
 
 function stationCost(base,group){
@@ -10200,7 +10237,7 @@ function refinementForTarget(id,target=zoneBalance().dps){
  return null;
 }
 
-function skillMenuState(){return JSON.stringify([workshopTier,workshopGroup,workshopView,styleBench,recipeCategory,data.floor,data.cleared,data.weaponType,data.equipmentVersion,data.ownedArmor,data.equippedArmor,data.styles,data.tools,data.toolRefinements,data.trinketRefinements,data.specificVouchers,data.stationLevels,data.stationCredits,data.stationSaved,data.craftGoal,data.idleJobs,data.idleNoticeSlots,game.pendingIdleSkill,...Object.keys(RESOURCE_LABEL).map(k=>data[k]),...Object.values(DISCIPLINES).map(d=>data[d.xp])]);}
+function skillMenuState(){return JSON.stringify([workshopTier,workshopGroup,workshopView,styleBench,recipeCategory,data.floor,data.cleared,data.weaponType,data.equipmentVersion,data.ownedArmor,data.equippedArmor,data.styles,data.tools,data.toolRefinements,data.trinketRefinements,data.specificVouchers,data.stationLevels,data.stationCredits,data.stationSaved,data.workshopPaths,data.craftGoal,data.idleJobs,data.idleNoticeSlots,game.pendingIdleSkill,...Object.keys(RESOURCE_LABEL).map(k=>data[k]),...Object.values(DISCIPLINES).map(d=>data[d.xp])]);}
 
 function installTierProgressionUI(){
  if(tierProgressionInstalled)return;tierProgressionInstalled=true;
@@ -13516,13 +13553,96 @@ function scaledTrainingXp(amount,tier,xp){
 }
 
 function awardDisciplineXp(group,amount,tier=1,activityField){
- const field=DISCIPLINES[group]?.xp;if(!field)return 0;const gain=scaledTrainingXp(amount*trainingXpMultiplier(group,tier),tier,data[field]||0);
+ const field=DISCIPLINES[group]?.xp;if(!field)return 0;const gain=scaledTrainingXp(amount*trainingXpMultiplier(group,tier)*workshopPathTraining(group),tier,data[field]||0);
  data[field]=(data[field]||0)+gain;if(activityField&&activityField!==field)data[activityField]=(data[activityField]||0)+gain;return gain;
 }
 
-function workTrainingXp(key,active=true){const s=SKILLS[key];return s?scaledTrainingXp(s.gain*trainingXpMultiplier(disciplineFor(key),s.tier||1),s.tier||1,data[DISCIPLINES[disciplineFor(key)].xp]||0):0;}
+function workTrainingXp(key,active=true){const s=SKILLS[key];return s?scaledTrainingXp(s.gain*trainingXpMultiplier(disciplineFor(key),s.tier||1)*workshopPathTraining(disciplineFor(key)),s.tier||1,data[DISCIPLINES[disciplineFor(key)].xp]||0):0;}
 
 function trainingBandText(group){const level=disciplineLevel(group),tier=level>=20?3:level>=10?2:1;return tier===1?'Tier 1 trains toward level 10':tier===2?'Train tier 2 toward 20 · tier 1 gives 10% XP':'Train tier 3 beyond 20 · older materials give very little XP';}
+
+function workshopPathRank(group){
+ const field=DISCIPLINES[group]?.xp;if(!field)return 0;
+ const level=skillLevelAtXp(data[field]||0);
+ return level>=WORKSHOP_PATH_ADVANCED?2:level>=WORKSHOP_PATH_UNLOCK?1:0;
+}
+
+function workshopPath(group){
+ const id=data.workshopPaths?.[group];
+ return workshopPathRank(group)>0&&Object.hasOwn(WORKSHOP_PATHS,id)?id:'';
+}
+
+function normalizeWorkshopPaths(){
+ const old=data.workshopPaths;
+ data.workshopPaths=Object.fromEntries(Object.keys(DISCIPLINES).map(group=>[group,old&&typeof old==='object'&&Object.hasOwn(WORKSHOP_PATHS,old[group])&&workshopPathRank(group)>0?old[group]:'']));
+}
+
+function workshopPathEffect(group,id=workshopPath(group)){
+ const rank=workshopPathRank(group),def=WORKSHOP_PATHS[id];
+ return rank&&def?(rank===2?def.advanced:def.base):0;
+}
+
+function workshopPathSpeed(key,active){
+ const group=disciplineFor(key),id=workshopPath(group);
+ return 1+((!active&&id==='industry'||active&&id==='craft')?workshopPathEffect(group,id):0);
+}
+
+function workshopPathTraining(group){
+ return 1+(workshopPath(group)==='study'?workshopPathEffect(group,'study'):0);
+}
+
+function workshopPathSwitchCost(group,id){
+ return workshopPath(group)&&workshopPath(group)!==id?(workshopPathRank(group)===2?75:25):0;
+}
+
+function chooseWorkshopPath(group,id){
+ if(!Object.hasOwn(DISCIPLINES,group)||!Object.hasOwn(WORKSHOP_PATHS,id)||!workshopPathRank(group)||workshopPath(group)===id)return false;
+ const cost=workshopPathSwitchCost(group,id);if(cost&&!hasIngredients({gold:cost}))return false;
+ // Preserve fractional progress across changes to duration. Neither idle nor
+ // active clocks can cash a nearly finished cycle twice by changing focus.
+ const old=DISCIPLINES[group].actions.filter(key=>SKILLS[key]).map(key=>({key,idle:skillInterval(key,false),active:skillInterval(key,true)}));
+ if(cost)spendIngredients({gold:cost});
+ if(!data.workshopPaths||typeof data.workshopPaths!=='object')normalizeWorkshopPaths();
+ data.workshopPaths[group]=id;
+ for(const {key,idle,active} of old){
+  if(Number.isFinite(data.jobTimers?.[key])){
+   const fraction=Math.max(0,Math.min(1-1e-8,data.jobTimers[key]/idle));
+   data.jobTimers[key]=fraction*skillInterval(key,false);
+  }
+  if(typeof game!=='undefined'&&Number.isFinite(game.activeClockMs)&&Number.isFinite(game.lastActiveAt?.[key])){
+   const fraction=Math.max(0,Math.min(1-1e-8,(game.activeClockMs-game.lastActiveAt[key])/(active*1000)));
+   game.lastActiveAt[key]=game.activeClockMs-fraction*skillInterval(key,true)*1000;
+  }
+ }
+ data.miningTimer=data.jobTimers?.mine||0;data.forgeTimer=data.jobTimers?.forge||0;
+ workshopPathExpanded=group;
+ toast(DISCIPLINES[group].name+' · '+WORKSHOP_PATHS[id].name,workshopPathDescription(group,id));
+ save();refreshUI();renderDisciplineDrawer();return true;
+}
+
+function workshopPathDescription(group,id){
+ const def=WORKSHOP_PATHS[id],pct=Math.round(workshopPathEffect(group,id)*100);
+ return '+'+pct+'% '+def.description.replace(/^Faster /,'').replace(/^More /,'').replace(/^[A-Z]/,m=>m.toLowerCase())+(id==='study'?'':' speed');
+}
+
+function installWorkshopPathPanel(host){
+ if(!host||!Object.hasOwn(DISCIPLINES,workshopGroup))return;
+ host.querySelector('.workshop-paths')?.remove();
+ const group=workshopGroup,rank=workshopPathRank(group),active=workshopPath(group),section=document.createElement('details');
+ section.className='workshop-paths';section.dataset.group=group;section.open=workshopPathExpanded===group;
+ const status=active?WORKSHOP_PATHS[active].name:rank?'Choose a focus':'Level '+WORKSHOP_PATH_UNLOCK;
+ section.innerHTML='<summary><span><b>Specialization</b><small>'+escapeHTML(status)+'</small></span><span class="workshop-path-chevron" aria-hidden="true">⌄</span></summary>'+
+  (rank?'<p>One focus for '+escapeHTML(DISCIPLINES[group].name)+'. '+(rank===1?'Improves at level '+WORKSHOP_PATH_ADVANCED+'.':'Advanced specialization unlocked.')+'</p><div class="workshop-path-options">'+Object.entries(WORKSHOP_PATHS).map(([id,def])=>{
+   const selected=active===id,cost=workshopPathSwitchCost(group,id);
+   return '<button type="button" data-workshop-path="'+id+'" aria-pressed="'+selected+'" '+(selected||cost&&data.gold<cost?'disabled':'')+'><span><b>'+def.name+'</b><small>'+escapeHTML(workshopPathDescription(group,id))+'</small></span><em>'+(selected?'Selected':cost?cost+' gold':'Choose')+'</em></button>';
+  }).join('')+'</div>':'<p>Reach level '+WORKSHOP_PATH_UNLOCK+' in '+escapeHTML(DISCIPLINES[group].name)+' to choose Industry, Craft, or Scholarship. Your current work rates are unchanged.</p>');
+ // The panel lives immediately after the discipline/view navigation, not
+ // above the player's primary idle assignment and resource controls.
+ const view=host.querySelector('[data-workshop-view]')?.parentElement;
+ if(view&&view.parentElement&&host.contains(view))view.after(section);else host.prepend(section);
+ section.addEventListener('toggle',()=>{if(section.isConnected){if(section.open)workshopPathExpanded=group;else if(workshopPathExpanded===group)workshopPathExpanded='';}});
+ section.querySelectorAll('[data-workshop-path]').forEach(b=>b.onclick=()=>chooseWorkshopPath(group,b.dataset.workshopPath));
+}
 
 function relatedWorkKey(key=game.scene){const previous=game.workSwapFrom;if(!SKILLS[key]?.cost&&SKILLS[previous]&&WORK_PARTNERS[previous]===key&&canUseSkill(previous))return previous;return WORK_PARTNERS[key]||'';}
 
@@ -15484,6 +15604,7 @@ function renderDelve3D(w,h){
   }
   d3CryptFixtureLights(d,kind===2&&detail&&sculptLandmarks&&!!floorArt);d3FoundryFixtureLights(d,kind===1&&detail&&sculptFoundry&&!!floorArt);d3RiftFixtureLights(d,kind===3&&detail&&sculptRift&&!!floorArt);
   d3FixtureHalos(d,kind===2?d.cryptLamps:kind===1?d.foundryLamps:kind===3?d.riftLamps:null,kind);
+  d3UpdateHazeVolumes(d,kind,stage,w,h,detail&&!!floorArt);
    d3SculptureShadowPass(d,w,h,sculptHero&&(groveLighting&&sculptGrove||kind===2&&detail&&!!floorArt&&sculptLandmarks||foundryLighting&&sculptFoundry||riftLighting&&sculptRift));
   d.renderer.domElement.classList.remove('hidden');canvas.classList.add('delve-3d-overlay');d.renderer.render(scene,camera);d.lastRenderAt=performance.now();d.renderSerial++;return true;
  }catch(_){if(d3SculptureEnabled()){d.sculptureFailed=true;return renderDelve3D(w,h);}delve3DFailed=true;hideDelve3D();return false;}
@@ -16728,7 +16849,7 @@ function d3SculptureEnabled(){return data.sculptureDetail!==false&&!delve3D?.scu
 
 /* The online edition is generated from the verified standalone build.
    Asset URLs are fixed at build time, same-origin only, and SHA-bound. */
-const D3_ONLINE_ASSETS={"hero":{"url":"assets/sculpture/hero.glb.gz","sha256":"ec3c6a11aa8160dba89b98f6cab73ba48ed5b6089732cc94adb0de8a84a07226","bytes":6653448},"heroCombat":{"url":"assets/sculpture/heroCombat.glb.gz","sha256":"4f909e264822de8e1f7031e73f447ecd71a0809cf5321c46a5f16ef62e961e0f","bytes":2355740},"regent":{"url":"assets/sculpture/regent.glb.gz","sha256":"812a1c7a98de55b556b163533ee042acb3ab28a219f79cbbc3fc8095cbd48fd2","bytes":2212826},"landmarks":{"url":"assets/sculpture/landmarks.glb.gz","sha256":"a8de77bd8ad3549b4ee864ec8665845a383c0bc2f4c0104f6fe362c32fb4463c","bytes":2080827},"foundry":{"url":"assets/sculpture/foundry.glb.gz","sha256":"0ce1340bbf4aec74ce5bb17dd99062735a990d2892b06f53daee5d0aa36f85a5","bytes":5115466},"rift":{"url":"assets/sculpture/rift.glb.gz","sha256":"a5f41b1c96028e84d92c3dbc147251d8783753c461243697af071dcbd59f4ab0","bytes":4837264},"forest":{"url":"assets/sculpture/forest.glb.gz","sha256":"64da9421c866ab2b00c5cadbf06503461bc56d5d145025c502835347e539a005","bytes":1334962},"cryptCreatures":{"url":"assets/sculpture/cryptCreatures.glb.gz","sha256":"d27ade7126e6e489e1aeb57e0a979e71899c9bbe2b784c8a3975d7af858c9fac","bytes":3146523},"grove":{"url":"assets/sculpture/grove.glb.gz","sha256":"91cb627981d00076c13de71a58e6ecac50e7756bea7f58480a13094d46c72b6f","bytes":3408232},"guardians":{"url":"assets/sculpture/guardians.glb.gz","sha256":"d8dc625fa18a916bccb8b1556b242409ab789faed09da69923af10772bdb906d","bytes":2360209},"understory":{"url":"assets/sculpture/understory.glb.gz","sha256":"05ee572a0bae9158aa69f3b52648dd9ad690b50c5fae5275529409b90b1d8287","bytes":411960},"sharedImages":{"url":"assets/sculpture/shared-images.bin","sha256":"33c4396683e6710fc3dde8fefd8a7297339cafb705ddf81dc048e3445c78b1d0","bytes":1853494},"rift-slate":{"url":"assets/sculpture/rift-slate.jpg","sha256":"4204828da3922c5d57631dffe0e3151c53fc66b9b43c8e2c093c53d108083183","bytes":111158},"rift-observatory":{"url":"assets/sculpture/rift-observatory.jpg","sha256":"dddc8b5f2da4fd69b2f6515001edd03fc44a470b15f5663139e8c177b86788b2","bytes":139720},"rift-shards":{"url":"assets/sculpture/rift-shards.jpg","sha256":"8ca8923831769a3980c7331b45f36497eb700639337ec8e1d8dd4b543c808e95","bytes":114828},"rift-inlay":{"url":"assets/sculpture/rift-inlay.jpg","sha256":"7e8feea6561eb2eae0aabfeb20ad37d2a9b8a4edde8a009f177b6a3366b69891","bytes":147401},"rift-slate-normal":{"url":"assets/sculpture/rift-slate-normal.jpg","sha256":"709358d3ba247127f59289b830b5720774443405baee36906ed6210e3537444a","bytes":216716},"rift-observatory-normal":{"url":"assets/sculpture/rift-observatory-normal.jpg","sha256":"8a38c11132dea489fc1fccde8c08e93d34a407bcc1d6e3ec6d1e0356e8977652","bytes":240387},"rift-shards-normal":{"url":"assets/sculpture/rift-shards-normal.jpg","sha256":"c6ebc43a22ed6a86652043447275e27b92a009f5e4a5f4498562de4270a9b663","bytes":247318},"rift-inlay-normal":{"url":"assets/sculpture/rift-inlay-normal.jpg","sha256":"e2aa3a1ffbbdb943aff7e01b99e9ae2580a9131d3c121bed600abba04c90f0f7","bytes":206128},"foundry-basalt":{"url":"assets/sculpture/foundry-basalt.jpg","sha256":"5a82192ed4cb97a79478bd3d94847a02539e488dd7f198c389d2a16770706e65","bytes":106843},"foundry-brick":{"url":"assets/sculpture/foundry-brick.jpg","sha256":"8a653d0150888d059bfb31740d8f66d004c8aa6485c39f438ff3692ed5273220","bytes":162729},"foundry-slag":{"url":"assets/sculpture/foundry-slag.jpg","sha256":"67cd7579bddb07ea9ac01a6fcd136430dc58ca53a355835f045f0684b6871c60","bytes":109741},"foundry-iron":{"url":"assets/sculpture/foundry-iron.jpg","sha256":"8de3c7a3763758d6f812660cf9dc16b04d32b42d42f025f538d59dbe63bce797","bytes":147757},"foundry-basalt-normal":{"url":"assets/sculpture/foundry-basalt-normal.jpg","sha256":"cd83edd3e5a4c7b0e96ba5e5bdb1a34c2d1b96a35a0e832594acf227c6b64ca0","bytes":195214},"foundry-brick-normal":{"url":"assets/sculpture/foundry-brick-normal.jpg","sha256":"ec6823b5073821ae1e8ef17d28236692b2d0a36e1e01804adcc14a8ad2f6f5e8","bytes":243455},"foundry-slag-normal":{"url":"assets/sculpture/foundry-slag-normal.jpg","sha256":"f44ddccd22711520876421c53d5f9b7842bf22d7d584d5fba2afcc0eb4ec8d9c","bytes":217848},"foundry-iron-normal":{"url":"assets/sculpture/foundry-iron-normal.jpg","sha256":"4dd2b1107e076020344eabc364b22b0ab5f5586637fe679efe82a18b7057f9bd","bytes":166337},"crypt-stone":{"url":"assets/sculpture/crypt-stone.jpg","sha256":"400ee32396b9883bdd6b188f9b0d3a773846ab2f757186694fb8c864a2263a48","bytes":110520},"crypt-court":{"url":"assets/sculpture/crypt-court.jpg","sha256":"6ca6dd4faddcda65353a399f004e991334603e9983b69d9d47c65e894b2d7b25","bytes":118953},"crypt-debris":{"url":"assets/sculpture/crypt-debris.jpg","sha256":"f69c20874fcd56d267b9645e824fa6d7122c5c55fbdac8038158e90b219dd2ee","bytes":97975},"crypt-trim":{"url":"assets/sculpture/crypt-trim.jpg","sha256":"9442f1b832c45f6637dba6e69a02ac6e1ded6c6dc37cc2e04633d65bd7160a86","bytes":78447},"crypt-stone-normal":{"url":"assets/sculpture/crypt-stone-normal.jpg","sha256":"477aad65f3e28449ccfbd551da3c2568fca5d7699df91f257ae21a7fa9e5b93e","bytes":195573},"crypt-court-normal":{"url":"assets/sculpture/crypt-court-normal.jpg","sha256":"4c3354fa67a9050d907d22a23c0d33ab23e7306e5ae7bbdf5337301f62964e19","bytes":169408},"crypt-debris-normal":{"url":"assets/sculpture/crypt-debris-normal.jpg","sha256":"96130732b63755b6aa908413cf38ebebc67e8a08a68ca71318419afdbad02d46","bytes":200109},"crypt-trim-normal":{"url":"assets/sculpture/crypt-trim-normal.jpg","sha256":"6e360714a47a4519749c2c8597b47ee8eb55aac5c1a2f2c395397da64c42cd20","bytes":83832},"grove-earth":{"url":"assets/sculpture/grove-earth.jpg","sha256":"021e4c1401d6b1e7a1bfeb7f08a6b17a387789d6de1d2b02e36fc75e7ffcef0d","bytes":91369},"grove-stone":{"url":"assets/sculpture/grove-stone.jpg","sha256":"e42e9d19d6019d8db47a47e3231eaf61ef38b1c5e2477d8f4484dafa86eab58f","bytes":106740},"grove-moss":{"url":"assets/sculpture/grove-moss.jpg","sha256":"d4f6787e798d7542417cea5f2939beed4a5818a81ad0762f61854aedea6f4b35","bytes":142622},"grove-autumn":{"url":"assets/sculpture/grove-autumn.jpg","sha256":"4843d24d04253fa00581c26bde2a88c6d9285c65e62df2f4b3fbc3b3a4c76774","bytes":144572},"grove-earth-normal":{"url":"assets/sculpture/grove-earth-normal.jpg","sha256":"d9d5a59ea2a14c93a671c8b22c4aafdf50b989b19378fc49202dad501336efc6","bytes":82399},"grove-stone-normal":{"url":"assets/sculpture/grove-stone-normal.jpg","sha256":"51ce50dfe06967ce026c2a566488f2ba4e4cea8030df0eba90e3de9d6be43cee","bytes":101124},"grove-moss-normal":{"url":"assets/sculpture/grove-moss-normal.jpg","sha256":"cbc57ca3a3f8c764e45f88faa4ee28aa166b85de34eca7b380384c59aa05dcd4","bytes":143937},"grove-autumn-normal":{"url":"assets/sculpture/grove-autumn-normal.jpg","sha256":"e6ab778cd108d5d81f5acf0b4bf582fcff9c43ec547c282ae6f54fcc3b1eac26","bytes":133979}};
+const D3_ONLINE_ASSETS={"hero":{"url":"assets/sculpture/hero.glb.gz","sha256":"cc3dd01ac2faa3949f9123dec25dc4ef499738041a30c86c376c7a6b9dbad952","bytes":6734127},"heroCombat":{"url":"assets/sculpture/heroCombat.glb.gz","sha256":"98548b0ab4b099727ceff1da96b637347153c8a26a5a50ee9d9d51199f9212f7","bytes":2370437},"regent":{"url":"assets/sculpture/regent.glb.gz","sha256":"812a1c7a98de55b556b163533ee042acb3ab28a219f79cbbc3fc8095cbd48fd2","bytes":2212826},"landmarks":{"url":"assets/sculpture/landmarks.glb.gz","sha256":"a8de77bd8ad3549b4ee864ec8665845a383c0bc2f4c0104f6fe362c32fb4463c","bytes":2080827},"foundry":{"url":"assets/sculpture/foundry.glb.gz","sha256":"aef28d053aa560bf6224e9a64926700c6549d33027735c148dc6128ffdf65e46","bytes":5123088},"rift":{"url":"assets/sculpture/rift.glb.gz","sha256":"2125e8da4978ec64b96efd203577a2d65fa19a6f425e378299cc416e53ebf566","bytes":4850436},"forest":{"url":"assets/sculpture/forest.glb.gz","sha256":"64da9421c866ab2b00c5cadbf06503461bc56d5d145025c502835347e539a005","bytes":1334962},"cryptCreatures":{"url":"assets/sculpture/cryptCreatures.glb.gz","sha256":"d27ade7126e6e489e1aeb57e0a979e71899c9bbe2b784c8a3975d7af858c9fac","bytes":3146523},"grove":{"url":"assets/sculpture/grove.glb.gz","sha256":"91cb627981d00076c13de71a58e6ecac50e7756bea7f58480a13094d46c72b6f","bytes":3408232},"guardians":{"url":"assets/sculpture/guardians.glb.gz","sha256":"d8dc625fa18a916bccb8b1556b242409ab789faed09da69923af10772bdb906d","bytes":2360209},"understory":{"url":"assets/sculpture/understory.glb.gz","sha256":"05ee572a0bae9158aa69f3b52648dd9ad690b50c5fae5275529409b90b1d8287","bytes":411960},"sharedImages":{"url":"assets/sculpture/shared-images.bin","sha256":"33c4396683e6710fc3dde8fefd8a7297339cafb705ddf81dc048e3445c78b1d0","bytes":1853494},"rift-slate":{"url":"assets/sculpture/rift-slate.jpg","sha256":"4204828da3922c5d57631dffe0e3151c53fc66b9b43c8e2c093c53d108083183","bytes":111158},"rift-observatory":{"url":"assets/sculpture/rift-observatory.jpg","sha256":"dddc8b5f2da4fd69b2f6515001edd03fc44a470b15f5663139e8c177b86788b2","bytes":139720},"rift-shards":{"url":"assets/sculpture/rift-shards.jpg","sha256":"8ca8923831769a3980c7331b45f36497eb700639337ec8e1d8dd4b543c808e95","bytes":114828},"rift-inlay":{"url":"assets/sculpture/rift-inlay.jpg","sha256":"7e8feea6561eb2eae0aabfeb20ad37d2a9b8a4edde8a009f177b6a3366b69891","bytes":147401},"rift-slate-normal":{"url":"assets/sculpture/rift-slate-normal.jpg","sha256":"709358d3ba247127f59289b830b5720774443405baee36906ed6210e3537444a","bytes":216716},"rift-observatory-normal":{"url":"assets/sculpture/rift-observatory-normal.jpg","sha256":"8a38c11132dea489fc1fccde8c08e93d34a407bcc1d6e3ec6d1e0356e8977652","bytes":240387},"rift-shards-normal":{"url":"assets/sculpture/rift-shards-normal.jpg","sha256":"c6ebc43a22ed6a86652043447275e27b92a009f5e4a5f4498562de4270a9b663","bytes":247318},"rift-inlay-normal":{"url":"assets/sculpture/rift-inlay-normal.jpg","sha256":"e2aa3a1ffbbdb943aff7e01b99e9ae2580a9131d3c121bed600abba04c90f0f7","bytes":206128},"foundry-basalt":{"url":"assets/sculpture/foundry-basalt.jpg","sha256":"5a82192ed4cb97a79478bd3d94847a02539e488dd7f198c389d2a16770706e65","bytes":106843},"foundry-brick":{"url":"assets/sculpture/foundry-brick.jpg","sha256":"8a653d0150888d059bfb31740d8f66d004c8aa6485c39f438ff3692ed5273220","bytes":162729},"foundry-slag":{"url":"assets/sculpture/foundry-slag.jpg","sha256":"67cd7579bddb07ea9ac01a6fcd136430dc58ca53a355835f045f0684b6871c60","bytes":109741},"foundry-iron":{"url":"assets/sculpture/foundry-iron.jpg","sha256":"8de3c7a3763758d6f812660cf9dc16b04d32b42d42f025f538d59dbe63bce797","bytes":147757},"foundry-basalt-normal":{"url":"assets/sculpture/foundry-basalt-normal.jpg","sha256":"cd83edd3e5a4c7b0e96ba5e5bdb1a34c2d1b96a35a0e832594acf227c6b64ca0","bytes":195214},"foundry-brick-normal":{"url":"assets/sculpture/foundry-brick-normal.jpg","sha256":"ec6823b5073821ae1e8ef17d28236692b2d0a36e1e01804adcc14a8ad2f6f5e8","bytes":243455},"foundry-slag-normal":{"url":"assets/sculpture/foundry-slag-normal.jpg","sha256":"f44ddccd22711520876421c53d5f9b7842bf22d7d584d5fba2afcc0eb4ec8d9c","bytes":217848},"foundry-iron-normal":{"url":"assets/sculpture/foundry-iron-normal.jpg","sha256":"4dd2b1107e076020344eabc364b22b0ab5f5586637fe679efe82a18b7057f9bd","bytes":166337},"crypt-stone":{"url":"assets/sculpture/crypt-stone.jpg","sha256":"400ee32396b9883bdd6b188f9b0d3a773846ab2f757186694fb8c864a2263a48","bytes":110520},"crypt-court":{"url":"assets/sculpture/crypt-court.jpg","sha256":"6ca6dd4faddcda65353a399f004e991334603e9983b69d9d47c65e894b2d7b25","bytes":118953},"crypt-debris":{"url":"assets/sculpture/crypt-debris.jpg","sha256":"f69c20874fcd56d267b9645e824fa6d7122c5c55fbdac8038158e90b219dd2ee","bytes":97975},"crypt-trim":{"url":"assets/sculpture/crypt-trim.jpg","sha256":"9442f1b832c45f6637dba6e69a02ac6e1ded6c6dc37cc2e04633d65bd7160a86","bytes":78447},"crypt-stone-normal":{"url":"assets/sculpture/crypt-stone-normal.jpg","sha256":"477aad65f3e28449ccfbd551da3c2568fca5d7699df91f257ae21a7fa9e5b93e","bytes":195573},"crypt-court-normal":{"url":"assets/sculpture/crypt-court-normal.jpg","sha256":"4c3354fa67a9050d907d22a23c0d33ab23e7306e5ae7bbdf5337301f62964e19","bytes":169408},"crypt-debris-normal":{"url":"assets/sculpture/crypt-debris-normal.jpg","sha256":"96130732b63755b6aa908413cf38ebebc67e8a08a68ca71318419afdbad02d46","bytes":200109},"crypt-trim-normal":{"url":"assets/sculpture/crypt-trim-normal.jpg","sha256":"6e360714a47a4519749c2c8597b47ee8eb55aac5c1a2f2c395397da64c42cd20","bytes":83832},"grove-earth":{"url":"assets/sculpture/grove-earth.jpg","sha256":"021e4c1401d6b1e7a1bfeb7f08a6b17a387789d6de1d2b02e36fc75e7ffcef0d","bytes":91369},"grove-stone":{"url":"assets/sculpture/grove-stone.jpg","sha256":"e42e9d19d6019d8db47a47e3231eaf61ef38b1c5e2477d8f4484dafa86eab58f","bytes":106740},"grove-moss":{"url":"assets/sculpture/grove-moss.jpg","sha256":"d4f6787e798d7542417cea5f2939beed4a5818a81ad0762f61854aedea6f4b35","bytes":142622},"grove-autumn":{"url":"assets/sculpture/grove-autumn.jpg","sha256":"4843d24d04253fa00581c26bde2a88c6d9285c65e62df2f4b3fbc3b3a4c76774","bytes":144572},"grove-earth-normal":{"url":"assets/sculpture/grove-earth-normal.jpg","sha256":"d9d5a59ea2a14c93a671c8b22c4aafdf50b989b19378fc49202dad501336efc6","bytes":82399},"grove-stone-normal":{"url":"assets/sculpture/grove-stone-normal.jpg","sha256":"51ce50dfe06967ce026c2a566488f2ba4e4cea8030df0eba90e3de9d6be43cee","bytes":101124},"grove-moss-normal":{"url":"assets/sculpture/grove-moss-normal.jpg","sha256":"cbc57ca3a3f8c764e45f88faa4ee28aa166b85de34eca7b380384c59aa05dcd4","bytes":143937},"grove-autumn-normal":{"url":"assets/sculpture/grove-autumn-normal.jpg","sha256":"e6ab778cd108d5d81f5acf0b4bf582fcff9c43ec547c282ae6f54fcc3b1eac26","bytes":133979}};
 let d3OnlineDictionaryPromise;
 async function d3OnlineAssetBytes(key){
  const entry=D3_ONLINE_ASSETS[key];if(!entry)throw Error('Unknown online asset: '+key);
@@ -17503,6 +17624,112 @@ function renderCombatCameraSettings(root){
  const group=document.createElement('section');group.className='settings-group combat-framing-settings';
  group.innerHTML='<div class="settings-item"><div><strong>Combat framing</strong><small>Closer view, same world and combat rules.</small></div><select id="combatFraming" aria-label="Combat framing">'+Object.entries(DELVE_CAMERA_MODES).map(([id,m])=>'<option value="'+id+'" '+(m===delveCameraMode()?'selected':'')+'>'+m.name+' · '+m.zoom+'×</option>').join('')+'</select></div>';
  root.append(group);$('combatFraming').onchange=()=>{const key=$('combatFraming').value;if(!Object.hasOwn(DELVE_CAMERA_MODES,key))return;data.combatFraming=key;save();render();};
+}
+
+function d3HazeMesh(d,kind){
+ if(d.volumeHaze?.userData.kind===kind)return d.volumeHaze;
+ if(d.volumeHaze){d.scene.remove(d.volumeHaze);d.volumeHaze.geometry.dispose();d.volumeHaze.material.dispose();d.volumeHaze.dispose();}
+ const spec=D3_HAZE_STYLES[kind],geometry=new THREE.CylinderGeometry(spec.top,spec.bottom,1,20,5,true);
+ geometry.setAttribute('volumeOpacity',new THREE.InstancedBufferAttribute(new Float32Array(D3_HAZE_CAP),1).setUsage(THREE.DynamicDrawUsage));
+ const material=new THREE.ShaderMaterial({
+  uniforms:{hazeColor:{value:new THREE.Color(spec.color)},hazeStrength:{value:spec.opacity},hazeTime:{value:0},hazeKind:{value:kind}},
+  vertexShader:`
+attribute float volumeOpacity;
+varying vec3 vHazeLocal,vHazeView,vHazeNormal,vHazeWorld;
+varying float vHazeOpacity;
+void main(){
+ vHazeLocal=position;vHazeOpacity=volumeOpacity;
+ mat3 im=mat3(instanceMatrix);
+ vec3 invScale=vec3(dot(im[0],im[0]),dot(im[1],im[1]),dot(im[2],im[2]));
+ vec4 world=modelMatrix*instanceMatrix*vec4(position,1.);
+ vec4 view=viewMatrix*world;vHazeWorld=world.xyz;vHazeView=-view.xyz;
+ vHazeNormal=normalMatrix*im*(normal/max(vec3(.00001),invScale));
+ gl_Position=projectionMatrix*view;
+}`,
+  fragmentShader:`
+uniform vec3 hazeColor;
+uniform float hazeStrength,hazeTime,hazeKind;
+varying vec3 vHazeLocal,vHazeView,vHazeNormal,vHazeWorld;
+varying float vHazeOpacity;
+void main(){
+ float along=clamp(vHazeLocal.y+.5,0.,1.);
+ float chord=pow(smoothstep(.0,.88,abs(dot(normalize(vHazeNormal),normalize(vHazeView)))),1.65);
+ float endFade=smoothstep(0.,.30,along)*(1.-smoothstep(.57,1.,along));
+ // The optical chord fades to zero along the volume silhouette. Uneven
+ // density is anchored in world space, only the fine grain moves slowly.
+ vec3 p=vHazeWorld*vec3(.042,.025,.034);
+ float grain=.5+.24*sin(p.x+p.y*.87+sin(p.z*.92+hazeTime*.19))
+                  +.20*cos(p.z*1.23-p.y*.64+sin(p.x*.71-hazeTime*.13));
+ float density=hazeKind>.5&&hazeKind<1.5?mix(.55,1.18,grain):mix(.67,1.08,grain);
+ float alpha=hazeStrength*vHazeOpacity*chord*endFade*density;
+ if(alpha<.002)discard;
+ gl_FragColor=vec4(hazeColor,alpha);
+ #include <colorspace_fragment>
+}`,
+  transparent:true,depthWrite:false,depthTest:true,side:THREE.FrontSide,blending:kind===1?THREE.NormalBlending:THREE.AdditiveBlending,toneMapped:false
+ });
+ const mesh=new THREE.InstancedMesh(geometry,material,D3_HAZE_CAP);mesh.count=0;mesh.frustumCulled=false;mesh.renderOrder=2;mesh.instanceMatrix.setUsage(THREE.DynamicDrawUsage);
+ mesh.userData={kind,keys:[],world:[]};d.scene.add(mesh);d.volumeHaze=mesh;return mesh;
+}
+
+function d3HazeCandidates(d,kind,stage,w,h){
+ const list=[],camX=game.camX,camY=game.camY;
+ if(kind===0||kind===2){
+  const seed=zoneNumber()*17+zoneStage()*41;
+  const frames=environmentGroundFrames(kind,stage,seed,camX,camY,w,h);
+  for(const f of frames){
+   const c=Math.cos(f.rot),s=Math.sin(f.rot),p=(x,y,height)=>new THREE.Vector3(f.cx+x*f.flip*c-y*s,height,(f.cy+x*f.flip*s+y*c)*DELVE_3D_Z);
+   const offsets=kind===0?[[-86,-48,-174,-142,164,31],[112,117,188,37,145,26]]:[[-97,-49,-144,-186,193,29],[104,124,154,-16,181,27]];
+   for(let i=0;i<offsets.length;i++){
+    const [x,y,tx,ty,top,radius]=offsets[i],bottom=p(x,y,8),upper=p(tx,ty,top);
+    list.push({key:f.gx+':'+f.gy+':'+i,bottom,upper,radius});
+   }
+  }
+ }else{
+  const lamps=kind===1?d.foundryLamps:d.riftLamps;
+  if(lamps?.visible)for(const light of lamps.children){
+   if(light.intensity<=0||!light.userData.authoredEmitter)continue;
+   const p=light.position.clone(),angle=Math.sin(p.x*.021+p.z*.014)*.75;
+   const top=p.clone().add(new THREE.Vector3(13+12*angle,kind===1?92:126,16-8*angle));
+   list.push({key:'emitter:'+p.x.toFixed(2)+':'+p.z.toFixed(2),bottom:p,upper:top,radius:kind===1?21:18});
+  }
+  // The Firmament's light-pool budget intentionally omits distant fixtures.
+  // Cold haze may still be anchored to actual visible carved or quartz
+  // landmarks; use their real world transform, never a screen-space cone.
+  if(kind===3&&!list.length){
+   for(const [key,model] of d.propMap){
+    const name=model.userData.sculptureLandmark;
+    if(!['crystal_pinnacle','crystal_arch','armillary','star_dais','moon_marker','split_spire','astral_obelisk','split_column'].includes(name)||model.userData.occluding||!model.visible)continue;
+    const height=model.userData.visualHeight||model.userData.height||65;
+    const p=d3EmitterPosition(model,new THREE.Vector3(0,height*.52,0)),angle=Math.sin(p.x*.021+p.z*.014)*.75;
+    list.push({key:'rift-landmark:'+key,bottom:p,upper:p.clone().add(new THREE.Vector3(13+12*angle,116,16-8*angle)),radius:19});
+   }
+  }
+ }
+ return list.filter(q=>{
+  const x=(q.bottom.x+q.upper.x)*.5,y=(q.bottom.z+q.upper.z)*.5/DELVE_3D_Z;
+  return Math.abs(x-camX)<w/2+110&&Math.abs(y-camY)<h/2+145;
+ }).sort((a,b)=>Math.hypot(a.bottom.x-camX,a.bottom.z/DELVE_3D_Z-camY)-Math.hypot(b.bottom.x-camX,b.bottom.z/DELVE_3D_Z-camY)||a.key.localeCompare(b.key));
+}
+
+function d3UpdateHazeVolumes(d,kind,stage,w,h,enabled){
+ if(!enabled||d.gpuQuality===0){if(d.volumeHaze){d.volumeHaze.count=0;d.volumeHaze.visible=false;}return;}
+ const obj=d3HazeMesh(d,kind),max=d.gpuQuality===1?2:D3_HAZE_CAP,volumes=d3HazeCandidates(d,kind,stage,w,h).slice(0,max);
+ const transform=new THREE.Object3D(),axis=new THREE.Vector3(0,1,0),opacity=obj.geometry.attributes.volumeOpacity;
+ obj.visible=volumes.length>0;obj.count=volumes.length;obj.userData.keys=[];obj.userData.world=[];
+ for(let i=0;i<volumes.length;i++){
+  const q=volumes[i],direction=q.upper.clone().sub(q.bottom);
+  transform.position.copy(q.bottom).add(q.upper).multiplyScalar(.5);
+  transform.quaternion.setFromUnitVectors(axis,direction.clone().normalize());
+  transform.scale.set(q.radius,direction.length(),q.radius);transform.updateMatrix();obj.setMatrixAt(i,transform.matrix);
+  // Bounded clearance around the actual adventurer keeps the art from
+  // washing out the combat. No circle, ring, or new hazard footprint.
+  const player=game.player,dist=Math.hypot(q.bottom.x-player.x,q.bottom.z/DELVE_3D_Z-player.y);
+  opacity.setX(i,.35+.65*THREE.MathUtils.smoothstep(dist,35,110));
+  obj.userData.keys.push(q.key);obj.userData.world.push(transform.position.toArray());
+ }
+ obj.instanceMatrix.needsUpdate=true;opacity.needsUpdate=true;
+ obj.material.uniforms.hazeTime.value=reducedMotion()?0:game.frame;
 }
 /* END LIVING SKILLS */
 const ACTIVE_INTERVAL={"mine":2.4,"forge":2.8,"wood":2.4,"fletch":2.8,"ward":2.4,"rune":2.8,"scavenge":3.5,"silverMine":3.1,"silverSmelt":3.4,"polish":3.8,"coal":3.2,"steelSmelt":3.6,"willow":3,"steelFletch":3.4,"ancientScavenge":4,"cleanAncient":3.6,"aetherWeave":3,"greaterRune":3.6,"garnetSearch":4.5,"garnetCut":4,"relicClean":4,"mithrilMine":3.8,"mithrilSmelt":4.2,"yew":3.6,"mithrilFletch":4,"verdantWeave":3.6,"verdantRune":4.2,"deepScavenge":4.6,"restoreEnchanted":4.2,"sapphireSearch":5,"sapphireCut":4.6};
@@ -18648,6 +18875,7 @@ function workCard(key){
 }
 
 function bindWorkshop(host){
+  installWorkshopPathPanel(host);
   const transmute=host.querySelector('#transmuteResource');if(transmute)transmute.onchange=()=>{data.transmuteResource=transmute.value;save();renderDisciplineDrawer();};
   host.querySelectorAll('[data-refine-tool]').forEach(b=>b.onclick=()=>refineTool(b.dataset.refineTool));
   host.querySelectorAll('[data-refine-jewelry]').forEach(b=>b.onclick=()=>refineJewelry(b.dataset.refineJewelry));
