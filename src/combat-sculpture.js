@@ -265,9 +265,9 @@ function d3SculptureHero(spec,combat=false){
      if(textile){d3SculptureTint(mat,palette?d3ForgedPaletteColor(palette[4],.18):slot.startsWith('legs')?look.legsColor:look.chestColor,'#727a6e',palette ? .48 : .65);if(palette)mat.roughness=Math.min(1,Math.max(.76,mat.roughness));}
      else if(leather)d3SculptureTint(mat,palette?palette[5]:look.bootsColor,'#93704f',.6);
      else if(metal&&palette){d3SculptureTint(mat,d3ForgedPaletteColor(palette[0],.46),'#819292',.43);mat.roughness=THREE.MathUtils.clamp(mat.roughness,.27,.66);mat.color.multiplyScalar(.90);}
-     else if(/brass|gold/.test(n)){mat.color.multiplyScalar(.82);mat.roughness=THREE.MathUtils.clamp(mat.roughness+.035,.30,.65);}
+     else if(palette&&/brass|gold/.test(n)){mat.color.multiplyScalar(.82);mat.roughness=THREE.MathUtils.clamp(mat.roughness+.035,.30,.65);}
     }
-    d3SculptureActorLight(mat,combat,true);mat.color.multiplyScalar(set==='base'||set==='weapons'?(combat?1.20:1.10):(combat?1.13:1.04));
+    d3SculptureActorLight(mat,combat,true);mat.color.multiplyScalar(set==='base'||set==='weapons'||!palette?(combat?1.20:1.10):(combat?1.13:1.04));
     if(set==='weapons')mat.userData.sculptureRest=mat.color.toArray();
    }
    m.material=mat;
