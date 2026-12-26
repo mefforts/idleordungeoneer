@@ -1,0 +1,24 @@
+name: Native hero grounded gait review
+on:
+  push:
+    branches: [studio-hero-grounding]
+    paths: ['.github/workflows/hero-grounded-gait.yml','src/combat-sculpture.js','tests/hero-grounded-gait.cjs','tests/adventurer-cel.cjs']
+permissions:
+  contents: read
+jobs:
+  review:
+    runs-on: ubuntu-latest
+    timeout-minutes: 18
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: {node-version: '22'}
+      - run: npm ci
+      - run: npm run build
+      - run: npx playwright install --with-deps chromium
+      - run: |
+          export CHROMIUM_PATH="$(node -p "require('playwright').chromium.executablePath()")"
+          export NODE_OPTIONS=--max-old-space-size=4096
+          mkdir -p test-results
+          node tests/hero-grounded-gait.cjs
+          ACTOR_REVIEW_DIR=test-results node tests/adventurer-cel.cjs
