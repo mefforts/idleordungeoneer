@@ -4,11 +4,11 @@ on:
     branches: [studio-cloth-refinement]
     paths: ['.github/workflows/native-model-studio.yml']
 permissions:
-  contents: read
+  contents: write
 jobs:
   inspect:
     runs-on: ubuntu-latest
-    timeout-minutes: 15
+    timeout-minutes: 25
     steps:
       - uses: actions/checkout@v4
       - name: Inventory existing native hero sources and exported assets
@@ -21,3 +21,18 @@ jobs:
           sudo apt-get update -qq
           sudo apt-get install -y blender
           blender --version | head -8
+      - name: Render six poses of the existing native hero
+        run: |
+          blender -b art/armory/native/Oathbound-Armory.blend -t 4 -P art/armory/contact_sheet.py -- /tmp/hero-review
+          mkdir -p art/armory/studio-review
+          cp /tmp/hero-review/{wayfarer-front,wayfarer-back,oathbound-front,oathbound-back,riftwarden-front,riftwarden-back}.jpg art/armory/studio-review/
+          cp /tmp/hero-review/inventory.json art/armory/studio-review/
+      - name: Publish review-only native render previews
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add art/armory/studio-review/{wayfarer-front,wayfarer-back,oathbound-front,oathbound-back,riftwarden-front,riftwarden-back}.jpg art/armory/studio-review/inventory.json
+          git diff --cached --check
+          git diff --cached --stat
+          git commit -m "Native wardrobe contact sheet and geometry inventory"
+          git push origin HEAD:refs/heads/studio-model-review
