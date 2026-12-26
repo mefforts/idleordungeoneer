@@ -2,7 +2,7 @@ name: Living atmosphere renderer review
 on:
   push:
     branches: [experiment-living-atmosphere]
-    paths: ['.github/workflows/living-atmosphere-review.yml']
+    paths: ['.github/workflows/living-atmosphere-review.yml', 'src/combat-environment-3d.js', 'tests/living-atmosphere.cjs']
 permissions:
   contents: read
 jobs:
