@@ -31,6 +31,16 @@ def export_gallery(roots,out):
      for d in ca.data:d.color=(1,1,1,1)
     me.color_attributes.active_color=me.color_attributes['Pigment']
     o=bpy.data.objects.new(src.name+' '+lod,me);scene.collection.objects.link(o);o.parent=root;doubles.append(o)
+    if src.get('astral_finish') and key=='star_dais':
+     # Reduce the individual carved wedge while it remains an independent
+     # closed manifold, before joining its neighboring dial hardware.
+     bm=bmesh.new();bm.from_mesh(me);bmesh.ops.remove_doubles(bm,verts=list(bm.verts),dist=.000020);bmesh.ops.dissolve_degenerate(bm,edges=list(bm.edges),dist=.000012);bm.to_mesh(me);bm.free();me.update();me.calc_loop_triangles()
+     target=290 if lod=='near' else 86
+     count=len(me.loop_triangles)
+     if count>target:
+      bpy.ops.object.select_all(action='DESELECT');o.select_set(True);bpy.context.view_layer.objects.active=o
+      modifier=o.modifiers.new('Individual stone silhouette','DECIMATE');modifier.ratio=target/count
+      bpy.ops.object.modifier_apply(modifier=modifier.name)
    bpy.ops.object.select_all(action='DESELECT')
    for ob in doubles:ob.select_set(True)
    bpy.context.view_layer.objects.active=doubles[0]
