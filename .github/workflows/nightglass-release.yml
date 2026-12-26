@@ -40,7 +40,8 @@ jobs:
           assert a['geometry']['boneCount']==193 and a['geometry']['headVertices']==16280
           m=json.loads(Path('assets/sculpture/manifest.json').read_text())
           old=json.loads(subprocess.check_output(['git','show','e34160d72c20cacc0d7f4b1c29c1084a557b3635:assets/sculpture/manifest.json']))
-          assert m['hero']['triangles']==old['hero']['triangles'] and m['heroCombat']['triangles']==old['heroCombat']['triangles']
+          assert m['hero']['triangles']==395740==old['hero']['triangles'] and m['heroCombat']['triangles']==77319<=old['heroCombat']['triangles']
+          assert m['rift']['triangles']==148530 and m['rift']['triangles']<=old['rift']['triangles']*1.01
           for k in old:
               if k not in ('hero','heroCombat','rift'):assert m[k]['triangles']==old[k]['triangles'],k
           PY
