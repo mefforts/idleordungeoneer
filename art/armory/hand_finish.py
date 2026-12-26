@@ -131,7 +131,7 @@ def shell(name,placement,hit,kit,slot,outer,edge,nu=12,nv=8,lift=.0013,thick=.00
    a=j*(nu+1)+i;faces.append((a,a+1,a+1+count,a+count));mat_ids.append(1)
  ob=mesh(name,verts,faces,outer,kit,slot,weights,uv,closed=True);ob.data.materials.append(edge)
  for poly,index in zip(ob.data.polygons,mat_ids):poly.material_index=index
- ob['hand_finish']=True
+ ob['hand_finish']=True;ob['hand_side']=slot[-1] if slot.startswith('hands.') else name.split()[-1]
  return ob
 def main():
  sources={}
