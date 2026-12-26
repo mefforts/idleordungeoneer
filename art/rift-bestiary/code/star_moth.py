@@ -20,11 +20,11 @@ def moth():
   paint=lambda p,a,t,g:shaded(p,a,t,g,'#343550','#6b7799'))
  path('shaped long abdominal volume',[(0,.09,.62),(0,.20,.52),(0,.29,.39),(0,.37,.28),(0,.45,.18),(0,.49,.14)],[.12,.137,.099,.066,.035,.004],[.10,.111,.086,.056,.024,.003],SKIN(),SLATE,lambda v,t:mixbone('abdomen','tail',smooth((t-.48)/.50)),steps=58,n=31,normal=(0,0,1),relief=.038,
   paint=lambda p,a,t,g:grade(mix('#262c4a','#6c668e',.33+.34*cos(t*17)**2+.10*sin(a*3)),.68+.30*(1-g)))
- path('continuous forebody head',[(0,-.12,.85),(0,-.23,.91),(0,-.30,.96),(0,-.36,.92)],[.085,.142,.137,.057],[.079,.139,.12,.065],SKIN(),SLATE,'head',steps=43,n=34,normal=(0,0,1),relief=.036)
+ skin=path('continuous forebody head',[(0,-.12,.85),(0,-.23,.91),(0,-.30,.96),(0,-.36,.92)],[.085,.142,.137,.057],[.079,.139,.12,.065],SKIN(),SLATE,'head',steps=43,n=34,normal=(0,0,1),relief=.036)
  face=[(-.132,-.333,.992),(-.06,-.36,1.029),(0,-.37,1.036),(.06,-.36,1.029),(.132,-.333,.992),(.113,-.361,.882),(0,-.394,.85),(-.113,-.361,.882)]
- plate('moonstone moth facial mask',face,(0,-1,0),'head',base='#8fa1bf',edge='#bcc9d4',depth=.024,mat=PORCELAIN())
+ mask=fitted_mask('seated moonstone moth facial mask',skin,face,'head',base='#8197b6',edge='#b2c6d0',depth=.015,mat=PORCELAIN())
  for s,k in [(-1,'L'),(1,'R')]:
-  eye('moth optic '+k,(s*.068,-.388,.956),.040,.053,'head',-s*.20,TEAL)
+  eye('moth optic '+k,(s*.064,-.388,.957),.052,.041,'head',-s*.08,TEAL,skin=mask)
   a=(s*.085,-.25,1.004);b=(s*.15,-.23,1.14);c=(s*.22,-.17,1.24);d=(s*.26,-.12,1.36)
   path('curved antenna cartilage '+k,[a,b,c,d],[.020,.016,.011,.002],[.017,.014,.010,.002],CHITIN(),BLUE,'antenna'+k,steps=37,n=16,relief=.04)
   shard('star antenna tip '+k,(s*.238,-.147,1.30),(s*.271,-.112,1.397),.023,.017,'antenna'+k,VIO if s<0 else TEAL,seed=3+s)
@@ -53,7 +53,7 @@ def moth():
    d=Vector((s*.02,0,.02));filament('small opal wing constellation '+bone,[center-d,center+Vector((0,-.002,.023)),center+d,center+Vector((s*.025,-.002,-.018)),center+Vector((0,0,-.027))],.005,bone,TEAL,CHITIN())
   # Long antenna-like trailing filaments from the lower pinion edges.
   strip('weighted tail of hind membrane '+k,[ptsB[6],(s*.46,.49,.16),(s*.42,.50,.063),(s*.34,.51,.02)],[.029,.024,.012,.002],'wingB'+k,base='#40466a',highlight=VIO,twist=[0,s*.60,s*.20,s*.95])
- filament('moth parted mouth',[(-.032,-.402,.881),(0,-.409,.872),(.032,-.402,.881)],.006,'head','#24304a',INK())
+ face_curve('moth parted mouth',mask,[(-.032,-.402,.881),(0,-.409,.872),(.032,-.402,.881)],.0055,'head','#24304a',INK())
  def motion(t,amp,speed,drive=0):
   a=t*2*pi*speed
   for s,k in [(-1,'L'),(1,'R')]:
