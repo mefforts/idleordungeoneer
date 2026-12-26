@@ -81,9 +81,72 @@ function d3RiftTerrain(x,y,stage){
 }
 function d3GroveGroundUniforms(){
  return {groundViewport:{value:new THREE.Vector2(1,1)},groveStage:{value:0},cryptStage:{value:0},foundryStage:{value:0},riftStage:{value:0},
+  siteCount:{value:0},siteFrames:{value:Array.from({length:4},()=>new THREE.Vector4())},
   groveStone:{value:null},groveMoss:{value:null},groveLeaf:{value:null},
   groveStoneNormal:{value:null},groveMossNormal:{value:null},groveLeafNormal:{value:null}};
 }
+function d3UpdateGroundSites(d,kind,stage,w,h,enabled){
+ const u=d.groundUniforms;
+ if(!enabled){u.siteCount.value=0;d.groundSiteTag='';return;}
+ const x=game.camX,y=game.camY,zone=zoneNumber(),seed=zone*17+zoneStage()*41;
+ const tag=[kind,stage,seed,Math.floor(x/100),Math.floor(y/100),Math.ceil(w/100),Math.ceil(h/100)].join(':');
+ if(tag===d.groundSiteTag)return;d.groundSiteTag=tag;
+ const frames=environmentGroundFrames(kind,stage,seed,x,y,w,h);
+ u.siteCount.value=frames.length;
+ for(let i=0;i<frames.length;i++){
+  const f=frames[i];u.siteFrames.value[i].set(f.cx,f.cy,Math.cos(f.rot),Math.sin(f.rot));
+ }
+}
+// One world-locked light field shared by floor, native scenery and actors.
+ // The grade is local to authored art, not the 2D mechanic overlay.
+function d3CoherentLightGLSL(){return `
+float bgSoftBand(float a,float b,float x){return smoothstep(a,b,x);}
+vec3 bgWorldLight(vec2 wp,float g,float f,float c,float r){
+ vec2 p=wp*vec2(1.,.5877852523);
+ if(g>0.){
+  // Broad angled shafts filtered by irregular overlapping canopy. The fine
+  // holes are deliberately low contrast, not flickering combat particles.
+  vec2 q=vec2(dot(p,vec2(.81,.59)),dot(p,vec2(-.59,.81)));
+  float cloud=sin(q.x*.010+sin(q.y*.0047))*0.57+sin(q.y*.013+q.x*.0027)*.43;
+  float window=smoothstep(-.30,.48,cloud+.12*sin(q.x*.038+q.y*.029));
+  float leaves=smoothstep(-.42,.55,sin(q.x*.067+sin(q.y*.045))*sin(q.y*.066-q.x*.023));
+  float shaft=window*(.78+.22*leaves);
+  return mix(vec3(.55,.69,.81),vec3(1.26,1.18,.94),shaft);
+ }
+ if(f>0.){
+  float wash=smoothstep(-.65,.78,sin(p.x*.009-p.y*.0035)+.44*sin(p.y*.016));
+  return mix(vec3(.60,.71,.86),vec3(1.26,1.08,.86),wash);
+ }
+ if(c>0.){
+  // Cool nave shade with long pale light between imagined upper bays.
+  float slant=p.y*.014+p.x*.0055+.13*sin(p.x*.022);
+  float bay=smoothstep(.0,.86,cos(slant));
+  float nave=1.-smoothstep(42.,150.,abs(mod(p.x+240.,480.)-240.));
+  return mix(vec3(.59,.69,.86),vec3(1.20,1.15,1.05),bay*(.58+.42*nave));
+ }
+ if(r>0.){
+  float arc=smoothstep(-.44,.83,sin(p.x*.008+p.y*.011+.45*sin(p.x*.024-p.y*.010)));
+  return mix(vec3(.57,.65,.86),vec3(1.15,1.13,1.23),arc);
+ }
+ return vec3(1.);
+}
+`;}
+function d3AttachStageField(shader,u){
+ if(!u)return false;
+ for(const k of ['groveStage','foundryStage','cryptStage','riftStage'])shader.uniforms[k]=u[k];
+ shader.vertexShader='varying vec2 vCinematicWorld;\n'+shader.vertexShader.replace('#include <project_vertex>',`#include <project_vertex>
+ vec4 styledWorld=vec4(transformed,1.);
+ #ifdef USE_BATCHING
+ styledWorld=batchingMatrix*styledWorld;
+ #endif
+ #ifdef USE_INSTANCING
+ styledWorld=instanceMatrix*styledWorld;
+ #endif
+ vCinematicWorld=(modelMatrix*styledWorld).xz;`);
+ shader.fragmentShader='varying vec2 vCinematicWorld;\nuniform float groveStage,foundryStage,cryptStage,riftStage;\n'+d3CoherentLightGLSL()+shader.fragmentShader;
+ return true;
+}
+
 function d3PaintGroveFloor(material,u){
  // Plane moves with camera, but the materials and the path masks never do.
  // Do not use shadow/dimming passes on the overlaid mechanic footprints.
@@ -93,8 +156,69 @@ function d3PaintGroveFloor(material,u){
   shader.fragmentShader=`varying vec2 vTerrainWorld;
 uniform vec2 groundViewport;
 uniform float groveStage,cryptStage,foundryStage,riftStage;
+uniform float siteCount;
+uniform vec4 siteFrames[4];
 uniform sampler2D groveStone,groveMoss,groveLeaf,groveStoneNormal,groveMossNormal,groveLeafNormal;
 float grooveDist(float x,float period){return abs(mod(x+period*.5,period)-period*.5);}
+// Site paving is material weathering, never a bright decal or combat cue.
+// Use exactly the same world-space frame as the surrounding landmark group.
+vec4 siteSurface(vec2 p,float kind,float stage,vec4 prior){
+ vec4 result=prior;
+ for(int i=0;i<4;i++){
+  if(float(i)>=siteCount)break;
+  vec4 f=siteFrames[i];vec2 d=p-f.xy;
+  if(abs(d.x)>340.0||abs(d.y)>340.0)continue;
+  vec2 q=vec2(dot(d,f.zw),dot(d,vec2(-f.w,f.z)));
+  float x=q.x,y=q.y;
+  float weather=smoothstep(-.7,.7,sin(x*.028+y*.011)+.43*sin(y*.068-x*.023));
+  float edge=max(abs(x)/225.0,abs(y)/274.0);
+  float area=1.0-smoothstep(.70,1.0,edge);
+  if(area<=.001)continue;
+  float a=0.0,b=0.0,c=0.0,blend=0.0;
+  if(kind<.5){
+   // Curving packed-earth processional approach and irregular old stone
+   // shoulders nearer the standing stones. Preserve natural side cover.
+   float lane=abs(x-14.0*sin(y*.025));
+   float path=1.0-smoothstep(67.0,108.0,lane+8.0*weather);
+   float clearing=1.0-smoothstep(62.0,123.0,length(q*vec2(.98,1.32)));
+   blend=area*max(path,clearing)*.85;
+   a=(stage<1.5?.15:stage<2.5?.56:.82)*(.52+.48*weather);
+   b=.045*(1.0-weather);
+  }else if(kind<1.5){
+   // The foundries sit on worked rectangular aprons: basalt aisle, worn
+   // firebrick bays and dark segmented drain tracks aligned to the forge.
+   float apron=1.0-smoothstep(.78,1.0,max(abs(x)/186.0,abs(y)/230.0));
+   float rail=(1.0-smoothstep(4.0,11.0,abs(abs(x)-61.0)))*(.52+.48*smoothstep(-.6,.2,sin(y*.076)));
+   float workBay=smoothstep(68.0,139.0,abs(x));
+   blend=area*apron*.87;
+   c=max(rail*.88,stage<1.5?.06:stage<2.5?.29:.52)*(1.0-.24*weather);
+   b=workBay*(.11+.28*weather)*(1.0-c);
+   a=(1.0-c-b)*workBay*(stage<1.5?.41:.73);
+  }else if(kind<2.5){
+   // Chapel nave, broad traversable stone and weathered bronze side strips.
+   float nave=1.0-smoothstep(93.0,129.0,abs(x));
+   float sides=(1.0-smoothstep(3.0,10.0,abs(abs(x)-107.0)))*(1.0-.26*weather);
+   blend=area*(.52+.42*nave);
+   c=sides*(stage<1.5?.40:.77);
+   b=(1.0-c)*(1.0-nave)*(.12+.34*weather);
+   a=(1.0-c-b)*nave*(stage<1.5?.36:.90);
+  }else{
+   // Diagonal observatory gallery with fractured parallel inlay. Never
+   // use a complete circular star sigil or target-shaped ornament.
+   float axis=x+y*.18;
+   float gallery=1.0-smoothstep(79.0,123.0,abs(axis));
+   float border=(1.0-smoothstep(4.0,11.0,abs(abs(axis)-103.0)));
+   float missing=smoothstep(-.35,.68,sin(y*.064+x*.014)+.50*sin(x*.11));
+   blend=area*(.45+.51*gallery);
+   c=border*missing*(stage<1.5?.30:.72);
+   b=(1.0-c)*(1.0-gallery)*(.15+.38*weather);
+   a=(1.0-c-b)*gallery*(stage<1.5?.37:.88);
+  }
+  vec4 target=vec4(max(0.0,1.0-a-b-c),a,b,c);
+  result=mix(result,target,clamp(blend,0.0,1.0));
+ }
+ return result;
+}
 vec4 woodlandWeights(){
  vec2 p=vTerrainWorld*vec2(1.0,${1/DELVE_3D_Z});float x=p.x,y=p.y;
  float lane=grooveDist(x-92.0*sin(y*.0053)-26.0*(sin(y*.013+1.2)-sin(1.2)),610.0);
@@ -105,7 +229,7 @@ vec4 woodlandWeights(){
  float trail=max(1.0-smoothstep(width-14.0,width+20.0,edge),clearing);
  float leaves=smoothstep(-.46,.64,sin(x*.012+y*.005)+.72*sin(y*.015-x*.008));
  float paved=groveStage<1.5?.08*smoothstep(.28,1.0,sin(x*.016-y*.007)):groveStage<2.5?.65*smoothstep(-.65,.7,sin(y*.009+x*.006)+.5*sin(x*.021)):.88;
- return vec4(trail*(1.0-paved),trail*paved,(1.0-trail)*(1.0-leaves),(1.0-trail)*leaves);
+ return siteSurface(p,0.0,groveStage,vec4(trail*(1.0-paved),trail*paved,(1.0-trail)*(1.0-leaves),(1.0-trail)*leaves));
 }
 // A gentle continuous bend breaks the regular tile cadence. The same
 // warped coordinates drive base color and surface relief.
@@ -136,7 +260,7 @@ vec4 cryptWeights(){
  float rubble=side*age*(cryptStage<1.5?.42:cryptStage<2.5?.27:.15);
  float alternate=cryptStage<1.5?center*.22*(1.0-age):cryptStage<2.5?center*.97:side*.94;
  float trim=(1.0-smoothstep(9.0,13.0,abs(lane-111.0)))*(cryptStage<1.5?.35:cryptStage<2.5?.82:.96)*(1.0-age*.24);
- return vec4((1.0-trim)*(1.0-rubble)*(1.0-alternate),(1.0-trim)*(1.0-rubble)*alternate,(1.0-trim)*rubble,trim);
+ return siteSurface(p,2.0,cryptStage,vec4((1.0-trim)*(1.0-rubble)*(1.0-alternate),(1.0-trim)*(1.0-rubble)*alternate,(1.0-trim)*rubble,trim));
 }
 vec2 cryptTrimUV(){
  vec2 p=vTerrainWorld*vec2(1.0,${1/DELVE_3D_Z});
@@ -165,7 +289,7 @@ vec4 foundryWeights(){
  float iron=aisle*(foundryStage<1.5?.12:foundryStage<2.5?.63:.89)*smoothstep(-.85,.63,sin(p.y*.005+p.x*.003)+.46);
  float slag=(1.0-aisle)*age*(foundryStage<1.5?.64:foundryStage<2.5?.49:.72);
  float brick=(1.0-aisle)*(1.0-age*.48)*(foundryStage<1.5?.48:foundryStage<2.5?.78:.39);
- return vec4((1.0-iron)*(1.0-slag)*(1.0-brick),(1.0-iron)*(1.0-slag)*brick,(1.0-iron)*slag,iron);
+ return siteSurface(p,1.0,foundryStage,vec4((1.0-iron)*(1.0-slag)*(1.0-brick),(1.0-iron)*(1.0-slag)*brick,(1.0-iron)*slag,iron));
 }
 vec4 riftWeights(){
  vec2 p=vTerrainWorld*vec2(1.,${1/DELVE_3D_Z});
@@ -175,19 +299,17 @@ vec4 riftWeights(){
  float inlay=(1.-smoothstep(6.,16.,abs(border-94.)))*(riftStage<1.5?.21:riftStage<2.5?.58:.84)*(1.-age*.39);
  float shards=(1.-gallery)*age*(riftStage<1.5?.64:riftStage<2.5?.47:.70);
  float paved=gallery*(riftStage<1.5?.31:riftStage<2.5?.82:.95)*(1.-age*.19);
- return vec4((1.-inlay)*(1.-shards)*(1.-paved),(1.-inlay)*(1.-shards)*paved,(1.-inlay)*shards,inlay);
+ return siteSurface(p,3.0,riftStage,vec4((1.-inlay)*(1.-shards)*(1.-paved),(1.-inlay)*(1.-shards)*paved,(1.-inlay)*shards,inlay));
 }
-float auroraLight(){vec2 p=vTerrainWorld*.0038;return smoothstep(-.9,.9,sin(p.x*1.33+p.y*.69)+.60*sin(p.y*1.61-p.x*.48));}
-float temperLight(){vec2 p=vTerrainWorld*.004;return smoothstep(-.9,.9,sin(p.x*1.24+p.y*.81)+.73*sin(p.y*1.49-p.x*.55));}
-float canopyLight(){vec2 q=vTerrainWorld*.004;return smoothstep(-.66,.88,sin(q.x*1.45+sin(q.y*.92))+sin(q.y*1.33-q.x*.43));}
+${d3CoherentLightGLSL()}
 `+shader.fragmentShader;
   shader.fragmentShader=shader.fragmentShader.replace('#include <map_fragment>',`#ifdef USE_MAP
 vec2 amberwoodUV=groveStage>0.0?groveUV(vMapUv):vMapUv;
 vec4 sampledDiffuseColor=texture2D(map,amberwoodUV);
 if(groveStage>0.0){
  vec4 surface=woodlandWeights();sampledDiffuseColor.rgb=terrainPaint(sampledDiffuseColor.rgb,amberwoodUV,surface);
- float light=canopyLight();sampledDiffuseColor.rgb*=mix(vec3(.63,.80,.89),vec3(1.18,1.12,.90),light);
-}else if(cryptStage>0.0){sampledDiffuseColor.rgb=cryptPaint(sampledDiffuseColor.rgb,amberwoodUV,cryptWeights())*mix(vec3(.66,.76,.91),vec3(1.16,1.05,.89),temperLight());}else if(foundryStage>0.0){sampledDiffuseColor.rgb=terrainPaint(sampledDiffuseColor.rgb,amberwoodUV,foundryWeights())*mix(vec3(.63,.73,.98),vec3(1.24,1.08,.83),temperLight());}else if(riftStage>0.0){sampledDiffuseColor.rgb=terrainPaint(sampledDiffuseColor.rgb,amberwoodUV,riftWeights())*mix(vec3(.62,.73,.95),vec3(1.16,1.09,1.05),auroraLight());}
+ sampledDiffuseColor.rgb*=bgWorldLight(vTerrainWorld,groveStage,foundryStage,cryptStage,riftStage);
+}else if(cryptStage>0.0){sampledDiffuseColor.rgb=cryptPaint(sampledDiffuseColor.rgb,amberwoodUV,cryptWeights())*bgWorldLight(vTerrainWorld,groveStage,foundryStage,cryptStage,riftStage);}else if(foundryStage>0.0){sampledDiffuseColor.rgb=terrainPaint(sampledDiffuseColor.rgb,amberwoodUV,foundryWeights())*bgWorldLight(vTerrainWorld,groveStage,foundryStage,cryptStage,riftStage);}else if(riftStage>0.0){sampledDiffuseColor.rgb=terrainPaint(sampledDiffuseColor.rgb,amberwoodUV,riftWeights())*bgWorldLight(vTerrainWorld,groveStage,foundryStage,cryptStage,riftStage);}
 diffuseColor*=sampledDiffuseColor;
 #endif`);
   shader.fragmentShader=shader.fragmentShader.replace('#include <normal_fragment_maps>',THREE.ShaderChunk.normal_fragment_maps.replace('vec3 mapN = texture2D( normalMap, vNormalMapUv ).xyz * 2.0 - 1.0;','vec2 amberwoodNormalUV=groveStage>0.0?groveUV(vNormalMapUv):vNormalMapUv;vec3 mapN=texture2D(normalMap,amberwoodNormalUV).xyz*2.0-1.0;').replace('mapN.xy *= normalScale;','if(groveStage>0.0){mapN=terrainRelief(mapN,amberwoodNormalUV,woodlandWeights());}else if(cryptStage>0.0){mapN=cryptRelief(mapN,amberwoodNormalUV,cryptWeights());}else if(foundryStage>0.0){mapN=terrainRelief(mapN,amberwoodNormalUV,foundryWeights());}else if(riftStage>0.0){mapN=terrainRelief(mapN,amberwoodNormalUV,riftWeights());}\nmapN.xy *= normalScale;'));
@@ -202,17 +324,19 @@ function d3SculptureEnvironmentLight(material){
  if(!material?.isMeshStandardMaterial||material.userData.environmentLight)return;
  material.userData.environmentLight=true;material.envMapIntensity=.82;
  material.onBeforeCompile=shader=>{
+  const field=d3AttachStageField(shader,delve3D?.groundUniforms);
   shader.fragmentShader=shader.fragmentShader.replace('#include <opaque_fragment>', `#include <opaque_fragment>
 float surfaceValue=dot(gl_FragColor.rgb,vec3(.2126,.7152,.0722));
 float edge=pow(1.-clamp(dot(normalize(normal),normalize(vViewPosition)),0.,1.),2.6);
 float lightSide=smoothstep(-.4,.85,normalize(normal).x+normalize(normal).y*.8);
-gl_FragColor.rgb+=diffuseColor.rgb*.13*(1.-smoothstep(.028,.20,surfaceValue));
+gl_FragColor.rgb+=diffuseColor.rgb*.12*(1.-smoothstep(.028,.20,surfaceValue));
+${field?'gl_FragColor.rgb*=mix(vec3(1.),bgWorldLight(vCinematicWorld,groveStage,foundryStage,cryptStage,riftStage),.62);':''}
 gl_FragColor.rgb+=edge*mix(vec3(.021,.038,.060),vec3(.070,.051,.027),lightSide);
 vec3 shoulder=max(vec3(0.),gl_FragColor.rgb);
 gl_FragColor.rgb=shoulder/(1.+.19*shoulder);
 `);
  };
- material.customProgramCacheKey=()=> 'blackglass-environment-film-v1';material.needsUpdate=true;
+ material.customProgramCacheKey=()=> 'blackglass-environment-film-v2';material.needsUpdate=true;
 }
 function d3EnvGeo(){
  const d=delve3D;if(d.geo.masonry)return;

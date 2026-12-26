@@ -31,15 +31,33 @@ const ENV_COMPOSITION_MOTIFS=[
 // Districts are sparse rather than a grid of repeated clutter; the initial
 // approach is always composed, even in a newly created game.
 const environmentSiteCache=new Map();
+function environmentCompositionFrame(kind,band,gx,gy,seed){
+ const origin=gx===0&&gy===0;
+ if(!origin&&rng(gx,gy,seed+309)<.40)return null;
+ const cx=gx*ENV_COMPOSITION_PERIOD+(origin?0:(rng(gx,gy,seed+311)-.5)*136),cy=gy*ENV_COMPOSITION_PERIOD+(origin?0:(rng(gx,gy,seed+313)-.5)*132);
+ const rot=origin?0:Math.floor(rng(gx,gy,seed+315)*4)*Math.PI/2;
+ return {cx,cy,rot,flip:origin?1:rng(gx,gy,seed+319)<.5?-1:1,origin};
+}
+// Visible material-composition frames share the exact same origin and
+// rotation as the collidable landmarks. Texture treatment alone uses these
+// bounded frames; it cannot add geometry or mutate a scenery site.
+function environmentGroundFrames(kind,band,seed,x,y,w,h,maximum=4){
+ const P=ENV_COMPOSITION_PERIOD,pad=300,frames=[];
+ for(let gy=Math.floor((y-h/2-pad)/P);gy<=Math.ceil((y+h/2+pad)/P);gy++)
+  for(let gx=Math.floor((x-w/2-pad)/P);gx<=Math.ceil((x+w/2+pad)/P);gx++){
+   const site=environmentCompositionFrame(kind,band,gx,gy,seed);
+   if(!site||Math.abs(site.cx-x)>w/2+pad+80||Math.abs(site.cy-y)>h/2+pad+80)continue;
+   frames.push({...site,gx,gy,distance:Math.hypot(site.cx-x,site.cy-y)});
+  }
+ return frames.sort((a,b)=>a.distance-b.distance||a.gy-b.gy||a.gx-b.gx).slice(0,maximum);
+}
 function environmentCompositionSite(kind,band,gx,gy,seed){
  const key=[kind,band,gx,gy,seed].join(':');
  if(environmentSiteCache.has(key))return environmentSiteCache.get(key);
  const remember=site=>{environmentSiteCache.set(key,site);if(environmentSiteCache.size>768)environmentSiteCache.delete(environmentSiteCache.keys().next().value);return site;};
- const origin=gx===0&&gy===0;
- if(!origin&&rng(gx,gy,seed+309)<.40)return remember([]);
- const motif=ENV_COMPOSITION_MOTIFS[kind][band-1],cx=gx*ENV_COMPOSITION_PERIOD+(origin?0:(rng(gx,gy,seed+311)-.5)*136),cy=gy*ENV_COMPOSITION_PERIOD+(origin?0:(rng(gx,gy,seed+313)-.5)*132);
- const rot=origin?0:Math.floor(rng(gx,gy,seed+315)*4)*Math.PI/2;
- const cos=Math.cos(rot),sin=Math.sin(rot),flip=origin?1:rng(gx,gy,seed+319)<.5?-1:1;
+ const frame=environmentCompositionFrame(kind,band,gx,gy,seed);
+ if(!frame)return remember([]);
+ const {origin,cx,cy,rot,flip}=frame,motif=ENV_COMPOSITION_MOTIFS[kind][band-1],cos=Math.cos(rot),sin=Math.sin(rot);
  return remember(motif.map(([x,y,index,s,angle],i)=>{
   x*=flip;const wx=Math.round(cx+x*cos-y*sin),wy=Math.round(cy+x*sin+y*cos);
   return {x:wx,y:wy,index,kind,type:'detail',s:s*(origin?1:.94+rng(gx*13+i,gy,seed+320)*.13),angle:angle*flip+rot,composition:true,site:gx+':'+gy};

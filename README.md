@@ -2,7 +2,9 @@
 
 **[Play in your browser](https://mefforts.github.io/idleordungeoneer/)** · **[Download the latest ZIP](https://github.com/mefforts/idleordungeoneer/raw/refs/heads/main/downloads/Idle_or_Dungeoneer_Latest.zip)**
 
-**Current build: 12.16.1 Blackglass — Woven Signets.** A standalone fantasy RPG about delving, gathering and crafting. Extract the ZIP and open `index.html` in a modern browser. The game, artwork and environments are embedded; the download needs no installation or internet connection.
+**Current build: 12.16.2 Blackglass — Verdant Relics.** A standalone fantasy RPG about delving, gathering and crafting. Extract the ZIP and open `index.html` in a modern browser. The game, artwork and environments are embedded; the download needs no installation or internet connection.
+
+**Verdant Relics:** The three native Overgrowth guardians have individually painted bark, stone and foliage, more expressive eyes, asymmetric crowns, and new surface-fitted foliose lichen meshes with interpolated original bone weights. Their original five actions and near/distance performance budgets remain. The four biomes now place ground surface transitions at their actual authored landmark sites, and share a directional world-anchored light field across terrain, native scenery and characters. Combat footprints, collision, progression and saves remain unchanged.
 
 **Woven Signets:** The three native wardrobes now have individually fitted closed shoulder shells with true layered leather or metal lames, revised chest relief, more tapered helmets and fitted hair. Each cape gains original raised embroidery using actual mesh surfaces and the original skeletal cloth controls. Woodland leaves, foundry ash, crypt dust and Rift fragments are world-anchored, quality-bounded atmospheric details. A shared image dictionary restores byte-identical textures across catalogs without changing the decoded geometry or material pixels. Existing combat rules, equipment slots and saves are preserved.
 

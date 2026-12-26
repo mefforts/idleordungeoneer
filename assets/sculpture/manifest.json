@@ -180,10 +180,10 @@
     "sharedImageCount": 10
   },
   "guardians": {
-    "sourceSha256": "8e308ef13995140173288354d6cc9cee09ce7f1bd398eb173bd4f00c3123a8ac",
-    "sha256": "59d61c787f94f284033a8bee57ebf8daa97375ca82ff2cd5be5f621240e2218e",
-    "bytes": 2362719,
-    "glbBytes": 9438192,
+    "sourceSha256": "68410be36c142b827898e8147cb2085f7f8807b94285f4746687aefc1ee9b66c",
+    "sha256": "e88b417976ba105bbbc082fe1fc1e74716513105788d3d68a10a4f079c300f9e",
+    "bytes": 2360209,
+    "glbBytes": 9383636,
     "images": 10,
     "clips": [
       "root_sentinel \u2022 attack",
@@ -210,7 +210,7 @@
         "TANGENT": 2048,
         "TEXCOORD": 8192
       },
-      "scalarCount": 866632,
+      "scalarCount": 875880,
       "maxError": {
         "POSITION": 3.0517578125e-05,
         "NORMAL": 0.000244140625,
@@ -218,7 +218,7 @@
         "TEXCOORD": 6.103515625e-05
       }
     },
-    "restoredSha256": "b5b30f36d4e28f8a35a23f65bda2465b3e6582dd15a7235bbb9164615cd60b33",
+    "restoredSha256": "20f36a37f479d3c22e619a0859f48be7a2144b2df4fc736c89672ee90317ef5e",
     "streamPacking": "BGL3",
     "sharedImageCount": 10
   },

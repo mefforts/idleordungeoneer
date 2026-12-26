@@ -11,15 +11,31 @@ from sentinel import build_sentinel
 from warden import build_warden
 from elder import build_elder
 out=sys.argv[sys.argv.index('--')+1] if '--' in sys.argv else '/tmp/overgrowth-guardians'
-clear();rigs=[]
-for fn in [build_sentinel,build_warden,build_elder]:
-    rig=fn();rigs.append((rig,list(sk.PARTS)));print('BUILT',rig['creature'],len(sk.PARTS),flush=True)
-    for clip in [a for a in bpy.data.actions if a.name.startswith(rig['creature']+' • ')]:
-        track=rig.animation_data.nla_tracks.new();track.name=clip.name
-        strip=track.strips.new(clip.name,0,clip);strip.name=clip.name;track.mute=True
-    rig.animation_data.action=None
-SC.render.fps=30
-bpy.ops.wm.save_as_mainfile(filepath=out+'-master.blend',compress=True)
+from guardian_finish import finish_guardian
+rigs=[]
+if '--native' in sys.argv:
+    # Existing packed and already refined native master, preserving actions.
+    for m in bpy.data.materials:
+        if m.use_nodes:sk.MATS.setdefault(m.name,m)
+    for rig in [o for o in bpy.data.objects if o.type=='ARMATURE' and 'creature' in o]:
+        parts=[o for o in rig.children_recursive if o.type=='MESH']
+        finish_guardian(rig,parts)
+        for tr in rig.animation_data.nla_tracks:tr.mute=True
+        rig.animation_data.action=None
+        for b in rig.pose.bones:b.matrix_basis.identity()
+        rigs.append((rig,parts))
+else:
+    clear()
+    for fn in [build_sentinel,build_warden,build_elder]:
+        rig=fn();parts=list(sk.PARTS);finish_guardian(rig,parts)
+        rigs.append((rig,parts));print('BUILT',rig['creature'],len(parts),flush=True)
+        for clip in [a for a in bpy.data.actions if a.name.startswith(rig['creature']+' • ')]:
+            track=rig.animation_data.nla_tracks.new();track.name=clip.name
+            strip=track.strips.new(clip.name,0,clip);strip.name=clip.name;track.mute=True
+        rig.animation_data.action=None
+assert {r['creature'] for r,p in rigs}=={'root_sentinel','bramble_warden','elder_grove'}
+SC.render.fps=30;SC.frame_set(0)
+if '--native' not in sys.argv:bpy.ops.wm.save_as_mainfile(filepath=out+'-master.blend',compress=True)
 def tris(o):return sum(max(0,len(p.vertices)-2) for p in o.data.polygons)
 def focus(ob):
     bpy.ops.object.select_all(action='DESELECT');ob.select_set(True);bpy.context.view_layer.objects.active=ob
@@ -49,7 +65,8 @@ def canopy(ob,step=1):
 for rig,parts in rigs:
     name=rig['creature'];foliage=[p for p in parts if 'dense living canopy' in p.name]
     face=[p for p in parts if len(p.data.materials)==1 and p.data.materials[0] in [GLOSS(),MATTE(),GLINT()] and p not in foliage]
-    core=[p for p in parts if p not in foliage and p not in face]
+    growth=[p for p in parts if p.get('fitted_growth')]
+    core=[p for p in parts if p not in foliage and p not in face and p not in growth]
     for group,meshparts in [('core',core),('face',face),('canopy',foliage)]:
         if not meshparts:continue
         bpy.ops.object.select_all(action='DESELECT')
@@ -58,7 +75,17 @@ for rig,parts in rigs:
         original=tris(ob)
         if group=='core':
             target={'root_sentinel':21000,'bramble_warden':26000,'elder_grove':28000}[name]
-            reduce(ob,target);ob['sculpture_lod']='near'
+            growth_tris=sum(tris(p) for p in growth)
+            assert growth_tris<target*.30,(name,growth_tris)
+            reduce(ob,target-growth_tris)
+            # Preserve the deliberately fitted lichen edges in the near core,
+            # while keeping the original triangle budget and material batches.
+            if growth:
+                focus(ob)
+                for p in growth:p.select_set(True)
+                bpy.ops.object.join()
+            assert tris(ob)<=target+100,(name,tris(ob),target)
+            ob['sculpture_lod']='near'
             low=ob.copy();low.data=ob.data.copy();ob.users_collection[0].objects.link(low);low.name=name+' distance core';low['sculpture_lod']='far';reduce(low,int(target*.43))
             print('DISTANCE',name,group,tris(low),flush=True)
         elif group=='canopy':
@@ -68,6 +95,7 @@ for rig,parts in rigs:
     for tr in rig.animation_data.nla_tracks:tr.mute=False
 for m in sk.MATS.values():
     nd=m.node_tree.nodes;bs=nd.get('Principled BSDF')
+    if bs is None:continue
     imgs=[n for n in nd if n.type=='TEX_IMAGE' and n.image and n.image.name.endswith('-color.png')]
     if imgs:m.node_tree.links.new(imgs[0].outputs['Color'],bs.inputs['Base Color']);bs.inputs['Base Color'].default_value=(1,1,1,1)
     m.use_backface_culling=False
