@@ -28,9 +28,9 @@ for i,t in enumerate((.15,.31,.47,.62,.76)):
 # Imperceptible cell grain and broad soft pigment transitions, never
 # photographic-looking rock/moss blobs or arbitrary repeating noise.
 cells=(np.sin(55*v+34*u)*np.sin(49*v-38*u)+.35*np.sin(111*v+51*u))/1.35
-old=.90+.035*np.sin(np.pi*v)-.038*q**1.7+.015*cells
-albedo=np.clip(old+.085*mid+.047*primary+.021*secondary,.75,1.)
-rgb=np.stack((albedo*.985,albedo,albedo*.968),axis=2)
+old=.65+.043*np.sin(np.pi*v)-.045*q**1.7+.024*cells
+albedo=np.clip(old+.095*mid+.055*primary+.021*secondary,.49,.86)
+rgb=np.stack((albedo*.99,albedo,albedo*.91),axis=2)
 height=.40+.108*mid+.042*primary+.014*secondary+.007*cells-.055*q*q
 dy,dx=np.gradient(height)
 nx=-dx*7.2;ny=dy*7.2;nz=np.ones_like(nx);mag=np.sqrt(nx*nx+ny*ny+nz*nz)
