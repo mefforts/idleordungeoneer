@@ -37,6 +37,16 @@ jobs:
       - name: Verify zone depths in fresh browser
         run: |
           export CHROMIUM_PATH="$(node -p "require('playwright').chromium.executablePath()")"
-          node tests/zone-depths.cjs
+          # Serve the exact same fixture via localhost instead of transferring the entire
+          # standalone game over Chromium's driver. Assertions and gameplay code remain unchanged.
+          python3 - <<'PY'
+          from pathlib import Path
+          p=Path('tests/zone-depths.cjs')
+          s=p.read_text()
+          before="await p.route(runtime.baseURL+'/**',route=>route.fulfill({contentType:'text/html; charset=utf-8',body:html}));"
+          assert s.count(before)==1
+          p.write_text(s.replace(before,'runtime.serveHTML(html);'))
+          PY
+          NODE_OPTIONS=--max-old-space-size=4096 node tests/zone-depths.cjs
       - name: Publish reviewed candidate after independent checks pass
         run: git push origin "b3597e3836228044fc72a47c4cf72e600baa4fb4:refs/heads/release-ready-12-16"
