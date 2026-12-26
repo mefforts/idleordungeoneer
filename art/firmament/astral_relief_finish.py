@@ -168,7 +168,7 @@ def chisel(root,prefix,kind):
     v.co.y=center.y+(v.co.y-center.y)*(1-.035*chip*upper)
    stain=min(.37,.26*cut+.16*branch+.18*chip)*upper
    fresh=.06*G(x,fault+.08,.10)*upper
-   pigment[v]=(.97-stain+fresh,.98-stain*.90+fresh,1.-stain*.72+fresh,1)
+   v[pigment]=(.97-stain+fresh,.98-stain*.90+fresh,1.-stain*.72+fresh,1)
   bm.normal_update();bmesh.ops.recalc_face_normals(bm,faces=list(bm.faces))
   bm.to_mesh(me);bm.free();me.update()
   for p in me.polygons:p.use_smooth=False
