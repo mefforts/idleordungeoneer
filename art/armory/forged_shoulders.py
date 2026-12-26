@@ -60,8 +60,8 @@ for o in targets:
   # beveled lip, peened fittings, sewn rim and actual metallic inlay.
   if kit=='oathbound':
    keel=max(0.,1-abs(u)*2.8)**1.50
-   crown=(.025*keel-.012*g(abs(u),.62,.22)+.005*g(abs(u),.90,.19))*sin(pi*t)**.75
-   lip=(.026*g(u,-.08,.33)-.010*g(abs(u),.73,.18))*t**2
+   crown=(.047*keel*(.32+.68*g(t,.35,.23))-.016*g(abs(u),.62,.22)+.008*g(abs(u),.90,.19))*sin(pi*t)**.47
+   lip=(.042*g(u,-.08,.32)-.017*g(abs(u),.73,.18))*t**2-.036*g(u,.04,.30)*g(t,.31,.21)
    if layer: crown*=.55;lip*=.58
    # The shield side retains a fuller outward crest; the weapon side
    # cuts back further around the leading edge for active strikes.
@@ -69,10 +69,10 @@ for o in targets:
    shear=-.095*max(0.,u)*sin(pi*t)**1.2 if side=='R' else -.04*max(0.,u)*sin(pi*t)
   elif kit=='riftwarden':
    keel=max(0.,1-abs(u+.18)*3.2)**1.35
-   crown=(.023*keel+.015*g(u,-.61,.18)-.014*g(u,.54,.26))*sin(pi*t)**.78
-   lip=(.041*g(u,-.36,.29)-.015*g(u,.66,.23))*t**2
+   crown=(.049*keel*(.38+.62*g(t,.37,.23))+.025*g(u,-.61,.17)-.019*g(u,.54,.26))*sin(pi*t)**.48
+   lip=(.054*g(u,-.36,.28)-.020*g(u,.66,.23))*t**2-.056*g(u,-.31,.24)*g(t,.33,.20)
    if layer:crown*=.53;lip*=.62
-   shear=-.16*g(u,-.54,.40)*sin(pi*t)**.7
+   shear=-.24*g(u,-.54,.40)*sin(pi*t)**.7
   else:
    # The leather kit is pressed over the anatomical sleeve, not plate.
    # A broad compression fold and edge-roll give a softer characteristic.
@@ -80,11 +80,16 @@ for o in targets:
    lip=(.010*g(u,.04,.48)-.006*g(abs(u),.80,.18))*t**2
    if layer:crown*=.65;lip*=.75
    shear=.035*sin(u*pi)*sin(pi*t)
+  if layer==0 and kit!='wayfarer':
+   # Tuck the upper rolled cuff into the padded joint, instead of
+   # leaving a hollow tubular lip pointing toward the neck.
+   tuck=(1-smooth(t/.22))*(.25+.75*g(abs(u),.85,.30))
+   crown-=.009*tuck;lip+=.016*tuck
   dr=crown*sleeve;dl=lip*sleeve;da=shear*sleeve
   # Angular remap is gradual; no face inversion or disconnected details.
   newr=max(.005,r+dr);q=origin+axis*(distance+dl)+(cos(a+da)*outer+sin(a+da)*front)*newr
   delta=(q-p).length
-  if delta>.038:q=p+(q-p)*(.038/delta);delta=.038
+  if delta>.065:q=p+(q-p)*(.065/delta);delta=.065
   v.co=fromRig@q;mx=max(mx,delta);total+=delta
  o.data.update();o['forged_shoulder_finish']='continuous hand-defined keel, swept terminal blade and actual coherent wrapped edges'
  key=kit+'.'+side+'.'+str(layer);d=stats.setdefault(key,{'parts':0,'vertices':0,'maxDisplacement':0.,'meanSum':0.})
