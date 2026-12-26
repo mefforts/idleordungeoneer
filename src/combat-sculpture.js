@@ -397,19 +397,17 @@ function d3FacePose(g,t,effort=0,wince=0,still=false,dead=false){
   move('mouth',-effort*.0015+wince*(side==='L'?-.001:.003),wince*.001);
  }
 }
-// Forward travel measured from the real native foot-bone positions, every
-// frame of the 24 fps, one-second cycle. Invert planted-foot travel instead
+// Forward travel measured from exported GLTF foot-bone matrices at 49
+// evenly spaced samples, including the exporter's leading duplicate frame. Invert planted-foot travel instead
 // of playing a time-driven loop; the naturally eased foot stays on the ground.
-const D3_HERO_STEP_TRAVEL={
- forward:[0,.01792,.06291,.14573,.25221,.36997,.49957,.62833,.75023,.85376,.93269,.98355,1],
- advance:[0,.03057,.06291,.15755,.25221,.37720,.49957,.62359,.75022,.84108,.93269,.96773,1]
-};
+const D3_HERO_STEP_TRAVEL={"forward":[[0,0,0.000715,0.009772,0.021225,0.044678,0.073261,0.116303,0.163508,0.218967,0.276827,0.338338,0.402568,0.470068,0.536898,0.604027,0.668598,0.732193,0.788685,0.842592,0.886305,0.927311,0.956318,0.982961,0.992127,1],[0,0.009489,0.020677,0.043513,0.070937,0.11414,0.160984,0.216505,0.274128,0.335658,0.399632,0.467194,0.534075,0.601223,0.665965,0.729518,0.786448,0.840397,0.884784,0.925986,0.955076,0.981169,0.991408,1]],"advance":[[0,0,0.001239,0.017017,0.033302,0.050033,0.074779,0.124065,0.173492,0.22274,0.27829,0.343533,0.40816,0.471925,0.535483,0.600202,0.66569,0.731702,0.784194,0.831677,0.879249,0.926707,0.94857,0.966535,0.98398,1],[0,0.015678,0.031872,0.04852,0.071956,0.12135,0.170893,0.220265,0.275232,0.340512,0.405186,0.469007,0.532542,0.597242,0.662718,0.728731,0.782068,0.829664,0.877361,0.92495,0.947931,0.965837,0.983227,1]]};
 const D3_HERO_STRIDE=1.159;
 function d3HeroTravelPhase(travel,table){
- const cycle=travel-Math.floor(travel),half=Math.floor(cycle*2),p=cycle*2-half;
- let i=1;while(i<table.length-1&&p>table[i])i++;
- const f=(p-table[i-1])/Math.max(.000001,table[i]-table[i-1]);
- return (half+(i-1+f)/(table.length-1))*.5;
+ const cycle=travel-Math.floor(travel),half=Math.floor(cycle*2),p=cycle*2-half,q=table[half],offset=half?25:0;
+ if(p<.0000001)return offset/48;
+ let i=1;while(i<q.length-1&&p>q[i])i++;
+ const f=(p-q[i-1])/Math.max(.000001,q[i]-q[i-1]);
+ return (offset+i-1+f)/48;
 }
 function d3HeroGroundedGait(g,e,t,hold,yaw,clip){
  const u=g.userData,old=u.heroGait,dt=old?t-old.time:0;
