@@ -153,13 +153,20 @@ def hound():
   strip('forked weighted astral tail silk '+k,[(s*.024,.75,.60),(s*.04,.90,.68),(s*.10,1.06,.79),(s*.09+.10,1.24,.90),(s*.15+.13,1.40,1.08)],[.037,.071,.066,.034,.003],tailw,base='#293651',highlight=VIO if s<0 else TEAL,twist=[.2,s*.80,s*1.2,s*.4,0])
  # Fuse only real continuous skin (not equipment, face inserts or tail silk).
  # The generic native transfer uses actual spatial surface/weight recovery.
- names=('continuous angular ribcage','continuous long neck','anatomical tapered skull','defined scapular muscles','hind leg muscular haunch','continuous articulated hound leg','native grounded paw pad','separate sculpted toe')
+ names=('continuous angular ribcage','continuous long neck','anatomical tapered skull','defined scapular muscles','hind leg muscular haunch','continuous articulated hound leg')
  skinparts=[ob for ob in sk.PARTS if ob.name.startswith(names)]
  if len(skinparts)>3:
-  original=list(sk.PARTS);sk.PARTS[:]=skinparts
-  skin=unify_anatomy('unified anatomical void hound skin',.013)
+  skin=unify_anatomy('unified anatomical void hound skin',skinparts,.010)
   skin.data.materials[0]=SKIN()
-  sk.PARTS[:]=[o for o in original if o not in skinparts]+[skin]
+  tree=BVHTree.FromPolygons([v.co for v in skin.data.vertices],[tuple(p.vertices) for p in skin.data.polygons])
+  for s,k in [(-1,'L'),(1,'R')]:
+   outline=[(-.43,.73),(-.34,.81),(-.18,.72),(-.14,.61),(-.25,.57),(-.40,.67)]
+   fitted=[]
+   for y,z in outline:
+    h,_,_,_=tree.ray_cast(Vector((s*1.2,y,z)),Vector((-s,0,0)),2.4)
+    if h is None:h,_,_,_=tree.find_nearest(Vector((s*.18,y,z)))
+    fitted.append(h)
+   plate('BVH-seated anatomical shoulder chitin '+k,fitted,(s,.04,.16),'body',base='#526783',edge=BLUE,depth=.024)
  def idle(i,t):
   a=t*2*pi;pose(rig,'body',(.014*sin(a),0,.012*cos(a)),location=(0,0,.006*sin(a)));pose(rig,'neck',(.023*sin(a),0,.045*cos(a)));pose(rig,'head',(.015*cos(a),0,.030*sin(a)));pose(rig,'jaw',(.020+.016*sin(a),0,0))
   for s,k in [(-1,'L'),(1,'R')]:pose(rig,'ear'+k,(.045*sin(a+s),0,s*.065*cos(a)))
