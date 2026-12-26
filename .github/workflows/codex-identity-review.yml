@@ -1,0 +1,28 @@
+name: Codex identity source review
+on:
+  push:
+    branches: [experiment-bestiary-inspection]
+    paths: ['.github/workflows/codex-identity-review.yml']
+jobs:
+  inspect:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: {node-version: '22'}
+      - run: npm ci
+      - name: Inspect only existing game identity and discovery definitions
+        run: |
+          node - <<'JS'
+          const fs=require('node:fs'),{parse}=require('acorn');
+          const html=fs.readFileSync('index.html','utf8'),s=[...html.matchAll(/<script>([\s\S]*?)<\/script>/g)].at(-1)[1];
+          const tree=parse(s,{ecmaVersion:'latest'}),seen=new Set();
+          function visit(n){
+            if(!n||typeof n!=='object')return;
+            if(n.type==='VariableDeclarator'&&['CODEX_ITEMS','BIOMES'].includes(n.id.name))console.log(s.slice(n.start,n.end).slice(0,16000));
+            if(n.type==='FunctionDeclaration'&&/discover|codex|spawnEnemy|killEnemy/i.test(n.id.name)&&!['codexDetailHtml','codexSkillDetails','renderCodexShell','renderCodexDetail','renderCodexEntries','bossCodexHtml','dungeonShopCodexHtml'].includes(n.id.name))console.log(n.id.name,s.slice(n.start,n.end).slice(0,6000));
+            if(n.type==='CallExpression'&&n.callee?.name&&/discover/i.test(n.callee.name)){const x=s.slice(n.start,n.end);if(!seen.has(x)){seen.add(x);console.log('DISCOVERY CALL',x.slice(0,300));}}
+            for(const v of Object.values(n))if(Array.isArray(v))v.forEach(visit);else if(v&&typeof v==='object')visit(v);
+          }
+          visit(tree);
+          JS
