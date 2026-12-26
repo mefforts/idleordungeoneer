@@ -1,0 +1,4845 @@
+{
+  "base": {
+    "kit": "",
+    "geometry": "inspection",
+    "mats": [
+      {
+        "name": "amber",
+        "color": [
+          0.9899999737739564,
+          0.3410000026226044,
+          0.046199999377131463
+        ],
+        "roughness": 0.30000001192092896,
+        "metalness": 0.10000000149011612,
+        "triangles": 1138
+      },
+      {
+        "name": "Boot • charcoal layered sole leather",
+        "color": [
+          0.03189999908208847,
+          0.026400000229477884,
+          0.024199999868869785
+        ],
+        "roughness": 0.9300000071525574,
+        "metalness": 0,
+        "triangles": 202
+      },
+      {
+        "name": "Boot • charcoal layered sole leather",
+        "color": [
+          0.03189999908208847,
+          0.026400000229477884,
+          0.024199999868869785
+        ],
+        "roughness": 0.9300000071525574,
+        "metalness": 0,
+        "triangles": 202
+      },
+      {
+        "name": "Boot • faded tan waxed cloth stitch",
+        "color": [
+          0.28599998950958255,
+          0.2185389873837039,
+          0.11390345638538808
+        ],
+        "roughness": 0.8199999928474426,
+        "metalness": 0,
+        "triangles": 466
+      },
+      {
+        "name": "Boot • faded tan waxed cloth stitch",
+        "color": [
+          0.28599998950958255,
+          0.2185389873837039,
+          0.11390345638538808
+        ],
+        "roughness": 0.8199999928474426,
+        "metalness": 0,
+        "triangles": 476
+      },
+      {
+        "name": "Boot • warm worn welt leather",
+        "color": [
+          0.10009999796748162,
+          0.05280000045895577,
+          0.028600000590085984
+        ],
+        "roughness": 0.8799999952316284,
+        "metalness": 0,
+        "triangles": 1980
+      },
+      {
+        "name": "Boot • warm worn welt leather",
+        "color": [
+          0.10009999796748162,
+          0.05280000045895577,
+          0.028600000590085984
+        ],
+        "roughness": 0.8799999952316284,
+        "metalness": 0,
+        "triangles": 1988
+      },
+      {
+        "name": "Brass",
+        "color": [
+          1.1,
+          1.1,
+          1.1
+        ],
+        "roughness": 1,
+        "metalness": 1,
+        "triangles": 238
+      },
+      {
+        "name": "Brass",
+        "color": [
+          1.1,
+          1.1,
+          1.1
+        ],
+        "roughness": 1,
+        "metalness": 1,
+        "triangles": 926
+      },
+      {
+        "name": "Brass",
+        "color": [
+          1.1,
+          1.1,
+          1.1
+        ],
+        "roughness": 1,
+        "metalness": 1,
+        "triangles": 931
+      },
+      {
+        "name": "Brass",
+        "color": [
+          1.1,
+          1.1,
+          1.1
+        ],
+        "roughness": 1,
+        "metalness": 1,
+        "triangles": 1402
+      },
+      {
+        "name": "Brass",
+        "color": [
+          1.1,
+          1.1,
+          1.1
+        ],
+        "roughness": 1,
+        "metalness": 1,
+        "triangles": 1455
+      },
+      {
+        "name": "Brass",
+        "color": [
+          1.1,
+          1.1,
+          1.1
+        ],
+        "roughness": 1,
+        "metalness": 1,
+        "triangles": 744
+      },
+      {
+        "name": "Brass",
+        "color": [
+          1.1,
+          1.1,
+          1.1
+        ],
+        "roughness": 1,
+        "metalness": 1,
+        "triangles": 744
+      },
+      {
+        "name": "Brass",
+        "color": [
+          1.1,
+          1.1,
+          1.1
+        ],
+        "roughness": 1,
+        "metalness": 1,
+        "triangles": 120
+      },
+      {
+        "name": "Brass",
+        "color": [
+          1.1,
+          1.1,
+          1.1
+        ],
+        "roughness": 1,
+        "metalness": 1,
+        "triangles": 120
+      },
+      {
+        "name": "Brass",
+        "color": [
+          1.1,
+          1.1,
+          1.1
+        ],
+        "roughness": 1,
+        "metalness": 1,
+        "triangles": 1666
+      },
+      {
+        "name": "Brass",
+        "color": [
+          1.1,
+          1.1,
+          1.1
+        ],
+        "roughness": 1,
+        "metalness": 1,
+        "triangles": 1780
+      },
+      {
+        "name": "catchlight",
+        "color": [
+          0.9899999737739564,
+          1.0780000209808351,
+          1.1
+        ],
+        "roughness": 0.20000000298023224,
+        "metalness": 0,
+        "triangles": 314
+      },
+      {
+        "name": "Cloth",
+        "color": [
+          1.1,
+          1.1,
+          1.1
+        ],
+        "roughness": 1,
+        "metalness": 1,
+        "triangles": 14960
+      },
+      {
+        "name": "Cloth",
+        "color": [
+          1.1,
+          1.4569265246649672,
+          1.3092351685393213
+        ],
+        "roughness": 1,
+        "metalness": 1,
+        "triangles": 214
+      },
+      {
+        "name": "Cloth",
+        "color": [
+          1.1,
+          1.4569265246649672,
+          1.3092351685393213
+        ],
+        "roughness": 1,
+        "metalness": 1,
+        "triangles": 228
+      },
+      {
+        "name": "Darkleather",
+        "color": [
+          1.1,
+          1.1,
+          1.1
+        ],
+        "roughness": 1,
+        "metalness": 1,
+        "triangles": 9564
+      },
+      {
+        "name": "Darkleather",
+        "color": [
+          1.1,
+          1.1,
+          1.1
+        ],
+        "roughness": 1,
+        "metalness": 1,
+        "triangles": 1724
+      },
+      {
+        "name": "Darkleather",
+        "color": [
+          1.1,
+          1.1,
+          1.1
+        ],
+        "roughness": 1,
+        "metalness": 1,
+        "triangles": 1704
+      },
+      {
+        "name": "Darkleather",
+        "color": [
+          1.1,
+          1.1,
+          1.1
+        ],
+        "roughness": 1,
+        "metalness": 1,
+        "triangles": 572
+      },
+      {
+        "name": "Darkleather",
+        "color": [
+          1.1,
+          1.1,
+          1.1
+        ],
+        "roughness": 1,
+        "metalness": 1,
+        "triangles": 983
+      },
+      {
+        "name": "Darkleather",
+        "color": [
+          1.1,
+          1.1,
+          1.1
+        ],
+        "roughness": 1,
+        "metalness": 1,
+        "triangles": 986
+      },
+      {
+        "name": "Darkleather",
+        "color": [
+          1.1,
+          1.1,
+          1.1
+        ],
+        "roughness": 1,
+        "metalness": 1,
+        "triangles": 732
+      },
+      {
+        "name": "Darkleather",
+        "color": [
+          1.1,
+          1.1,
+          1.1
+        ],
+        "roughness": 1,
+        "metalness": 1,
+        "triangles": 1693
+      },
+      {
+        "name": "Darkleather",
+        "color": [
+          1.1,
+          1.1,
+          1.1
+        ],
+        "roughness": 1,
+        "metalness": 1,
+        "triangles": 1685
+      },
+      {
+        "name": "Darkleather",
+        "color": [
+          1.1,
+          1.1,
+          1.1
+        ],
+        "roughness": 1,
+        "metalness": 1,
+        "triangles": 248
+      },
+      {
+        "name": "Darkleather",
+        "color": [
+          1.1,
+          1.1,
+          1.1
+        ],
+        "roughness": 1,
+        "metalness": 1,
+        "triangles": 60
+      },
+      {
+        "name": "Iris • radially painted jade",
+        "color": [
+          0.4083478387028773,
+          0.8059225837935301,
+          2.749005686732935
+        ],
+        "roughness": 1,
+        "metalness": 1,
+        "triangles": 459
+      },
+      {
+        "name": "Iron",
+        "color": [
+          1.1,
+          1.1,
+          1.1
+        ],
+        "roughness": 1,
+        "metalness": 1,
+        "triangles": 2354
+      },
+      {
+        "name": "Leather",
+        "color": [
+          1.1,
+          1.1,
+          1.1
+        ],
+        "roughness": 1,
+        "metalness": 1,
+        "triangles": 208
+      },
+      {
+        "name": "Leather",
+        "color": [
+          1.1,
+          1.1,
+          1.1
+        ],
+        "roughness": 1,
+        "metalness": 1,
+        "triangles": 205
+      },
+      {
+        "name": "Leather",
+        "color": [
+          1.1,
+          1.1,
+          1.1
+        ],
+        "roughness": 1,
+        "metalness": 1,
+        "triangles": 1662
+      },
+      {
+        "name": "Leather",
+        "color": [
+          1.1,
+          1.1,
+          1.1
+        ],
+        "roughness": 1,
+        "metalness": 1,
+        "triangles": 378
+      },
+      {
+        "name": "Leather",
+        "color": [
+          1.1,
+          1.1,
+          1.1
+        ],
+        "roughness": 1,
+        "metalness": 1,
+        "triangles": 374
+      },
+      {
+        "name": "Leather",
+        "color": [
+          1.1,
+          1.1,
+          1.1
+        ],
+        "roughness": 1,
+        "metalness": 1,
+        "triangles": 176
+      },
+      {
+        "name": "Leather",
+        "color": [
+          1.1,
+          1.1,
+          1.1
+        ],
+        "roughness": 1,
+        "metalness": 1,
+        "triangles": 176
+      },
+      {
+        "name": "Leather",
+        "color": [
+          1.1,
+          1.1,
+          1.1
+        ],
+        "roughness": 1,
+        "metalness": 1,
+        "triangles": 1871
+      },
+      {
+        "name": "Leather",
+        "color": [
+          1.1,
+          1.1,
+          1.1
+        ],
+        "roughness": 1,
+        "metalness": 1,
+        "triangles": 1865
+      },
+      {
+        "name": "Leather",
+        "color": [
+          1.1,
+          1.1,
+          1.1
+        ],
+        "roughness": 1,
+        "metalness": 1,
+        "triangles": 676
+      },
+      {
+        "name": "Leather",
+        "color": [
+          1.1,
+          1.1,
+          1.1
+        ],
+        "roughness": 1,
+        "metalness": 1,
+        "triangles": 1760
+      },
+      {
+        "name": "Oathbound • brow ink",
+        "color": [
+          0.023099999688565732,
+          0.027500000409781934,
+          0.04290000088512898
+        ],
+        "roughness": 0.8299999833106995,
+        "metalness": 0,
+        "triangles": 120
+      },
+      {
+        "name": "Oathbound • charcoal ink hair, directional lacquer",
+        "color": [
+          1.1,
+          1.1,
+          1.1
+        ],
+        "roughness": 0.6600000262260437,
+        "metalness": 0,
+        "triangles": 28231
+      },
+      {
+        "name": "Oathbound • hand-dyed charcoal glove, polished palms",
+        "color": [
+          1.1,
+          1.1,
+          1.1
+        ],
+        "roughness": 0.7300000190734863,
+        "metalness": 0,
+        "triangles": 16712
+      },
+      {
+        "name": "Oathbound • hand-placed complexion",
+        "color": [
+          1.1,
+          1.1,
+          1.1
+        ],
+        "roughness": 0.6899999976158142,
+        "metalness": 0,
+        "triangles": 1576
+      },
+      {
+        "name": "Oathbound • hand-placed complexion",
+        "color": [
+          1.1,
+          1.1,
+          1.1
+        ],
+        "roughness": 0.6899999976158142,
+        "metalness": 0,
+        "triangles": 25727
+      },
+      {
+        "name": "Oathbound • inked lid margin",
+        "color": [
+          0.015400000475347043,
+          0.018700001016259196,
+          0.026400000229477884
+        ],
+        "roughness": 0.699999988079071,
+        "metalness": 0,
+        "triangles": 168
+      },
+      {
+        "name": "Oathbound • muted nasal recess",
+        "color": [
+          0.2639999940991402,
+          0.11330000013113023,
+          0.09350000098347665
+        ],
+        "roughness": 0.7200000286102295,
+        "metalness": 0,
+        "triangles": 22
+      },
+      {
+        "name": "Oathbound • muted nasal recess.001",
+        "color": [
+          0.2639999940991402,
+          0.11330000013113023,
+          0.09350000098347665
+        ],
+        "roughness": 0.7200000286102295,
+        "metalness": 0,
+        "triangles": 22
+      },
+      {
+        "name": "Oathbound • off-white corneal surface",
+        "color": [
+          1.1,
+          1.1,
+          1.1
+        ],
+        "roughness": 0.33000001311302185,
+        "metalness": 0,
+        "triangles": 1276
+      },
+      {
+        "name": "Oathbound • velvety wetline",
+        "color": [
+          0.20899999737739564,
+          0.08250000327825546,
+          0.06710000075399876
+        ],
+        "roughness": 0.6000000238418579,
+        "metalness": 0,
+        "triangles": 168
+      },
+      {
+        "name": "Oathbound • vermilion mouth seam",
+        "color": [
+          0.20899999737739564,
+          0.07040000334382057,
+          0.05500000081956387
+        ],
+        "roughness": 0.7200000286102295,
+        "metalness": 0,
+        "triangles": 104
+      },
+      {
+        "name": "Silver",
+        "color": [
+          1.1,
+          1.1,
+          1.1
+        ],
+        "roughness": 1,
+        "metalness": 1,
+        "triangles": 3310
+      },
+      {
+        "name": "Wayfarer • antique flax embroidered thread",
+        "color": [
+          0.33000001311302185,
+          0.23650000393390658,
+          0.11110000386834146
+        ],
+        "roughness": 0.8299999833106995,
+        "metalness": 0,
+        "triangles": 4810
+      },
+      {
+        "name": "Wayfarer • faded flax cloth stitch",
+        "color": [
+          0.2970000118017197,
+          0.21708205790649293,
+          0.0955741658987135
+        ],
+        "roughness": 0.9100000262260437,
+        "metalness": 0,
+        "triangles": 260
+      },
+      {
+        "name": "Wayfarer • faded flax cloth stitch",
+        "color": [
+          0.2970000118017197,
+          0.21708205790649293,
+          0.0955741658987135
+        ],
+        "roughness": 0.9100000262260437,
+        "metalness": 0,
+        "triangles": 260
+      },
+      {
+        "name": "Wayfarer hand • umber leather stitch",
+        "color": [
+          0.17599999606609346,
+          0.10449999868869782,
+          0.04839999973773957
+        ],
+        "roughness": 0.6899999976158142,
+        "metalness": 0,
+        "triangles": 115
+      },
+      {
+        "name": "Wayfarer hand • umber leather stitch",
+        "color": [
+          0.17599999606609346,
+          0.10449999868869782,
+          0.04839999973773957
+        ],
+        "roughness": 0.6899999976158142,
+        "metalness": 0,
+        "triangles": 116
+      },
+      {
+        "name": "Wine",
+        "color": [
+          1.1,
+          1.4569265246649672,
+          1.3092351685393213
+        ],
+        "roughness": 1,
+        "metalness": 1,
+        "triangles": 8106
+      },
+      {
+        "name": "Wine",
+        "color": [
+          1.1,
+          1.4569265246649672,
+          1.3092351685393213
+        ],
+        "roughness": 1,
+        "metalness": 1,
+        "triangles": 818
+      },
+      {
+        "name": "Wine",
+        "color": [
+          1.1,
+          1.4569265246649672,
+          1.3092351685393213
+        ],
+        "roughness": 1,
+        "metalness": 1,
+        "triangles": 252
+      }
+    ]
+  },
+  "melee_1": {
+    "kit": "melee_1",
+    "geometry": "inspection",
+    "mats": [
+      {
+        "name": "amber",
+        "color": [
+          0.9899999737739564,
+          0.3410000026226044,
+          0.046199999377131463
+        ],
+        "roughness": 0.30000001192092896,
+        "metalness": 0.10000000149011612,
+        "triangles": 1138
+      },
+      {
+        "name": "Blackiron",
+        "color": [
+          0.9810997959877893,
+          0.9267000563645467,
+          0.9267000563645467
+        ],
+        "roughness": 0.66,
+        "metalness": 1,
+        "triangles": 214
+      },
+      {
+        "name": "Blackiron",
+        "color": [
+          1.1,
+          1.1,
+          1.1
+        ],
+        "roughness": 1,
+        "metalness": 1,
+        "triangles": 367
+      },
+      {
+        "name": "Boot • charcoal layered sole leather",
+        "color": [
+          0.022500289183854074,
+          0.018380289173860725,
+          0.016335812987056567
+        ],
+        "roughness": 0.9300000071525574,
+        "metalness": 0,
+        "triangles": 202
+      },
+      {
+        "name": "Boot • charcoal layered sole leather",
+        "color": [
+          0.022500289183854074,
+          0.018380289173860725,
+          0.016335812987056567
+        ],
+        "roughness": 0.9300000071525574,
+        "metalness": 0,
+        "triangles": 202
+      },
+      {
+        "name": "Boot • faded tan waxed cloth stitch",
+        "color": [
+          0.1877875720283104,
+          0.11560589964525712,
+          0.07408322282417185
+        ],
+        "roughness": 0.8199999928474426,
+        "metalness": 0,
+        "triangles": 466
+      },
+      {
+        "name": "Boot • faded tan waxed cloth stitch",
+        "color": [
+          0.1877875720283104,
+          0.11560589964525712,
+          0.07408322282417185
+        ],
+        "roughness": 0.8199999928474426,
+        "metalness": 0,
+        "triangles": 476
+      },
+      {
+        "name": "Boot • warm worn welt leather",
+        "color": [
+          0.07060435631285562,
+          0.03676057834772145,
+          0.019305961305824255
+        ],
+        "roughness": 0.8799999952316284,
+        "metalness": 0,
+        "triangles": 1980
+      },
+      {
+        "name": "Boot • warm worn welt leather",
+        "color": [
+          0.07060435631285562,
+          0.03676057834772145,
+          0.019305961305824255
+        ],
+        "roughness": 0.8799999952316284,
+        "metalness": 0,
+        "triangles": 1988
+      },
+      {
+        "name": "Brass",
+        "color": [
+          0.8528,
+          0.8528,
+          0.8528
+        ],
+        "roughness": 0.65,
+        "metalness": 1,
+        "triangles": 6371
+      },
+      {
+        "name": "Brass",
+        "color": [
+          0.8528,
+          0.8528,
+          0.8528
+        ],
+        "roughness": 0.65,
+        "metalness": 1,
+        "triangles": 4285
+      },
+      {
+        "name": "Brass",
+        "color": [
+          0.8528,
+          0.8528,
+          0.8528
+        ],
+        "roughness": 0.65,
+        "metalness": 1,
+        "triangles": 2647
+      },
+      {
+        "name": "Brass",
+        "color": [
+          0.8528,
+          0.8528,
+          0.8528
+        ],
+        "roughness": 0.65,
+        "metalness": 1,
+        "triangles": 2626
+      },
+      {
+        "name": "Brass",
+        "color": [
+          0.8528,
+          0.8528,
+          0.8528
+        ],
+        "roughness": 0.65,
+        "metalness": 1,
+        "triangles": 926
+      },
+      {
+        "name": "Brass",
+        "color": [
+          0.8528,
+          0.8528,
+          0.8528
+        ],
+        "roughness": 0.65,
+        "metalness": 1,
+        "triangles": 931
+      },
+      {
+        "name": "Brass",
+        "color": [
+          0.8528,
+          0.8528,
+          0.8528
+        ],
+        "roughness": 0.65,
+        "metalness": 1,
+        "triangles": 1455
+      },
+      {
+        "name": "Brass",
+        "color": [
+          0.8528,
+          0.8528,
+          0.8528
+        ],
+        "roughness": 0.65,
+        "metalness": 1,
+        "triangles": 744
+      },
+      {
+        "name": "Brass",
+        "color": [
+          0.8528,
+          0.8528,
+          0.8528
+        ],
+        "roughness": 0.65,
+        "metalness": 1,
+        "triangles": 744
+      },
+      {
+        "name": "Brass",
+        "color": [
+          0.8528,
+          0.8528,
+          0.8528
+        ],
+        "roughness": 0.65,
+        "metalness": 1,
+        "triangles": 120
+      },
+      {
+        "name": "Brass",
+        "color": [
+          0.8528,
+          0.8528,
+          0.8528
+        ],
+        "roughness": 0.65,
+        "metalness": 1,
+        "triangles": 120
+      },
+      {
+        "name": "Brass",
+        "color": [
+          0.8528,
+          0.8528,
+          0.8528
+        ],
+        "roughness": 0.65,
+        "metalness": 1,
+        "triangles": 1666
+      },
+      {
+        "name": "Brass",
+        "color": [
+          1.1,
+          1.1,
+          1.1
+        ],
+        "roughness": 1,
+        "metalness": 1,
+        "triangles": 1780
+      },
+      {
+        "name": "Brass",
+        "color": [
+          1.1,
+          1.1,
+          1.1
+        ],
+        "roughness": 1,
+        "metalness": 1,
+        "triangles": 4880
+      },
+      {
+        "name": "catchlight",
+        "color": [
+          0.9899999737739564,
+          1.0780000209808351,
+          1.1
+        ],
+        "roughness": 0.20000000298023224,
+        "metalness": 0,
+        "triangles": 314
+      },
+      {
+        "name": "Cloth",
+        "color": [
+          0.7222599189089144,
+          0.7707059670099439,
+          0.8515313213320823
+        ],
+        "roughness": 1,
+        "metalness": 1,
+        "triangles": 186
+      },
+      {
+        "name": "Cloth",
+        "color": [
+          0.7222599189089144,
+          0.7707059670099439,
+          0.8515313213320823
+        ],
+        "roughness": 1,
+        "metalness": 1,
+        "triangles": 196
+      },
+      {
+        "name": "Cloth",
+        "color": [
+          1.1,
+          1.1,
+          1.1
+        ],
+        "roughness": 1,
+        "metalness": 1,
+        "triangles": 14960
+      },
+      {
+        "name": "Darkleather",
+        "color": [
+          0.775872063148006,
+          0.7658453755872054,
+          0.7425369579806304
+        ],
+        "roughness": 1,
+        "metalness": 1,
+        "triangles": 1335
+      },
+      {
+        "name": "Darkleather",
+        "color": [
+          0.775872063148006,
+          0.7658453755872054,
+          0.7425369579806304
+        ],
+        "roughness": 1,
+        "metalness": 1,
+        "triangles": 1724
+      },
+      {
+        "name": "Darkleather",
+        "color": [
+          0.775872063148006,
+          0.7658453755872054,
+          0.7425369579806304
+        ],
+        "roughness": 1,
+        "metalness": 1,
+        "triangles": 1704
+      },
+      {
+        "name": "Darkleather",
+        "color": [
+          0.775872063148006,
+          0.7658453755872054,
+          0.7425369579806304
+        ],
+        "roughness": 1,
+        "metalness": 1,
+        "triangles": 983
+      },
+      {
+        "name": "Darkleather",
+        "color": [
+          0.775872063148006,
+          0.7658453755872054,
+          0.7425369579806304
+        ],
+        "roughness": 1,
+        "metalness": 1,
+        "triangles": 986
+      },
+      {
+        "name": "Darkleather",
+        "color": [
+          0.775872063148006,
+          0.7658453755872054,
+          0.7425369579806304
+        ],
+        "roughness": 1,
+        "metalness": 1,
+        "triangles": 732
+      },
+      {
+        "name": "Darkleather",
+        "color": [
+          0.775872063148006,
+          0.7658453755872054,
+          0.7425369579806304
+        ],
+        "roughness": 1,
+        "metalness": 1,
+        "triangles": 248
+      },
+      {
+        "name": "Darkleather",
+        "color": [
+          1.1,
+          1.1,
+          1.1
+        ],
+        "roughness": 1,
+        "metalness": 1,
+        "triangles": 9564
+      },
+      {
+        "name": "Darkleather",
+        "color": [
+          1.1,
+          1.1,
+          1.1
+        ],
+        "roughness": 1,
+        "metalness": 1,
+        "triangles": 60
+      },
+      {
+        "name": "Darkleather",
+        "color": [
+          1.1,
+          1.1,
+          1.1
+        ],
+        "roughness": 1,
+        "metalness": 1,
+        "triangles": 512
+      },
+      {
+        "name": "Iris • radially painted jade",
+        "color": [
+          0.4083478387028773,
+          0.8059225837935301,
+          2.749005686732935
+        ],
+        "roughness": 1,
+        "metalness": 1,
+        "triangles": 459
+      },
+      {
+        "name": "Iron",
+        "color": [
+          0.9810997959877893,
+          0.9267000563645467,
+          0.9267000563645467
+        ],
+        "roughness": 0.66,
+        "metalness": 1,
+        "triangles": 5685
+      },
+      {
+        "name": "Iron",
+        "color": [
+          0.9810997959877893,
+          0.9267000563645467,
+          0.9267000563645467
+        ],
+        "roughness": 0.66,
+        "metalness": 1,
+        "triangles": 2566
+      },
+      {
+        "name": "Iron",
+        "color": [
+          0.9810997959877893,
+          0.9267000563645467,
+          0.9267000563645467
+        ],
+        "roughness": 0.66,
+        "metalness": 1,
+        "triangles": 2467
+      },
+      {
+        "name": "Iron",
+        "color": [
+          0.9810997959877893,
+          0.9267000563645467,
+          0.9267000563645467
+        ],
+        "roughness": 0.66,
+        "metalness": 1,
+        "triangles": 2472
+      },
+      {
+        "name": "Iron",
+        "color": [
+          1.1,
+          1.1,
+          1.1
+        ],
+        "roughness": 1,
+        "metalness": 1,
+        "triangles": 2354
+      },
+      {
+        "name": "Leather",
+        "color": [
+          0.775872063148006,
+          0.7658453755872054,
+          0.7425369579806304
+        ],
+        "roughness": 1,
+        "metalness": 1,
+        "triangles": 100
+      },
+      {
+        "name": "Leather",
+        "color": [
+          0.775872063148006,
+          0.7658453755872054,
+          0.7425369579806304
+        ],
+        "roughness": 1,
+        "metalness": 1,
+        "triangles": 106
+      },
+      {
+        "name": "Leather",
+        "color": [
+          0.775872063148006,
+          0.7658453755872054,
+          0.7425369579806304
+        ],
+        "roughness": 1,
+        "metalness": 1,
+        "triangles": 208
+      },
+      {
+        "name": "Leather",
+        "color": [
+          0.775872063148006,
+          0.7658453755872054,
+          0.7425369579806304
+        ],
+        "roughness": 1,
+        "metalness": 1,
+        "triangles": 205
+      },
+      {
+        "name": "Leather",
+        "color": [
+          0.775872063148006,
+          0.7658453755872054,
+          0.7425369579806304
+        ],
+        "roughness": 1,
+        "metalness": 1,
+        "triangles": 378
+      },
+      {
+        "name": "Leather",
+        "color": [
+          0.775872063148006,
+          0.7658453755872054,
+          0.7425369579806304
+        ],
+        "roughness": 1,
+        "metalness": 1,
+        "triangles": 374
+      },
+      {
+        "name": "Leather",
+        "color": [
+          0.775872063148006,
+          0.7658453755872054,
+          0.7425369579806304
+        ],
+        "roughness": 1,
+        "metalness": 1,
+        "triangles": 176
+      },
+      {
+        "name": "Leather",
+        "color": [
+          0.775872063148006,
+          0.7658453755872054,
+          0.7425369579806304
+        ],
+        "roughness": 1,
+        "metalness": 1,
+        "triangles": 176
+      },
+      {
+        "name": "Leather",
+        "color": [
+          0.775872063148006,
+          0.7658453755872054,
+          0.7425369579806304
+        ],
+        "roughness": 1,
+        "metalness": 1,
+        "triangles": 676
+      },
+      {
+        "name": "Leather",
+        "color": [
+          1.1,
+          1.1,
+          1.1
+        ],
+        "roughness": 1,
+        "metalness": 1,
+        "triangles": 1760
+      },
+      {
+        "name": "Oathbound • brow ink",
+        "color": [
+          0.023099999688565732,
+          0.027500000409781934,
+          0.04290000088512898
+        ],
+        "roughness": 0.8299999833106995,
+        "metalness": 0,
+        "triangles": 120
+      },
+      {
+        "name": "Oathbound • charcoal ink hair, directional lacquer",
+        "color": [
+          1.1,
+          1.1,
+          1.1
+        ],
+        "roughness": 0.6600000262260437,
+        "metalness": 0,
+        "triangles": 1372
+      },
+      {
+        "name": "Oathbound • hand-dyed charcoal glove, polished palms",
+        "color": [
+          1.1,
+          1.1,
+          1.1
+        ],
+        "roughness": 0.7300000190734863,
+        "metalness": 0,
+        "triangles": 16712
+      },
+      {
+        "name": "Oathbound • hand-placed complexion",
+        "color": [
+          1.1,
+          1.1,
+          1.1
+        ],
+        "roughness": 0.6899999976158142,
+        "metalness": 0,
+        "triangles": 1576
+      },
+      {
+        "name": "Oathbound • hand-placed complexion",
+        "color": [
+          1.1,
+          1.1,
+          1.1
+        ],
+        "roughness": 0.6899999976158142,
+        "metalness": 0,
+        "triangles": 25727
+      },
+      {
+        "name": "Oathbound • inked lid margin",
+        "color": [
+          0.015400000475347043,
+          0.018700001016259196,
+          0.026400000229477884
+        ],
+        "roughness": 0.699999988079071,
+        "metalness": 0,
+        "triangles": 168
+      },
+      {
+        "name": "Oathbound • muted nasal recess",
+        "color": [
+          0.2639999940991402,
+          0.11330000013113023,
+          0.09350000098347665
+        ],
+        "roughness": 0.7200000286102295,
+        "metalness": 0,
+        "triangles": 22
+      },
+      {
+        "name": "Oathbound • muted nasal recess.001",
+        "color": [
+          0.2639999940991402,
+          0.11330000013113023,
+          0.09350000098347665
+        ],
+        "roughness": 0.7200000286102295,
+        "metalness": 0,
+        "triangles": 22
+      },
+      {
+        "name": "Oathbound • off-white corneal surface",
+        "color": [
+          1.1,
+          1.1,
+          1.1
+        ],
+        "roughness": 0.33000001311302185,
+        "metalness": 0,
+        "triangles": 1276
+      },
+      {
+        "name": "Oathbound • velvety wetline",
+        "color": [
+          0.20899999737739564,
+          0.08250000327825546,
+          0.06710000075399876
+        ],
+        "roughness": 0.6000000238418579,
+        "metalness": 0,
+        "triangles": 168
+      },
+      {
+        "name": "Oathbound • vermilion mouth seam",
+        "color": [
+          0.20899999737739564,
+          0.07040000334382057,
+          0.05500000081956387
+        ],
+        "roughness": 0.7200000286102295,
+        "metalness": 0,
+        "triangles": 104
+      },
+      {
+        "name": "Silver",
+        "color": [
+          1.1,
+          1.1,
+          1.1
+        ],
+        "roughness": 1,
+        "metalness": 1,
+        "triangles": 3310
+      },
+      {
+        "name": "Silver",
+        "color": [
+          1.1,
+          1.1,
+          1.1
+        ],
+        "roughness": 1,
+        "metalness": 1,
+        "triangles": 1167
+      },
+      {
+        "name": "Wayfarer • antique flax embroidered thread",
+        "color": [
+          0.31200001239776615,
+          0.22360000371932984,
+          0.10504000365734101
+        ],
+        "roughness": 0.8299999833106995,
+        "metalness": 0,
+        "triangles": 4810
+      },
+      {
+        "name": "Wayfarer hand • umber leather stitch",
+        "color": [
+          0.12413952732894624,
+          0.07275530976782568,
+          0.03267162597411313
+        ],
+        "roughness": 0.6899999976158142,
+        "metalness": 0,
+        "triangles": 115
+      },
+      {
+        "name": "Wayfarer hand • umber leather stitch",
+        "color": [
+          0.12413952732894624,
+          0.07275530976782568,
+          0.03267162597411313
+        ],
+        "roughness": 0.6899999976158142,
+        "metalness": 0,
+        "triangles": 116
+      },
+      {
+        "name": "Wine",
+        "color": [
+          0.7222599189089144,
+          0.7707059670099439,
+          0.8515313213320823
+        ],
+        "roughness": 1,
+        "metalness": 1,
+        "triangles": 8106
+      },
+      {
+        "name": "Wine",
+        "color": [
+          0.7222599189089144,
+          0.7707059670099439,
+          0.8515313213320823
+        ],
+        "roughness": 1,
+        "metalness": 1,
+        "triangles": 818
+      },
+      {
+        "name": "Wine",
+        "color": [
+          0.7222599189089144,
+          0.7707059670099439,
+          0.8515313213320823
+        ],
+        "roughness": 1,
+        "metalness": 1,
+        "triangles": 252
+      }
+    ]
+  },
+  "melee_3": {
+    "kit": "melee_3",
+    "geometry": "inspection",
+    "mats": [
+      {
+        "name": "Blackiron",
+        "color": [
+          0.8866062230466869,
+          0.9307388815420886,
+          1.0227938321739425
+        ],
+        "roughness": 0.66,
+        "metalness": 1,
+        "triangles": 943
+      },
+      {
+        "name": "Blackiron",
+        "color": [
+          0.8866062230466869,
+          0.9307388815420886,
+          1.0227938321739425
+        ],
+        "roughness": 0.66,
+        "metalness": 1,
+        "triangles": 939
+      },
+      {
+        "name": "Blackiron",
+        "color": [
+          0.8866062230466869,
+          0.9307388815420886,
+          1.0227938321739425
+        ],
+        "roughness": 0.66,
+        "metalness": 1,
+        "triangles": 1420
+      },
+      {
+        "name": "Blackiron",
+        "color": [
+          0.8866062230466869,
+          0.9307388815420886,
+          1.0227938321739425
+        ],
+        "roughness": 0.66,
+        "metalness": 1,
+        "triangles": 1513
+      },
+      {
+        "name": "Blackiron",
+        "color": [
+          0.8866062230466869,
+          0.9307388815420886,
+          1.0227938321739425
+        ],
+        "roughness": 0.66,
+        "metalness": 1,
+        "triangles": 1515
+      },
+      {
+        "name": "Blackiron",
+        "color": [
+          0.8866062230466869,
+          0.9307388815420886,
+          1.0227938321739425
+        ],
+        "roughness": 0.66,
+        "metalness": 1,
+        "triangles": 3362
+      },
+      {
+        "name": "Blackiron",
+        "color": [
+          0.8866062230466869,
+          0.9307388815420886,
+          1.0227938321739425
+        ],
+        "roughness": 0.66,
+        "metalness": 1,
+        "triangles": 342
+      },
+      {
+        "name": "Blackiron",
+        "color": [
+          0.8866062230466869,
+          0.9307388815420886,
+          1.0227938321739425
+        ],
+        "roughness": 0.66,
+        "metalness": 1,
+        "triangles": 342
+      },
+      {
+        "name": "Blackiron",
+        "color": [
+          0.8866062230466869,
+          0.9307388815420886,
+          1.0227938321739425
+        ],
+        "roughness": 0.66,
+        "metalness": 1,
+        "triangles": 2472
+      },
+      {
+        "name": "Blackiron",
+        "color": [
+          0.8866062230466869,
+          0.9307388815420886,
+          1.0227938321739425
+        ],
+        "roughness": 0.66,
+        "metalness": 1,
+        "triangles": 2495
+      },
+      {
+        "name": "Blackiron",
+        "color": [
+          0.8866062230466869,
+          0.9307388815420886,
+          1.0227938321739425
+        ],
+        "roughness": 0.66,
+        "metalness": 1,
+        "triangles": 617
+      },
+      {
+        "name": "Blackiron",
+        "color": [
+          1.1,
+          1.1,
+          1.1
+        ],
+        "roughness": 1,
+        "metalness": 1,
+        "triangles": 1639
+      },
+      {
+        "name": "Boot • charcoal layered sole leather",
+        "color": [
+          0.018259850179221358,
+          0.016313278814217028,
+          0.016335812987056567
+        ],
+        "roughness": 0.9300000071525574,
+        "metalness": 0,
+        "triangles": 202
+      },
+      {
+        "name": "Boot • charcoal layered sole leather",
+        "color": [
+          0.018259850179221358,
+          0.016313278814217028,
+          0.016335812987056567
+        ],
+        "roughness": 0.9300000071525574,
+        "metalness": 0,
+        "triangles": 202
+      },
+      {
+        "name": "Boot • faded tan waxed cloth stitch",
+        "color": [
+          0.17174218861661056,
+          0.10861773727052063,
+          0.07834515506093186
+        ],
+        "roughness": 0.8199999928474426,
+        "metalness": 0,
+        "triangles": 466
+      },
+      {
+        "name": "Boot • faded tan waxed cloth stitch",
+        "color": [
+          0.17174218861661056,
+          0.10861773727052063,
+          0.07834515506093186
+        ],
+        "roughness": 0.8199999928474426,
+        "metalness": 0,
+        "triangles": 474
+      },
+      {
+        "name": "Boot • warm worn welt leather",
+        "color": [
+          0.05729815104768684,
+          0.032626557628434055,
+          0.019305961305824255
+        ],
+        "roughness": 0.8799999952316284,
+        "metalness": 0,
+        "triangles": 1340
+      },
+      {
+        "name": "Boot • warm worn welt leather",
+        "color": [
+          0.05729815104768684,
+          0.032626557628434055,
+          0.019305961305824255
+        ],
+        "roughness": 0.8799999952316284,
+        "metalness": 0,
+        "triangles": 1352
+      },
+      {
+        "name": "Brass",
+        "color": [
+          0.8528,
+          0.8528,
+          0.8528
+        ],
+        "roughness": 0.65,
+        "metalness": 1,
+        "triangles": 324
+      },
+      {
+        "name": "Brass",
+        "color": [
+          0.8528,
+          0.8528,
+          0.8528
+        ],
+        "roughness": 0.65,
+        "metalness": 1,
+        "triangles": 326
+      },
+      {
+        "name": "Brass",
+        "color": [
+          0.8528,
+          0.8528,
+          0.8528
+        ],
+        "roughness": 0.65,
+        "metalness": 1,
+        "triangles": 1110
+      },
+      {
+        "name": "Brass",
+        "color": [
+          1.1,
+          1.1,
+          1.1
+        ],
+        "roughness": 1,
+        "metalness": 1,
+        "triangles": 1706
+      },
+      {
+        "name": "catchlight",
+        "color": [
+          0.9899999737739564,
+          1.0780000209808351,
+          1.1
+        ],
+        "roughness": 0.20000000298023224,
+        "metalness": 0,
+        "triangles": 314
+      },
+      {
+        "name": "Cloth",
+        "color": [
+          0.660546903523372,
+          0.7241182196962647,
+          0.9005190496009979
+        ],
+        "roughness": 1,
+        "metalness": 1,
+        "triangles": 194
+      },
+      {
+        "name": "Cloth",
+        "color": [
+          0.660546903523372,
+          0.7241182196962647,
+          0.9005190496009979
+        ],
+        "roughness": 1,
+        "metalness": 1,
+        "triangles": 196
+      },
+      {
+        "name": "Cloth",
+        "color": [
+          1.1,
+          1.1,
+          1.1
+        ],
+        "roughness": 1,
+        "metalness": 1,
+        "triangles": 14960
+      },
+      {
+        "name": "Darkleather",
+        "color": [
+          0.6296500242980098,
+          0.6797199446840165,
+          0.7425369579806304
+        ],
+        "roughness": 1,
+        "metalness": 1,
+        "triangles": 1708
+      },
+      {
+        "name": "Darkleather",
+        "color": [
+          0.6296500242980098,
+          0.6797199446840165,
+          0.7425369579806304
+        ],
+        "roughness": 1,
+        "metalness": 1,
+        "triangles": 1688
+      },
+      {
+        "name": "Darkleather",
+        "color": [
+          0.6296500242980098,
+          0.6797199446840165,
+          0.7425369579806304
+        ],
+        "roughness": 1,
+        "metalness": 1,
+        "triangles": 1527
+      },
+      {
+        "name": "Darkleather",
+        "color": [
+          0.6296500242980098,
+          0.6797199446840165,
+          0.7425369579806304
+        ],
+        "roughness": 1,
+        "metalness": 1,
+        "triangles": 732
+      },
+      {
+        "name": "Darkleather",
+        "color": [
+          0.6296500242980098,
+          0.6797199446840165,
+          0.7425369579806304
+        ],
+        "roughness": 1,
+        "metalness": 1,
+        "triangles": 524
+      },
+      {
+        "name": "Darkleather",
+        "color": [
+          1.1,
+          1.1,
+          1.1
+        ],
+        "roughness": 1,
+        "metalness": 1,
+        "triangles": 9564
+      },
+      {
+        "name": "Darkleather",
+        "color": [
+          1.1,
+          1.1,
+          1.1
+        ],
+        "roughness": 1,
+        "metalness": 1,
+        "triangles": 60
+      },
+      {
+        "name": "Icecloth",
+        "color": [
+          0.660546903523372,
+          0.7241182196962647,
+          0.9005190496009979
+        ],
+        "roughness": 1,
+        "metalness": 1,
+        "triangles": 7819
+      },
+      {
+        "name": "Icecloth",
+        "color": [
+          0.660546903523372,
+          0.7241182196962647,
+          0.9005190496009979
+        ],
+        "roughness": 1,
+        "metalness": 1,
+        "triangles": 818
+      },
+      {
+        "name": "Icecloth",
+        "color": [
+          0.660546903523372,
+          0.7241182196962647,
+          0.9005190496009979
+        ],
+        "roughness": 1,
+        "metalness": 1,
+        "triangles": 8353
+      },
+      {
+        "name": "Iris • radially painted jade",
+        "color": [
+          0.4083478387028773,
+          0.8059225837935301,
+          2.749005686732935
+        ],
+        "roughness": 1,
+        "metalness": 1,
+        "triangles": 459
+      },
+      {
+        "name": "Leather",
+        "color": [
+          0.6296500242980098,
+          0.6797199446840165,
+          0.7425369579806304
+        ],
+        "roughness": 1,
+        "metalness": 1,
+        "triangles": 104
+      },
+      {
+        "name": "Leather",
+        "color": [
+          0.6296500242980098,
+          0.6797199446840165,
+          0.7425369579806304
+        ],
+        "roughness": 1,
+        "metalness": 1,
+        "triangles": 108
+      },
+      {
+        "name": "Leather",
+        "color": [
+          0.6296500242980098,
+          0.6797199446840165,
+          0.7425369579806304
+        ],
+        "roughness": 1,
+        "metalness": 1,
+        "triangles": 456
+      },
+      {
+        "name": "Leather",
+        "color": [
+          1.1,
+          1.1,
+          1.1
+        ],
+        "roughness": 1,
+        "metalness": 1,
+        "triangles": 2420
+      },
+      {
+        "name": "Oathbound • brow ink",
+        "color": [
+          0.023099999688565732,
+          0.027500000409781934,
+          0.04290000088512898
+        ],
+        "roughness": 0.8299999833106995,
+        "metalness": 0,
+        "triangles": 120
+      },
+      {
+        "name": "Oathbound • charcoal ink hair, directional lacquer",
+        "color": [
+          1.1,
+          1.1,
+          1.1
+        ],
+        "roughness": 0.6600000262260437,
+        "metalness": 0,
+        "triangles": 1304
+      },
+      {
+        "name": "Oathbound • hand-dyed charcoal glove, polished palms",
+        "color": [
+          1.1,
+          1.1,
+          1.1
+        ],
+        "roughness": 0.7300000190734863,
+        "metalness": 0,
+        "triangles": 16712
+      },
+      {
+        "name": "Oathbound • hand-placed complexion",
+        "color": [
+          1.1,
+          1.1,
+          1.1
+        ],
+        "roughness": 0.6899999976158142,
+        "metalness": 0,
+        "triangles": 1576
+      },
+      {
+        "name": "Oathbound • hand-placed complexion",
+        "color": [
+          1.1,
+          1.1,
+          1.1
+        ],
+        "roughness": 0.6899999976158142,
+        "metalness": 0,
+        "triangles": 25727
+      },
+      {
+        "name": "Oathbound • inked lid margin",
+        "color": [
+          0.015400000475347043,
+          0.018700001016259196,
+          0.026400000229477884
+        ],
+        "roughness": 0.699999988079071,
+        "metalness": 0,
+        "triangles": 168
+      },
+      {
+        "name": "Oathbound • muted nasal recess",
+        "color": [
+          0.2639999940991402,
+          0.11330000013113023,
+          0.09350000098347665
+        ],
+        "roughness": 0.7200000286102295,
+        "metalness": 0,
+        "triangles": 22
+      },
+      {
+        "name": "Oathbound • muted nasal recess.001",
+        "color": [
+          0.2639999940991402,
+          0.11330000013113023,
+          0.09350000098347665
+        ],
+        "roughness": 0.7200000286102295,
+        "metalness": 0,
+        "triangles": 22
+      },
+      {
+        "name": "Oathbound • off-white corneal surface",
+        "color": [
+          1.1,
+          1.1,
+          1.1
+        ],
+        "roughness": 0.33000001311302185,
+        "metalness": 0,
+        "triangles": 1276
+      },
+      {
+        "name": "Oathbound • velvety wetline",
+        "color": [
+          0.20899999737739564,
+          0.08250000327825546,
+          0.06710000075399876
+        ],
+        "roughness": 0.6000000238418579,
+        "metalness": 0,
+        "triangles": 168
+      },
+      {
+        "name": "Oathbound • vermilion mouth seam",
+        "color": [
+          0.20899999737739564,
+          0.07040000334382057,
+          0.05500000081956387
+        ],
+        "roughness": 0.7200000286102295,
+        "metalness": 0,
+        "triangles": 104
+      },
+      {
+        "name": "Riftwarden • moonlit silver woven thread",
+        "color": [
+          0.43443705774821245,
+          0.5212137758826241,
+          0.6545880379601401
+        ],
+        "roughness": 0.66,
+        "metalness": 0.11999999731779099,
+        "triangles": 5806
+      },
+      {
+        "name": "Riftwarden • muted lavender woven thread",
+        "color": [
+          0.24959999442100525,
+          0.30159999132156373,
+          0.4472000074386597
+        ],
+        "roughness": 0.800000011920929,
+        "metalness": 0.03999999910593033,
+        "triangles": 1464
+      },
+      {
+        "name": "Silver",
+        "color": [
+          0.8866062230466869,
+          0.9307388815420886,
+          1.0227938321739425
+        ],
+        "roughness": 0.66,
+        "metalness": 1,
+        "triangles": 1337
+      },
+      {
+        "name": "Silver",
+        "color": [
+          0.8866062230466869,
+          0.9307388815420886,
+          1.0227938321739425
+        ],
+        "roughness": 0.66,
+        "metalness": 1,
+        "triangles": 1341
+      },
+      {
+        "name": "Silver",
+        "color": [
+          0.8866062230466869,
+          0.9307388815420886,
+          1.0227938321739425
+        ],
+        "roughness": 0.66,
+        "metalness": 1,
+        "triangles": 3182
+      },
+      {
+        "name": "Silver",
+        "color": [
+          0.8866062230466869,
+          0.9307388815420886,
+          1.0227938321739425
+        ],
+        "roughness": 0.66,
+        "metalness": 1,
+        "triangles": 1458
+      },
+      {
+        "name": "Silver",
+        "color": [
+          0.8866062230466869,
+          0.9307388815420886,
+          1.0227938321739425
+        ],
+        "roughness": 0.66,
+        "metalness": 1,
+        "triangles": 533
+      },
+      {
+        "name": "Silver",
+        "color": [
+          0.8866062230466869,
+          0.9307388815420886,
+          1.0227938321739425
+        ],
+        "roughness": 0.66,
+        "metalness": 1,
+        "triangles": 529
+      },
+      {
+        "name": "Silver",
+        "color": [
+          0.8866062230466869,
+          0.9307388815420886,
+          1.0227938321739425
+        ],
+        "roughness": 0.66,
+        "metalness": 1,
+        "triangles": 4285
+      },
+      {
+        "name": "Silver",
+        "color": [
+          0.8866062230466869,
+          0.9307388815420886,
+          1.0227938321739425
+        ],
+        "roughness": 0.66,
+        "metalness": 1,
+        "triangles": 250
+      },
+      {
+        "name": "Silver",
+        "color": [
+          0.8866062230466869,
+          0.9307388815420886,
+          1.0227938321739425
+        ],
+        "roughness": 0.66,
+        "metalness": 1,
+        "triangles": 250
+      },
+      {
+        "name": "Silver",
+        "color": [
+          0.8866062230466869,
+          0.9307388815420886,
+          1.0227938321739425
+        ],
+        "roughness": 0.66,
+        "metalness": 1,
+        "triangles": 2634
+      },
+      {
+        "name": "Silver",
+        "color": [
+          0.8866062230466869,
+          0.9307388815420886,
+          1.0227938321739425
+        ],
+        "roughness": 0.66,
+        "metalness": 1,
+        "triangles": 2601
+      },
+      {
+        "name": "Silver",
+        "color": [
+          0.8866062230466869,
+          0.9307388815420886,
+          1.0227938321739425
+        ],
+        "roughness": 0.66,
+        "metalness": 1,
+        "triangles": 3313
+      },
+      {
+        "name": "Silver",
+        "color": [
+          1.1,
+          1.1,
+          1.1
+        ],
+        "roughness": 1,
+        "metalness": 1,
+        "triangles": 2709
+      },
+      {
+        "name": "soul",
+        "color": [
+          0.07280000030994416,
+          0.6759999752044678,
+          0.8840000247955323
+        ],
+        "roughness": 0.23999999463558197,
+        "metalness": 0.10000000149011612,
+        "triangles": 116
+      },
+      {
+        "name": "soul",
+        "color": [
+          0.07280000030994416,
+          0.6759999752044678,
+          0.8840000247955323
+        ],
+        "roughness": 0.23999999463558197,
+        "metalness": 0.10000000149011612,
+        "triangles": 116
+      },
+      {
+        "name": "soul",
+        "color": [
+          0.07280000030994416,
+          0.6759999752044678,
+          0.8840000247955323
+        ],
+        "roughness": 0.23999999463558197,
+        "metalness": 0.10000000149011612,
+        "triangles": 346
+      },
+      {
+        "name": "soul",
+        "color": [
+          0.07280000030994416,
+          0.6759999752044678,
+          0.8840000247955323
+        ],
+        "roughness": 0.23999999463558197,
+        "metalness": 0.10000000149011612,
+        "triangles": 458
+      },
+      {
+        "name": "soul",
+        "color": [
+          0.07280000030994416,
+          0.6759999752044678,
+          0.8840000247955323
+        ],
+        "roughness": 0.23999999463558197,
+        "metalness": 0.10000000149011612,
+        "triangles": 280
+      },
+      {
+        "name": "soul",
+        "color": [
+          0.07280000030994416,
+          0.6759999752044678,
+          0.8840000247955323
+        ],
+        "roughness": 0.23999999463558197,
+        "metalness": 0.10000000149011612,
+        "triangles": 284
+      },
+      {
+        "name": "soul",
+        "color": [
+          0.07700000032782556,
+          0.7149999737739564,
+          0.9350000262260437
+        ],
+        "roughness": 0.23999999463558197,
+        "metalness": 0.10000000149011612,
+        "triangles": 1060
+      }
+    ]
+  },
+  "ranged_2": {
+    "kit": "ranged_2",
+    "geometry": "inspection",
+    "mats": [
+      {
+        "name": "Blackiron",
+        "color": [
+          0.7297591894971261,
+          0.7313758213532431,
+          0.6755936610528677
+        ],
+        "roughness": 0.66,
+        "metalness": 1,
+        "triangles": 214
+      },
+      {
+        "name": "Blackiron",
+        "color": [
+          0.7297591894971261,
+          0.7313758213532431,
+          0.6755936610528677
+        ],
+        "roughness": 0.66,
+        "metalness": 1,
+        "triangles": 145
+      },
+      {
+        "name": "Blackiron",
+        "color": [
+          1.1,
+          1.1,
+          1.1
+        ],
+        "roughness": 1,
+        "metalness": 1,
+        "triangles": 604
+      },
+      {
+        "name": "Boot • charcoal layered sole leather",
+        "color": [
+          0.019802511895053714,
+          0.016487220864520317,
+          0.015628980014981392
+        ],
+        "roughness": 0.9300000071525574,
+        "metalness": 0,
+        "triangles": 202
+      },
+      {
+        "name": "Boot • charcoal layered sole leather",
+        "color": [
+          0.019802511895053714,
+          0.016487220864520317,
+          0.015628980014981392
+        ],
+        "roughness": 0.9300000071525574,
+        "metalness": 0,
+        "triangles": 206
+      },
+      {
+        "name": "Boot • faded tan waxed cloth stitch",
+        "color": [
+          0.18524299534484806,
+          0.12301681629939411,
+          0.06580300499748655
+        ],
+        "roughness": 0.8199999928474426,
+        "metalness": 0,
+        "triangles": 470
+      },
+      {
+        "name": "Boot • faded tan waxed cloth stitch",
+        "color": [
+          0.18524299534484806,
+          0.12301681629939411,
+          0.06580300499748655
+        ],
+        "roughness": 0.8199999928474426,
+        "metalness": 0,
+        "triangles": 478
+      },
+      {
+        "name": "Boot • warm worn welt leather",
+        "color": [
+          0.062138917162505816,
+          0.032974441729040634,
+          0.018470613226155598
+        ],
+        "roughness": 0.8799999952316284,
+        "metalness": 0,
+        "triangles": 1366
+      },
+      {
+        "name": "Boot • warm worn welt leather",
+        "color": [
+          0.062138917162505816,
+          0.032974441729040634,
+          0.018470613226155598
+        ],
+        "roughness": 0.8799999952316284,
+        "metalness": 0,
+        "triangles": 1376
+      },
+      {
+        "name": "Bow • aged walnut laminated heartwood",
+        "color": [
+          1.1,
+          1.1,
+          1.1
+        ],
+        "roughness": 0.6200000047683716,
+        "metalness": 0,
+        "triangles": 3792
+      },
+      {
+        "name": "Bow • ash-gray feather vane",
+        "color": [
+          0.230999992787838,
+          0.230999992787838,
+          0.20899999737739564
+        ],
+        "roughness": 0.8600000143051147,
+        "metalness": 0,
+        "triangles": 192
+      },
+      {
+        "name": "Bow • waxed flax string",
+        "color": [
+          0.39600001573562627,
+          0.3189999908208847,
+          0.19800000786781313
+        ],
+        "roughness": 0.7300000190734863,
+        "metalness": 0,
+        "triangles": 1536
+      },
+      {
+        "name": "Bow • weathered horn lamination",
+        "color": [
+          0.2530000045895577,
+          0.19800000786781313,
+          0.12320000380277635
+        ],
+        "roughness": 0.5199999809265137,
+        "metalness": 0,
+        "triangles": 2680
+      },
+      {
+        "name": "Brass",
+        "color": [
+          0.8528,
+          0.8528,
+          0.8528
+        ],
+        "roughness": 0.65,
+        "metalness": 1,
+        "triangles": 1488
+      },
+      {
+        "name": "Brass",
+        "color": [
+          0.8528,
+          0.8528,
+          0.8528
+        ],
+        "roughness": 0.65,
+        "metalness": 1,
+        "triangles": 1490
+      },
+      {
+        "name": "Brass",
+        "color": [
+          0.8528,
+          0.8528,
+          0.8528
+        ],
+        "roughness": 0.65,
+        "metalness": 1,
+        "triangles": 6371
+      },
+      {
+        "name": "Brass",
+        "color": [
+          0.8528,
+          0.8528,
+          0.8528
+        ],
+        "roughness": 0.65,
+        "metalness": 1,
+        "triangles": 2147
+      },
+      {
+        "name": "Brass",
+        "color": [
+          0.8528,
+          0.8528,
+          0.8528
+        ],
+        "roughness": 0.65,
+        "metalness": 1,
+        "triangles": 250
+      },
+      {
+        "name": "Brass",
+        "color": [
+          0.8528,
+          0.8528,
+          0.8528
+        ],
+        "roughness": 0.65,
+        "metalness": 1,
+        "triangles": 250
+      },
+      {
+        "name": "Brass",
+        "color": [
+          0.8528,
+          0.8528,
+          0.8528
+        ],
+        "roughness": 0.65,
+        "metalness": 1,
+        "triangles": 314
+      },
+      {
+        "name": "Brass",
+        "color": [
+          0.8528,
+          0.8528,
+          0.8528
+        ],
+        "roughness": 0.65,
+        "metalness": 1,
+        "triangles": 3891
+      },
+      {
+        "name": "Brass",
+        "color": [
+          0.8528,
+          0.8528,
+          0.8528
+        ],
+        "roughness": 0.65,
+        "metalness": 1,
+        "triangles": 744
+      },
+      {
+        "name": "Brass",
+        "color": [
+          0.8528,
+          0.8528,
+          0.8528
+        ],
+        "roughness": 0.65,
+        "metalness": 1,
+        "triangles": 744
+      },
+      {
+        "name": "Brass",
+        "color": [
+          0.8528,
+          0.8528,
+          0.8528
+        ],
+        "roughness": 0.65,
+        "metalness": 1,
+        "triangles": 416
+      },
+      {
+        "name": "Brass",
+        "color": [
+          1.1,
+          1.1,
+          1.1
+        ],
+        "roughness": 1,
+        "metalness": 1,
+        "triangles": 4024
+      },
+      {
+        "name": "catchlight",
+        "color": [
+          0.9899999737739564,
+          1.0780000209808351,
+          1.1
+        ],
+        "roughness": 0.20000000298023224,
+        "metalness": 0,
+        "triangles": 314
+      },
+      {
+        "name": "Cloth",
+        "color": [
+          0.7124730851520034,
+          0.8201120760743015,
+          0.7563564010453498
+        ],
+        "roughness": 1,
+        "metalness": 1,
+        "triangles": 214
+      },
+      {
+        "name": "Cloth",
+        "color": [
+          0.7124730851520034,
+          0.8201120760743015,
+          0.7563564010453498
+        ],
+        "roughness": 1,
+        "metalness": 1,
+        "triangles": 228
+      },
+      {
+        "name": "Cloth",
+        "color": [
+          1.1,
+          1.1,
+          1.1
+        ],
+        "roughness": 1,
+        "metalness": 1,
+        "triangles": 14960
+      },
+      {
+        "name": "Darkleather",
+        "color": [
+          0.6828452574091104,
+          0.6869675300503216,
+          0.7104081863485749
+        ],
+        "roughness": 1,
+        "metalness": 1,
+        "triangles": 1746
+      },
+      {
+        "name": "Darkleather",
+        "color": [
+          0.6828452574091104,
+          0.6869675300503216,
+          0.7104081863485749
+        ],
+        "roughness": 1,
+        "metalness": 1,
+        "triangles": 1722
+      },
+      {
+        "name": "Darkleather",
+        "color": [
+          0.6828452574091104,
+          0.6869675300503216,
+          0.7104081863485749
+        ],
+        "roughness": 1,
+        "metalness": 1,
+        "triangles": 418
+      },
+      {
+        "name": "Darkleather",
+        "color": [
+          0.6828452574091104,
+          0.6869675300503216,
+          0.7104081863485749
+        ],
+        "roughness": 1,
+        "metalness": 1,
+        "triangles": 524
+      },
+      {
+        "name": "Darkleather",
+        "color": [
+          0.6828452574091104,
+          0.6869675300503216,
+          0.7104081863485749
+        ],
+        "roughness": 1,
+        "metalness": 1,
+        "triangles": 983
+      },
+      {
+        "name": "Darkleather",
+        "color": [
+          0.6828452574091104,
+          0.6869675300503216,
+          0.7104081863485749
+        ],
+        "roughness": 1,
+        "metalness": 1,
+        "triangles": 986
+      },
+      {
+        "name": "Darkleather",
+        "color": [
+          0.6828452574091104,
+          0.6869675300503216,
+          0.7104081863485749
+        ],
+        "roughness": 1,
+        "metalness": 1,
+        "triangles": 1693
+      },
+      {
+        "name": "Darkleather",
+        "color": [
+          0.6828452574091104,
+          0.6869675300503216,
+          0.7104081863485749
+        ],
+        "roughness": 1,
+        "metalness": 1,
+        "triangles": 1685
+      },
+      {
+        "name": "Darkleather",
+        "color": [
+          1.1,
+          1.1,
+          1.1
+        ],
+        "roughness": 1,
+        "metalness": 1,
+        "triangles": 9564
+      },
+      {
+        "name": "Darkleather",
+        "color": [
+          1.1,
+          1.1,
+          1.1
+        ],
+        "roughness": 1,
+        "metalness": 1,
+        "triangles": 6468
+      },
+      {
+        "name": "Embroidered Oathbound cloak",
+        "color": [
+          0.7124730851520034,
+          0.8201120760743015,
+          0.7563564010453498
+        ],
+        "roughness": 1,
+        "metalness": 1,
+        "triangles": 9306
+      },
+      {
+        "name": "Embroidered Oathbound cloak",
+        "color": [
+          0.7124730851520034,
+          0.8201120760743015,
+          0.7563564010453498
+        ],
+        "roughness": 1,
+        "metalness": 1,
+        "triangles": 3129
+      },
+      {
+        "name": "Iris • radially painted jade",
+        "color": [
+          0.4083478387028773,
+          0.8059225837935301,
+          2.749005686732935
+        ],
+        "roughness": 1,
+        "metalness": 1,
+        "triangles": 459
+      },
+      {
+        "name": "Iron",
+        "color": [
+          0.7297591894971261,
+          0.7313758213532431,
+          0.6755936610528677
+        ],
+        "roughness": 0.66,
+        "metalness": 1,
+        "triangles": 840
+      },
+      {
+        "name": "Iron",
+        "color": [
+          0.7297591894971261,
+          0.7313758213532431,
+          0.6755936610528677
+        ],
+        "roughness": 0.66,
+        "metalness": 1,
+        "triangles": 840
+      },
+      {
+        "name": "Iron",
+        "color": [
+          0.7297591894971261,
+          0.7313758213532431,
+          0.6755936610528677
+        ],
+        "roughness": 0.66,
+        "metalness": 1,
+        "triangles": 5685
+      },
+      {
+        "name": "Iron",
+        "color": [
+          0.7297591894971261,
+          0.7313758213532431,
+          0.6755936610528677
+        ],
+        "roughness": 0.66,
+        "metalness": 1,
+        "triangles": 342
+      },
+      {
+        "name": "Iron",
+        "color": [
+          0.7297591894971261,
+          0.7313758213532431,
+          0.6755936610528677
+        ],
+        "roughness": 0.66,
+        "metalness": 1,
+        "triangles": 342
+      },
+      {
+        "name": "Iron",
+        "color": [
+          0.7297591894971261,
+          0.7313758213532431,
+          0.6755936610528677
+        ],
+        "roughness": 0.66,
+        "metalness": 1,
+        "triangles": 472
+      },
+      {
+        "name": "Leather",
+        "color": [
+          0.6828452574091104,
+          0.6869675300503216,
+          0.7104081863485749
+        ],
+        "roughness": 1,
+        "metalness": 1,
+        "triangles": 456
+      },
+      {
+        "name": "Leather",
+        "color": [
+          0.6828452574091104,
+          0.6869675300503216,
+          0.7104081863485749
+        ],
+        "roughness": 1,
+        "metalness": 1,
+        "triangles": 378
+      },
+      {
+        "name": "Leather",
+        "color": [
+          0.6828452574091104,
+          0.6869675300503216,
+          0.7104081863485749
+        ],
+        "roughness": 1,
+        "metalness": 1,
+        "triangles": 374
+      },
+      {
+        "name": "Leather",
+        "color": [
+          0.6828452574091104,
+          0.6869675300503216,
+          0.7104081863485749
+        ],
+        "roughness": 1,
+        "metalness": 1,
+        "triangles": 1871
+      },
+      {
+        "name": "Leather",
+        "color": [
+          0.6828452574091104,
+          0.6869675300503216,
+          0.7104081863485749
+        ],
+        "roughness": 1,
+        "metalness": 1,
+        "triangles": 1865
+      },
+      {
+        "name": "Oathbound • brow ink",
+        "color": [
+          0.023099999688565732,
+          0.027500000409781934,
+          0.04290000088512898
+        ],
+        "roughness": 0.8299999833106995,
+        "metalness": 0,
+        "triangles": 120
+      },
+      {
+        "name": "Oathbound • charcoal ink hair, directional lacquer",
+        "color": [
+          1.1,
+          1.1,
+          1.1
+        ],
+        "roughness": 0.6600000262260437,
+        "metalness": 0,
+        "triangles": 1168
+      },
+      {
+        "name": "Oathbound • hand-dyed charcoal glove, polished palms",
+        "color": [
+          1.1,
+          1.1,
+          1.1
+        ],
+        "roughness": 0.7300000190734863,
+        "metalness": 0,
+        "triangles": 16712
+      },
+      {
+        "name": "Oathbound • hand-placed complexion",
+        "color": [
+          1.1,
+          1.1,
+          1.1
+        ],
+        "roughness": 0.6899999976158142,
+        "metalness": 0,
+        "triangles": 1576
+      },
+      {
+        "name": "Oathbound • hand-placed complexion",
+        "color": [
+          1.1,
+          1.1,
+          1.1
+        ],
+        "roughness": 0.6899999976158142,
+        "metalness": 0,
+        "triangles": 25727
+      },
+      {
+        "name": "Oathbound • inked lid margin",
+        "color": [
+          0.015400000475347043,
+          0.018700001016259196,
+          0.026400000229477884
+        ],
+        "roughness": 0.699999988079071,
+        "metalness": 0,
+        "triangles": 168
+      },
+      {
+        "name": "Oathbound • muted nasal recess",
+        "color": [
+          0.2639999940991402,
+          0.11330000013113023,
+          0.09350000098347665
+        ],
+        "roughness": 0.7200000286102295,
+        "metalness": 0,
+        "triangles": 22
+      },
+      {
+        "name": "Oathbound • muted nasal recess.001",
+        "color": [
+          0.2639999940991402,
+          0.11330000013113023,
+          0.09350000098347665
+        ],
+        "roughness": 0.7200000286102295,
+        "metalness": 0,
+        "triangles": 22
+      },
+      {
+        "name": "Oathbound • off-white corneal surface",
+        "color": [
+          1.1,
+          1.1,
+          1.1
+        ],
+        "roughness": 0.33000001311302185,
+        "metalness": 0,
+        "triangles": 1276
+      },
+      {
+        "name": "Oathbound • old honey satin embroidery",
+        "color": [
+          0.4991999888420105,
+          0.2651999950408936,
+          0.06344000071287155
+        ],
+        "roughness": 0.7599999904632568,
+        "metalness": 0.09000000357627869,
+        "triangles": 6470
+      },
+      {
+        "name": "Oathbound • oxblood satin embroidery",
+        "color": [
+          0.20800000309944153,
+          0.032239999473094944,
+          0.04367999941110611
+        ],
+        "roughness": 0.7799999713897705,
+        "metalness": 0,
+        "triangles": 1432
+      },
+      {
+        "name": "Oathbound • velvety wetline",
+        "color": [
+          0.20899999737739564,
+          0.08250000327825546,
+          0.06710000075399876
+        ],
+        "roughness": 0.6000000238418579,
+        "metalness": 0,
+        "triangles": 168
+      },
+      {
+        "name": "Oathbound • vermilion mouth seam",
+        "color": [
+          0.20899999737739564,
+          0.07040000334382057,
+          0.05500000081956387
+        ],
+        "roughness": 0.7200000286102295,
+        "metalness": 0,
+        "triangles": 104
+      },
+      {
+        "name": "Silver",
+        "color": [
+          1.1,
+          1.1,
+          1.1
+        ],
+        "roughness": 1,
+        "metalness": 1,
+        "triangles": 6060
+      },
+      {
+        "name": "Wayfarer • chestnut leather binding",
+        "color": [
+          0.0716987497894154,
+          0.03228747280681082,
+          0.017760204923362045
+        ],
+        "roughness": 0.7699999809265137,
+        "metalness": 0,
+        "triangles": 1716
+      },
+      {
+        "name": "Wayfarer • deep oxblood woven cloth",
+        "color": [
+          0.7124730851520034,
+          0.8201120760743015,
+          0.7563564010453498
+        ],
+        "roughness": 0.8799999952316284,
+        "metalness": 0,
+        "triangles": 2018
+      },
+      {
+        "name": "Wayfarer • faded flax cloth stitch",
+        "color": [
+          0.19236774063504783,
+          0.12219670256131518,
+          0.05521401646482816
+        ],
+        "roughness": 0.9100000262260437,
+        "metalness": 0,
+        "triangles": 1518
+      },
+      {
+        "name": "Wayfarer • faded flax cloth stitch",
+        "color": [
+          0.19236774063504783,
+          0.12219670256131518,
+          0.05521401646482816
+        ],
+        "roughness": 0.9100000262260437,
+        "metalness": 0,
+        "triangles": 260
+      },
+      {
+        "name": "Wayfarer • faded flax cloth stitch",
+        "color": [
+          0.19236774063504783,
+          0.12219670256131518,
+          0.05521401646482816
+        ],
+        "roughness": 0.9100000262260437,
+        "metalness": 0,
+        "triangles": 260
+      },
+      {
+        "name": "Wayfarer • warm charcoal inner cloth",
+        "color": [
+          0.024936558086486885,
+          0.02050280220737309,
+          0.017396197257854813
+        ],
+        "roughness": 0.9100000262260437,
+        "metalness": 0,
+        "triangles": 2086
+      },
+      {
+        "name": "Wayfarer hand • umber leather stitch",
+        "color": [
+          0.10925523874341271,
+          0.06526191453585145,
+          0.031257960029962784
+        ],
+        "roughness": 0.6899999976158142,
+        "metalness": 0,
+        "triangles": 115
+      },
+      {
+        "name": "Wayfarer hand • umber leather stitch",
+        "color": [
+          0.10925523874341271,
+          0.06526191453585145,
+          0.031257960029962784
+        ],
+        "roughness": 0.6899999976158142,
+        "metalness": 0,
+        "triangles": 116
+      },
+      {
+        "name": "Wine",
+        "color": [
+          0.7124730851520034,
+          0.8201120760743015,
+          0.7563564010453498
+        ],
+        "roughness": 1,
+        "metalness": 1,
+        "triangles": 1685
+      },
+      {
+        "name": "Wine",
+        "color": [
+          0.7124730851520034,
+          0.8201120760743015,
+          0.7563564010453498
+        ],
+        "roughness": 1,
+        "metalness": 1,
+        "triangles": 818
+      },
+      {
+        "name": "Wine",
+        "color": [
+          0.7124730851520034,
+          0.8201120760743015,
+          0.7563564010453498
+        ],
+        "roughness": 1,
+        "metalness": 1,
+        "triangles": 3291
+      }
+    ]
+  },
+  "magic_1": {
+    "kit": "magic_1",
+    "geometry": "inspection",
+    "mats": [
+      {
+        "name": "Blackiron",
+        "color": [
+          1.1,
+          1.1,
+          1.1
+        ],
+        "roughness": 1,
+        "metalness": 1,
+        "triangles": 910
+      },
+      {
+        "name": "Boot • charcoal layered sole leather",
+        "color": [
+          0.023096873195685607,
+          0.01900377269094931,
+          0.01708570841780775
+        ],
+        "roughness": 0.9300000071525574,
+        "metalness": 0,
+        "triangles": 202
+      },
+      {
+        "name": "Boot • charcoal layered sole leather",
+        "color": [
+          0.023096873195685607,
+          0.01900377269094931,
+          0.01708570841780775
+        ],
+        "roughness": 0.9300000071525574,
+        "metalness": 0,
+        "triangles": 202
+      },
+      {
+        "name": "Boot • faded tan waxed cloth stitch",
+        "color": [
+          0.5638431734441502,
+          0.27474090180176347,
+          0.15600911888928065
+        ],
+        "roughness": 0.8199999928474426,
+        "metalness": 0,
+        "triangles": 466
+      },
+      {
+        "name": "Boot • faded tan waxed cloth stitch",
+        "color": [
+          0.5638431734441502,
+          0.27474090180176347,
+          0.15600911888928065
+        ],
+        "roughness": 0.8199999928474426,
+        "metalness": 0,
+        "triangles": 476
+      },
+      {
+        "name": "Boot • warm worn welt leather",
+        "color": [
+          0.07247639581411376,
+          0.03800754538189862,
+          0.0201922013834358
+        ],
+        "roughness": 0.8799999952316284,
+        "metalness": 0,
+        "triangles": 1980
+      },
+      {
+        "name": "Boot • warm worn welt leather",
+        "color": [
+          0.07247639581411376,
+          0.03800754538189862,
+          0.0201922013834358
+        ],
+        "roughness": 0.8799999952316284,
+        "metalness": 0,
+        "triangles": 1988
+      },
+      {
+        "name": "Brass",
+        "color": [
+          0.8528,
+          0.8528,
+          0.8528
+        ],
+        "roughness": 0.65,
+        "metalness": 1,
+        "triangles": 2147
+      },
+      {
+        "name": "Brass",
+        "color": [
+          0.8528,
+          0.8528,
+          0.8528
+        ],
+        "roughness": 0.65,
+        "metalness": 1,
+        "triangles": 314
+      },
+      {
+        "name": "Brass",
+        "color": [
+          0.8528,
+          0.8528,
+          0.8528
+        ],
+        "roughness": 0.65,
+        "metalness": 1,
+        "triangles": 926
+      },
+      {
+        "name": "Brass",
+        "color": [
+          0.8528,
+          0.8528,
+          0.8528
+        ],
+        "roughness": 0.65,
+        "metalness": 1,
+        "triangles": 931
+      },
+      {
+        "name": "Brass",
+        "color": [
+          0.8528,
+          0.8528,
+          0.8528
+        ],
+        "roughness": 0.65,
+        "metalness": 1,
+        "triangles": 1402
+      },
+      {
+        "name": "Brass",
+        "color": [
+          0.8528,
+          0.8528,
+          0.8528
+        ],
+        "roughness": 0.65,
+        "metalness": 1,
+        "triangles": 744
+      },
+      {
+        "name": "Brass",
+        "color": [
+          0.8528,
+          0.8528,
+          0.8528
+        ],
+        "roughness": 0.65,
+        "metalness": 1,
+        "triangles": 744
+      },
+      {
+        "name": "Brass",
+        "color": [
+          0.8528,
+          0.8528,
+          0.8528
+        ],
+        "roughness": 0.65,
+        "metalness": 1,
+        "triangles": 416
+      },
+      {
+        "name": "Brass",
+        "color": [
+          0.8528,
+          0.8528,
+          0.8528
+        ],
+        "roughness": 0.65,
+        "metalness": 1,
+        "triangles": 120
+      },
+      {
+        "name": "Brass",
+        "color": [
+          0.8528,
+          0.8528,
+          0.8528
+        ],
+        "roughness": 0.65,
+        "metalness": 1,
+        "triangles": 120
+      },
+      {
+        "name": "Brass",
+        "color": [
+          0.8528,
+          0.8528,
+          0.8528
+        ],
+        "roughness": 0.65,
+        "metalness": 1,
+        "triangles": 1666
+      },
+      {
+        "name": "Brass",
+        "color": [
+          1.1,
+          1.1,
+          1.1
+        ],
+        "roughness": 1,
+        "metalness": 1,
+        "triangles": 1342
+      },
+      {
+        "name": "catchlight",
+        "color": [
+          0.9899999737739564,
+          1.0780000209808351,
+          1.1
+        ],
+        "roughness": 0.20000000298023224,
+        "metalness": 0,
+        "triangles": 314
+      },
+      {
+        "name": "Cloth",
+        "color": [
+          1.1,
+          1.1,
+          1.1
+        ],
+        "roughness": 1,
+        "metalness": 1,
+        "triangles": 14960
+      },
+      {
+        "name": "Cloth",
+        "color": [
+          2.1686276697145974,
+          1.8316059392302753,
+          1.7932083146941324
+        ],
+        "roughness": 1,
+        "metalness": 1,
+        "triangles": 214
+      },
+      {
+        "name": "Cloth",
+        "color": [
+          2.1686276697145974,
+          1.8316059392302753,
+          1.7932083146941324
+        ],
+        "roughness": 1,
+        "metalness": 1,
+        "triangles": 228
+      },
+      {
+        "name": "Darkleather",
+        "color": [
+          0.7964439262169037,
+          0.7918238552400825,
+          0.7766231141085653
+        ],
+        "roughness": 1,
+        "metalness": 1,
+        "triangles": 418
+      },
+      {
+        "name": "Darkleather",
+        "color": [
+          0.7964439262169037,
+          0.7918238552400825,
+          0.7766231141085653
+        ],
+        "roughness": 1,
+        "metalness": 1,
+        "triangles": 1724
+      },
+      {
+        "name": "Darkleather",
+        "color": [
+          0.7964439262169037,
+          0.7918238552400825,
+          0.7766231141085653
+        ],
+        "roughness": 1,
+        "metalness": 1,
+        "triangles": 1704
+      },
+      {
+        "name": "Darkleather",
+        "color": [
+          0.7964439262169037,
+          0.7918238552400825,
+          0.7766231141085653
+        ],
+        "roughness": 1,
+        "metalness": 1,
+        "triangles": 572
+      },
+      {
+        "name": "Darkleather",
+        "color": [
+          0.7964439262169037,
+          0.7918238552400825,
+          0.7766231141085653
+        ],
+        "roughness": 1,
+        "metalness": 1,
+        "triangles": 983
+      },
+      {
+        "name": "Darkleather",
+        "color": [
+          0.7964439262169037,
+          0.7918238552400825,
+          0.7766231141085653
+        ],
+        "roughness": 1,
+        "metalness": 1,
+        "triangles": 986
+      },
+      {
+        "name": "Darkleather",
+        "color": [
+          0.7964439262169037,
+          0.7918238552400825,
+          0.7766231141085653
+        ],
+        "roughness": 1,
+        "metalness": 1,
+        "triangles": 1693
+      },
+      {
+        "name": "Darkleather",
+        "color": [
+          0.7964439262169037,
+          0.7918238552400825,
+          0.7766231141085653
+        ],
+        "roughness": 1,
+        "metalness": 1,
+        "triangles": 1685
+      },
+      {
+        "name": "Darkleather",
+        "color": [
+          0.7964439262169037,
+          0.7918238552400825,
+          0.7766231141085653
+        ],
+        "roughness": 1,
+        "metalness": 1,
+        "triangles": 248
+      },
+      {
+        "name": "Darkleather",
+        "color": [
+          1.1,
+          1.1,
+          1.1
+        ],
+        "roughness": 1,
+        "metalness": 1,
+        "triangles": 9564
+      },
+      {
+        "name": "Darkleather",
+        "color": [
+          1.1,
+          1.1,
+          1.1
+        ],
+        "roughness": 1,
+        "metalness": 1,
+        "triangles": 6286
+      },
+      {
+        "name": "Embroidered Oathbound cloak",
+        "color": [
+          2.1686276697145974,
+          1.8316059392302753,
+          1.7932083146941324
+        ],
+        "roughness": 1,
+        "metalness": 1,
+        "triangles": 9306
+      },
+      {
+        "name": "Iris • radially painted jade",
+        "color": [
+          0.4083478387028773,
+          0.8059225837935301,
+          2.749005686732935
+        ],
+        "roughness": 1,
+        "metalness": 1,
+        "triangles": 459
+      },
+      {
+        "name": "Leather",
+        "color": [
+          0.7964439262169037,
+          0.7918238552400825,
+          0.7766231141085653
+        ],
+        "roughness": 1,
+        "metalness": 1,
+        "triangles": 208
+      },
+      {
+        "name": "Leather",
+        "color": [
+          0.7964439262169037,
+          0.7918238552400825,
+          0.7766231141085653
+        ],
+        "roughness": 1,
+        "metalness": 1,
+        "triangles": 205
+      },
+      {
+        "name": "Leather",
+        "color": [
+          0.7964439262169037,
+          0.7918238552400825,
+          0.7766231141085653
+        ],
+        "roughness": 1,
+        "metalness": 1,
+        "triangles": 1662
+      },
+      {
+        "name": "Leather",
+        "color": [
+          0.7964439262169037,
+          0.7918238552400825,
+          0.7766231141085653
+        ],
+        "roughness": 1,
+        "metalness": 1,
+        "triangles": 378
+      },
+      {
+        "name": "Leather",
+        "color": [
+          0.7964439262169037,
+          0.7918238552400825,
+          0.7766231141085653
+        ],
+        "roughness": 1,
+        "metalness": 1,
+        "triangles": 374
+      },
+      {
+        "name": "Leather",
+        "color": [
+          0.7964439262169037,
+          0.7918238552400825,
+          0.7766231141085653
+        ],
+        "roughness": 1,
+        "metalness": 1,
+        "triangles": 176
+      },
+      {
+        "name": "Leather",
+        "color": [
+          0.7964439262169037,
+          0.7918238552400825,
+          0.7766231141085653
+        ],
+        "roughness": 1,
+        "metalness": 1,
+        "triangles": 176
+      },
+      {
+        "name": "Leather",
+        "color": [
+          0.7964439262169037,
+          0.7918238552400825,
+          0.7766231141085653
+        ],
+        "roughness": 1,
+        "metalness": 1,
+        "triangles": 1871
+      },
+      {
+        "name": "Leather",
+        "color": [
+          0.7964439262169037,
+          0.7918238552400825,
+          0.7766231141085653
+        ],
+        "roughness": 1,
+        "metalness": 1,
+        "triangles": 1865
+      },
+      {
+        "name": "Leather",
+        "color": [
+          0.7964439262169037,
+          0.7918238552400825,
+          0.7766231141085653
+        ],
+        "roughness": 1,
+        "metalness": 1,
+        "triangles": 676
+      },
+      {
+        "name": "Oathbound • brow ink",
+        "color": [
+          0.023099999688565732,
+          0.027500000409781934,
+          0.04290000088512898
+        ],
+        "roughness": 0.8299999833106995,
+        "metalness": 0,
+        "triangles": 120
+      },
+      {
+        "name": "Oathbound • charcoal ink hair, directional lacquer",
+        "color": [
+          1.1,
+          1.1,
+          1.1
+        ],
+        "roughness": 0.6600000262260437,
+        "metalness": 0,
+        "triangles": 1168
+      },
+      {
+        "name": "Oathbound • hand-dyed charcoal glove, polished palms",
+        "color": [
+          1.1,
+          1.1,
+          1.1
+        ],
+        "roughness": 0.7300000190734863,
+        "metalness": 0,
+        "triangles": 16712
+      },
+      {
+        "name": "Oathbound • hand-placed complexion",
+        "color": [
+          1.1,
+          1.1,
+          1.1
+        ],
+        "roughness": 0.6899999976158142,
+        "metalness": 0,
+        "triangles": 1576
+      },
+      {
+        "name": "Oathbound • hand-placed complexion",
+        "color": [
+          1.1,
+          1.1,
+          1.1
+        ],
+        "roughness": 0.6899999976158142,
+        "metalness": 0,
+        "triangles": 25727
+      },
+      {
+        "name": "Oathbound • inked lid margin",
+        "color": [
+          0.015400000475347043,
+          0.018700001016259196,
+          0.026400000229477884
+        ],
+        "roughness": 0.699999988079071,
+        "metalness": 0,
+        "triangles": 168
+      },
+      {
+        "name": "Oathbound • muted nasal recess",
+        "color": [
+          0.2639999940991402,
+          0.11330000013113023,
+          0.09350000098347665
+        ],
+        "roughness": 0.7200000286102295,
+        "metalness": 0,
+        "triangles": 22
+      },
+      {
+        "name": "Oathbound • muted nasal recess.001",
+        "color": [
+          0.2639999940991402,
+          0.11330000013113023,
+          0.09350000098347665
+        ],
+        "roughness": 0.7200000286102295,
+        "metalness": 0,
+        "triangles": 22
+      },
+      {
+        "name": "Oathbound • off-white corneal surface",
+        "color": [
+          1.1,
+          1.1,
+          1.1
+        ],
+        "roughness": 0.33000001311302185,
+        "metalness": 0,
+        "triangles": 1276
+      },
+      {
+        "name": "Oathbound • old honey satin embroidery",
+        "color": [
+          0.4991999888420105,
+          0.2651999950408936,
+          0.06344000071287155
+        ],
+        "roughness": 0.7599999904632568,
+        "metalness": 0.09000000357627869,
+        "triangles": 6470
+      },
+      {
+        "name": "Oathbound • oxblood satin embroidery",
+        "color": [
+          0.20800000309944153,
+          0.032239999473094944,
+          0.04367999941110611
+        ],
+        "roughness": 0.7799999713897705,
+        "metalness": 0,
+        "triangles": 1432
+      },
+      {
+        "name": "Oathbound • velvety wetline",
+        "color": [
+          0.20899999737739564,
+          0.08250000327825546,
+          0.06710000075399876
+        ],
+        "roughness": 0.6000000238418579,
+        "metalness": 0,
+        "triangles": 168
+      },
+      {
+        "name": "Oathbound • vermilion mouth seam",
+        "color": [
+          0.20899999737739564,
+          0.07040000334382057,
+          0.05500000081956387
+        ],
+        "roughness": 0.7200000286102295,
+        "metalness": 0,
+        "triangles": 104
+      },
+      {
+        "name": "Silver",
+        "color": [
+          1.1,
+          1.1,
+          1.1
+        ],
+        "roughness": 1,
+        "metalness": 1,
+        "triangles": 852
+      },
+      {
+        "name": "soul",
+        "color": [
+          0.07700000032782556,
+          0.7149999737739564,
+          0.9350000262260437
+        ],
+        "roughness": 0.23999999463558197,
+        "metalness": 0.10000000149011612,
+        "triangles": 24
+      },
+      {
+        "name": "soulWhite",
+        "color": [
+          0.4289999842643738,
+          1.1,
+          1.0339999973773957
+        ],
+        "roughness": 0.25,
+        "metalness": 0,
+        "triangles": 24
+      },
+      {
+        "name": "Wayfarer • chestnut leather binding",
+        "color": [
+          0.08362660964182825,
+          0.03721571992198163,
+          0.01941557814202879
+        ],
+        "roughness": 0.7699999809265137,
+        "metalness": 0,
+        "triangles": 1716
+      },
+      {
+        "name": "Wayfarer • deep oxblood woven cloth",
+        "color": [
+          2.1686276697145974,
+          1.8316059392302753,
+          1.7932083146941324
+        ],
+        "roughness": 0.8799999952316284,
+        "metalness": 0,
+        "triangles": 2018
+      },
+      {
+        "name": "Wayfarer • faded flax cloth stitch",
+        "color": [
+          0.585529494089792,
+          0.2729092921506776,
+          0.13090420504876785
+        ],
+        "roughness": 0.9100000262260437,
+        "metalness": 0,
+        "triangles": 1518
+      },
+      {
+        "name": "Wayfarer • faded flax cloth stitch",
+        "color": [
+          0.585529494089792,
+          0.2729092921506776,
+          0.13090420504876785
+        ],
+        "roughness": 0.9100000262260437,
+        "metalness": 0,
+        "triangles": 260
+      },
+      {
+        "name": "Wayfarer • faded flax cloth stitch",
+        "color": [
+          0.585529494089792,
+          0.2729092921506776,
+          0.13090420504876785
+        ],
+        "roughness": 0.9100000262260437,
+        "metalness": 0,
+        "triangles": 260
+      },
+      {
+        "name": "Wayfarer • warm charcoal inner cloth",
+        "color": [
+          0.07590196876316162,
+          0.045790149163083264,
+          0.0412437913181277
+        ],
+        "roughness": 0.9100000262260437,
+        "metalness": 0,
+        "triangles": 2086
+      },
+      {
+        "name": "Wayfarer hand • umber leather stitch",
+        "color": [
+          0.12743102534639916,
+          0.07522326530388025,
+          0.0341714168356155
+        ],
+        "roughness": 0.6899999976158142,
+        "metalness": 0,
+        "triangles": 115
+      },
+      {
+        "name": "Wayfarer hand • umber leather stitch",
+        "color": [
+          0.12743102534639916,
+          0.07522326530388025,
+          0.0341714168356155
+        ],
+        "roughness": 0.6899999976158142,
+        "metalness": 0,
+        "triangles": 116
+      },
+      {
+        "name": "Wine",
+        "color": [
+          2.1686276697145974,
+          1.8316059392302753,
+          1.7932083146941324
+        ],
+        "roughness": 1,
+        "metalness": 1,
+        "triangles": 1685
+      },
+      {
+        "name": "Wine",
+        "color": [
+          2.1686276697145974,
+          1.8316059392302753,
+          1.7932083146941324
+        ],
+        "roughness": 1,
+        "metalness": 1,
+        "triangles": 818
+      },
+      {
+        "name": "Wine",
+        "color": [
+          2.1686276697145974,
+          1.8316059392302753,
+          1.7932083146941324
+        ],
+        "roughness": 1,
+        "metalness": 1,
+        "triangles": 252
+      }
+    ]
+  },
+  "magic_3": {
+    "kit": "magic_3",
+    "geometry": "inspection",
+    "mats": [
+      {
+        "name": "Blackiron",
+        "color": [
+          0.7699592855768489,
+          0.8091619034575608,
+          0.7390755619226571
+        ],
+        "roughness": 0.66,
+        "metalness": 1,
+        "triangles": 943
+      },
+      {
+        "name": "Blackiron",
+        "color": [
+          0.7699592855768489,
+          0.8091619034575608,
+          0.7390755619226571
+        ],
+        "roughness": 0.66,
+        "metalness": 1,
+        "triangles": 939
+      },
+      {
+        "name": "Blackiron",
+        "color": [
+          0.7699592855768489,
+          0.8091619034575608,
+          0.7390755619226571
+        ],
+        "roughness": 0.66,
+        "metalness": 1,
+        "triangles": 1420
+      },
+      {
+        "name": "Blackiron",
+        "color": [
+          0.7699592855768489,
+          0.8091619034575608,
+          0.7390755619226571
+        ],
+        "roughness": 0.66,
+        "metalness": 1,
+        "triangles": 1513
+      },
+      {
+        "name": "Blackiron",
+        "color": [
+          0.7699592855768489,
+          0.8091619034575608,
+          0.7390755619226571
+        ],
+        "roughness": 0.66,
+        "metalness": 1,
+        "triangles": 1515
+      },
+      {
+        "name": "Blackiron",
+        "color": [
+          0.7699592855768489,
+          0.8091619034575608,
+          0.7390755619226571
+        ],
+        "roughness": 0.66,
+        "metalness": 1,
+        "triangles": 3362
+      },
+      {
+        "name": "Blackiron",
+        "color": [
+          0.7699592855768489,
+          0.8091619034575608,
+          0.7390755619226571
+        ],
+        "roughness": 0.66,
+        "metalness": 1,
+        "triangles": 342
+      },
+      {
+        "name": "Blackiron",
+        "color": [
+          0.7699592855768489,
+          0.8091619034575608,
+          0.7390755619226571
+        ],
+        "roughness": 0.66,
+        "metalness": 1,
+        "triangles": 342
+      },
+      {
+        "name": "Blackiron",
+        "color": [
+          0.7699592855768489,
+          0.8091619034575608,
+          0.7390755619226571
+        ],
+        "roughness": 0.66,
+        "metalness": 1,
+        "triangles": 2472
+      },
+      {
+        "name": "Blackiron",
+        "color": [
+          0.7699592855768489,
+          0.8091619034575608,
+          0.7390755619226571
+        ],
+        "roughness": 0.66,
+        "metalness": 1,
+        "triangles": 2495
+      },
+      {
+        "name": "Blackiron",
+        "color": [
+          0.7699592855768489,
+          0.8091619034575608,
+          0.7390755619226571
+        ],
+        "roughness": 0.66,
+        "metalness": 1,
+        "triangles": 617
+      },
+      {
+        "name": "Blackiron",
+        "color": [
+          1.1,
+          1.1,
+          1.1
+        ],
+        "roughness": 1,
+        "metalness": 1,
+        "triangles": 910
+      },
+      {
+        "name": "Boot • charcoal layered sole leather",
+        "color": [
+          0.019967852217061162,
+          0.017398532388012634,
+          0.016335812987056567
+        ],
+        "roughness": 0.9300000071525574,
+        "metalness": 0,
+        "triangles": 202
+      },
+      {
+        "name": "Boot • charcoal layered sole leather",
+        "color": [
+          0.019967852217061162,
+          0.017398532388012634,
+          0.016335812987056567
+        ],
+        "roughness": 0.9300000071525574,
+        "metalness": 0,
+        "triangles": 202
+      },
+      {
+        "name": "Boot • faded tan waxed cloth stitch",
+        "color": [
+          0.22014479973060452,
+          0.1604619416710862,
+          0.08331631392092395
+        ],
+        "roughness": 0.8199999928474426,
+        "metalness": 0,
+        "triangles": 466
+      },
+      {
+        "name": "Boot • faded tan waxed cloth stitch",
+        "color": [
+          0.22014479973060452,
+          0.1604619416710862,
+          0.08331631392092395
+        ],
+        "roughness": 0.8199999928474426,
+        "metalness": 0,
+        "triangles": 474
+      },
+      {
+        "name": "Boot • warm worn welt leather",
+        "color": [
+          0.0626577436945787,
+          0.03479706477602527,
+          0.019305961305824255
+        ],
+        "roughness": 0.8799999952316284,
+        "metalness": 0,
+        "triangles": 1340
+      },
+      {
+        "name": "Boot • warm worn welt leather",
+        "color": [
+          0.0626577436945787,
+          0.03479706477602527,
+          0.019305961305824255
+        ],
+        "roughness": 0.8799999952316284,
+        "metalness": 0,
+        "triangles": 1352
+      },
+      {
+        "name": "Brass",
+        "color": [
+          0.8528,
+          0.8528,
+          0.8528
+        ],
+        "roughness": 0.65,
+        "metalness": 1,
+        "triangles": 324
+      },
+      {
+        "name": "Brass",
+        "color": [
+          0.8528,
+          0.8528,
+          0.8528
+        ],
+        "roughness": 0.65,
+        "metalness": 1,
+        "triangles": 326
+      },
+      {
+        "name": "Brass",
+        "color": [
+          0.8528,
+          0.8528,
+          0.8528
+        ],
+        "roughness": 0.65,
+        "metalness": 1,
+        "triangles": 1110
+      },
+      {
+        "name": "Brass",
+        "color": [
+          1.1,
+          1.1,
+          1.1
+        ],
+        "roughness": 1,
+        "metalness": 1,
+        "triangles": 1342
+      },
+      {
+        "name": "catchlight",
+        "color": [
+          0.9899999737739564,
+          1.0780000209808351,
+          1.1
+        ],
+        "roughness": 0.20000000298023224,
+        "metalness": 0,
+        "triangles": 314
+      },
+      {
+        "name": "Cloth",
+        "color": [
+          0.8467107992517998,
+          1.0697462352993452,
+          0.9576588082565782
+        ],
+        "roughness": 1,
+        "metalness": 1,
+        "triangles": 194
+      },
+      {
+        "name": "Cloth",
+        "color": [
+          0.8467107992517998,
+          1.0697462352993452,
+          0.9576588082565782
+        ],
+        "roughness": 1,
+        "metalness": 1,
+        "triangles": 196
+      },
+      {
+        "name": "Cloth",
+        "color": [
+          1.1,
+          1.1,
+          1.1
+        ],
+        "roughness": 1,
+        "metalness": 1,
+        "triangles": 14960
+      },
+      {
+        "name": "Darkleather",
+        "color": [
+          0.6885466479872158,
+          0.7249388431991086,
+          0.7425369579806304
+        ],
+        "roughness": 1,
+        "metalness": 1,
+        "triangles": 1708
+      },
+      {
+        "name": "Darkleather",
+        "color": [
+          0.6885466479872158,
+          0.7249388431991086,
+          0.7425369579806304
+        ],
+        "roughness": 1,
+        "metalness": 1,
+        "triangles": 1688
+      },
+      {
+        "name": "Darkleather",
+        "color": [
+          0.6885466479872158,
+          0.7249388431991086,
+          0.7425369579806304
+        ],
+        "roughness": 1,
+        "metalness": 1,
+        "triangles": 1527
+      },
+      {
+        "name": "Darkleather",
+        "color": [
+          0.6885466479872158,
+          0.7249388431991086,
+          0.7425369579806304
+        ],
+        "roughness": 1,
+        "metalness": 1,
+        "triangles": 732
+      },
+      {
+        "name": "Darkleather",
+        "color": [
+          0.6885466479872158,
+          0.7249388431991086,
+          0.7425369579806304
+        ],
+        "roughness": 1,
+        "metalness": 1,
+        "triangles": 524
+      },
+      {
+        "name": "Darkleather",
+        "color": [
+          1.1,
+          1.1,
+          1.1
+        ],
+        "roughness": 1,
+        "metalness": 1,
+        "triangles": 9564
+      },
+      {
+        "name": "Darkleather",
+        "color": [
+          1.1,
+          1.1,
+          1.1
+        ],
+        "roughness": 1,
+        "metalness": 1,
+        "triangles": 6286
+      },
+      {
+        "name": "Icecloth",
+        "color": [
+          0.8467107992517998,
+          1.0697462352993452,
+          0.9576588082565782
+        ],
+        "roughness": 1,
+        "metalness": 1,
+        "triangles": 7819
+      },
+      {
+        "name": "Icecloth",
+        "color": [
+          0.8467107992517998,
+          1.0697462352993452,
+          0.9576588082565782
+        ],
+        "roughness": 1,
+        "metalness": 1,
+        "triangles": 818
+      },
+      {
+        "name": "Icecloth",
+        "color": [
+          0.8467107992517998,
+          1.0697462352993452,
+          0.9576588082565782
+        ],
+        "roughness": 1,
+        "metalness": 1,
+        "triangles": 8353
+      },
+      {
+        "name": "Iris • radially painted jade",
+        "color": [
+          0.4083478387028773,
+          0.8059225837935301,
+          2.749005686732935
+        ],
+        "roughness": 1,
+        "metalness": 1,
+        "triangles": 459
+      },
+      {
+        "name": "Leather",
+        "color": [
+          0.6885466479872158,
+          0.7249388431991086,
+          0.7425369579806304
+        ],
+        "roughness": 1,
+        "metalness": 1,
+        "triangles": 104
+      },
+      {
+        "name": "Leather",
+        "color": [
+          0.6885466479872158,
+          0.7249388431991086,
+          0.7425369579806304
+        ],
+        "roughness": 1,
+        "metalness": 1,
+        "triangles": 108
+      },
+      {
+        "name": "Leather",
+        "color": [
+          0.6885466479872158,
+          0.7249388431991086,
+          0.7425369579806304
+        ],
+        "roughness": 1,
+        "metalness": 1,
+        "triangles": 456
+      },
+      {
+        "name": "Oathbound • brow ink",
+        "color": [
+          0.023099999688565732,
+          0.027500000409781934,
+          0.04290000088512898
+        ],
+        "roughness": 0.8299999833106995,
+        "metalness": 0,
+        "triangles": 120
+      },
+      {
+        "name": "Oathbound • charcoal ink hair, directional lacquer",
+        "color": [
+          1.1,
+          1.1,
+          1.1
+        ],
+        "roughness": 0.6600000262260437,
+        "metalness": 0,
+        "triangles": 1304
+      },
+      {
+        "name": "Oathbound • hand-dyed charcoal glove, polished palms",
+        "color": [
+          1.1,
+          1.1,
+          1.1
+        ],
+        "roughness": 0.7300000190734863,
+        "metalness": 0,
+        "triangles": 16712
+      },
+      {
+        "name": "Oathbound • hand-placed complexion",
+        "color": [
+          1.1,
+          1.1,
+          1.1
+        ],
+        "roughness": 0.6899999976158142,
+        "metalness": 0,
+        "triangles": 1576
+      },
+      {
+        "name": "Oathbound • hand-placed complexion",
+        "color": [
+          1.1,
+          1.1,
+          1.1
+        ],
+        "roughness": 0.6899999976158142,
+        "metalness": 0,
+        "triangles": 25727
+      },
+      {
+        "name": "Oathbound • inked lid margin",
+        "color": [
+          0.015400000475347043,
+          0.018700001016259196,
+          0.026400000229477884
+        ],
+        "roughness": 0.699999988079071,
+        "metalness": 0,
+        "triangles": 168
+      },
+      {
+        "name": "Oathbound • muted nasal recess",
+        "color": [
+          0.2639999940991402,
+          0.11330000013113023,
+          0.09350000098347665
+        ],
+        "roughness": 0.7200000286102295,
+        "metalness": 0,
+        "triangles": 22
+      },
+      {
+        "name": "Oathbound • muted nasal recess.001",
+        "color": [
+          0.2639999940991402,
+          0.11330000013113023,
+          0.09350000098347665
+        ],
+        "roughness": 0.7200000286102295,
+        "metalness": 0,
+        "triangles": 22
+      },
+      {
+        "name": "Oathbound • off-white corneal surface",
+        "color": [
+          1.1,
+          1.1,
+          1.1
+        ],
+        "roughness": 0.33000001311302185,
+        "metalness": 0,
+        "triangles": 1276
+      },
+      {
+        "name": "Oathbound • velvety wetline",
+        "color": [
+          0.20899999737739564,
+          0.08250000327825546,
+          0.06710000075399876
+        ],
+        "roughness": 0.6000000238418579,
+        "metalness": 0,
+        "triangles": 168
+      },
+      {
+        "name": "Oathbound • vermilion mouth seam",
+        "color": [
+          0.20899999737739564,
+          0.07040000334382057,
+          0.05500000081956387
+        ],
+        "roughness": 0.7200000286102295,
+        "metalness": 0,
+        "triangles": 104
+      },
+      {
+        "name": "Riftwarden • moonlit silver woven thread",
+        "color": [
+          0.37728005727555997,
+          0.45313066786542633,
+          0.47300834905793987
+        ],
+        "roughness": 0.66,
+        "metalness": 0.11999999731779099,
+        "triangles": 5806
+      },
+      {
+        "name": "Riftwarden • muted lavender woven thread",
+        "color": [
+          0.24959999442100525,
+          0.30159999132156373,
+          0.4472000074386597
+        ],
+        "roughness": 0.800000011920929,
+        "metalness": 0.03999999910593033,
+        "triangles": 1464
+      },
+      {
+        "name": "Silver",
+        "color": [
+          0.7699592855768489,
+          0.8091619034575608,
+          0.7390755619226571
+        ],
+        "roughness": 0.66,
+        "metalness": 1,
+        "triangles": 1337
+      },
+      {
+        "name": "Silver",
+        "color": [
+          0.7699592855768489,
+          0.8091619034575608,
+          0.7390755619226571
+        ],
+        "roughness": 0.66,
+        "metalness": 1,
+        "triangles": 1341
+      },
+      {
+        "name": "Silver",
+        "color": [
+          0.7699592855768489,
+          0.8091619034575608,
+          0.7390755619226571
+        ],
+        "roughness": 0.66,
+        "metalness": 1,
+        "triangles": 3182
+      },
+      {
+        "name": "Silver",
+        "color": [
+          0.7699592855768489,
+          0.8091619034575608,
+          0.7390755619226571
+        ],
+        "roughness": 0.66,
+        "metalness": 1,
+        "triangles": 1458
+      },
+      {
+        "name": "Silver",
+        "color": [
+          0.7699592855768489,
+          0.8091619034575608,
+          0.7390755619226571
+        ],
+        "roughness": 0.66,
+        "metalness": 1,
+        "triangles": 533
+      },
+      {
+        "name": "Silver",
+        "color": [
+          0.7699592855768489,
+          0.8091619034575608,
+          0.7390755619226571
+        ],
+        "roughness": 0.66,
+        "metalness": 1,
+        "triangles": 529
+      },
+      {
+        "name": "Silver",
+        "color": [
+          0.7699592855768489,
+          0.8091619034575608,
+          0.7390755619226571
+        ],
+        "roughness": 0.66,
+        "metalness": 1,
+        "triangles": 4285
+      },
+      {
+        "name": "Silver",
+        "color": [
+          0.7699592855768489,
+          0.8091619034575608,
+          0.7390755619226571
+        ],
+        "roughness": 0.66,
+        "metalness": 1,
+        "triangles": 250
+      },
+      {
+        "name": "Silver",
+        "color": [
+          0.7699592855768489,
+          0.8091619034575608,
+          0.7390755619226571
+        ],
+        "roughness": 0.66,
+        "metalness": 1,
+        "triangles": 250
+      },
+      {
+        "name": "Silver",
+        "color": [
+          0.7699592855768489,
+          0.8091619034575608,
+          0.7390755619226571
+        ],
+        "roughness": 0.66,
+        "metalness": 1,
+        "triangles": 2634
+      },
+      {
+        "name": "Silver",
+        "color": [
+          0.7699592855768489,
+          0.8091619034575608,
+          0.7390755619226571
+        ],
+        "roughness": 0.66,
+        "metalness": 1,
+        "triangles": 2601
+      },
+      {
+        "name": "Silver",
+        "color": [
+          0.7699592855768489,
+          0.8091619034575608,
+          0.7390755619226571
+        ],
+        "roughness": 0.66,
+        "metalness": 1,
+        "triangles": 3313
+      },
+      {
+        "name": "Silver",
+        "color": [
+          1.1,
+          1.1,
+          1.1
+        ],
+        "roughness": 1,
+        "metalness": 1,
+        "triangles": 852
+      },
+      {
+        "name": "soul",
+        "color": [
+          0.07280000030994416,
+          0.6759999752044678,
+          0.8840000247955323
+        ],
+        "roughness": 0.23999999463558197,
+        "metalness": 0.10000000149011612,
+        "triangles": 116
+      },
+      {
+        "name": "soul",
+        "color": [
+          0.07280000030994416,
+          0.6759999752044678,
+          0.8840000247955323
+        ],
+        "roughness": 0.23999999463558197,
+        "metalness": 0.10000000149011612,
+        "triangles": 116
+      },
+      {
+        "name": "soul",
+        "color": [
+          0.07280000030994416,
+          0.6759999752044678,
+          0.8840000247955323
+        ],
+        "roughness": 0.23999999463558197,
+        "metalness": 0.10000000149011612,
+        "triangles": 346
+      },
+      {
+        "name": "soul",
+        "color": [
+          0.07280000030994416,
+          0.6759999752044678,
+          0.8840000247955323
+        ],
+        "roughness": 0.23999999463558197,
+        "metalness": 0.10000000149011612,
+        "triangles": 458
+      },
+      {
+        "name": "soul",
+        "color": [
+          0.07280000030994416,
+          0.6759999752044678,
+          0.8840000247955323
+        ],
+        "roughness": 0.23999999463558197,
+        "metalness": 0.10000000149011612,
+        "triangles": 280
+      },
+      {
+        "name": "soul",
+        "color": [
+          0.07280000030994416,
+          0.6759999752044678,
+          0.8840000247955323
+        ],
+        "roughness": 0.23999999463558197,
+        "metalness": 0.10000000149011612,
+        "triangles": 284
+      },
+      {
+        "name": "soul",
+        "color": [
+          0.07700000032782556,
+          0.7149999737739564,
+          0.9350000262260437
+        ],
+        "roughness": 0.23999999463558197,
+        "metalness": 0.10000000149011612,
+        "triangles": 24
+      },
+      {
+        "name": "soulWhite",
+        "color": [
+          0.4289999842643738,
+          1.1,
+          1.0339999973773957
+        ],
+        "roughness": 0.25,
+        "metalness": 0,
+        "triangles": 24
+      }
+    ]
+  }
+}
