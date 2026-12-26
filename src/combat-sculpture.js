@@ -267,7 +267,7 @@ function d3SculptureHero(spec,combat=false){
      else if(metal&&palette){d3SculptureTint(mat,d3ForgedPaletteColor(palette[0],.46),'#819292',.43);mat.roughness=THREE.MathUtils.clamp(mat.roughness,.27,.66);mat.color.multiplyScalar(.90);}
      else if(palette&&/brass|gold/.test(n)){mat.color.multiplyScalar(.82);mat.roughness=THREE.MathUtils.clamp(mat.roughness+.035,.30,.65);}
     }
-    d3SculptureActorLight(mat,combat,true);mat.color.multiplyScalar(set==='base'||set==='weapons'||!palette?(combat?1.20:1.10):(combat?1.13:1.04));
+    d3SculptureActorLight(mat,combat,true);mat.color.multiplyScalar(set==='base'||set==='weapons'||!palette||/hair|complexion|iris/.test(n)?(combat?1.20:1.10):(combat?1.13:1.04));
     if(set==='weapons')mat.userData.sculptureRest=mat.color.toArray();
    }
    m.material=mat;
