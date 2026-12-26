@@ -1,0 +1,177 @@
+name: Mortuary Vesper staged release
+on:
+  push:
+    branches: [release-studio-12-16-8]
+    paths: ['.github/workflows/mortuary-vesper-release.yml']
+permissions:
+  contents: write
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 42
+    outputs:
+      sha: ${{ steps.publish.outputs.sha }}
+      html_sha: ${{ steps.publish.outputs.html_sha }}
+      zip_sha: ${{ steps.publish.outputs.zip_sha }}
+      online_sha: ${{ steps.publish.outputs.online_sha }}
+    steps:
+      - uses: actions/checkout@v4
+        with: {fetch-depth: 0}
+      - uses: actions/setup-node@v4
+        with: {node-version: '22'}
+      - uses: actions/setup-python@v5
+        with: {python-version: '3.12'}
+      - name: Merge reviewed source over exact Artisan's Vigil
+        run: |
+          git checkout --detach 3cdcc66ac1bd36ec4f4d8165eb0f32c123afc8f3
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git checkout 007cb66ff57f88e56fff4cd664a5282ec1d31d79 -- art/armory/{grip_fit.py,grip_contact_audit.py}
+          git checkout 1c824a9ba708bed061c0aee381bac150b344c75a -- art/crypt/{effigy_finish.py,mortuary_finish.py}
+          git checkout 887ba8bfe01731cb31a9c81a61eb4817d46be45a -- src/combat-sculpture.js tests/adventurer-cel.cjs
+          git checkout a90411cdefc6d84ca069d769969bca41635a9799 -- src/combat-blade-trail.js tests/blade-motion-trails.cjs
+          python - <<'PY'
+          from pathlib import Path
+          p=Path('src/zone-progression.js');s=p.read_text();a='p.attackPose=.38;';assert s.count(a)==2
+          p.write_text(s.replace(a,'p.attackPose=.38;p.attackAimAngle=angle;'))
+          p=Path('src/combat-3d.js');s=p.read_text()
+          for a,b in [("  d.renderer.domElement.classList.remove('hidden');canvas.classList.add('delve-3d-overlay');d.renderer.render(scene,camera);","  d3UpdateBladeTrail(d,paused);\n  d.renderer.domElement.classList.remove('hidden');canvas.classList.add('delve-3d-overlay');d.renderer.render(scene,camera);"),("if(delve3D){delve3D.staticTag='';","if(delve3D){d3ClearBladeTrail(delve3D);delve3D.staticTag='';")]:
+              assert s.count(a)==1,a;s=s.replace(a,b)
+          p.write_text(s)
+          p=Path('scripts/sync-systems.cjs');s=p.read_text();a="'combat-sculpture','combat-camera','combat-haze'].map";assert s.count(a)==1
+          p.write_text(s.replace(a,"'combat-sculpture','combat-camera','combat-haze','combat-blade-trail'].map"))
+          PY
+      - name: Install native Blender and build dependencies
+        run: |
+          sudo apt-get -o Acquire::Retries=2 -o Acquire::http::Timeout=25 -o Acquire::https::Timeout=25 update -qq
+          sudo apt-get -o Acquire::Retries=2 -o Acquire::http::Timeout=25 -o Acquire::https::Timeout=25 install -y blender python3-numpy
+          pip install numpy Pillow
+          npm ci
+      - name: Refine native anatomical contact and cemetery architecture
+        run: |
+          blender -b art/armory/native/Oathbound-Armory.blend -t 4 --python-exit-code 1 -P art/armory/grip_fit.py -- /tmp/Armory-Grip.blend
+          cp /tmp/Armory-Grip.blend art/armory/native/Oathbound-Armory.blend
+          blender -b art/armory/native/Oathbound-Armory.blend -t 4 --python-exit-code 1 -P art/armory/validate_hand_finish.py
+          blender -b art/armory/native/Oathbound-Armory.blend -t 4 --python-exit-code 1 -P art/armory/export_armory.py -- /tmp/hero.glb
+          blender -b art/armory/native/Oathbound-Armory.blend -t 4 --python-exit-code 1 -P art/armory/export_armory.py -- /tmp/heroCombat.glb --combat
+          blender -b art/crypt/native/Blackglass-Architecture.blend -t 4 --python-exit-code 1 -P art/crypt/effigy_finish.py -- /tmp/Effigy.blend
+          blender -b /tmp/Effigy.blend -t 4 --python-exit-code 1 -P art/crypt/mortuary_finish.py -- /tmp/Mortuary.blend
+          cp /tmp/Mortuary.blend art/crypt/native/Blackglass-Architecture.blend
+          blender -b art/crypt/native/Blackglass-Architecture.blend -t 4 --python-exit-code 1 -P art/crypt/export_gallery.py -- /tmp/landmarks.glb
+          python - <<'PY'
+          import json,struct
+          from pathlib import Path
+          old=json.loads(Path('assets/sculpture/manifest.json').read_text())
+          for name in ('hero','heroCombat'):
+              with open('/tmp/'+name+'.glb','rb') as p:
+                  assert p.read(4)==b'glTF';p.read(8);n=struct.unpack('<I',p.read(4))[0];assert p.read(4)==b'JSON';j=json.loads(p.read(n))
+              clips=sorted(a['name'] for a in j['animations']);assert clips==sorted(old[name]['clips'])
+              triangles=sum(j['accessors'][p['indices']]['count']//3 for m in j['meshes'] for p in m['primitives'] if 'indices' in p)
+              assert triangles<old[name]['triangles']*1.12,(name,triangles,old[name]['triangles'])
+              print('NATIVE EXPORT',name,len(clips),'clips',triangles,'triangles, old',old[name]['triangles'])
+          PY
+          python scripts/pack-sculpture.py --add hero /tmp/hero.glb heroCombat /tmp/heroCombat.glb
+          python scripts/compact-sculpture.py hero heroCombat
+          python scripts/merge-static-sculpture.py landmarks /tmp/landmarks.glb arch mausoleum fallen_effigy
+          python scripts/pack-sculpture-streams.py hero heroCombat landmarks
+          python scripts/share-sculpture-images.py
+      - name: Document refined anatomy, mortuary art and blade movement
+        run: |
+          npm version 12.16.8 --no-git-tag-version --ignore-scripts
+          python - <<'PY'
+          from pathlib import Path
+          import json
+          p=Path('README.md');s=p.read_text();a="**Current build: 12.16.7 Blackglass — Artisan's Vigil.**";assert s.count(a)==1
+          s=s.replace(a,'**Current build: 12.16.8 Blackglass — Mortuary Vesper.**')
+          marker="**Artisan's Vigil:**";assert s.count(marker)==1
+          note="""**Mortuary Vesper:** Crypt gates, sepulchres and the fallen funerary effigy have original carved mourning moths, cast bronze sentinel and openwork details, physically fractured stone and aged pigments. The existing adventurer's actual skinned fingers are fitted to sword, polearm and bow grips by measuring their real posed surfaces; all original weapon motion paths and 21 clips are retained. Adventurers use dedicated chromatic cel lighting and a three-quarter resting stance; real target, movement, strike and dash bearings still control combat orientation. Melee attacks leave a short quality-bounded ribbon formed from the actual animated blade surface, disabled when paused or reduced motion is enabled.\n\n"""
+          p.write_text(s.replace(marker,note+marker))
+          p=Path('SCULPTURE_ART.md')
+          p.write_text(p.read_text()+"""
+          ## Mortuary Vesper
+
+          The existing Blackglass-Architecture native master retains the original Crypt modules and adds physically fractured effigy surfaces, weathered pigment, moth heraldry, modeled bronze sentinel capitals and actual openwork. Only arch, mausoleum and fallen_effigy runtime modules are replaced; all other runtime landmark geometry and image bytes are verified unchanged. The Oathbound armory contact refinement measures real evaluated glove surfaces on native handle geometry and applies bounded wrist and digit rotations; individual weapon matrices are preserved at every sampled frame. This improves contact substantially without claiming zero interpenetration; shield bracing and secondary hand contact are still under refinement. Subject lighting and stance are render-only apart from recording the already accepted strike bearing. Blade trails use a capped persistent dynamically updated mesh and never modify collision, damage, reach or enemy telegraphs.
+          """.replace('\n          ','\n'))
+          p=Path('package.json');d=json.loads(p.read_text());d['scripts']['test']+=' && node tests/blade-motion-trails.cjs'
+          p.write_text(json.dumps(d,indent=2)+'\n')
+          PY
+      - name: Build exact editions and validate archive, packing, art and balance
+        run: |
+          npm run build
+          python scripts/package-release.py
+          unzip -t downloads/Idle_or_Dungeoneer_Latest.zip
+          python - <<'PY'
+          from pathlib import Path
+          import zipfile
+          with zipfile.ZipFile('downloads/Idle_or_Dungeoneer_Latest.zip') as z:
+              assert z.read('Idle_or_Dungeoneer/index.html')==Path('index.html').read_bytes()
+          PY
+          NODE_OPTIONS=--max-old-space-size=4096 node tests/shared-sculpture-images.cjs
+          NODE_OPTIONS=--max-old-space-size=4096 node tests/3d-sculpture.cjs
+          node tests/living-atmosphere.cjs
+          node tests/ground-site-frames.cjs
+          node tests/3d-render-budget.cjs
+          node tests/environment-composition.cjs
+          node tests/coherent-lighting.cjs
+          node tests/3d-terrain.cjs
+          node tests/auto-tactics.cjs
+          npm run check:balance
+      - name: Stage only reviewed changes and immutable candidate
+        id: publish
+        run: |
+          git add README.md SCULPTURE_ART.md package.json package-lock.json index.html online.html downloads/Idle_or_Dungeoneer_Latest.zip
+          git add art/armory/{grip_fit.py,grip_contact_audit.py} art/armory/native/Oathbound-Armory.blend art/crypt/{effigy_finish.py,mortuary_finish.py} art/crypt/native/Blackglass-Architecture.blend
+          git add src/{zone-progression.js,combat-3d.js,combat-sculpture.js,combat-blade-trail.js} scripts/sync-systems.cjs tests/{adventurer-cel.cjs,blade-motion-trails.cjs}
+          git add assets/sculpture/{hero,heroCombat,regent,landmarks,foundry,rift,forest,cryptCreatures,grove,guardians,understory}.glb.gz assets/sculpture/{shared-images.bin,manifest.json}
+          git diff --cached --check
+          git diff --cached --stat
+          python - <<'PY'
+          import os,subprocess
+          paths=subprocess.check_output(['git','diff','--cached','--name-only','-z']).decode().split('\0')
+          for p in filter(None,paths):
+              assert os.path.isfile(p) and os.path.getsize(p)<100_000_000,p
+              assert not any(x in p.lower() for x in ['.env','credential','secret','private','save-export','diagnostic']),p
+          PY
+          if git diff --cached --name-only | grep -E '(^|/)\.github/'; then exit 1; fi
+          git commit -m "Blackglass 12.16.8 Mortuary Vesper — native contact, Crypt lore, true blade movement"
+          sha=$(git rev-parse HEAD)
+          git push origin "$sha:refs/heads/mortuary-vesper-candidate-${{ github.run_number }}"
+          echo "sha=$sha" >> "$GITHUB_OUTPUT"
+          echo "html_sha=$(sha256sum index.html | cut -d' ' -f1)" >> "$GITHUB_OUTPUT"
+          echo "zip_sha=$(sha256sum downloads/Idle_or_Dungeoneer_Latest.zip | cut -d' ' -f1)" >> "$GITHUB_OUTPUT"
+          echo "online_sha=$(sha256sum online.html | cut -d' ' -f1)" >> "$GITHUB_OUTPUT"
+  browser:
+    needs: build
+    strategy:
+      fail-fast: false
+      max-parallel: 7
+      matrix:
+        test: [3d-sculpture-browser,3d-wardrobe,bestiary-inspection,online-build,atmospheric-volumes,combat-camera,workshop-paths,auto-battle,delve-vows,delve-travel,zone-depths,gestures,presentation,current-experience,offscreen-threats,blade-motion-trails,adventurer-cel]
+    runs-on: ubuntu-latest
+    timeout-minutes: 16
+    steps:
+      - uses: actions/checkout@v4
+        with: {ref: "${{ needs.build.outputs.sha }}"}
+      - uses: actions/setup-node@v4
+        with: {node-version: '22'}
+      - run: npm ci
+      - run: npx playwright install --with-deps chromium
+      - run: |
+          echo '${{ needs.build.outputs.html_sha }}  index.html' | sha256sum -c -
+          echo '${{ needs.build.outputs.online_sha }}  online.html' | sha256sum -c -
+          echo '${{ needs.build.outputs.zip_sha }}  downloads/Idle_or_Dungeoneer_Latest.zip' | sha256sum -c -
+          export CHROMIUM_PATH="$(node -p "require('playwright').chromium.executablePath()")"
+          mkdir -p test-results
+          ACTOR_REVIEW_DIR=test-results ACTOR_REVIEW_VARIANT=after NODE_OPTIONS=--max-old-space-size=4096 node tests/${{ matrix.test }}.cjs
+  ready:
+    needs: [build,browser]
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with: {ref: "${{ needs.build.outputs.sha }}"}
+      - run: |
+          echo '${{ needs.build.outputs.html_sha }}  index.html' | sha256sum -c -
+          echo '${{ needs.build.outputs.online_sha }}  online.html' | sha256sum -c -
+          echo '${{ needs.build.outputs.zip_sha }}  downloads/Idle_or_Dungeoneer_Latest.zip' | sha256sum -c -
+          unzip -t downloads/Idle_or_Dungeoneer_Latest.zip
+          git push origin "${{ needs.build.outputs.sha }}:refs/heads/mortuary-vesper-ready-${{ github.run_number }}"
