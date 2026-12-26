@@ -117,69 +117,35 @@ face_drift=float(np.max(np.linalg.norm(xyz-old_head_xyz,axis=1)));assert face_dr
 # head-only weight and material carry unchanged; original outer bounds
 # and ear-ring location are retained.
 def ear(o):
- old=o.data;V=np.array([tuple(v.co) for v in old.vertices]);sign=-1 if V[:,0].mean()<0 else 1
+ # Keep the inherited pinna's actual curved attachment and broad
+ # forward-facing rim. Sculpt into its original bowl rather than
+ # replacing it with an independent flattened radial volume. This also
+ # retains the ear-ring registration and every original vertex weight.
+ me=o.data;V=np.array([tuple(v.co) for v in me.vertices]);sign=-1 if V[:,0].mean()<0 else 1
  xlo=float(np.min(V[:,0]*sign));xhi=float(np.max(V[:,0]*sign));ylo,zlo=V[:,1:].min(axis=0);yhi,zhi=V[:,1:].max(axis=0)
  yc=(yhi+ylo)/2;zc=(zhi+zlo)/2;wy=(yhi-ylo)*.5;hz=(zhi-zlo)*.5
- N=44;R=12;vs=[];fs=[];colors=[];uv=[]
- def shape(r,a):
-  u=r*cos(a);v=r*sin(a)
-  # Rounded upper helix and narrower fleshy lobule, with a slight natural
-  # forward lean at the superior root. Keep the original bounding box.
-  u=u*(.94+.06*S(-.68,.38,v))-.045*v
-  v=v*(.993-.018*max(0,-u))
-  return clamp(u,-1,1),clamp(v,-1,1)
- def point(r,a,back):
-  u,v=shape(r,a);y=yc+wy*u;z=zc+hz*v
-  # Posterior antihelix follows a continuous Y-shaped cartilage curve.
-  main=pathdist(u,v,[(.22,-.57),(.30,-.28),(.29,.05),(.15,.28),(-.05,.42),(-.25,.52)])
-  crura=pathdist(u,v,[(.15,.28),(.36,.42),(.30,.66)])
-  helix=G(r,.86,.16)*(.83+.17*S(-.6,.45,v))
-  anti=.13*G(main,0,.15)+.11*G(crura,0,.14)
-  bowl=oval(u,v,-.19,-.08,.31,.34);scapha=G(r,.66,.078)*S(-.42,.50,v)
-  tragus=oval(u,v,-.57,-.08,.16,.20)
-  antitragus=oval(u,v,.29,-.46,.17,.15)
-  lobe=oval(u,v,-.08,-.76,.46,.27)
-  if back:depth=.04+.29*r**1.45
-  else:depth=.46+.41*helix+anti-.15*bowl-.043*scapha+.19*tragus+.14*antitragus+.17*lobe
-  if not back:depth=max(depth,.04+.29*r**1.45+.14)
-  depth=clamp(depth,.025,.99);x=sign*(xlo+(xhi-xlo)*depth)
-  warm=.040*helix+.028*lobe+.022*tragus
-  shade=.042*bowl+.013*scapha
-  color=(.485+warm-shade,.298+warm*.24-shade*.72,.235+warm*.19-shade*.55,1)
-  return (x,y,z),color,((u+1)*.5,(v+1)*.5)
- for back in (False,True):
-  q,c,t=point(0,0,back);vs.append(q);colors.append(c);uv.append(t)
-  for j in range(1,R+1):
-   for i in range(N):
-    q,c,t=point(j/R,i*2*pi/N,back);vs.append(q);colors.append(c);uv.append(t)
- S0=1+R*N
- for back in (False,True):
-  off=S0 if back else 0
-  for i in range(N):
-   a=off+1+i;b=off+1+(i+1)%N;fs.append((off,a,b) if not back else (off,b,a))
-  for j in range(R-1):
-   for i in range(N):
-    a=off+1+j*N+i;b=off+1+j*N+(i+1)%N;fs.append((a,b,b+N,a+N) if not back else (a,a+N,b+N,b))
- for i in range(N):
-  a=1+(R-1)*N+i;b=1+(R-1)*N+(i+1)%N;fs.append((a,b,b+S0,a+S0))
- me=bpy.data.meshes.new(o.name+' • continuous cartilage')
- me.from_pydata(vs,[],fs);me.update()
- bm=bmesh.new();bm.from_mesh(me);bmesh.ops.recalc_face_normals(bm,faces=list(bm.faces));assert all(e.is_manifold for e in bm.edges),o.name;bm.to_mesh(me);bm.free();me.update()
- me.materials.append(old.materials[0])
- lay=me.uv_layers.new(name='UVMap')
- for p in me.polygons:
-  p.use_smooth=True
-  for li in p.loop_indices:lay.data[li].uv=uv[me.loops[li].vertex_index]
- ca=me.color_attributes.new(name='Pigment',type='FLOAT_COLOR',domain='POINT')
- ca.data.foreach_set('color',np.asarray(colors,dtype=np.float32).reshape(-1));me.color_attributes.active_color=ca
- o.data=me
- for g in list(o.vertex_groups):o.vertex_groups.remove(g)
- grp=o.vertex_groups.new(name='head');grp.add(list(range(len(vs))),1,'REPLACE')
- if old.users==0:bpy.data.meshes.remove(old)
- o['cartilage_finish']='closed native pinna with helix, antihelix/crura, conchal bowl, tragus and lobule'
- n=np.array(vs);oldext=np.stack((V.min(axis=0),V.max(axis=0)));newext=np.stack((n.min(axis=0),n.max(axis=0)))
- assert np.max(np.abs(newext-oldext))<.006,(o.name,oldext,newext)
- print('NATIVE PINNA SCULPT',o.name,len(vs),len(fs),newext.tolist(),flush=True)
+ pigment=me.color_attributes.get('Pigment');assert pigment and pigment.domain=='POINT'
+ w0=[tuple((g.group,g.weight) for g in v.groups) for v in me.vertices]
+ for vv in me.vertices:
+  x,y,z=V[vv.index];u=(y-yc)/wy;v=(z-zc)/hz;r=math.hypot(u,v)
+  # All relief returns to zero at the original outer rim and root.
+  attach=S(.06,.30,(x*sign-xlo)/(xhi-xlo))
+  fade=(1-S(.70,.93,r))*attach
+  main=pathdist(u,v,[(.17,-.46),(.27,-.23),(.25,.08),(.10,.26),(-.12,.43)])
+  crura=pathdist(u,v,[(.10,.26),(.28,.37),(.25,.57)])
+  tragus=oval(u,v,-.51,-.11,.16,.22)
+  concha=oval(u,v,-.17,-.07,.30,.35)
+  anti=.00145*G(main,0,.14)+.00095*G(crura,0,.14)+.00105*tragus-.00067*concha
+  vv.co.x+=sign*anti*fade
+  c=np.array(pigment.data[vv.index].color)
+  c[:3]+=np.array([.017,.011,.010])*(G(main,0,.15)+.60*G(crura,0,.15))*fade
+  c[:3]-=np.array([.022,.015,.012])*concha*fade
+  pigment.data[vv.index].color=np.clip(c,.004,1)
+ me.update()
+ assert w0==[tuple((g.group,g.weight) for g in v.groups) for v in me.vertices]
+ assert max((Vector(V[v.index])-v.co).length for v in me.vertices)<.003
+ o['cartilage_finish']='retained original outer pinna and fitted sculpted antihelix, crura, tragus and conchal bowl'
+ print('NATIVE PINNA SCULPT',o.name,len(me.vertices),len(me.polygons),'original topology and weights retained',flush=True)
 ears=[o for o in head_parts if o.name.startswith('Pinna')];assert len(ears)==2
 for o in ears:ear(o)
 # Put the pigment on the actual iris/cornea surface so the color survives
@@ -297,5 +263,5 @@ scene.frame_set(oldframe)
 for t,m in tracks:t.mute=m
 bpy.context.view_layer.update()
 print('NATIVE ANATOMY FINISH',json.dumps({'headVertices':len(head.data.vertices),'headTopologyUnchanged':True,'headWeightsUnchanged':True,'maxHeadContourShift':face_drift,'ears':len(ears),'hairSurfaces':len(hair),'boneRestDrift':drift,'boneCount':len(bone_rest)}),flush=True)
-scene['cartilage_finish']='Original closed anatomical pinna cartilage; coherent fitted facial planes, actual shaded sclera and retained original iris texture; shaped existing hair lock roots and stubble taper; all original rig controls retained.'
+scene['cartilage_finish']='Original pinna attachment and geometry refined with anatomical cartilage detail; coherent fitted facial planes, actual shaded sclera and retained original iris texture; shaped existing hair lock roots and stubble taper; all original rig controls retained.'
 bpy.ops.wm.save_as_mainfile(filepath=sys.argv[sys.argv.index('--')+1],compress=True)
