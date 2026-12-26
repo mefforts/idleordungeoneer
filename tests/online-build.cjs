@@ -1,6 +1,6 @@
 const fs=require('node:fs'),path=require('node:path'),http=require('node:http'),assert=require('node:assert/strict'),{chromium}=require('playwright');
 const root=path.resolve(__dirname,'..'),online=fs.readFileSync(path.join(root,'online.html'),'utf8'),standalone=fs.readFileSync(path.join(root,'index.html'));
-assert(online.length<standalone.length*.72);
+assert(online.length<standalone.length*.72);fs.mkdirSync(path.join(root,'test-results'),{recursive:true});
 function fixture(){window.__onlineTest={
  async setup(){data.combatView3D=true;data.sculptureDetail=true;data.reducedMotion=true;closeDrawer();hideOverlay();game.scene='combat';game.status='running';game.manualPaused=true;game.menuPaused=true;data.floor=1;data.cleared=0;normalizeZone();resetRun();setScene('combat',false);render();
  await Promise.all(['heroCombat','grove','forest','understory'].map(k=>d3SculptureRequest(k)));
