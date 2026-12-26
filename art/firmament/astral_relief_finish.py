@@ -149,7 +149,7 @@ def chisel(root,prefix,kind):
   hi=Vector([max(v.co[i] for v in me.vertices) for i in range(3)])
   center=(lo+hi)*.5;half=(hi-lo)*.5;assert min(half)>.002
   bm=bmesh.new();bm.from_mesh(me);bmesh.ops.triangulate(bm,faces=list(bm.faces))
-  bmesh.ops.subdivide_edges(bm,edges=list(bm.edges),cuts=4,use_grid_fill=True)
+  bmesh.ops.subdivide_edges(bm,edges=list(bm.edges),cuts=2 if kind=='dial' else 3,use_grid_fill=True)
   bmesh.ops.triangulate(bm,faces=list(bm.faces));bm.normal_update()
   pigment=bm.verts.layers.float_color.get('Pigment') or bm.verts.layers.float_color.new('Pigment')
   phase=index*2.3999+.7;side=-1 if index%2 else 1
