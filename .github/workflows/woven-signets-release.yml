@@ -27,7 +27,7 @@ jobs:
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git cherry-pick --no-commit dcba981ab167e9bd5ffbec4693fc50553d2f7035 62971d1e8875ad9cad28d63da1abdd9577ac3162 4d4c38070f4819607eda8874cd501aeff21f0659 ba0db0b621f99a66d0020023ca63e8771511c5b4 ff5c01bae2c22d1ee06bc1642e251b234b9658db 88dae691503e24c0688ca2c2242cc4ad9e084cf3
           git cherry-pick --no-commit 6097a44080a6b204bc4d9669f0e6d5e29c24e88f 2d4cf57b8458410fdfe0d99c859f7865a3ab3b03 4e4a3540c75045827e817c8b09b899098eda83f9
-          git checkout eb2233098c97945b265c722757359c5897bd2f78 -- art/armory/{contact_sheet.py,plate_refine.py,tailoring_refine.py,validate_tailoring.py,export_armory.py}
+          git checkout 78d38eccf21546c20cb0a1b3dd9c0d3381e9d9ba -- art/armory/{contact_sheet.py,plate_refine.py,tailoring_refine.py,validate_tailoring.py,export_armory.py}
       - name: Install native Blender and packing dependencies
         run: |
           sudo apt-get update -qq
