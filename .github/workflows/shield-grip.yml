@@ -1,0 +1,26 @@
+name: Native shield handle and fist fit review
+on:
+  push:
+    branches: [studio-shield-grip]
+    paths: ['.github/workflows/shield-grip.yml']
+permissions:
+  contents: write
+jobs:
+  native:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+      - run: |
+          sudo apt-get -o Acquire::Retries=2 -o Acquire::http::Timeout=25 -o Acquire::https::Timeout=25 update -qq
+          sudo apt-get -o Acquire::Retries=2 -o Acquire::http::Timeout=25 -o Acquire::https::Timeout=25 install -y blender python3-numpy
+      - run: |
+          blender -b art/armory/native/Oathbound-Armory.blend -t 4 --python-exit-code 1 -P art/armory/shield_grip.py -- /tmp/Shield-Grip.blend
+          blender -b /tmp/Shield-Grip.blend -t 4 --python-exit-code 1 -P art/armory/shield_grip_review.py -- art/studio-shield-grip
+          blender -b /tmp/Shield-Grip.blend -t 4 --python-exit-code 1 -P art/armory/validate_hand_finish.py
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add art/studio-shield-grip/*.jpg
+          git diff --cached --check
+          git commit -m "Native shield handle, actual fist contact and posed review"
+          git push origin HEAD:refs/heads/shield-grip-review-1
