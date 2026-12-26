@@ -36,7 +36,10 @@ def export_gallery(roots,out):
    bpy.context.view_layer.objects.active=doubles[0]
    if len(doubles)>1:bpy.ops.object.join()
    ob=bpy.context.object;ob.name='rift_'+key+'_'+lod;ob['sculpture_lod']=lod
-   if lod=='far':
+   if lod=='far' or key in ('astral_obelisk','star_dais','broken_bridge'):
+    # Evaluated bevels contain split boundary vertices. Weld physical
+    # seams before decimating the revised near mesh too, or disconnected
+    # subdivided faces defeat the fixed mobile triangle budget.
     bm=bmesh.new();bm.from_mesh(ob.data);bmesh.ops.remove_doubles(bm,verts=list(bm.verts),dist=.000025);bmesh.ops.dissolve_degenerate(bm,edges=list(bm.edges),dist=.000013);bm.to_mesh(ob.data);bm.free();ob.data.update()
    ob.data.calc_loop_triangles();n=len(ob.data.loop_triangles)
    limit=limits.get(key,{'rift_cover_0':300,'rift_cover_1':310,'rift_cover_2':240,'rift_cover_3':290,'rift_cover_4':300,'rift_cover_5':300}.get(key,500))
