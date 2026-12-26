@@ -1,0 +1,33 @@
+name: Site-authored ground architecture review
+on:
+  push:
+    branches: [experiment-authored-ground-sites]
+    paths: ['.github/workflows/ground-site-review.yml','src/environment-composition.js','src/combat-environment-3d.js','src/combat-3d.js','tests/ground-site-frames.cjs']
+permissions:
+  contents: write
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    timeout-minutes: 22
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: {node-version: '22'}
+      - run: npm ci
+      - run: npm run build
+      - run: node tests/ground-site-frames.cjs && node tests/environment-composition.cjs && node tests/3d-terrain.cjs && npm run check:balance
+      - run: npx playwright install --with-deps chromium
+      - name: Real detailed world renderer and mobile approaches
+        run: |
+          export CHROMIUM_PATH="$(node -p "require('playwright').chromium.executablePath()")"
+          NODE_OPTIONS=--max-old-space-size=4096 node tests/3d-sculpture-browser.cjs
+      - name: Publish actual approach screenshots for visual review
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          mkdir -p art/studio-ground-review
+          cp test-results/blackglass-approach-{0,1,2,3}-{1,2,3}.png art/studio-ground-review/
+          git add art/studio-ground-review/blackglass-approach-{0,1,2,3}-{1,2,3}.png
+          git diff --cached --check
+          git commit -m "Actual site-ground architecture review screenshots"
+          git push origin HEAD:refs/heads/site-ground-review-${{ github.run_number }}
