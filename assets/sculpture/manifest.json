@@ -306,13 +306,13 @@
     "sharedImageCount": 6
   },
   "foundry": {
-    "sourceSha256": "1a29f7f8b6d7777911a20e97fb5bda257d5a7c33cd195ae232fe704b159c1d9b",
-    "sha256": "aef28d053aa560bf6224e9a64926700c6549d33027735c148dc6128ffdf65e46",
-    "bytes": 5123088,
-    "glbBytes": 13815408,
+    "sourceSha256": "b56ef01cc77736c76e6c5a9bdcef7d6537ec97ae3125b709d5fa1df89095c46a",
+    "sha256": "deb1b9a44eb97a4dd817a8566a1b68dde86cc41e8a6fd69cd972d63f14c6151e",
+    "bytes": 5427152,
+    "glbBytes": 14762696,
     "images": 33,
     "clips": [],
-    "triangles": 134426,
+    "triangles": 134391,
     "precision": {
       "fixedGrid": {
         "POSITION": 16384,
@@ -320,7 +320,7 @@
         "TANGENT": 2048,
         "TEXCOORD": 8192
       },
-      "scalarCount": 1835608,
+      "scalarCount": 2006272,
       "maxError": {
         "POSITION": 3.0517578125e-05,
         "NORMAL": 0.000244140625,
@@ -329,13 +329,16 @@
       }
     },
     "moduleRefinement": {
-      "priorRuntimeSha256": "e28c8d15e95d8f5af2f6faaf92776e1d5780fee424a73a2e793e7e00523d22ac",
-      "nativeExportSha256": "30ce8e1b7bc1828157805a1a691e3052257ded492911a8aacf7d1f0ba391fb61",
+      "priorRuntimeSha256": "7bdc641a76417420feed3ba55a06c95998dda4c94281e170cf21cf3d6f8590c3",
+      "nativeExportSha256": "ac499332ee77c4d95b549affc964cb5a3abae7bb2109f98af0c7b0057680b5ed",
       "modules": [
-        "iron_furnace"
+        "foundry_arch",
+        "foundry_wall",
+        "coal_cart",
+        "ember_monolith"
       ]
     },
-    "restoredSha256": "7bdc641a76417420feed3ba55a06c95998dda4c94281e170cf21cf3d6f8590c3",
+    "restoredSha256": "2d88f443d4de0ba3ef75821fd7d4c0b875c6c6fe5da2c53e0eda4a1e27e8f2ec",
     "streamPacking": "BGL2"
   },
   "rift": {
