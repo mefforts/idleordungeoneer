@@ -1,0 +1,145 @@
+name: Blackglass 12.19.5 Soulglass staged release
+on:
+  push:
+    branches: [release-studio-12-19-5]
+    paths: ['.github/workflows/soulglass-release.yml']
+permissions:
+  contents: write
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 35
+    outputs:
+      sha: ${{ steps.publish.outputs.sha }}
+      html_sha: ${{ steps.publish.outputs.html_sha }}
+      zip_sha: ${{ steps.publish.outputs.zip_sha }}
+      online_sha: ${{ steps.publish.outputs.online_sha }}
+    steps:
+      - uses: actions/checkout@v4
+        with: {fetch-depth: 1}
+      - uses: actions/setup-node@v4
+        with: {node-version: '22'}
+      - uses: actions/setup-python@v5
+        with: {python-version: '3.12'}
+      - run: python -m pip install numpy Pillow
+      - name: Integrate original Soulglass native sculpt refinements
+        run: |
+          git fetch --depth=1 --no-tags origin 5c5f95a46ccf6e638ad4315037b34db05b58d2e1 4345c9b617ab5a6d10054d8973d12cf1b486080b b3cea6bf3dab0fd100f70bb5f7a41717d7121724 284740ef8c9b10d428ab802d60902e164fce5aee
+          git checkout --detach 5c5f95a46ccf6e638ad4315037b34db05b58d2e1
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git checkout 4345c9b617ab5a6d10054d8973d12cf1b486080b -- art/armory/{fractured_staff.py,fractured_staff_review.py,review-fractured-staff,native/Oathbound-Armory.blend}
+          git checkout b3cea6bf3dab0fd100f70bb5f7a41717d7121724 -- art/overgrowth/{moss_beetle_chitin.py,review_moss_beetle_chitin.py,native/Overgrowth-Bestiary.blend,review-moss-beetle-chitin}
+          git checkout 284740ef8c9b10d428ab802d60902e164fce5aee -- art/crypt/{wraithwood_refine.py,review_wraithwood.py,native/Blackglass-Architecture.blend,review-wraithwood}
+          python scripts/merge-reviewed-catalogs.py hero=4345c9b617ab5a6d10054d8973d12cf1b486080b heroCombat=4345c9b617ab5a6d10054d8973d12cf1b486080b forest=b3cea6bf3dab0fd100f70bb5f7a41717d7121724 landmarks=284740ef8c9b10d428ab802d60902e164fce5aee
+          python - <<'PY'
+          import json,subprocess
+          from pathlib import Path
+          def manifest(ref):return json.loads(subprocess.check_output(['git','show',ref+':assets/sculpture/manifest.json']))
+          prior=manifest('5c5f95a46ccf6e638ad4315037b34db05b58d2e1');h=manifest('4345c9b617ab5a6d10054d8973d12cf1b486080b')
+          reviews={'hero':h,'heroCombat':h,'forest':manifest('b3cea6bf3dab0fd100f70bb5f7a41717d7121724'),'landmarks':manifest('284740ef8c9b10d428ab802d60902e164fce5aee')}
+          b=json.loads(Path('assets/sculpture/manifest.json').read_text());assert prior.keys()==b.keys()
+          for k in prior:
+              assert b[k]['restoredSha256']==(reviews[k][k]['restoredSha256'] if k in reviews else prior[k]['restoredSha256']),k
+          a=json.loads(Path('art/armory/review-fractured-staff/audit.json').read_text())
+          assert a['originalTipLengthExact'] and a['originalTopologyUVWeightsExact'] and a['bones']==213 and a['newClosedParts']==12 and a['otherMeshesExact']>=1654 and a['newWidth']>a['oldWidth']*1.22
+          h0=json.loads(Path('art/armory/review-strand-gaze/audit.json').read_text());assert h0['newClosedStrands']==6 and h0['bones']==213
+          a=json.loads(Path('art/overgrowth/review-moss-beetle-chitin/audit.json').read_text())
+          assert a['sculptedElytronVertices']==2372 and a['otherCreaturesExact']==5 and a['originalWeightsUVTopologyExact']
+          a=json.loads(Path('art/crypt/review-wraithwood/audit.json').read_text())
+          assert a['sculptedOriginalVertices']==28676 and a['originalNativeParts']==60 and a['otherLandmarksExact']==18 and a['originalTopologyUVMaterialSlotsExact'] and a['originalFloorExact']
+          PY
+      - name: Document the original native Soulglass refinement
+        run: |
+          npm version 12.19.5 --no-git-tag-version --ignore-scripts
+          python - <<'PY'
+          from pathlib import Path
+          p=Path('README.md');s=p.read_text();a='**Current build: 12.19.4 Blackglass — Emberlight.**';assert s.count(a)==1
+          s=s.replace(a,'**Current build: 12.19.5 Blackglass — Soulglass.**')
+          a='**Emberlight:**';assert s.count(a)==1
+          note='**Soulglass:** The original modular soulglass staff has a 38% broader sculpted crescent, twelve fitted closed metalwork details and restrained colored glass. Its tip length, grip and shaft meshes, 213-bone armature and 21 clips remain intact on the same native adventurer master as Emberlight. The existing Moss Beetle gains carved jade wing cases, joint-connected chitin, dark earthy crevices and a more organic silhouette. Existing Wraithwood trunks, branches and roots gain directional native sculpted bark grain and split sapwood across 28,676 vertices; ground alignment and all other landmarks remain exact. No new asset families, combat balance or idle speed changes.'
+          p.write_text(s.replace(a,note+'\n\n'+a))
+          p=Path('SCULPTURE_ART.md');s=p.read_text()
+          p.write_text(s+'\n\n## Soulglass\n\nThe revised original staff master and fixed-view before/after renders are retained with the source Blender audit. The Moss Beetle and Wraithwood original-mesh passes preserve their original topology, rig weights where present, UV maps and scene footprint; each has its native source, sculpt and render script, and fixed-view native review audit retained alongside the original assets.\n')
+          PY
+          npm ci
+      - name: Rebuild exact standalone and online editions and verify the archive
+        run: |
+          npm run build
+          python scripts/package-release.py
+          unzip -t downloads/Idle_or_Dungeoneer_Latest.zip
+          python - <<'PY'
+          from pathlib import Path
+          import zipfile
+          with zipfile.ZipFile('downloads/Idle_or_Dungeoneer_Latest.zip') as z:
+              assert z.read('Idle_or_Dungeoneer/index.html')==Path('index.html').read_bytes()
+          PY
+          NODE_OPTIONS=--max-old-space-size=4096 node tests/shared-sculpture-images.cjs
+          NODE_OPTIONS=--max-old-space-size=4096 node tests/3d-sculpture.cjs
+          node tests/3d-render-budget.cjs
+          node tests/living-atmosphere.cjs
+          node tests/ground-site-frames.cjs
+          node tests/environment-composition.cjs
+          node tests/auto-tactics.cjs
+          npm run check:balance
+      - name: Stage exact reviewed Soulglass release
+        id: publish
+        run: |
+          git add README.md SCULPTURE_ART.md package.json package-lock.json index.html online.html downloads/Idle_or_Dungeoneer_Latest.zip assets/sculpture
+          git add art/armory/{fractured_staff.py,fractured_staff_review.py,review-fractured-staff,native/Oathbound-Armory.blend} art/overgrowth/{moss_beetle_chitin.py,review_moss_beetle_chitin.py,native/Overgrowth-Bestiary.blend,review-moss-beetle-chitin} art/crypt/{wraithwood_refine.py,review_wraithwood.py,native/Blackglass-Architecture.blend,review-wraithwood}
+          git diff --cached --check
+          git diff --cached --stat
+          python - <<'PY'
+          import os,subprocess
+          paths=subprocess.check_output(['git','diff','--cached','--name-only','-z']).decode().split('\0')
+          for p in filter(None,paths):
+              assert os.path.isfile(p) and os.path.getsize(p)<100_000_000,p
+              assert not any(x in p.lower() for x in ['.env','credential','secret','private','save-export','diagnostic']),p
+          PY
+          git commit -m "Blackglass 12.19.5 Soulglass — original native staff and sculptural surface polish"
+          sha=$(git rev-parse HEAD)
+          git push origin "$sha:refs/heads/soulglass-release-candidate-${{ github.run_number }}"
+          echo "sha=$sha" >> "$GITHUB_OUTPUT"
+          echo "html_sha=$(sha256sum index.html | cut -d' ' -f1)" >> "$GITHUB_OUTPUT"
+          echo "zip_sha=$(sha256sum downloads/Idle_or_Dungeoneer_Latest.zip | cut -d' ' -f1)" >> "$GITHUB_OUTPUT"
+          echo "online_sha=$(sha256sum online.html | cut -d' ' -f1)" >> "$GITHUB_OUTPUT"
+  browser:
+    needs: build
+    strategy:
+      fail-fast: false
+      max-parallel: 7
+      matrix:
+        test: [3d-sculpture-browser,3d-wardrobe,bestiary-inspection,online-build,atmospheric-volumes,combat-camera,workshop-paths,auto-battle,delve-vows,delve-travel,zone-depths,gestures,presentation,current-experience,offscreen-threats,blade-motion-trails,adventurer-cel,weapon-forms,terrain-patina,hero-grounded-gait,auto-retry-learning,ember-bestiary,adaptive-framing,organic-motion,native-gestures,rift-bestiary,forged-material,inspection-orbit,native-proportions,native-impact,native-architecture,native-fixture-light,native-contact]
+    runs-on: ubuntu-latest
+    timeout-minutes: 16
+    steps:
+      - uses: actions/checkout@v4
+        with: {ref: "${{ needs.build.outputs.sha }}"}
+      - uses: actions/setup-node@v4
+        with: {node-version: '22'}
+      - run: npm ci
+      - run: npx playwright install --with-deps chromium
+      - run: |
+          echo '${{ needs.build.outputs.html_sha }}  index.html' | sha256sum -c -
+          echo '${{ needs.build.outputs.online_sha }}  online.html' | sha256sum -c -
+          echo '${{ needs.build.outputs.zip_sha }}  downloads/Idle_or_Dungeoneer_Latest.zip' | sha256sum -c -
+          export CHROMIUM_PATH="$(node -p "require('playwright').chromium.executablePath()")"
+          mkdir -p test-results
+          ACTOR_REVIEW_DIR=test-results ACTOR_REVIEW_VARIANT=after NODE_OPTIONS=--max-old-space-size=4096 node tests/${{ matrix.test }}.cjs
+      - uses: actions/upload-artifact@v4
+        if: always() && (matrix.test == 'adaptive-framing' || matrix.test == 'ember-bestiary' || matrix.test == '3d-sculpture-browser')
+        with:
+          name: soulglass-${{ matrix.test }}
+          path: test-results/
+          if-no-files-found: ignore
+  ready:
+    needs: [build,browser]
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - run: |
+          echo "The native build, archive equality check and all 33 independently hash-verified browser groups passed."
+          echo "Candidate: ${{ needs.build.outputs.sha }}"
+          echo "Standalone SHA-256: ${{ needs.build.outputs.html_sha }}"
+          echo "Online SHA-256: ${{ needs.build.outputs.online_sha }}"
+          echo "Archive SHA-256: ${{ needs.build.outputs.zip_sha }}"
