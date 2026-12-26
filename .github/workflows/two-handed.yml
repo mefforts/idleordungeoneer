@@ -2,7 +2,7 @@ name: Actual secondary grip anatomical audit
 on:
   push:
     branches: [studio-two-handed]
-    paths: ['.github/workflows/two-handed.yml']
+    paths: ['.github/workflows/two-handed.yml','art/armory/twohand_fit.py','art/armory/twohand_audit.py']
 permissions:
   contents: read
 jobs:
