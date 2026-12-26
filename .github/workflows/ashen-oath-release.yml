@@ -1,0 +1,150 @@
+name: Blackglass 12.19.2 Ashen Oath staged release
+on:
+  push:
+    branches: [release-studio-12-19-2]
+    paths: ['.github/workflows/ashen-oath-release.yml']
+permissions:
+  contents: write
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 35
+    outputs:
+      sha: ${{ steps.publish.outputs.sha }}
+      html_sha: ${{ steps.publish.outputs.html_sha }}
+      zip_sha: ${{ steps.publish.outputs.zip_sha }}
+      online_sha: ${{ steps.publish.outputs.online_sha }}
+    steps:
+      - uses: actions/checkout@v4
+        with: {fetch-depth: 0}
+      - uses: actions/setup-node@v4
+        with: {node-version: '22'}
+      - uses: actions/setup-python@v5
+        with: {python-version: '3.12'}
+      - run: python -m pip install numpy Pillow
+      - name: Integrate verified original native armory, Imp and inspection angle
+        run: |
+          git checkout --detach 88653bef5ce3e91d971bb27d4e00b2bbd6f27e16
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git checkout 65a951843c2b4f3245b7731323499e198882a1cc -- art/armory/{waist_lattice.py,waist_lattice_review.py,shield_couture.py,shield_couture_review.py,native/Oathbound-Armory.blend,review-waist-lattice,review-shield-couture}
+          git checkout 56086088043b32acf1909bb83c054c101e7b3d20 -- art/ember-bestiary/code/{ash_imp_finish.py,review_ash_imp_finish.py,export_bestiary.py} art/ember-bestiary/{native,review-ash-imp-finish}
+          git checkout 46729dea95b12b89951aadf72cfbb4579da4cc5f -- art/review-mobile/inspection-orbit tests/inspection-orbit.cjs
+          git diff 161f59a39b0d2adaca1d97f3254645221796d730 46729dea95b12b89951aadf72cfbb4579da4cc5f -- src/combat-sculpture.js | git apply -3
+          python scripts/merge-reviewed-catalogs.py hero=65a951843c2b4f3245b7731323499e198882a1cc heroCombat=65a951843c2b4f3245b7731323499e198882a1cc emberCreatures=56086088043b32acf1909bb83c054c101e7b3d20
+          python - <<'PY'
+          import json,subprocess
+          from pathlib import Path
+          def manifest(ref):return json.loads(subprocess.check_output(['git','show',ref+':assets/sculpture/manifest.json']))
+          a=manifest('88653bef5ce3e91d971bb27d4e00b2bbd6f27e16');h=manifest('65a951843c2b4f3245b7731323499e198882a1cc');e=manifest('56086088043b32acf1909bb83c054c101e7b3d20')
+          b=json.loads(Path('assets/sculpture/manifest.json').read_text())
+          assert a.keys()==b.keys()
+          for k in a:
+              assert b[k]['restoredSha256']==(h[k]['restoredSha256'] if k in ('hero','heroCombat') else e[k]['restoredSha256'] if k=='emberCreatures' else a[k]['restoredSha256']),k
+          w=json.loads(Path('art/armory/review-waist-lattice/audit.json').read_text())
+          assert w['lattice']['boneCount']==213 and w['lattice']['newCenterControls']==20 and w['lattice']['originalUVTopologyExact']
+          assert sum(q['samples'] for q in w['after'])==121044 and not any(q['inside'] or q['deep'] for q in w['after'])
+          s=json.loads(Path('art/armory/review-shield-couture/audit.json').read_text())
+          assert s['boneCount']==213 and s['gripAndHarnessExact'] and s['newParts']==10
+          i=json.loads(Path('art/ember-bestiary/review-ash-imp-finish/audit.json').read_text())
+          assert i['otherCreaturesExact']==5 and i['originalSkinWeightsUVTopologyExact'] and i['originalGroundMinExact']
+          c=Path('src/combat-sculpture.js').read_text()
+          assert 'd3InspectOrbitChoice' in c and 'd3ForgedPaletteColor' in c and 'riftCreatures' in c
+          PY
+      - name: Document retained modular armory and native original creature sculpt
+        run: |
+          npm version 12.19.2 --no-git-tag-version --ignore-scripts
+          python - <<'PY'
+          from pathlib import Path
+          p=Path('README.md');s=p.read_text();a='**Current build: 12.19.1 Blackglass — Forged Court.**';assert s.count(a)==1
+          s=s.replace(a,'**Current build: 12.19.2 Blackglass — Ashen Oath.**')
+          s=s.replace(chr(92)+'n'+chr(92)+'n','\n\n')
+          a='**Forged Court:**';assert s.count(a)==1
+          note='**Ashen Oath:** The existing Oathbound and Riftwarden waist cloth has twenty additional physical center-line tailoring controls, with independently shaped pleats and hem curves across all 21 original clips. All previous body and weapon poses are exact; zero intersections were detected across 121,044 sampled contacts. The original shield gains a new sculpted and engraved fractured spear and paired pinion heraldry, with the original fitted grip and wrist harness exactly retained. The original Ash Imp receives a refined native porcelain mask, ear cartilage contours, horn ridges, anatomically weighted digit detailing and cloth finish, with the other five Embervault sculptures preserved. Equipment inspection automatically chooses a face-clearing angle from actual visible weapon geometry; the player remains free to rotate manually. Combat statistics, progression and idle speed are unchanged.'
+          p.write_text(s.replace(a,note+'\n\n'+a))
+          p=Path('SCULPTURE_ART.md');s=p.read_text().replace(chr(92)+'n'+chr(92)+'n','\n\n')
+          p.write_text(s+'\n\n## Ashen Oath\n\nOriginal native waist lattice, shield couture and Ash Imp sculpt scripts and corresponding before/after imagery remain editable in the repository. The waist contact and shield grip audits preserve the prior armory, including 213 native skeletal controls. The equipment angle is reviewed with six real mobile loadouts.\n')
+          PY
+          npm ci
+      - name: Rebuild exact standalone and online editions and verify the archive
+        run: |
+          npm run build
+          python scripts/package-release.py
+          unzip -t downloads/Idle_or_Dungeoneer_Latest.zip
+          python - <<'PY'
+          from pathlib import Path
+          import zipfile
+          with zipfile.ZipFile('downloads/Idle_or_Dungeoneer_Latest.zip') as z:
+              assert z.read('Idle_or_Dungeoneer/index.html')==Path('index.html').read_bytes()
+          PY
+          NODE_OPTIONS=--max-old-space-size=4096 node tests/shared-sculpture-images.cjs
+          NODE_OPTIONS=--max-old-space-size=4096 node tests/3d-sculpture.cjs
+          node tests/3d-render-budget.cjs
+          node tests/living-atmosphere.cjs
+          node tests/ground-site-frames.cjs
+          node tests/environment-composition.cjs
+          node tests/auto-tactics.cjs
+          npm run check:balance
+      - name: Stage exact reviewed Ashen Oath release
+        id: publish
+        run: |
+          git add README.md SCULPTURE_ART.md package.json package-lock.json index.html online.html downloads/Idle_or_Dungeoneer_Latest.zip assets/sculpture
+          git add art/armory/{waist_lattice.py,waist_lattice_review.py,shield_couture.py,shield_couture_review.py,native/Oathbound-Armory.blend,review-waist-lattice,review-shield-couture}
+          git add art/ember-bestiary/code/{ash_imp_finish.py,review_ash_imp_finish.py,export_bestiary.py} art/ember-bestiary/{native,review-ash-imp-finish}
+          git add art/review-mobile/inspection-orbit src/combat-sculpture.js tests/inspection-orbit.cjs
+          git diff --cached --check
+          git diff --cached --stat
+          python - <<'PY'
+          import os,subprocess
+          paths=subprocess.check_output(['git','diff','--cached','--name-only','-z']).decode().split('\0')
+          for p in filter(None,paths):
+              assert os.path.isfile(p) and os.path.getsize(p)<100_000_000,p
+              assert not any(x in p.lower() for x in ['.env','credential','secret','private','save-export','diagnostic']),p
+          PY
+          git commit -m "Blackglass 12.19.2 Ashen Oath — physical waist tailoring, shield couture, original Imp sculpture and inspection framing"
+          sha=$(git rev-parse HEAD)
+          git push origin "$sha:refs/heads/ashen-oath-release-candidate-${{ github.run_number }}"
+          echo "sha=$sha" >> "$GITHUB_OUTPUT"
+          echo "html_sha=$(sha256sum index.html | cut -d' ' -f1)" >> "$GITHUB_OUTPUT"
+          echo "zip_sha=$(sha256sum downloads/Idle_or_Dungeoneer_Latest.zip | cut -d' ' -f1)" >> "$GITHUB_OUTPUT"
+          echo "online_sha=$(sha256sum online.html | cut -d' ' -f1)" >> "$GITHUB_OUTPUT"
+  browser:
+    needs: build
+    strategy:
+      fail-fast: false
+      max-parallel: 7
+      matrix:
+        test: [3d-sculpture-browser,3d-wardrobe,bestiary-inspection,online-build,atmospheric-volumes,combat-camera,workshop-paths,auto-battle,delve-vows,delve-travel,zone-depths,gestures,presentation,current-experience,offscreen-threats,blade-motion-trails,adventurer-cel,weapon-forms,terrain-patina,hero-grounded-gait,auto-retry-learning,ember-bestiary,adaptive-framing,organic-motion,native-gestures,rift-bestiary,forged-material,inspection-orbit]
+    runs-on: ubuntu-latest
+    timeout-minutes: 16
+    steps:
+      - uses: actions/checkout@v4
+        with: {ref: "${{ needs.build.outputs.sha }}"}
+      - uses: actions/setup-node@v4
+        with: {node-version: '22'}
+      - run: npm ci
+      - run: npx playwright install --with-deps chromium
+      - run: |
+          echo '${{ needs.build.outputs.html_sha }}  index.html' | sha256sum -c -
+          echo '${{ needs.build.outputs.online_sha }}  online.html' | sha256sum -c -
+          echo '${{ needs.build.outputs.zip_sha }}  downloads/Idle_or_Dungeoneer_Latest.zip' | sha256sum -c -
+          export CHROMIUM_PATH="$(node -p "require('playwright').chromium.executablePath()")"
+          mkdir -p test-results
+          ACTOR_REVIEW_DIR=test-results ACTOR_REVIEW_VARIANT=after NODE_OPTIONS=--max-old-space-size=4096 node tests/${{ matrix.test }}.cjs
+      - uses: actions/upload-artifact@v4
+        if: always() && (matrix.test == 'adaptive-framing' || matrix.test == 'ember-bestiary' || matrix.test == '3d-sculpture-browser')
+        with:
+          name: ashen-oath-${{ matrix.test }}
+          path: test-results/
+          if-no-files-found: ignore
+  ready:
+    needs: [build,browser]
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - run: |
+          echo "The native build, archive equality check and all 28 independently hash-verified browser groups passed."
+          echo "Candidate: ${{ needs.build.outputs.sha }}"
+          echo "Standalone SHA-256: ${{ needs.build.outputs.html_sha }}"
+          echo "Online SHA-256: ${{ needs.build.outputs.online_sha }}"
+          echo "Archive SHA-256: ${{ needs.build.outputs.zip_sha }}"
