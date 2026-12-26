@@ -25,7 +25,11 @@ for o in parts:
 # Keep an editable recovered master with only the project's packed contents.
 for image in bpy.data.images:
     if image.source=='FILE' and not image.packed_file:image.pack()
-    if image.packed_file:image.filepath='//textures/'+Path(image.filepath).name
+    if image.packed_file:
+        filename=Path(image.filepath).name
+        if not filename or not Path(filename).suffix:
+            filename=Path(image.name).name+('.jpg' if image.file_format=='JPEG' else '.png')
+        image.filepath='//textures/'+filename
 for a in bpy.data.actions:a.use_fake_user=True
 for tr in rig.animation_data.nla_tracks:tr.mute=True
 rig.animation_data.action=None
