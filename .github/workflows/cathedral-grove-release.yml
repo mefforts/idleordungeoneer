@@ -1,0 +1,149 @@
+name: Blackglass 12.19.3 Cathedral Grove staged release
+on:
+  push:
+    branches: [release-studio-12-19-3]
+    paths: ['.github/workflows/cathedral-grove-release.yml']
+permissions:
+  contents: write
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 35
+    outputs:
+      sha: ${{ steps.publish.outputs.sha }}
+      html_sha: ${{ steps.publish.outputs.html_sha }}
+      zip_sha: ${{ steps.publish.outputs.zip_sha }}
+      online_sha: ${{ steps.publish.outputs.online_sha }}
+    steps:
+      - uses: actions/checkout@v4
+        with: {fetch-depth: 0}
+      - uses: actions/setup-node@v4
+        with: {node-version: '22'}
+      - uses: actions/setup-python@v5
+        with: {python-version: '3.12'}
+      - run: python -m pip install numpy Pillow
+      - name: Integrate independently reviewed cathedral blade, oak canopy and mobile framing
+        run: |
+          git checkout --detach 7b5e12ef6bc3a8dd2ddf6b0ec7a788dc804560d4
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git checkout 462ab4eaae4c3d7b61785c12a4709c3981321c7d -- art/armory/{cathedral_greatsword.py,cathedral_review.py,review-cathedral,native/Oathbound-Armory.blend}
+          git checkout ffe377e0c54da89dc38520a809a3fb15ad76aec0 -- art/overgrowth/{oak_canopy.py,review_oak_canopy.py,review-oak-canopy,oak_venation.py,oak_venation_maps.py,review-oak-venation,export_grove.py,native/Overgrowth-Landmarks.blend,materials/oak-leaf-color.png,materials/oak-leaf-normal.png}
+          git diff 88653bef5ce3e91d971bb27d4e00b2bbd6f27e16 9722d82b247e03abec3fee69ec1e7de52ae87f19 -- src/combat-sculpture.js src/combat-environment-3d.js src/combat-3d.js src/combat-camera.js tests/adaptive-framing.cjs tests/native-proportions.cjs | git apply -3
+          git checkout 8216af381b57d970a8b3831f9f0564b48e23a662 -- art/review-mobile/native-proportions
+          python scripts/merge-reviewed-catalogs.py hero=462ab4eaae4c3d7b61785c12a4709c3981321c7d heroCombat=462ab4eaae4c3d7b61785c12a4709c3981321c7d grove=ffe377e0c54da89dc38520a809a3fb15ad76aec0
+          python - <<'PY'
+          import json,subprocess
+          from pathlib import Path
+          def manifest(ref):return json.loads(subprocess.check_output(['git','show',ref+':assets/sculpture/manifest.json']))
+          a=manifest('7b5e12ef6bc3a8dd2ddf6b0ec7a788dc804560d4');h=manifest('462ab4eaae4c3d7b61785c12a4709c3981321c7d');g=manifest('ffe377e0c54da89dc38520a809a3fb15ad76aec0')
+          b=json.loads(Path('assets/sculpture/manifest.json').read_text())
+          assert a.keys()==b.keys()
+          for k in a:
+              assert b[k]['restoredSha256']==(h[k]['restoredSha256'] if k in ('hero','heroCombat') else g[k]['restoredSha256'] if k=='grove' else a[k]['restoredSha256']),k
+          d=json.loads(Path('art/armory/review-cathedral/audit.json').read_text())
+          assert d['boneCount']==213 and d['tipAndGripExact'] and d['newClosedMetalwork']==12 and d['bladeTopologyWeightsUVExact']
+          o=json.loads(Path('art/overgrowth/review-oak-venation/audit.json').read_text())
+          assert sum(t['individualNativeLeaves'] for t in o['trees'].values())==6215 and o['additionalTriangles']==0 and o['leafMaps']==2
+          v=json.loads(Path('art/review-mobile/native-proportions/after-proportions.json').read_text());p=json.loads(Path('art/review-mobile/native-proportions/before-proportions.json').read_text())
+          assert all(a['collision']==b['collision'] for a,b in zip(v['props'],p['props']))
+          assert v['cine']['zoom']==1.8 and v['wide']['foot']==p['wide']['foot']
+          c=Path('src/combat-sculpture.js').read_text()
+          assert 'd3InspectOrbitChoice' in c and 'd3ForgedPaletteColor' in c and 'riftCreatures' in c
+          PY
+      - name: Document native blade, woodland canopy and adaptive framing
+        run: |
+          npm version 12.19.3 --no-git-tag-version --ignore-scripts
+          python - <<'PY'
+          from pathlib import Path
+          p=Path('README.md');s=p.read_text();a='**Current build: 12.19.2 Blackglass — Ashen Oath.**';assert s.count(a)==1
+          s=s.replace(a,'**Current build: 12.19.3 Blackglass — Cathedral Grove.**')
+          a='**Ashen Oath:**';assert s.count(a)==1
+          note='**Cathedral Grove:** The original modular greatsword receives a wider, sculpted blade, wing-like metal carving and twelve closed relief details, while retaining its original grip, tip, skinning and animations. The original ancient and twisted oaks retain 6,215 individual native leaves with refined blade silhouettes and two custom leaf-venation maps, without adding geometry. The runtime now preserves the sculpted proportions of both crowns instead of squeezing the trees to their legacy collider shapes; the existing collision footprint remains unchanged. Canopy-only occlusion preserves the trunk silhouette and clears the player when foliage overlaps. Quiet portrait framing now reaches 1.8x while crowds and bosses retain the adaptive tactical view. All earlier shield, cloak and waist controls remain intact. Combat progression and idle speed are unchanged.'
+          p.write_text(s.replace(a,note+'\n\n'+a))
+          p=Path('SCULPTURE_ART.md');s=p.read_text()
+          p.write_text(s+'\n\n## Cathedral Grove\n\nThe native cathedral blade and oak canopy scripts, exact source files and before/after imagery are retained. Mobile review documents both ancient and twisted native proportions, selective occlusion and original foot projection at 320 and 390 pixels.\n')
+          PY
+          npm ci
+      - name: Rebuild exact standalone and online editions and verify the archive
+        run: |
+          npm run build
+          python scripts/package-release.py
+          unzip -t downloads/Idle_or_Dungeoneer_Latest.zip
+          python - <<'PY'
+          from pathlib import Path
+          import zipfile
+          with zipfile.ZipFile('downloads/Idle_or_Dungeoneer_Latest.zip') as z:
+              assert z.read('Idle_or_Dungeoneer/index.html')==Path('index.html').read_bytes()
+          PY
+          NODE_OPTIONS=--max-old-space-size=4096 node tests/shared-sculpture-images.cjs
+          NODE_OPTIONS=--max-old-space-size=4096 node tests/3d-sculpture.cjs
+          node tests/3d-render-budget.cjs
+          node tests/living-atmosphere.cjs
+          node tests/ground-site-frames.cjs
+          node tests/environment-composition.cjs
+          node tests/auto-tactics.cjs
+          npm run check:balance
+      - name: Stage exact reviewed Cathedral Grove release
+        id: publish
+        run: |
+          git add README.md SCULPTURE_ART.md package.json package-lock.json index.html online.html downloads/Idle_or_Dungeoneer_Latest.zip assets/sculpture
+          git add art/armory/{cathedral_greatsword.py,cathedral_review.py,review-cathedral,native/Oathbound-Armory.blend}
+          git add art/overgrowth/{oak_canopy.py,review_oak_canopy.py,review-oak-canopy,oak_venation.py,oak_venation_maps.py,review-oak-venation,export_grove.py,native/Overgrowth-Landmarks.blend,materials/oak-leaf-color.png,materials/oak-leaf-normal.png}
+          git add src/{combat-sculpture.js,combat-environment-3d.js,combat-3d.js,combat-camera.js} tests/{adaptive-framing.cjs,native-proportions.cjs} art/review-mobile/native-proportions
+          git diff --cached --check
+          git diff --cached --stat
+          python - <<'PY'
+          import os,subprocess
+          paths=subprocess.check_output(['git','diff','--cached','--name-only','-z']).decode().split('\0')
+          for p in filter(None,paths):
+              assert os.path.isfile(p) and os.path.getsize(p)<100_000_000,p
+              assert not any(x in p.lower() for x in ['.env','credential','secret','private','save-export','diagnostic']),p
+          PY
+          git commit -m "Blackglass 12.19.3 Cathedral Grove — original oak crowns, cathedral greatsword and adaptive mobile camera"
+          sha=$(git rev-parse HEAD)
+          git push origin "$sha:refs/heads/cathedral-grove-release-candidate-${{ github.run_number }}"
+          echo "sha=$sha" >> "$GITHUB_OUTPUT"
+          echo "html_sha=$(sha256sum index.html | cut -d' ' -f1)" >> "$GITHUB_OUTPUT"
+          echo "zip_sha=$(sha256sum downloads/Idle_or_Dungeoneer_Latest.zip | cut -d' ' -f1)" >> "$GITHUB_OUTPUT"
+          echo "online_sha=$(sha256sum online.html | cut -d' ' -f1)" >> "$GITHUB_OUTPUT"
+  browser:
+    needs: build
+    strategy:
+      fail-fast: false
+      max-parallel: 7
+      matrix:
+        test: [3d-sculpture-browser,3d-wardrobe,bestiary-inspection,online-build,atmospheric-volumes,combat-camera,workshop-paths,auto-battle,delve-vows,delve-travel,zone-depths,gestures,presentation,current-experience,offscreen-threats,blade-motion-trails,adventurer-cel,weapon-forms,terrain-patina,hero-grounded-gait,auto-retry-learning,ember-bestiary,adaptive-framing,organic-motion,native-gestures,rift-bestiary,forged-material,inspection-orbit,native-proportions]
+    runs-on: ubuntu-latest
+    timeout-minutes: 16
+    steps:
+      - uses: actions/checkout@v4
+        with: {ref: "${{ needs.build.outputs.sha }}"}
+      - uses: actions/setup-node@v4
+        with: {node-version: '22'}
+      - run: npm ci
+      - run: npx playwright install --with-deps chromium
+      - run: |
+          echo '${{ needs.build.outputs.html_sha }}  index.html' | sha256sum -c -
+          echo '${{ needs.build.outputs.online_sha }}  online.html' | sha256sum -c -
+          echo '${{ needs.build.outputs.zip_sha }}  downloads/Idle_or_Dungeoneer_Latest.zip' | sha256sum -c -
+          export CHROMIUM_PATH="$(node -p "require('playwright').chromium.executablePath()")"
+          mkdir -p test-results
+          ACTOR_REVIEW_DIR=test-results ACTOR_REVIEW_VARIANT=after NODE_OPTIONS=--max-old-space-size=4096 node tests/${{ matrix.test }}.cjs
+      - uses: actions/upload-artifact@v4
+        if: always() && (matrix.test == 'adaptive-framing' || matrix.test == 'ember-bestiary' || matrix.test == '3d-sculpture-browser')
+        with:
+          name: cathedral-grove-${{ matrix.test }}
+          path: test-results/
+          if-no-files-found: ignore
+  ready:
+    needs: [build,browser]
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - run: |
+          echo "The native build, archive equality check and all 29 independently hash-verified browser groups passed."
+          echo "Candidate: ${{ needs.build.outputs.sha }}"
+          echo "Standalone SHA-256: ${{ needs.build.outputs.html_sha }}"
+          echo "Online SHA-256: ${{ needs.build.outputs.online_sha }}"
+          echo "Archive SHA-256: ${{ needs.build.outputs.zip_sha }}"
