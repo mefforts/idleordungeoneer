@@ -422,10 +422,10 @@
     "streamPacking": "BGL2"
   },
   "emberCreatures": {
-    "sourceSha256": "06475e789470c126e7bd0d396df07f247804be5a982fa5666a6422964e3561bb",
-    "sha256": "b59adb59a09f03d7dec58a19d013c70420a4ab540951c1a0d95bf153df970dac",
-    "bytes": 2393989,
-    "glbBytes": 6608876,
+    "sourceSha256": "d472cc7d64ff5e69ec8d99eeefdce34d9a15371dd9ec1c49aee44e8e2081adaf",
+    "sha256": "687084643e6bae7b0b1d28eb4e9118dce782a17e333f6dc3a609e45ccc7990c9",
+    "bytes": 2410279,
+    "glbBytes": 6688360,
     "images": 8,
     "clips": [
       "emberling \u2022 attack",
@@ -455,7 +455,7 @@
         "TANGENT": 2048,
         "TEXCOORD": 8192
       },
-      "scalarCount": 650432,
+      "scalarCount": 661048,
       "maxError": {
         "POSITION": 3.0517578125e-05,
         "NORMAL": 0.000244140625,
@@ -463,7 +463,7 @@
         "TEXCOORD": 6.103515625e-05
       }
     },
-    "restoredSha256": "a80fe04321fb36177fae86ca6c9b26b2f9caf6aea6af7ff5696a70ab941b1f0f",
+    "restoredSha256": "b9a8f6bda7320eaed0cb5c850720c20aac4399f8d0f0a44501caef9a1281e44e",
     "streamPacking": "BGL2"
   },
   "riftCreatures": {
