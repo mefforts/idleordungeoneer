@@ -608,3 +608,131 @@ function d3InstallInspector(){
  c.addEventListener('pointermove',e=>{if(d3InspectDrag?.id===e.pointerId)d3InspectAngle=d3InspectDrag.angle+(e.clientX-d3InspectDrag.x)*.013;});
  c.addEventListener('pointerup',()=>d3InspectDrag=null);c.addEventListener('pointercancel',()=>d3InspectDrag=null);
 }
+
+/* Bestiary inspection uses the actual near-detail rig and its original clips.
+   It is a static, demand-rendered gallery on the existing WebGL context. */
+function d3BestiarySpec(entry){
+ if(!entry||entry.cat!=='Enemies')return null;
+ const b=/^boss_(\d+)_(\d+)$/.exec(entry.id);
+ if(b){const biome=Number(b[1]),index=Number(b[2]);if(biome===0&&index>=0&&index<3)return {catalog:'guardians',biome,index,boss:true};if(biome===2&&index===2)return {catalog:'regent',biome,index,boss:true};return null;}
+ const creature=/^creature_(\d+)_(\d+)$/.exec(entry.id);
+ if(creature){const biome=Number(creature[1]),index=Number(creature[2]);if([0,2].includes(biome)&&index>=0&&index<6)return {catalog:biome===0?'forest':'cryptCreatures',biome,index,boss:false};}
+ return null;
+}
+let d3Bestiary=null,d3BestiarySerial=0;
+function d3DisposeBestiary(){
+ const q=d3Bestiary;d3Bestiary=null;if(!q)return;
+ if(q.raf)cancelAnimationFrame(q.raf);
+ if(q.actor){d3SculptureDispose(q.actor);q.scene?.remove(q.actor);}
+ q.target?.dispose();q.sun?.shadow.dispose();
+}
+function d3BestiaryActor(spec){
+ const sample={biome:spec.biome,visualType:spec.index,bossIndex:spec.index,boss:spec.boss,elite:false,champion:false};
+ const actor=spec.catalog==='guardians'?d3SculptureGuardian(sample):spec.catalog==='regent'?d3SculptureActor('regent'):d3SculptureCreature(sample,spec.catalog);
+ const u=actor.userData,materials=new Map();
+ // Studio lighting must never mutate the shared combat materials. Retain
+ // the authored maps and vertex colors, but give this clone its own shader.
+ u.rig.traverse(o=>{
+  if(!o.isMesh)return;
+  const copy=m=>{
+   if(!materials.has(m)){const mat=m.clone();delete mat.userData.actorLighting;d3SculptureActorLight(mat,false);materials.set(m,mat);}return materials.get(m);
+  };
+  o.material=Array.isArray(o.material)?o.material.map(copy):copy(o.material);
+  o.castShadow=true;o.receiveShadow=true;
+ });
+ u.ownedMaterials=[...materials.values()];
+ (u.near||[]).forEach(o=>o.visible=true);(u.far||[]).forEach(o=>o.visible=false);
+ return actor;
+}
+function d3BestiaryBounds(actor){
+ const box=new THREE.Box3();actor.updateMatrixWorld(true);
+ actor.userData.rig.traverseVisible(o=>{
+  if(!o.isMesh)return;
+  if(o.isSkinnedMesh)o.computeBoundingBox();else if(!o.geometry.boundingBox)o.geometry.computeBoundingBox();
+  const b=o.isSkinnedMesh?o.boundingBox:o.geometry.boundingBox;if(b&&!b.isEmpty())box.union(b.clone().applyMatrix4(o.matrixWorld));
+ });
+ return box;
+}
+function d3BestiaryFrame(){
+ const q=d3Bestiary,c=$('bestiaryInspectCanvas');if(!q?.actor||!c||!$('bestiaryInspect')?.open)return false;
+ const rect=c.getBoundingClientRect();if(rect.width<8||rect.height<8)return false;
+ const d=q.context,cap=d.gpuQuality===0?650:970,dpr=Math.min(2,Math.max(1.5,window.devicePixelRatio||1),cap/Math.max(rect.width,rect.height));
+ const w=Math.max(1,Math.round(rect.width*dpr)),h=Math.max(1,Math.round(rect.height*dpr)),aspect=w/h;
+ const key=[w,h,q.angle.toFixed(3),q.pose,q.phase.toFixed(3),q.zoom].join(':');if(q.key===key)return true;
+ if(q.poseKey!==q.pose+':'+q.phase){
+  d3SculpturePose(q.actor,q.pose,q.phase,false);q.bounds=d3BestiaryBounds(q.actor);q.poseKey=q.pose+':'+q.phase;q.shadowDirty=true;
+ }
+ const box=q.bounds;if(!box||box.isEmpty())return false;
+ const center=box.getCenter(new THREE.Vector3()),size=box.getSize(new THREE.Vector3()),projected=Math.abs(Math.cos(q.angle))*size.x+Math.abs(Math.sin(q.angle))*size.z;
+ const full=Math.max(size.y*1.21,projected*1.19/aspect,28),vh=q.zoom?full*.62:full,targetY=q.zoom?box.min.y+size.y*.67:center.y;
+ const cam=q.camera;cam.left=-vh*aspect/2;cam.right=-cam.left;cam.top=vh/2;cam.bottom=-cam.top;
+ cam.updateProjectionMatrix();const radius=Math.max(190,full*2.4);cam.position.set(center.x+Math.sin(q.angle)*radius,targetY+radius*.095,center.z+Math.cos(q.angle)*radius);cam.lookAt(center.x,targetY,center.z);
+ if(!q.target||q.target.width!==w||q.target.height!==h){q.target?.dispose();q.target=new THREE.WebGLRenderTarget(w,h,{format:THREE.RGBAFormat,type:THREE.UnsignedByteType,depthBuffer:true});q.target.texture.colorSpace=THREE.SRGBColorSpace;q.target.texture.generateMipmaps=false;}
+ if(q.shadowDirty){
+  const span=Math.max(size.x,size.y,size.z)*.83+14;
+  q.sun.target.position.copy(center);q.sun.position.copy(center).add(new THREE.Vector3(-1.04,1.45,1.12).multiplyScalar(span*2));
+  const sc=q.sun.shadow.camera;sc.left=sc.bottom=-span;sc.right=sc.top=span;sc.near=1;sc.far=span*8;sc.updateProjectionMatrix();q.sun.target.updateMatrixWorld();
+ }
+ const renderer=d.renderer,previous=renderer.getRenderTarget(),clear=renderer.getClearColor(new THREE.Color()),alpha=renderer.getClearAlpha();
+ const pixels=new Uint8Array(w*h*4),shadows=renderer.shadowMap,oldShadow={enabled:shadows.enabled,type:shadows.type,autoUpdate:shadows.autoUpdate,needsUpdate:shadows.needsUpdate};
+ try{
+  shadows.enabled=true;shadows.type=THREE.PCFSoftShadowMap;shadows.autoUpdate=false;shadows.needsUpdate=q.shadowDirty;q.sun.shadow.needsUpdate=q.shadowDirty;
+  renderer.setRenderTarget(q.target);renderer.setClearColor(0x000000,0);renderer.clear(true,true,true);renderer.render(q.scene,cam);renderer.readRenderTargetPixels(q.target,0,0,w,h,pixels);q.shadowDirty=false;
+ }finally{Object.assign(shadows,oldShadow);renderer.setRenderTarget(previous);renderer.setClearColor(clear,alpha);}
+ if(!pixels.some((v,i)=>i%4===3&&v>8))return false;
+ if(c.width!==w||c.height!==h){c.width=w;c.height=h;}
+ const ctx=c.getContext('2d'),img=ctx.createImageData(w,h);
+ for(let y=0;y<h;y++)img.data.set(pixels.subarray((h-y-1)*w*4,(h-y)*w*4),y*w*4);
+ ctx.putImageData(img,0,0);q.key=key;c.dataset.renderMode='sculpture';return true;
+}
+function d3BestiarySchedule(){
+ const q=d3Bestiary;if(!q||q.raf)return;
+ q.raf=requestAnimationFrame(()=>{if(d3Bestiary!==q)return;q.raf=0;try{if(!d3BestiaryFrame())$('bestiaryInspectStatus').textContent='Model view is unavailable on this device.';}catch(_){$('bestiaryInspectStatus').textContent='Model view is unavailable on this device.';}});
+}
+function d3InstallBestiaryInspector(){
+ if($('bestiaryInspect'))return $('bestiaryInspect');
+ const dlg=document.createElement('dialog');dlg.id='bestiaryInspect';dlg.className='gear-inspection';dlg.setAttribute('aria-labelledby','bestiaryInspectTitle');
+ dlg.innerHTML='<header><h2 id="bestiaryInspectTitle">Creature inspection</h2><button id="bestiaryInspectClose" type="button" aria-label="Close creature inspection">×</button></header><canvas id="bestiaryInspectCanvas" aria-label="Rotatable detailed creature model" style="width:100%;height:min(48vh,430px);display:block;touch-action:none;background:radial-gradient(ellipse at 50% 35%,#28333e,#121b24);border-radius:8px"></canvas><div class="gear-inspection-controls"><button id="bestiaryInspectLeft" type="button" aria-label="Rotate left">←</button><button id="bestiaryInspectZoom" type="button" aria-pressed="false">Detail view</button><button id="bestiaryInspectRight" type="button" aria-label="Rotate right">→</button></div><div style="display:flex;align-items:center;gap:8px;margin:8px 0"><label for="bestiaryInspectPose">Pose</label><select id="bestiaryInspectPose" style="min-width:90px;flex:1;background:#202c37;color:#e5dcc6;border:1px solid #6d6757;border-radius:4px;padding:5px"></select><input id="bestiaryInspectPhase" aria-label="Pose frame" type="range" min="0" max="100" value="40" style="width:32%;accent-color:#b6a477"></div><p id="bestiaryInspectStatus" role="status"></p>';
+ document.body.append(dlg);const c=$('bestiaryInspectCanvas');
+ $('bestiaryInspectClose').onclick=()=>dlg.close();
+ $('bestiaryInspectLeft').onclick=()=>{if(d3Bestiary?.actor){d3Bestiary.angle-=Math.PI/6;d3BestiarySchedule();}};
+ $('bestiaryInspectRight').onclick=()=>{if(d3Bestiary?.actor){d3Bestiary.angle+=Math.PI/6;d3BestiarySchedule();}};
+ $('bestiaryInspectZoom').onclick=()=>{const q=d3Bestiary;if(!q?.actor)return;q.zoom=!q.zoom;$('bestiaryInspectZoom').textContent=q.zoom?'Full view':'Detail view';$('bestiaryInspectZoom').setAttribute('aria-pressed',String(q.zoom));d3BestiarySchedule();};
+ $('bestiaryInspectPose').onchange=e=>{if(d3Bestiary?.actor){d3Bestiary.pose=e.target.value;d3BestiarySchedule();}};
+ $('bestiaryInspectPhase').oninput=e=>{if(d3Bestiary?.actor){d3Bestiary.phase=Number(e.target.value)/100;d3BestiarySchedule();}};
+ c.addEventListener('pointerdown',e=>{const q=d3Bestiary;if(!q?.actor)return;q.drag={id:e.pointerId,x:e.clientX,angle:q.angle};c.setPointerCapture(e.pointerId);});
+ c.addEventListener('pointermove',e=>{const q=d3Bestiary;if(q?.drag?.id===e.pointerId){q.angle=q.drag.angle+(e.clientX-q.drag.x)*.012;d3BestiarySchedule();}});
+ for(const ev of ['pointerup','pointercancel','lostpointercapture'])c.addEventListener(ev,()=>{if(d3Bestiary)d3Bestiary.drag=null;});
+ dlg.addEventListener('close',()=>{const button=d3Bestiary?.button;d3BestiarySerial++;d3DisposeBestiary();if(button?.isConnected)button.focus({preventScroll:true});});
+ dlg.addEventListener('keydown',e=>{if(e.key==='Escape'){e.preventDefault();e.stopPropagation();dlg.close();}else if(e.target===c&&['ArrowLeft','ArrowRight'].includes(e.key)){e.preventDefault();if(d3Bestiary?.actor){d3Bestiary.angle+=(e.key==='ArrowLeft'?-1:1)*Math.PI/6;d3BestiarySchedule();}}});
+ window.addEventListener('resize',()=>{if(dlg.open)d3BestiarySchedule();},{passive:true});
+ return dlg;
+}
+async function d3OpenBestiaryInspector(entry,button){
+ const spec=d3BestiarySpec(entry);if(!spec||!codexCanRead(entry))return false;
+ if(data.combatView3D===false||data.sculptureDetail===false||delve3DFailed||typeof THREE==='undefined')return false;
+ const d=initDelve3D();if(!d||d.sculptureFailed)return false;
+ const dlg=d3InstallBestiaryInspector();if(dlg.open)return false;
+ const serial=++d3BestiarySerial;d3Bestiary={context:d,button,angle:.30,phase:.40,pose:'idle',zoom:false};
+ $('bestiaryInspectTitle').textContent=entry.name;
+ const c=$('bestiaryInspectCanvas');c.width=1;c.height=1;delete c.dataset.renderMode;c.tabIndex=0;
+ $('bestiaryInspectStatus').textContent='Preparing model…';$('bestiaryInspectPose').replaceChildren();$('bestiaryInspectPhase').value='40';$('bestiaryInspectZoom').textContent='Detail view';$('bestiaryInspectZoom').setAttribute('aria-pressed','false');
+ const controls=['bestiaryInspectLeft','bestiaryInspectRight','bestiaryInspectZoom','bestiaryInspectPose','bestiaryInspectPhase'];controls.forEach(k=>$(k).disabled=true);
+ dlg.showModal();$('bestiaryInspectClose').focus();
+ await d3SculptureRequest(spec.catalog);
+ if(serial!==d3BestiarySerial||!dlg.open)return false;
+ try{
+  if(!d3SculptureReady(spec.catalog))throw Error('Model unavailable');
+  const q=d3Bestiary;q.scene=new THREE.Scene();q.camera=new THREE.OrthographicCamera(-1,1,1,-1,.5,1200);
+  if(!d.sculptureLighting)d3SculptureLighting(d);q.scene.environment=d.sculptureLighting.texture;q.scene.environmentIntensity=.82;
+  const sky=new THREE.HemisphereLight(0xe3e8ec,0x4e5758,.97),sun=new THREE.DirectionalLight(0xffdfa8,3.1),fill=new THREE.DirectionalLight(0xadc9dc,.68),rim=new THREE.DirectionalLight(0x91c8e8,1.85);
+  fill.position.set(120,90,100);rim.position.set(80,120,-150);sun.castShadow=true;sun.shadow.mapSize.set(1024,1024);sun.shadow.bias=-.00012;sun.shadow.normalBias=.12;sun.shadow.autoUpdate=false;
+  q.sun=sun;q.scene.add(sky,sun,sun.target,fill,rim);q.actor=d3BestiaryActor(spec);q.scene.add(q.actor);
+  const poses=[...q.actor.userData.clips.keys()];q.pose=poses.includes('idle')?'idle':poses[0];
+  for(const name of poses){const opt=document.createElement('option');opt.value=name;opt.textContent=name[0].toUpperCase()+name.slice(1);$('bestiaryInspectPose').append(opt);}
+  $('bestiaryInspectPose').value=q.pose;
+  if(!d3BestiaryFrame())throw Error('Empty model');
+  controls.forEach(k=>$(k).disabled=false);$('bestiaryInspectStatus').textContent='Drag or use the arrows to rotate.';
+  return true;
+ }catch(_){$('bestiaryInspectStatus').textContent='Detailed model unavailable on this device.';return false;}
+}

@@ -2,7 +2,9 @@
 
 **[Play in your browser](https://mefforts.github.io/idleordungeoneer/)** · **[Download the latest ZIP](https://github.com/mefforts/idleordungeoneer/raw/refs/heads/main/downloads/Idle_or_Dungeoneer_Latest.zip)**
 
-**Current build: 12.16.2 Blackglass — Verdant Relics.** A standalone fantasy RPG about delving, gathering and crafting. Extract the ZIP and open `index.html` in a modern browser. The game, artwork and environments are embedded; the download needs no installation or internet connection.
+**Current build: 12.16.3 Blackglass — Living Visages.** A standalone fantasy RPG about delving, gathering and crafting. Extract the ZIP and open `index.html` in a modern browser. The game, artwork and environments are embedded; the download needs no installation or internet connection.
+
+**Living Visages:** The adventurer has a more fitted eye opening, refined skin and hair pigment, a moderated nasal profile and four newly sculpted helmet cheek panels with fitted metal relief. Existing eye, brow and mouth controls remain independently posed. Encountering ordinary monsters now discovers individual creature entries in the Codex; sixteen existing native models can be inspected in a separate rotating gallery, with selectable native animation poses and zoom. The collection reflects actual encounters instead of retroactively unlocking all creatures. Existing combat rules and equipment slots are unchanged.
 
 **Verdant Relics:** The three native Overgrowth guardians have individually painted bark, stone and foliage, more expressive eyes, asymmetric crowns, and new surface-fitted foliose lichen meshes with interpolated original bone weights. Their original five actions and near/distance performance budgets remain. The four biomes now place ground surface transitions at their actual authored landmark sites, and share a directional world-anchored light field across terrain, native scenery and characters. Combat footprints, collision, progression and saves remain unchanged.
 

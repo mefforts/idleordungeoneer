@@ -117,7 +117,7 @@ function drawTiles(b,w,h){
 }
 function assignEnemyAppearance(e){
  if(e.boss||e.elite)return;
- const kind=e.biome??biomeIndex();e.visualType=environmentPick(creatureWeights(kind),rng(e.x*.01,e.y*.01,kind*71+(e.wobble||0)*11+game.phaseSpawned+game.runKills));e.name=ENVIRONMENT_ZONES[kind].monsters[e.visualType];
+ const kind=e.biome??biomeIndex();e.visualType=environmentPick(creatureWeights(kind),rng(e.x*.01,e.y*.01,kind*71+(e.wobble||0)*11+game.phaseSpawned+game.runKills));e.name=ENVIRONMENT_ZONES[kind].monsters[e.visualType];codexDiscoverCreature(e);
 }
 function environmentMobSize(e){
  const kind=e.biome??biomeIndex(),variant=e.visualType||0,base=Math.max(46,e.rad*3.8);
