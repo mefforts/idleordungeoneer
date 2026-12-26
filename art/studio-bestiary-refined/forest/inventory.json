@@ -1,0 +1,7140 @@
+{
+  "bramble_hound": [
+    {
+      "name": "bramble_hound \u2022 articulated hock and tendon BL",
+      "vertices": 1568,
+      "material": [
+        "Overgrowth \u2022 carved weathered wood"
+      ]
+    },
+    {
+      "name": "bramble_hound \u2022 articulated hock and tendon BR",
+      "vertices": 1568,
+      "material": [
+        "Overgrowth \u2022 carved weathered wood"
+      ]
+    },
+    {
+      "name": "bramble_hound \u2022 articulated hock and tendon FL",
+      "vertices": 1568,
+      "material": [
+        "Overgrowth \u2022 carved weathered wood"
+      ]
+    },
+    {
+      "name": "bramble_hound \u2022 articulated hock and tendon FR",
+      "vertices": 1568,
+      "material": [
+        "Overgrowth \u2022 carved weathered wood"
+      ]
+    },
+    {
+      "name": "bramble_hound \u2022 bramble mantle fern 0.0",
+      "vertices": 238,
+      "material": [
+        "Overgrowth \u2022 moss and leaves"
+      ]
+    },
+    {
+      "name": "bramble_hound \u2022 bramble mantle fern 0.1",
+      "vertices": 238,
+      "material": [
+        "Overgrowth \u2022 moss and leaves"
+      ]
+    },
+    {
+      "name": "bramble_hound \u2022 bramble mantle fern 1.0",
+      "vertices": 238,
+      "material": [
+        "Overgrowth \u2022 moss and leaves"
+      ]
+    },
+    {
+      "name": "bramble_hound \u2022 bramble mantle fern 1.1",
+      "vertices": 238,
+      "material": [
+        "Overgrowth \u2022 moss and leaves"
+      ]
+    },
+    {
+      "name": "bramble_hound \u2022 bramble mantle fern 10.0",
+      "vertices": 238,
+      "material": [
+        "Overgrowth \u2022 moss and leaves"
+      ]
+    },
+    {
+      "name": "bramble_hound \u2022 bramble mantle fern 10.1",
+      "vertices": 238,
+      "material": [
+        "Overgrowth \u2022 moss and leaves"
+      ]
+    },
+    {
+      "name": "bramble_hound \u2022 bramble mantle fern 11.0",
+      "vertices": 238,
+      "material": [
+        "Overgrowth \u2022 moss and leaves"
+      ]
+    },
+    {
+      "name": "bramble_hound \u2022 bramble mantle fern 11.1",
+      "vertices": 238,
+      "material": [
+        "Overgrowth \u2022 moss and leaves"
+      ]
+    },
+    {
+      "name": "bramble_hound \u2022 bramble mantle fern 12.0",
+      "vertices": 238,
+      "material": [
+        "Overgrowth \u2022 moss and leaves"
+      ]
+    },
+    {
+      "name": "bramble_hound \u2022 bramble mantle fern 12.1",
+      "vertices": 238,
+      "material": [
+        "Overgrowth \u2022 moss and leaves"
+      ]
+    },
+    {
+      "name": "bramble_hound \u2022 bramble mantle fern 13.0",
+      "vertices": 238,
+      "material": [
+        "Overgrowth \u2022 moss and leaves"
+      ]
+    },
+    {
+      "name": "bramble_hound \u2022 bramble mantle fern 13.1",
+      "vertices": 238,
+      "material": [
+        "Overgrowth \u2022 moss and leaves"
+      ]
+    },
+    {
+      "name": "bramble_hound \u2022 bramble mantle fern 14.0",
+      "vertices": 238,
+      "material": [
+        "Overgrowth \u2022 moss and leaves"
+      ]
+    },
+    {
+      "name": "bramble_hound \u2022 bramble mantle fern 14.1",
+      "vertices": 238,
+      "material": [
+        "Overgrowth \u2022 moss and leaves"
+      ]
+    },
+    {
+      "name": "bramble_hound \u2022 bramble mantle fern 15.0",
+      "vertices": 238,
+      "material": [
+        "Overgrowth \u2022 moss and leaves"
+      ]
+    },
+    {
+      "name": "bramble_hound \u2022 bramble mantle fern 15.1",
+      "vertices": 238,
+      "material": [
+        "Overgrowth \u2022 moss and leaves"
+      ]
+    },
+    {
+      "name": "bramble_hound \u2022 bramble mantle fern 2.0",
+      "vertices": 238,
+      "material": [
+        "Overgrowth \u2022 moss and leaves"
+      ]
+    },
+    {
+      "name": "bramble_hound \u2022 bramble mantle fern 2.1",
+      "vertices": 238,
+      "material": [
+        "Overgrowth \u2022 moss and leaves"
+      ]
+    },
+    {
+      "name": "bramble_hound \u2022 bramble mantle fern 3.0",
+      "vertices": 238,
+      "material": [
+        "Overgrowth \u2022 moss and leaves"
+      ]
+    },
+    {
+      "name": "bramble_hound \u2022 bramble mantle fern 3.1",
+      "vertices": 238,
+      "material": [
+        "Overgrowth \u2022 moss and leaves"
+      ]
+    },
+    {
+      "name": "bramble_hound \u2022 bramble mantle fern 4.0",
+      "vertices": 238,
+      "material": [
+        "Overgrowth \u2022 moss and leaves"
+      ]
+    },
+    {
+      "name": "bramble_hound \u2022 bramble mantle fern 4.1",
+      "vertices": 238,
+      "material": [
+        "Overgrowth \u2022 moss and leaves"
+      ]
+    },
+    {
+      "name": "bramble_hound \u2022 bramble mantle fern 5.0",
+      "vertices": 238,
+      "material": [
+        "Overgrowth \u2022 moss and leaves"
+      ]
+    },
+    {
+      "name": "bramble_hound \u2022 bramble mantle fern 5.1",
+      "vertices": 238,
+      "material": [
+        "Overgrowth \u2022 moss and leaves"
+      ]
+    },
+    {
+      "name": "bramble_hound \u2022 bramble mantle fern 6.0",
+      "vertices": 238,
+      "material": [
+        "Overgrowth \u2022 moss and leaves"
+      ]
+    },
+    {
+      "name": "bramble_hound \u2022 bramble mantle fern 6.1",
+      "vertices": 238,
+      "material": [
+        "Overgrowth \u2022 moss and leaves"
+      ]
+    },
+    {
+      "name": "bramble_hound \u2022 bramble mantle fern 7.0",
+      "vertices": 238,
+      "material": [
+        "Overgrowth \u2022 moss and leaves"
+      ]
+    },
+    {
+      "name": "bramble_hound \u2022 bramble mantle fern 7.1",
+      "vertices": 238,
+      "material": [
+        "Overgrowth \u2022 moss and leaves"
+      ]
+    },
+    {
+      "name": "bramble_hound \u2022 bramble mantle fern 8.0",
+      "vertices": 238,
+      "material": [
+        "Overgrowth \u2022 moss and leaves"
+      ]
+    },
+    {
+      "name": "bramble_hound \u2022 bramble mantle fern 8.1",
+      "vertices": 238,
+      "material": [
+        "Overgrowth \u2022 moss and leaves"
+      ]
+    },
+    {
+      "name": "bramble_hound \u2022 bramble mantle fern 9.0",
+      "vertices": 238,
+      "material": [
+        "Overgrowth \u2022 moss and leaves"
+      ]
+    },
+    {
+      "name": "bramble_hound \u2022 bramble mantle fern 9.1",
+      "vertices": 238,
+      "material": [
+        "Overgrowth \u2022 moss and leaves"
+      ]
+    },
+    {
+      "name": "bramble_hound \u2022 continuous lupine ribcage and waist",
+      "vertices": 4620,
+      "material": [
+        "Overgrowth \u2022 carved weathered wood"
+      ]
+    },
+    {
+      "name": "bramble_hound \u2022 continuous neck with throat and scruff",
+      "vertices": 1800,
+      "material": [
+        "Overgrowth \u2022 carved weathered wood"
+      ]
+    },
+    {
+      "name": "bramble_hound \u2022 dark canine nose",
+      "vertices": 780,
+      "material": [
+        "Overgrowth \u2022 deep burnished cuticle"
+      ]
+    },
+    {
+      "name": "bramble_hound \u2022 facial cheek fur scute L",
+      "vertices": 364,
+      "material": [
+        "Overgrowth \u2022 carved weathered wood"
+      ]
+    },
+    {
+      "name": "bramble_hound \u2022 facial cheek fur scute R",
+      "vertices": 364,
+      "material": [
+        "Overgrowth \u2022 carved weathered wood"
+      ]
+    },
+    {
+      "name": "bramble_hound \u2022 golden hound eye L \u2022 cornea",
+      "vertices": 182,
+      "material": [
+        "Overgrowth \u2022 polished eyes"
+      ]
+    },
+    {
+      "name": "bramble_hound \u2022 golden hound eye L \u2022 iris radially painted",
+      "vertices": 288,
+      "material": [
+        "Overgrowth \u2022 polished eyes"
+      ]
+    },
+    {
+      "name": "bramble_hound \u2022 golden hound eye L \u2022 optic pupil",
+      "vertices": 120,
+      "material": [
+        "Overgrowth \u2022 polished eyes"
+      ]
+    },
+    {
+      "name": "bramble_hound \u2022 golden hound eye L \u2022 secondary glint",
+      "vertices": 52,
+      "material": [
+        "Overgrowth \u2022 eye catchlight"
+      ]
+    },
+    {
+      "name": "bramble_hound \u2022 golden hound eye L \u2022 socket",
+      "vertices": 182,
+      "material": [
+        "Overgrowth \u2022 dark recess and mouth"
+      ]
+    },
+    {
+      "name": "bramble_hound \u2022 golden hound eye L \u2022 soft upper glint",
+      "vertices": 74,
+      "material": [
+        "Overgrowth \u2022 eye catchlight"
+      ]
+    },
+    {
+      "name": "bramble_hound \u2022 golden hound eye R \u2022 cornea",
+      "vertices": 182,
+      "material": [
+        "Overgrowth \u2022 polished eyes"
+      ]
+    },
+    {
+      "name": "bramble_hound \u2022 golden hound eye R \u2022 iris radially painted",
+      "vertices": 288,
+      "material": [
+        "Overgrowth \u2022 polished eyes"
+      ]
+    },
+    {
+      "name": "bramble_hound \u2022 golden hound eye R \u2022 optic pupil",
+      "vertices": 120,
+      "material": [
+        "Overgrowth \u2022 polished eyes"
+      ]
+    },
+    {
+      "name": "bramble_hound \u2022 golden hound eye R \u2022 secondary glint",
+      "vertices": 52,
+      "material": [
+        "Overgrowth \u2022 eye catchlight"
+      ]
+    },
+    {
+      "name": "bramble_hound \u2022 golden hound eye R \u2022 socket",
+      "vertices": 182,
+      "material": [
+        "Overgrowth \u2022 dark recess and mouth"
+      ]
+    },
+    {
+      "name": "bramble_hound \u2022 golden hound eye R \u2022 soft upper glint",
+      "vertices": 74,
+      "material": [
+        "Overgrowth \u2022 eye catchlight"
+      ]
+    },
+    {
+      "name": "bramble_hound \u2022 haunch carved fiber -1.0",
+      "vertices": 273,
+      "material": [
+        "Overgrowth \u2022 carved weathered wood"
+      ]
+    },
+    {
+      "name": "bramble_hound \u2022 haunch carved fiber -1.1",
+      "vertices": 273,
+      "material": [
+        "Overgrowth \u2022 carved weathered wood"
+      ]
+    },
+    {
+      "name": "bramble_hound \u2022 haunch carved fiber -1.2",
+      "vertices": 273,
+      "material": [
+        "Overgrowth \u2022 carved weathered wood"
+      ]
+    },
+    {
+      "name": "bramble_hound \u2022 haunch carved fiber 1.0",
+      "vertices": 273,
+      "material": [
+        "Overgrowth \u2022 carved weathered wood"
+      ]
+    },
+    {
+      "name": "bramble_hound \u2022 haunch carved fiber 1.1",
+      "vertices": 273,
+      "material": [
+        "Overgrowth \u2022 carved weathered wood"
+      ]
+    },
+    {
+      "name": "bramble_hound \u2022 haunch carved fiber 1.2",
+      "vertices": 273,
+      "material": [
+        "Overgrowth \u2022 carved weathered wood"
+      ]
+    },
+    {
+      "name": "bramble_hound \u2022 inner shadow ear L",
+      "vertices": 276,
+      "material": [
+        "Overgrowth \u2022 dark recess and mouth"
+      ]
+    },
+    {
+      "name": "bramble_hound \u2022 inner shadow ear R",
+      "vertices": 276,
+      "material": [
+        "Overgrowth \u2022 dark recess and mouth"
+      ]
+    },
+    {
+      "name": "bramble_hound \u2022 ivory upper fang L0",
+      "vertices": 221,
+      "material": [
+        "Overgrowth \u2022 fleshy mushroom & ivory"
+      ]
+    },
+    {
+      "name": "bramble_hound \u2022 ivory upper fang L1",
+      "vertices": 221,
+      "material": [
+        "Overgrowth \u2022 fleshy mushroom & ivory"
+      ]
+    },
+    {
+      "name": "bramble_hound \u2022 ivory upper fang L2",
+      "vertices": 221,
+      "material": [
+        "Overgrowth \u2022 fleshy mushroom & ivory"
+      ]
+    },
+    {
+      "name": "bramble_hound \u2022 ivory upper fang R0",
+      "vertices": 221,
+      "material": [
+        "Overgrowth \u2022 fleshy mushroom & ivory"
+      ]
+    },
+    {
+      "name": "bramble_hound \u2022 ivory upper fang R1",
+      "vertices": 221,
+      "material": [
+        "Overgrowth \u2022 fleshy mushroom & ivory"
+      ]
+    },
+    {
+      "name": "bramble_hound \u2022 ivory upper fang R2",
+      "vertices": 221,
+      "material": [
+        "Overgrowth \u2022 fleshy mushroom & ivory"
+      ]
+    },
+    {
+      "name": "bramble_hound \u2022 leg long dorsal sheath BL",
+      "vertices": 299,
+      "material": [
+        "Overgrowth \u2022 carved weathered wood"
+      ]
+    },
+    {
+      "name": "bramble_hound \u2022 leg long dorsal sheath BR",
+      "vertices": 299,
+      "material": [
+        "Overgrowth \u2022 carved weathered wood"
+      ]
+    },
+    {
+      "name": "bramble_hound \u2022 leg long dorsal sheath FL",
+      "vertices": 299,
+      "material": [
+        "Overgrowth \u2022 carved weathered wood"
+      ]
+    },
+    {
+      "name": "bramble_hound \u2022 leg long dorsal sheath FR",
+      "vertices": 299,
+      "material": [
+        "Overgrowth \u2022 carved weathered wood"
+      ]
+    },
+    {
+      "name": "bramble_hound \u2022 long bramble spine 0",
+      "vertices": 384,
+      "material": [
+        "Overgrowth \u2022 carved weathered wood"
+      ]
+    },
+    {
+      "name": "bramble_hound \u2022 long bramble spine 1",
+      "vertices": 384,
+      "material": [
+        "Overgrowth \u2022 carved weathered wood"
+      ]
+    },
+    {
+      "name": "bramble_hound \u2022 long bramble spine 10",
+      "vertices": 384,
+      "material": [
+        "Overgrowth \u2022 carved weathered wood"
+      ]
+    },
+    {
+      "name": "bramble_hound \u2022 long bramble spine 11",
+      "vertices": 384,
+      "material": [
+        "Overgrowth \u2022 carved weathered wood"
+      ]
+    },
+    {
+      "name": "bramble_hound \u2022 long bramble spine 12",
+      "vertices": 384,
+      "material": [
+        "Overgrowth \u2022 carved weathered wood"
+      ]
+    },
+    {
+      "name": "bramble_hound \u2022 long bramble spine 13",
+      "vertices": 384,
+      "material": [
+        "Overgrowth \u2022 carved weathered wood"
+      ]
+    },
+    {
+      "name": "bramble_hound \u2022 long bramble spine 14",
+      "vertices": 384,
+      "material": [
+        "Overgrowth \u2022 carved weathered wood"
+      ]
+    },
+    {
+      "name": "bramble_hound \u2022 long bramble spine 15",
+      "vertices": 384,
+      "material": [
+        "Overgrowth \u2022 carved weathered wood"
+      ]
+    },
+    {
+      "name": "bramble_hound \u2022 long bramble spine 2",
+      "vertices": 384,
+      "material": [
+        "Overgrowth \u2022 carved weathered wood"
+      ]
+    },
+    {
+      "name": "bramble_hound \u2022 long bramble spine 3",
+      "vertices": 384,
+      "material": [
+        "Overgrowth \u2022 carved weathered wood"
+      ]
+    },
+    {
+      "name": "bramble_hound \u2022 long bramble spine 4",
+      "vertices": 384,
+      "material": [
+        "Overgrowth \u2022 carved weathered wood"
+      ]
+    },
+    {
+      "name": "bramble_hound \u2022 long bramble spine 5",
+      "vertices": 384,
+      "material": [
+        "Overgrowth \u2022 carved weathered wood"
+      ]
+    },
+    {
+      "name": "bramble_hound \u2022 long bramble spine 6",
+      "vertices": 384,
+      "material": [
+        "Overgrowth \u2022 carved weathered wood"
+      ]
+    },
+    {
+      "name": "bramble_hound \u2022 long bramble spine 7",
+      "vertices": 384,
+      "material": [
+        "Overgrowth \u2022 carved weathered wood"
+      ]
+    },
+    {
+      "name": "bramble_hound \u2022 long bramble spine 8",
+      "vertices": 384,
+      "material": [
+        "Overgrowth \u2022 carved weathered wood"
+      ]
+    },
+    {
+      "name": "bramble_hound \u2022 long bramble spine 9",
+      "vertices": 384,
+      "material": [
+        "Overgrowth \u2022 carved weathered wood"
+      ]
+    },
+    {
+      "name": "bramble_hound \u2022 muzzle snarl crease L",
+      "vertices": 78,
+      "material": [
+        "Overgrowth \u2022 dark recess and mouth"
+      ]
+    },
+    {
+      "name": "bramble_hound \u2022 muzzle snarl crease R",
+      "vertices": 78,
+      "material": [
+        "Overgrowth \u2022 dark recess and mouth"
+      ]
+    },
+    {
+      "name": "bramble_hound \u2022 nose nostril L",
+      "vertices": 164,
+      "material": [
+        "Overgrowth \u2022 dark recess and mouth"
+      ]
+    },
+    {
+      "name": "bramble_hound \u2022 nose nostril R",
+      "vertices": 164,
+      "material": [
+        "Overgrowth \u2022 dark recess and mouth"
+      ]
+    },
+    {
+      "name": "bramble_hound \u2022 overlapping rib scute -1.0",
+      "vertices": 336,
+      "material": [
+        "Overgrowth \u2022 carved weathered wood"
+      ]
+    },
+    {
+      "name": "bramble_hound \u2022 overlapping rib scute -1.1",
+      "vertices": 336,
+      "material": [
+        "Overgrowth \u2022 carved weathered wood"
+      ]
+    },
+    {
+      "name": "bramble_hound \u2022 overlapping rib scute -1.2",
+      "vertices": 336,
+      "material": [
+        "Overgrowth \u2022 carved weathered wood"
+      ]
+    },
+    {
+      "name": "bramble_hound \u2022 overlapping rib scute -1.3",
+      "vertices": 336,
+      "material": [
+        "Overgrowth \u2022 carved weathered wood"
+      ]
+    },
+    {
+      "name": "bramble_hound \u2022 overlapping rib scute 1.0",
+      "vertices": 336,
+      "material": [
+        "Overgrowth \u2022 carved weathered wood"
+      ]
+    },
+    {
+      "name": "bramble_hound \u2022 overlapping rib scute 1.1",
+      "vertices": 336,
+      "material": [
+        "Overgrowth \u2022 carved weathered wood"
+      ]
+    },
+    {
+      "name": "bramble_hound \u2022 overlapping rib scute 1.2",
+      "vertices": 336,
+      "material": [
+        "Overgrowth \u2022 carved weathered wood"
+      ]
+    },
+    {
+      "name": "bramble_hound \u2022 overlapping rib scute 1.3",
+      "vertices": 336,
+      "material": [
+        "Overgrowth \u2022 carved weathered wood"
+      ]
+    },
+    {
+      "name": "bramble_hound \u2022 root toe and nail BL0",
+      "vertices": 247,
+      "material": [
+        "Overgrowth \u2022 fleshy mushroom & ivory"
+      ]
+    },
+    {
+      "name": "bramble_hound \u2022 root toe and nail BL1",
+      "vertices": 247,
+      "material": [
+        "Overgrowth \u2022 fleshy mushroom & ivory"
+      ]
+    },
+    {
+      "name": "bramble_hound \u2022 root toe and nail BL2",
+      "vertices": 247,
+      "material": [
+        "Overgrowth \u2022 fleshy mushroom & ivory"
+      ]
+    },
+    {
+      "name": "bramble_hound \u2022 root toe and nail BR0",
+      "vertices": 247,
+      "material": [
+        "Overgrowth \u2022 fleshy mushroom & ivory"
+      ]
+    },
+    {
+      "name": "bramble_hound \u2022 root toe and nail BR1",
+      "vertices": 247,
+      "material": [
+        "Overgrowth \u2022 fleshy mushroom & ivory"
+      ]
+    },
+    {
+      "name": "bramble_hound \u2022 root toe and nail BR2",
+      "vertices": 247,
+      "material": [
+        "Overgrowth \u2022 fleshy mushroom & ivory"
+      ]
+    },
+    {
+      "name": "bramble_hound \u2022 root toe and nail FL0",
+      "vertices": 247,
+      "material": [
+        "Overgrowth \u2022 fleshy mushroom & ivory"
+      ]
+    },
+    {
+      "name": "bramble_hound \u2022 root toe and nail FL1",
+      "vertices": 247,
+      "material": [
+        "Overgrowth \u2022 fleshy mushroom & ivory"
+      ]
+    },
+    {
+      "name": "bramble_hound \u2022 root toe and nail FL2",
+      "vertices": 247,
+      "material": [
+        "Overgrowth \u2022 fleshy mushroom & ivory"
+      ]
+    },
+    {
+      "name": "bramble_hound \u2022 root toe and nail FR0",
+      "vertices": 247,
+      "material": [
+        "Overgrowth \u2022 fleshy mushroom & ivory"
+      ]
+    },
+    {
+      "name": "bramble_hound \u2022 root toe and nail FR1",
+      "vertices": 247,
+      "material": [
+        "Overgrowth \u2022 fleshy mushroom & ivory"
+      ]
+    },
+    {
+      "name": "bramble_hound \u2022 root toe and nail FR2",
+      "vertices": 247,
+      "material": [
+        "Overgrowth \u2022 fleshy mushroom & ivory"
+      ]
+    },
+    {
+      "name": "bramble_hound \u2022 sculpted haunch fibers -1",
+      "vertices": 1440,
+      "material": [
+        "Overgrowth \u2022 carved weathered wood"
+      ]
+    },
+    {
+      "name": "bramble_hound \u2022 sculpted haunch fibers 1",
+      "vertices": 1440,
+      "material": [
+        "Overgrowth \u2022 carved weathered wood"
+      ]
+    },
+    {
+      "name": "bramble_hound \u2022 sculpted shoulder blade -1",
+      "vertices": 1656,
+      "material": [
+        "Overgrowth \u2022 carved weathered wood"
+      ]
+    },
+    {
+      "name": "bramble_hound \u2022 sculpted shoulder blade 1",
+      "vertices": 1656,
+      "material": [
+        "Overgrowth \u2022 carved weathered wood"
+      ]
+    },
+    {
+      "name": "bramble_hound \u2022 sculpted wolf skull and muzzle",
+      "vertices": 2850,
+      "material": [
+        "Overgrowth \u2022 carved weathered wood"
+      ]
+    },
+    {
+      "name": "bramble_hound \u2022 separate lower muzzle",
+      "vertices": 1290,
+      "material": [
+        "Overgrowth \u2022 carved weathered wood"
+      ]
+    },
+    {
+      "name": "bramble_hound \u2022 severe angular orbital ridge L",
+      "vertices": 364,
+      "material": [
+        "Overgrowth \u2022 carved weathered wood"
+      ]
+    },
+    {
+      "name": "bramble_hound \u2022 severe angular orbital ridge R",
+      "vertices": 364,
+      "material": [
+        "Overgrowth \u2022 carved weathered wood"
+      ]
+    },
+    {
+      "name": "bramble_hound \u2022 tail thorn vane 0",
+      "vertices": 180,
+      "material": [
+        "Overgrowth \u2022 carved weathered wood"
+      ]
+    },
+    {
+      "name": "bramble_hound \u2022 tail thorn vane 1",
+      "vertices": 180,
+      "material": [
+        "Overgrowth \u2022 carved weathered wood"
+      ]
+    },
+    {
+      "name": "bramble_hound \u2022 tail thorn vane 2",
+      "vertices": 180,
+      "material": [
+        "Overgrowth \u2022 carved weathered wood"
+      ]
+    },
+    {
+      "name": "bramble_hound \u2022 tail thorn vane 3",
+      "vertices": 180,
+      "material": [
+        "Overgrowth \u2022 carved weathered wood"
+      ]
+    },
+    {
+      "name": "bramble_hound \u2022 tail thorn vane 4",
+      "vertices": 180,
+      "material": [
+        "Overgrowth \u2022 carved weathered wood"
+      ]
+    },
+    {
+      "name": "bramble_hound \u2022 tall carved ear L",
+      "vertices": 870,
+      "material": [
+        "Overgrowth \u2022 carved weathered wood"
+      ]
+    },
+    {
+      "name": "bramble_hound \u2022 tall carved ear R",
+      "vertices": 870,
+      "material": [
+        "Overgrowth \u2022 carved weathered wood"
+      ]
+    },
+    {
+      "name": "bramble_hound \u2022 thorned branch tail",
+      "vertices": 1431,
+      "material": [
+        "Overgrowth \u2022 carved weathered wood"
+      ]
+    }
+  ],
+  "capling": [
+    {
+      "name": "capling \u2022 amber capling eye -1 \u2022 cornea",
+      "vertices": 182,
+      "material": [
+        "Overgrowth \u2022 polished eyes"
+      ]
+    },
+    {
+      "name": "capling \u2022 amber capling eye -1 \u2022 iris radially painted",
+      "vertices": 288,
+      "material": [
+        "Overgrowth \u2022 polished eyes"
+      ]
+    },
+    {
+      "name": "capling \u2022 amber capling eye -1 \u2022 optic pupil",
+      "vertices": 120,
+      "material": [
+        "Overgrowth \u2022 polished eyes"
+      ]
+    },
+    {
+      "name": "capling \u2022 amber capling eye -1 \u2022 secondary glint",
+      "vertices": 52,
+      "material": [
+        "Overgrowth \u2022 eye catchlight"
+      ]
+    },
+    {
+      "name": "capling \u2022 amber capling eye -1 \u2022 socket",
+      "vertices": 182,
+      "material": [
+        "Overgrowth \u2022 dark recess and mouth"
+      ]
+    },
+    {
+      "name": "capling \u2022 amber capling eye -1 \u2022 soft upper glint",
+      "vertices": 74,
+      "material": [
+        "Overgrowth \u2022 eye catchlight"
+      ]
+    },
+    {
+      "name": "capling \u2022 amber capling eye 1 \u2022 cornea",
+      "vertices": 182,
+      "material": [
+        "Overgrowth \u2022 polished eyes"
+      ]
+    },
+    {
+      "name": "capling \u2022 amber capling eye 1 \u2022 iris radially painted",
+      "vertices": 288,
+      "material": [
+        "Overgrowth \u2022 polished eyes"
+      ]
+    },
+    {
+      "name": "capling \u2022 amber capling eye 1 \u2022 optic pupil",
+      "vertices": 120,
+      "material": [
+        "Overgrowth \u2022 polished eyes"
+      ]
+    },
+    {
+      "name": "capling \u2022 amber capling eye 1 \u2022 secondary glint",
+      "vertices": 52,
+      "material": [
+        "Overgrowth \u2022 eye catchlight"
+      ]
+    },
+    {
+      "name": "capling \u2022 amber capling eye 1 \u2022 socket",
+      "vertices": 182,
+      "material": [
+        "Overgrowth \u2022 dark recess and mouth"
+      ]
+    },
+    {
+      "name": "capling \u2022 amber capling eye 1 \u2022 soft upper glint",
+      "vertices": 74,
+      "material": [
+        "Overgrowth \u2022 eye catchlight"
+      ]
+    },
+    {
+      "name": "capling \u2022 arched soft eyelid -1",
+      "vertices": 150,
+      "material": [
+        "Overgrowth \u2022 fleshy mushroom & ivory"
+      ]
+    },
+    {
+      "name": "capling \u2022 arched soft eyelid 1",
+      "vertices": 150,
+      "material": [
+        "Overgrowth \u2022 fleshy mushroom & ivory"
+      ]
+    },
+    {
+      "name": "capling \u2022 arm stem fold L",
+      "vertices": 450,
+      "material": [
+        "Overgrowth \u2022 fleshy mushroom & ivory"
+      ]
+    },
+    {
+      "name": "capling \u2022 arm stem fold R",
+      "vertices": 450,
+      "material": [
+        "Overgrowth \u2022 fleshy mushroom & ivory"
+      ]
+    },
+    {
+      "name": "capling \u2022 asymmetric fluted russet cap",
+      "vertices": 1200,
+      "material": [
+        "Overgrowth \u2022 weathered mushroom cap",
+        "Overgrowth \u2022 fleshy mushroom & ivory"
+      ]
+    },
+    {
+      "name": "capling \u2022 cheek crease -10",
+      "vertices": 78,
+      "material": [
+        "Overgrowth \u2022 dark recess and mouth"
+      ]
+    },
+    {
+      "name": "capling \u2022 cheek crease -11",
+      "vertices": 78,
+      "material": [
+        "Overgrowth \u2022 dark recess and mouth"
+      ]
+    },
+    {
+      "name": "capling \u2022 cheek crease 10",
+      "vertices": 78,
+      "material": [
+        "Overgrowth \u2022 dark recess and mouth"
+      ]
+    },
+    {
+      "name": "capling \u2022 cheek crease 11",
+      "vertices": 78,
+      "material": [
+        "Overgrowth \u2022 dark recess and mouth"
+      ]
+    },
+    {
+      "name": "capling \u2022 faded cap mantle 0",
+      "vertices": 210,
+      "material": [
+        "Overgrowth \u2022 weathered mushroom cap"
+      ]
+    },
+    {
+      "name": "capling \u2022 faded cap mantle 1",
+      "vertices": 210,
+      "material": [
+        "Overgrowth \u2022 weathered mushroom cap"
+      ]
+    },
+    {
+      "name": "capling \u2022 faded cap mantle 2",
+      "vertices": 210,
+      "material": [
+        "Overgrowth \u2022 weathered mushroom cap"
+      ]
+    },
+    {
+      "name": "capling \u2022 faded cap mantle 3",
+      "vertices": 210,
+      "material": [
+        "Overgrowth \u2022 weathered mushroom cap"
+      ]
+    },
+    {
+      "name": "capling \u2022 faded cap mantle 4",
+      "vertices": 210,
+      "material": [
+        "Overgrowth \u2022 weathered mushroom cap"
+      ]
+    },
+    {
+      "name": "capling \u2022 faded cap mantle 5",
+      "vertices": 210,
+      "material": [
+        "Overgrowth \u2022 weathered mushroom cap"
+      ]
+    },
+    {
+      "name": "capling \u2022 faded cap mantle 6",
+      "vertices": 210,
+      "material": [
+        "Overgrowth \u2022 weathered mushroom cap"
+      ]
+    },
+    {
+      "name": "capling \u2022 faded cap mantle 7",
+      "vertices": 210,
+      "material": [
+        "Overgrowth \u2022 weathered mushroom cap"
+      ]
+    },
+    {
+      "name": "capling \u2022 faded cap mantle 8",
+      "vertices": 210,
+      "material": [
+        "Overgrowth \u2022 weathered mushroom cap"
+      ]
+    },
+    {
+      "name": "capling \u2022 faded cap mantle 9",
+      "vertices": 210,
+      "material": [
+        "Overgrowth \u2022 weathered mushroom cap"
+      ]
+    },
+    {
+      "name": "capling \u2022 fern sprig on mantle",
+      "vertices": 322,
+      "material": [
+        "Overgrowth \u2022 moss and leaves"
+      ]
+    },
+    {
+      "name": "capling \u2022 fitted cap wart scale 0",
+      "vertices": 256,
+      "material": [
+        "Overgrowth \u2022 fleshy mushroom & ivory"
+      ]
+    },
+    {
+      "name": "capling \u2022 fitted cap wart scale 1",
+      "vertices": 256,
+      "material": [
+        "Overgrowth \u2022 fleshy mushroom & ivory"
+      ]
+    },
+    {
+      "name": "capling \u2022 fitted cap wart scale 2",
+      "vertices": 256,
+      "material": [
+        "Overgrowth \u2022 fleshy mushroom & ivory"
+      ]
+    },
+    {
+      "name": "capling \u2022 fitted cap wart scale 3",
+      "vertices": 256,
+      "material": [
+        "Overgrowth \u2022 fleshy mushroom & ivory"
+      ]
+    },
+    {
+      "name": "capling \u2022 fitted cap wart scale 4",
+      "vertices": 256,
+      "material": [
+        "Overgrowth \u2022 fleshy mushroom & ivory"
+      ]
+    },
+    {
+      "name": "capling \u2022 fitted cap wart scale 5",
+      "vertices": 256,
+      "material": [
+        "Overgrowth \u2022 fleshy mushroom & ivory"
+      ]
+    },
+    {
+      "name": "capling \u2022 fitted cap wart scale 6",
+      "vertices": 256,
+      "material": [
+        "Overgrowth \u2022 fleshy mushroom & ivory"
+      ]
+    },
+    {
+      "name": "capling \u2022 fitted cap wart scale 7",
+      "vertices": 256,
+      "material": [
+        "Overgrowth \u2022 fleshy mushroom & ivory"
+      ]
+    },
+    {
+      "name": "capling \u2022 fitted cap wart scale 8",
+      "vertices": 256,
+      "material": [
+        "Overgrowth \u2022 fleshy mushroom & ivory"
+      ]
+    },
+    {
+      "name": "capling \u2022 fluted collar lappet 0.0",
+      "vertices": 200,
+      "material": [
+        "Overgrowth \u2022 fleshy mushroom & ivory"
+      ]
+    },
+    {
+      "name": "capling \u2022 fluted collar lappet 0.1",
+      "vertices": 200,
+      "material": [
+        "Overgrowth \u2022 fleshy mushroom & ivory"
+      ]
+    },
+    {
+      "name": "capling \u2022 fluted collar lappet 0.11",
+      "vertices": 200,
+      "material": [
+        "Overgrowth \u2022 fleshy mushroom & ivory"
+      ]
+    },
+    {
+      "name": "capling \u2022 fluted collar lappet 0.12",
+      "vertices": 200,
+      "material": [
+        "Overgrowth \u2022 fleshy mushroom & ivory"
+      ]
+    },
+    {
+      "name": "capling \u2022 fluted collar lappet 0.2",
+      "vertices": 200,
+      "material": [
+        "Overgrowth \u2022 fleshy mushroom & ivory"
+      ]
+    },
+    {
+      "name": "capling \u2022 fluted collar lappet 0.3",
+      "vertices": 200,
+      "material": [
+        "Overgrowth \u2022 fleshy mushroom & ivory"
+      ]
+    },
+    {
+      "name": "capling \u2022 fluted collar lappet 0.4",
+      "vertices": 200,
+      "material": [
+        "Overgrowth \u2022 fleshy mushroom & ivory"
+      ]
+    },
+    {
+      "name": "capling \u2022 fluted collar lappet 0.5",
+      "vertices": 200,
+      "material": [
+        "Overgrowth \u2022 fleshy mushroom & ivory"
+      ]
+    },
+    {
+      "name": "capling \u2022 fluted collar lappet 0.6",
+      "vertices": 200,
+      "material": [
+        "Overgrowth \u2022 fleshy mushroom & ivory"
+      ]
+    },
+    {
+      "name": "capling \u2022 fluted collar lappet 0.7",
+      "vertices": 200,
+      "material": [
+        "Overgrowth \u2022 fleshy mushroom & ivory"
+      ]
+    },
+    {
+      "name": "capling \u2022 fluted collar lappet 0.8",
+      "vertices": 200,
+      "material": [
+        "Overgrowth \u2022 fleshy mushroom & ivory"
+      ]
+    },
+    {
+      "name": "capling \u2022 fluted collar lappet 0.9",
+      "vertices": 200,
+      "material": [
+        "Overgrowth \u2022 fleshy mushroom & ivory"
+      ]
+    },
+    {
+      "name": "capling \u2022 fluted collar lappet 1.0",
+      "vertices": 200,
+      "material": [
+        "Overgrowth \u2022 fleshy mushroom & ivory"
+      ]
+    },
+    {
+      "name": "capling \u2022 fluted collar lappet 1.1",
+      "vertices": 200,
+      "material": [
+        "Overgrowth \u2022 fleshy mushroom & ivory"
+      ]
+    },
+    {
+      "name": "capling \u2022 fluted collar lappet 1.10",
+      "vertices": 200,
+      "material": [
+        "Overgrowth \u2022 fleshy mushroom & ivory"
+      ]
+    },
+    {
+      "name": "capling \u2022 fluted collar lappet 1.11",
+      "vertices": 200,
+      "material": [
+        "Overgrowth \u2022 fleshy mushroom & ivory"
+      ]
+    },
+    {
+      "name": "capling \u2022 fluted collar lappet 1.12",
+      "vertices": 200,
+      "material": [
+        "Overgrowth \u2022 fleshy mushroom & ivory"
+      ]
+    },
+    {
+      "name": "capling \u2022 fluted collar lappet 1.13",
+      "vertices": 200,
+      "material": [
+        "Overgrowth \u2022 fleshy mushroom & ivory"
+      ]
+    },
+    {
+      "name": "capling \u2022 fluted collar lappet 1.2",
+      "vertices": 200,
+      "material": [
+        "Overgrowth \u2022 fleshy mushroom & ivory"
+      ]
+    },
+    {
+      "name": "capling \u2022 fluted collar lappet 1.3",
+      "vertices": 200,
+      "material": [
+        "Overgrowth \u2022 fleshy mushroom & ivory"
+      ]
+    },
+    {
+      "name": "capling \u2022 fluted collar lappet 1.4",
+      "vertices": 200,
+      "material": [
+        "Overgrowth \u2022 fleshy mushroom & ivory"
+      ]
+    },
+    {
+      "name": "capling \u2022 fluted collar lappet 1.5",
+      "vertices": 200,
+      "material": [
+        "Overgrowth \u2022 fleshy mushroom & ivory"
+      ]
+    },
+    {
+      "name": "capling \u2022 fluted collar lappet 1.6",
+      "vertices": 200,
+      "material": [
+        "Overgrowth \u2022 fleshy mushroom & ivory"
+      ]
+    },
+    {
+      "name": "capling \u2022 fluted collar lappet 1.7",
+      "vertices": 200,
+      "material": [
+        "Overgrowth \u2022 fleshy mushroom & ivory"
+      ]
+    },
+    {
+      "name": "capling \u2022 fluted collar lappet 1.8",
+      "vertices": 200,
+      "material": [
+        "Overgrowth \u2022 fleshy mushroom & ivory"
+      ]
+    },
+    {
+      "name": "capling \u2022 fluted collar lappet 1.9",
+      "vertices": 200,
+      "material": [
+        "Overgrowth \u2022 fleshy mushroom & ivory"
+      ]
+    },
+    {
+      "name": "capling \u2022 open crooked smile",
+      "vertices": 546,
+      "material": [
+        "Overgrowth \u2022 dark recess and mouth"
+      ]
+    },
+    {
+      "name": "capling \u2022 pale cap fleck 0",
+      "vertices": 52,
+      "material": [
+        "Overgrowth \u2022 fleshy mushroom & ivory"
+      ]
+    },
+    {
+      "name": "capling \u2022 pale cap fleck 1",
+      "vertices": 52,
+      "material": [
+        "Overgrowth \u2022 fleshy mushroom & ivory"
+      ]
+    },
+    {
+      "name": "capling \u2022 pale cap fleck 10",
+      "vertices": 52,
+      "material": [
+        "Overgrowth \u2022 fleshy mushroom & ivory"
+      ]
+    },
+    {
+      "name": "capling \u2022 pale cap fleck 11",
+      "vertices": 52,
+      "material": [
+        "Overgrowth \u2022 fleshy mushroom & ivory"
+      ]
+    },
+    {
+      "name": "capling \u2022 pale cap fleck 12",
+      "vertices": 52,
+      "material": [
+        "Overgrowth \u2022 fleshy mushroom & ivory"
+      ]
+    },
+    {
+      "name": "capling \u2022 pale cap fleck 13",
+      "vertices": 52,
+      "material": [
+        "Overgrowth \u2022 fleshy mushroom & ivory"
+      ]
+    },
+    {
+      "name": "capling \u2022 pale cap fleck 14",
+      "vertices": 52,
+      "material": [
+        "Overgrowth \u2022 fleshy mushroom & ivory"
+      ]
+    },
+    {
+      "name": "capling \u2022 pale cap fleck 15",
+      "vertices": 52,
+      "material": [
+        "Overgrowth \u2022 fleshy mushroom & ivory"
+      ]
+    },
+    {
+      "name": "capling \u2022 pale cap fleck 2",
+      "vertices": 52,
+      "material": [
+        "Overgrowth \u2022 fleshy mushroom & ivory"
+      ]
+    },
+    {
+      "name": "capling \u2022 pale cap fleck 3",
+      "vertices": 52,
+      "material": [
+        "Overgrowth \u2022 fleshy mushroom & ivory"
+      ]
+    },
+    {
+      "name": "capling \u2022 pale cap fleck 4",
+      "vertices": 52,
+      "material": [
+        "Overgrowth \u2022 fleshy mushroom & ivory"
+      ]
+    },
+    {
+      "name": "capling \u2022 pale cap fleck 5",
+      "vertices": 52,
+      "material": [
+        "Overgrowth \u2022 fleshy mushroom & ivory"
+      ]
+    },
+    {
+      "name": "capling \u2022 pale cap fleck 7",
+      "vertices": 52,
+      "material": [
+        "Overgrowth \u2022 fleshy mushroom & ivory"
+      ]
+    },
+    {
+      "name": "capling \u2022 radial lamella 0",
+      "vertices": 152,
+      "material": [
+        "Overgrowth \u2022 fleshy mushroom & ivory"
+      ]
+    },
+    {
+      "name": "capling \u2022 radial lamella 1",
+      "vertices": 152,
+      "material": [
+        "Overgrowth \u2022 fleshy mushroom & ivory"
+      ]
+    },
+    {
+      "name": "capling \u2022 radial lamella 10",
+      "vertices": 152,
+      "material": [
+        "Overgrowth \u2022 fleshy mushroom & ivory"
+      ]
+    },
+    {
+      "name": "capling \u2022 radial lamella 11",
+      "vertices": 152,
+      "material": [
+        "Overgrowth \u2022 fleshy mushroom & ivory"
+      ]
+    },
+    {
+      "name": "capling \u2022 radial lamella 12",
+      "vertices": 152,
+      "material": [
+        "Overgrowth \u2022 fleshy mushroom & ivory"
+      ]
+    },
+    {
+      "name": "capling \u2022 radial lamella 13",
+      "vertices": 152,
+      "material": [
+        "Overgrowth \u2022 fleshy mushroom & ivory"
+      ]
+    },
+    {
+      "name": "capling \u2022 radial lamella 14",
+      "vertices": 152,
+      "material": [
+        "Overgrowth \u2022 fleshy mushroom & ivory"
+      ]
+    },
+    {
+      "name": "capling \u2022 radial lamella 15",
+      "vertices": 152,
+      "material": [
+        "Overgrowth \u2022 fleshy mushroom & ivory"
+      ]
+    },
+    {
+      "name": "capling \u2022 radial lamella 16",
+      "vertices": 152,
+      "material": [
+        "Overgrowth \u2022 fleshy mushroom & ivory"
+      ]
+    },
+    {
+      "name": "capling \u2022 radial lamella 17",
+      "vertices": 152,
+      "material": [
+        "Overgrowth \u2022 fleshy mushroom & ivory"
+      ]
+    },
+    {
+      "name": "capling \u2022 radial lamella 18",
+      "vertices": 152,
+      "material": [
+        "Overgrowth \u2022 fleshy mushroom & ivory"
+      ]
+    },
+    {
+      "name": "capling \u2022 radial lamella 19",
+      "vertices": 152,
+      "material": [
+        "Overgrowth \u2022 fleshy mushroom & ivory"
+      ]
+    },
+    {
+      "name": "capling \u2022 radial lamella 2",
+      "vertices": 152,
+      "material": [
+        "Overgrowth \u2022 fleshy mushroom & ivory"
+      ]
+    },
+    {
+      "name": "capling \u2022 radial lamella 20",
+      "vertices": 152,
+      "material": [
+        "Overgrowth \u2022 fleshy mushroom & ivory"
+      ]
+    },
+    {
+      "name": "capling \u2022 radial lamella 21",
+      "vertices": 152,
+      "material": [
+        "Overgrowth \u2022 fleshy mushroom & ivory"
+      ]
+    },
+    {
+      "name": "capling \u2022 radial lamella 22",
+      "vertices": 152,
+      "material": [
+        "Overgrowth \u2022 fleshy mushroom & ivory"
+      ]
+    },
+    {
+      "name": "capling \u2022 radial lamella 23",
+      "vertices": 152,
+      "material": [
+        "Overgrowth \u2022 fleshy mushroom & ivory"
+      ]
+    },
+    {
+      "name": "capling \u2022 radial lamella 24",
+      "vertices": 152,
+      "material": [
+        "Overgrowth \u2022 fleshy mushroom & ivory"
+      ]
+    },
+    {
+      "name": "capling \u2022 radial lamella 25",
+      "vertices": 152,
+      "material": [
+        "Overgrowth \u2022 fleshy mushroom & ivory"
+      ]
+    },
+    {
+      "name": "capling \u2022 radial lamella 26",
+      "vertices": 152,
+      "material": [
+        "Overgrowth \u2022 fleshy mushroom & ivory"
+      ]
+    },
+    {
+      "name": "capling \u2022 radial lamella 27",
+      "vertices": 152,
+      "material": [
+        "Overgrowth \u2022 fleshy mushroom & ivory"
+      ]
+    },
+    {
+      "name": "capling \u2022 radial lamella 28",
+      "vertices": 152,
+      "material": [
+        "Overgrowth \u2022 fleshy mushroom & ivory"
+      ]
+    },
+    {
+      "name": "capling \u2022 radial lamella 29",
+      "vertices": 152,
+      "material": [
+        "Overgrowth \u2022 fleshy mushroom & ivory"
+      ]
+    },
+    {
+      "name": "capling \u2022 radial lamella 3",
+      "vertices": 152,
+      "material": [
+        "Overgrowth \u2022 fleshy mushroom & ivory"
+      ]
+    },
+    {
+      "name": "capling \u2022 radial lamella 30",
+      "vertices": 152,
+      "material": [
+        "Overgrowth \u2022 fleshy mushroom & ivory"
+      ]
+    },
+    {
+      "name": "capling \u2022 radial lamella 31",
+      "vertices": 152,
+      "material": [
+        "Overgrowth \u2022 fleshy mushroom & ivory"
+      ]
+    },
+    {
+      "name": "capling \u2022 radial lamella 32",
+      "vertices": 152,
+      "material": [
+        "Overgrowth \u2022 fleshy mushroom & ivory"
+      ]
+    },
+    {
+      "name": "capling \u2022 radial lamella 33",
+      "vertices": 152,
+      "material": [
+        "Overgrowth \u2022 fleshy mushroom & ivory"
+      ]
+    },
+    {
+      "name": "capling \u2022 radial lamella 34",
+      "vertices": 152,
+      "material": [
+        "Overgrowth \u2022 fleshy mushroom & ivory"
+      ]
+    },
+    {
+      "name": "capling \u2022 radial lamella 35",
+      "vertices": 152,
+      "material": [
+        "Overgrowth \u2022 fleshy mushroom & ivory"
+      ]
+    },
+    {
+      "name": "capling \u2022 radial lamella 36",
+      "vertices": 152,
+      "material": [
+        "Overgrowth \u2022 fleshy mushroom & ivory"
+      ]
+    },
+    {
+      "name": "capling \u2022 radial lamella 37",
+      "vertices": 152,
+      "material": [
+        "Overgrowth \u2022 fleshy mushroom & ivory"
+      ]
+    },
+    {
+      "name": "capling \u2022 radial lamella 38",
+      "vertices": 152,
+      "material": [
+        "Overgrowth \u2022 fleshy mushroom & ivory"
+      ]
+    },
+    {
+      "name": "capling \u2022 radial lamella 39",
+      "vertices": 152,
+      "material": [
+        "Overgrowth \u2022 fleshy mushroom & ivory"
+      ]
+    },
+    {
+      "name": "capling \u2022 radial lamella 4",
+      "vertices": 152,
+      "material": [
+        "Overgrowth \u2022 fleshy mushroom & ivory"
+      ]
+    },
+    {
+      "name": "capling \u2022 radial lamella 40",
+      "vertices": 152,
+      "material": [
+        "Overgrowth \u2022 fleshy mushroom & ivory"
+      ]
+    },
+    {
+      "name": "capling \u2022 radial lamella 41",
+      "vertices": 152,
+      "material": [
+        "Overgrowth \u2022 fleshy mushroom & ivory"
+      ]
+    },
+    {
+      "name": "capling \u2022 radial lamella 42",
+      "vertices": 152,
+      "material": [
+        "Overgrowth \u2022 fleshy mushroom & ivory"
+      ]
+    },
+    {
+      "name": "capling \u2022 radial lamella 43",
+      "vertices": 152,
+      "material": [
+        "Overgrowth \u2022 fleshy mushroom & ivory"
+      ]
+    },
+    {
+      "name": "capling \u2022 radial lamella 44",
+      "vertices": 152,
+      "material": [
+        "Overgrowth \u2022 fleshy mushroom & ivory"
+      ]
+    },
+    {
+      "name": "capling \u2022 radial lamella 45",
+      "vertices": 152,
+      "material": [
+        "Overgrowth \u2022 fleshy mushroom & ivory"
+      ]
+    },
+    {
+      "name": "capling \u2022 radial lamella 5",
+      "vertices": 152,
+      "material": [
+        "Overgrowth \u2022 fleshy mushroom & ivory"
+      ]
+    },
+    {
+      "name": "capling \u2022 radial lamella 6",
+      "vertices": 152,
+      "material": [
+        "Overgrowth \u2022 fleshy mushroom & ivory"
+      ]
+    },
+    {
+      "name": "capling \u2022 radial lamella 7",
+      "vertices": 152,
+      "material": [
+        "Overgrowth \u2022 fleshy mushroom & ivory"
+      ]
+    },
+    {
+      "name": "capling \u2022 radial lamella 8",
+      "vertices": 152,
+      "material": [
+        "Overgrowth \u2022 fleshy mushroom & ivory"
+      ]
+    },
+    {
+      "name": "capling \u2022 radial lamella 9",
+      "vertices": 152,
+      "material": [
+        "Overgrowth \u2022 fleshy mushroom & ivory"
+      ]
+    },
+    {
+      "name": "capling \u2022 root toe L0",
+      "vertices": 130,
+      "material": [
+        "Overgrowth \u2022 fleshy mushroom & ivory"
+      ]
+    },
+    {
+      "name": "capling \u2022 root toe L1",
+      "vertices": 130,
+      "material": [
+        "Overgrowth \u2022 fleshy mushroom & ivory"
+      ]
+    },
+    {
+      "name": "capling \u2022 root toe L2",
+      "vertices": 130,
+      "material": [
+        "Overgrowth \u2022 fleshy mushroom & ivory"
+      ]
+    },
+    {
+      "name": "capling \u2022 root toe R0",
+      "vertices": 130,
+      "material": [
+        "Overgrowth \u2022 fleshy mushroom & ivory"
+      ]
+    },
+    {
+      "name": "capling \u2022 root toe R1",
+      "vertices": 130,
+      "material": [
+        "Overgrowth \u2022 fleshy mushroom & ivory"
+      ]
+    },
+    {
+      "name": "capling \u2022 root toe R2",
+      "vertices": 130,
+      "material": [
+        "Overgrowth \u2022 fleshy mushroom & ivory"
+      ]
+    },
+    {
+      "name": "capling \u2022 sculpted upper smile rim",
+      "vertices": 228,
+      "material": [
+        "Overgrowth \u2022 fleshy mushroom & ivory"
+      ]
+    },
+    {
+      "name": "capling \u2022 short weight-bearing foot L",
+      "vertices": 336,
+      "material": [
+        "Overgrowth \u2022 fleshy mushroom & ivory"
+      ]
+    },
+    {
+      "name": "capling \u2022 short weight-bearing foot R",
+      "vertices": 336,
+      "material": [
+        "Overgrowth \u2022 fleshy mushroom & ivory"
+      ]
+    },
+    {
+      "name": "capling \u2022 soft mask stem face",
+      "vertices": 1452,
+      "material": [
+        "Overgrowth \u2022 fleshy mushroom & ivory"
+      ]
+    },
+    {
+      "name": "capling \u2022 tiny finger L0",
+      "vertices": 130,
+      "material": [
+        "Overgrowth \u2022 fleshy mushroom & ivory"
+      ]
+    },
+    {
+      "name": "capling \u2022 tiny finger L1",
+      "vertices": 130,
+      "material": [
+        "Overgrowth \u2022 fleshy mushroom & ivory"
+      ]
+    },
+    {
+      "name": "capling \u2022 tiny finger L2",
+      "vertices": 130,
+      "material": [
+        "Overgrowth \u2022 fleshy mushroom & ivory"
+      ]
+    },
+    {
+      "name": "capling \u2022 tiny finger R0",
+      "vertices": 130,
+      "material": [
+        "Overgrowth \u2022 fleshy mushroom & ivory"
+      ]
+    },
+    {
+      "name": "capling \u2022 tiny finger R1",
+      "vertices": 130,
+      "material": [
+        "Overgrowth \u2022 fleshy mushroom & ivory"
+      ]
+    },
+    {
+      "name": "capling \u2022 tiny finger R2",
+      "vertices": 130,
+      "material": [
+        "Overgrowth \u2022 fleshy mushroom & ivory"
+      ]
+    },
+    {
+      "name": "capling \u2022 twisted fleshy stem",
+      "vertices": 1950,
+      "material": [
+        "Overgrowth \u2022 fleshy mushroom & ivory"
+      ]
+    },
+    {
+      "name": "capling \u2022 warm tongue",
+      "vertices": 222,
+      "material": [
+        "Overgrowth \u2022 fleshy mushroom & ivory"
+      ]
+    }
+  ],
+  "moss_beetle": [
+    {
+      "name": "moss_beetle \u2022 abdominal interlocking rib 0.-1",
+      "vertices": 247,
+      "material": [
+        "Overgrowth \u2022 carved weathered wood"
+      ]
+    },
+    {
+      "name": "moss_beetle \u2022 abdominal interlocking rib 0.1",
+      "vertices": 247,
+      "material": [
+        "Overgrowth \u2022 carved weathered wood"
+      ]
+    },
+    {
+      "name": "moss_beetle \u2022 abdominal interlocking rib 1.-1",
+      "vertices": 247,
+      "material": [
+        "Overgrowth \u2022 carved weathered wood"
+      ]
+    },
+    {
+      "name": "moss_beetle \u2022 abdominal interlocking rib 1.1",
+      "vertices": 247,
+      "material": [
+        "Overgrowth \u2022 carved weathered wood"
+      ]
+    },
+    {
+      "name": "moss_beetle \u2022 abdominal interlocking rib 2.-1",
+      "vertices": 247,
+      "material": [
+        "Overgrowth \u2022 carved weathered wood"
+      ]
+    },
+    {
+      "name": "moss_beetle \u2022 abdominal interlocking rib 2.1",
+      "vertices": 247,
+      "material": [
+        "Overgrowth \u2022 carved weathered wood"
+      ]
+    },
+    {
+      "name": "moss_beetle \u2022 abdominal interlocking rib 3.-1",
+      "vertices": 247,
+      "material": [
+        "Overgrowth \u2022 carved weathered wood"
+      ]
+    },
+    {
+      "name": "moss_beetle \u2022 abdominal interlocking rib 3.1",
+      "vertices": 247,
+      "material": [
+        "Overgrowth \u2022 carved weathered wood"
+      ]
+    },
+    {
+      "name": "moss_beetle \u2022 abdominal interlocking rib 4.-1",
+      "vertices": 247,
+      "material": [
+        "Overgrowth \u2022 carved weathered wood"
+      ]
+    },
+    {
+      "name": "moss_beetle \u2022 abdominal interlocking rib 4.1",
+      "vertices": 247,
+      "material": [
+        "Overgrowth \u2022 carved weathered wood"
+      ]
+    },
+    {
+      "name": "moss_beetle \u2022 amber chitin eye L \u2022 cornea",
+      "vertices": 182,
+      "material": [
+        "Overgrowth \u2022 polished eyes"
+      ]
+    },
+    {
+      "name": "moss_beetle \u2022 amber chitin eye L \u2022 iris radially painted",
+      "vertices": 288,
+      "material": [
+        "Overgrowth \u2022 polished eyes"
+      ]
+    },
+    {
+      "name": "moss_beetle \u2022 amber chitin eye L \u2022 optic pupil",
+      "vertices": 120,
+      "material": [
+        "Overgrowth \u2022 polished eyes"
+      ]
+    },
+    {
+      "name": "moss_beetle \u2022 amber chitin eye L \u2022 secondary glint",
+      "vertices": 52,
+      "material": [
+        "Overgrowth \u2022 eye catchlight"
+      ]
+    },
+    {
+      "name": "moss_beetle \u2022 amber chitin eye L \u2022 socket",
+      "vertices": 182,
+      "material": [
+        "Overgrowth \u2022 dark recess and mouth"
+      ]
+    },
+    {
+      "name": "moss_beetle \u2022 amber chitin eye L \u2022 soft upper glint",
+      "vertices": 74,
+      "material": [
+        "Overgrowth \u2022 eye catchlight"
+      ]
+    },
+    {
+      "name": "moss_beetle \u2022 amber chitin eye R \u2022 cornea",
+      "vertices": 182,
+      "material": [
+        "Overgrowth \u2022 polished eyes"
+      ]
+    },
+    {
+      "name": "moss_beetle \u2022 amber chitin eye R \u2022 iris radially painted",
+      "vertices": 288,
+      "material": [
+        "Overgrowth \u2022 polished eyes"
+      ]
+    },
+    {
+      "name": "moss_beetle \u2022 amber chitin eye R \u2022 optic pupil",
+      "vertices": 120,
+      "material": [
+        "Overgrowth \u2022 polished eyes"
+      ]
+    },
+    {
+      "name": "moss_beetle \u2022 amber chitin eye R \u2022 secondary glint",
+      "vertices": 52,
+      "material": [
+        "Overgrowth \u2022 eye catchlight"
+      ]
+    },
+    {
+      "name": "moss_beetle \u2022 amber chitin eye R \u2022 socket",
+      "vertices": 182,
+      "material": [
+        "Overgrowth \u2022 dark recess and mouth"
+      ]
+    },
+    {
+      "name": "moss_beetle \u2022 amber chitin eye R \u2022 soft upper glint",
+      "vertices": 74,
+      "material": [
+        "Overgrowth \u2022 eye catchlight"
+      ]
+    },
+    {
+      "name": "moss_beetle \u2022 articulated leg L0",
+      "vertices": 666,
+      "material": [
+        "Overgrowth \u2022 deep burnished cuticle"
+      ]
+    },
+    {
+      "name": "moss_beetle \u2022 articulated leg L1",
+      "vertices": 666,
+      "material": [
+        "Overgrowth \u2022 deep burnished cuticle"
+      ]
+    },
+    {
+      "name": "moss_beetle \u2022 articulated leg L2",
+      "vertices": 666,
+      "material": [
+        "Overgrowth \u2022 deep burnished cuticle"
+      ]
+    },
+    {
+      "name": "moss_beetle \u2022 articulated leg R0",
+      "vertices": 666,
+      "material": [
+        "Overgrowth \u2022 deep burnished cuticle"
+      ]
+    },
+    {
+      "name": "moss_beetle \u2022 articulated leg R1",
+      "vertices": 666,
+      "material": [
+        "Overgrowth \u2022 deep burnished cuticle"
+      ]
+    },
+    {
+      "name": "moss_beetle \u2022 articulated leg R2",
+      "vertices": 666,
+      "material": [
+        "Overgrowth \u2022 deep burnished cuticle"
+      ]
+    },
+    {
+      "name": "moss_beetle \u2022 black cuticle abdomen",
+      "vertices": 1776,
+      "material": [
+        "Overgrowth \u2022 deep burnished cuticle"
+      ]
+    },
+    {
+      "name": "moss_beetle \u2022 carved elytron edge -1.0.0",
+      "vertices": 98,
+      "material": [
+        "Overgrowth \u2022 carved weathered wood"
+      ]
+    },
+    {
+      "name": "moss_beetle \u2022 carved elytron edge -1.0.1",
+      "vertices": 98,
+      "material": [
+        "Overgrowth \u2022 carved weathered wood"
+      ]
+    },
+    {
+      "name": "moss_beetle \u2022 carved elytron edge -1.1.0",
+      "vertices": 98,
+      "material": [
+        "Overgrowth \u2022 carved weathered wood"
+      ]
+    },
+    {
+      "name": "moss_beetle \u2022 carved elytron edge -1.1.1",
+      "vertices": 98,
+      "material": [
+        "Overgrowth \u2022 carved weathered wood"
+      ]
+    },
+    {
+      "name": "moss_beetle \u2022 carved elytron edge -1.2.0",
+      "vertices": 98,
+      "material": [
+        "Overgrowth \u2022 carved weathered wood"
+      ]
+    },
+    {
+      "name": "moss_beetle \u2022 carved elytron edge -1.2.1",
+      "vertices": 98,
+      "material": [
+        "Overgrowth \u2022 carved weathered wood"
+      ]
+    },
+    {
+      "name": "moss_beetle \u2022 carved elytron edge -1.3.0",
+      "vertices": 98,
+      "material": [
+        "Overgrowth \u2022 carved weathered wood"
+      ]
+    },
+    {
+      "name": "moss_beetle \u2022 carved elytron edge -1.3.1",
+      "vertices": 98,
+      "material": [
+        "Overgrowth \u2022 carved weathered wood"
+      ]
+    },
+    {
+      "name": "moss_beetle \u2022 carved elytron edge 1.0.0",
+      "vertices": 98,
+      "material": [
+        "Overgrowth \u2022 carved weathered wood"
+      ]
+    },
+    {
+      "name": "moss_beetle \u2022 carved elytron edge 1.0.1",
+      "vertices": 98,
+      "material": [
+        "Overgrowth \u2022 carved weathered wood"
+      ]
+    },
+    {
+      "name": "moss_beetle \u2022 carved elytron edge 1.1.0",
+      "vertices": 98,
+      "material": [
+        "Overgrowth \u2022 carved weathered wood"
+      ]
+    },
+    {
+      "name": "moss_beetle \u2022 carved elytron edge 1.1.1",
+      "vertices": 98,
+      "material": [
+        "Overgrowth \u2022 carved weathered wood"
+      ]
+    },
+    {
+      "name": "moss_beetle \u2022 carved elytron edge 1.2.0",
+      "vertices": 98,
+      "material": [
+        "Overgrowth \u2022 carved weathered wood"
+      ]
+    },
+    {
+      "name": "moss_beetle \u2022 carved elytron edge 1.2.1",
+      "vertices": 98,
+      "material": [
+        "Overgrowth \u2022 carved weathered wood"
+      ]
+    },
+    {
+      "name": "moss_beetle \u2022 carved elytron edge 1.3.0",
+      "vertices": 98,
+      "material": [
+        "Overgrowth \u2022 carved weathered wood"
+      ]
+    },
+    {
+      "name": "moss_beetle \u2022 carved elytron edge 1.3.1",
+      "vertices": 98,
+      "material": [
+        "Overgrowth \u2022 carved weathered wood"
+      ]
+    },
+    {
+      "name": "moss_beetle \u2022 cheek plate L",
+      "vertices": 180,
+      "material": [
+        "Overgrowth \u2022 carved weathered wood"
+      ]
+    },
+    {
+      "name": "moss_beetle \u2022 cheek plate R",
+      "vertices": 180,
+      "material": [
+        "Overgrowth \u2022 carved weathered wood"
+      ]
+    },
+    {
+      "name": "moss_beetle \u2022 curved carved mandible L",
+      "vertices": 770,
+      "material": [
+        "Overgrowth \u2022 fleshy mushroom & ivory"
+      ]
+    },
+    {
+      "name": "moss_beetle \u2022 curved carved mandible R",
+      "vertices": 770,
+      "material": [
+        "Overgrowth \u2022 fleshy mushroom & ivory"
+      ]
+    },
+    {
+      "name": "moss_beetle \u2022 dorsal fern stem",
+      "vertices": 228,
+      "material": [
+        "Overgrowth \u2022 carved weathered wood"
+      ]
+    },
+    {
+      "name": "moss_beetle \u2022 elytron moss -1.0",
+      "vertices": 266,
+      "material": [
+        "Overgrowth \u2022 moss and leaves"
+      ]
+    },
+    {
+      "name": "moss_beetle \u2022 elytron moss -1.1",
+      "vertices": 266,
+      "material": [
+        "Overgrowth \u2022 moss and leaves"
+      ]
+    },
+    {
+      "name": "moss_beetle \u2022 elytron moss -1.10",
+      "vertices": 266,
+      "material": [
+        "Overgrowth \u2022 moss and leaves"
+      ]
+    },
+    {
+      "name": "moss_beetle \u2022 elytron moss -1.11",
+      "vertices": 266,
+      "material": [
+        "Overgrowth \u2022 moss and leaves"
+      ]
+    },
+    {
+      "name": "moss_beetle \u2022 elytron moss -1.12",
+      "vertices": 266,
+      "material": [
+        "Overgrowth \u2022 moss and leaves"
+      ]
+    },
+    {
+      "name": "moss_beetle \u2022 elytron moss -1.13",
+      "vertices": 266,
+      "material": [
+        "Overgrowth \u2022 moss and leaves"
+      ]
+    },
+    {
+      "name": "moss_beetle \u2022 elytron moss -1.14",
+      "vertices": 266,
+      "material": [
+        "Overgrowth \u2022 moss and leaves"
+      ]
+    },
+    {
+      "name": "moss_beetle \u2022 elytron moss -1.2",
+      "vertices": 266,
+      "material": [
+        "Overgrowth \u2022 moss and leaves"
+      ]
+    },
+    {
+      "name": "moss_beetle \u2022 elytron moss -1.3",
+      "vertices": 266,
+      "material": [
+        "Overgrowth \u2022 moss and leaves"
+      ]
+    },
+    {
+      "name": "moss_beetle \u2022 elytron moss -1.4",
+      "vertices": 266,
+      "material": [
+        "Overgrowth \u2022 moss and leaves"
+      ]
+    },
+    {
+      "name": "moss_beetle \u2022 elytron moss -1.5",
+      "vertices": 266,
+      "material": [
+        "Overgrowth \u2022 moss and leaves"
+      ]
+    },
+    {
+      "name": "moss_beetle \u2022 elytron moss -1.6",
+      "vertices": 266,
+      "material": [
+        "Overgrowth \u2022 moss and leaves"
+      ]
+    },
+    {
+      "name": "moss_beetle \u2022 elytron moss -1.7",
+      "vertices": 266,
+      "material": [
+        "Overgrowth \u2022 moss and leaves"
+      ]
+    },
+    {
+      "name": "moss_beetle \u2022 elytron moss -1.8",
+      "vertices": 266,
+      "material": [
+        "Overgrowth \u2022 moss and leaves"
+      ]
+    },
+    {
+      "name": "moss_beetle \u2022 elytron moss -1.9",
+      "vertices": 266,
+      "material": [
+        "Overgrowth \u2022 moss and leaves"
+      ]
+    },
+    {
+      "name": "moss_beetle \u2022 elytron moss 1.0",
+      "vertices": 266,
+      "material": [
+        "Overgrowth \u2022 moss and leaves"
+      ]
+    },
+    {
+      "name": "moss_beetle \u2022 elytron moss 1.1",
+      "vertices": 266,
+      "material": [
+        "Overgrowth \u2022 moss and leaves"
+      ]
+    },
+    {
+      "name": "moss_beetle \u2022 elytron moss 1.10",
+      "vertices": 266,
+      "material": [
+        "Overgrowth \u2022 moss and leaves"
+      ]
+    },
+    {
+      "name": "moss_beetle \u2022 elytron moss 1.11",
+      "vertices": 266,
+      "material": [
+        "Overgrowth \u2022 moss and leaves"
+      ]
+    },
+    {
+      "name": "moss_beetle \u2022 elytron moss 1.12",
+      "vertices": 266,
+      "material": [
+        "Overgrowth \u2022 moss and leaves"
+      ]
+    },
+    {
+      "name": "moss_beetle \u2022 elytron moss 1.13",
+      "vertices": 266,
+      "material": [
+        "Overgrowth \u2022 moss and leaves"
+      ]
+    },
+    {
+      "name": "moss_beetle \u2022 elytron moss 1.14",
+      "vertices": 266,
+      "material": [
+        "Overgrowth \u2022 moss and leaves"
+      ]
+    },
+    {
+      "name": "moss_beetle \u2022 elytron moss 1.2",
+      "vertices": 266,
+      "material": [
+        "Overgrowth \u2022 moss and leaves"
+      ]
+    },
+    {
+      "name": "moss_beetle \u2022 elytron moss 1.3",
+      "vertices": 266,
+      "material": [
+        "Overgrowth \u2022 moss and leaves"
+      ]
+    },
+    {
+      "name": "moss_beetle \u2022 elytron moss 1.4",
+      "vertices": 266,
+      "material": [
+        "Overgrowth \u2022 moss and leaves"
+      ]
+    },
+    {
+      "name": "moss_beetle \u2022 elytron moss 1.5",
+      "vertices": 266,
+      "material": [
+        "Overgrowth \u2022 moss and leaves"
+      ]
+    },
+    {
+      "name": "moss_beetle \u2022 elytron moss 1.6",
+      "vertices": 266,
+      "material": [
+        "Overgrowth \u2022 moss and leaves"
+      ]
+    },
+    {
+      "name": "moss_beetle \u2022 elytron moss 1.7",
+      "vertices": 266,
+      "material": [
+        "Overgrowth \u2022 moss and leaves"
+      ]
+    },
+    {
+      "name": "moss_beetle \u2022 elytron moss 1.8",
+      "vertices": 266,
+      "material": [
+        "Overgrowth \u2022 moss and leaves"
+      ]
+    },
+    {
+      "name": "moss_beetle \u2022 elytron moss 1.9",
+      "vertices": 266,
+      "material": [
+        "Overgrowth \u2022 moss and leaves"
+      ]
+    },
+    {
+      "name": "moss_beetle \u2022 inner tooth L0",
+      "vertices": 130,
+      "material": [
+        "Overgrowth \u2022 fleshy mushroom & ivory"
+      ]
+    },
+    {
+      "name": "moss_beetle \u2022 inner tooth L1",
+      "vertices": 130,
+      "material": [
+        "Overgrowth \u2022 fleshy mushroom & ivory"
+      ]
+    },
+    {
+      "name": "moss_beetle \u2022 inner tooth L2",
+      "vertices": 130,
+      "material": [
+        "Overgrowth \u2022 fleshy mushroom & ivory"
+      ]
+    },
+    {
+      "name": "moss_beetle \u2022 inner tooth R0",
+      "vertices": 130,
+      "material": [
+        "Overgrowth \u2022 fleshy mushroom & ivory"
+      ]
+    },
+    {
+      "name": "moss_beetle \u2022 inner tooth R1",
+      "vertices": 130,
+      "material": [
+        "Overgrowth \u2022 fleshy mushroom & ivory"
+      ]
+    },
+    {
+      "name": "moss_beetle \u2022 inner tooth R2",
+      "vertices": 130,
+      "material": [
+        "Overgrowth \u2022 fleshy mushroom & ivory"
+      ]
+    },
+    {
+      "name": "moss_beetle \u2022 jointed antenna L",
+      "vertices": 228,
+      "material": [
+        "Overgrowth \u2022 carved weathered wood"
+      ]
+    },
+    {
+      "name": "moss_beetle \u2022 jointed antenna R",
+      "vertices": 228,
+      "material": [
+        "Overgrowth \u2022 carved weathered wood"
+      ]
+    },
+    {
+      "name": "moss_beetle \u2022 laminated chitin shield -1.0.0",
+      "vertices": 273,
+      "material": [
+        "Overgrowth \u2022 deep burnished cuticle"
+      ]
+    },
+    {
+      "name": "moss_beetle \u2022 laminated chitin shield -1.0.1",
+      "vertices": 273,
+      "material": [
+        "Overgrowth \u2022 deep burnished cuticle"
+      ]
+    },
+    {
+      "name": "moss_beetle \u2022 laminated chitin shield -1.1.0",
+      "vertices": 273,
+      "material": [
+        "Overgrowth \u2022 deep burnished cuticle"
+      ]
+    },
+    {
+      "name": "moss_beetle \u2022 laminated chitin shield -1.1.1",
+      "vertices": 273,
+      "material": [
+        "Overgrowth \u2022 deep burnished cuticle"
+      ]
+    },
+    {
+      "name": "moss_beetle \u2022 laminated chitin shield -1.2.0",
+      "vertices": 273,
+      "material": [
+        "Overgrowth \u2022 deep burnished cuticle"
+      ]
+    },
+    {
+      "name": "moss_beetle \u2022 laminated chitin shield -1.2.1",
+      "vertices": 273,
+      "material": [
+        "Overgrowth \u2022 deep burnished cuticle"
+      ]
+    },
+    {
+      "name": "moss_beetle \u2022 laminated chitin shield -1.3.0",
+      "vertices": 273,
+      "material": [
+        "Overgrowth \u2022 deep burnished cuticle"
+      ]
+    },
+    {
+      "name": "moss_beetle \u2022 laminated chitin shield -1.3.1",
+      "vertices": 273,
+      "material": [
+        "Overgrowth \u2022 deep burnished cuticle"
+      ]
+    },
+    {
+      "name": "moss_beetle \u2022 laminated chitin shield 1.0.0",
+      "vertices": 273,
+      "material": [
+        "Overgrowth \u2022 deep burnished cuticle"
+      ]
+    },
+    {
+      "name": "moss_beetle \u2022 laminated chitin shield 1.0.1",
+      "vertices": 273,
+      "material": [
+        "Overgrowth \u2022 deep burnished cuticle"
+      ]
+    },
+    {
+      "name": "moss_beetle \u2022 laminated chitin shield 1.1.0",
+      "vertices": 273,
+      "material": [
+        "Overgrowth \u2022 deep burnished cuticle"
+      ]
+    },
+    {
+      "name": "moss_beetle \u2022 laminated chitin shield 1.1.1",
+      "vertices": 273,
+      "material": [
+        "Overgrowth \u2022 deep burnished cuticle"
+      ]
+    },
+    {
+      "name": "moss_beetle \u2022 laminated chitin shield 1.2.0",
+      "vertices": 273,
+      "material": [
+        "Overgrowth \u2022 deep burnished cuticle"
+      ]
+    },
+    {
+      "name": "moss_beetle \u2022 laminated chitin shield 1.2.1",
+      "vertices": 273,
+      "material": [
+        "Overgrowth \u2022 deep burnished cuticle"
+      ]
+    },
+    {
+      "name": "moss_beetle \u2022 laminated chitin shield 1.3.0",
+      "vertices": 273,
+      "material": [
+        "Overgrowth \u2022 deep burnished cuticle"
+      ]
+    },
+    {
+      "name": "moss_beetle \u2022 laminated chitin shield 1.3.1",
+      "vertices": 273,
+      "material": [
+        "Overgrowth \u2022 deep burnished cuticle"
+      ]
+    },
+    {
+      "name": "moss_beetle \u2022 leg dorsal shield L0",
+      "vertices": 170,
+      "material": [
+        "Overgrowth \u2022 carved weathered wood"
+      ]
+    },
+    {
+      "name": "moss_beetle \u2022 leg dorsal shield L1",
+      "vertices": 170,
+      "material": [
+        "Overgrowth \u2022 carved weathered wood"
+      ]
+    },
+    {
+      "name": "moss_beetle \u2022 leg dorsal shield L2",
+      "vertices": 170,
+      "material": [
+        "Overgrowth \u2022 carved weathered wood"
+      ]
+    },
+    {
+      "name": "moss_beetle \u2022 leg dorsal shield R0",
+      "vertices": 170,
+      "material": [
+        "Overgrowth \u2022 carved weathered wood"
+      ]
+    },
+    {
+      "name": "moss_beetle \u2022 leg dorsal shield R1",
+      "vertices": 170,
+      "material": [
+        "Overgrowth \u2022 carved weathered wood"
+      ]
+    },
+    {
+      "name": "moss_beetle \u2022 leg dorsal shield R2",
+      "vertices": 170,
+      "material": [
+        "Overgrowth \u2022 carved weathered wood"
+      ]
+    },
+    {
+      "name": "moss_beetle \u2022 needle root toe L0",
+      "vertices": 154,
+      "material": [
+        "Overgrowth \u2022 fleshy mushroom & ivory"
+      ]
+    },
+    {
+      "name": "moss_beetle \u2022 needle root toe L1",
+      "vertices": 154,
+      "material": [
+        "Overgrowth \u2022 fleshy mushroom & ivory"
+      ]
+    },
+    {
+      "name": "moss_beetle \u2022 needle root toe L2",
+      "vertices": 154,
+      "material": [
+        "Overgrowth \u2022 fleshy mushroom & ivory"
+      ]
+    },
+    {
+      "name": "moss_beetle \u2022 needle root toe R0",
+      "vertices": 154,
+      "material": [
+        "Overgrowth \u2022 fleshy mushroom & ivory"
+      ]
+    },
+    {
+      "name": "moss_beetle \u2022 needle root toe R1",
+      "vertices": 154,
+      "material": [
+        "Overgrowth \u2022 fleshy mushroom & ivory"
+      ]
+    },
+    {
+      "name": "moss_beetle \u2022 needle root toe R2",
+      "vertices": 154,
+      "material": [
+        "Overgrowth \u2022 fleshy mushroom & ivory"
+      ]
+    },
+    {
+      "name": "moss_beetle \u2022 sculpted armored stag head",
+      "vertices": 1610,
+      "material": [
+        "Overgrowth \u2022 deep burnished cuticle"
+      ]
+    },
+    {
+      "name": "moss_beetle \u2022 sculpted divided elytron -1",
+      "vertices": 1794,
+      "material": [
+        "Overgrowth \u2022 deep burnished cuticle"
+      ]
+    },
+    {
+      "name": "moss_beetle \u2022 sculpted divided elytron 1",
+      "vertices": 1794,
+      "material": [
+        "Overgrowth \u2022 deep burnished cuticle"
+      ]
+    },
+    {
+      "name": "moss_beetle \u2022 sloping head brow L",
+      "vertices": 299,
+      "material": [
+        "Overgrowth \u2022 deep burnished cuticle"
+      ]
+    },
+    {
+      "name": "moss_beetle \u2022 sloping head brow R",
+      "vertices": 299,
+      "material": [
+        "Overgrowth \u2022 deep burnished cuticle"
+      ]
+    },
+    {
+      "name": "moss_beetle \u2022 small dorsum fern 0.-1",
+      "vertices": 252,
+      "material": [
+        "Overgrowth \u2022 moss and leaves"
+      ]
+    },
+    {
+      "name": "moss_beetle \u2022 small dorsum fern 0.1",
+      "vertices": 252,
+      "material": [
+        "Overgrowth \u2022 moss and leaves"
+      ]
+    },
+    {
+      "name": "moss_beetle \u2022 small dorsum fern 1.-1",
+      "vertices": 252,
+      "material": [
+        "Overgrowth \u2022 moss and leaves"
+      ]
+    },
+    {
+      "name": "moss_beetle \u2022 small dorsum fern 1.1",
+      "vertices": 252,
+      "material": [
+        "Overgrowth \u2022 moss and leaves"
+      ]
+    },
+    {
+      "name": "moss_beetle \u2022 small dorsum fern 2.-1",
+      "vertices": 252,
+      "material": [
+        "Overgrowth \u2022 moss and leaves"
+      ]
+    },
+    {
+      "name": "moss_beetle \u2022 small dorsum fern 2.1",
+      "vertices": 252,
+      "material": [
+        "Overgrowth \u2022 moss and leaves"
+      ]
+    },
+    {
+      "name": "moss_beetle \u2022 tibia blade L0",
+      "vertices": 150,
+      "material": [
+        "Overgrowth \u2022 carved weathered wood"
+      ]
+    },
+    {
+      "name": "moss_beetle \u2022 tibia blade L1",
+      "vertices": 150,
+      "material": [
+        "Overgrowth \u2022 carved weathered wood"
+      ]
+    },
+    {
+      "name": "moss_beetle \u2022 tibia blade L2",
+      "vertices": 150,
+      "material": [
+        "Overgrowth \u2022 carved weathered wood"
+      ]
+    },
+    {
+      "name": "moss_beetle \u2022 tibia blade R0",
+      "vertices": 150,
+      "material": [
+        "Overgrowth \u2022 carved weathered wood"
+      ]
+    },
+    {
+      "name": "moss_beetle \u2022 tibia blade R1",
+      "vertices": 150,
+      "material": [
+        "Overgrowth \u2022 carved weathered wood"
+      ]
+    },
+    {
+      "name": "moss_beetle \u2022 tibia blade R2",
+      "vertices": 150,
+      "material": [
+        "Overgrowth \u2022 carved weathered wood"
+      ]
+    }
+  ],
+  "mossling": [
+    {
+      "name": "mossling \u2022 arm muscle root L",
+      "vertices": 744,
+      "material": [
+        "Overgrowth \u2022 carved weathered wood"
+      ]
+    },
+    {
+      "name": "mossling \u2022 arm muscle root R",
+      "vertices": 744,
+      "material": [
+        "Overgrowth \u2022 carved weathered wood"
+      ]
+    },
+    {
+      "name": "mossling \u2022 beard fern tip 0.0",
+      "vertices": 77,
+      "material": [
+        "Overgrowth \u2022 moss and leaves"
+      ]
+    },
+    {
+      "name": "mossling \u2022 beard fern tip 0.3",
+      "vertices": 77,
+      "material": [
+        "Overgrowth \u2022 moss and leaves"
+      ]
+    },
+    {
+      "name": "mossling \u2022 beard fern tip 0.6",
+      "vertices": 77,
+      "material": [
+        "Overgrowth \u2022 moss and leaves"
+      ]
+    },
+    {
+      "name": "mossling \u2022 beard fern tip 0.9",
+      "vertices": 77,
+      "material": [
+        "Overgrowth \u2022 moss and leaves"
+      ]
+    },
+    {
+      "name": "mossling \u2022 beard fern tip 1.11",
+      "vertices": 77,
+      "material": [
+        "Overgrowth \u2022 moss and leaves"
+      ]
+    },
+    {
+      "name": "mossling \u2022 beard fern tip 1.2",
+      "vertices": 77,
+      "material": [
+        "Overgrowth \u2022 moss and leaves"
+      ]
+    },
+    {
+      "name": "mossling \u2022 beard fern tip 1.5",
+      "vertices": 77,
+      "material": [
+        "Overgrowth \u2022 moss and leaves"
+      ]
+    },
+    {
+      "name": "mossling \u2022 beard fern tip 1.8",
+      "vertices": 77,
+      "material": [
+        "Overgrowth \u2022 moss and leaves"
+      ]
+    },
+    {
+      "name": "mossling \u2022 beard fern tip 2.1",
+      "vertices": 77,
+      "material": [
+        "Overgrowth \u2022 moss and leaves"
+      ]
+    },
+    {
+      "name": "mossling \u2022 beard fern tip 2.4",
+      "vertices": 77,
+      "material": [
+        "Overgrowth \u2022 moss and leaves"
+      ]
+    },
+    {
+      "name": "mossling \u2022 beard fern tip 2.7",
+      "vertices": 77,
+      "material": [
+        "Overgrowth \u2022 moss and leaves"
+      ]
+    },
+    {
+      "name": "mossling \u2022 beard fern tip 3.0",
+      "vertices": 77,
+      "material": [
+        "Overgrowth \u2022 moss and leaves"
+      ]
+    },
+    {
+      "name": "mossling \u2022 beard fern tip 3.3",
+      "vertices": 77,
+      "material": [
+        "Overgrowth \u2022 moss and leaves"
+      ]
+    },
+    {
+      "name": "mossling \u2022 beard fern tip 3.6",
+      "vertices": 77,
+      "material": [
+        "Overgrowth \u2022 moss and leaves"
+      ]
+    },
+    {
+      "name": "mossling \u2022 crooked quiet mouth",
+      "vertices": 78,
+      "material": [
+        "Overgrowth \u2022 dark recess and mouth"
+      ]
+    },
+    {
+      "name": "mossling \u2022 crown moss hood 0",
+      "vertices": 322,
+      "material": [
+        "Overgrowth \u2022 moss and leaves"
+      ]
+    },
+    {
+      "name": "mossling \u2022 crown moss hood 1",
+      "vertices": 322,
+      "material": [
+        "Overgrowth \u2022 moss and leaves"
+      ]
+    },
+    {
+      "name": "mossling \u2022 crown moss hood 10",
+      "vertices": 322,
+      "material": [
+        "Overgrowth \u2022 moss and leaves"
+      ]
+    },
+    {
+      "name": "mossling \u2022 crown moss hood 11",
+      "vertices": 322,
+      "material": [
+        "Overgrowth \u2022 moss and leaves"
+      ]
+    },
+    {
+      "name": "mossling \u2022 crown moss hood 2",
+      "vertices": 322,
+      "material": [
+        "Overgrowth \u2022 moss and leaves"
+      ]
+    },
+    {
+      "name": "mossling \u2022 crown moss hood 3",
+      "vertices": 322,
+      "material": [
+        "Overgrowth \u2022 moss and leaves"
+      ]
+    },
+    {
+      "name": "mossling \u2022 crown moss hood 4",
+      "vertices": 322,
+      "material": [
+        "Overgrowth \u2022 moss and leaves"
+      ]
+    },
+    {
+      "name": "mossling \u2022 crown moss hood 5",
+      "vertices": 322,
+      "material": [
+        "Overgrowth \u2022 moss and leaves"
+      ]
+    },
+    {
+      "name": "mossling \u2022 crown moss hood 6",
+      "vertices": 322,
+      "material": [
+        "Overgrowth \u2022 moss and leaves"
+      ]
+    },
+    {
+      "name": "mossling \u2022 crown moss hood 7",
+      "vertices": 322,
+      "material": [
+        "Overgrowth \u2022 moss and leaves"
+      ]
+    },
+    {
+      "name": "mossling \u2022 crown moss hood 8",
+      "vertices": 322,
+      "material": [
+        "Overgrowth \u2022 moss and leaves"
+      ]
+    },
+    {
+      "name": "mossling \u2022 crown moss hood 9",
+      "vertices": 322,
+      "material": [
+        "Overgrowth \u2022 moss and leaves"
+      ]
+    },
+    {
+      "name": "mossling \u2022 crown oak scute 0",
+      "vertices": 336,
+      "material": [
+        "Overgrowth \u2022 carved weathered wood"
+      ]
+    },
+    {
+      "name": "mossling \u2022 crown oak scute 1",
+      "vertices": 336,
+      "material": [
+        "Overgrowth \u2022 carved weathered wood"
+      ]
+    },
+    {
+      "name": "mossling \u2022 crown oak scute 2",
+      "vertices": 336,
+      "material": [
+        "Overgrowth \u2022 carved weathered wood"
+      ]
+    },
+    {
+      "name": "mossling \u2022 crown oak scute 3",
+      "vertices": 336,
+      "material": [
+        "Overgrowth \u2022 carved weathered wood"
+      ]
+    },
+    {
+      "name": "mossling \u2022 curved cheek wood layer -1.0",
+      "vertices": 252,
+      "material": [
+        "Overgrowth \u2022 carved weathered wood"
+      ]
+    },
+    {
+      "name": "mossling \u2022 curved cheek wood layer -1.1",
+      "vertices": 252,
+      "material": [
+        "Overgrowth \u2022 carved weathered wood"
+      ]
+    },
+    {
+      "name": "mossling \u2022 curved cheek wood layer -1.2",
+      "vertices": 252,
+      "material": [
+        "Overgrowth \u2022 carved weathered wood"
+      ]
+    },
+    {
+      "name": "mossling \u2022 curved cheek wood layer 1.0",
+      "vertices": 252,
+      "material": [
+        "Overgrowth \u2022 carved weathered wood"
+      ]
+    },
+    {
+      "name": "mossling \u2022 curved cheek wood layer 1.1",
+      "vertices": 252,
+      "material": [
+        "Overgrowth \u2022 carved weathered wood"
+      ]
+    },
+    {
+      "name": "mossling \u2022 curved cheek wood layer 1.2",
+      "vertices": 252,
+      "material": [
+        "Overgrowth \u2022 carved weathered wood"
+      ]
+    },
+    {
+      "name": "mossling \u2022 curved root finger L0",
+      "vertices": 247,
+      "material": [
+        "Overgrowth \u2022 carved weathered wood"
+      ]
+    },
+    {
+      "name": "mossling \u2022 curved root finger L1",
+      "vertices": 247,
+      "material": [
+        "Overgrowth \u2022 carved weathered wood"
+      ]
+    },
+    {
+      "name": "mossling \u2022 curved root finger L2",
+      "vertices": 247,
+      "material": [
+        "Overgrowth \u2022 carved weathered wood"
+      ]
+    },
+    {
+      "name": "mossling \u2022 curved root finger R0",
+      "vertices": 247,
+      "material": [
+        "Overgrowth \u2022 carved weathered wood"
+      ]
+    },
+    {
+      "name": "mossling \u2022 curved root finger R1",
+      "vertices": 247,
+      "material": [
+        "Overgrowth \u2022 carved weathered wood"
+      ]
+    },
+    {
+      "name": "mossling \u2022 curved root finger R2",
+      "vertices": 247,
+      "material": [
+        "Overgrowth \u2022 carved weathered wood"
+      ]
+    },
+    {
+      "name": "mossling \u2022 green forest eye -1 \u2022 cornea",
+      "vertices": 182,
+      "material": [
+        "Overgrowth \u2022 polished eyes"
+      ]
+    },
+    {
+      "name": "mossling \u2022 green forest eye -1 \u2022 iris radially painted",
+      "vertices": 288,
+      "material": [
+        "Overgrowth \u2022 polished eyes"
+      ]
+    },
+    {
+      "name": "mossling \u2022 green forest eye -1 \u2022 optic pupil",
+      "vertices": 120,
+      "material": [
+        "Overgrowth \u2022 polished eyes"
+      ]
+    },
+    {
+      "name": "mossling \u2022 green forest eye -1 \u2022 secondary glint",
+      "vertices": 52,
+      "material": [
+        "Overgrowth \u2022 eye catchlight"
+      ]
+    },
+    {
+      "name": "mossling \u2022 green forest eye -1 \u2022 socket",
+      "vertices": 182,
+      "material": [
+        "Overgrowth \u2022 dark recess and mouth"
+      ]
+    },
+    {
+      "name": "mossling \u2022 green forest eye -1 \u2022 soft upper glint",
+      "vertices": 74,
+      "material": [
+        "Overgrowth \u2022 eye catchlight"
+      ]
+    },
+    {
+      "name": "mossling \u2022 green forest eye 1 \u2022 cornea",
+      "vertices": 182,
+      "material": [
+        "Overgrowth \u2022 polished eyes"
+      ]
+    },
+    {
+      "name": "mossling \u2022 green forest eye 1 \u2022 iris radially painted",
+      "vertices": 288,
+      "material": [
+        "Overgrowth \u2022 polished eyes"
+      ]
+    },
+    {
+      "name": "mossling \u2022 green forest eye 1 \u2022 optic pupil",
+      "vertices": 120,
+      "material": [
+        "Overgrowth \u2022 polished eyes"
+      ]
+    },
+    {
+      "name": "mossling \u2022 green forest eye 1 \u2022 secondary glint",
+      "vertices": 52,
+      "material": [
+        "Overgrowth \u2022 eye catchlight"
+      ]
+    },
+    {
+      "name": "mossling \u2022 green forest eye 1 \u2022 socket",
+      "vertices": 182,
+      "material": [
+        "Overgrowth \u2022 dark recess and mouth"
+      ]
+    },
+    {
+      "name": "mossling \u2022 green forest eye 1 \u2022 soft upper glint",
+      "vertices": 74,
+      "material": [
+        "Overgrowth \u2022 eye catchlight"
+      ]
+    },
+    {
+      "name": "mossling \u2022 hand-shaped broad face mask",
+      "vertices": 3392,
+      "material": [
+        "Overgrowth \u2022 carved weathered wood"
+      ]
+    },
+    {
+      "name": "mossling \u2022 large spring leaf",
+      "vertices": 300,
+      "material": [
+        "Overgrowth \u2022 moss and leaves"
+      ]
+    },
+    {
+      "name": "mossling \u2022 living root torso",
+      "vertices": 2538,
+      "material": [
+        "Overgrowth \u2022 carved weathered wood"
+      ]
+    },
+    {
+      "name": "mossling \u2022 lower orbital ridge -1",
+      "vertices": 170,
+      "material": [
+        "Overgrowth \u2022 carved weathered wood"
+      ]
+    },
+    {
+      "name": "mossling \u2022 lower orbital ridge 1",
+      "vertices": 170,
+      "material": [
+        "Overgrowth \u2022 carved weathered wood"
+      ]
+    },
+    {
+      "name": "mossling \u2022 mantle bark lamella 0.0",
+      "vertices": 276,
+      "material": [
+        "Overgrowth \u2022 carved weathered wood"
+      ]
+    },
+    {
+      "name": "mossling \u2022 mantle bark lamella 0.1",
+      "vertices": 276,
+      "material": [
+        "Overgrowth \u2022 carved weathered wood"
+      ]
+    },
+    {
+      "name": "mossling \u2022 mantle bark lamella 0.2",
+      "vertices": 276,
+      "material": [
+        "Overgrowth \u2022 carved weathered wood"
+      ]
+    },
+    {
+      "name": "mossling \u2022 mantle bark lamella 0.3",
+      "vertices": 276,
+      "material": [
+        "Overgrowth \u2022 carved weathered wood"
+      ]
+    },
+    {
+      "name": "mossling \u2022 mantle bark lamella 0.4",
+      "vertices": 276,
+      "material": [
+        "Overgrowth \u2022 carved weathered wood"
+      ]
+    },
+    {
+      "name": "mossling \u2022 mantle bark lamella 0.5",
+      "vertices": 276,
+      "material": [
+        "Overgrowth \u2022 carved weathered wood"
+      ]
+    },
+    {
+      "name": "mossling \u2022 mantle bark lamella 1.0",
+      "vertices": 276,
+      "material": [
+        "Overgrowth \u2022 carved weathered wood"
+      ]
+    },
+    {
+      "name": "mossling \u2022 mantle bark lamella 1.1",
+      "vertices": 276,
+      "material": [
+        "Overgrowth \u2022 carved weathered wood"
+      ]
+    },
+    {
+      "name": "mossling \u2022 mantle bark lamella 1.2",
+      "vertices": 276,
+      "material": [
+        "Overgrowth \u2022 carved weathered wood"
+      ]
+    },
+    {
+      "name": "mossling \u2022 mantle bark lamella 1.3",
+      "vertices": 276,
+      "material": [
+        "Overgrowth \u2022 carved weathered wood"
+      ]
+    },
+    {
+      "name": "mossling \u2022 mantle bark lamella 1.4",
+      "vertices": 276,
+      "material": [
+        "Overgrowth \u2022 carved weathered wood"
+      ]
+    },
+    {
+      "name": "mossling \u2022 mantle bark lamella 2.0",
+      "vertices": 276,
+      "material": [
+        "Overgrowth \u2022 carved weathered wood"
+      ]
+    },
+    {
+      "name": "mossling \u2022 mantle bark lamella 2.1",
+      "vertices": 276,
+      "material": [
+        "Overgrowth \u2022 carved weathered wood"
+      ]
+    },
+    {
+      "name": "mossling \u2022 mantle bark lamella 2.2",
+      "vertices": 276,
+      "material": [
+        "Overgrowth \u2022 carved weathered wood"
+      ]
+    },
+    {
+      "name": "mossling \u2022 mantle bark lamella 2.3",
+      "vertices": 276,
+      "material": [
+        "Overgrowth \u2022 carved weathered wood"
+      ]
+    },
+    {
+      "name": "mossling \u2022 mantle bark lamella 2.4",
+      "vertices": 276,
+      "material": [
+        "Overgrowth \u2022 carved weathered wood"
+      ]
+    },
+    {
+      "name": "mossling \u2022 mantle bark lamella 2.5",
+      "vertices": 276,
+      "material": [
+        "Overgrowth \u2022 carved weathered wood"
+      ]
+    },
+    {
+      "name": "mossling \u2022 mantle fungus 0 \u2022 asymmetric cap",
+      "vertices": 360,
+      "material": [
+        "Overgrowth \u2022 weathered mushroom cap",
+        "Overgrowth \u2022 fleshy mushroom & ivory"
+      ]
+    },
+    {
+      "name": "mossling \u2022 mantle fungus 0 \u2022 curved stem",
+      "vertices": 240,
+      "material": [
+        "Overgrowth \u2022 fleshy mushroom & ivory"
+      ]
+    },
+    {
+      "name": "mossling \u2022 mantle fungus 0 \u2022 underside lamella",
+      "vertices": 48,
+      "material": [
+        "Overgrowth \u2022 fleshy mushroom & ivory"
+      ]
+    },
+    {
+      "name": "mossling \u2022 mantle fungus 0 \u2022 underside lamella.001",
+      "vertices": 48,
+      "material": [
+        "Overgrowth \u2022 fleshy mushroom & ivory"
+      ]
+    },
+    {
+      "name": "mossling \u2022 mantle fungus 0 \u2022 underside lamella.002",
+      "vertices": 48,
+      "material": [
+        "Overgrowth \u2022 fleshy mushroom & ivory"
+      ]
+    },
+    {
+      "name": "mossling \u2022 mantle fungus 0 \u2022 underside lamella.003",
+      "vertices": 48,
+      "material": [
+        "Overgrowth \u2022 fleshy mushroom & ivory"
+      ]
+    },
+    {
+      "name": "mossling \u2022 mantle fungus 0 \u2022 underside lamella.004",
+      "vertices": 48,
+      "material": [
+        "Overgrowth \u2022 fleshy mushroom & ivory"
+      ]
+    },
+    {
+      "name": "mossling \u2022 mantle fungus 0 \u2022 underside lamella.005",
+      "vertices": 48,
+      "material": [
+        "Overgrowth \u2022 fleshy mushroom & ivory"
+      ]
+    },
+    {
+      "name": "mossling \u2022 mantle fungus 0 \u2022 underside lamella.006",
+      "vertices": 48,
+      "material": [
+        "Overgrowth \u2022 fleshy mushroom & ivory"
+      ]
+    },
+    {
+      "name": "mossling \u2022 mantle fungus 0 \u2022 underside lamella.007",
+      "vertices": 48,
+      "material": [
+        "Overgrowth \u2022 fleshy mushroom & ivory"
+      ]
+    },
+    {
+      "name": "mossling \u2022 mantle fungus 0 \u2022 underside lamella.008",
+      "vertices": 48,
+      "material": [
+        "Overgrowth \u2022 fleshy mushroom & ivory"
+      ]
+    },
+    {
+      "name": "mossling \u2022 mantle fungus 0 \u2022 underside lamella.009",
+      "vertices": 48,
+      "material": [
+        "Overgrowth \u2022 fleshy mushroom & ivory"
+      ]
+    },
+    {
+      "name": "mossling \u2022 mantle fungus 0 \u2022 underside lamella.010",
+      "vertices": 48,
+      "material": [
+        "Overgrowth \u2022 fleshy mushroom & ivory"
+      ]
+    },
+    {
+      "name": "mossling \u2022 mantle fungus 0 \u2022 underside lamella.011",
+      "vertices": 48,
+      "material": [
+        "Overgrowth \u2022 fleshy mushroom & ivory"
+      ]
+    },
+    {
+      "name": "mossling \u2022 mantle fungus 0 \u2022 underside lamella.012",
+      "vertices": 48,
+      "material": [
+        "Overgrowth \u2022 fleshy mushroom & ivory"
+      ]
+    },
+    {
+      "name": "mossling \u2022 mantle fungus 0 \u2022 underside lamella.013",
+      "vertices": 48,
+      "material": [
+        "Overgrowth \u2022 fleshy mushroom & ivory"
+      ]
+    },
+    {
+      "name": "mossling \u2022 mantle fungus 0 \u2022 underside lamella.014",
+      "vertices": 48,
+      "material": [
+        "Overgrowth \u2022 fleshy mushroom & ivory"
+      ]
+    },
+    {
+      "name": "mossling \u2022 mantle fungus 0 \u2022 underside lamella.015",
+      "vertices": 48,
+      "material": [
+        "Overgrowth \u2022 fleshy mushroom & ivory"
+      ]
+    },
+    {
+      "name": "mossling \u2022 mantle fungus 0 \u2022 underside lamella.016",
+      "vertices": 48,
+      "material": [
+        "Overgrowth \u2022 fleshy mushroom & ivory"
+      ]
+    },
+    {
+      "name": "mossling \u2022 mantle fungus 0 \u2022 underside lamella.017",
+      "vertices": 48,
+      "material": [
+        "Overgrowth \u2022 fleshy mushroom & ivory"
+      ]
+    },
+    {
+      "name": "mossling \u2022 mantle fungus 1 \u2022 asymmetric cap",
+      "vertices": 360,
+      "material": [
+        "Overgrowth \u2022 weathered mushroom cap",
+        "Overgrowth \u2022 fleshy mushroom & ivory"
+      ]
+    },
+    {
+      "name": "mossling \u2022 mantle fungus 1 \u2022 curved stem",
+      "vertices": 240,
+      "material": [
+        "Overgrowth \u2022 fleshy mushroom & ivory"
+      ]
+    },
+    {
+      "name": "mossling \u2022 mantle fungus 1 \u2022 underside lamella",
+      "vertices": 48,
+      "material": [
+        "Overgrowth \u2022 fleshy mushroom & ivory"
+      ]
+    },
+    {
+      "name": "mossling \u2022 mantle fungus 1 \u2022 underside lamella.001",
+      "vertices": 48,
+      "material": [
+        "Overgrowth \u2022 fleshy mushroom & ivory"
+      ]
+    },
+    {
+      "name": "mossling \u2022 mantle fungus 1 \u2022 underside lamella.002",
+      "vertices": 48,
+      "material": [
+        "Overgrowth \u2022 fleshy mushroom & ivory"
+      ]
+    },
+    {
+      "name": "mossling \u2022 mantle fungus 1 \u2022 underside lamella.003",
+      "vertices": 48,
+      "material": [
+        "Overgrowth \u2022 fleshy mushroom & ivory"
+      ]
+    },
+    {
+      "name": "mossling \u2022 mantle fungus 1 \u2022 underside lamella.004",
+      "vertices": 48,
+      "material": [
+        "Overgrowth \u2022 fleshy mushroom & ivory"
+      ]
+    },
+    {
+      "name": "mossling \u2022 mantle fungus 1 \u2022 underside lamella.005",
+      "vertices": 48,
+      "material": [
+        "Overgrowth \u2022 fleshy mushroom & ivory"
+      ]
+    },
+    {
+      "name": "mossling \u2022 mantle fungus 1 \u2022 underside lamella.006",
+      "vertices": 48,
+      "material": [
+        "Overgrowth \u2022 fleshy mushroom & ivory"
+      ]
+    },
+    {
+      "name": "mossling \u2022 mantle fungus 1 \u2022 underside lamella.007",
+      "vertices": 48,
+      "material": [
+        "Overgrowth \u2022 fleshy mushroom & ivory"
+      ]
+    },
+    {
+      "name": "mossling \u2022 mantle fungus 1 \u2022 underside lamella.008",
+      "vertices": 48,
+      "material": [
+        "Overgrowth \u2022 fleshy mushroom & ivory"
+      ]
+    },
+    {
+      "name": "mossling \u2022 mantle fungus 1 \u2022 underside lamella.009",
+      "vertices": 48,
+      "material": [
+        "Overgrowth \u2022 fleshy mushroom & ivory"
+      ]
+    },
+    {
+      "name": "mossling \u2022 mantle fungus 1 \u2022 underside lamella.010",
+      "vertices": 48,
+      "material": [
+        "Overgrowth \u2022 fleshy mushroom & ivory"
+      ]
+    },
+    {
+      "name": "mossling \u2022 mantle fungus 1 \u2022 underside lamella.011",
+      "vertices": 48,
+      "material": [
+        "Overgrowth \u2022 fleshy mushroom & ivory"
+      ]
+    },
+    {
+      "name": "mossling \u2022 mantle fungus 1 \u2022 underside lamella.012",
+      "vertices": 48,
+      "material": [
+        "Overgrowth \u2022 fleshy mushroom & ivory"
+      ]
+    },
+    {
+      "name": "mossling \u2022 mantle fungus 1 \u2022 underside lamella.013",
+      "vertices": 48,
+      "material": [
+        "Overgrowth \u2022 fleshy mushroom & ivory"
+      ]
+    },
+    {
+      "name": "mossling \u2022 mantle fungus 1 \u2022 underside lamella.014",
+      "vertices": 48,
+      "material": [
+        "Overgrowth \u2022 fleshy mushroom & ivory"
+      ]
+    },
+    {
+      "name": "mossling \u2022 mantle fungus 1 \u2022 underside lamella.015",
+      "vertices": 48,
+      "material": [
+        "Overgrowth \u2022 fleshy mushroom & ivory"
+      ]
+    },
+    {
+      "name": "mossling \u2022 mantle fungus 1 \u2022 underside lamella.016",
+      "vertices": 48,
+      "material": [
+        "Overgrowth \u2022 fleshy mushroom & ivory"
+      ]
+    },
+    {
+      "name": "mossling \u2022 mantle fungus 1 \u2022 underside lamella.017",
+      "vertices": 48,
+      "material": [
+        "Overgrowth \u2022 fleshy mushroom & ivory"
+      ]
+    },
+    {
+      "name": "mossling \u2022 mantle fungus 2 \u2022 asymmetric cap",
+      "vertices": 360,
+      "material": [
+        "Overgrowth \u2022 weathered mushroom cap",
+        "Overgrowth \u2022 fleshy mushroom & ivory"
+      ]
+    },
+    {
+      "name": "mossling \u2022 mantle fungus 2 \u2022 curved stem",
+      "vertices": 240,
+      "material": [
+        "Overgrowth \u2022 fleshy mushroom & ivory"
+      ]
+    },
+    {
+      "name": "mossling \u2022 mantle fungus 2 \u2022 underside lamella",
+      "vertices": 48,
+      "material": [
+        "Overgrowth \u2022 fleshy mushroom & ivory"
+      ]
+    },
+    {
+      "name": "mossling \u2022 mantle fungus 2 \u2022 underside lamella.001",
+      "vertices": 48,
+      "material": [
+        "Overgrowth \u2022 fleshy mushroom & ivory"
+      ]
+    },
+    {
+      "name": "mossling \u2022 mantle fungus 2 \u2022 underside lamella.002",
+      "vertices": 48,
+      "material": [
+        "Overgrowth \u2022 fleshy mushroom & ivory"
+      ]
+    },
+    {
+      "name": "mossling \u2022 mantle fungus 2 \u2022 underside lamella.003",
+      "vertices": 48,
+      "material": [
+        "Overgrowth \u2022 fleshy mushroom & ivory"
+      ]
+    },
+    {
+      "name": "mossling \u2022 mantle fungus 2 \u2022 underside lamella.004",
+      "vertices": 48,
+      "material": [
+        "Overgrowth \u2022 fleshy mushroom & ivory"
+      ]
+    },
+    {
+      "name": "mossling \u2022 mantle fungus 2 \u2022 underside lamella.005",
+      "vertices": 48,
+      "material": [
+        "Overgrowth \u2022 fleshy mushroom & ivory"
+      ]
+    },
+    {
+      "name": "mossling \u2022 mantle fungus 2 \u2022 underside lamella.006",
+      "vertices": 48,
+      "material": [
+        "Overgrowth \u2022 fleshy mushroom & ivory"
+      ]
+    },
+    {
+      "name": "mossling \u2022 mantle fungus 2 \u2022 underside lamella.007",
+      "vertices": 48,
+      "material": [
+        "Overgrowth \u2022 fleshy mushroom & ivory"
+      ]
+    },
+    {
+      "name": "mossling \u2022 mantle fungus 2 \u2022 underside lamella.008",
+      "vertices": 48,
+      "material": [
+        "Overgrowth \u2022 fleshy mushroom & ivory"
+      ]
+    },
+    {
+      "name": "mossling \u2022 mantle fungus 2 \u2022 underside lamella.009",
+      "vertices": 48,
+      "material": [
+        "Overgrowth \u2022 fleshy mushroom & ivory"
+      ]
+    },
+    {
+      "name": "mossling \u2022 mantle fungus 2 \u2022 underside lamella.010",
+      "vertices": 48,
+      "material": [
+        "Overgrowth \u2022 fleshy mushroom & ivory"
+      ]
+    },
+    {
+      "name": "mossling \u2022 mantle fungus 2 \u2022 underside lamella.011",
+      "vertices": 48,
+      "material": [
+        "Overgrowth \u2022 fleshy mushroom & ivory"
+      ]
+    },
+    {
+      "name": "mossling \u2022 mantle fungus 2 \u2022 underside lamella.012",
+      "vertices": 48,
+      "material": [
+        "Overgrowth \u2022 fleshy mushroom & ivory"
+      ]
+    },
+    {
+      "name": "mossling \u2022 mantle fungus 2 \u2022 underside lamella.013",
+      "vertices": 48,
+      "material": [
+        "Overgrowth \u2022 fleshy mushroom & ivory"
+      ]
+    },
+    {
+      "name": "mossling \u2022 mantle fungus 2 \u2022 underside lamella.014",
+      "vertices": 48,
+      "material": [
+        "Overgrowth \u2022 fleshy mushroom & ivory"
+      ]
+    },
+    {
+      "name": "mossling \u2022 mantle fungus 2 \u2022 underside lamella.015",
+      "vertices": 48,
+      "material": [
+        "Overgrowth \u2022 fleshy mushroom & ivory"
+      ]
+    },
+    {
+      "name": "mossling \u2022 mantle fungus 2 \u2022 underside lamella.016",
+      "vertices": 48,
+      "material": [
+        "Overgrowth \u2022 fleshy mushroom & ivory"
+      ]
+    },
+    {
+      "name": "mossling \u2022 mantle fungus 2 \u2022 underside lamella.017",
+      "vertices": 48,
+      "material": [
+        "Overgrowth \u2022 fleshy mushroom & ivory"
+      ]
+    },
+    {
+      "name": "mossling \u2022 moss beard frond 0.0",
+      "vertices": 350,
+      "material": [
+        "Overgrowth \u2022 moss and leaves"
+      ]
+    },
+    {
+      "name": "mossling \u2022 moss beard frond 0.1",
+      "vertices": 350,
+      "material": [
+        "Overgrowth \u2022 moss and leaves"
+      ]
+    },
+    {
+      "name": "mossling \u2022 moss beard frond 0.10",
+      "vertices": 350,
+      "material": [
+        "Overgrowth \u2022 moss and leaves"
+      ]
+    },
+    {
+      "name": "mossling \u2022 moss beard frond 0.2",
+      "vertices": 350,
+      "material": [
+        "Overgrowth \u2022 moss and leaves"
+      ]
+    },
+    {
+      "name": "mossling \u2022 moss beard frond 0.3",
+      "vertices": 350,
+      "material": [
+        "Overgrowth \u2022 moss and leaves"
+      ]
+    },
+    {
+      "name": "mossling \u2022 moss beard frond 0.4",
+      "vertices": 350,
+      "material": [
+        "Overgrowth \u2022 moss and leaves"
+      ]
+    },
+    {
+      "name": "mossling \u2022 moss beard frond 0.5",
+      "vertices": 350,
+      "material": [
+        "Overgrowth \u2022 moss and leaves"
+      ]
+    },
+    {
+      "name": "mossling \u2022 moss beard frond 0.6",
+      "vertices": 350,
+      "material": [
+        "Overgrowth \u2022 moss and leaves"
+      ]
+    },
+    {
+      "name": "mossling \u2022 moss beard frond 0.7",
+      "vertices": 350,
+      "material": [
+        "Overgrowth \u2022 moss and leaves"
+      ]
+    },
+    {
+      "name": "mossling \u2022 moss beard frond 0.8",
+      "vertices": 350,
+      "material": [
+        "Overgrowth \u2022 moss and leaves"
+      ]
+    },
+    {
+      "name": "mossling \u2022 moss beard frond 0.9",
+      "vertices": 350,
+      "material": [
+        "Overgrowth \u2022 moss and leaves"
+      ]
+    },
+    {
+      "name": "mossling \u2022 moss beard frond 1.0",
+      "vertices": 350,
+      "material": [
+        "Overgrowth \u2022 moss and leaves"
+      ]
+    },
+    {
+      "name": "mossling \u2022 moss beard frond 1.1",
+      "vertices": 350,
+      "material": [
+        "Overgrowth \u2022 moss and leaves"
+      ]
+    },
+    {
+      "name": "mossling \u2022 moss beard frond 1.10",
+      "vertices": 350,
+      "material": [
+        "Overgrowth \u2022 moss and leaves"
+      ]
+    },
+    {
+      "name": "mossling \u2022 moss beard frond 1.11",
+      "vertices": 350,
+      "material": [
+        "Overgrowth \u2022 moss and leaves"
+      ]
+    },
+    {
+      "name": "mossling \u2022 moss beard frond 1.12",
+      "vertices": 350,
+      "material": [
+        "Overgrowth \u2022 moss and leaves"
+      ]
+    },
+    {
+      "name": "mossling \u2022 moss beard frond 1.2",
+      "vertices": 350,
+      "material": [
+        "Overgrowth \u2022 moss and leaves"
+      ]
+    },
+    {
+      "name": "mossling \u2022 moss beard frond 1.3",
+      "vertices": 350,
+      "material": [
+        "Overgrowth \u2022 moss and leaves"
+      ]
+    },
+    {
+      "name": "mossling \u2022 moss beard frond 1.4",
+      "vertices": 350,
+      "material": [
+        "Overgrowth \u2022 moss and leaves"
+      ]
+    },
+    {
+      "name": "mossling \u2022 moss beard frond 1.5",
+      "vertices": 350,
+      "material": [
+        "Overgrowth \u2022 moss and leaves"
+      ]
+    },
+    {
+      "name": "mossling \u2022 moss beard frond 1.6",
+      "vertices": 350,
+      "material": [
+        "Overgrowth \u2022 moss and leaves"
+      ]
+    },
+    {
+      "name": "mossling \u2022 moss beard frond 1.7",
+      "vertices": 350,
+      "material": [
+        "Overgrowth \u2022 moss and leaves"
+      ]
+    },
+    {
+      "name": "mossling \u2022 moss beard frond 1.8",
+      "vertices": 350,
+      "material": [
+        "Overgrowth \u2022 moss and leaves"
+      ]
+    },
+    {
+      "name": "mossling \u2022 moss beard frond 1.9",
+      "vertices": 350,
+      "material": [
+        "Overgrowth \u2022 moss and leaves"
+      ]
+    },
+    {
+      "name": "mossling \u2022 moss beard frond 2.0",
+      "vertices": 350,
+      "material": [
+        "Overgrowth \u2022 moss and leaves"
+      ]
+    },
+    {
+      "name": "mossling \u2022 moss beard frond 2.1",
+      "vertices": 350,
+      "material": [
+        "Overgrowth \u2022 moss and leaves"
+      ]
+    },
+    {
+      "name": "mossling \u2022 moss beard frond 2.2",
+      "vertices": 350,
+      "material": [
+        "Overgrowth \u2022 moss and leaves"
+      ]
+    },
+    {
+      "name": "mossling \u2022 moss beard frond 2.3",
+      "vertices": 350,
+      "material": [
+        "Overgrowth \u2022 moss and leaves"
+      ]
+    },
+    {
+      "name": "mossling \u2022 moss beard frond 2.4",
+      "vertices": 350,
+      "material": [
+        "Overgrowth \u2022 moss and leaves"
+      ]
+    },
+    {
+      "name": "mossling \u2022 moss beard frond 2.5",
+      "vertices": 350,
+      "material": [
+        "Overgrowth \u2022 moss and leaves"
+      ]
+    },
+    {
+      "name": "mossling \u2022 moss beard frond 2.6",
+      "vertices": 350,
+      "material": [
+        "Overgrowth \u2022 moss and leaves"
+      ]
+    },
+    {
+      "name": "mossling \u2022 moss beard frond 2.7",
+      "vertices": 350,
+      "material": [
+        "Overgrowth \u2022 moss and leaves"
+      ]
+    },
+    {
+      "name": "mossling \u2022 moss beard frond 2.8",
+      "vertices": 350,
+      "material": [
+        "Overgrowth \u2022 moss and leaves"
+      ]
+    },
+    {
+      "name": "mossling \u2022 moss beard frond 2.9",
+      "vertices": 350,
+      "material": [
+        "Overgrowth \u2022 moss and leaves"
+      ]
+    },
+    {
+      "name": "mossling \u2022 moss beard frond 3.0",
+      "vertices": 350,
+      "material": [
+        "Overgrowth \u2022 moss and leaves"
+      ]
+    },
+    {
+      "name": "mossling \u2022 moss beard frond 3.1",
+      "vertices": 350,
+      "material": [
+        "Overgrowth \u2022 moss and leaves"
+      ]
+    },
+    {
+      "name": "mossling \u2022 moss beard frond 3.2",
+      "vertices": 350,
+      "material": [
+        "Overgrowth \u2022 moss and leaves"
+      ]
+    },
+    {
+      "name": "mossling \u2022 moss beard frond 3.3",
+      "vertices": 350,
+      "material": [
+        "Overgrowth \u2022 moss and leaves"
+      ]
+    },
+    {
+      "name": "mossling \u2022 moss beard frond 3.4",
+      "vertices": 350,
+      "material": [
+        "Overgrowth \u2022 moss and leaves"
+      ]
+    },
+    {
+      "name": "mossling \u2022 moss beard frond 3.5",
+      "vertices": 350,
+      "material": [
+        "Overgrowth \u2022 moss and leaves"
+      ]
+    },
+    {
+      "name": "mossling \u2022 moss beard frond 3.6",
+      "vertices": 350,
+      "material": [
+        "Overgrowth \u2022 moss and leaves"
+      ]
+    },
+    {
+      "name": "mossling \u2022 moss mantle tuft 0.0",
+      "vertices": 322,
+      "material": [
+        "Overgrowth \u2022 moss and leaves"
+      ]
+    },
+    {
+      "name": "mossling \u2022 moss mantle tuft 0.1",
+      "vertices": 322,
+      "material": [
+        "Overgrowth \u2022 moss and leaves"
+      ]
+    },
+    {
+      "name": "mossling \u2022 moss mantle tuft 0.2",
+      "vertices": 322,
+      "material": [
+        "Overgrowth \u2022 moss and leaves"
+      ]
+    },
+    {
+      "name": "mossling \u2022 moss mantle tuft 0.3",
+      "vertices": 322,
+      "material": [
+        "Overgrowth \u2022 moss and leaves"
+      ]
+    },
+    {
+      "name": "mossling \u2022 moss mantle tuft 0.4",
+      "vertices": 322,
+      "material": [
+        "Overgrowth \u2022 moss and leaves"
+      ]
+    },
+    {
+      "name": "mossling \u2022 moss mantle tuft 0.5",
+      "vertices": 322,
+      "material": [
+        "Overgrowth \u2022 moss and leaves"
+      ]
+    },
+    {
+      "name": "mossling \u2022 moss mantle tuft 0.6",
+      "vertices": 322,
+      "material": [
+        "Overgrowth \u2022 moss and leaves"
+      ]
+    },
+    {
+      "name": "mossling \u2022 moss mantle tuft 0.7",
+      "vertices": 322,
+      "material": [
+        "Overgrowth \u2022 moss and leaves"
+      ]
+    },
+    {
+      "name": "mossling \u2022 moss mantle tuft 0.8",
+      "vertices": 322,
+      "material": [
+        "Overgrowth \u2022 moss and leaves"
+      ]
+    },
+    {
+      "name": "mossling \u2022 moss mantle tuft 0.9",
+      "vertices": 322,
+      "material": [
+        "Overgrowth \u2022 moss and leaves"
+      ]
+    },
+    {
+      "name": "mossling \u2022 moss mantle tuft 1.0",
+      "vertices": 322,
+      "material": [
+        "Overgrowth \u2022 moss and leaves"
+      ]
+    },
+    {
+      "name": "mossling \u2022 moss mantle tuft 1.1",
+      "vertices": 322,
+      "material": [
+        "Overgrowth \u2022 moss and leaves"
+      ]
+    },
+    {
+      "name": "mossling \u2022 moss mantle tuft 1.10",
+      "vertices": 322,
+      "material": [
+        "Overgrowth \u2022 moss and leaves"
+      ]
+    },
+    {
+      "name": "mossling \u2022 moss mantle tuft 1.2",
+      "vertices": 322,
+      "material": [
+        "Overgrowth \u2022 moss and leaves"
+      ]
+    },
+    {
+      "name": "mossling \u2022 moss mantle tuft 1.3",
+      "vertices": 322,
+      "material": [
+        "Overgrowth \u2022 moss and leaves"
+      ]
+    },
+    {
+      "name": "mossling \u2022 moss mantle tuft 1.4",
+      "vertices": 322,
+      "material": [
+        "Overgrowth \u2022 moss and leaves"
+      ]
+    },
+    {
+      "name": "mossling \u2022 moss mantle tuft 1.5",
+      "vertices": 322,
+      "material": [
+        "Overgrowth \u2022 moss and leaves"
+      ]
+    },
+    {
+      "name": "mossling \u2022 moss mantle tuft 1.6",
+      "vertices": 322,
+      "material": [
+        "Overgrowth \u2022 moss and leaves"
+      ]
+    },
+    {
+      "name": "mossling \u2022 moss mantle tuft 1.7",
+      "vertices": 322,
+      "material": [
+        "Overgrowth \u2022 moss and leaves"
+      ]
+    },
+    {
+      "name": "mossling \u2022 moss mantle tuft 1.8",
+      "vertices": 322,
+      "material": [
+        "Overgrowth \u2022 moss and leaves"
+      ]
+    },
+    {
+      "name": "mossling \u2022 moss mantle tuft 1.9",
+      "vertices": 322,
+      "material": [
+        "Overgrowth \u2022 moss and leaves"
+      ]
+    },
+    {
+      "name": "mossling \u2022 moss mantle tuft 2.0",
+      "vertices": 322,
+      "material": [
+        "Overgrowth \u2022 moss and leaves"
+      ]
+    },
+    {
+      "name": "mossling \u2022 moss mantle tuft 2.1",
+      "vertices": 322,
+      "material": [
+        "Overgrowth \u2022 moss and leaves"
+      ]
+    },
+    {
+      "name": "mossling \u2022 moss mantle tuft 2.2",
+      "vertices": 322,
+      "material": [
+        "Overgrowth \u2022 moss and leaves"
+      ]
+    },
+    {
+      "name": "mossling \u2022 moss mantle tuft 2.3",
+      "vertices": 322,
+      "material": [
+        "Overgrowth \u2022 moss and leaves"
+      ]
+    },
+    {
+      "name": "mossling \u2022 moss mantle tuft 2.4",
+      "vertices": 322,
+      "material": [
+        "Overgrowth \u2022 moss and leaves"
+      ]
+    },
+    {
+      "name": "mossling \u2022 moss mantle tuft 2.5",
+      "vertices": 322,
+      "material": [
+        "Overgrowth \u2022 moss and leaves"
+      ]
+    },
+    {
+      "name": "mossling \u2022 moss mantle tuft 2.6",
+      "vertices": 322,
+      "material": [
+        "Overgrowth \u2022 moss and leaves"
+      ]
+    },
+    {
+      "name": "mossling \u2022 moss mantle tuft 2.7",
+      "vertices": 322,
+      "material": [
+        "Overgrowth \u2022 moss and leaves"
+      ]
+    },
+    {
+      "name": "mossling \u2022 moss mantle tuft 2.8",
+      "vertices": 322,
+      "material": [
+        "Overgrowth \u2022 moss and leaves"
+      ]
+    },
+    {
+      "name": "mossling \u2022 moss mantle tuft 2.9",
+      "vertices": 322,
+      "material": [
+        "Overgrowth \u2022 moss and leaves"
+      ]
+    },
+    {
+      "name": "mossling \u2022 nose bridge roots",
+      "vertices": 336,
+      "material": [
+        "Overgrowth \u2022 carved weathered wood"
+      ]
+    },
+    {
+      "name": "mossling \u2022 old broken crown twig",
+      "vertices": 228,
+      "material": [
+        "Overgrowth \u2022 carved weathered wood"
+      ]
+    },
+    {
+      "name": "mossling \u2022 old crown fork",
+      "vertices": 228,
+      "material": [
+        "Overgrowth \u2022 carved weathered wood"
+      ]
+    },
+    {
+      "name": "mossling \u2022 orbital grain -10",
+      "vertices": 78,
+      "material": [
+        "Overgrowth \u2022 dark recess and mouth"
+      ]
+    },
+    {
+      "name": "mossling \u2022 orbital grain -11",
+      "vertices": 78,
+      "material": [
+        "Overgrowth \u2022 dark recess and mouth"
+      ]
+    },
+    {
+      "name": "mossling \u2022 orbital grain -12",
+      "vertices": 78,
+      "material": [
+        "Overgrowth \u2022 dark recess and mouth"
+      ]
+    },
+    {
+      "name": "mossling \u2022 orbital grain 10",
+      "vertices": 78,
+      "material": [
+        "Overgrowth \u2022 dark recess and mouth"
+      ]
+    },
+    {
+      "name": "mossling \u2022 orbital grain 11",
+      "vertices": 78,
+      "material": [
+        "Overgrowth \u2022 dark recess and mouth"
+      ]
+    },
+    {
+      "name": "mossling \u2022 orbital grain 12",
+      "vertices": 78,
+      "material": [
+        "Overgrowth \u2022 dark recess and mouth"
+      ]
+    },
+    {
+      "name": "mossling \u2022 overlapping arm plate L0",
+      "vertices": 240,
+      "material": [
+        "Overgrowth \u2022 carved weathered wood"
+      ]
+    },
+    {
+      "name": "mossling \u2022 overlapping arm plate L1",
+      "vertices": 240,
+      "material": [
+        "Overgrowth \u2022 carved weathered wood"
+      ]
+    },
+    {
+      "name": "mossling \u2022 overlapping arm plate L2",
+      "vertices": 240,
+      "material": [
+        "Overgrowth \u2022 carved weathered wood"
+      ]
+    },
+    {
+      "name": "mossling \u2022 overlapping arm plate R0",
+      "vertices": 240,
+      "material": [
+        "Overgrowth \u2022 carved weathered wood"
+      ]
+    },
+    {
+      "name": "mossling \u2022 overlapping arm plate R1",
+      "vertices": 240,
+      "material": [
+        "Overgrowth \u2022 carved weathered wood"
+      ]
+    },
+    {
+      "name": "mossling \u2022 overlapping arm plate R2",
+      "vertices": 240,
+      "material": [
+        "Overgrowth \u2022 carved weathered wood"
+      ]
+    },
+    {
+      "name": "mossling \u2022 raised crown grain 0",
+      "vertices": 112,
+      "material": [
+        "Overgrowth \u2022 carved weathered wood"
+      ]
+    },
+    {
+      "name": "mossling \u2022 raised crown grain 1",
+      "vertices": 112,
+      "material": [
+        "Overgrowth \u2022 carved weathered wood"
+      ]
+    },
+    {
+      "name": "mossling \u2022 raised crown grain 2",
+      "vertices": 112,
+      "material": [
+        "Overgrowth \u2022 carved weathered wood"
+      ]
+    },
+    {
+      "name": "mossling \u2022 raised crown grain 3",
+      "vertices": 112,
+      "material": [
+        "Overgrowth \u2022 carved weathered wood"
+      ]
+    },
+    {
+      "name": "mossling \u2022 rear heel root L",
+      "vertices": 228,
+      "material": [
+        "Overgrowth \u2022 carved weathered wood"
+      ]
+    },
+    {
+      "name": "mossling \u2022 rear heel root R",
+      "vertices": 228,
+      "material": [
+        "Overgrowth \u2022 carved weathered wood"
+      ]
+    },
+    {
+      "name": "mossling \u2022 root leg L",
+      "vertices": 450,
+      "material": [
+        "Overgrowth \u2022 carved weathered wood"
+      ]
+    },
+    {
+      "name": "mossling \u2022 root leg R",
+      "vertices": 450,
+      "material": [
+        "Overgrowth \u2022 carved weathered wood"
+      ]
+    },
+    {
+      "name": "mossling \u2022 root toe L0",
+      "vertices": 368,
+      "material": [
+        "Overgrowth \u2022 carved weathered wood"
+      ]
+    },
+    {
+      "name": "mossling \u2022 root toe L1",
+      "vertices": 368,
+      "material": [
+        "Overgrowth \u2022 carved weathered wood"
+      ]
+    },
+    {
+      "name": "mossling \u2022 root toe L2",
+      "vertices": 368,
+      "material": [
+        "Overgrowth \u2022 carved weathered wood"
+      ]
+    },
+    {
+      "name": "mossling \u2022 root toe R0",
+      "vertices": 368,
+      "material": [
+        "Overgrowth \u2022 carved weathered wood"
+      ]
+    },
+    {
+      "name": "mossling \u2022 root toe R1",
+      "vertices": 368,
+      "material": [
+        "Overgrowth \u2022 carved weathered wood"
+      ]
+    },
+    {
+      "name": "mossling \u2022 root toe R2",
+      "vertices": 368,
+      "material": [
+        "Overgrowth \u2022 carved weathered wood"
+      ]
+    },
+    {
+      "name": "mossling \u2022 short thumb L",
+      "vertices": 228,
+      "material": [
+        "Overgrowth \u2022 carved weathered wood"
+      ]
+    },
+    {
+      "name": "mossling \u2022 short thumb R",
+      "vertices": 228,
+      "material": [
+        "Overgrowth \u2022 carved weathered wood"
+      ]
+    },
+    {
+      "name": "mossling \u2022 split moss leaflet 0.0.-1",
+      "vertices": 77,
+      "material": [
+        "Overgrowth \u2022 moss and leaves"
+      ]
+    },
+    {
+      "name": "mossling \u2022 split moss leaflet 0.0.1",
+      "vertices": 77,
+      "material": [
+        "Overgrowth \u2022 moss and leaves"
+      ]
+    },
+    {
+      "name": "mossling \u2022 split moss leaflet 0.1.-1",
+      "vertices": 77,
+      "material": [
+        "Overgrowth \u2022 moss and leaves"
+      ]
+    },
+    {
+      "name": "mossling \u2022 split moss leaflet 0.1.1",
+      "vertices": 77,
+      "material": [
+        "Overgrowth \u2022 moss and leaves"
+      ]
+    },
+    {
+      "name": "mossling \u2022 split moss leaflet 0.2.-1",
+      "vertices": 77,
+      "material": [
+        "Overgrowth \u2022 moss and leaves"
+      ]
+    },
+    {
+      "name": "mossling \u2022 split moss leaflet 0.2.1",
+      "vertices": 77,
+      "material": [
+        "Overgrowth \u2022 moss and leaves"
+      ]
+    },
+    {
+      "name": "mossling \u2022 split moss leaflet 0.3.-1",
+      "vertices": 77,
+      "material": [
+        "Overgrowth \u2022 moss and leaves"
+      ]
+    },
+    {
+      "name": "mossling \u2022 split moss leaflet 0.3.1",
+      "vertices": 77,
+      "material": [
+        "Overgrowth \u2022 moss and leaves"
+      ]
+    },
+    {
+      "name": "mossling \u2022 split moss leaflet 0.4.-1",
+      "vertices": 77,
+      "material": [
+        "Overgrowth \u2022 moss and leaves"
+      ]
+    },
+    {
+      "name": "mossling \u2022 split moss leaflet 0.4.1",
+      "vertices": 77,
+      "material": [
+        "Overgrowth \u2022 moss and leaves"
+      ]
+    },
+    {
+      "name": "mossling \u2022 split moss leaflet 0.5.-1",
+      "vertices": 77,
+      "material": [
+        "Overgrowth \u2022 moss and leaves"
+      ]
+    },
+    {
+      "name": "mossling \u2022 split moss leaflet 0.5.1",
+      "vertices": 77,
+      "material": [
+        "Overgrowth \u2022 moss and leaves"
+      ]
+    },
+    {
+      "name": "mossling \u2022 split moss leaflet 0.6.-1",
+      "vertices": 77,
+      "material": [
+        "Overgrowth \u2022 moss and leaves"
+      ]
+    },
+    {
+      "name": "mossling \u2022 split moss leaflet 0.6.1",
+      "vertices": 77,
+      "material": [
+        "Overgrowth \u2022 moss and leaves"
+      ]
+    },
+    {
+      "name": "mossling \u2022 split moss leaflet 0.7.-1",
+      "vertices": 77,
+      "material": [
+        "Overgrowth \u2022 moss and leaves"
+      ]
+    },
+    {
+      "name": "mossling \u2022 split moss leaflet 0.7.1",
+      "vertices": 77,
+      "material": [
+        "Overgrowth \u2022 moss and leaves"
+      ]
+    },
+    {
+      "name": "mossling \u2022 split moss leaflet 0.8.-1",
+      "vertices": 77,
+      "material": [
+        "Overgrowth \u2022 moss and leaves"
+      ]
+    },
+    {
+      "name": "mossling \u2022 split moss leaflet 0.8.1",
+      "vertices": 77,
+      "material": [
+        "Overgrowth \u2022 moss and leaves"
+      ]
+    },
+    {
+      "name": "mossling \u2022 split moss leaflet 0.9.-1",
+      "vertices": 77,
+      "material": [
+        "Overgrowth \u2022 moss and leaves"
+      ]
+    },
+    {
+      "name": "mossling \u2022 split moss leaflet 0.9.1",
+      "vertices": 77,
+      "material": [
+        "Overgrowth \u2022 moss and leaves"
+      ]
+    },
+    {
+      "name": "mossling \u2022 split moss leaflet 1.0.-1",
+      "vertices": 77,
+      "material": [
+        "Overgrowth \u2022 moss and leaves"
+      ]
+    },
+    {
+      "name": "mossling \u2022 split moss leaflet 1.0.1",
+      "vertices": 77,
+      "material": [
+        "Overgrowth \u2022 moss and leaves"
+      ]
+    },
+    {
+      "name": "mossling \u2022 split moss leaflet 1.1.-1",
+      "vertices": 77,
+      "material": [
+        "Overgrowth \u2022 moss and leaves"
+      ]
+    },
+    {
+      "name": "mossling \u2022 split moss leaflet 1.1.1",
+      "vertices": 77,
+      "material": [
+        "Overgrowth \u2022 moss and leaves"
+      ]
+    },
+    {
+      "name": "mossling \u2022 split moss leaflet 1.10.-1",
+      "vertices": 77,
+      "material": [
+        "Overgrowth \u2022 moss and leaves"
+      ]
+    },
+    {
+      "name": "mossling \u2022 split moss leaflet 1.10.1",
+      "vertices": 77,
+      "material": [
+        "Overgrowth \u2022 moss and leaves"
+      ]
+    },
+    {
+      "name": "mossling \u2022 split moss leaflet 1.2.-1",
+      "vertices": 77,
+      "material": [
+        "Overgrowth \u2022 moss and leaves"
+      ]
+    },
+    {
+      "name": "mossling \u2022 split moss leaflet 1.2.1",
+      "vertices": 77,
+      "material": [
+        "Overgrowth \u2022 moss and leaves"
+      ]
+    },
+    {
+      "name": "mossling \u2022 split moss leaflet 1.3.-1",
+      "vertices": 77,
+      "material": [
+        "Overgrowth \u2022 moss and leaves"
+      ]
+    },
+    {
+      "name": "mossling \u2022 split moss leaflet 1.3.1",
+      "vertices": 77,
+      "material": [
+        "Overgrowth \u2022 moss and leaves"
+      ]
+    },
+    {
+      "name": "mossling \u2022 split moss leaflet 1.4.-1",
+      "vertices": 77,
+      "material": [
+        "Overgrowth \u2022 moss and leaves"
+      ]
+    },
+    {
+      "name": "mossling \u2022 split moss leaflet 1.4.1",
+      "vertices": 77,
+      "material": [
+        "Overgrowth \u2022 moss and leaves"
+      ]
+    },
+    {
+      "name": "mossling \u2022 split moss leaflet 1.5.-1",
+      "vertices": 77,
+      "material": [
+        "Overgrowth \u2022 moss and leaves"
+      ]
+    },
+    {
+      "name": "mossling \u2022 split moss leaflet 1.5.1",
+      "vertices": 77,
+      "material": [
+        "Overgrowth \u2022 moss and leaves"
+      ]
+    },
+    {
+      "name": "mossling \u2022 split moss leaflet 1.6.-1",
+      "vertices": 77,
+      "material": [
+        "Overgrowth \u2022 moss and leaves"
+      ]
+    },
+    {
+      "name": "mossling \u2022 split moss leaflet 1.6.1",
+      "vertices": 77,
+      "material": [
+        "Overgrowth \u2022 moss and leaves"
+      ]
+    },
+    {
+      "name": "mossling \u2022 split moss leaflet 1.7.-1",
+      "vertices": 77,
+      "material": [
+        "Overgrowth \u2022 moss and leaves"
+      ]
+    },
+    {
+      "name": "mossling \u2022 split moss leaflet 1.7.1",
+      "vertices": 77,
+      "material": [
+        "Overgrowth \u2022 moss and leaves"
+      ]
+    },
+    {
+      "name": "mossling \u2022 split moss leaflet 1.8.-1",
+      "vertices": 77,
+      "material": [
+        "Overgrowth \u2022 moss and leaves"
+      ]
+    },
+    {
+      "name": "mossling \u2022 split moss leaflet 1.8.1",
+      "vertices": 77,
+      "material": [
+        "Overgrowth \u2022 moss and leaves"
+      ]
+    },
+    {
+      "name": "mossling \u2022 split moss leaflet 1.9.-1",
+      "vertices": 77,
+      "material": [
+        "Overgrowth \u2022 moss and leaves"
+      ]
+    },
+    {
+      "name": "mossling \u2022 split moss leaflet 1.9.1",
+      "vertices": 77,
+      "material": [
+        "Overgrowth \u2022 moss and leaves"
+      ]
+    },
+    {
+      "name": "mossling \u2022 split moss leaflet 2.0.-1",
+      "vertices": 77,
+      "material": [
+        "Overgrowth \u2022 moss and leaves"
+      ]
+    },
+    {
+      "name": "mossling \u2022 split moss leaflet 2.0.1",
+      "vertices": 77,
+      "material": [
+        "Overgrowth \u2022 moss and leaves"
+      ]
+    },
+    {
+      "name": "mossling \u2022 split moss leaflet 2.1.-1",
+      "vertices": 77,
+      "material": [
+        "Overgrowth \u2022 moss and leaves"
+      ]
+    },
+    {
+      "name": "mossling \u2022 split moss leaflet 2.1.1",
+      "vertices": 77,
+      "material": [
+        "Overgrowth \u2022 moss and leaves"
+      ]
+    },
+    {
+      "name": "mossling \u2022 split moss leaflet 2.2.-1",
+      "vertices": 77,
+      "material": [
+        "Overgrowth \u2022 moss and leaves"
+      ]
+    },
+    {
+      "name": "mossling \u2022 split moss leaflet 2.2.1",
+      "vertices": 77,
+      "material": [
+        "Overgrowth \u2022 moss and leaves"
+      ]
+    },
+    {
+      "name": "mossling \u2022 split moss leaflet 2.3.-1",
+      "vertices": 77,
+      "material": [
+        "Overgrowth \u2022 moss and leaves"
+      ]
+    },
+    {
+      "name": "mossling \u2022 split moss leaflet 2.3.1",
+      "vertices": 77,
+      "material": [
+        "Overgrowth \u2022 moss and leaves"
+      ]
+    },
+    {
+      "name": "mossling \u2022 split moss leaflet 2.4.-1",
+      "vertices": 77,
+      "material": [
+        "Overgrowth \u2022 moss and leaves"
+      ]
+    },
+    {
+      "name": "mossling \u2022 split moss leaflet 2.4.1",
+      "vertices": 77,
+      "material": [
+        "Overgrowth \u2022 moss and leaves"
+      ]
+    },
+    {
+      "name": "mossling \u2022 split moss leaflet 2.5.-1",
+      "vertices": 77,
+      "material": [
+        "Overgrowth \u2022 moss and leaves"
+      ]
+    },
+    {
+      "name": "mossling \u2022 split moss leaflet 2.5.1",
+      "vertices": 77,
+      "material": [
+        "Overgrowth \u2022 moss and leaves"
+      ]
+    },
+    {
+      "name": "mossling \u2022 split moss leaflet 2.6.-1",
+      "vertices": 77,
+      "material": [
+        "Overgrowth \u2022 moss and leaves"
+      ]
+    },
+    {
+      "name": "mossling \u2022 split moss leaflet 2.6.1",
+      "vertices": 77,
+      "material": [
+        "Overgrowth \u2022 moss and leaves"
+      ]
+    },
+    {
+      "name": "mossling \u2022 split moss leaflet 2.7.-1",
+      "vertices": 77,
+      "material": [
+        "Overgrowth \u2022 moss and leaves"
+      ]
+    },
+    {
+      "name": "mossling \u2022 split moss leaflet 2.7.1",
+      "vertices": 77,
+      "material": [
+        "Overgrowth \u2022 moss and leaves"
+      ]
+    },
+    {
+      "name": "mossling \u2022 split moss leaflet 2.8.-1",
+      "vertices": 77,
+      "material": [
+        "Overgrowth \u2022 moss and leaves"
+      ]
+    },
+    {
+      "name": "mossling \u2022 split moss leaflet 2.8.1",
+      "vertices": 77,
+      "material": [
+        "Overgrowth \u2022 moss and leaves"
+      ]
+    },
+    {
+      "name": "mossling \u2022 split moss leaflet 2.9.-1",
+      "vertices": 77,
+      "material": [
+        "Overgrowth \u2022 moss and leaves"
+      ]
+    },
+    {
+      "name": "mossling \u2022 split moss leaflet 2.9.1",
+      "vertices": 77,
+      "material": [
+        "Overgrowth \u2022 moss and leaves"
+      ]
+    },
+    {
+      "name": "mossling \u2022 sprout main",
+      "vertices": 228,
+      "material": [
+        "Overgrowth \u2022 carved weathered wood"
+      ]
+    },
+    {
+      "name": "mossling \u2022 thick upper orbital bark -1",
+      "vertices": 266,
+      "material": [
+        "Overgrowth \u2022 carved weathered wood"
+      ]
+    },
+    {
+      "name": "mossling \u2022 thick upper orbital bark 1",
+      "vertices": 266,
+      "material": [
+        "Overgrowth \u2022 carved weathered wood"
+      ]
+    },
+    {
+      "name": "mossling \u2022 young copper leaf",
+      "vertices": 252,
+      "material": [
+        "Overgrowth \u2022 moss and leaves"
+      ]
+    }
+  ],
+  "root_crawler": [
+    {
+      "name": "root_crawler \u2022 amber hitchhiker fungus 2 \u2022 asymmetric cap",
+      "vertices": 360,
+      "material": [
+        "Overgrowth \u2022 weathered mushroom cap",
+        "Overgrowth \u2022 fleshy mushroom & ivory"
+      ]
+    },
+    {
+      "name": "root_crawler \u2022 amber hitchhiker fungus 2 \u2022 curved stem",
+      "vertices": 240,
+      "material": [
+        "Overgrowth \u2022 fleshy mushroom & ivory"
+      ]
+    },
+    {
+      "name": "root_crawler \u2022 amber hitchhiker fungus 2 \u2022 underside la",
+      "vertices": 48,
+      "material": [
+        "Overgrowth \u2022 fleshy mushroom & ivory"
+      ]
+    },
+    {
+      "name": "root_crawler \u2022 amber hitchhiker fungus 2 \u2022 underside la.001",
+      "vertices": 48,
+      "material": [
+        "Overgrowth \u2022 fleshy mushroom & ivory"
+      ]
+    },
+    {
+      "name": "root_crawler \u2022 amber hitchhiker fungus 2 \u2022 underside la.002",
+      "vertices": 48,
+      "material": [
+        "Overgrowth \u2022 fleshy mushroom & ivory"
+      ]
+    },
+    {
+      "name": "root_crawler \u2022 amber hitchhiker fungus 2 \u2022 underside la.003",
+      "vertices": 48,
+      "material": [
+        "Overgrowth \u2022 fleshy mushroom & ivory"
+      ]
+    },
+    {
+      "name": "root_crawler \u2022 amber hitchhiker fungus 2 \u2022 underside la.004",
+      "vertices": 48,
+      "material": [
+        "Overgrowth \u2022 fleshy mushroom & ivory"
+      ]
+    },
+    {
+      "name": "root_crawler \u2022 amber hitchhiker fungus 2 \u2022 underside la.005",
+      "vertices": 48,
+      "material": [
+        "Overgrowth \u2022 fleshy mushroom & ivory"
+      ]
+    },
+    {
+      "name": "root_crawler \u2022 amber hitchhiker fungus 2 \u2022 underside la.006",
+      "vertices": 48,
+      "material": [
+        "Overgrowth \u2022 fleshy mushroom & ivory"
+      ]
+    },
+    {
+      "name": "root_crawler \u2022 amber hitchhiker fungus 2 \u2022 underside la.007",
+      "vertices": 48,
+      "material": [
+        "Overgrowth \u2022 fleshy mushroom & ivory"
+      ]
+    },
+    {
+      "name": "root_crawler \u2022 amber hitchhiker fungus 2 \u2022 underside la.008",
+      "vertices": 48,
+      "material": [
+        "Overgrowth \u2022 fleshy mushroom & ivory"
+      ]
+    },
+    {
+      "name": "root_crawler \u2022 amber hitchhiker fungus 2 \u2022 underside la.009",
+      "vertices": 48,
+      "material": [
+        "Overgrowth \u2022 fleshy mushroom & ivory"
+      ]
+    },
+    {
+      "name": "root_crawler \u2022 amber hitchhiker fungus 2 \u2022 underside la.010",
+      "vertices": 48,
+      "material": [
+        "Overgrowth \u2022 fleshy mushroom & ivory"
+      ]
+    },
+    {
+      "name": "root_crawler \u2022 amber hitchhiker fungus 2 \u2022 underside la.011",
+      "vertices": 48,
+      "material": [
+        "Overgrowth \u2022 fleshy mushroom & ivory"
+      ]
+    },
+    {
+      "name": "root_crawler \u2022 amber hitchhiker fungus 2 \u2022 underside la.012",
+      "vertices": 48,
+      "material": [
+        "Overgrowth \u2022 fleshy mushroom & ivory"
+      ]
+    },
+    {
+      "name": "root_crawler \u2022 amber hitchhiker fungus 2 \u2022 underside la.013",
+      "vertices": 48,
+      "material": [
+        "Overgrowth \u2022 fleshy mushroom & ivory"
+      ]
+    },
+    {
+      "name": "root_crawler \u2022 amber hitchhiker fungus 2 \u2022 underside la.014",
+      "vertices": 48,
+      "material": [
+        "Overgrowth \u2022 fleshy mushroom & ivory"
+      ]
+    },
+    {
+      "name": "root_crawler \u2022 amber hitchhiker fungus 2 \u2022 underside la.015",
+      "vertices": 48,
+      "material": [
+        "Overgrowth \u2022 fleshy mushroom & ivory"
+      ]
+    },
+    {
+      "name": "root_crawler \u2022 amber hitchhiker fungus 2 \u2022 underside la.016",
+      "vertices": 48,
+      "material": [
+        "Overgrowth \u2022 fleshy mushroom & ivory"
+      ]
+    },
+    {
+      "name": "root_crawler \u2022 amber hitchhiker fungus 2 \u2022 underside lamell",
+      "vertices": 48,
+      "material": [
+        "Overgrowth \u2022 fleshy mushroom & ivory"
+      ]
+    },
+    {
+      "name": "root_crawler \u2022 amber hitchhiker fungus 4 \u2022 asymmetric cap",
+      "vertices": 360,
+      "material": [
+        "Overgrowth \u2022 weathered mushroom cap",
+        "Overgrowth \u2022 fleshy mushroom & ivory"
+      ]
+    },
+    {
+      "name": "root_crawler \u2022 amber hitchhiker fungus 4 \u2022 curved stem",
+      "vertices": 240,
+      "material": [
+        "Overgrowth \u2022 fleshy mushroom & ivory"
+      ]
+    },
+    {
+      "name": "root_crawler \u2022 amber hitchhiker fungus 4 \u2022 underside la",
+      "vertices": 48,
+      "material": [
+        "Overgrowth \u2022 fleshy mushroom & ivory"
+      ]
+    },
+    {
+      "name": "root_crawler \u2022 amber hitchhiker fungus 4 \u2022 underside la.001",
+      "vertices": 48,
+      "material": [
+        "Overgrowth \u2022 fleshy mushroom & ivory"
+      ]
+    },
+    {
+      "name": "root_crawler \u2022 amber hitchhiker fungus 4 \u2022 underside la.002",
+      "vertices": 48,
+      "material": [
+        "Overgrowth \u2022 fleshy mushroom & ivory"
+      ]
+    },
+    {
+      "name": "root_crawler \u2022 amber hitchhiker fungus 4 \u2022 underside la.003",
+      "vertices": 48,
+      "material": [
+        "Overgrowth \u2022 fleshy mushroom & ivory"
+      ]
+    },
+    {
+      "name": "root_crawler \u2022 amber hitchhiker fungus 4 \u2022 underside la.004",
+      "vertices": 48,
+      "material": [
+        "Overgrowth \u2022 fleshy mushroom & ivory"
+      ]
+    },
+    {
+      "name": "root_crawler \u2022 amber hitchhiker fungus 4 \u2022 underside la.005",
+      "vertices": 48,
+      "material": [
+        "Overgrowth \u2022 fleshy mushroom & ivory"
+      ]
+    },
+    {
+      "name": "root_crawler \u2022 amber hitchhiker fungus 4 \u2022 underside la.006",
+      "vertices": 48,
+      "material": [
+        "Overgrowth \u2022 fleshy mushroom & ivory"
+      ]
+    },
+    {
+      "name": "root_crawler \u2022 amber hitchhiker fungus 4 \u2022 underside la.007",
+      "vertices": 48,
+      "material": [
+        "Overgrowth \u2022 fleshy mushroom & ivory"
+      ]
+    },
+    {
+      "name": "root_crawler \u2022 amber hitchhiker fungus 4 \u2022 underside la.008",
+      "vertices": 48,
+      "material": [
+        "Overgrowth \u2022 fleshy mushroom & ivory"
+      ]
+    },
+    {
+      "name": "root_crawler \u2022 amber hitchhiker fungus 4 \u2022 underside la.009",
+      "vertices": 48,
+      "material": [
+        "Overgrowth \u2022 fleshy mushroom & ivory"
+      ]
+    },
+    {
+      "name": "root_crawler \u2022 amber hitchhiker fungus 4 \u2022 underside la.010",
+      "vertices": 48,
+      "material": [
+        "Overgrowth \u2022 fleshy mushroom & ivory"
+      ]
+    },
+    {
+      "name": "root_crawler \u2022 amber hitchhiker fungus 4 \u2022 underside la.011",
+      "vertices": 48,
+      "material": [
+        "Overgrowth \u2022 fleshy mushroom & ivory"
+      ]
+    },
+    {
+      "name": "root_crawler \u2022 amber hitchhiker fungus 4 \u2022 underside la.012",
+      "vertices": 48,
+      "material": [
+        "Overgrowth \u2022 fleshy mushroom & ivory"
+      ]
+    },
+    {
+      "name": "root_crawler \u2022 amber hitchhiker fungus 4 \u2022 underside la.013",
+      "vertices": 48,
+      "material": [
+        "Overgrowth \u2022 fleshy mushroom & ivory"
+      ]
+    },
+    {
+      "name": "root_crawler \u2022 amber hitchhiker fungus 4 \u2022 underside la.014",
+      "vertices": 48,
+      "material": [
+        "Overgrowth \u2022 fleshy mushroom & ivory"
+      ]
+    },
+    {
+      "name": "root_crawler \u2022 amber hitchhiker fungus 4 \u2022 underside la.015",
+      "vertices": 48,
+      "material": [
+        "Overgrowth \u2022 fleshy mushroom & ivory"
+      ]
+    },
+    {
+      "name": "root_crawler \u2022 amber hitchhiker fungus 4 \u2022 underside la.016",
+      "vertices": 48,
+      "material": [
+        "Overgrowth \u2022 fleshy mushroom & ivory"
+      ]
+    },
+    {
+      "name": "root_crawler \u2022 amber hitchhiker fungus 4 \u2022 underside lamell",
+      "vertices": 48,
+      "material": [
+        "Overgrowth \u2022 fleshy mushroom & ivory"
+      ]
+    },
+    {
+      "name": "root_crawler \u2022 burrower wedge head",
+      "vertices": 1554,
+      "material": [
+        "Overgrowth \u2022 deep burnished cuticle"
+      ]
+    },
+    {
+      "name": "root_crawler \u2022 burrowing cheek plate L",
+      "vertices": 338,
+      "material": [
+        "Overgrowth \u2022 deep burnished cuticle"
+      ]
+    },
+    {
+      "name": "root_crawler \u2022 burrowing cheek plate R",
+      "vertices": 338,
+      "material": [
+        "Overgrowth \u2022 deep burnished cuticle"
+      ]
+    },
+    {
+      "name": "root_crawler \u2022 carapace lichen 0.0",
+      "vertices": 210,
+      "material": [
+        "Overgrowth \u2022 moss and leaves"
+      ]
+    },
+    {
+      "name": "root_crawler \u2022 carapace lichen 0.1",
+      "vertices": 210,
+      "material": [
+        "Overgrowth \u2022 moss and leaves"
+      ]
+    },
+    {
+      "name": "root_crawler \u2022 carapace lichen 0.2",
+      "vertices": 210,
+      "material": [
+        "Overgrowth \u2022 moss and leaves"
+      ]
+    },
+    {
+      "name": "root_crawler \u2022 carapace lichen 0.3",
+      "vertices": 210,
+      "material": [
+        "Overgrowth \u2022 moss and leaves"
+      ]
+    },
+    {
+      "name": "root_crawler \u2022 carapace lichen 0.4",
+      "vertices": 210,
+      "material": [
+        "Overgrowth \u2022 moss and leaves"
+      ]
+    },
+    {
+      "name": "root_crawler \u2022 carapace lichen 2.0",
+      "vertices": 210,
+      "material": [
+        "Overgrowth \u2022 moss and leaves"
+      ]
+    },
+    {
+      "name": "root_crawler \u2022 carapace lichen 2.1",
+      "vertices": 210,
+      "material": [
+        "Overgrowth \u2022 moss and leaves"
+      ]
+    },
+    {
+      "name": "root_crawler \u2022 carapace lichen 2.2",
+      "vertices": 210,
+      "material": [
+        "Overgrowth \u2022 moss and leaves"
+      ]
+    },
+    {
+      "name": "root_crawler \u2022 carapace lichen 2.3",
+      "vertices": 210,
+      "material": [
+        "Overgrowth \u2022 moss and leaves"
+      ]
+    },
+    {
+      "name": "root_crawler \u2022 carapace lichen 2.4",
+      "vertices": 210,
+      "material": [
+        "Overgrowth \u2022 moss and leaves"
+      ]
+    },
+    {
+      "name": "root_crawler \u2022 carapace lichen 4.0",
+      "vertices": 210,
+      "material": [
+        "Overgrowth \u2022 moss and leaves"
+      ]
+    },
+    {
+      "name": "root_crawler \u2022 carapace lichen 4.1",
+      "vertices": 210,
+      "material": [
+        "Overgrowth \u2022 moss and leaves"
+      ]
+    },
+    {
+      "name": "root_crawler \u2022 carapace lichen 4.2",
+      "vertices": 210,
+      "material": [
+        "Overgrowth \u2022 moss and leaves"
+      ]
+    },
+    {
+      "name": "root_crawler \u2022 carapace lichen 4.3",
+      "vertices": 210,
+      "material": [
+        "Overgrowth \u2022 moss and leaves"
+      ]
+    },
+    {
+      "name": "root_crawler \u2022 carapace lichen 4.4",
+      "vertices": 210,
+      "material": [
+        "Overgrowth \u2022 moss and leaves"
+      ]
+    },
+    {
+      "name": "root_crawler \u2022 cracked armor seam 0.-1",
+      "vertices": 78,
+      "material": [
+        "Overgrowth \u2022 dark recess and mouth"
+      ]
+    },
+    {
+      "name": "root_crawler \u2022 cracked armor seam 0.1",
+      "vertices": 78,
+      "material": [
+        "Overgrowth \u2022 dark recess and mouth"
+      ]
+    },
+    {
+      "name": "root_crawler \u2022 cracked armor seam 1.-1",
+      "vertices": 78,
+      "material": [
+        "Overgrowth \u2022 dark recess and mouth"
+      ]
+    },
+    {
+      "name": "root_crawler \u2022 cracked armor seam 1.1",
+      "vertices": 78,
+      "material": [
+        "Overgrowth \u2022 dark recess and mouth"
+      ]
+    },
+    {
+      "name": "root_crawler \u2022 cracked armor seam 2.-1",
+      "vertices": 78,
+      "material": [
+        "Overgrowth \u2022 dark recess and mouth"
+      ]
+    },
+    {
+      "name": "root_crawler \u2022 cracked armor seam 2.1",
+      "vertices": 78,
+      "material": [
+        "Overgrowth \u2022 dark recess and mouth"
+      ]
+    },
+    {
+      "name": "root_crawler \u2022 cracked armor seam 3.-1",
+      "vertices": 78,
+      "material": [
+        "Overgrowth \u2022 dark recess and mouth"
+      ]
+    },
+    {
+      "name": "root_crawler \u2022 cracked armor seam 3.1",
+      "vertices": 78,
+      "material": [
+        "Overgrowth \u2022 dark recess and mouth"
+      ]
+    },
+    {
+      "name": "root_crawler \u2022 cracked armor seam 4.-1",
+      "vertices": 78,
+      "material": [
+        "Overgrowth \u2022 dark recess and mouth"
+      ]
+    },
+    {
+      "name": "root_crawler \u2022 cracked armor seam 4.1",
+      "vertices": 78,
+      "material": [
+        "Overgrowth \u2022 dark recess and mouth"
+      ]
+    },
+    {
+      "name": "root_crawler \u2022 cracked armor seam 5.-1",
+      "vertices": 78,
+      "material": [
+        "Overgrowth \u2022 dark recess and mouth"
+      ]
+    },
+    {
+      "name": "root_crawler \u2022 cracked armor seam 5.1",
+      "vertices": 78,
+      "material": [
+        "Overgrowth \u2022 dark recess and mouth"
+      ]
+    },
+    {
+      "name": "root_crawler \u2022 digging foot point L0",
+      "vertices": 150,
+      "material": [
+        "Overgrowth \u2022 fleshy mushroom & ivory"
+      ]
+    },
+    {
+      "name": "root_crawler \u2022 digging foot point L1",
+      "vertices": 150,
+      "material": [
+        "Overgrowth \u2022 fleshy mushroom & ivory"
+      ]
+    },
+    {
+      "name": "root_crawler \u2022 digging foot point L2",
+      "vertices": 150,
+      "material": [
+        "Overgrowth \u2022 fleshy mushroom & ivory"
+      ]
+    },
+    {
+      "name": "root_crawler \u2022 digging foot point L3",
+      "vertices": 150,
+      "material": [
+        "Overgrowth \u2022 fleshy mushroom & ivory"
+      ]
+    },
+    {
+      "name": "root_crawler \u2022 digging foot point L4",
+      "vertices": 150,
+      "material": [
+        "Overgrowth \u2022 fleshy mushroom & ivory"
+      ]
+    },
+    {
+      "name": "root_crawler \u2022 digging foot point R0",
+      "vertices": 150,
+      "material": [
+        "Overgrowth \u2022 fleshy mushroom & ivory"
+      ]
+    },
+    {
+      "name": "root_crawler \u2022 digging foot point R1",
+      "vertices": 150,
+      "material": [
+        "Overgrowth \u2022 fleshy mushroom & ivory"
+      ]
+    },
+    {
+      "name": "root_crawler \u2022 digging foot point R2",
+      "vertices": 150,
+      "material": [
+        "Overgrowth \u2022 fleshy mushroom & ivory"
+      ]
+    },
+    {
+      "name": "root_crawler \u2022 digging foot point R3",
+      "vertices": 150,
+      "material": [
+        "Overgrowth \u2022 fleshy mushroom & ivory"
+      ]
+    },
+    {
+      "name": "root_crawler \u2022 digging foot point R4",
+      "vertices": 150,
+      "material": [
+        "Overgrowth \u2022 fleshy mushroom & ivory"
+      ]
+    },
+    {
+      "name": "root_crawler \u2022 flexible articulated root segment 0",
+      "vertices": 1200,
+      "material": [
+        "Overgrowth \u2022 deep burnished cuticle"
+      ]
+    },
+    {
+      "name": "root_crawler \u2022 flexible articulated root segment 1",
+      "vertices": 1200,
+      "material": [
+        "Overgrowth \u2022 deep burnished cuticle"
+      ]
+    },
+    {
+      "name": "root_crawler \u2022 flexible articulated root segment 2",
+      "vertices": 1200,
+      "material": [
+        "Overgrowth \u2022 deep burnished cuticle"
+      ]
+    },
+    {
+      "name": "root_crawler \u2022 flexible articulated root segment 3",
+      "vertices": 1200,
+      "material": [
+        "Overgrowth \u2022 deep burnished cuticle"
+      ]
+    },
+    {
+      "name": "root_crawler \u2022 flexible articulated root segment 4",
+      "vertices": 1200,
+      "material": [
+        "Overgrowth \u2022 deep burnished cuticle"
+      ]
+    },
+    {
+      "name": "root_crawler \u2022 flexible articulated root segment 5",
+      "vertices": 1200,
+      "material": [
+        "Overgrowth \u2022 deep burnished cuticle"
+      ]
+    },
+    {
+      "name": "root_crawler \u2022 forked tail primary root",
+      "vertices": 323,
+      "material": [
+        "Overgrowth \u2022 carved weathered wood"
+      ]
+    },
+    {
+      "name": "root_crawler \u2022 forked tail secondary root",
+      "vertices": 304,
+      "material": [
+        "Overgrowth \u2022 carved weathered wood"
+      ]
+    },
+    {
+      "name": "root_crawler \u2022 head brow chisel L",
+      "vertices": 448,
+      "material": [
+        "Overgrowth \u2022 carved weathered wood"
+      ]
+    },
+    {
+      "name": "root_crawler \u2022 head brow chisel R",
+      "vertices": 448,
+      "material": [
+        "Overgrowth \u2022 carved weathered wood"
+      ]
+    },
+    {
+      "name": "root_crawler \u2022 hooked feeler L",
+      "vertices": 228,
+      "material": [
+        "Overgrowth \u2022 carved weathered wood"
+      ]
+    },
+    {
+      "name": "root_crawler \u2022 hooked feeler R",
+      "vertices": 228,
+      "material": [
+        "Overgrowth \u2022 carved weathered wood"
+      ]
+    },
+    {
+      "name": "root_crawler \u2022 hooked rustwood claw L",
+      "vertices": 836,
+      "material": [
+        "Overgrowth \u2022 carved weathered wood"
+      ]
+    },
+    {
+      "name": "root_crawler \u2022 hooked rustwood claw R",
+      "vertices": 836,
+      "material": [
+        "Overgrowth \u2022 carved weathered wood"
+      ]
+    },
+    {
+      "name": "root_crawler \u2022 inside of thorn jaw L0",
+      "vertices": 168,
+      "material": [
+        "Overgrowth \u2022 fleshy mushroom & ivory"
+      ]
+    },
+    {
+      "name": "root_crawler \u2022 inside of thorn jaw L1",
+      "vertices": 168,
+      "material": [
+        "Overgrowth \u2022 fleshy mushroom & ivory"
+      ]
+    },
+    {
+      "name": "root_crawler \u2022 inside of thorn jaw L2",
+      "vertices": 168,
+      "material": [
+        "Overgrowth \u2022 fleshy mushroom & ivory"
+      ]
+    },
+    {
+      "name": "root_crawler \u2022 inside of thorn jaw R0",
+      "vertices": 168,
+      "material": [
+        "Overgrowth \u2022 fleshy mushroom & ivory"
+      ]
+    },
+    {
+      "name": "root_crawler \u2022 inside of thorn jaw R1",
+      "vertices": 168,
+      "material": [
+        "Overgrowth \u2022 fleshy mushroom & ivory"
+      ]
+    },
+    {
+      "name": "root_crawler \u2022 inside of thorn jaw R2",
+      "vertices": 168,
+      "material": [
+        "Overgrowth \u2022 fleshy mushroom & ivory"
+      ]
+    },
+    {
+      "name": "root_crawler \u2022 pointed leg blade L0",
+      "vertices": 252,
+      "material": [
+        "Overgrowth \u2022 carved weathered wood"
+      ]
+    },
+    {
+      "name": "root_crawler \u2022 pointed leg blade L1",
+      "vertices": 252,
+      "material": [
+        "Overgrowth \u2022 carved weathered wood"
+      ]
+    },
+    {
+      "name": "root_crawler \u2022 pointed leg blade L2",
+      "vertices": 252,
+      "material": [
+        "Overgrowth \u2022 carved weathered wood"
+      ]
+    },
+    {
+      "name": "root_crawler \u2022 pointed leg blade L3",
+      "vertices": 252,
+      "material": [
+        "Overgrowth \u2022 carved weathered wood"
+      ]
+    },
+    {
+      "name": "root_crawler \u2022 pointed leg blade L4",
+      "vertices": 252,
+      "material": [
+        "Overgrowth \u2022 carved weathered wood"
+      ]
+    },
+    {
+      "name": "root_crawler \u2022 pointed leg blade R0",
+      "vertices": 252,
+      "material": [
+        "Overgrowth \u2022 carved weathered wood"
+      ]
+    },
+    {
+      "name": "root_crawler \u2022 pointed leg blade R1",
+      "vertices": 252,
+      "material": [
+        "Overgrowth \u2022 carved weathered wood"
+      ]
+    },
+    {
+      "name": "root_crawler \u2022 pointed leg blade R2",
+      "vertices": 252,
+      "material": [
+        "Overgrowth \u2022 carved weathered wood"
+      ]
+    },
+    {
+      "name": "root_crawler \u2022 pointed leg blade R3",
+      "vertices": 252,
+      "material": [
+        "Overgrowth \u2022 carved weathered wood"
+      ]
+    },
+    {
+      "name": "root_crawler \u2022 pointed leg blade R4",
+      "vertices": 252,
+      "material": [
+        "Overgrowth \u2022 carved weathered wood"
+      ]
+    },
+    {
+      "name": "root_crawler \u2022 raised central spine shield 0",
+      "vertices": 640,
+      "material": [
+        "Overgrowth \u2022 carved weathered wood"
+      ]
+    },
+    {
+      "name": "root_crawler \u2022 raised central spine shield 1",
+      "vertices": 640,
+      "material": [
+        "Overgrowth \u2022 carved weathered wood"
+      ]
+    },
+    {
+      "name": "root_crawler \u2022 raised central spine shield 2",
+      "vertices": 640,
+      "material": [
+        "Overgrowth \u2022 carved weathered wood"
+      ]
+    },
+    {
+      "name": "root_crawler \u2022 raised central spine shield 3",
+      "vertices": 640,
+      "material": [
+        "Overgrowth \u2022 carved weathered wood"
+      ]
+    },
+    {
+      "name": "root_crawler \u2022 raised central spine shield 4",
+      "vertices": 640,
+      "material": [
+        "Overgrowth \u2022 carved weathered wood"
+      ]
+    },
+    {
+      "name": "root_crawler \u2022 raised central spine shield 5",
+      "vertices": 640,
+      "material": [
+        "Overgrowth \u2022 carved weathered wood"
+      ]
+    },
+    {
+      "name": "root_crawler \u2022 segmented digging limb L0",
+      "vertices": 684,
+      "material": [
+        "Overgrowth \u2022 deep burnished cuticle"
+      ]
+    },
+    {
+      "name": "root_crawler \u2022 segmented digging limb L1",
+      "vertices": 684,
+      "material": [
+        "Overgrowth \u2022 deep burnished cuticle"
+      ]
+    },
+    {
+      "name": "root_crawler \u2022 segmented digging limb L2",
+      "vertices": 684,
+      "material": [
+        "Overgrowth \u2022 deep burnished cuticle"
+      ]
+    },
+    {
+      "name": "root_crawler \u2022 segmented digging limb L3",
+      "vertices": 684,
+      "material": [
+        "Overgrowth \u2022 deep burnished cuticle"
+      ]
+    },
+    {
+      "name": "root_crawler \u2022 segmented digging limb L4",
+      "vertices": 684,
+      "material": [
+        "Overgrowth \u2022 deep burnished cuticle"
+      ]
+    },
+    {
+      "name": "root_crawler \u2022 segmented digging limb R0",
+      "vertices": 684,
+      "material": [
+        "Overgrowth \u2022 deep burnished cuticle"
+      ]
+    },
+    {
+      "name": "root_crawler \u2022 segmented digging limb R1",
+      "vertices": 684,
+      "material": [
+        "Overgrowth \u2022 deep burnished cuticle"
+      ]
+    },
+    {
+      "name": "root_crawler \u2022 segmented digging limb R2",
+      "vertices": 684,
+      "material": [
+        "Overgrowth \u2022 deep burnished cuticle"
+      ]
+    },
+    {
+      "name": "root_crawler \u2022 segmented digging limb R3",
+      "vertices": 684,
+      "material": [
+        "Overgrowth \u2022 deep burnished cuticle"
+      ]
+    },
+    {
+      "name": "root_crawler \u2022 segmented digging limb R4",
+      "vertices": 684,
+      "material": [
+        "Overgrowth \u2022 deep burnished cuticle"
+      ]
+    },
+    {
+      "name": "root_crawler \u2022 side carapace lamina 0.-1",
+      "vertices": 350,
+      "material": [
+        "Overgrowth \u2022 carved weathered wood"
+      ]
+    },
+    {
+      "name": "root_crawler \u2022 side carapace lamina 0.1",
+      "vertices": 350,
+      "material": [
+        "Overgrowth \u2022 carved weathered wood"
+      ]
+    },
+    {
+      "name": "root_crawler \u2022 side carapace lamina 1.-1",
+      "vertices": 350,
+      "material": [
+        "Overgrowth \u2022 carved weathered wood"
+      ]
+    },
+    {
+      "name": "root_crawler \u2022 side carapace lamina 1.1",
+      "vertices": 350,
+      "material": [
+        "Overgrowth \u2022 carved weathered wood"
+      ]
+    },
+    {
+      "name": "root_crawler \u2022 side carapace lamina 2.-1",
+      "vertices": 350,
+      "material": [
+        "Overgrowth \u2022 carved weathered wood"
+      ]
+    },
+    {
+      "name": "root_crawler \u2022 side carapace lamina 2.1",
+      "vertices": 350,
+      "material": [
+        "Overgrowth \u2022 carved weathered wood"
+      ]
+    },
+    {
+      "name": "root_crawler \u2022 side carapace lamina 3.-1",
+      "vertices": 350,
+      "material": [
+        "Overgrowth \u2022 carved weathered wood"
+      ]
+    },
+    {
+      "name": "root_crawler \u2022 side carapace lamina 3.1",
+      "vertices": 350,
+      "material": [
+        "Overgrowth \u2022 carved weathered wood"
+      ]
+    },
+    {
+      "name": "root_crawler \u2022 side carapace lamina 4.-1",
+      "vertices": 350,
+      "material": [
+        "Overgrowth \u2022 carved weathered wood"
+      ]
+    },
+    {
+      "name": "root_crawler \u2022 side carapace lamina 4.1",
+      "vertices": 350,
+      "material": [
+        "Overgrowth \u2022 carved weathered wood"
+      ]
+    },
+    {
+      "name": "root_crawler \u2022 side carapace lamina 5.-1",
+      "vertices": 350,
+      "material": [
+        "Overgrowth \u2022 carved weathered wood"
+      ]
+    },
+    {
+      "name": "root_crawler \u2022 side carapace lamina 5.1",
+      "vertices": 350,
+      "material": [
+        "Overgrowth \u2022 carved weathered wood"
+      ]
+    },
+    {
+      "name": "root_crawler \u2022 small ember optical slit L \u2022 cornea",
+      "vertices": 182,
+      "material": [
+        "Overgrowth \u2022 polished eyes"
+      ]
+    },
+    {
+      "name": "root_crawler \u2022 small ember optical slit L \u2022 iris radially p",
+      "vertices": 288,
+      "material": [
+        "Overgrowth \u2022 polished eyes"
+      ]
+    },
+    {
+      "name": "root_crawler \u2022 small ember optical slit L \u2022 optic pupil",
+      "vertices": 120,
+      "material": [
+        "Overgrowth \u2022 polished eyes"
+      ]
+    },
+    {
+      "name": "root_crawler \u2022 small ember optical slit L \u2022 secondary glint",
+      "vertices": 52,
+      "material": [
+        "Overgrowth \u2022 eye catchlight"
+      ]
+    },
+    {
+      "name": "root_crawler \u2022 small ember optical slit L \u2022 socket",
+      "vertices": 182,
+      "material": [
+        "Overgrowth \u2022 dark recess and mouth"
+      ]
+    },
+    {
+      "name": "root_crawler \u2022 small ember optical slit L \u2022 soft upper glin",
+      "vertices": 74,
+      "material": [
+        "Overgrowth \u2022 eye catchlight"
+      ]
+    },
+    {
+      "name": "root_crawler \u2022 small ember optical slit R \u2022 cornea",
+      "vertices": 182,
+      "material": [
+        "Overgrowth \u2022 polished eyes"
+      ]
+    },
+    {
+      "name": "root_crawler \u2022 small ember optical slit R \u2022 iris radially p",
+      "vertices": 288,
+      "material": [
+        "Overgrowth \u2022 polished eyes"
+      ]
+    },
+    {
+      "name": "root_crawler \u2022 small ember optical slit R \u2022 optic pupil",
+      "vertices": 120,
+      "material": [
+        "Overgrowth \u2022 polished eyes"
+      ]
+    },
+    {
+      "name": "root_crawler \u2022 small ember optical slit R \u2022 secondary glint",
+      "vertices": 52,
+      "material": [
+        "Overgrowth \u2022 eye catchlight"
+      ]
+    },
+    {
+      "name": "root_crawler \u2022 small ember optical slit R \u2022 socket",
+      "vertices": 182,
+      "material": [
+        "Overgrowth \u2022 dark recess and mouth"
+      ]
+    },
+    {
+      "name": "root_crawler \u2022 small ember optical slit R \u2022 soft upper glin",
+      "vertices": 74,
+      "material": [
+        "Overgrowth \u2022 eye catchlight"
+      ]
+    },
+    {
+      "name": "root_crawler \u2022 torn bark side thorn 0.-1",
+      "vertices": 247,
+      "material": [
+        "Overgrowth \u2022 carved weathered wood"
+      ]
+    },
+    {
+      "name": "root_crawler \u2022 torn bark side thorn 0.1",
+      "vertices": 247,
+      "material": [
+        "Overgrowth \u2022 carved weathered wood"
+      ]
+    },
+    {
+      "name": "root_crawler \u2022 torn bark side thorn 1.-1",
+      "vertices": 247,
+      "material": [
+        "Overgrowth \u2022 carved weathered wood"
+      ]
+    },
+    {
+      "name": "root_crawler \u2022 torn bark side thorn 1.1",
+      "vertices": 247,
+      "material": [
+        "Overgrowth \u2022 carved weathered wood"
+      ]
+    },
+    {
+      "name": "root_crawler \u2022 torn bark side thorn 2.-1",
+      "vertices": 247,
+      "material": [
+        "Overgrowth \u2022 carved weathered wood"
+      ]
+    },
+    {
+      "name": "root_crawler \u2022 torn bark side thorn 2.1",
+      "vertices": 247,
+      "material": [
+        "Overgrowth \u2022 carved weathered wood"
+      ]
+    },
+    {
+      "name": "root_crawler \u2022 torn bark side thorn 3.-1",
+      "vertices": 247,
+      "material": [
+        "Overgrowth \u2022 carved weathered wood"
+      ]
+    },
+    {
+      "name": "root_crawler \u2022 torn bark side thorn 3.1",
+      "vertices": 247,
+      "material": [
+        "Overgrowth \u2022 carved weathered wood"
+      ]
+    },
+    {
+      "name": "root_crawler \u2022 torn bark side thorn 4.-1",
+      "vertices": 247,
+      "material": [
+        "Overgrowth \u2022 carved weathered wood"
+      ]
+    },
+    {
+      "name": "root_crawler \u2022 torn bark side thorn 4.1",
+      "vertices": 247,
+      "material": [
+        "Overgrowth \u2022 carved weathered wood"
+      ]
+    },
+    {
+      "name": "root_crawler \u2022 torn bark side thorn 5.-1",
+      "vertices": 247,
+      "material": [
+        "Overgrowth \u2022 carved weathered wood"
+      ]
+    },
+    {
+      "name": "root_crawler \u2022 torn bark side thorn 5.1",
+      "vertices": 247,
+      "material": [
+        "Overgrowth \u2022 carved weathered wood"
+      ]
+    }
+  ],
+  "walking_sapling": [
+    {
+      "name": "walking_sapling \u2022 angular frowning upper brow L",
+      "vertices": 299,
+      "material": [
+        "Overgrowth \u2022 carved weathered wood"
+      ]
+    },
+    {
+      "name": "walking_sapling \u2022 angular frowning upper brow R",
+      "vertices": 299,
+      "material": [
+        "Overgrowth \u2022 carved weathered wood"
+      ]
+    },
+    {
+      "name": "walking_sapling \u2022 angular moss amber lantern L \u2022 cornea",
+      "vertices": 182,
+      "material": [
+        "Overgrowth \u2022 polished eyes"
+      ]
+    },
+    {
+      "name": "walking_sapling \u2022 angular moss amber lantern L \u2022 iris radia",
+      "vertices": 288,
+      "material": [
+        "Overgrowth \u2022 polished eyes"
+      ]
+    },
+    {
+      "name": "walking_sapling \u2022 angular moss amber lantern L \u2022 optic pupi",
+      "vertices": 120,
+      "material": [
+        "Overgrowth \u2022 polished eyes"
+      ]
+    },
+    {
+      "name": "walking_sapling \u2022 angular moss amber lantern L \u2022 secondary ",
+      "vertices": 52,
+      "material": [
+        "Overgrowth \u2022 eye catchlight"
+      ]
+    },
+    {
+      "name": "walking_sapling \u2022 angular moss amber lantern L \u2022 socket",
+      "vertices": 182,
+      "material": [
+        "Overgrowth \u2022 dark recess and mouth"
+      ]
+    },
+    {
+      "name": "walking_sapling \u2022 angular moss amber lantern L \u2022 soft upper",
+      "vertices": 74,
+      "material": [
+        "Overgrowth \u2022 eye catchlight"
+      ]
+    },
+    {
+      "name": "walking_sapling \u2022 angular moss amber lantern R \u2022 cornea",
+      "vertices": 182,
+      "material": [
+        "Overgrowth \u2022 polished eyes"
+      ]
+    },
+    {
+      "name": "walking_sapling \u2022 angular moss amber lantern R \u2022 iris radia",
+      "vertices": 288,
+      "material": [
+        "Overgrowth \u2022 polished eyes"
+      ]
+    },
+    {
+      "name": "walking_sapling \u2022 angular moss amber lantern R \u2022 optic pupi",
+      "vertices": 120,
+      "material": [
+        "Overgrowth \u2022 polished eyes"
+      ]
+    },
+    {
+      "name": "walking_sapling \u2022 angular moss amber lantern R \u2022 secondary ",
+      "vertices": 52,
+      "material": [
+        "Overgrowth \u2022 eye catchlight"
+      ]
+    },
+    {
+      "name": "walking_sapling \u2022 angular moss amber lantern R \u2022 socket",
+      "vertices": 182,
+      "material": [
+        "Overgrowth \u2022 dark recess and mouth"
+      ]
+    },
+    {
+      "name": "walking_sapling \u2022 angular moss amber lantern R \u2022 soft upper",
+      "vertices": 74,
+      "material": [
+        "Overgrowth \u2022 eye catchlight"
+      ]
+    },
+    {
+      "name": "walking_sapling \u2022 black twisting hollow -1",
+      "vertices": 78,
+      "material": [
+        "Overgrowth \u2022 dark recess and mouth"
+      ]
+    },
+    {
+      "name": "walking_sapling \u2022 black twisting hollow 1",
+      "vertices": 78,
+      "material": [
+        "Overgrowth \u2022 dark recess and mouth"
+      ]
+    },
+    {
+      "name": "walking_sapling \u2022 carved layered trunk flake -1.0",
+      "vertices": 276,
+      "material": [
+        "Overgrowth \u2022 carved weathered wood"
+      ]
+    },
+    {
+      "name": "walking_sapling \u2022 carved layered trunk flake -1.1",
+      "vertices": 276,
+      "material": [
+        "Overgrowth \u2022 carved weathered wood"
+      ]
+    },
+    {
+      "name": "walking_sapling \u2022 carved layered trunk flake -1.2",
+      "vertices": 276,
+      "material": [
+        "Overgrowth \u2022 carved weathered wood"
+      ]
+    },
+    {
+      "name": "walking_sapling \u2022 carved layered trunk flake 1.0",
+      "vertices": 276,
+      "material": [
+        "Overgrowth \u2022 carved weathered wood"
+      ]
+    },
+    {
+      "name": "walking_sapling \u2022 carved layered trunk flake 1.1",
+      "vertices": 276,
+      "material": [
+        "Overgrowth \u2022 carved weathered wood"
+      ]
+    },
+    {
+      "name": "walking_sapling \u2022 carved layered trunk flake 1.2",
+      "vertices": 276,
+      "material": [
+        "Overgrowth \u2022 carved weathered wood"
+      ]
+    },
+    {
+      "name": "walking_sapling \u2022 carved root claw L0",
+      "vertices": 288,
+      "material": [
+        "Overgrowth \u2022 carved weathered wood"
+      ]
+    },
+    {
+      "name": "walking_sapling \u2022 carved root claw L1",
+      "vertices": 288,
+      "material": [
+        "Overgrowth \u2022 carved weathered wood"
+      ]
+    },
+    {
+      "name": "walking_sapling \u2022 carved root claw L2",
+      "vertices": 288,
+      "material": [
+        "Overgrowth \u2022 carved weathered wood"
+      ]
+    },
+    {
+      "name": "walking_sapling \u2022 carved root claw L3",
+      "vertices": 288,
+      "material": [
+        "Overgrowth \u2022 carved weathered wood"
+      ]
+    },
+    {
+      "name": "walking_sapling \u2022 carved root claw R0",
+      "vertices": 288,
+      "material": [
+        "Overgrowth \u2022 carved weathered wood"
+      ]
+    },
+    {
+      "name": "walking_sapling \u2022 carved root claw R1",
+      "vertices": 288,
+      "material": [
+        "Overgrowth \u2022 carved weathered wood"
+      ]
+    },
+    {
+      "name": "walking_sapling \u2022 carved root claw R2",
+      "vertices": 288,
+      "material": [
+        "Overgrowth \u2022 carved weathered wood"
+      ]
+    },
+    {
+      "name": "walking_sapling \u2022 carved root claw R3",
+      "vertices": 288,
+      "material": [
+        "Overgrowth \u2022 carved weathered wood"
+      ]
+    },
+    {
+      "name": "walking_sapling \u2022 crooked dark mouth",
+      "vertices": 78,
+      "material": [
+        "Overgrowth \u2022 dark recess and mouth"
+      ]
+    },
+    {
+      "name": "walking_sapling \u2022 crown petiole 0.0",
+      "vertices": 228,
+      "material": [
+        "Overgrowth \u2022 carved weathered wood"
+      ]
+    },
+    {
+      "name": "walking_sapling \u2022 crown petiole 0.1",
+      "vertices": 228,
+      "material": [
+        "Overgrowth \u2022 carved weathered wood"
+      ]
+    },
+    {
+      "name": "walking_sapling \u2022 crown petiole 0.2",
+      "vertices": 228,
+      "material": [
+        "Overgrowth \u2022 carved weathered wood"
+      ]
+    },
+    {
+      "name": "walking_sapling \u2022 crown petiole 0.3",
+      "vertices": 228,
+      "material": [
+        "Overgrowth \u2022 carved weathered wood"
+      ]
+    },
+    {
+      "name": "walking_sapling \u2022 crown petiole 0.4",
+      "vertices": 228,
+      "material": [
+        "Overgrowth \u2022 carved weathered wood"
+      ]
+    },
+    {
+      "name": "walking_sapling \u2022 crown petiole 0.5",
+      "vertices": 228,
+      "material": [
+        "Overgrowth \u2022 carved weathered wood"
+      ]
+    },
+    {
+      "name": "walking_sapling \u2022 crown petiole 1.0",
+      "vertices": 228,
+      "material": [
+        "Overgrowth \u2022 carved weathered wood"
+      ]
+    },
+    {
+      "name": "walking_sapling \u2022 crown petiole 1.1",
+      "vertices": 228,
+      "material": [
+        "Overgrowth \u2022 carved weathered wood"
+      ]
+    },
+    {
+      "name": "walking_sapling \u2022 crown petiole 1.2",
+      "vertices": 228,
+      "material": [
+        "Overgrowth \u2022 carved weathered wood"
+      ]
+    },
+    {
+      "name": "walking_sapling \u2022 crown petiole 1.3",
+      "vertices": 228,
+      "material": [
+        "Overgrowth \u2022 carved weathered wood"
+      ]
+    },
+    {
+      "name": "walking_sapling \u2022 crown petiole 1.4",
+      "vertices": 228,
+      "material": [
+        "Overgrowth \u2022 carved weathered wood"
+      ]
+    },
+    {
+      "name": "walking_sapling \u2022 crown petiole 1.5",
+      "vertices": 228,
+      "material": [
+        "Overgrowth \u2022 carved weathered wood"
+      ]
+    },
+    {
+      "name": "walking_sapling \u2022 crown petiole 2.0",
+      "vertices": 228,
+      "material": [
+        "Overgrowth \u2022 carved weathered wood"
+      ]
+    },
+    {
+      "name": "walking_sapling \u2022 crown petiole 2.1",
+      "vertices": 228,
+      "material": [
+        "Overgrowth \u2022 carved weathered wood"
+      ]
+    },
+    {
+      "name": "walking_sapling \u2022 crown petiole 2.2",
+      "vertices": 228,
+      "material": [
+        "Overgrowth \u2022 carved weathered wood"
+      ]
+    },
+    {
+      "name": "walking_sapling \u2022 crown petiole 2.3",
+      "vertices": 228,
+      "material": [
+        "Overgrowth \u2022 carved weathered wood"
+      ]
+    },
+    {
+      "name": "walking_sapling \u2022 crown petiole 2.4",
+      "vertices": 228,
+      "material": [
+        "Overgrowth \u2022 carved weathered wood"
+      ]
+    },
+    {
+      "name": "walking_sapling \u2022 crown petiole 2.5",
+      "vertices": 228,
+      "material": [
+        "Overgrowth \u2022 carved weathered wood"
+      ]
+    },
+    {
+      "name": "walking_sapling \u2022 crown petiole 3.0",
+      "vertices": 228,
+      "material": [
+        "Overgrowth \u2022 carved weathered wood"
+      ]
+    },
+    {
+      "name": "walking_sapling \u2022 crown petiole 3.1",
+      "vertices": 228,
+      "material": [
+        "Overgrowth \u2022 carved weathered wood"
+      ]
+    },
+    {
+      "name": "walking_sapling \u2022 crown petiole 3.2",
+      "vertices": 228,
+      "material": [
+        "Overgrowth \u2022 carved weathered wood"
+      ]
+    },
+    {
+      "name": "walking_sapling \u2022 crown petiole 3.3",
+      "vertices": 228,
+      "material": [
+        "Overgrowth \u2022 carved weathered wood"
+      ]
+    },
+    {
+      "name": "walking_sapling \u2022 crown petiole 3.4",
+      "vertices": 228,
+      "material": [
+        "Overgrowth \u2022 carved weathered wood"
+      ]
+    },
+    {
+      "name": "walking_sapling \u2022 crown petiole 3.5",
+      "vertices": 228,
+      "material": [
+        "Overgrowth \u2022 carved weathered wood"
+      ]
+    },
+    {
+      "name": "walking_sapling \u2022 face continuous weathered heartwood",
+      "vertices": 2940,
+      "material": [
+        "Overgrowth \u2022 carved weathered wood"
+      ]
+    },
+    {
+      "name": "walking_sapling \u2022 forearm overlapping splinter L0",
+      "vertices": 200,
+      "material": [
+        "Overgrowth \u2022 carved weathered wood"
+      ]
+    },
+    {
+      "name": "walking_sapling \u2022 forearm overlapping splinter L1",
+      "vertices": 200,
+      "material": [
+        "Overgrowth \u2022 carved weathered wood"
+      ]
+    },
+    {
+      "name": "walking_sapling \u2022 forearm overlapping splinter R0",
+      "vertices": 200,
+      "material": [
+        "Overgrowth \u2022 carved weathered wood"
+      ]
+    },
+    {
+      "name": "walking_sapling \u2022 forearm overlapping splinter R1",
+      "vertices": 200,
+      "material": [
+        "Overgrowth \u2022 carved weathered wood"
+      ]
+    },
+    {
+      "name": "walking_sapling \u2022 interlocking trunk rib -1",
+      "vertices": 1032,
+      "material": [
+        "Overgrowth \u2022 carved weathered wood"
+      ]
+    },
+    {
+      "name": "walking_sapling \u2022 interlocking trunk rib 1",
+      "vertices": 1032,
+      "material": [
+        "Overgrowth \u2022 carved weathered wood"
+      ]
+    },
+    {
+      "name": "walking_sapling \u2022 jaw carved lip",
+      "vertices": 432,
+      "material": [
+        "Overgrowth \u2022 carved weathered wood"
+      ]
+    },
+    {
+      "name": "walking_sapling \u2022 knotted articulated root leg L",
+      "vertices": 943,
+      "material": [
+        "Overgrowth \u2022 carved weathered wood"
+      ]
+    },
+    {
+      "name": "walking_sapling \u2022 knotted articulated root leg R",
+      "vertices": 943,
+      "material": [
+        "Overgrowth \u2022 carved weathered wood"
+      ]
+    },
+    {
+      "name": "walking_sapling \u2022 long branch with flexed elbow L",
+      "vertices": 1372,
+      "material": [
+        "Overgrowth \u2022 carved weathered wood"
+      ]
+    },
+    {
+      "name": "walking_sapling \u2022 long branch with flexed elbow R",
+      "vertices": 1372,
+      "material": [
+        "Overgrowth \u2022 carved weathered wood"
+      ]
+    },
+    {
+      "name": "walking_sapling \u2022 moss weathering in shoulder crevices 0",
+      "vertices": 238,
+      "material": [
+        "Overgrowth \u2022 moss and leaves"
+      ]
+    },
+    {
+      "name": "walking_sapling \u2022 moss weathering in shoulder crevices 1",
+      "vertices": 238,
+      "material": [
+        "Overgrowth \u2022 moss and leaves"
+      ]
+    },
+    {
+      "name": "walking_sapling \u2022 moss weathering in shoulder crevices 10",
+      "vertices": 238,
+      "material": [
+        "Overgrowth \u2022 moss and leaves"
+      ]
+    },
+    {
+      "name": "walking_sapling \u2022 moss weathering in shoulder crevices 2",
+      "vertices": 238,
+      "material": [
+        "Overgrowth \u2022 moss and leaves"
+      ]
+    },
+    {
+      "name": "walking_sapling \u2022 moss weathering in shoulder crevices 3",
+      "vertices": 238,
+      "material": [
+        "Overgrowth \u2022 moss and leaves"
+      ]
+    },
+    {
+      "name": "walking_sapling \u2022 moss weathering in shoulder crevices 4",
+      "vertices": 238,
+      "material": [
+        "Overgrowth \u2022 moss and leaves"
+      ]
+    },
+    {
+      "name": "walking_sapling \u2022 moss weathering in shoulder crevices 5",
+      "vertices": 238,
+      "material": [
+        "Overgrowth \u2022 moss and leaves"
+      ]
+    },
+    {
+      "name": "walking_sapling \u2022 moss weathering in shoulder crevices 6",
+      "vertices": 238,
+      "material": [
+        "Overgrowth \u2022 moss and leaves"
+      ]
+    },
+    {
+      "name": "walking_sapling \u2022 moss weathering in shoulder crevices 7",
+      "vertices": 238,
+      "material": [
+        "Overgrowth \u2022 moss and leaves"
+      ]
+    },
+    {
+      "name": "walking_sapling \u2022 moss weathering in shoulder crevices 8",
+      "vertices": 238,
+      "material": [
+        "Overgrowth \u2022 moss and leaves"
+      ]
+    },
+    {
+      "name": "walking_sapling \u2022 moss weathering in shoulder crevices 9",
+      "vertices": 238,
+      "material": [
+        "Overgrowth \u2022 moss and leaves"
+      ]
+    },
+    {
+      "name": "walking_sapling \u2022 russet maple blade 0.0",
+      "vertices": 312,
+      "material": [
+        "Overgrowth \u2022 moss and leaves"
+      ]
+    },
+    {
+      "name": "walking_sapling \u2022 russet maple blade 0.1",
+      "vertices": 312,
+      "material": [
+        "Overgrowth \u2022 moss and leaves"
+      ]
+    },
+    {
+      "name": "walking_sapling \u2022 russet maple blade 0.2",
+      "vertices": 312,
+      "material": [
+        "Overgrowth \u2022 moss and leaves"
+      ]
+    },
+    {
+      "name": "walking_sapling \u2022 russet maple blade 0.3",
+      "vertices": 312,
+      "material": [
+        "Overgrowth \u2022 moss and leaves"
+      ]
+    },
+    {
+      "name": "walking_sapling \u2022 russet maple blade 0.4",
+      "vertices": 312,
+      "material": [
+        "Overgrowth \u2022 moss and leaves"
+      ]
+    },
+    {
+      "name": "walking_sapling \u2022 russet maple blade 0.5",
+      "vertices": 312,
+      "material": [
+        "Overgrowth \u2022 moss and leaves"
+      ]
+    },
+    {
+      "name": "walking_sapling \u2022 russet maple blade 1.0",
+      "vertices": 312,
+      "material": [
+        "Overgrowth \u2022 moss and leaves"
+      ]
+    },
+    {
+      "name": "walking_sapling \u2022 russet maple blade 1.1",
+      "vertices": 312,
+      "material": [
+        "Overgrowth \u2022 moss and leaves"
+      ]
+    },
+    {
+      "name": "walking_sapling \u2022 russet maple blade 1.2",
+      "vertices": 312,
+      "material": [
+        "Overgrowth \u2022 moss and leaves"
+      ]
+    },
+    {
+      "name": "walking_sapling \u2022 russet maple blade 1.3",
+      "vertices": 312,
+      "material": [
+        "Overgrowth \u2022 moss and leaves"
+      ]
+    },
+    {
+      "name": "walking_sapling \u2022 russet maple blade 1.4",
+      "vertices": 312,
+      "material": [
+        "Overgrowth \u2022 moss and leaves"
+      ]
+    },
+    {
+      "name": "walking_sapling \u2022 russet maple blade 1.5",
+      "vertices": 312,
+      "material": [
+        "Overgrowth \u2022 moss and leaves"
+      ]
+    },
+    {
+      "name": "walking_sapling \u2022 russet maple blade 2.0",
+      "vertices": 312,
+      "material": [
+        "Overgrowth \u2022 moss and leaves"
+      ]
+    },
+    {
+      "name": "walking_sapling \u2022 russet maple blade 2.1",
+      "vertices": 312,
+      "material": [
+        "Overgrowth \u2022 moss and leaves"
+      ]
+    },
+    {
+      "name": "walking_sapling \u2022 russet maple blade 2.2",
+      "vertices": 312,
+      "material": [
+        "Overgrowth \u2022 moss and leaves"
+      ]
+    },
+    {
+      "name": "walking_sapling \u2022 russet maple blade 2.3",
+      "vertices": 312,
+      "material": [
+        "Overgrowth \u2022 moss and leaves"
+      ]
+    },
+    {
+      "name": "walking_sapling \u2022 russet maple blade 2.4",
+      "vertices": 312,
+      "material": [
+        "Overgrowth \u2022 moss and leaves"
+      ]
+    },
+    {
+      "name": "walking_sapling \u2022 russet maple blade 2.5",
+      "vertices": 312,
+      "material": [
+        "Overgrowth \u2022 moss and leaves"
+      ]
+    },
+    {
+      "name": "walking_sapling \u2022 russet maple blade 3.0",
+      "vertices": 312,
+      "material": [
+        "Overgrowth \u2022 moss and leaves"
+      ]
+    },
+    {
+      "name": "walking_sapling \u2022 russet maple blade 3.1",
+      "vertices": 312,
+      "material": [
+        "Overgrowth \u2022 moss and leaves"
+      ]
+    },
+    {
+      "name": "walking_sapling \u2022 russet maple blade 3.2",
+      "vertices": 312,
+      "material": [
+        "Overgrowth \u2022 moss and leaves"
+      ]
+    },
+    {
+      "name": "walking_sapling \u2022 russet maple blade 3.3",
+      "vertices": 312,
+      "material": [
+        "Overgrowth \u2022 moss and leaves"
+      ]
+    },
+    {
+      "name": "walking_sapling \u2022 russet maple blade 3.4",
+      "vertices": 312,
+      "material": [
+        "Overgrowth \u2022 moss and leaves"
+      ]
+    },
+    {
+      "name": "walking_sapling \u2022 russet maple blade 3.5",
+      "vertices": 312,
+      "material": [
+        "Overgrowth \u2022 moss and leaves"
+      ]
+    },
+    {
+      "name": "walking_sapling \u2022 severe hooked ridgeline nose",
+      "vertices": 682,
+      "material": [
+        "Overgrowth \u2022 carved weathered wood"
+      ]
+    },
+    {
+      "name": "walking_sapling \u2022 shoulder bark shell -1",
+      "vertices": 312,
+      "material": [
+        "Overgrowth \u2022 carved weathered wood"
+      ]
+    },
+    {
+      "name": "walking_sapling \u2022 shoulder bark shell 1",
+      "vertices": 312,
+      "material": [
+        "Overgrowth \u2022 carved weathered wood"
+      ]
+    },
+    {
+      "name": "walking_sapling \u2022 small autumn fungi \u2022 asymmetric cap",
+      "vertices": 360,
+      "material": [
+        "Overgrowth \u2022 weathered mushroom cap",
+        "Overgrowth \u2022 fleshy mushroom & ivory"
+      ]
+    },
+    {
+      "name": "walking_sapling \u2022 small autumn fungi \u2022 curved stem",
+      "vertices": 240,
+      "material": [
+        "Overgrowth \u2022 fleshy mushroom & ivory"
+      ]
+    },
+    {
+      "name": "walking_sapling \u2022 small autumn fungi \u2022 underside lamell",
+      "vertices": 48,
+      "material": [
+        "Overgrowth \u2022 fleshy mushroom & ivory"
+      ]
+    },
+    {
+      "name": "walking_sapling \u2022 small autumn fungi \u2022 underside lamell.001",
+      "vertices": 48,
+      "material": [
+        "Overgrowth \u2022 fleshy mushroom & ivory"
+      ]
+    },
+    {
+      "name": "walking_sapling \u2022 small autumn fungi \u2022 underside lamell.002",
+      "vertices": 48,
+      "material": [
+        "Overgrowth \u2022 fleshy mushroom & ivory"
+      ]
+    },
+    {
+      "name": "walking_sapling \u2022 small autumn fungi \u2022 underside lamell.003",
+      "vertices": 48,
+      "material": [
+        "Overgrowth \u2022 fleshy mushroom & ivory"
+      ]
+    },
+    {
+      "name": "walking_sapling \u2022 small autumn fungi \u2022 underside lamell.004",
+      "vertices": 48,
+      "material": [
+        "Overgrowth \u2022 fleshy mushroom & ivory"
+      ]
+    },
+    {
+      "name": "walking_sapling \u2022 small autumn fungi \u2022 underside lamell.005",
+      "vertices": 48,
+      "material": [
+        "Overgrowth \u2022 fleshy mushroom & ivory"
+      ]
+    },
+    {
+      "name": "walking_sapling \u2022 small autumn fungi \u2022 underside lamell.006",
+      "vertices": 48,
+      "material": [
+        "Overgrowth \u2022 fleshy mushroom & ivory"
+      ]
+    },
+    {
+      "name": "walking_sapling \u2022 small autumn fungi \u2022 underside lamell.007",
+      "vertices": 48,
+      "material": [
+        "Overgrowth \u2022 fleshy mushroom & ivory"
+      ]
+    },
+    {
+      "name": "walking_sapling \u2022 small autumn fungi \u2022 underside lamell.008",
+      "vertices": 48,
+      "material": [
+        "Overgrowth \u2022 fleshy mushroom & ivory"
+      ]
+    },
+    {
+      "name": "walking_sapling \u2022 small autumn fungi \u2022 underside lamell.009",
+      "vertices": 48,
+      "material": [
+        "Overgrowth \u2022 fleshy mushroom & ivory"
+      ]
+    },
+    {
+      "name": "walking_sapling \u2022 small autumn fungi \u2022 underside lamell.010",
+      "vertices": 48,
+      "material": [
+        "Overgrowth \u2022 fleshy mushroom & ivory"
+      ]
+    },
+    {
+      "name": "walking_sapling \u2022 small autumn fungi \u2022 underside lamell.011",
+      "vertices": 48,
+      "material": [
+        "Overgrowth \u2022 fleshy mushroom & ivory"
+      ]
+    },
+    {
+      "name": "walking_sapling \u2022 small autumn fungi \u2022 underside lamell.012",
+      "vertices": 48,
+      "material": [
+        "Overgrowth \u2022 fleshy mushroom & ivory"
+      ]
+    },
+    {
+      "name": "walking_sapling \u2022 small autumn fungi \u2022 underside lamell.013",
+      "vertices": 48,
+      "material": [
+        "Overgrowth \u2022 fleshy mushroom & ivory"
+      ]
+    },
+    {
+      "name": "walking_sapling \u2022 small autumn fungi \u2022 underside lamell.014",
+      "vertices": 48,
+      "material": [
+        "Overgrowth \u2022 fleshy mushroom & ivory"
+      ]
+    },
+    {
+      "name": "walking_sapling \u2022 small autumn fungi \u2022 underside lamell.015",
+      "vertices": 48,
+      "material": [
+        "Overgrowth \u2022 fleshy mushroom & ivory"
+      ]
+    },
+    {
+      "name": "walking_sapling \u2022 small autumn fungi \u2022 underside lamell.016",
+      "vertices": 48,
+      "material": [
+        "Overgrowth \u2022 fleshy mushroom & ivory"
+      ]
+    },
+    {
+      "name": "walking_sapling \u2022 small autumn fungi \u2022 underside lamella",
+      "vertices": 48,
+      "material": [
+        "Overgrowth \u2022 fleshy mushroom & ivory"
+      ]
+    },
+    {
+      "name": "walking_sapling \u2022 splayed root toe L0",
+      "vertices": 400,
+      "material": [
+        "Overgrowth \u2022 carved weathered wood"
+      ]
+    },
+    {
+      "name": "walking_sapling \u2022 splayed root toe L1",
+      "vertices": 400,
+      "material": [
+        "Overgrowth \u2022 carved weathered wood"
+      ]
+    },
+    {
+      "name": "walking_sapling \u2022 splayed root toe L2",
+      "vertices": 400,
+      "material": [
+        "Overgrowth \u2022 carved weathered wood"
+      ]
+    },
+    {
+      "name": "walking_sapling \u2022 splayed root toe L3",
+      "vertices": 400,
+      "material": [
+        "Overgrowth \u2022 carved weathered wood"
+      ]
+    },
+    {
+      "name": "walking_sapling \u2022 splayed root toe R0",
+      "vertices": 400,
+      "material": [
+        "Overgrowth \u2022 carved weathered wood"
+      ]
+    },
+    {
+      "name": "walking_sapling \u2022 splayed root toe R1",
+      "vertices": 400,
+      "material": [
+        "Overgrowth \u2022 carved weathered wood"
+      ]
+    },
+    {
+      "name": "walking_sapling \u2022 splayed root toe R2",
+      "vertices": 400,
+      "material": [
+        "Overgrowth \u2022 carved weathered wood"
+      ]
+    },
+    {
+      "name": "walking_sapling \u2022 splayed root toe R3",
+      "vertices": 400,
+      "material": [
+        "Overgrowth \u2022 carved weathered wood"
+      ]
+    },
+    {
+      "name": "walking_sapling \u2022 sweeping cheek plane L",
+      "vertices": 338,
+      "material": [
+        "Overgrowth \u2022 carved weathered wood"
+      ]
+    },
+    {
+      "name": "walking_sapling \u2022 sweeping cheek plane R",
+      "vertices": 338,
+      "material": [
+        "Overgrowth \u2022 carved weathered wood"
+      ]
+    },
+    {
+      "name": "walking_sapling \u2022 torn bark ear L",
+      "vertices": 252,
+      "material": [
+        "Overgrowth \u2022 carved weathered wood"
+      ]
+    },
+    {
+      "name": "walking_sapling \u2022 torn bark ear R",
+      "vertices": 252,
+      "material": [
+        "Overgrowth \u2022 carved weathered wood"
+      ]
+    },
+    {
+      "name": "walking_sapling \u2022 twisted contiguous trunk",
+      "vertices": 3420,
+      "material": [
+        "Overgrowth \u2022 carved weathered wood"
+      ]
+    },
+    {
+      "name": "walking_sapling \u2022 windbent crown bough 0",
+      "vertices": 361,
+      "material": [
+        "Overgrowth \u2022 carved weathered wood"
+      ]
+    },
+    {
+      "name": "walking_sapling \u2022 windbent crown bough 1",
+      "vertices": 361,
+      "material": [
+        "Overgrowth \u2022 carved weathered wood"
+      ]
+    },
+    {
+      "name": "walking_sapling \u2022 windbent crown bough 2",
+      "vertices": 361,
+      "material": [
+        "Overgrowth \u2022 carved weathered wood"
+      ]
+    },
+    {
+      "name": "walking_sapling \u2022 windbent crown bough 3",
+      "vertices": 361,
+      "material": [
+        "Overgrowth \u2022 carved weathered wood"
+      ]
+    }
+  ]
+}
