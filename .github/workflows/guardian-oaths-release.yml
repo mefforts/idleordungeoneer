@@ -28,7 +28,7 @@ jobs:
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git checkout f2eef2765fdf05ee40f36d90228247ffc4490512 -- src/{delve-vows.js,delve-vows.css,delve-travel.js,delve-update.js,zone-progression.js,zone-shop.js,auto-battle.js} tests/delve-vows.cjs
           git checkout 5de8df15fec199a1d3d9a607a4f73cf7d2fb5479 -- src/{combat-camera.js,presentation.js} tests/combat-camera.cjs
-          git show cbfdc0afea5a8eeef719d0ba2e1426e5:src/combat-sculpture.js > /tmp/ink.js
+          git show cbfdc0afea5a8eeef719d0a714f1d0ba2e1426e5:src/combat-sculpture.js > /tmp/ink.js
           python - <<'PY'
           from pathlib import Path
           p=Path('src/combat-sculpture.js');s=p.read_text();ref=Path('/tmp/ink.js').read_text()
