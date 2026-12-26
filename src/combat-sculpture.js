@@ -132,9 +132,9 @@ function d3SculptureTint(material,chosen,base,strength=.75){
 }
 // A restrained stylized contour catches light on dark armor and creature silhouettes.
 // Retain painted vertex colours, PBR normals/metal and physical shadows beneath it.
-function d3SculptureActorLight(mat,combat=true){
+function d3SculptureActorLight(mat,combat=true,subject=false){
  if(!mat?.isMeshStandardMaterial||mat.userData.actorLighting)return;
- mat.userData.actorLighting=true;mat.envMapIntensity=combat?1.65:1.48;
+ mat.userData.actorLighting=true;mat.userData.actorSubject=!!(combat&&subject);mat.envMapIntensity=combat?(subject?1.24:1.65):1.48;
  mat.onBeforeCompile=shader=>{
   const field=combat&&d3AttachStageField(shader,delve3D?.groundUniforms);
   shader.fragmentShader=shader.fragmentShader.replace('#include <opaque_fragment>', `#include <opaque_fragment>
@@ -143,7 +143,32 @@ float contourEdge=pow(1.0-facing,2.05);
 float contourKey=smoothstep(-.65,.8,contourN.x+contourN.y*.75);
 float value=dot(gl_FragColor.rgb,vec3(.2126,.7152,.0722));
 float bounce=1.0-smoothstep(.018,.21,value);
-${combat?`
+${combat&&subject?`
+/* The adventurer is the visual anchor, not another piece of scenery.
+   A separate key/fill grade keeps native leather, cloth and metal colors
+   readable at phone scale, while using the actual textured/skinned surface. */
+vec3 actorAlbedo=max(vec3(0.),diffuseColor.rgb);
+vec3 actorDirect=max(vec3(0.),gl_FragColor.rgb);
+float actorKey=dot(contourN,normalize(vec3(-.52,.53,.67)));
+float actorBand=smoothstep(-.24,.20,actorKey);
+float actorBright=smoothstep(.46,.78,actorKey);
+vec3 actorShadow=actorAlbedo*vec3(.43,.49,.68);
+vec3 actorLight=actorAlbedo*vec3(1.93,1.72,1.54);
+vec3 actorPaint=mix(actorShadow,actorLight,actorBand)+actorAlbedo*.25*actorBright;
+vec3 actorColor=mix(actorDirect,actorPaint,.48);
+actorColor+=actorAlbedo*bounce*.38;
+float actorLum=dot(actorColor,vec3(.2126,.7152,.0722));
+actorColor=max(vec3(0.),mix(vec3(actorLum),actorColor,1.34));
+${field?'actorColor*=mix(vec3(1.),bgWorldLight(vCinematicWorld,groveStage,foundryStage,cryptStage,riftStage),.15);':''}
+float actorMetal=clamp(metalnessFactor,0.,1.);
+float actorSpec=pow(max(0.,dot(contourN,normalize(vec3(-.67,.48,.56)))),18.);
+actorColor+=actorSpec*mix(vec3(.025,.033,.044),vec3(.43,.34,.21),actorMetal);
+float rim=(1.-smoothstep(.12,.38,facing))*smoothstep(.025,.12,facing);
+actorColor+=rim*mix(vec3(.035,.10,.22),vec3(.32,.20,.075),contourKey)*.72;
+float subjectInk=(1.-smoothstep(.065,.26,facing))*.82;
+actorColor=mix(actorColor,actorColor*.16+vec3(.003,.006,.013),subjectInk);
+gl_FragColor.rgb=max(vec3(0.),actorColor)*1.17/(1.+.14*actorColor);
+`:combat?`
 /* Broad cel values preserve painted albedo and retain the real PBR light response.
    Use a soft transition instead of a hard step to avoid shimmer on small limbs. */
 vec3 inkAlbedo=max(vec3(0.),diffuseColor.rgb);
@@ -175,7 +200,7 @@ gl_FragColor.rgb=clamp((portraitLinear*(2.51*portraitLinear+.03))/(portraitLinea
 `}
 `);
  };
- mat.customProgramCacheKey=()=> 'blackglass-actor-contour-v4:'+combat;mat.needsUpdate=true;
+ mat.customProgramCacheKey=()=> 'blackglass-actor-contour-v5:'+combat+':'+subject;mat.needsUpdate=true;
 }
 function d3SculptureHero(spec,combat=false){
  const root=d3SculptureActor(combat?'heroCombat':'hero'),u=root.userData,look=spec.look;
@@ -213,7 +238,7 @@ function d3SculptureHero(spec,combat=false){
      else if(leather)d3SculptureTint(mat,palette?palette[5]:look.bootsColor,'#93704f',.6);
      else if(metal&&palette)d3SculptureTint(mat,palette[0],'#819292',.58);
     }
-    d3SculptureActorLight(mat,combat);mat.color.multiplyScalar(combat?1.20:1.10);
+    d3SculptureActorLight(mat,combat,true);mat.color.multiplyScalar(combat?1.20:1.10);
     if(set==='weapons')mat.userData.sculptureRest=mat.color.toArray();
    }
    m.material=mat;
