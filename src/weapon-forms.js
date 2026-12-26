@@ -35,8 +35,8 @@ function weaponFormLine(f,id){
  return stats.filter(Boolean).join(' · ')||'Unmodified attacks';
 }
 function installWeaponFormsUI(){
- const anchor=$('combatStyles')?.closest('.panel-section');if(!anchor||$('weaponFormChoice'))return;
- anchor.insertAdjacentHTML('afterend','<section id="weaponFormChoice" class="panel-section weapon-form-panel"><details><summary><span>Combat technique</span><small id="weaponFormSummary"></small></summary><div id="weaponFormBody"></div></details></section>');
+ const anchor=$('loadoutWeapons');if(!anchor||$('weaponFormChoice'))return;
+ anchor.insertAdjacentHTML('afterbegin','<section id="weaponFormChoice" class="panel-section weapon-form-panel"><details><summary><span>Combat technique</span><small id="weaponFormSummary"></small></summary><div id="weaponFormBody"></div></details></section>');
  $('weaponFormBody').addEventListener('click',event=>{const b=event.target.closest('[data-weapon-form]');if(b&&!b.disabled)selectWeaponForm(b.dataset.weaponForm);});
 }
 function refreshWeaponFormsUI(){
