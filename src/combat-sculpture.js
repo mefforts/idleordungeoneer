@@ -447,8 +447,13 @@ function d3SculpturePosition(g,e,isPlayer){
  const u=g.userData,body=u.body,t=game.frame,still=reducedMotion();
  if(isPlayer){
   d3SculptureEquip(g,data.weaponType,typeof weaponArtTier==='function'?weaponArtTier():1);
-  const move=Math.hypot(e.vx||0,e.vy||0)>.08,aim=e.aimTarget?e.aimAngle:move?Math.atan2(e.vy,e.vx):e.facing<0?Math.PI:0;
-  body.rotation.y=Math.atan2(Math.cos(aim),Math.sin(aim));
+  // Resting adventurers present their face and kit at a slight three-quarter angle.
+  // Real movement, dash and target/strike bearing always supersede presentation.
+  const move=Math.hypot(e.vx||0,e.vy||0)>.08,attack=e.attackPose>0,dash=e.dashTime>0,dead=e.hp<=0||game.status==='dead';
+  const aimed=attack&&Number.isFinite(e.attackAimAngle)?e.attackAimAngle:e.aimTarget||attack?e.aimAngle:move?Math.atan2(e.vy,e.vx):e.facing<0?Math.PI:0;
+  const aim=dash&&Math.hypot(e.dashDX||0,e.dashDY||0)>.001?Math.atan2(e.dashDY,e.dashDX):aimed;
+  const rest=!e.aimTarget&&!attack&&!dash&&!move&&!dead;
+  body.rotation.y=rest?(e.facing<0?-.90:.90):Math.atan2(Math.cos(aim),Math.sin(aim));
   const pose=(name,phase,loop=true,duration=.14)=>{
    if(still||game.menuPaused||game.manualPaused||game.status!=='running')d3SculpturePose(g,name,phase,loop);
    else d3SculptureMotion(g,name,phase,loop,t,duration);
