@@ -30,6 +30,9 @@ def reduce_constituents(obs,k):
         if ('string' in name or 'nocked arrow' in name) and k==('weapons','bow'):minimum=min(n,160)
         elif k==('base','head') and any(x in name for x in ('lash margin','wetline','iris','eye reflection','mouth opening','brow','alar recess')):minimum=min(n,110)
         elif any(x in name for x in ('finger','thumb','pinky','phalanx')):minimum=min(n,45)
+        elif k[1]=='cloak' and 'cloak • double-sided tailored textile' in name:minimum=min(n,1000)
+        elif k[1]=='cloak' and 'scarf' in name and 'double-sided tailored textile' in name:minimum=min(n,240)
+        elif k[1]=='cloak' and 'cape •' in name:minimum=min(n,24)
         else:minimum=min(n,20 if n>120 else 10)
         floor.append(minimum)
     budget=max(combat_budget(k),sum(floor)+80)
@@ -81,6 +84,7 @@ for k,obs in GEAR.items():
     if k[1].startswith('boots.'):ratio=.13
     if k==('base','head'):ratio=.74
     elif k==('base','hair'):ratio=.39
+    elif k[1]=='cloak' and any('cape •' in o.name for o in obs):ratio=.55
     elif k[1] in ('cloak','waist') or k==('regent','body'):ratio=.39
     elif k[0]=='base':ratio=.42
     if combat:ratio=1.
