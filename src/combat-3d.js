@@ -112,6 +112,22 @@ function d3StaticRenderTag(d,kind,stage,w,h,ready,spec){
 function d3EmitterPosition(model,fallback){
  model.updateMatrixWorld(true);return model.localToWorld(model.userData.emitter?.clone()||fallback);
 }
+// Reuse the three existing native emitter lights. The same coordinates
+// and actual authored colors illuminate ground, sculpted scenery and actors;
+// no new scene nodes, shadows, transparent pools or draw submissions.
+function d3UpdateFixtureBounce(d,kind,enabled){
+ const u=d.groundUniforms;if(!u?.fixtureCount)return;
+ u.fixtureCount.value=0;if(!enabled)return;
+ const group=kind===1?d.foundryLamps:kind===2?d.cryptLamps:kind===3?d.riftLamps:null;
+ if(!group?.visible)return;
+ for(const light of group.children){
+  if(!light.userData.authoredEmitter||light.intensity<=0||u.fixtureCount.value>=3)continue;
+  const i=u.fixtureCount.value++,p=light.position,range=Math.max(72,light.distance||128);
+  const value=(kind===1?1.72:kind===2?1.35:1.45)*Math.min(1,light.intensity/3000);
+  u.fixtureLamps.value[i].set(p.x,p.z,Math.max(4,p.y),range*1.10);
+  u.fixtureTints.value[i].set(light.color.r*value,light.color.g*value,light.color.b*value);
+ }
+}
 function d3FixtureHalos(d,lamps,kind){
  if(!lamps?.visible){if(d.fixtureHalos)d.fixtureHalos.visible=false;return;}
  if(!d.fixtureHalos){
@@ -142,7 +158,7 @@ function d3CryptFixtureLights(d,enabled){
  const count=[1,2,3][d.gpuQuality??2];
  for(let i=0;i<group.children.length;i++){
   const light=group.children[i],m=i<count?sources[i]:null;
-  if(m){light.position.copy(d3EmitterPosition(m,new THREE.Vector3(0,(m.userData.visualHeight||m.userData.height||55)*.85,0)));light.userData.authoredEmitter=!!m.userData.emitter;const candles=m.userData.sculptureLandmark==='votive_candles';light.color.set(candles?0xffb779:0x94e9ff);light.intensity=candles?1650:3200;light.distance=candles?128:185;}
+  if(m){light.position.copy(d3EmitterPosition(m,new THREE.Vector3(0,(m.userData.visualHeight||m.userData.height||55)*.85,0)));light.userData.authoredEmitter=!!m.userData.emitter;const candles=m.userData.sculptureLandmark==='votive_candles';light.color.set(candles?0xffb779:0x94e9ff);light.intensity=candles?2150:4350;light.distance=candles?141:202;}
   else light.intensity=0;
  }
 }
@@ -157,7 +173,7 @@ function d3FoundryFixtureLights(d,enabled){
  const count=[1,2,3][d.gpuQuality??2];
  for(let i=0;i<group.children.length;i++){
   const light=group.children[i],m=i<count?sources[i]:null;
-  if(m){const name=m.userData.sculptureLandmark,height=m.userData.visualHeight||m.userData.height||80,depth=m.userData.depth||45;const local=new THREE.Vector3(0,height*(name==='ember_monolith'?.52:.29),depth*.28);light.position.copy(d3EmitterPosition(m,local));light.userData.authoredEmitter=!!m.userData.emitter;light.intensity=name==='iron_furnace'?3800:name==='smelting_furnace'?2900:1750;light.distance=name==='iron_furnace'?178:134;}
+  if(m){const name=m.userData.sculptureLandmark,height=m.userData.visualHeight||m.userData.height||80,depth=m.userData.depth||45;const local=new THREE.Vector3(0,height*(name==='ember_monolith'?.52:.29),depth*.28);light.position.copy(d3EmitterPosition(m,local));light.userData.authoredEmitter=!!m.userData.emitter;light.intensity=name==='iron_furnace'?5350:name==='smelting_furnace'?4100:2450;light.distance=name==='iron_furnace'?194:149;}
   else light.intensity=0;
  }
 }
@@ -172,7 +188,7 @@ function d3RiftFixtureLights(d,enabled){
  const count=[1,2,3][d.gpuQuality??2];
  for(let i=0;i<group.children.length;i++){
   const light=group.children[i],m=i<count?sources[i]:null;
-  if(m){const height=m.userData.visualHeight||m.userData.height||65;light.position.copy(d3EmitterPosition(m,new THREE.Vector3(0,height*.46,0)));light.userData.authoredEmitter=!!m.userData.emitter;light.color.set(m.userData.sculptureLandmark==='moon_marker'?0xbaa3e4:0x9fcde7);light.intensity=m.userData.sculptureLandmark==='armillary'?2400:1800;}
+  if(m){const height=m.userData.visualHeight||m.userData.height||65;light.position.copy(d3EmitterPosition(m,new THREE.Vector3(0,height*.46,0)));light.userData.authoredEmitter=!!m.userData.emitter;light.color.set(m.userData.sculptureLandmark==='moon_marker'?0xbaa3e4:0x9fcde7);light.intensity=m.userData.sculptureLandmark==='armillary'?3300:2550;}
   else light.intensity=0;
  }
 }
@@ -255,6 +271,7 @@ function renderDelve3D(w,h){
    }else {d.hemi.color.set(pal.sky);d.hemi.groundColor.set(pal.shade);d.sun.color.set(pal.light);d.rim.color.set(pal.rim);d.hemi.intensity=1.28;d.sun.intensity=1.75;d.rim.intensity=.94;}
   }
   d3CryptFixtureLights(d,kind===2&&detail&&sculptLandmarks&&!!floorArt);d3FoundryFixtureLights(d,kind===1&&detail&&sculptFoundry&&!!floorArt);d3RiftFixtureLights(d,kind===3&&detail&&sculptRift&&!!floorArt);
+  d3UpdateFixtureBounce(d,kind,detail&&!!floorArt);
   d3FixtureHalos(d,kind===2?d.cryptLamps:kind===1?d.foundryLamps:kind===3?d.riftLamps:null,kind);
   d3UpdateHazeVolumes(d,kind,stage,w,h,detail&&!!floorArt);
    d3SculptureShadowPass(d,w,h,sculptHero&&(groveLighting&&sculptGrove||kind===2&&detail&&!!floorArt&&sculptLandmarks||foundryLighting&&sculptFoundry||riftLighting&&sculptRift));
