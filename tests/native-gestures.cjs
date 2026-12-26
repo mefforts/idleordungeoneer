@@ -109,7 +109,9 @@ const {mobileFixture}=require('./mobile-fixture.cjs');
   await mining();const hold=p.locator('#skillHold');await hold.focus();const before=(await state()).data.ore;
   await p.keyboard.down('Space');await p.waitForTimeout(2600);assert.ok((await state()).data.ore>=before+2);await p.keyboard.up('Space');assert.equal((await state()).workingSkill,'');
   await p.locator('#quickSettings').focus();await p.keyboard.press('Enter');assert.equal(await drawer.getAttribute('aria-hidden'),'false');await p.keyboard.press('Escape');assert.equal(await p.locator('#quickSettings').evaluate(el=>document.activeElement===el),true);
-  await p.evaluate(()=>__mobileTest.fresh());await p.locator('#quickPause').focus();await p.keyboard.down('ArrowRight');await p.waitForTimeout(220);await p.keyboard.up('ArrowRight');assert.ok((await p.evaluate(()=>__mobileTest.motion())).x>10);
+  await p.evaluate(()=>__mobileTest.fresh());await p.locator('#quickPause').focus();await p.keyboard.down('ArrowRight');
+   try{await p.waitForFunction(()=>__mobileTest.motion().x>10,null,{timeout:8000}).catch(async e=>{throw Error('Keyboard movement did not advance: '+JSON.stringify(await p.evaluate(()=>__mobileTest.motion()))+' '+e.message)});}finally{await p.keyboard.up('ArrowRight');}
+   const keyReleased=await p.evaluate(()=>__mobileTest.motion().x);await p.waitForTimeout(220);assert.ok(Math.abs((await p.evaluate(()=>__mobileTest.motion().x))-keyReleased)<.1,'Keyboard release stops movement');
   assert.deepEqual(errors,[]);passed.push('Keyboard work, movement, menu activation and focus restoration remain usable');console.log(JSON.stringify({passed,errors},null,2));
  }finally{await runtime.close();}
 })().catch(e=>{console.error(e);process.exit(1)});
