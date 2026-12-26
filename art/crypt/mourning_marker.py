@@ -84,12 +84,14 @@ def revise(root,styles):
    bpy.data.objects.remove(o,do_unlink=True)
  # Construct once in clean local space; replicate only this existing model's
  # three smaller native variants. Transform the actual geometry, not a decal.
- original=set(root.children);shape(f);new=list(set(root.children)-original)
+ original=set(root.children);shape(f);bpy.context.view_layer.update();new=list(set(root.children)-original)
+ print('MARKER INSTANCE TRANSFORMS',[(list(T.translation),T.to_scale()[:]) for T in transforms],flush=True)
  for i,T in enumerate(transforms):
   for o in new:
    if i==0:continue
-   q=o.copy();q.data=o.data.copy();f.c.objects.link(q);q.parent=root;q.matrix_local=T@o.matrix_local
- for o in new:o.matrix_local=transforms[0]@o.matrix_local
+   q=o.copy();q.data=o.data.copy();f.c.objects.link(q);q.parent=root;q.matrix_parent_inverse=Matrix.Identity(4);q.matrix_basis=Matrix.Identity(4);q.data.transform(T)
+ for o in new:
+  o.matrix_parent_inverse=Matrix.Identity(4);o.matrix_basis=Matrix.Identity(4);o.data.transform(transforms[0])
  bpy.context.view_layer.update();after=bounds(root)
  assert all(after[0][k]>=before[0][k]-.045 and after[1][k]<=before[1][k]+.045 for k in range(3)),(root.name,before,after)
  print('SCULPTED MOURNING MARKER',root['landmark'],'reliefs',len(transforms),'bounds',before,after,flush=True)
