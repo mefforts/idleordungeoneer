@@ -1,0 +1,116 @@
+{
+  "geometry": {
+    "headVertices": 16280,
+    "headTopologyUnchanged": true,
+    "headWeightsUnchanged": true,
+    "boneCount": 193,
+    "boneRestDrift": 0,
+    "ears": 2,
+    "rayFittedInkPoints": 210,
+    "hairLocks": 42,
+    "grooveVertices": 4303,
+    "maxShift": 0.0037778776177120133,
+    "shifts": {
+      "Alar recess -1": 0.0003312744458779422,
+      "Alar recess 1": 0.0003312744458779422,
+      "BASE__base__hair__36__Antique moon-ring earring": 0.0,
+      "Carved upper lash margin": 0.0036563592834073636,
+      "Carved upper lash margin.001": 0.0037778776177120133,
+      "Hair \u2022 center nape": 0.0005290477898971935,
+      "Hair \u2022 center nape split -1": 0.00034349958576451625,
+      "Hair \u2022 center nape split 1": 0.0003436354870270677,
+      "Hair \u2022 close crown and irregular hairline": 0.0,
+      "Hair \u2022 crown sweep A": 0.0006302042021055426,
+      "Hair \u2022 crown sweep A split -1": 0.0003434385585661673,
+      "Hair \u2022 crown sweep A split 1": 0.00040656458840204334,
+      "Hair \u2022 crown sweep B": 0.0006301467543729076,
+      "Hair \u2022 crown sweep B split -1": 0.0003436972298046016,
+      "Hair \u2022 crown sweep B split 1": 0.0004072683730818643,
+      "Hair \u2022 left cheek strand": 0.0005289806210436132,
+      "Hair \u2022 left cheek strand split -1": 0.0003705356564456021,
+      "Hair \u2022 left cheek strand split 1": 0.0003427804471985756,
+      "Hair \u2022 left nape": 0.0005290657481229262,
+      "Hair \u2022 left nape split -1": 0.0003753249935808186,
+      "Hair \u2022 left nape split 1": 0.0003436376707286538,
+      "Hair \u2022 left temple": 0.0005279393315488702,
+      "Hair \u2022 left temple split -1": 0.0003938023668718846,
+      "Hair \u2022 left temple split 1": 0.0003589714053377611,
+      "Hair \u2022 right crown": 0.0005278281501931479,
+      "Hair \u2022 right crown split -1": 0.00034212980951475725,
+      "Hair \u2022 right crown split 1": 0.0003434348254602451,
+      "Hair \u2022 right fringe": 0.0005282147074333213,
+      "Hair \u2022 right fringe split -1": 0.00036023023853131196,
+      "Hair \u2022 right fringe split 1": 0.00034163098781372935,
+      "Hair \u2022 right nape": 0.0005272255800265705,
+      "Hair \u2022 right nape split -1": 0.0003900746888459799,
+      "Hair \u2022 right nape split 1": 0.0003526985454411853,
+      "Hair \u2022 right temple": 0.000570581094691304,
+      "Hair \u2022 right temple split -1": 0.0004050569175791942,
+      "Hair \u2022 right temple split 1": 0.0003796684636777869,
+      "Hair \u2022 silver part": 0.0005284727930544504,
+      "Hair \u2022 silver part split -1": 0.000343728448618808,
+      "Hair \u2022 silver part split 1": 0.00034294474510298065,
+      "Hair \u2022 silver underside": 0.000529037669990269,
+      "Hair \u2022 silver underside split -1": 0.0003756166297065409,
+      "Hair \u2022 silver underside split 1": 0.0003434594687693453,
+      "Hair \u2022 swept crest": 0.000528363046271712,
+      "Hair \u2022 swept crest split -1": 0.0003831219098301048,
+      "Hair \u2022 swept crest split 1": 0.00034374507272430624,
+      "Hair \u2022 widow peak": 0.0006103547617472313,
+      "Hair \u2022 widow peak split -1": 0.00040675931044751803,
+      "Hair \u2022 widow peak split 1": 0.000393355457710654,
+      "Intent brow \u2022 carved taper": 0.0014125855702953913,
+      "Intent brow \u2022 carved taper.001": 0.001413606610022707,
+      "Jade iris \u2022 convex cropped limbus -1": 0.0,
+      "Jade iris \u2022 convex cropped limbus 1": 0.0,
+      "Lower wetline": 0.0,
+      "Lower wetline.001": 0.0,
+      "Oathbound \u2022 continuous craniofacial sculpture / orbital loops": 0.001896241391266499,
+      "Pinna \u2022 sculpted helix, concha and lobule -1": 0.0,
+      "Pinna \u2022 sculpted helix, concha and lobule 1": 0.0,
+      "Seated corneal eye surface -1": 0.0,
+      "Seated corneal eye surface 1": 0.0,
+      "Soft eye reflection": 0.0,
+      "Soft eye reflection.001": 0.0,
+      "Subtle sculpted mouth opening": 0.0007478459798956114
+    }
+  },
+  "expressions": {
+    "face.brow.inner.L": {
+      "count": 60,
+      "max_movement": 0.003
+    },
+    "face.brow.inner.R": {
+      "count": 60,
+      "max_movement": 0.003
+    },
+    "face.brow.outer.L": {
+      "count": 87,
+      "max_movement": 0.002
+    },
+    "face.brow.outer.R": {
+      "count": 86,
+      "max_movement": 0.002
+    },
+    "face.eye.L": {
+      "blink": 0.0004678,
+      "count": 1118,
+      "neutral": 0.0187153,
+      "ratio": 0.025
+    },
+    "face.eye.R": {
+      "blink": 0.0004685,
+      "count": 1118,
+      "neutral": 0.0187383,
+      "ratio": 0.025
+    },
+    "face.mouth.L": {
+      "count": 92,
+      "max_movement": 0.0025001
+    },
+    "face.mouth.R": {
+      "count": 92,
+      "max_movement": 0.0025001
+    }
+  }
+}

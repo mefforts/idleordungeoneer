@@ -1,9 +1,9 @@
 {
   "hero": {
-    "sourceSha256": "14faa949cf1ffbfc087da3ba2abfef410209faa6198e94ecd114eb4726723a2b",
-    "sha256": "c560abf942bde1dbeb832ab9919cede61d3e8b8e60d679c474e5031ebaee554b",
-    "bytes": 7312726,
-    "glbBytes": 21181556,
+    "sourceSha256": "d017f56b6c9ec4cd3c6b59585054513b24561af94851d5f0af349e7d21ccad33",
+    "sha256": "a274f6c58759346b7d3844055be2f0d8a096713aca4b820eccc2026d76a20677",
+    "bytes": 7318884,
+    "glbBytes": 21181656,
     "images": 33,
     "clips": [
       "Armory \u2022 bow advance",
@@ -36,7 +36,7 @@
         "TANGENT": 2048,
         "TEXCOORD": 8192
       },
-      "scalarCount": 1724648,
+      "scalarCount": 1724632,
       "maxError": {
         "POSITION": 3.0517578125e-05,
         "NORMAL": 0.000244140625,
@@ -44,7 +44,7 @@
         "TEXCOORD": 6.103515625e-05
       }
     },
-    "restoredSha256": "4a94f26169f40a76a2ea25cf1c7043c5d31d48b24743ffed057165159427724a",
+    "restoredSha256": "5fa2e0f6582a593d7f48f7b5bcd43e9fefbc6c8194c48295c136640a3453e00e",
     "streamPacking": "BGL3",
     "sharedImageCount": 6
   },
@@ -257,10 +257,10 @@
     "streamPacking": "BGL2"
   },
   "heroCombat": {
-    "sourceSha256": "e1c5308a6046bd00b5064d27a23ede84080dea3ffc324015785252799a3a30e6",
-    "sha256": "977d6fc5bb0bdac990a65ec6d3f7c59968a70fa66f566212f3dd4fcdab0f03c3",
-    "bytes": 2931849,
-    "glbBytes": 7842908,
+    "sourceSha256": "1aa0a9da74222d67bdf677449f46e743ed9ec0b5c121b8170df05577142b677e",
+    "sha256": "a4afd61f214f9ca1da5488f4c07f1a390c5dc32a38a2e6269b9a3961a2c9a37e",
+    "bytes": 2931204,
+    "glbBytes": 7844280,
     "images": 33,
     "clips": [
       "Armory \u2022 bow advance",
@@ -285,7 +285,7 @@
       "Idle \u2022 drawn weapon",
       "Run \u2022 forward"
     ],
-    "triangles": 77319,
+    "triangles": 77318,
     "precision": {
       "fixedGrid": {
         "POSITION": 16384,
@@ -301,7 +301,7 @@
         "TEXCOORD": 6.103515625e-05
       }
     },
-    "restoredSha256": "1c079b0575d4a759ae9d7b8b902568770449db57e5032f010f08945895895304",
+    "restoredSha256": "906d0fa1fbbc92ef56b0249b4d898392ba08f6f45ff65b758bdbef9c8eedefbe",
     "streamPacking": "BGL3",
     "sharedImageCount": 6
   },
