@@ -1,0 +1,38 @@
+name: Guardian Oaths isolated remaining release checks
+on:
+  push:
+    branches: [release-studio-12-16-6]
+    paths: ['.github/workflows/guardian-oaths-final-checks.yml']
+permissions:
+  contents: write
+jobs:
+  regression:
+    runs-on: ubuntu-latest
+    timeout-minutes: 16
+    strategy:
+      fail-fast: false
+      matrix:
+        test: [offscreen-threats, presentation, current-experience]
+    steps:
+      - uses: actions/checkout@v4
+        with: {ref: '382feeb50e3a94cf53ebbe1e203696b64724c90e'}
+      - uses: actions/setup-node@v4
+        with: {node-version: '22'}
+      - run: npm ci
+      - run: npx playwright install --with-deps chromium
+      - run: |
+          echo '7263e0870c18dc7142fe148b2bc9f3eb37e17055ebcc67cab90ada5d5f251c20  index.html' | sha256sum -c -
+          export CHROMIUM_PATH="$(node -p "require('playwright').chromium.executablePath()")"
+          NODE_OPTIONS=--max-old-space-size=4096 node tests/${{ matrix.test }}.cjs
+  ready:
+    needs: regression
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with: {ref: '382feeb50e3a94cf53ebbe1e203696b64724c90e'}
+      - run: |
+          echo '7263e0870c18dc7142fe148b2bc9f3eb37e17055ebcc67cab90ada5d5f251c20  index.html' | sha256sum -c -
+          echo '7cc2a0cf7308418d39e6582541253fd173d5db96e808723ba1d006e4edfb2be9  online.html' | sha256sum -c -
+          echo '0c4de4f4b863d804348ddb4db0ef91c2e823a559feef4ebaf4501ff2baedbd9b  downloads/Idle_or_Dungeoneer_Latest.zip' | sha256sum -c -
+          unzip -t downloads/Idle_or_Dungeoneer_Latest.zip
+          git push origin '382feeb50e3a94cf53ebbe1e203696b64724c90e:refs/heads/guardian-oaths-ready-isolated'
