@@ -1,4 +1,4 @@
-name: Original Firmament six-species native studio
+name: Original Firmament sculpt and material review
 on:
   push:
     branches: [studio-rift-native]
@@ -21,6 +21,7 @@ jobs:
           python -m pip install numpy Pillow
       - name: Sculpt, skin, fit contact gaits and render actual original meshes
         run: |
+          python art/rift-bestiary/code/make_materials.py
           mkdir -p /tmp/rift-studio art/rift-bestiary/native art/rift-bestiary/review
           blender -b -t 4 --python-exit-code 1 -P art/rift-bestiary/code/export_bestiary.py -- /tmp/rift-studio --review | tee /tmp/rift-sculpt.log
           test -s /tmp/rift-studio/Rift-Bestiary.blend
@@ -46,7 +47,7 @@ jobs:
           ids={'riftling','shard_crawler','astral_jelly','star_moth','void_hound','rift_wisp'}
           assert {n.get('extras',{}).get('creature') for n in j['nodes'] if n.get('extras',{}).get('creature')}==ids
           assert {a['name'] for a in j['animations']}=={k+' • '+a for k in ids for a in ('idle','travel','attack')}
-          assert len(j['skins'])==6
+          assert len(j['skins'])==6 and len(j['images'])>=12
           assert all('WEIGHTS_1' not in p['attributes'] for m in j['meshes'] for p in m['primitives'])
           inventory=json.loads(Path('art/rift-bestiary/review/native-inventory.json').read_text())
           assert set(inventory)==ids and all(inventory[k]['bones']>=7 and 0<inventory[k]['far']<inventory[k]['core'] and inventory[k]['core']+inventory[k].get('face',0)<=18500 for k in inventory)
