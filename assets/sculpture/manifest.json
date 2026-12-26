@@ -416,5 +416,50 @@
     },
     "restoredSha256": "73af596b8317d21be7f510f8efec5c92de63b5fe182c62d27f552b0be3459eb8",
     "streamPacking": "BGL2"
+  },
+  "emberCreatures": {
+    "sourceSha256": "d4ba50df370a0b5d8f8e0fec31859b91cbe391c3a5ca6093bf12c1c0a622f4cb",
+    "sha256": "4b2d3ed2169af98c22f4fff343437977e740cdcb5a5da45b3731d33581f766c1",
+    "bytes": 2488295,
+    "glbBytes": 6712732,
+    "images": 8,
+    "clips": [
+      "emberling \u2022 attack",
+      "emberling \u2022 idle",
+      "emberling \u2022 travel",
+      "ash_imp \u2022 attack",
+      "ash_imp \u2022 idle",
+      "ash_imp \u2022 travel",
+      "slag_beetle \u2022 attack",
+      "slag_beetle \u2022 idle",
+      "slag_beetle \u2022 travel",
+      "soot_wisp \u2022 attack",
+      "soot_wisp \u2022 idle",
+      "soot_wisp \u2022 travel",
+      "furnace_hound \u2022 attack",
+      "furnace_hound \u2022 idle",
+      "furnace_hound \u2022 travel",
+      "obsidian_crawler \u2022 attack",
+      "obsidian_crawler \u2022 idle",
+      "obsidian_crawler \u2022 travel"
+    ],
+    "triangles": 137139,
+    "precision": {
+      "fixedGrid": {
+        "POSITION": 16384,
+        "NORMAL": 2048,
+        "TANGENT": 2048,
+        "TEXCOORD": 8192
+      },
+      "scalarCount": 650896,
+      "maxError": {
+        "POSITION": 3.0517578125e-05,
+        "NORMAL": 0.000244140625,
+        "TANGENT": 0.0,
+        "TEXCOORD": 6.103515625e-05
+      }
+    },
+    "restoredSha256": "94664c8f50e4eeb59119ade00f4ce5b5bcdcbe7aeb3c9cc45305537df9faaf8c",
+    "streamPacking": "BGL2"
   }
 }
