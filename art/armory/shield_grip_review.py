@@ -14,11 +14,11 @@ mesh=[o for o in bpy.data.objects if o.type=='MESH']
 def show(kit,diagnostic=False):
  for o in mesh:
   s=o.get('asset_set');slot=str(o.get('equip_slot',''));n=o.name
-  yes=s=='weapons' and slot=='shield' or o==hand or (s==kit and slot.split('.')[0]=='hands')
+  yes=s=='weapons' and slot=='shield' or o==hand or (s==kit and slot.split('.')[0]=='hands') or (s in ('base',kit) and any(g.name=='forearm.L' for g in o.vertex_groups))
   if not diagnostic:yes=yes or s=='base' or (s==kit and slot not in ('helmet','head'))
   o.hide_render=not yes;o.hide_viewport=not yes;o.hide_set(not yes)
  bpy.context.view_layer.update()
-cd=bpy.data.cameras.new('Interior shield grip');cam=bpy.data.objects.new('Grip studio camera',cd);scene.collection.objects.link(cam);scene.camera=cam;cd.type='ORTHO';cd.ortho_scale=.36
+cd=bpy.data.cameras.new('Interior shield grip');cam=bpy.data.objects.new('Grip studio camera',cd);scene.collection.objects.link(cam);scene.camera=cam;cd.type='ORTHO';cd.ortho_scale=.46
 lights=[]
 for n,col,en,size,offset in [('Pale key',(1,.86,.72),12,.29,(-.20,-.22,-.27)),('Blue fill',(.66,.82,1),7,.32,(.17,.23,-.23)),('Warm rake',(1,.64,.40),6,.18,(-.28,.21,.06))]:
  l=bpy.data.lights.new(n,'AREA');l.color=col;l.energy=en;l.shape='DISK';l.size=size;o=bpy.data.objects.new(n,l);scene.collection.objects.link(o);lights.append((o,Vector(offset)))
