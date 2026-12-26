@@ -18,9 +18,9 @@ jobs:
           const fs=require('fs'),{parse}=require('acorn'),s=fs.readFileSync('index.html','utf8');
           const n=['attackReach','attackCooldown','attackDamage','weaponInfo','weaponHitDamage','combatStyle','playerStats','refreshUI','defaults','installSystemsUI','refreshCombatStyle','update','autoBattlePlan','combatReward','attack','resetRun','save'];
           for(const m of s.matchAll(/<script(?:\s[^>]*)?>([\s\S]*?)<\/script>/gi)){
-             const body=m[1];if(!body.includes('function attackReach('))continue;
+             const body=m[1];if(!body.includes('attackReach')||!body.includes('normalizeProgression'))continue;
              const ast=parse(body,{ecmaVersion:'latest',allowReturnOutsideFunction:true});
-             function visit(a){if(!a||typeof a!=='object')return;if(a.type==='FunctionDeclaration'&&n.includes(a.id?.name))console.log('FUNCTION',a.id.name,body.slice(a.start,a.id.name==='update'?Math.min(a.end,a.start+25000):a.end));for(const [k,v] of Object.entries(a))if(k!=='start'&&k!=='end')Array.isArray(v)?v.forEach(visit):visit(v);}
+             function visit(a){if(!a||typeof a!=='object')return;if((a.type==='FunctionDeclaration'||a.type==='VariableDeclarator')&&n.includes(a.id?.name))console.log('FUNCTION',a.id.name,body.slice(a.start,Math.min(a.end,a.start+(a.id.name==='update'?14000:10000))));for(const [k,v] of Object.entries(a))if(k!=='start'&&k!=='end')Array.isArray(v)?v.forEach(visit):visit(v);}
              visit(ast);
           }
           JS
