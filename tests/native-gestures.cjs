@@ -64,8 +64,14 @@ const {mobileFixture}=require('./mobile-fixture.cjs');
 
   await p.evaluate(()=>__mobileTest.fresh());const anchor={x:280,y:610,id:1},dragged={x:240,y:610,id:1};
   await touch('touchStart',[anchor]);await p.waitForTimeout(1600);assert.equal((await p.evaluate(()=>__mobileTest.motion())).x,0,'Long touch without dragging stays still');
-  assert.deepEqual(await native('#gameCanvas'),blocked);await touch('touchMove',[dragged]);await p.waitForTimeout(1800);
-  assert.ok((await p.evaluate(()=>__mobileTest.motion())).x<-100,'Movement continues throughout a sustained drag');
+  assert.deepEqual(await native('#gameCanvas'),blocked);await touch('touchMove',[dragged]);
+  // Native touch capture and actual repeat movement are the invariant. On
+  // software-rendered CI, frame time can exceed the mobile hardware budget.
+  const motion=()=>p.evaluate(()=>__mobileTest.motion());
+  await p.waitForFunction(()=>{const m=__mobileTest.motion();return m.pointer!==null&&m.touch&&m.dx<-.9},null,{timeout:6000}).catch(async e=>{throw Error('Sustained drag lost its pointer or direction: '+JSON.stringify(await motion())+' '+e.message)});
+  const firstDrag=await motion();
+  await p.waitForFunction(start=>{const m=__mobileTest.motion();return m.pointer!==null&&m.touch&&m.dx<-.9&&m.x<Math.min(-100,start-40)},firstDrag.x,{timeout:15000}).catch(async e=>{throw Error('Sustained drag did not continue moving: first '+JSON.stringify(firstDrag)+' last '+JSON.stringify(await motion())+' '+e.message)});
+  const finalDrag=await motion();assert.ok(finalDrag.x<firstDrag.x-40&&finalDrag.pointer===firstDrag.pointer&&finalDrag.touch,'Movement and captured pointer must persist across actual updates');
   await touch('touchEnd',[]);const stopped=await p.evaluate(()=>__mobileTest.motion());await p.waitForTimeout(180);
   assert.equal(stopped.pointer,null);assert.equal(stopped.touch,false);assert.ok(Math.abs((await p.evaluate(()=>__mobileTest.motion())).x-stopped.x)<.1);
   await touch('touchStart',[anchor]);await touch('touchMove',[dragged]);await touch('touchCancel',[]);assert.equal((await p.evaluate(()=>__mobileTest.motion())).touch,false);
