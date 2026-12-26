@@ -28,7 +28,7 @@ for name,rig in rigs.items():
     deps=bpy.context.evaluated_depsgraph_get();deps.update()
     points=[]
     for o in parts:points.extend(o.evaluated_get(deps).matrix_world@Vector(v) for v in o.evaluated_get(deps).bound_box)
-    low=Vector((min(v[i] for v in points) for i in range(3)));high=Vector((max(v[i] for v in points) for i in range(3)));target=(low+high)/2
+    low=Vector(tuple(min(v[i] for v in points) for i in range(3)));high=Vector(tuple(max(v[i] for v in points) for i in range(3)));target=(low+high)/2
     size=max(high.x-low.x,high.y-low.y,high.z-low.z);target.z=low.z+(high.z-low.z)*.49
     for o in list(scene.objects):
         if o.type=='LIGHT':bpy.data.objects.remove(o,do_unlink=True)
