@@ -1,0 +1,108 @@
+name: Native architecture aspect and real projected aperture review
+on:
+  push:
+    branches: [studio-native-architecture-aspect]
+    paths: ['.github/workflows/native-architecture.yml']
+permissions:
+  contents: write
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 24
+    outputs:
+      sha: ${{ steps.publish.outputs.sha }}
+      html_sha: ${{ steps.publish.outputs.html_sha }}
+    steps:
+      - uses: actions/checkout@v4
+        with: {fetch-depth: 0}
+      - uses: actions/setup-node@v4
+        with: {node-version: '22'}
+      - run: |
+          git checkout --detach 15e78ed4ca2a30cbb83f31b7d541770be0d98792
+          cp index.html /tmp/before-monumental.html
+          git checkout "$GITHUB_SHA" -- src/combat-environment-3d.js src/combat-sculpture.js tests/native-architecture.cjs
+          npm ci && npm run build
+          node tests/ground-site-frames.cjs
+          node tests/environment-composition.cjs
+          node tests/3d-render-budget.cjs
+      - name: Publish source and exact standalone build for review
+        id: publish
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add src/combat-environment-3d.js src/combat-sculpture.js tests/native-architecture.cjs index.html online.html
+          git diff --cached --check
+          git commit -m "Restore original native fixture proportions and actual depth-tested architectural openings"
+          sha=$(git rev-parse HEAD)
+          git push origin "$sha:refs/heads/native-architecture-review-${{ github.run_number }}"
+          echo "sha=$sha" >> "$GITHUB_OUTPUT"
+          echo "html_sha=$(sha256sum index.html | cut -d' ' -f1)" >> "$GITHUB_OUTPUT"
+  browser:
+    needs: build
+    strategy:
+      fail-fast: false
+      matrix:
+        test: [native-architecture,native-proportions,adaptive-framing,3d-sculpture-browser,online-build,terrain-patina,atmospheric-volumes,auto-battle]
+    runs-on: ubuntu-latest
+    timeout-minutes: 22
+    steps:
+      - uses: actions/checkout@v4
+        with: {ref: "${{ needs.build.outputs.sha }}",fetch-depth: 0}
+      - uses: actions/setup-node@v4
+        with: {node-version: '22'}
+      - run: npm ci
+      - run: npx playwright install --with-deps chromium
+      - run: |
+          echo '${{ needs.build.outputs.html_sha }}  index.html' | sha256sum -c -
+          export CHROMIUM_PATH="$(node -p "require('playwright').chromium.executablePath()")"
+          export NODE_OPTIONS=--max-old-space-size=4096
+          mkdir -p test-results
+          if [ '${{ matrix.test }}' = native-architecture ]; then
+            git show 15e78ed4ca2a30cbb83f31b7d541770be0d98792:index.html > /tmp/terrain-before.html
+            ARCH_REVIEW=1 ARCH_REVIEW_HTML=/tmp/terrain-before.html ARCH_REVIEW_VARIANT=before node tests/native-architecture.cjs
+            ARCH_REVIEW=1 ARCH_REVIEW_VARIANT=after node tests/native-architecture.cjs
+          else
+            node tests/${{ matrix.test }}.cjs
+          fi
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: native-architecture-${{ matrix.test }}
+          path: test-results/
+          if-no-files-found: ignore
+  review:
+    needs: [build,browser]
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with: {ref: "${{ needs.build.outputs.sha }}"}
+      - uses: actions/download-artifact@v4
+        with: {name: native-architecture-native-architecture,path: /tmp/terrain}
+      - uses: actions/setup-python@v5
+        with: {python-version: '3.12'}
+      - run: python -m pip install Pillow
+      - run: |
+          mkdir -p art/review-mobile/native-architecture
+          python - <<'PY'
+          from pathlib import Path
+          import shutil,json
+          out=Path('art/review-mobile/native-architecture')
+          for p in Path('/tmp/terrain').rglob('*'):
+              if p.name.startswith(('before-','after-')) and p.suffix=='.jpg':shutil.copyfile(p,out/p.name)
+              if p.name.endswith('-architecture.json'):shutil.copyfile(p,out/p.name)
+          assert len(list(out.glob('*.jpg')))==16
+          a=json.loads((out/'before-architecture.json').read_text());b=json.loads((out/'after-architecture.json').read_text());improved=0
+          for old,new in zip(a,b):
+              assert old['kind']==new['kind'] and old['site']['world']==new['site']['world'] and old['site']['selected']==new['site']['selected'] and old['site']['foot']==new['site']['foot']
+              for p,q in zip(old['props'],new['props']):
+                  assert p['name']==q['name'] and p['collision']==q['collision'] and p['native']==q['native']
+                  assert q['error']<=p['error']+.00001,(p,q)
+                  improved+=p['error']-q['error']>.1
+          assert improved>=24,improved
+          print('Original native architecture aspect materially improved:',improved,'of 48 landmarks; all gameplay collision metadata unchanged.')
+          PY
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add art/review-mobile/native-architecture
+          git commit -m "Actual mobile before-after native landmark proportion and optical aperture evidence"
+          git push origin HEAD:refs/heads/native-architecture-view-${{ github.run_number }}
