@@ -1,10 +1,10 @@
 {
   "hero": {
-    "sourceSha256": "ad377ddb531820d5aa1a95558ca7399b6762432044f6a563ba711ff78f857185",
-    "sha256": "48251783923bd97b43430bf25ced4f9cb8f5148fef0c6453164e2944a84231bb",
-    "bytes": 7307632,
-    "glbBytes": 21181180,
-    "images": 33,
+    "sourceSha256": "f6b82f32d13f17eab9d46fc3312057121cec79a6dece9b2eced405b2939f9ccf",
+    "sha256": "0d1d84efa81355a11ba3e48ac6e12fac6776daa282cc177ce70108b3c7f3821f",
+    "bytes": 7295341,
+    "glbBytes": 21208376,
+    "images": 32,
     "clips": [
       "Armory \u2022 bow advance",
       "Armory \u2022 bow draw",
@@ -28,7 +28,7 @@
       "Idle \u2022 drawn weapon",
       "Run \u2022 forward"
     ],
-    "triangles": 395740,
+    "triangles": 397447,
     "precision": {
       "fixedGrid": {
         "POSITION": 16384,
@@ -36,7 +36,7 @@
         "TANGENT": 2048,
         "TEXCOORD": 8192
       },
-      "scalarCount": 1724640,
+      "scalarCount": 1731024,
       "maxError": {
         "POSITION": 3.0517578125e-05,
         "NORMAL": 0.000244140625,
@@ -44,7 +44,7 @@
         "TEXCOORD": 6.103515625e-05
       }
     },
-    "restoredSha256": "2d0940e38d4658a8f0d04d2c26f6a491b0904b9ed29456b8178385a6af1e613f",
+    "restoredSha256": "8ab0b3f28e3ec5625899920858ad7d1e36c48958fcdbe77a7f1301be5a010bfb",
     "streamPacking": "BGL3",
     "sharedImageCount": 6
   },
@@ -257,11 +257,11 @@
     "streamPacking": "BGL2"
   },
   "heroCombat": {
-    "sourceSha256": "ea162de8cda7b64d9b3758e83af4d443b48ded9a3990bd3fe5cf3fe2230f454e",
-    "sha256": "d5ed54f9c5ef59d3617302ad1851b74a08f9dec8bf5b7f4b616fcab02cca83ff",
-    "bytes": 2928883,
-    "glbBytes": 7842408,
-    "images": 33,
+    "sourceSha256": "4195c2c260cf55b8ec47e3b7df0adfe968944bfc53715846cdd887d09f4ccf36",
+    "sha256": "f3ae05def95f014d0a7be9f48305d7ba2c0498a4db82b482a4acb0e2a4a603d3",
+    "bytes": 2920352,
+    "glbBytes": 7827764,
+    "images": 32,
     "clips": [
       "Armory \u2022 bow advance",
       "Armory \u2022 bow draw",
@@ -285,7 +285,7 @@
       "Idle \u2022 drawn weapon",
       "Run \u2022 forward"
     ],
-    "triangles": 77320,
+    "triangles": 77319,
     "precision": {
       "fixedGrid": {
         "POSITION": 16384,
@@ -293,7 +293,7 @@
         "TANGENT": 2048,
         "TEXCOORD": 8192
       },
-      "scalarCount": 387384,
+      "scalarCount": 387160,
       "maxError": {
         "POSITION": 3.0517578125e-05,
         "NORMAL": 0.000244140625,
@@ -301,7 +301,7 @@
         "TEXCOORD": 6.103515625e-05
       }
     },
-    "restoredSha256": "8121f2902ce39e419bfc41285ca1cf8eb398ece26495f18e5aae48c341bff9a3",
+    "restoredSha256": "cab5830423784a227060b2801d96c711bd2218577c4da436707e66bf5f12f41c",
     "streamPacking": "BGL3",
     "sharedImageCount": 6
   },
