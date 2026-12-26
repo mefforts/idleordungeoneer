@@ -1,0 +1,103 @@
+name: Native fixture light and reflected mineral pigment review
+on:
+  push:
+    branches: [studio-native-fixture-bounce]
+    paths: ['.github/workflows/native-fixture-light.yml']
+permissions:
+  contents: write
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 24
+    outputs:
+      sha: ${{ steps.publish.outputs.sha }}
+      html_sha: ${{ steps.publish.outputs.html_sha }}
+    steps:
+      - uses: actions/checkout@v4
+        with: {fetch-depth: 0}
+      - uses: actions/setup-node@v4
+        with: {node-version: '22'}
+      - run: |
+          git checkout --detach 15e78ed4ca2a30cbb83f31b7d541770be0d98792
+          cp index.html /tmp/before-monumental.html
+          git checkout "$GITHUB_SHA" -- src/combat-environment-3d.js src/combat-sculpture.js src/combat-3d.js tests/native-fixture-light.cjs
+          npm ci && npm run build
+          node tests/ground-site-frames.cjs
+          node tests/environment-composition.cjs
+          node tests/3d-render-budget.cjs
+      - name: Publish source and exact standalone build for review
+        id: publish
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add src/combat-environment-3d.js src/combat-sculpture.js src/combat-3d.js tests/native-fixture-light.cjs index.html online.html
+          git diff --cached --check
+          git commit -m "Native furnace, spectral and astral fixture reflected pigment with actual world-space emitters"
+          sha=$(git rev-parse HEAD)
+          git push origin "$sha:refs/heads/native-fixture-light-review-${{ github.run_number }}"
+          echo "sha=$sha" >> "$GITHUB_OUTPUT"
+          echo "html_sha=$(sha256sum index.html | cut -d' ' -f1)" >> "$GITHUB_OUTPUT"
+  browser:
+    needs: build
+    strategy:
+      fail-fast: false
+      matrix:
+        test: [native-fixture-light,atmospheric-volumes,3d-sculpture-browser,adventurer-cel,terrain-patina,online-build,combat-camera]
+    runs-on: ubuntu-latest
+    timeout-minutes: 22
+    steps:
+      - uses: actions/checkout@v4
+        with: {ref: "${{ needs.build.outputs.sha }}",fetch-depth: 0}
+      - uses: actions/setup-node@v4
+        with: {node-version: '22'}
+      - run: npm ci
+      - run: npx playwright install --with-deps chromium
+      - run: |
+          echo '${{ needs.build.outputs.html_sha }}  index.html' | sha256sum -c -
+          export CHROMIUM_PATH="$(node -p "require('playwright').chromium.executablePath()")"
+          export NODE_OPTIONS=--max-old-space-size=4096
+          mkdir -p test-results
+          if [ '${{ matrix.test }}' = native-fixture-light ]; then
+            git show 15e78ed4ca2a30cbb83f31b7d541770be0d98792:index.html > /tmp/terrain-before.html
+            FIXTURE_REVIEW=1 FIXTURE_REVIEW_HTML=/tmp/terrain-before.html FIXTURE_REVIEW_VARIANT=before node tests/native-fixture-light.cjs
+            FIXTURE_REVIEW=1 FIXTURE_REVIEW_VARIANT=after node tests/native-fixture-light.cjs
+          else
+            node tests/${{ matrix.test }}.cjs
+          fi
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: native-fixture-light-${{ matrix.test }}
+          path: test-results/
+          if-no-files-found: ignore
+  review:
+    needs: [build,browser]
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with: {ref: "${{ needs.build.outputs.sha }}"}
+      - uses: actions/download-artifact@v4
+        with: {name: native-fixture-light-native-fixture-light,path: /tmp/terrain}
+      - uses: actions/setup-python@v5
+        with: {python-version: '3.12'}
+      - run: python -m pip install Pillow
+      - run: |
+          mkdir -p art/review-mobile/native-fixture-light
+          python - <<'PY'
+          from pathlib import Path
+          import shutil,json
+          out=Path('art/review-mobile/native-fixture-light')
+          for p in Path('/tmp/terrain').rglob('*'):
+              if p.name.startswith(('before-','after-')) and p.suffix=='.jpg':shutil.copyfile(p,out/p.name)
+              if p.name.endswith('-fixture-light.json'):shutil.copyfile(p,out/p.name)
+          assert len(list(out.glob('*.jpg')))==6
+          a=json.loads((out/'before-fixture-light.json').read_text());b=json.loads((out/'after-fixture-light.json').read_text())
+          for old,new in zip(a,b):
+              assert old['near']['source']==new['near']['source'] and old['near']['foot']==new['near']['foot'] and new['near']['sceneNodesStable']
+              assert new['near']['slots']==len(new['near']['lights'])<=3
+          PY
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add art/review-mobile/native-fixture-light
+          git commit -m "Actual source-anchored native reflected light and 3-biome mobile visual evidence"
+          git push origin HEAD:refs/heads/native-fixture-light-view-${{ github.run_number }}
