@@ -1,0 +1,113 @@
+name: Native Bone Thrall mortuary anatomy and original animated cloth review
+on:
+  push:
+    branches: [studio-thrall-mortuary]
+    paths: ['.github/workflows/thrall-mortuary.yml']
+permissions:
+  contents: write
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 35
+    outputs:
+      sha: ${{ steps.publish.outputs.sha }}
+      html_sha: ${{ steps.publish.outputs.html_sha }}
+    steps:
+      - uses: actions/checkout@v4
+        with: {fetch-depth: 1}
+      - uses: actions/setup-node@v4
+        with: {node-version: '22'}
+      - uses: actions/setup-python@v5
+        with: {python-version: '3.12'}
+      - name: Install native editing and runtime tools
+        run: |
+          sudo apt-get -o Acquire::Retries=2 -o Acquire::http::Timeout=25 update -qq
+          sudo apt-get -o Acquire::Retries=2 -o Acquire::http::Timeout=25 install -y blender python3-numpy
+          python -m pip install numpy Pillow
+          npm ci
+      - name: Refine original native Bone Thrall cranial planes and burial garments
+        run: |
+          git fetch --depth=1 --no-tags origin 15e78ed4ca2a30cbb83f31b7d541770be0d98792
+          git checkout --detach 15e78ed4ca2a30cbb83f31b7d541770be0d98792
+          git checkout "$GITHUB_SHA" -- art/crypt-bestiary/code/{thrall_mortuary.py,thrall_mortuary_review.py}
+          mkdir -p art/crypt-bestiary/review-thrall-mortuary/{before,after}
+          blender -b art/crypt-bestiary/native/Sepulchral-Bestiary.blend -t 4 --python-exit-code 1 -P art/crypt-bestiary/code/thrall_mortuary.py -- /tmp/Sepulchral-Bestiary.blend | tee /tmp/thrall.log
+          test -s /tmp/Sepulchral-Bestiary.blend
+          blender -b art/crypt-bestiary/native/Sepulchral-Bestiary.blend -t 4 --python-exit-code 1 -P art/crypt-bestiary/code/thrall_mortuary_review.py -- art/crypt-bestiary/review-thrall-mortuary/before
+          cp /tmp/Sepulchral-Bestiary.blend art/crypt-bestiary/native/Sepulchral-Bestiary.blend
+          blender -b art/crypt-bestiary/native/Sepulchral-Bestiary.blend -t 4 --python-exit-code 1 -P art/crypt-bestiary/code/thrall_mortuary_review.py -- art/crypt-bestiary/review-thrall-mortuary/after
+          python - <<'PY'
+          from pathlib import Path
+          import json
+          a=json.loads(next(q.split('BONE THRALL MORTUARY AUDIT ',1)[1] for q in Path('/tmp/thrall.log').read_text().splitlines() if 'BONE THRALL MORTUARY AUDIT ' in q))
+          assert a['otherCreaturesExact']==5 and a['originalTopologyWeightsUVExact'] and a['originalNativeBoundsExact'] and len(a['clips'])==3
+          assert a['cranialVertices']>1000 and a['clothPanels']==3 and a['animatedClothVertexSamples']>6000 and a['distinctClothPoses']>2
+          assert len(list(Path('art/crypt-bestiary/review-thrall-mortuary/before').glob('*.jpg')))==5
+          assert len(list(Path('art/crypt-bestiary/review-thrall-mortuary/after').glob('*.jpg')))==5
+          Path('art/crypt-bestiary/review-thrall-mortuary/audit.json').write_text(json.dumps(a,indent=2)+'\n')
+          PY
+      - name: Export the existing native rig and exact retained creature budgets
+        run: |
+          blender -b art/crypt-bestiary/native/Sepulchral-Bestiary.blend -t 4 --python-exit-code 1 -P art/overgrowth/export_refined_bestiary.py -- /tmp/cryptCreatures.glb
+          python scripts/pack-sculpture.py --add cryptCreatures /tmp/cryptCreatures.glb
+          python scripts/compact-sculpture.py cryptCreatures
+          python scripts/pack-sculpture-streams.py cryptCreatures
+          python scripts/share-sculpture-images.py
+          python - <<'PY'
+          import json,subprocess
+          from pathlib import Path
+          a=json.loads(subprocess.check_output(['git','show','15e78ed4ca2a30cbb83f31b7d541770be0d98792:assets/sculpture/manifest.json']))
+          b=json.loads(Path('assets/sculpture/manifest.json').read_text())
+          assert a.keys()==b.keys()
+          for k in a:
+              if k!='cryptCreatures':assert a[k]['restoredSha256']==b[k]['restoredSha256'],k
+          assert b['cryptCreatures']['triangles']<=a['cryptCreatures']['triangles']*1.002
+          assert sorted(a['cryptCreatures']['clips'])==sorted(b['cryptCreatures']['clips'])
+          PY
+          npm run build
+          NODE_OPTIONS=--max-old-space-size=4096 node tests/3d-sculpture.cjs
+          NODE_OPTIONS=--max-old-space-size=4096 node tests/shared-sculpture-images.cjs
+          node tests/3d-render-budget.cjs
+      - name: Stage exact original Bone Thrall native review
+        id: publish
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add art/crypt-bestiary/code/{thrall_mortuary.py,thrall_mortuary_review.py} art/crypt-bestiary/native/Sepulchral-Bestiary.blend art/crypt-bestiary/review-thrall-mortuary assets/sculpture index.html online.html
+          git diff --cached --check
+          git diff --cached --stat
+          git commit -m "Original Bone Thrall skull planes, long-bone anatomy and weighted mortuary drapes"
+          sha=$(git rev-parse HEAD)
+          git push origin "$sha:refs/heads/thrall-mortuary-review-${{ github.run_number }}"
+          echo "sha=$sha" >> "$GITHUB_OUTPUT"
+          echo "html_sha=$(sha256sum index.html | cut -d' ' -f1)" >> "$GITHUB_OUTPUT"
+  browser:
+    needs: build
+    strategy:
+      fail-fast: false
+      matrix:
+        test: [organic-motion,3d-sculpture-browser,bestiary-inspection,adaptive-framing,auto-battle,online-build]
+    runs-on: ubuntu-latest
+    timeout-minutes: 16
+    steps:
+      - uses: actions/checkout@v4
+        with: {ref: "${{ needs.build.outputs.sha }}"}
+      - uses: actions/setup-node@v4
+        with: {node-version: '22'}
+      - run: npm ci
+      - run: npx playwright install --with-deps chromium
+      - run: |
+          echo '${{ needs.build.outputs.html_sha }}  index.html' | sha256sum -c -
+          export CHROMIUM_PATH="$(node -p "require('playwright').chromium.executablePath()")"
+          NODE_OPTIONS=--max-old-space-size=4096 node tests/${{ matrix.test }}.cjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: thrall-mortuary-${{ matrix.test }}
+          path: test-results/
+          if-no-files-found: ignore
+  ready:
+    needs: [build,browser]
+    runs-on: ubuntu-latest
+    steps:
+      - run: echo "Exact original Bone Thrall review candidate ${{ needs.build.outputs.sha }}"
