@@ -80,27 +80,102 @@ def plate(name,outline,normal,bone,base=NIGHT,edge=BLUE,depth=.035,impression=.7
 def filament(name,pts,width,bone,base=TEAL,mat=None):
  return path(name,pts,[width*(.20+.80*sin(pi*i/(len(pts)-1))**.74) for i in range(len(pts))],
   [width*(.14+.52*sin(pi*i/(len(pts)-1))**.74) for i in range(len(pts))],mat or LUMEN(),base,bone,steps=max(12,len(pts)*5),n=8,relief=.015)
-def eye(name,c,w,h,bone,slant=0,iris=TEAL):
- # Fitted elliptical orbital recess. The dark pupil/small catchlight
- # contrast, not total emissive brightness, supplies expression.
- x,y,z=c;R=Matrix.Rotation(slant,3,'Y')
- ellipsoid(name+' • optic orbital rim',(x,y+.008,z),(w*1.10,.014,h*1.13),INK(),'#0c1329',bone,n=24,m=12,rot=R)
- ellipsoid(name+' • optic corneal lens',(x,y-.009,z),(w,.026,h),OPTIC(),'#182445',bone,n=24,m=14,rot=R)
- # Radially detailed iris disc on the original front surface.
- n=32;rings=8;V=[];F=[];C=[];UV=[]
- for i in range(rings+1):
-  t=max(.001,i/rings)
-  for j in range(n):
-   a=j*2*pi/n;v=R@Vector((w*.75*t*cos(a),-.032-.009*(1-t*t),h*.83*t*sin(a)))
-   V.append((x+v.x,y+v.y,z+v.z));UV.append((.5+.5*t*cos(a),.5+.5*t*sin(a)))
-   fibre=.75+.22*cos(a*19+.6*sin(a*5))**2;paint=mix(iris,IVORY,.24*gauss(t,.47,.29))
-   C.append(grade(paint,fibre*(1-.53*smooth((t-.70)/.30))))
- for i in range(rings):
-  for j in range(n):
-   a=i*n+j;b=i*n+(j+1)%n;F.append((a,a+n,b+n,b))
- mesh(name+' • optic radially carved iris',V,F,OPTIC(),bone,C,UV,closed=False)
- ellipsoid(name+' • optic pupil',(x,y-.043,z),(w*.28,.009,h*.44),INK(),'#101027',bone,n=20,m=12,rot=R)
- ellipsoid(name+' • optic catchlight',(x-w*.17,y-.052,z+h*.21),(w*.11,.003,h*.10),LIGHT(),'#f1f5e9',bone,n=12,m=8)
+def surface_tree(skin):
+ from mathutils.bvhtree import BVHTree
+ return BVHTree.FromPolygons([v.co for v in skin.data.vertices],[tuple(p.vertices) for p in skin.data.polygons])
+def surface_point(tree,p,no):
+ p=Vector(p);no=Vector(no).normalized()
+ h,n,_,_=tree.ray_cast(p+no*.63,-no,1.26)
+ if h is None:
+  near,n,_,_=tree.find_nearest(p)
+  # Preserve the original facial outline, only solve depth along the
+  # local surface normal. Nearest projection is tolerated at the rim.
+  h=p+no*(near-p).dot(no) if near is not None else p
+ return h
+def fitted_mask(name,skin,outline,bone,base='#7d92ad',edge='#b8cbd3',depth=.021,mat=None):
+ # Closed sculpted continuous mask. Every surface point is individually
+ # ray seated against the underlying native head, eliminating the
+ # intersecting flat islands in first-pass review.
+ tree=surface_tree(skin);no=Vector((0,-1,0));pts=[Vector(q) for q in outline]
+ c=sum(pts,Vector())/len(pts);# softly sampled hand-drawn boundary
+ boundary=[]
+ for j in range(len(pts)):
+  a,b,d,e=[pts[(j+k)%len(pts)] for k in (-1,0,1,2)]
+  for i in range(3):
+   u=i/3;boundary.append(.5*(2*b+(-a+d)*u+(2*a-5*b+4*d-e)*u*u+(-a+3*b-3*d+e)*u*u*u))
+ N=len(boundary);R=10;V=[];F=[];C=[];UV=[]
+ for back in (False,True):
+  for row in range(R+1):
+   t=max(.002,row/R)
+   for j,p in enumerate(boundary):
+    q=c.lerp(p,t);h=surface_point(tree,q,no)
+    sculpt=.004+depth*(1-t*t)**.58+.007*gauss(q.z,c.z-.06,.085)*(1-t)
+    V.append(tuple(h+no*(-.004 if back else sculpt)))
+    u=(q.x-c.x)/max(.01,max(abs(x.x-c.x) for x in pts));v=(q.z-c.z)/max(.01,max(abs(x.z-c.z) for x in pts))
+    blush=.10*gauss(abs(u),.72,.21)*gauss(v,-.30,.40)
+    paint=mix(base,edge,.14+.28*gauss(t,.86,.14)+.15*gauss(v,.5,.5));paint=mix(paint,'#ad91b4',blush)
+    C.append(grade(paint,.88+.16*(1-t)+.045*sin(j*.63+row*.2)));UV.append((.5+u*.48,.5+v*.48))
+ S=(R+1)*N
+ for back in (False,True):
+  off=S if back else 0
+  for row in range(R):
+   for j in range(N):
+    a=off+row*N+j;b=off+row*N+(j+1)%N;q=(a,b,b+N,a+N);F.append(q[::-1] if back else q)
+ # Close the tiny center rings separately, and the actual outer rim.
+ F.extend([tuple(reversed(range(N))),tuple(S+j for j in range(N))])
+ for j in range(N):
+  a=R*N+j;b=R*N+(j+1)%N;F.append((a,b,b+S,a+S))
+ return mesh(name,V,F,mat or PORCELAIN(),bone,C,UV)
+def face_curve(name,mask,points,width,bone,base=TEAL,mat=None,raise_by=.007):
+ tree=surface_tree(mask);no=Vector((0,-1,0));n=[surface_point(tree,p,no)+no*raise_by for p in points]
+ return filament(name,n,width,bone,base,mat)
+def eye(name,c,w,h,bone,slant=0,iris=TEAL,skin=None,side=0,predatory=False):
+ # Thin closed almond optic with a continuously sculpted radial iris,
+ # vertex pigment, eyelid and limbus built into the SAME surface. The
+ # first pass's separate protruding eye discs are deliberately gone.
+ c=Vector(c);R=Matrix.Rotation(side,3,'Z')@Matrix.Rotation(slant,3,'Y')
+ no=(R@Vector((0,-1,0))).normalized();tree=surface_tree(skin) if skin else None
+ def q(x,z,d):
+  p=c+R@Vector((x,0,z))
+  if tree:p=surface_point(tree,p,no)
+  return p+no*d
+ N=60;nr=18;V=[];F=[];C=[];UV=[]
+ for back in (False,True):
+  for i in range(nr+1):
+   r=max(.002,i/nr)
+   for j in range(N):
+    a=j*2*pi/N;ux=r*cos(a);vz=r*sin(a)*(.62+.38*abs(sin(a)))
+    x=w*ux;z=h*vz
+    # True depth is under one hundredth of a model unit, and tapers to the eyelid.
+    d=-.003 if back else .004+.010*(1-r*r)**.7
+    V.append(tuple(q(x,z,d)));UV.append((.5+.5*ux,.5+.5*vz))
+    ir=sqrt(((ux+.035)/(.46 if predatory else .54))**2+((vz+.015)/.88)**2)
+    ang=math.atan2(vz,ux+.035);fiber=.85+.15*cos(ang*21+.6*sin(ang*5))**2
+    sclera=mix('#b9c3c9','#7a90ae',.43*gauss(vz,.75,.24)+.14*gauss(r,.96,.17))
+    pigment=mix(iris,IVORY,.26*gauss(ir,.49,.33));pigment=grade(pigment,fiber*(1-.60*smooth((ir-.73)/.27)))
+    pigment=mix(pigment,sclera,smooth((ir-.94)/.12))
+    pr=sqrt(((ux+.035)/(.13 if predatory else .245))**2+((vz+.015)/(.67 if predatory else .49))**2)
+    pigment=mix('#111727',pigment,smooth((pr-.82)/.28))
+    rim=smooth((r-.84)/.15);pigment=mix(pigment,'#182339',rim)
+    C.append(grade(pigment,.90+.1*(1-r)))
+ S=(nr+1)*N
+ for back in (False,True):
+  off=S if back else 0
+  for i in range(nr):
+   for j in range(N):
+    a=off+i*N+j;b=off+i*N+(j+1)%N;f=(a,b,b+N,a+N);F.append(f[::-1] if back else f)
+ F.extend([tuple(reversed(range(N))),tuple(S+j for j in range(N))])
+ for j in range(N):
+  a=nr*N+j;b=nr*N+(j+1)%N;F.append((a,b,b+S,a+S))
+ mesh(name+' • optic continuous fitted almond',V,F,OPTIC(),bone,C,UV)
+ # Narrow eyelid shadow overlaps the upper rim rather than a raised
+ # round ring. It is seated into the actual local corneal projection.
+ pts=[q(w*u,h*sqrt(max(0,1-u*u))*(.70+.3*sqrt(max(0,1-u*u))),.011) for u in (-1,-.70,-.28,.16,.58,1)]
+ filament(name+' • optic sculpted upper lid',pts,.0055 if predatory else .0065,bone,'#25334b',INK())
+ # Tiny actual catchlight; framed on the same local surface rather than
+ # appearing as a separate raised button.
+ p=q(-w*.16,h*.25,.015)
+ ellipsoid(name+' • optic eye catchlight',p,(w*.085,.0018,h*.090),LIGHT(),'#e9f2f0',bone,n=12,m=8,rot=R)
 def crescent(name,center,radius,a0,a1,bone,base=BLUE,twist=0,thick=.035):
  # Open solid sweeping arc with tapered chiseled ends, faceted inner
  # bevel and asymmetric cross section. Not a torus/line sprite.
