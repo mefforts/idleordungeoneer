@@ -347,6 +347,50 @@ function d3FacePose(g,t,effort=0,wince=0,still=false,dead=false){
   move('mouth',-effort*.0015+wince*(side==='L'?-.001:.003),wince*.001);
  }
 }
+/* Motion presentation uses actual world displacement, not a free-running
+   walk cycle. This state belongs to the render-only clone, never to a save,
+   encounter, attack timer, hitbox or movement controller. */
+function d3CreatureGait(u,e,t,still,nominal=75){
+ const previous=u.gait,dt=previous?t-previous.time:0;
+ const valid=previous&&dt>0&&dt<.4&&Number.isFinite(e.x)&&Number.isFinite(e.y);
+ const distance=valid?Math.hypot(e.x-previous.x,e.y-previous.y):0;
+ if(!previous||!valid||distance>Math.max(80,dt*400)||still){
+  const phase=still?0:previous?.phase||0;
+  u.gait={time:t,x:e.x,y:e.y,phase,speed:0,moving:false};
+  return u.gait;
+ }
+ if(dt>0){
+  const raw=Math.min(280,distance/dt),alpha=1-Math.exp(-dt*17);
+  previous.speed+=(raw-previous.speed)*alpha;
+  // Start promptly, but settle over a short bounded interval when blocked.
+  previous.moving=raw>4||previous.speed>8;
+  if(distance>.0001)previous.phase+=distance/nominal;
+  previous.time=t;previous.x=e.x;previous.y=e.y;
+ }
+ return previous;
+}
+function d3CreatureFacing(u,desired,t,immediate){
+ const previous=u.turn,dt=previous?t-previous.time:0;
+ if(!previous||!(dt>0&&dt<.4)||immediate){
+  u.turn={time:t,yaw:desired};u.body.rotation.y=desired;return;
+ }
+ const delta=Math.atan2(Math.sin(desired-previous.yaw),Math.cos(desired-previous.yaw));
+ previous.yaw+=delta*(1-Math.exp(-dt*20));previous.time=t;
+ u.body.rotation.y=previous.yaw;
+}
+function d3CreaturePose(root,name,phase,loop,t,immediate,transition=.105){
+ if(immediate)d3SculpturePose(root,name,phase,loop);
+ else d3SculptureMotion(root,name,phase,loop,t,transition);
+}
+function d3CreatureImpact(u,e,t,still){
+ // A short, bounded bodily response after the actual hit. Large guardians
+ // have more mass, and all retain unchanged foot positions and strike zones.
+ const hit=still?0:Math.max(0,Math.min(1,(e.hitPose||0)/.15));
+ const dir=Math.sin((e.wobble||0)*7+.7)<0?-1:1;
+ const f=hit*hit,large=u.large;
+ u.body.rotation.z=dir*f*(large?.045:.12);
+ u.body.rotation.x=-f*(large?.025:.060);
+}
 function d3SculpturePosition(g,e,isPlayer){
  const u=g.userData,body=u.body,t=game.frame,still=reducedMotion();
  if(isPlayer){
@@ -367,40 +411,49 @@ function d3SculpturePosition(g,e,isPlayer){
   d3FacePose(g,t,effort,wince,still,e.hp<=0||game.status==='dead');
   g.visible=!(e.invuln>0&&!still&&!game.menuPaused&&Math.sin(t*38)>0);
  }else if(u.sculpture==='forest'||u.sculpture==='cryptCreature'){
-  body.rotation.y=Math.atan2(game.player.x-e.x,game.player.y-e.y);
   const cast=e.cast,progress=cast?1-clamp((cast.windup||0)/Math.max(.01,cast.total||1),0,1):0;
-  const phase=t+(e.wobble||0)*.18,lod=d3SculptureForestLOD(g,e);
+  const phase=t+(e.wobble||0)*.18,lod=d3SculptureForestLOD(g,e),paused=game.menuPaused||game.manualPaused||game.status!=='running';
+  const far=lod==='far'||(delve3D?.gpuQuality??2)===0,immediate=still||paused||far,charge=e.charge?.remaining>0;
+  const nominal=u.species==='bramble_hound'?92:u.species==='root_crawler'?67:u.species==='bone_thrall'?73:u.hover?63:72;
+  const gait=d3CreatureGait(u,e,t,still||paused,nominal);
+  d3CreatureFacing(u,Math.atan2(game.player.x-e.x,game.player.y-e.y),t,immediate||!!cast||charge);
+  const pose=(name,frame,loop=true,snap=false,speed=.105)=>d3CreaturePose(g,name,frame,loop,t,immediate||snap,speed);
   if(u.hover)u.rig.position.y=u.restY+(still?0:Math.sin(phase*3.2)*Math.min(3,u.hover*.25));
-  if(still)d3SculpturePose(g,'idle',0);
-  else if(cast)d3SculpturePose(g,'attack',progress,false);
-  else if(e.charge?.remaining>0)d3SculpturePose(g,'attack',phase*1.6);
-  else if(e.stagger>0||game.menuPaused||game.manualPaused)d3SculpturePose(g,'idle',phase*.65);
+  if(still)pose('idle',0);
+  else if(cast)pose('attack',progress,false,progress>.82,.075);
+  else if(charge)pose('attack',phase*1.6,true,false,.07);
+  else if(e.stagger>0||paused)pose('idle',phase*.65);
   else {
-   // Only use the contact animation when contact damage has just actually
-   // occurred, rather than replacing walking on every player hit.
    const contact=e.contact>0&&Math.hypot(game.player.x-e.x,game.player.y-e.y)<(e.rad||13)+20;
-   if(contact)d3SculpturePose(g,'attack',clamp(1-e.contact/.60,0,.99),false);
-   else if(lod==='near'||u.animation!=='travel'||Math.abs(phase-(u.lastPosePhase||0))>.065){d3SculpturePose(g,'travel',phase*1.35);u.lastPosePhase=phase;}
+   if(contact)pose('attack',clamp(1-e.contact/.60,0,.99),false,e.contact<.08,.065);
+   else if(!gait.moving)pose('idle',phase*.75);
+   else if(!far||u.animation!=='travel'||Math.abs(gait.phase-(u.lastPosePhase||0))>.065){pose('travel',gait.phase);u.lastPosePhase=gait.phase;}
   }
+  d3CreatureImpact(u,e,t,still||paused);
   g.scale.setScalar(Math.max(.9,(e.rad||13)/13)*1.08);
  }else if(u.sculpture==='guardian'){
-  body.rotation.y=Math.atan2(game.player.x-e.x,game.player.y-e.y);
-  const cast=e.cast,progress=cast?1-clamp((cast.windup||0)/Math.max(.01,cast.total||1),0,1):0,phase=t+(e.wobble||0)*.18;
-  if(still)d3SculpturePose(g,'idle',0);
-  else if(cast)d3SculpturePose(g,'invocation',progress,false);
-  else if(e.charge?.remaining>0)d3SculpturePose(g,'attack',phase*1.2);
-  else if(e.stagger>0)d3SculpturePose(g,'stagger',clamp(1-e.stagger/.65,0,.99),false);
-  else if(e.contact>0&&Math.hypot(game.player.x-e.x,game.player.y-e.y)<(e.rad||32)+25)d3SculpturePose(g,'attack',clamp(1-e.contact/.60,0,.99),false);
-  else if(game.menuPaused)d3SculpturePose(g,'idle',phase);
-  else d3SculpturePose(g,'travel',phase*.86);
+  const cast=e.cast,progress=cast?1-clamp((cast.windup||0)/Math.max(.01,cast.total||1),0,1):0,phase=t+(e.wobble||0)*.18,paused=game.menuPaused||game.manualPaused||game.status!=='running';
+  const gait=d3CreatureGait(u,e,t,still||paused,92),immediate=still||paused||!e.boss&&(delve3D?.gpuQuality??2)<2;
+  d3CreatureFacing(u,Math.atan2(game.player.x-e.x,game.player.y-e.y),t,immediate||!!cast||e.charge?.remaining>0);
+  const pose=(name,frame,loop=true,snap=false,speed=.13)=>d3CreaturePose(g,name,frame,loop,t,immediate||snap,speed);
+  if(still)pose('idle',0);
+  else if(cast)pose('invocation',progress,false,progress>.84,.09);
+  else if(e.charge?.remaining>0)pose('attack',phase*1.2,true,false,.09);
+  else if(e.stagger>0)pose('stagger',clamp(1-e.stagger/.65,0,.99),false,false,.075);
+  else if(e.contact>0&&Math.hypot(game.player.x-e.x,game.player.y-e.y)<(e.rad||32)+25)pose('attack',clamp(1-e.contact/.60,0,.99),false,e.contact<.08,.08);
+  else if(paused||!gait.moving)pose('idle',phase*.85);
+  else pose('travel',gait.phase);
+  d3CreatureImpact(u,e,t,still||paused);
   g.scale.setScalar(e.boss?1.18+(e.bossIndex||0)*.20:.85);
  }else{
-  body.rotation.y=Math.atan2(game.player.x-e.x,game.player.y-e.y);
-  const cast=e.cast,progress=cast?1-clamp((cast.windup||0)/Math.max(.01,cast.total||1),0,1):0;
-  if(still)d3SculpturePose(g,'float',0);
-  else if(cast)d3SculpturePose(g,'invocation',progress,false);
-  else if(e.charge?.remaining>0||e.hitPose>0)d3SculpturePose(g,'oath cleave',t*1.4);
-  else d3SculpturePose(g,'float',t);
+  const cast=e.cast,progress=cast?1-clamp((cast.windup||0)/Math.max(.01,cast.total||1),0,1):0,paused=game.menuPaused||game.manualPaused||game.status!=='running';
+  const immediate=still||paused;
+  d3CreatureFacing(u,Math.atan2(game.player.x-e.x,game.player.y-e.y),t,immediate||!!cast||e.charge?.remaining>0);
+  if(still)d3CreaturePose(g,'float',0,true,t,true);
+  else if(cast)d3CreaturePose(g,'invocation',progress,false,t,immediate||progress>.84,.09);
+  else if(e.charge?.remaining>0||e.hitPose>0)d3CreaturePose(g,'oath cleave',t*1.4,true,t,immediate,.085);
+  else d3CreaturePose(g,'float',t,true,t,immediate,.16);
+  d3CreatureImpact(u,e,t,still||paused);
   g.scale.setScalar(1.18+(e.bossIndex||0)*.20);
  }
 }
