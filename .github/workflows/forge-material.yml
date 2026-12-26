@@ -1,0 +1,69 @@
+name: Original armory alloy and textile color review
+on:
+  push:
+    branches: [studio-armory-material]
+    paths: ['.github/workflows/forge-material.yml']
+permissions:
+  contents: write
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with: {fetch-depth: 0}
+      - uses: actions/setup-node@v4
+        with: {node-version: '22'}
+      - uses: actions/setup-python@v5
+        with: {python-version: '3.12'}
+      - run: |
+          git checkout --detach 3f9d1260404e1ede1b83211d15f69abdf5d13252
+          cp index.html /tmp/before-forge.html
+          git checkout "$GITHUB_SHA" -- src/combat-sculpture.js tests/forged-material.cjs
+          npm ci
+          npm run build
+          npx playwright install --with-deps chromium
+          python -m pip install Pillow
+      - name: Review real native mobile inspection colors before and after
+        run: |
+          export CHROMIUM_PATH="$(node -p "require('playwright').chromium.executablePath()")"
+          export NODE_OPTIONS=--max-old-space-size=4096
+          mkdir -p test-results/forge
+          FORGE_REVIEW_HTML=/tmp/before-forge.html FORGE_REVIEW_VARIANT=before FORGE_REVIEW_DIR=test-results/forge node tests/forged-material.cjs
+          FORGE_REVIEW_VARIANT=after FORGE_REVIEW_DIR=test-results/forge node tests/forged-material.cjs
+          python - <<'PY'
+          import json,re
+          from pathlib import Path
+          from PIL import Image
+          out=Path('art/review-mobile/forged-colors');out.mkdir(parents=True,exist_ok=True)
+          root=Path('test-results/forge')
+          a=json.loads((root/'before-materials.json').read_text());b=json.loads((root/'after-materials.json').read_text())
+          assert a['base']==b['base'],'Unarmored custom look changed'
+          changed=0
+          for k in a:
+              assert a[k]['geometry']==b[k]['geometry'] and a[k]['kit']==b[k]['kit']
+              def canonical(v):return sorted((m['name'],tuple(m['color']),m['triangles']) for m in v['mats'] if re.search('complexion|iris|hair',m['name'],re.I))
+              assert canonical(a[k])==canonical(b[k]),k
+              if k!='base':changed+=a[k]!=b[k]
+          assert changed==5,changed
+          for p in root.glob('*.png'):Image.open(p).convert('RGB').save(out/(p.stem+'.jpg'),quality=90,optimize=True)
+          for p in root.glob('*.json'):(out/p.name).write_bytes(p.read_bytes())
+          assert len(list(out.glob('*.jpg')))==12
+          PY
+      - name: Validate retained active combat wardrobe and actor shader
+        run: |
+          export CHROMIUM_PATH="$(node -p "require('playwright').chromium.executablePath()")"
+          export NODE_OPTIONS=--max-old-space-size=4096
+          ACTOR_REVIEW_DIR=test-results node tests/adventurer-cel.cjs
+          node tests/3d-wardrobe.cjs
+      - name: Stage reviewed actual source and mobile comparison
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add src/combat-sculpture.js tests/forged-material.cjs art/review-mobile/forged-colors index.html online.html
+          git diff --cached --check
+          git commit -m "Grounded wardrobe alloy, subdued fabric and unchanged original appearance choices"
+          git push origin HEAD:refs/heads/forged-material-review-${{ github.run_number }}
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: {name: forged-material-comparison,path: test-results/}
