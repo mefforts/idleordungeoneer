@@ -249,10 +249,11 @@ function renderDelve3D(w,h){
   d3FixtureHalos(d,kind===2?d.cryptLamps:kind===1?d.foundryLamps:kind===3?d.riftLamps:null,kind);
   d3UpdateHazeVolumes(d,kind,stage,w,h,detail&&!!floorArt);
    d3SculptureShadowPass(d,w,h,sculptHero&&(groveLighting&&sculptGrove||kind===2&&detail&&!!floorArt&&sculptLandmarks||foundryLighting&&sculptFoundry||riftLighting&&sculptRift));
+  d3UpdateBladeTrail(d,paused);
   d.renderer.domElement.classList.remove('hidden');canvas.classList.add('delve-3d-overlay');d.renderer.render(scene,camera);d.lastRenderAt=performance.now();d.renderSerial++;return true;
  }catch(_){if(d3SculptureEnabled()){d.sculptureFailed=true;return renderDelve3D(w,h);}delve3DFailed=true;hideDelve3D();return false;}
 }
-function hideDelve3D(){if(delve3D){delve3D.staticTag='';delve3D.lastFrameTime=0;delve3D.renderer.domElement.classList.add('hidden');}canvas.classList.remove('delve-3d-overlay');}
+function hideDelve3D(){if(delve3D){d3ClearBladeTrail(delve3D);delve3D.staticTag='';delve3D.lastFrameTime=0;delve3D.renderer.domElement.classList.add('hidden');}canvas.classList.remove('delve-3d-overlay');}
 function paint3DCombatLabels(e){
  if(e.hp>=e.maxHp&&!e.elite&&!e.boss)return;
  const model=delve3D?.actorMap.get(e),height=model?(model.userData.height||50)*model.scale.x*Math.cos(DELVE_3D_ELEVATION)+12:e.boss?95+(e.bossIndex||0)*14:e.elite?78:48,y=e.y-height;
