@@ -1,0 +1,36 @@
+{
+  "shoulders": {
+    "L": {
+      "removedIslands": 36,
+      "removedVertices": 1591,
+      "removedTriangles": 2159,
+      "newVertices": 1020,
+      "newTriangles": 2028,
+      "otherVerticesAndWeightsExact": true
+    },
+    "R": {
+      "removedIslands": 36,
+      "removedVertices": 1594,
+      "removedTriangles": 2165,
+      "newVertices": 1020,
+      "newTriangles": 2028,
+      "otherVerticesAndWeightsExact": true
+    }
+  },
+  "boneRestDrift": 0,
+  "clips": {
+    "Regent \u2022 float": {
+      "frames": 9,
+      "samples": 306
+    },
+    "Regent \u2022 invocation": {
+      "frames": 9,
+      "samples": 306
+    },
+    "Regent \u2022 oath cleave": {
+      "frames": 9,
+      "samples": 306
+    }
+  },
+  "otherPartsUnchanged": true
+}
