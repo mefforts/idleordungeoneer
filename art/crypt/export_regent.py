@@ -18,10 +18,9 @@ for o in parts:
         o.data.color_attributes.active_color=ca
     o.hide_render=False;o.hide_viewport=False;o.hide_set(False)
 export=[]
-slots=sorted({o['equip_slot'] for o in parts})
-assert len(slots)==6
-for slot in slots:
-    items=[o for o in parts if o['equip_slot']==slot]
+groups={slot:[o for o in parts if o['equip_slot']==slot] for slot in sorted({o['equip_slot'] for o in parts})}
+assert len(groups)==6
+for slot,items in groups.items():
     main=next(o for o in items if not o.get('surface_fitted_relic'))
     bpy.ops.object.select_all(action='DESELECT')
     for o in items:o.select_set(True)
