@@ -206,6 +206,92 @@ def cloth_thread(rig,o,thread):
             if ob:count+=1
     return count
 
+def surface_sampler(o,rig,axis):
+    """Sample true bind triangles with barycentric skin weight transfer."""
+    v=[q.co.copy() for q in o.data.vertices];o.data.calc_loop_triangles()
+    triangles=[tuple(p.vertices) for p in o.data.loop_triangles]
+    tree=BVHTree.FromPolygons(v,triangles,all_triangles=True);lo,hi=bounds(o)
+    def cast(u,t,offset=0.):
+        if axis=='front':
+            p=Vector((lo.x+(hi.x-lo.x)*u,lo.y-2,lo.z+(hi.z-lo.z)*t));direction=Vector((0,1,0))
+        else:
+            p=Vector((lo.x+(hi.x-lo.x)*u,lo.y+(hi.y-lo.y)*t,hi.z+2));direction=Vector((0,0,-1))
+        q,n,ix,d=tree.ray_cast(p,direction)
+        if q is None:return None
+        if n.dot(direction)>0:n=-n
+        a,b,c=triangles[ix];A,B,C=v[a],v[b],v[c];ab=B-A;ac=C-A;ap=q-A
+        x=ab.dot(ab);y=ab.dot(ac);z=ac.dot(ac);den=x*z-y*y
+        if abs(den)<1e-12:return None
+        beta=clamp((z*ab.dot(ap)-y*ac.dot(ap))/den);gamma=clamp((x*ac.dot(ap)-y*ab.dot(ap))/den)
+        weights=defaultdict(float)
+        for i,w in zip((a,b,c),(max(0,1-beta-gamma),beta,gamma)):
+            for k,val in skin_weights(o,i,rig).items():weights[k]+=w*val
+        weights=dict(sorted(weights.items(),key=lambda x:x[1],reverse=True)[:4]);total=sum(weights.values())
+        if total<.00001:return None
+        return q+n*offset,{k:w/total for k,w in weights.items()}
+    return cast
+def reliquary_plate(rig,o,bronze):
+    """A shattered, retained burial-armor fragment on the actual mantle."""
+    cast=surface_sampler(o,rig,'front')
+    # Asymmetric broken lower edge; the original ribs and arm joints remain open.
+    outline=[(-.28,.04),(-.21,.18),(.06,.23),(.26,.10),(.25,-.13),(.07,-.19),(-.03,-.10),(-.19,-.24),(-.29,-.10)]
+    found=None
+    for center in [(u,v) for u in (.48,.58,.38,.68,.28) for v in (.82,.73,.88,.65)]:
+        for scale in (1.0,.84,.68,.52,.38):
+            if all(cast(center[0]+a*scale*f,center[1]+b*scale*f,.009) for a,b in outline for f in (.05,.35,.65,1)):
+                score=scale+.13*center[1]-.10*abs(center[0]-.5)
+                if found is None or score>found[0]:found=(score,center,scale)
+                break
+    if not found:raise RuntimeError('No supported armor fragment on '+o.name)
+    _,center,scale=found;n=len(outline);rings=5;vs=[];ws=[];uv=[];cs=[];fs=[]
+    for layer in (0,1):
+        for j in range(rings+1):
+            f=.02+.98*j/rings
+            for i,(a,b) in enumerate(outline):
+                u=center[0]+a*scale*f;t=center[1]+b*scale*f
+                off=.007 if layer else .013+.013*(1-f)
+                q,w=cast(u,t,off);vs.append(tuple(q));ws.append(w);uv.append((u,t))
+                c=sk.mix('#433b38','#a1865d',.31+.49*ss(.68,.98,f)+.06*sin(i*2.1))
+                cs.append(c)
+    stride=(rings+1)*n
+    for layer in (0,1):
+        for j in range(rings):
+            for i in range(n):
+                a=layer*stride+j*n+i;b=layer*stride+j*n+(i+1)%n
+                f=(a,b,b+n,a+n);fs.append(f if layer==0 else f[::-1])
+        fs.append(tuple(layer*stride+i for i in range(n)))
+    for i in range(n):
+        a=rings*n+i;b=rings*n+(i+1)%n;fs.append((a,b,b+stride,a+stride))
+    plate=sk.mesh('broken funerary mantle plate',vs,fs,bronze,ws,cs,uv,closed=True);plate['fitted_finish']=True
+    # Fine incised ridges, raised about half the plate thickness, follow
+    # the same mantle skin rather than floating rigidly beside it.
+    for j,path in enumerate([[(-.14,.09),(0,.14),(.14,.05)],[(-.16,.015),(-.06,-.06),(.04,.025),(.13,-.04)]]):
+        ps=[];w=[]
+        for i in range(len(path)-1):
+            for k in range(8):
+                x=k/8;u=center[0]+scale*(path[i][0]*(1-x)+path[i+1][0]*x);t=center[1]+scale*(path[i][1]*(1-x)+path[i+1][1]*x)
+                hit=cast(u,t,.027)
+                if hit:ps.append(hit[0]);w.append(hit[1])
+        if len(ps)>5:tube('broken plate chased line '+str(j),ps,w,bronze,'#aa9068',.003)
+    print('FITTED BURIAL ARMOR',rig.name,center,scale,flush=True);return 1
+def scarab_inlay(rig,o,bronze):
+    cast=surface_sampler(o,rig,'top')
+    # Distinct W-shaped chiselled ribs and a broken longitudinal line; placed
+    # separately on both native elytra rather than a stamped mirrored decal.
+    left=o.name.endswith(' L')
+    paths=[[(.22,.22),(.34,.32),(.44,.27),(.53,.40),(.65,.34),(.72,.47)],
+           [(.40,.49),(.47,.59),(.42,.69),(.54,.81)]]
+    if not left:paths=[[(1-a,b+.04*sin(i)) for i,(a,b) in enumerate(p)] for p in paths]
+    count=0
+    for j,path in enumerate(paths):
+        ps=[];weights=[]
+        for i in range(len(path)-1):
+            for k in range(8):
+                x=k/8;hit=cast(path[i][0]*(1-x)+path[i+1][0]*x,path[i][1]*(1-x)+path[i+1][1]*x,.004)
+                if hit:ps.append(hit[0]);weights.append(hit[1])
+        if len(ps)<8 or any((b-a).length>.08 for a,b in zip(ps,ps[1:])):continue
+        if tube('burial insect surface relief '+str(j),ps,weights,bronze,'#817050',.007):count+=1
+    return count
 def crypt(rig,parts):
     k=rig['creature'];changed=0
     bronze=bpy.data.materials.get('Sepulchral • hand burnished bronze');assert bronze
@@ -272,9 +358,12 @@ def crypt(rig,parts):
             pig.data[v.index].color=color(c,f,tint,mx)
         o.data.update();changed+=1
         if n.endswith('individually carved ivory death mask'):add+=finish_mask(rig,o,bronze)
+        if k=='bone_thrall' and 'over-the-shoulder funeral mantle' in n:add+=reliquary_plate(rig,o,bronze)
+        if k=='bone_scarab' and 'divided bony elytron' in n:add+=scarab_inlay(rig,o,bronze)
         if (k=='shade' and ('free hanging torn shroud panel 0' in n or 'free hanging torn shroud panel 1' in n)) or (k=='shroudling' and 'free hanging torn shroud panel 0' in n):
             add+=cloth_thread(rig,o,thread)
     if k in ('shade','shroudling'):assert add>=5,(rig.name,add)
+    if k in ('bone_thrall','bone_scarab'):assert add>=1,(rig.name,add)
     return changed,add
 
 for rig in rigs:
