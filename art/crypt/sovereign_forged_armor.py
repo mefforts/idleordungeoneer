@@ -55,6 +55,18 @@ def front_shell_vertices(o,side):
   out.update(ids);isles.append((min(ids),len(ids),lo,hi))
  assert 20<=len(isles)<=60 and 950<=len(out)<=2500,(side,len(isles),len(out))
  return out,isles
+def forged_material(name,metal,roughness):
+ mat=bpy.data.materials.new(name);mat.use_nodes=True
+ nt=mat.node_tree;bs=nt.nodes.get('Principled BSDF');bs.inputs['Base Color'].default_value=(1,1,1,1)
+ bs.inputs['Metallic'].default_value=metal;bs.inputs['Roughness'].default_value=roughness
+ paint=nt.nodes.new('ShaderNodeVertexColor');paint.layer_name='Color';nt.links.new(paint.outputs['Color'],bs.inputs['Base Color'])
+ return mat
+black=forged_material('Regent • tempered blacksteel lamellae',.74,.40)
+edge_mat=forged_material('Regent • bevel of quenched silvery iron',.81,.32)
+def grid(i,n):
+ if i==0:return -1.
+ if i==n-1:return 1.
+ return -.94+1.88*(i-1)/(n-3)
 def forge(o,side):
  sign=1 if side=='L' else -1
  inv=o.matrix_world.inverted();V=[];F=[];FM=[];UV=[];PIG=[]
@@ -63,37 +75,41 @@ def forge(o,side):
  nu,nv=17,10
  for tier in range(3):
   centerX=[.218,.243,.268][tier]
-  centerZ=[1.500,1.450,1.400][tier]
+  centerZ=[1.494,1.443,1.395][tier]
   halfW=[.112,.108,.105][tier]*(1.+sign*.025)
-  baseY=[-.107,-.102,-.095][tier]
+  baseY=[-.107,-.099,-.091][tier]
   scale=(1.0-.075*tier)
   base=len(V);N=nu*nv
   for back in (False,True):
    for j in range(nv):
-    v=-1+2*j/(nv-1)
+    v=grid(j,nv)
     for i in range(nu):
-     u=-1+2*i/(nu-1)
+     u=grid(i,nu)
      # Rounded, tapered planform with an offset outer point. The
      # silhouette is made by the actual surface, not painted outlines.
-     taper=.87+.13*cos(v*pi*.5)-.10*S(.25,1.,-v)
-     x=centerX+halfW*u*taper+.010*v
-     z=centerZ+scale*(.040*v+.016*u+.015*u*u*(.50+.50*v))
-     z+=.013*G(u,.63,.29)*S(.05,1.,v)-.019*G(u,.71,.27)*S(.0,1.,-v)
+     taper=.74+.26*cos(v*pi*.5)-.055*S(.25,1.,-v)
+     x=centerX+halfW*u*taper+.008*v+.013*G(v,0,.42)*S(.45,1.,u)
+     # Taper both actual ends into narrow, swept leaf-like points;
+     # the lower central edge hangs in a distinct divided chevron.
+     h=.046*(.37+.63*(1-abs(u)**1.65))*scale
+     z=centerZ+scale*(.013*u+.031*u**3)+v*h
+     z+=.017*G(u,.68,.26)*S(.05,1.,v)-.018*G(u,.24,.33)*S(.0,1.,-v)
      z+=sign*.005*(1-u*u)*sin(v*2)
      # Concave saddle above the actual humerus, with a sharp central
      # forged ridge and two shallow branch grooves in the plate.
-     roundoff=.055*u*u+.018*v*v
+     roundoff=.034*u*u+.014*v*v
      spine=G(v+.16*u,.08,.24)*(.55+.45*G(u,.25,.65))
      crease1=G(v,.45+.22*u,.082)*S(-.7,.1,u)
      crease2=G(v,-.39-.20*u,.090)*S(-.55,.2,u)
-     ridge=.012*spine-.0043*(crease1+crease2)
-     lip=.005*S(.68,.95,max(abs(u),abs(v)))
+     ridge=.017*spine-.0033*(crease1+crease2)
+     lip=.0035*S(.75,.98,max(abs(u),abs(v)))
      y=baseY+roundoff-ridge-lip+(.011 if back else 0)
      V.append(tuple(inv@Vector((sign*x,y,z))))
      UV.append((.09+.81*(u+1)*.5,.11+.78*(v+1)*.5))
      oxide=.75+.15*sin(2.9*u+v*.8+tier*.73)**2+.10*G(v,.08,.27)
      shade=(1-.26*(crease1+crease2))*(.84+.16*(1-u*u))
-     PIG.append((oxide*shade*.85,oxide*shade*.94,min(1,oxide*shade*1.07),1.))
+     patina=oxide*shade*(.90+.12*G(v,.08,.17))*(.94+.06*sin(u*11+v*5+tier))
+     PIG.append((.063*patina,.080*patina,.098*patina,1.))
   for back in (False,True):
    off=base+(N if back else 0)
    for j in range(nv-1):
@@ -110,7 +126,7 @@ def forge(o,side):
    if sign<0:q=q[::-1]
    F.append(q);FM.append(0)
  mesh=bpy.data.meshes.new('Sovereign • closed tempered lamellae '+side);mesh.from_pydata(V,[],F);mesh.update()
- mesh.materials.append(bpy.data.materials['Blackiron']);mesh.materials.append(bpy.data.materials['Silver'])
+ mesh.materials.append(black);mesh.materials.append(edge_mat)
  uv=mesh.uv_layers.new(name=o.data.uv_layers[0].name if o.data.uv_layers else 'UVMap')
  ca=mesh.color_attributes.new(name='Color',type='FLOAT_COLOR',domain='CORNER')
  for p,mi in zip(mesh.polygons,FM):
@@ -118,7 +134,7 @@ def forge(o,side):
   if mi==1:p.use_smooth=False
   for li in p.loop_indices:
    vi=mesh.loops[li].vertex_index;uv.data[li].uv=UV[vi]
-   c=PIG[vi];ca.data[li].color=(c[0]*.43,c[1]*.47,c[2]*.50,1.) if mi else c
+   c=PIG[vi];ca.data[li].color=(c[0]*1.9,c[1]*1.82,c[2]*1.72,1.) if mi else c
  mesh.color_attributes.active_color=ca
  # Validate connected oriented closed shells; no degenerate faces.
  bm=bmesh.new();bm.from_mesh(mesh);bmesh.ops.recalc_face_normals(bm,faces=list(bm.faces))
