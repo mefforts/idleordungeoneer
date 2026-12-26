@@ -47,3 +47,24 @@ Distinct armor disciplines use selected combinations of the original modular slo
 The mesh checks include exact modular parity, independently animated skin in all combat outfit and weapon states, real crossfade weights including interrupted transitions, and portrait mesh selection. The new terrain check (tests/3d-terrain.cjs) verifies material partitions, progression through the three woodland depths, bank placement, the open spawn clearing, Crypt, Foundry and Rift material partitions, deterministic side-aisle relief and projection compensation.
 
 `node tests/3d-sculpture.cjs` parses the actual embedded GLBs with the embedded glTF loader, verifies the package hashes and lack of external references, and tests all ten outfits, eighteen weapon/tier states per outfit, twenty-four hero/regent animations plus eighteen forest animations and fifteen guardian animations, sampled skinning, independent rig instances, matching landmark dimensions, two levels of forest, guardian and landmark geometry, and correct boss selection. It does not measure GPU rendering speed. `node tests/3d-render-budget.cjs` checks pixel/size caps, hysteresis, pause behavior, and recovery; the browser test checks actual render caching and selected weapon clips. `node tests/3d-models.cjs` verifies the existing 36 models, 48 scenery variants, ten classic outfits and eighteen weapon states. `npm run check:balance` checks the unchanged balance catalog. The browser suite and physical phone performance require a working browser/GPU; Lite and 2D remain supported.
+
+
+## Sepulchral Bestiary and lossless stream packing (12.14)
+
+The six regular Crypt creatures now have independently authored native
+sculpts and distinct skeletal/cloth animation. Their existing visual-type
+mapping, enemy anchors, effective contact radii and game simulation remain
+unchanged. Hovering species have visual offsets only. The editable Blender
+source, original surface paintings, native textures and production instructions
+are in `art/crypt-bestiary/`.
+
+The standalone asset loader also supports the BGL2 stream envelope: gzip
+around a bounded, reversible accessor preconditioner. Dense exclusive
+attribute streams are byte-transposed and optionally delta-coded; exact
+binary-grid positions/UVs can be converted reversibly to integer predictions.
+The decoder restores the exact existing GLB before GLTFLoader sees it,
+including every image, joint, weight, index, animation, material and float
+bit. Native data and the 12.12 fixed-grid quality limits are unchanged.
+Each catalog's manifest records a restored SHA-256, and the Node regression
+suite validates the complete reconstructed GLB bytes in addition to the
+compressed payload. Older ordinary gzip GLBs remain supported.

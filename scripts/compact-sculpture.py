@@ -55,6 +55,8 @@ def main():
     manifest=json.loads((OUT/'manifest.json').read_text())
     for name in (sys.argv[1:] or list(manifest)):
         path=OUT/(name+'.glb.gz');original=path.read_bytes();raw=gzip.decompress(original)
+        if raw[:4]==b'BGL2':
+            print(name,'already stream-packed; repack from native GLB before changing precision');continue
         result,quality=compact(raw);packed=gzip.compress(result,compresslevel=9,mtime=0)
         if len(packed)>=len(original):
             print(name,'kept existing compression',len(original));continue

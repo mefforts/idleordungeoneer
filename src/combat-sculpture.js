@@ -1,7 +1,7 @@
 /* Blackglass: original rigged, textured sculpture assets. This layer never writes
    simulation coordinates or stats. Classic models remain available while loading,
    for older devices, and for the full selection of classic appearance shapes. */
-const D3_SCULPTURE_ASSETS={hero:{state:'idle'},heroCombat:{state:'idle'},regent:{state:'idle'},landmarks:{state:'idle'},foundry:{state:'idle'},rift:{state:'idle'},forest:{state:'idle'},grove:{state:'idle'},guardians:{state:'idle'},understory:{state:'idle'}};
+const D3_SCULPTURE_ASSETS={hero:{state:'idle'},heroCombat:{state:'idle'},regent:{state:'idle'},landmarks:{state:'idle'},foundry:{state:'idle'},rift:{state:'idle'},forest:{state:'idle'},cryptCreatures:{state:'idle'},grove:{state:'idle'},guardians:{state:'idle'},understory:{state:'idle'}};
 const D3_SCULPTURE_WARDROBES=['wayfarer','oathbound','riftwarden'];
 const D3_SCULPTURE_LANDMARKS={0:{0:'ancient_oak',1:'weathered_shrine',2:'standing_stone',3:'moss_boulder',4:'twisted_oak',5:'hollow_stump',6:'fallen_log',7:'rooted_menhir',8:'woodland_ferns',9:'toadstool_colony',10:'root_tangle',11:'moss_plinth'},1:{0:'iron_furnace',1:'foundry_arch',2:'obsidian_pillar',3:'coal_boulder',4:'smelting_furnace',5:'coal_cart',6:'pipework',7:'basalt_columns',8:'slag_heap',9:'chimney',10:'foundry_wall',11:'ember_monolith'},2:{0:'grave_marker',1:'arch',2:'column',3:'ruin',4:'tomb',5:'mausoleum',6:'dead_tree',7:'grave_cluster',8:'bone_heap',9:'votive_candles',10:'fallen_effigy',11:'brazier'},3:{0:'crystal_pinnacle',1:'astral_gateway',2:'split_spire',3:'shard_boulder',4:'crystal_arch',5:'armillary',6:'astral_obelisk',7:'shard_cluster',8:'star_dais',9:'broken_bridge',10:'split_column',11:'moon_marker'}};
 // Each catalog has its own inert DOM payload. Read and release only the
@@ -24,11 +24,50 @@ function d3SculptureDecode(key){
  }
  return bytes;
 }
+// Restore exact GLB bytes from a losslessly preconditioned gzip. BGL2 is
+// a bounded stream table, never executable content and never an external
+// decoder dependency. Old, plain gzip GLBs still load unchanged.
+function d3SculptureRestore(buffer){
+ const packed=new Uint8Array(buffer),v=new DataView(buffer);
+ if(packed.length<12)throw Error('Short detailed catalog');
+ const magic=v.getUint32(0,true);
+ if(magic===0x46546c67)return buffer;
+ if(magic!==0x324c4742)throw Error('Unknown detailed catalog encoding');
+ const size=v.getUint32(4,true),count=v.getUint32(8,true),header=12+count*16;
+ if(header>packed.length||size!==packed.length-header||count>100000)throw Error('Invalid stream table');
+ const output=buffer.slice(header),dst=new Uint8Array(output),words=new DataView(output),rows=[];
+ for(let i=0;i<count;i++){
+  const p=12+i*16,off=v.getUint32(p,true),n=v.getUint32(p+4,true),parts=v.getUint8(p+8),width=v.getUint8(p+9),mode=v.getUint8(p+10),scale=v.getUint32(p+12,true),stride=parts*width,len=n*stride;
+  if(!n||!parts||parts>16||![1,2,4].includes(width)||mode<1||mode>5||off+len>size||off<28||(mode>=4&&(width!==4||!scale)))throw Error('Invalid stream span');
+  rows.push([off,n,parts,width,mode,scale,stride,len]);
+ }
+ rows.sort((a,b)=>a[0]-b[0]);
+ for(let i=0;i<rows.length;i++){
+  const [off,n,parts,width,mode,scale,stride,len]=rows[i];
+  if(i&&off<rows[i-1][0]+rows[i-1][7])throw Error('Overlapping stream spans');
+  for(let k=0;k<stride;k++){
+   let from=header+off+k*n,to=off+k;
+   for(let j=0;j<n;j++,to+=stride)dst[to]=packed[from+j];
+  }
+  if(mode===1)continue;
+  const read=width===1?p=>words.getUint8(p):width===2?p=>words.getUint16(p,true):p=>words.getUint32(p,true);
+  const write=width===1?(p,x)=>words.setUint8(p,x):width===2?(p,x)=>words.setUint16(p,x,true):(p,x)=>words.setUint32(p,x,true);
+  if(mode!==4)for(let k=0;k<parts;k++){
+   let prior=read(off+k*width),p=off+k*width+stride;
+   for(let j=1;j<n;j++,p+=stride){const word=read(p),next=mode===2?(prior^word):(prior+word);write(p,next);prior=read(p);}
+  }
+  if(mode>=4)for(let p=off;p<off+len;p+=4)words.setFloat32(p,words.getInt32(p,true)/scale,true);
+ }
+ if(words.getUint32(0,true)!==0x46546c67||words.getUint32(8,true)!==size)throw Error('Restored GLB header is invalid');
+ return output;
+}
 const D3_SCULPTURE_FLOORS={state:'idle',groveState:'idle',foundryState:'idle',riftState:'idle',textures:{}};
 const D3_FOREST_SPECIES=['mossling','moss_beetle','walking_sapling','capling','bramble_hound','root_crawler'];
 // World units are calibrated to the classic species' physical dimensions.
 // The combat simulation, effective radius and spawn coordinates stay unchanged.
 const D3_FOREST_SCALES=[40,42,35,39,34,35];
+const D3_CRYPT_SPECIES=['shade','bone_thrall','grave_moth','bone_scarab','shroudling','grave_crawler'];
+const D3_CRYPT_SCALES=[39,37,28,41,44,33],D3_CRYPT_HOVER=[8,0,15,0,6,0];
 const D3_GUARDIANS=['root_sentinel','bramble_warden','elder_grove'];
 const D3_GUARDIAN_HEIGHTS=[100,98,148];
 function d3SculptureEnabled(){return data.sculptureDetail!==false&&!delve3D?.sculptureFailed;}
@@ -39,10 +78,10 @@ function d3SculptureRequest(key){
   if(!THREE.SculptureLoader||typeof DecompressionStream!=='function')throw Error('Detailed renderer unavailable');
   const bytes=d3SculptureDecode(key);
   const stream=new Blob([bytes]).stream().pipeThrough(new DecompressionStream('gzip'));
-  const gltf=await new THREE.SculptureLoader().parseAsync(await new Response(stream).arrayBuffer(),'');
-  if(key==='landmarks'||key==='foundry'||key==='rift'||key==='grove'||key==='forest'||key==='guardians'||key==='understory'){
+  const gltf=await new THREE.SculptureLoader().parseAsync(d3SculptureRestore(await new Response(stream).arrayBuffer()),'');
+  if(key==='landmarks'||key==='foundry'||key==='rift'||key==='grove'||key==='forest'||key==='cryptCreatures'||key==='guardians'||key==='understory'){
    a.modules=new Map();gltf.scene.updateMatrixWorld(true);
-   gltf.scene.traverse(o=>{const id=(key==='forest'||key==='guardians')?o.userData.creature:o.userData.landmark;if(id){const box=new THREE.Box3().setFromObject(o),size=box.getSize(new THREE.Vector3());a.modules.set(id,{object:o,box,size});}});
+   gltf.scene.traverse(o=>{const id=(key==='forest'||key==='cryptCreatures'||key==='guardians')?o.userData.creature:o.userData.landmark;if(id){const box=new THREE.Box3().setFromObject(o),size=box.getSize(new THREE.Vector3());a.modules.set(id,{object:o,box,size});}});
    if(!a.modules.size)throw Error('Sculpture catalog empty: '+key);
   }
   a.gltf=gltf;a.state='ready';d3SculptureRelease(key);return gltf;
@@ -164,22 +203,24 @@ function d3SculptureActor(key){
  root.userData={sculpture:hero?'hero':key,geometryTier:key==='heroCombat'?'combat':hero?'inspection':'native',body,rig,mixer,clips,action:null,animation:'',height:hero?78:98,large:!hero,shadowMeshes};
  return root;
 }
-function d3SculptureForest(e){
- const v=((Number(e.visualType||0)%6)+6)%6,id=D3_FOREST_SPECIES[v],a=D3_SCULPTURE_ASSETS.forest,mod=a.modules.get(id);
- const root=new THREE.Group(),body=d3Body(root),rig=d3CloneSculpture(mod.object),scale=D3_FOREST_SCALES[v];
+function d3SculptureForest(e){return d3SculptureCreature(e,'forest');}
+function d3SculptureCryptCreature(e){return d3SculptureCreature(e,'cryptCreatures');}
+function d3SculptureCreature(e,catalog){
+ const crypt=catalog==='cryptCreatures',v=((Number(e.visualType||0)%6)+6)%6,id=(crypt?D3_CRYPT_SPECIES:D3_FOREST_SPECIES)[v],a=D3_SCULPTURE_ASSETS[catalog],mod=a.modules.get(id);
+ const root=new THREE.Group(),body=d3Body(root),rig=d3CloneSculpture(mod.object),scale=(crypt?D3_CRYPT_SCALES:D3_FOREST_SCALES)[v],hover=crypt?D3_CRYPT_HOVER[v]:0;
  d3Shadow(root,Math.max(43,mod.size.x*scale*1.16),Math.max(34,mod.size.z*scale*.85));
- body.add(rig);rig.scale.setScalar(scale);rig.position.y=-mod.box.min.y*scale;
+ body.add(rig);rig.scale.setScalar(scale);rig.position.y=-mod.box.min.y*scale+hover;
  const mixer=new THREE.AnimationMixer(rig),clips=new Map(),near=[],far=[],shadowMeshes=[];
  for(const c of a.gltf.animations){const [species,label]=c.name.split(' • ');if(species===id&&label)clips.set(label,mixer.clipAction(c));}
  rig.traverse(o=>{const lod=o.userData.sculpture_lod;if(lod==='near')near.push(o);else if(lod==='far'){far.push(o);o.visible=false;}
   if(o.isSkinnedMesh)o.frustumCulled=false;if(o.isMesh){shadowMeshes.push(o);o.receiveShadow=true;d3SculptureActorLight(o.material);}
  });
- let height=mod.size.y*scale;
+ let height=mod.size.y*scale+hover;
  if(e.champion){
   const crown=d3P(body,'torus','#e7bf73',0,height+6,0,13,13,13,0,true);crown.rotation.x=Math.PI/2;
   for(let i=0;i<3;i++)d3H(body,'#e7bf73',(i-1)*9,height+9,0,2,5,0,true);height+=12;
  }
- root.userData={sculpture:'forest',species:id,body,rig,mixer,clips,action:null,animation:'',height,large:false,near,far,lod:'near',shadowMeshes};
+ root.userData={sculpture:crypt?'cryptCreature':'forest',species:id,body,rig,mixer,clips,action:null,animation:'',height,large:false,near,far,lod:'near',shadowMeshes,hover,restY:rig.position.y};
  return root;
 }
 function d3SculptureGuardianEligible(e,kind){
@@ -204,6 +245,7 @@ function d3SculptureGuardian(e){
 function d3SculptureForestEligible(e,kind){
  return (e.biome??kind)===0&&!e.boss&&!e.bossElite&&!(e.elite&&!e.champion);
 }
+function d3SculptureCryptEligible(e,kind){return (e.biome??kind)===2&&!e.boss&&!e.bossElite&&!(e.elite&&!e.champion);}
 function d3SculptureForestLOD(root,e){
  const u=root.userData,distance=Math.hypot(e.x-game.player.x,e.y-game.player.y);
  // Both LODs share the same rig, silhouette, materials, and eye meshes.
@@ -298,14 +340,15 @@ function d3SculpturePosition(g,e,isPlayer){
   const effort=still?0:Math.max(e.attackPose>0?.85:0,e.dashTime>0?.55:0),wince=still?0:Math.min(.55,(e.invuln||0)*.9);
   d3FacePose(g,t,effort,wince,still,e.hp<=0||game.status==='dead');
   g.visible=!(e.invuln>0&&!still&&!game.menuPaused&&Math.sin(t*38)>0);
- }else if(u.sculpture==='forest'){
+ }else if(u.sculpture==='forest'||u.sculpture==='cryptCreature'){
   body.rotation.y=Math.atan2(game.player.x-e.x,game.player.y-e.y);
   const cast=e.cast,progress=cast?1-clamp((cast.windup||0)/Math.max(.01,cast.total||1),0,1):0;
   const phase=t+(e.wobble||0)*.18,lod=d3SculptureForestLOD(g,e);
+  if(u.hover)u.rig.position.y=u.restY+(still?0:Math.sin(phase*3.2)*Math.min(3,u.hover*.25));
   if(still)d3SculpturePose(g,'idle',0);
   else if(cast)d3SculpturePose(g,'attack',progress,false);
   else if(e.charge?.remaining>0)d3SculpturePose(g,'attack',phase*1.6);
-  else if(e.stagger>0)d3SculpturePose(g,'idle',phase*.65);
+  else if(e.stagger>0||game.menuPaused||game.manualPaused)d3SculpturePose(g,'idle',phase*.65);
   else {
    // Only use the contact animation when contact damage has just actually
    // occurred, rather than replacing walking on every player hit.

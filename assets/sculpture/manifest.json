@@ -1,8 +1,8 @@
 {
   "hero": {
     "sourceSha256": "8f135e023a23bc88dac2927015bfdd9de5c29ff358554d0b33052758cd662452",
-    "sha256": "3e09df46bca8328882d2b9f9808534947d15f7ddffb9ba7cbc8b6d23b42c4fe2",
-    "bytes": 9132760,
+    "sha256": "6b14576f40d18e5c7b047d538699da9a8e5d9df64ed013439e3ac3503ea457bf",
+    "bytes": 7347374,
     "glbBytes": 19544576,
     "images": 33,
     "clips": [
@@ -43,12 +43,14 @@
         "TANGENT": 0.0,
         "TEXCOORD": 6.103515625e-05
       }
-    }
+    },
+    "restoredSha256": "1438f467a40332eefa018882ed31fa257160d5243709327e7acecc6b1993ae17",
+    "streamPacking": "BGL2"
   },
   "regent": {
     "sourceSha256": "b7913f354109de6941775ec84b536bc71c42eb2e76713c62cd6bb6fc180999f8",
-    "sha256": "7ac6d843ebd7b9eec5e4dabc554d9772fff0b947a9bf10bc12b632c4e44124f8",
-    "bytes": 2804319,
+    "sha256": "4374852c37ee11a5c6b990b5b92ab2a2dbc08f612b739409305438472aa342bc",
+    "bytes": 2345779,
     "glbBytes": 5006756,
     "images": 27,
     "clips": [
@@ -71,12 +73,14 @@
         "TANGENT": 0.0,
         "TEXCOORD": 6.103515625e-05
       }
-    }
+    },
+    "restoredSha256": "1b438286597df8e2ba2643f2c0cbc544cd8a74627ad70a92ea5d1eaf13e5bb7c",
+    "streamPacking": "BGL2"
   },
   "landmarks": {
     "sourceSha256": "0d20df09a576beae3a26fff7a0e82a365f3f514461b3bf40da04d99443dd99c0",
-    "sha256": "756012e993708151d3ff5e65cc12bfa24d1aba9f10a192062e9e7e7b74e09426",
-    "bytes": 3010358,
+    "sha256": "4d4b4205a40d6abb04bd77bc33ea64686df0ec2e9f8f8a36d09b5e65b2c101a3",
+    "bytes": 2472791,
     "glbBytes": 9036296,
     "images": 18,
     "clips": [],
@@ -95,12 +99,14 @@
         "TANGENT": 0.0,
         "TEXCOORD": 6.103515625e-05
       }
-    }
+    },
+    "restoredSha256": "e5d01ee3ef5f06e47820b0fb4012a8c6d85c71565057fd64a160faaecf479585",
+    "streamPacking": "BGL2"
   },
   "forest": {
     "sourceSha256": "7bbb198110aa6fac24f774b66779323cda42287270fd0a0a651cc1cd426bd3d8",
-    "sha256": "0634b81de00b8d5dd133e0d19012653fa364d70e42906e011e8288f5951fc4d2",
-    "bytes": 2696327,
+    "sha256": "1f9b68bc001d7fb31634dec3649326e567f063d0f46e3920ddff7009245a3252",
+    "bytes": 2273888,
     "glbBytes": 5917808,
     "images": 8,
     "clips": [
@@ -138,12 +144,14 @@
         "TANGENT": 0.0,
         "TEXCOORD": 6.103515625e-05
       }
-    }
+    },
+    "restoredSha256": "b1f5fc0fd482c694722235bf09ee5dc7561009e5df9111624576d5a757bb8661",
+    "streamPacking": "BGL2"
   },
   "grove": {
     "sourceSha256": "357154b7111b89b81246c0171d1a811575f699500742eb3cfdef4784e1a7bfd0",
-    "sha256": "0641fe38364fbe818a461d8368b47c901fe3d834778f57c3be862d94201c1277",
-    "bytes": 5670427,
+    "sha256": "000d35549e67bbe5fc380850374dec0fc717c0a022c9f1ae20c0a312e385fafa",
+    "bytes": 4608733,
     "glbBytes": 9689192,
     "images": 10,
     "clips": [],
@@ -162,12 +170,14 @@
         "TANGENT": 0.0,
         "TEXCOORD": 6.103515625e-05
       }
-    }
+    },
+    "restoredSha256": "e16d23c52959477a79aa384b17e219d5297ff87e60f97b0e805f7fe0af809292",
+    "streamPacking": "BGL2"
   },
   "guardians": {
     "sourceSha256": "8e308ef13995140173288354d6cc9cee09ce7f1bd398eb173bd4f00c3123a8ac",
-    "sha256": "4bb70fd6f6e797dd47fd8543cb1b64bc43a59874ee403fd310138e48c22561c1",
-    "bytes": 4343262,
+    "sha256": "3d0188e0a1177799aaa1038642a4bb472959a1f89c3ce49ef34a2b5e0e849699",
+    "bytes": 3561736,
     "glbBytes": 9438192,
     "images": 10,
     "clips": [
@@ -202,12 +212,14 @@
         "TANGENT": 0.0,
         "TEXCOORD": 6.103515625e-05
       }
-    }
+    },
+    "restoredSha256": "b5b30f36d4e28f8a35a23f65bda2465b3e6582dd15a7235bbb9164615cd60b33",
+    "streamPacking": "BGL2"
   },
   "understory": {
     "sourceSha256": "4142c47aa6106d5ff9a0dc316532950b3b1cc27bab09769112960f63612336fc",
-    "sha256": "ee7e99747f40847ff243eff77aa3c1ab7862043ea30fb6a0a7f7b7bfec545476",
-    "bytes": 430190,
+    "sha256": "05ee572a0bae9158aa69f3b52648dd9ad690b50c5fae5275529409b90b1d8287",
+    "bytes": 411960,
     "glbBytes": 506096,
     "images": 10,
     "clips": [],
@@ -226,12 +238,14 @@
         "TANGENT": 0.0,
         "TEXCOORD": 6.103515625e-05
       }
-    }
+    },
+    "restoredSha256": "6daaa08d30528dd8ba17e4d908189e7c5321779a3da74484f2549c474981c630",
+    "streamPacking": "BGL2"
   },
   "heroCombat": {
     "sourceSha256": "f81655bb43535a65499d88d41ce239a0f3b6a45aa4d42d01ed497f1da69c4b6d",
-    "sha256": "849515f132c249ada0f6fcd33840518f17f282a6cf8efd776f2e38f4e19f0348",
-    "bytes": 3558208,
+    "sha256": "ca4be727bee5408f3353ad80a763c9e813b3681b5c43c0b6ce0dd348316e1ae1",
+    "bytes": 3051535,
     "glbBytes": 8017968,
     "images": 33,
     "clips": [
@@ -272,12 +286,14 @@
         "TANGENT": 0.0,
         "TEXCOORD": 6.103515625e-05
       }
-    }
+    },
+    "restoredSha256": "1eb196540d56170260ca09f9b78b0929f3aea596d236b12f232d90951a39e621",
+    "streamPacking": "BGL2"
   },
   "foundry": {
     "sourceSha256": "7a94b820334896a610e4b528a94046f38b4c24804c84cfd57c4e4d51a7b715ca",
-    "sha256": "dab597fc4423699a7377a4ed4ff58f598c0eed5161ccb864c67817ccc4e493b4",
-    "bytes": 5507501,
+    "sha256": "0ce1340bbf4aec74ce5bb17dd99062735a990d2892b06f53daee5d0aa36f85a5",
+    "bytes": 5115466,
     "glbBytes": 13932528,
     "images": 33,
     "clips": [],
@@ -296,12 +312,14 @@
         "TANGENT": 0.0,
         "TEXCOORD": 6.103515625e-05
       }
-    }
+    },
+    "restoredSha256": "e28c8d15e95d8f5af2f6faaf92776e1d5780fee424a73a2e793e7e00523d22ac",
+    "streamPacking": "BGL2"
   },
   "rift": {
     "sourceSha256": "a5b905bca912683442551a25dafd7080b0a0ebcb716af3a681bfe39c0cc0bb4c",
-    "sha256": "bdb70aef129dda6cdba7cec641e62bc2d5564ce3a28f2488c39efcb9fc3e8cd2",
-    "bytes": 5328158,
+    "sha256": "a5f41b1c96028e84d92c3dbc147251d8783753c461243697af071dcbd59f4ab0",
+    "bytes": 4837264,
     "glbBytes": 14419612,
     "images": 36,
     "clips": [],
@@ -320,6 +338,53 @@
         "TANGENT": 0.0,
         "TEXCOORD": 6.103515625e-05
       }
-    }
+    },
+    "restoredSha256": "ff7948471708205884c1c0fe91bd0ec1a786c56b0416f10dae995075a280a5e9",
+    "streamPacking": "BGL2"
+  },
+  "cryptCreatures": {
+    "sourceSha256": "6a6be3fc9c7005005a0b4eb258a2c983c3d5669a7ab13ba4c2030ada11fd9ffa",
+    "sha256": "c40b45a8a8ee5c96585e18c41eae2746c6514e3101187a7904871cd32f7b0661",
+    "bytes": 3085170,
+    "glbBytes": 7506448,
+    "images": 8,
+    "clips": [
+      "shade \u2022 attack",
+      "shade \u2022 idle",
+      "shade \u2022 travel",
+      "bone_thrall \u2022 attack",
+      "bone_thrall \u2022 idle",
+      "bone_thrall \u2022 travel",
+      "grave_moth \u2022 attack",
+      "grave_moth \u2022 idle",
+      "grave_moth \u2022 travel",
+      "bone_scarab \u2022 attack",
+      "bone_scarab \u2022 idle",
+      "bone_scarab \u2022 travel",
+      "shroudling \u2022 attack",
+      "shroudling \u2022 idle",
+      "shroudling \u2022 travel",
+      "grave_crawler \u2022 attack",
+      "grave_crawler \u2022 idle",
+      "grave_crawler \u2022 travel"
+    ],
+    "triangles": 135296,
+    "precision": {
+      "fixedGrid": {
+        "POSITION": 16384,
+        "NORMAL": 2048,
+        "TANGENT": 2048,
+        "TEXCOORD": 8192
+      },
+      "scalarCount": 648400,
+      "maxError": {
+        "POSITION": 3.0517578125e-05,
+        "NORMAL": 0.000244140625,
+        "TANGENT": 0.0,
+        "TEXCOORD": 6.103515625e-05
+      }
+    },
+    "restoredSha256": "6188f4cf49e381c462eee4d71827fa5d236958f52fdc7d11caf629d47fdbe102",
+    "streamPacking": "BGL2"
   }
 }

@@ -8,13 +8,13 @@ global.self=global;global.createImageBitmap=async(blob)=>{
  throw Error('Unrecognized texture');
 };
 const html=fs.readFileSync('index.html','utf8'),payload=Object.fromEntries([...html.matchAll(/<script id="sculptureAsset-([A-Za-z0-9-]+)" type="application\/octet-stream">([^<]+)<\/script>/g)].map(m=>[m[1],m[2]])),manifest=JSON.parse(fs.readFileSync('assets/sculpture/manifest.json'));
-const env={THREE,console,Map,Set,Math,ArrayBuffer,Uint8Array,TextDecoder,Blob,URL,Response,DecompressionStream,atob,self:global,createImageBitmap:global.createImageBitmap,fetch,performance,navigator:global.navigator,document:{getElementById:id=>({textContent:payload[id.replace('sculptureAsset-','')],remove(){}})}};
+const env={THREE,console,Map,Set,Math,ArrayBuffer,Uint8Array,DataView,TextDecoder,Blob,URL,Response,DecompressionStream,atob,self:global,createImageBitmap:global.createImageBitmap,fetch,performance,navigator:global.navigator,document:{getElementById:id=>({textContent:payload[id.replace('sculptureAsset-','')],remove(){}})}};
 vm.createContext(env);vm.runInContext(html.match(/<script id="sculptureVendor">([\s\S]*?)<\/script>/)[1],env);
 for(const n of ['combat-3d','combat-models','combat-environment-3d','combat-sculpture'])vm.runInContext(fs.readFileSync('src/'+n+'.js','utf8'),env);
 (async()=>{
  for(const name of Object.keys(manifest)){
   const bytes=Buffer.from(payload[name],'base64');assert.deepEqual(bytes,fs.readFileSync('assets/sculpture/'+name+'.glb.gz'));assert.equal(crypto.createHash('sha256').update(bytes).digest('hex'),manifest[name].sha256);
-  const bin=zlib.gunzipSync(bytes);assert.equal(bin.length,manifest[name].glbBytes);assert.equal(bin.subarray(0,4).toString(),'glTF');
+  const raw=zlib.gunzipSync(bytes);env.packedTest=raw.buffer.slice(raw.byteOffset,raw.byteOffset+raw.byteLength);const bin=Buffer.from(vm.runInContext('d3SculptureRestore(packedTest)',env));assert.equal(bin.length,manifest[name].glbBytes);if(manifest[name].restoredSha256)assert.equal(crypto.createHash('sha256').update(bin).digest('hex'),manifest[name].restoredSha256,'lossless GLB restore: '+name);assert.equal(bin.subarray(0,4).toString(),'glTF');
   const j=JSON.parse(bin.subarray(20,20+bin.readUInt32LE(12)));
   assert(j.images.every(im=>!im.uri&&Number.isInteger(im.bufferView)));assert(j.buffers.every(b=>!b.uri));
  }
@@ -165,6 +165,34 @@ for(const n of ['combat-3d','combat-models','combat-environment-3d','combat-scul
   forest.push({species:u.species,bones:bones.length,high,low});
   d3SculptureDispose(g);d3SculptureDispose(clone);
  }
+ const cryptCreatures=[];
+ for(let i=0;i<6;i++){
+  const e={visualType:i,biome:2,rad:13,champion:false},g=d3SculptureCryptCreature(e),u=g.userData,clone=d3SculptureCryptCreature(e);
+  assert(u.species===D3_CRYPT_SPECIES[i]&&u.clips.size===3&&u.near.length===1&&u.far.length===1,'wrong crypt asset or LOD '+i);
+  assert(u.far.every(o=>!o.visible)&&u.near.every(o=>o.visible),'incorrect default crypt LOD');
+  const high=active(g);u.near.forEach(o=>o.visible=false);u.far.forEach(o=>o.visible=true);const low=active(g);
+  assert(high.tris>low.tris&&high.tris<24000&&low.tris<13500,'crypt LOD budget '+i+' '+JSON.stringify({high,low}));
+  u.near.forEach(o=>o.visible=true);u.far.forEach(o=>o.visible=false);
+  const bones=[],other=[];u.rig.traverse(o=>{if(o.isBone)bones.push(o);});clone.userData.rig.traverse(o=>{if(o.isBone)other.push(o);});
+  assert(bones.length>16&&bones.every((b,j)=>b!==other[j]),'shared crypt rig');
+  const names=bones.map(b=>b.name);
+  if(i===1)assert(names.some(n=>n.endsWith('_jaw'))&&names.filter(n=>n.includes('digit')).length>=16&&names.some(n=>n.includes('loinclothTip')),'thrall anatomy missing');
+  if(i===2)assert(names.filter(n=>n.includes('_wing')).length===8,'moth wing articulation missing');
+  if(i===0||i===4)assert(names.some(n=>n.endsWith('tail3'))&&names.some(n=>n.includes('sleeveLtip')),'weighted shroud missing');
+  assert((i===0||i===2||i===4)?u.hover>0:u.hover===0,'creature hover calibration');
+  const before=JSON.stringify(other.map(b=>b.quaternion.toArray()));
+  for(const [name,action] of u.clips){
+   const poses=new Set();for(const phase of [0,.18,.39,.64,.88]){
+    d3SculpturePose(g,name,phase,false);g.updateMatrixWorld(true);poses.add(JSON.stringify(bones.map(b=>b.quaternion.toArray())));
+    u.rig.traverseVisible(o=>{if(o.isSkinnedMesh){o.skeleton.update();for(const n of [0,Math.floor(o.geometry.attributes.position.count/2),o.geometry.attributes.position.count-1])assert(o.getVertexPosition(n,new THREE.Vector3()).toArray().every(Number.isFinite),'invalid crypt skin');}});
+   }
+   assert(poses.size>1,'static crypt animation '+u.species+' '+name);
+  }
+  assert(before===JSON.stringify(other.map(b=>b.quaternion.toArray())),'crypt clone action leaked');
+  assert(d3SculptureCryptEligible(e,2)&&!d3SculptureCryptEligible({...e,boss:true},2)&&!d3SculptureCryptEligible({...e,biome:1},2),'crypt eligibility');
+  cryptCreatures.push({species:u.species,bones:bones.length,high,low});
+  d3SculptureDispose(g);d3SculptureDispose(clone);
+ }
  const guardians=[];
  for(let i=0;i<3;i++){
   const e={biome:0,boss:true,elite:true,bossIndex:i,rad:32},g=d3SculptureGuardian(e),u=g.userData,echo=d3SculptureGuardian({...e,boss:false,bossElite:true});
@@ -188,7 +216,7 @@ for(const n of ['combat-3d','combat-models','combat-environment-3d','combat-scul
  }
  assert(d3SculptureRegent({biome:2,boss:true,bossIndex:2},2),'wrong boss mapping');
  assert(!d3SculptureRegent({biome:1,boss:true,bossIndex:2},1)&&!d3SculptureRegent({biome:2,boss:true,bossIndex:1},2),'other bosses changed');
- ({stats,anim,landmarks,cover,forest,guardians,boss:active(boss)})
+ ({stats,anim,landmarks,cover,forest,cryptCreatures,guardians,boss:active(boss)})
  `,env);
- console.log('Blackglass standalone asset loading, all ten outfits, eighteen weapon states per outfit, twenty-four hero/regent clips and articulated bow string, cloth/finger skinning, six independently animated forest creatures with near/far LOD, three independently rigged guardian models with fifteen clips, and landmark footprints/distance meshes passed.',JSON.stringify(result));
+ console.log('Blackglass standalone asset loading, all ten outfits, eighteen weapon states per outfit, twenty-four hero/regent clips and articulated bow string, cloth/finger skinning, twelve independently animated forest and Crypt creatures with near/far LOD, three independently rigged guardian models with fifteen clips, and landmark footprints/distance meshes passed.',JSON.stringify(result));
 })().catch(e=>{console.error(e);process.exit(1)});
