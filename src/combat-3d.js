@@ -194,6 +194,7 @@ function renderDelve3D(w,h){
    for(const m of [...d.dressing.children])if(m.isInstancedMesh)m.dispose();d.dressing.clear();d.dressingMap.clear();d3SetupAtmosphere(d,kind,stage);
    for(const m of d.propMap.values())for(const q of m.userData.faded||[])q.fade.dispose();d.props.clear();d.propMap.clear();
   }
+  d3UpdateGroundSites(d,kind,stage,w,h,!!floorArt);
   const groundTag=kind+':'+stage+':'+!!floorArt;
   if(d.groundTag!==groundTag){
    d.groundTag=groundTag;d.floor.material.map=floorArt||d3GroundTexture(kind,stage);
@@ -235,10 +236,10 @@ function renderDelve3D(w,h){
     // Distinct cinematic color temperatures; the hero and bright combat cues
     // remain readable against directional, cool-toned environmental shadows.
     const light=[
-      [0xc3d8df,0x506b61,0xffebbd,0x92ced5,1.22,2.31,1.50],
-      [0xaebacc,0x473a43,0xffc58a,0xb5c9e4,1.06,2.48,1.42],
-      [0xb3c5de,0x51475f,0xffe4c6,0x9cbfeb,1.12,2.34,1.49],
-      [0xb6c4eb,0x3c456b,0xdce5ff,0xc4b7f8,1.13,2.40,1.65]
+      [0xbad9dd,0x465b52,0xffe1a6,0x90c5db,.89,2.54,1.13],
+      [0xa4b3c7,0x3e3342,0xffb871,0x9dbbdb,.86,2.56,1.06],
+      [0xb6c5e2,0x423d57,0xffe2c8,0x8cb9ec,.91,2.51,1.07],
+      [0xafbceb,0x353d67,0xdce7ff,0xc5b7ff,.94,2.54,1.23]
     ][kind];
     d.hemi.color.set(light[0]);d.hemi.groundColor.set(light[1]);d.sun.color.set(light[2]);d.rim.color.set(light[3]);
     d.hemi.intensity=light[4];d.sun.intensity=light[5];d.rim.intensity=light[6];
