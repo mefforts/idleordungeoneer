@@ -20,11 +20,12 @@ function renderDelveTravel(){
  }).join('')+'</div>'+((data.floor!==frontier||delveTravelZone!==lastZone)?'<button type="button" class="delve-frontier" data-delve-floor="'+frontier+'">Frontier · Zone '+(lastZone+1)+' · Floor '+floorStage(frontier)+uiIcon('arrow')+'</button>':'')+(idleSlotsUnlocked()===2&&data.idleJobs.filter(Boolean).length<2?'<button type="button" class="delve-idle-link" id="delveIdleHub">'+uiIcon('idle')+'2 idle slots'+uiIcon('chevron')+'</button>':'');
  host.querySelectorAll('[data-delve-zone]').forEach(button=>button.onclick=()=>{delveTravelZone=Number(button.dataset.delveZone);renderDelveTravel();host.querySelector('[data-delve-zone="'+delveTravelZone+'"]').focus({preventScroll:true});});
  host.querySelectorAll('[data-delve-floor]').forEach(button=>button.onclick=()=>startDelveFloor(Number(button.dataset.delveFloor)));
+ renderDelveVows(host,delveTravelZone);
  $('delveIdleHub')?.addEventListener('click',openIdleHub);host.querySelectorAll('button').forEach(bindTouchNavigation);
 }
 function startDelveFloor(floor){
  if(!Number.isInteger(floor)||floor<1||floor>delveFrontier())return false;
- checkpointGroundXp();closeDrawer(false);hideOverlay();data.floor=floor;data.zone=emptyZone();masteryDraft=null;startFloor();save();return true;
+ game.delveVow=null;delveVowPending=null;game.autoInterlude=null;checkpointGroundXp();closeDrawer(false);hideOverlay();data.floor=floor;data.zone=emptyZone();masteryDraft=null;startFloor();save();return true;
 }
 function announceZone2TravelTip(){
  if(data.floor!==zoneStart(1)||data.cleared<zoneEnd(0)||data.zone2TravelTipSeen)return;
