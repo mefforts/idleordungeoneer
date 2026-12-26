@@ -36,8 +36,9 @@ function instrumentation() {
   const html=fs.readFileSync(path.resolve(__dirname,'../index.html'),'utf8').replace('resize();resetRun();refreshUI();intro();requestAnimationFrame(frame);','('+instrumentation.toString()+')();\nresize();resetRun();refreshUI();intro();requestAnimationFrame(frame);');
   try {
     const p=await runtime.browser.newPage({viewport:{width:1440,height:1000}});
-    p.setDefaultTimeout(10000);p.on('pageerror',e=>errors.push(e.message));
-    await p.route(runtime.baseURL+'/**',r=>r.fulfill({contentType:'text/html; charset=utf-8',body:html}));await p.goto(runtime.baseURL);
+    p.setDefaultTimeout(30000);p.on('pageerror',e=>errors.push(e.message));
+    runtime.serveHTML(html);await p.goto(runtime.baseURL,{timeout:120000});
+    await p.waitForFunction(()=>window.__presentationTest&&!document.documentElement.classList.contains('game-loading'),null,{timeout:120000});
     await p.click('#introDelve');assert.equal((await p.evaluate(()=>__deepwell.getState())).status,'running');
     assert.equal(await p.locator('#overlay').isVisible(),false,'A fresh delve starts without a blocking tour');
     const before=await p.evaluate(()=>__deepwell.getState().player.x);await p.keyboard.down('KeyD');await p.waitForTimeout(180);await p.keyboard.up('KeyD');
