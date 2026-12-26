@@ -1,0 +1,18 @@
+/* Clear manual-only trial choices in the existing Delve drawer. */
+.delve-vows{margin:0 0 18px;padding:13px;border:1px solid #81705288;border-radius:8px;background:linear-gradient(155deg,#383128f2,#1d2225f5);box-shadow:0 2px 9px #0004}
+.delve-vows header{display:flex;flex-direction:column;gap:4px;margin-bottom:10px}
+.delve-vows h4{font:500 20px Georgia;color:#f1dcb2;margin:0}
+.delve-vows header small,.vow-earn small{color:#b8b8ad;font:11px/1.45 system-ui}
+.vow-choices{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}
+.player-ui .vow-choice{display:flex;flex-direction:column;align-items:flex-start;justify-content:center;min-height:91px;gap:5px;padding:9px 10px;text-align:left;white-space:normal}
+.vow-choice[aria-pressed="true"]{border-color:#d5b26c;background:linear-gradient(140deg,#59462e,#2d2b29);color:#ffe8ba}
+.vow-choice[aria-pressed="false"]{opacity:.77}
+.vow-choice b{font:500 15px Georgia}.vow-choice small{font:11px/1.3 system-ui;color:#e1d7bd}
+.vow-choice span{font:10px system-ui;color:#b7cbb8}
+.vow-earn{margin:10px 0;display:flex;flex-direction:column;gap:4px}
+.vow-earn b{font:500 15px Georgia;color:#e0c58b}
+.delve-vows #beginDelveVow{width:100%;min-height:42px;justify-content:space-between}
+.vow-result-status{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin:8px 0}
+.vow-result-status span{font:12px system-ui;padding:6px 8px;border-radius:5px;border:1px solid currentColor}
+.vow-result-status .earned{color:#b9e7ba;background:#2c4c3888}.vow-result-status .lost{color:#eeb8ac;background:#61332988}
+.auto-battle-controls #autoBattleToggle:disabled{opacity:.55}

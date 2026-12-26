@@ -92,3 +92,7 @@ The original six forest and six crypt native masters receive character-specific 
 ## Porcelain Crown
 
 The existing Pale Sovereign runtime GLB was losslessly restored from the current shared-image payload and imported into Blender because an editable original sculpt was not available in the tracked source. The new master is art/crypt/native/Pale-Sovereign.blend. Its original 135 joints and three action names are preserved. New porcelain inlays, chest marks and weighted fabric trim use fitted actual bind geometry and barycentric source weights. The source is a native, editable refinement of the runtime model, not the recovered original sculpt history.
+
+## Guardian Oaths
+
+Combat detailed PBR materials retain the authored textures and real lights but blend the surface albedo into broad soft cel-value bands. Slight chromatic shadow separation and a narrow normal-dependent ink edge improve small-silhouette readability, without additional geometry or a second render pass. Equipment inspection retains its previous studio treatment. The optional closer orthographic combat framing applies uniformly to WebGL and the 2D overlay; draw-time viewport extents are restored before any simulation step. The original tactical framing remains the default.

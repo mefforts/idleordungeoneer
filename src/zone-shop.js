@@ -113,7 +113,15 @@ function gainXp(amount){if(!Number.isFinite(amount)||amount<=0)return;data.dunge
 function showUpgrade(){game.pendingLevels=0;if(game.status==='upgrade')game.status='running';return false;}
 function selectUpgrade(){return false;}
 function showMasteryIntroduction(){if(data.masteryIntroSeen||!masteryUnlocked())return;data.masteryIntroSeen=true;save();toast('Dungeoneering point earned','Choose Delving or Skilling game time in the Dungeon Shop.');}
-function startFloor(){if(eliteRewardOpen())return false;game.scene='combat';game.manualPaused=game.menuPaused=false;resetRun();game.status='running';hideOverlay();setScene('combat',false);nextPhase();updatePauseHud();refreshUI();announceZone2TravelTip();}
+function startFloor(){
+ if(eliteRewardOpen())return false;
+ const prior=game.status==='dead'&&game.delveVow?.floor===data.floor?game.delveVow:null,request=delveVowPending||prior;
+ delveVowPending=null;game.scene='combat';game.manualPaused=game.menuPaused=false;resetRun();
+ game.delveVow=request&&request.floor===data.floor&&delveVowEligible(request.floor)?{floor:request.floor,mask:request.mask,startFrame:game.frame,damage:0,dashes:0,damageBroken:false,dashBroken:false}:null;
+ if(game.delveVow){game.autoBattleDriving=false;game.autoInterlude=null;}
+ game.status='running';hideOverlay();setScene('combat',false);nextPhase();updatePauseHud();refreshUI();announceZone2TravelTip();
+}
+
 function applyMastery(){
  if(!masteryDraft||!masteryChanged()){masteryClose(true);return;}
  const m=masteryFor(),v={...masteryDraft,delveSpeed:m.delveSpeed,skillingSpeed:m.skillingSpeed},total=m.points+masterySpent(m),cost=masterySpent(v);if(cost>total)return;
@@ -159,14 +167,17 @@ function clearFloor(){
  collectAllGroundLoot();
  game.status='clear';game.phase=6;const floor=data.floor,clearedZone=zoneNumber(),clearedStage=zoneStage(),clearedName=biome().name,award=grantDelveGold(delveGoldReward('floor',floor)),essence=2+Math.floor(floor/2);
  game.lastClearedZone=clearedZone;game.lastClearedFloor=floor;data.essence+=essence;codexDiscover('permanent_essence');data.cleared=Math.max(data.cleared,floor);const beforeLevel=data.timeMilestones;normalizeTimeProgression();syncZone();if(data.timeMilestones>beforeLevel)toast('Dungeoneering '+dungeonProgress().level,'1 point earned · choose Delving or Skilling in the Dungeon Shop.');
+ const oath=finishDelveVow(floor);
  const frontier=Math.max(1,data.cleared+1),replay=floor<frontier-1,ending=isZoneFinal();
- data.floor=replay&&ending?zoneStart(clearedZone):floor+1;data.zone=zoneSnapshot();game.upgrades={...zoneShopFor().ranks};ensureJobs();if(ending)codexDiscover('biome_'+biomeIndex());save();
+ data.floor=oath?floor:replay&&ending?zoneStart(clearedZone):floor+1;data.zone=zoneSnapshot();game.upgrades={...zoneShopFor().ranks};ensureJobs();if(ending)codexDiscover('biome_'+biomeIndex());save();
+ if(oath){showDelveVowResult(oath,award,essence);refreshUI();return;}
  if(game.autoBattleDriving&&data.autoBattle===true){scheduleAutoInterlude('advance');refreshUI();return;}
  const idle=floor===1&&data.cleared===1||ending&&clearedZone===0&&data.cleared===zoneEnd(0);
  showOverlay('<div class="floor-result"><h2>'+(ending?'Zone cleared':'Floor cleared')+'</h2><p>'+clearedName+' · Floor '+clearedStage+'</p>'+(floor===1&&data.cleared===1?'<p class="progression-tip">Your first idle slot is ready. Clear all five Zone 1 floors to reach Zone 2 and earn your first Mastery point: choose faster Delving or faster Skilling, including idle. Your second idle slot unlocks there too.</p>':'')+'<div class="floor-rewards"><span>'+artHTML('coins')+'+'+award+'</span><span>'+artHTML('essence')+'+'+essence+'</span>'+(data.timeMilestones>beforeLevel?'<span>'+artHTML('mastery-points')+'+1 point</span>':'')+'</div>'+(idle?'<button type="button" class="secondary-cta idle-unlock-cta" id="selectIdleTask">'+uiIcon('idle')+'Select idle task</button>':'')+'<button type="button" class="secondary-cta" id="clearZoneShop">'+artHTML('zone-shop')+(masteryFor().points?'Choose game time · '+masteryFor().points+' point'+(masteryFor().points===1?'':'s'):'Dungeon Shop')+'</button><button type="button" class="primary-cta" id="nextFloor">Continue'+uiIcon('arrow')+'</button></div>','floor-clear-overlay');
  $('nextFloor').onclick=startFloor;$('clearZoneShop').onclick=()=>openZoneShop(clearedZone);if($('selectIdleTask'))$('selectIdleTask').onclick=openIdleHub;refreshUI();
  if(idle)toast('Idle unlocked',clearedZone===0&&floor===1?'Your second idle slot unlocks when you reach Zone 2.':'Two tasks can now run together.');
 }
+
 function expectedAttacks(hp,damage,crit=BALANCE_CONFIG.equipment.baseCriticalChance){const n=Math.max(1,Math.ceil(hp/damage-1e-9));let previous=0,current=1;for(let i=2;i<=n;i++){const next=1+(1-crit)*current+crit*previous;previous=current;current=next;}return current;}
 function zoneBalance(index=zoneNumber()){
  index=Math.max(0,Math.floor(Number(index)||0));if(ZONE_BALANCE_CACHE.has(index))return ZONE_BALANCE_CACHE.get(index);
