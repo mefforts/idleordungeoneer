@@ -68,7 +68,7 @@ def crawler():
  mask=fitted_mask('seated single carved crawler frontal chitin',head,[(-.145,-.42,.357),(-.09,-.46,.393),(0,-.46,.366),(.09,-.46,.393),(.145,-.42,.357),(.132,-.46,.250),(.058,-.49,.216),(0,-.49,.229),(-.058,-.49,.216),(-.132,-.46,.250)],'head',base='#4b607f',edge='#829ab3',depth=.024,mat=CHITIN())
  for s,k in [(-1,'L'),(1,'R')]:
   plate('carved anterior armored cheek '+k,[(s*.03,-.41,.401),(s*.12,-.38,.421),(s*.174,-.42,.343),(s*.149,-.475,.266),(s*.063,-.493,.234),(s*.033,-.46,.31)],(s*.35,-.6,.55),'head',base='#526988',edge=BLUE,depth=.027)
-  eye('crawler '+k,(s*.089,-.488,.324),.052,.030,'head',s*.23,TEAL,skin=mask,predatory=True)
+  eye('crawler '+k,(s*.089,-.488,.324),.052,.030,'head',s*.23,'#79d9c2',skin=mask,predatory=True,sclera_colors=('#9faab6','#5b6584'),iris_width=.32)
   face_curve('insect optic brow '+k,mask,[(s*.038,-.493,.354),(s*.088,-.50,.369),(s*.138,-.466,.359)],.006,'head','#304662',CHITIN())
   a,b,c=claws[k][1:];n='arm'+k;p='claw'+k
   path('flexing claw upper arm '+k,[a,Vector(a).lerp(Vector(b),.45),b],[.075,.079,.060],[.065,.068,.051],SKIN(),SLATE,n,steps=28,n=22,relief=.04)
@@ -103,13 +103,13 @@ def hound():
    else:a=(s*.15,y,.53);b=(s*.215,y-.15,.32);c=(s*.202,y+.065,.105);d=(s*.22,y-.04,.023)
    n=side+k;legs[n]=(a,b,c,d);B['leg'+n]=(a,b,'body');B['shin'+n]=(b,c,'leg'+n);B['paw'+n]=(c,d,'shin'+n)
  rig=sk.make_rig('void_hound',B)
- def skin_path(name,pts,w,h,bone,steps=48,n=36,normal=(0,0,1),base='#283148',light='#556f92'):
+ def skin_path(name,pts,w,h,bone,steps=48,n=36,normal=(0,0,1),base='#1f2337',light='#50647f'):
   return path(name,pts,w,h,SKIN(),base,bone,steps=steps,n=n,normal=normal,relief=.035,
    paint=lambda p,a,t,g:shaded(p,a,t,g,base,light))
  skin_path('continuous angular ribcage & tucked abdomen',[(0,-.52,.64),(0,-.35,.62),(0,-.18,.59),(0,.06,.56),(0,.31,.54),(0,.50,.52),(0,.64,.55)],
   [.089,.212,.203,.128,.143,.182,.064],[.10,.239,.193,.107,.12,.176,.071],'body',75,55)
  skin_path('continuous long neck and mane foundation',[(0,-.23,.64),(0,-.39,.71),(0,-.56,.82),(0,-.65,.83)],[.175,.177,.137,.095],[.162,.161,.136,.093],lambda v,t:mixbone('body','neck',smooth((t-.11)/.75)),58,42)
- skin_path('anatomical tapered skull & long upper muzzle',[(0,-.45,.83),(0,-.60,.854),(0,-.73,.80),(0,-.87,.747),(0,-.96,.714),(0,-1.018,.709)],[.086,.156,.126,.089,.064,.034],[.089,.15,.111,.059,.047,.034],'head',61,48,base='#29364d',light='#61779a')
+ skin_path('anatomical tapered skull & long upper muzzle',[(0,-.45,.83),(0,-.60,.854),(0,-.73,.80),(0,-.87,.747),(0,-.96,.714),(0,-1.018,.709)],[.086,.156,.126,.089,.064,.034],[.089,.15,.111,.059,.047,.034],'head',61,48,base='#252739',light='#52617f')
  skin_path('articulated lower jaw and tapered chin',[(0,-.65,.74),(0,-.75,.677),(0,-.88,.642),(0,-.99,.67)],[.103,.088,.073,.039],[.041,.041,.032,.020],'jaw',37,28,base='#243048')
  path('actual black mouth cavity',[(0,-.71,.694),(0,-.88,.672),(0,-.99,.683)],[.091,.065,.035],[.012,.012,.006],INK(),'#131729','head',steps=27,n=18,normal=(0,0,1))
  for s,k in [(-1,'L'),(1,'R')]:
@@ -133,6 +133,11 @@ def hound():
     shard('small individual dark nail '+n+str(j),(xx,yy-.022,.04),(xx,yy-.056,.023),.013,.010,'paw'+n,BLUE,seed=j+3)
    mid=Vector(bb).lerp(Vector(cc),.45);end=Vector(bb).lerp(Vector(cc),.9)
    plate('subtle knee & shin armor '+n,[Vector(bb)+Vector((s*.042,-.031,.021)),mid+Vector((s*.045,-.042,0)),end+Vector((s*.025,-.022,-.005)),mid+Vector((-s*.018,-.041,.005))],(s*.55,-.70,.2),'shin'+n,base='#40546e',edge='#7390a7',depth=.021)
+  # Individually sculpted swept mane locks sit over the neck and cheek.
+  # Their blades follow a natural descending fur mass rather than a ring.
+  for j,(y,z,w) in enumerate([(-.47,.89,.052),(-.40,.88,.067),(-.29,.83,.075),(-.48,.77,.052),(-.40,.69,.061)]):
+   x=s*(.095+.022*(j%3));tip=(s*(.24+.022*(j%3)),y+.16+.035*(j%2),z-.075-.018*j)
+   leaf('swept anatomical neck mane lock '+k+str(j),(x,y,z),tip,w,SKIN(),'#65758e' if j<2 else '#465872','neck',bend=(s*.028,-.012,.029),normal=(s*.7,-.32,.55),lobe=0,step=23,n=15,thickness=.013)
   # Crescent-shaped shoulder ornaments sit along the true scapula, with
   # sharper terminal quartz points and a physical ridge tracing the skin.
   plate('original crescent shoulder crest '+k,[(s*.08,-.46,.789),(s*.17,-.38,.83),(s*.23,-.25,.739),(s*.217,-.14,.65),(s*.18,-.27,.62),(s*.141,-.39,.70)],(s*.63,-.12,.67),'body',base='#4b5e7e',edge=BLUE,depth=.042)
@@ -155,7 +160,7 @@ def hound():
   skin.data.materials[0]=SKIN()
   tree=BVHTree.FromPolygons([v.co for v in skin.data.vertices],[tuple(p.vertices) for p in skin.data.polygons])
   for s,k in [(-1,'L'),(1,'R')]:
-   eye('sharp void hound '+k,(s*.133,-.758,.825),.058,.029,'head',s*.24,TEAL,skin=skin,side=s*.72,predatory=True)
+   eye('sharp void hound '+k,(s*.133,-.758,.825),.058,.029,'head',s*.24,'#e3a780',skin=skin,side=s*.72,predatory=True,sclera_colors=('#83929e','#3a4358'),iris_width=.44)
    outline=[(-.43,.73),(-.34,.81),(-.18,.72),(-.14,.61),(-.25,.57),(-.40,.67)]
    fitted=[]
    for y,z in outline:
