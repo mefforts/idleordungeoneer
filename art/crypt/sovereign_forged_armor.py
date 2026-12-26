@@ -55,14 +55,16 @@ def front_shell_vertices(o,side):
   out.update(ids);isles.append((min(ids),len(ids),lo,hi))
  assert 20<=len(isles)<=60 and 950<=len(out)<=2500,(side,len(isles),len(out))
  return out,isles
-def forged_material(name,metal,roughness):
+def forged_material(name,base,metal,roughness):
  mat=bpy.data.materials.new(name);mat.use_nodes=True
- nt=mat.node_tree;bs=nt.nodes.get('Principled BSDF');bs.inputs['Base Color'].default_value=(1,1,1,1)
+ nt=mat.node_tree;bs=nt.nodes.get('Principled BSDF');bs.inputs['Base Color'].default_value=(*base,1)
  bs.inputs['Metallic'].default_value=metal;bs.inputs['Roughness'].default_value=roughness
- paint=nt.nodes.new('ShaderNodeVertexColor');paint.layer_name='Color';nt.links.new(paint.outputs['Color'],bs.inputs['Base Color'])
+ # The retained imported arm mesh has a legacy corner-color layout.
+ # These particular forged lames use calibrated direct PBR factors so
+ # the joined legacy attribute cannot inject erroneous RGB values.
  return mat
-black=forged_material('Regent • tempered blacksteel lamellae',.74,.40)
-edge_mat=forged_material('Regent • bevel of quenched silvery iron',.81,.32)
+black=forged_material('Regent • tempered blacksteel lamellae',(.038,.048,.065),.68,.46)
+edge_mat=forged_material('Regent • bevel of quenched silvery iron',(.13,.145,.16),.78,.38)
 def grid(i,n):
  if i==0:return -1.
  if i==n-1:return 1.
