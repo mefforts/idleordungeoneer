@@ -6,6 +6,7 @@ from pathlib import Path
 from mathutils import Vector
 from mathutils.bvhtree import BVHTree
 from math import sin,cos,pi,exp,sqrt
+sys.path.insert(0,str(Path(__file__).resolve().parent))
 from sculpt_kit import col,mix,grade
 def g(x,c,w):return exp(-((x-c)/w)**2)
 def clamp(x):return max(0,min(1,x))
