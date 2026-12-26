@@ -13,8 +13,10 @@ from sculpt_kit import clamp,smooth,gauss,mix,grade,col,mesh,loft,path,ellipsoid
 from ember_kit import native_anim,tracks,action_curves,unify_anatomy
 # These are original material families, deliberately not the Ember
 # colors or game assets from a third-party title.
+sk.TEXDIR=str(here.parent/'materials')
+TEXTURE_MAP={'midnight living skin':'living-skin','tempered astral chitin':'astral-chitin','deep-cut opalescent crystal':'opal-crystal','worn moonstone porcelain':'moonstone','starlit silk pinion':'star-silk','living bell membrane':'living-skin','worn celestial alloy':'celestial-alloy'}
 def material(name,rough=.64,metal=0,emission=0):
- return sk.material('Firmament bestiary • '+name,rough,metal,emission)
+ return sk.material('Firmament bestiary • '+name,rough,metal,emission,texture=TEXTURE_MAP.get(name))
 SKIN=lambda:material('midnight living skin',.67)
 CHITIN=lambda:material('tempered astral chitin',.43,.22)
 GLASS=lambda:material('deep-cut opalescent crystal',.24,.13)
