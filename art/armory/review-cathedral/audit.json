@@ -1,0 +1,12 @@
+{
+  "changedBladeVertices": 1946,
+  "newClosedMetalwork": 12,
+  "oldWidth": 0.14398691058158875,
+  "newWidth": 0.20087140798568726,
+  "maxBladeDisplacement": 0.035996257972549656,
+  "bladeLength": 1.0600000619888306,
+  "tipAndGripExact": true,
+  "bladeTopologyWeightsUVExact": true,
+  "untouchedMeshes": 1636,
+  "boneCount": 213
+}
