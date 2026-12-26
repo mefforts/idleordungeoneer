@@ -17,14 +17,13 @@ def riftling():
   f=max(0,-sin(a));x*=1+.035*sin(t*6+a)
   y-=.024*f*gauss(t,.64,.17)*(.5+.5*abs(cos(a)))
   return (x,y,z+.008*sin(a*2)*sin(pi*t))
- loft('continuous midnight star-bud body',[(.25,0,.01,.025,.025),(.32,0,0,.12,.10),(.46,0,.015,.235,.18),(.61,0,.005,.30,.245),(.77,0,.015,.315,.254),(.91,0,.04,.25,.205),(1.01,.01,.068,.13,.11),(1.04,.018,.08,.016,.022)],
+ skin=loft('continuous midnight star-bud body',[(.25,0,.01,.025,.025),(.32,0,0,.12,.10),(.46,0,.015,.235,.18),(.61,0,.005,.30,.245),(.77,0,.015,.315,.254),(.91,0,.04,.25,.205),(1.01,.01,.068,.13,.11),(1.04,.018,.08,.016,.022)],
   SKIN(),NIGHT,lambda p,t:mixbone('body','head',smooth((p[2]-.52)/.29)),n=52,m=62,sculpt=sc,relief=.017,paint=lambda p,a,t,g:shaded(p,a,t,g,'#202843','#5e7294'))
  face=[(-.224,-.160,.807),(-.181,-.206,.887),(-.10,-.239,.914),(0,-.248,.879),(.102,-.241,.914),(.185,-.206,.874),(.231,-.157,.799),(.208,-.191,.672),(.13,-.233,.586),(0,-.252,.566),(-.133,-.234,.598),(-.218,-.188,.677)]
- plate('original moonstone star-bud mask',face,(0,-1,0),'head',base='#7d92ad',edge='#c2c9d3',depth=.033,mat=PORCELAIN())
+ mask=fitted_mask('seated original moonstone star-bud mask',skin,face,'head',base='#7891aa',edge='#b8c9cf',depth=.020,mat=PORCELAIN())
  for s,k in [(-1,'L'),(1,'R')]:
-  eye('bright star-bud '+k,(s*.111,-.265,.755),.060,.053,'head',s*.19,TEAL)
-  filament('quiet curved eyebrow '+k,[(s*.049,-.265,.836),(s*.114,-.251,.850),(s*.172,-.231,.832)],.008,'head','#39475e',INK())
-  ellipsoid('cheek blush '+k,(s*.158,-.238,.659),(.041,.010,.022),PORCELAIN(),'#b784ae','head',n=16,m=8)
+  eye('bright star-bud '+k,(s*.108,-.265,.756),.068,.046,'head',s*.12,TEAL,skin=mask)
+  face_curve('quiet curved eyebrow '+k,mask,[(s*.049,-.265,.833),(s*.114,-.251,.850),(s*.172,-.231,.832)],.006,'head','#39475e',INK())
   a=(s*.215,.005,.57);b=(s*.31,-.035,.43);c=(s*.37,-.075,.39)
   path('bent small floating forearm '+k,[a,(s*.285,.015,.51),b,c],[.075,.064,.049,.022],[.060,.049,.043,.019],SKIN(),SLATE,'arm'+k,steps=28,n=17,relief=.035)
   for j in range(2):
@@ -32,7 +31,7 @@ def riftling():
   path('compact floating foot '+k,[(s*.105,.01,.33),(s*.14,-.012,.26),(s*.20,-.055,.22),(s*.225,-.078,.235)],[.055,.063,.057,.012],[.043,.046,.039,.008],SKIN(),SLATE,'foot'+k,steps=22,n=18)
   shard('small mineral foot tip '+k,(s*.178,-.035,.252),(s*.245,-.111,.214),.025,.021,'foot'+k,TEAL,seed=4+(s>0))
  mouth=[(-.065,-.261,.643),(-.038,-.279,.626),(0,-.282,.621),(.039,-.278,.628),(.064,-.260,.644)]
- filament('small curved dark mouth',mouth,.012,'head','#17263b',INK())
+ face_curve('small curved dark mouth',mask,mouth,.008,'head','#17263b',INK())
  for i,(a,b,w,d,h) in enumerate(crest):
   shard('individually cut crown petal '+str(i),a,b,w,d,'crest'+str(i),h,seed=i,bend=(-.012*(i-2),.012,0))
   root=Vector(a);tip=Vector(b);q=root.lerp(tip,.55)
@@ -68,19 +67,20 @@ def jelly():
  V=[];F=[];C=[];UV=[];W=[]
  for i,(r,z) in enumerate(profile):
   for j in range(N):
-   a=j*2*pi/N;lobes=.026*cos(a*8+.24)+.014*sin(a*3)
+   a=j*2*pi/N;lobes=.043*cos(a*8+.24)+.016*sin(a*3)
    q=1+lobes*gauss(z,.76,.35)
-   vv=(r*cos(a)*q,.87*r*sin(a)*q,z+.030*cos(a*8+.4)*gauss(z,.66,.085))
+   vv=(r*cos(a)*q,.87*r*sin(a)*q,z+.047*cos(a*8+.4)*gauss(z,.66,.085))
    V.append(vv);UV.append((j/N,i/(len(profile)-1)));W.append(mixbone('body','bell',smooth((z-.72)/.37)))
-   color=mix('#314466','#779db6',gauss(z,1.04,.29)*(.72+.19*sin(a*3)))
-   color=mix(color,VIO,.31*gauss(z,.84,.13)*(.5+.5*cos(a*4+.8)))
+   color=mix('#28374d','#7eafbf',gauss(z,1.04,.29)*(.72+.19*sin(a*3)))
+   color=mix(color,VIO,.47*gauss(z,.84,.15)*(.5+.5*cos(a*4+.8)))
+   color=mix(color,'#29405b',.27*gauss(z,.9,.25)*(0.5+0.5*cos(a*8+.4))**4)
    if i>7:color=mix('#364367',TEAL,.37*gauss(z,.71,.12))
    C.append(grade(color,.74+.26*(1-abs(cos(a*8)))+.16*cos(a+.6)))
  for i in range(len(profile)-1):
   for j in range(N):
    a=i*N+j;b=i*N+(j+1)%N;F.append((a,b,b+N,a+N))
  F.extend([tuple(reversed(range(N))),tuple((len(profile)-1)*N+j for j in range(N))])
- mesh('continuous scalloped open-lip bell anatomy',V,F,MEMBRANE(),W,C,UV)
+ skin=mesh('continuous scalloped open-lip bell anatomy',V,F,MEMBRANE(),W,C,UV)
  # Flowing eight curved internal ridge lines define the living structure;
  # the rim is deliberately broken by shaded actual mantle bands.
  for j in range(8):
@@ -100,9 +100,9 @@ def jelly():
    strip('delicate weighted bell veil '+str(j),[q,r,s,tail],[.054,.046,.028,.003],funcs,base='#444870',highlight=TEAL,twist=[.2,-.5,.7,1.4])
  # An alert, gentle face is seated into the front of the real mantle.
  face=[(-.20,-.34,.935),(-.12,-.38,1.003),(0,-.397,1.019),(.12,-.38,1.003),(.20,-.34,.935),(.194,-.37,.79),(.10,-.41,.746),(0,-.418,.733),(-.10,-.41,.746),(-.194,-.37,.79)]
- plate('soft bell facial membrane',face,(0,-1,0),'bell',base='#829db7',edge='#b6ccdc',depth=.025,mat=MEMBRANE())
- for s,k in [(-1,'L'),(1,'R')]:eye('astral jelly '+k,(s*.105,-.416,.893),.060,.063,'bell',s*.12,TEAL)
- filament('small jelly mouth',[(-.045,-.433,.803),(0,-.442,.790),(.045,-.433,.803)],.009,'bell','#273453',INK())
+ mask=fitted_mask('seated soft bell facial membrane',skin,face,'bell',base='#7396af',edge='#9dbcc5',depth=.010,mat=MEMBRANE())
+ for s,k in [(-1,'L'),(1,'R')]:eye('astral jelly '+k,(s*.105,-.416,.897),.066,.047,'bell',s*.06,'#91c6bd',skin=mask)
+ face_curve('small jelly mouth',mask,[(-.045,-.433,.803),(0,-.442,.790),(.045,-.433,.803)],.007,'bell','#273453',INK())
  def idle(i,t):
   a=t*2*pi;pose(rig,'body',(.024*sin(a),0,.034*cos(a)),location=(0,0,.038*sin(a)));pose(rig,'bell',(.026*cos(a),0,0),scale=(1+.025*sin(a),1+.025*sin(a),1-.028*sin(a)))
   for j in range(8):
@@ -122,14 +122,14 @@ def wisp():
  fragments=[((- .42,.11,.63),(-.46,.055,.87),VIO),((.41,.13,.74),(.49,.075,.94),TEAL),((-.25,.05,1.11),(-.31,.035,1.30),BLUE),((.26,.18,.44),(.36,.12,.27),VIO)]
  for j,(a,b,_) in enumerate(fragments):bones['shard'+str(j)]=(a,b,'body')
  rig=sk.make_rig('rift_wisp',bones)
- loft('shaped wisplike obsidian lumen',[(.31,0,.03,.015,.016),(.39,0,.02,.11,.085),(.53,0,.025,.23,.176),(.72,0,.02,.28,.205),(.89,.01,.04,.247,.19),(1.02,.025,.055,.139,.11),(1.08,.04,.06,.02,.023)],
+ skin=loft('shaped wisplike obsidian lumen',[(.31,0,.03,.015,.016),(.39,0,.02,.11,.085),(.53,0,.025,.23,.176),(.72,0,.02,.28,.205),(.89,.01,.04,.247,.19),(1.02,.025,.055,.139,.11),(1.08,.04,.06,.02,.023)],
   SKIN(),NIGHT,'body',n=48,m=44,relief=.018,paint=lambda p,a,t,g:shaded(p,a,t,g,'#24263e','#4a6884'))
  face=[(-.204,-.15,.865),(-.13,-.192,.969),(0,-.21,.997),(.12,-.194,.978),(.203,-.15,.871),(.19,-.195,.705),(.11,-.22,.598),(0,-.233,.56),(-.11,-.22,.598),(-.19,-.195,.705)]
- plate('seated fractured ivory compass mask',face,(0,-1,0),'mask',base='#728ea7',edge='#bacdd4',depth=.026,mat=PORCELAIN())
+ mask=fitted_mask('seated fractured ivory compass mask',skin,face,'mask',base='#708da5',edge='#baccd1',depth=.019,mat=PORCELAIN())
  for s,k in [(-1,'L'),(1,'R')]:
-  eye('compass spirit '+k,(s*.095,-.239,.804),.057,.052,'mask',s*.23,TEAL)
-  filament('mask etched cheek '+k,[(s*.15,-.222,.729),(s*.108,-.250,.701),(s*.137,-.220,.658)],.006,'mask',VIO,CHITIN())
- filament('tiny spirit mouth',[(-.050,-.248,.664),(0,-.258,.650),(.050,-.248,.664)],.009,'mask','#182c3e',INK())
+  eye('compass spirit '+k,(s*.095,-.239,.804),.063,.034,'mask',s*.23,VIO,skin=mask,predatory=True)
+  face_curve('mask etched cheek '+k,mask,[(s*.15,-.222,.729),(s*.108,-.250,.701),(s*.137,-.220,.658)],.005,'mask',VIO,CHITIN())
+ face_curve('tiny spirit mouth',mask,[(-.045,-.248,.660),(0,-.258,.660),(.045,-.248,.660)],.006,'mask','#182c3e',INK())
  strip('curled trailing star-silk ribbon',[(0,.01,.43),(-.035,.01,.34),(.08,.02,.21),(.19,.08,.10),(.27,.17,.18)],[.13,.115,.072,.038,.003],lambda p,t:mixbone('ribbonA','ribbonB',smooth((t-.35)/.43)),base='#232c50',highlight=VIO,twist=[.1,-.4,.7,1.6,2.1])
  # The old orbit-ring idea becomes solid broken cast crescents. Their
  # centers and skew differ; all remain behind the little mask.
