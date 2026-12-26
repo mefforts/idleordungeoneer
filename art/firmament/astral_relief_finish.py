@@ -208,7 +208,7 @@ r=roots['broken_bridge'];f=adapter(r);chisel(r,'Actual chipped bridge tread','br
 tree=surface(r,('Bridge damaged rail pier',))
 for j,x in enumerate((-1.04,-.32,.39)):
  z=.10+j*.19
- leaf(f,tree,'Surviving bridge rail • carved silver leaf '+str(j),[(x-.035,z+.16),(x+.012,z+.24),(x+.025,z+.31),(x,z+.40)],[.006,.032,.027,.004],mat='aged_silver',depth=.019,far=False)
+ leaf(f,tree,'Surviving bridge rail • carved silver leaf '+str(j),[(x+.001,z+.19),(x+.010,z+.24),(x+.018,z+.31),(x+.014,z+.37)],[.003,.012,.013,.003],mat='aged_silver',depth=.012,far=False)
 bpy.context.view_layer.update()
 for k in keys:
  a,b=before[k],bounds(roots[k]);print('ASTRAL FOOTPRINT',k,a,b,flush=True)
