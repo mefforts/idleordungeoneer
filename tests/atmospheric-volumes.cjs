@@ -1,13 +1,15 @@
 const assert=require('node:assert/strict'),fs=require('node:fs'),path=require('node:path'),{createRuntime}=require('./runtime.cjs');
 function fixture(){
+ const originalRender=render;
  window.__haze={
-  show(kind){closeDrawer(false);hideOverlay(true);data=defaults();data.floor=floorAtZone(kind,sampleFloorStage(kind,2));data.cleared=data.floor-1;data.combatView3D=true;data.sculptureDetail=true;data.onboardingDone=data.tutorialSeen=data.masteryIntroSeen=data.skillsNudgeSeen=true;data.idleNoticeSlots=2;normalizeProgression();normalizeZone();resetRun();game.scene='combat';game.status='running';game.menuPaused=game.manualPaused=true;game.frame=4.2;game.camX=game.camY=0;game.player.x=0;game.player.y=30;game.enemies=[];setScene('combat',false);$('toastStack').replaceChildren();refreshUI();render();},
+  show(kind){render=originalRender;closeDrawer(false);hideOverlay(true);data=defaults();data.floor=floorAtZone(kind,sampleFloorStage(kind,2));data.cleared=data.floor-1;data.combatView3D=true;data.sculptureDetail=true;data.onboardingDone=data.tutorialSeen=data.masteryIntroSeen=data.skillsNudgeSeen=true;data.idleNoticeSlots=2;normalizeProgression();normalizeZone();resetRun();game.scene='combat';game.status='running';game.menuPaused=game.manualPaused=true;game.frame=4.2;game.camX=game.camY=0;game.player.x=0;game.player.y=30;game.enemies=[];setScene('combat',false);$('toastStack').replaceChildren();refreshUI();render();},
   ready(kind){const catalog=[['grove','understory'],['foundry'],['landmarks','cryptCreatures'],['rift']][kind];return D3_SCULPTURE_ASSETS.heroCombat.state==='ready'&&catalog.every(k=>D3_SCULPTURE_ASSETS[k].state==='ready')&&D3_SCULPTURE_FLOORS[['groveState','foundryState','cryptState','riftState'][kind]]==='ready'&&!delve3DFailed&&!delve3D?.sculptureFailed;},
   state(){const d=delve3D,h=d.volumeHaze;return {kind:h?.userData.kind,visible:h?.visible,count:h?.count,keys:h?.userData.keys,world:h?.userData.world,depth:h?.material.depthTest,write:h?.material.depthWrite,geometry:h?.geometry.type,time:h?.material.uniforms.hazeTime.value,calls:d.renderer.info.render.calls,quality:d.gpuQuality,player:[game.player.x,game.player.y,game.player.hp],scene:game.scene,renderMode:d.renderer.domElement.classList.contains('hidden')?'2d':'3d'};},
-  render(kind,enabled,quality=2){const d=delve3D;d.gpuQuality=quality;d3UpdateHazeVolumes(d,kind,zoneVisualBand(),game.viewWidth,game.viewHeight,enabled);d.renderer.render(d.scene,d.camera);return this.state();},
-  move(kind){game.camX=19;game.camY=14;render();return this.state();},
+  compare(kind){const d=delve3D;d.gpuQuality=2;originalRender();render=()=>{};d.renderer.shadowMap.needsUpdate=false;const before=this.render(kind,false);const after=this.render(kind,true);console.log('HAZE DRAW COUNTS',kind,before.calls,after.calls,after.count);return {before,after};},
+  render(kind,enabled,quality=2){const d=delve3D;d.gpuQuality=quality;d3UpdateHazeVolumes(d,kind,zoneVisualBand(),game.viewWidth,game.viewHeight,enabled);d.renderer.info.reset();d.renderer.render(d.scene,d.camera);return this.state();},
+  move(kind){game.camX=19;game.camY=14;originalRender();return this.state();},
   reduce(kind){const orig=reducedMotion;reducedMotion=()=>true;try{d3UpdateHazeVolumes(delve3D,kind,zoneVisualBand(),game.viewWidth,game.viewHeight,true);return this.state().time;}finally{reducedMotion=orig;}},
-  resetCamera(){game.camX=game.camY=0;render();}
+  resetCamera(){game.camX=game.camY=0;originalRender();}
  };
 }
 (async()=>{const rt=await createRuntime(),errors=[];try{
@@ -17,11 +19,11 @@ function fixture(){
  const call=(name,...args)=>p.evaluate(({name,args})=>__haze[name](...args),{name,args}),stats=[];
  for(let k=0;k<4;k++){
   await call('show',k);await p.waitForFunction(k=>__haze.ready(k),k,{timeout:120000});
-  const before=await call('render',k,false);assert.equal(before.renderMode,'3d');
-  if(k===0||k===2)await p.screenshot({path:rt.resultsDir+'/haze-before-'+k+'.png'});
-  const after=await call('render',k,true);assert.equal(after.kind,k);assert.ok(after.count<=3&&after.count>0,'Expected actual scene haze for biome '+k);
+  const {before,after}=await call('compare',k);assert.equal(before.renderMode,'3d');
+  if(k===0||k===2){await call('render',k,false);await p.screenshot({path:rt.resultsDir+'/haze-before-'+k+'.png'});await call('render',k,true);}
+  assert.equal(after.kind,k);assert.ok(after.count<=3&&after.count>0,'Expected actual scene haze for biome '+k);
   assert.equal(after.depth,true);assert.equal(after.write,false);assert.equal(after.geometry,'CylinderGeometry');
-  assert.deepEqual(after.player,before.player);assert.ok(after.calls-before.calls<=1&&after.calls-before.calls>=0,'Haze may add at most one draw');
+  assert.deepEqual(after.player,before.player);assert.ok(after.calls-before.calls<=1&&after.calls-before.calls>=0,'Haze may add at most one draw: '+JSON.stringify({k,before:before.calls,after:after.calls,count:after.count}));
   await p.screenshot({path:rt.resultsDir+'/haze-after-'+k+'.png'});
   if(k===0||k===2){const moved=await call('move',k),known=new Map(after.keys.map((x,i)=>[x,after.world[i]]));for(let i=0;i<moved.keys.length;i++)if(known.has(moved.keys[i]))assert.deepEqual(moved.world[i],known.get(moved.keys[i]));await call('resetCamera');}
   assert.equal(await call('reduce',k),0);const mid=await call('render',k,true,1);assert.ok(mid.count<=2);const low=await call('render',k,true,0);assert.equal(low.count,0);assert.equal(low.visible,false);stats.push({k,before:before.calls,after:after.calls,count:after.count});
