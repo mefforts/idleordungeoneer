@@ -128,7 +128,7 @@ for v,p,n in zip(m.vertices,base,norm):
   limbs+=abs(delta*protection)>.0004
  # Cool, basalt skin with warm furrows by the retained emissive fractures.
  # Preserve the actual hot core and keep the original tint in the seam.
- amount=delta*protection
+ amount=max(-.022,min(.022,delta*protection))
  if abs(amount)>1e-6:v.co=p+n*amount;anatomy+=1;maxMove=max(maxMove,abs(amount))
  warm=G(hd,.019,.025);lit=.16*up+.10*max(0.,n.y)+.10*sat(ridge)+.07*max(0.,delta/.024)
  cool=mix(v0,'#352b42',.36+.14*(1-up))
