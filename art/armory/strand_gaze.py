@@ -121,19 +121,34 @@ assert len(new)==6
 # Actual iris from the retained seated corneal geometry. Rich radial fiber
 # pigment in a darker limbal ring and brighter lower iris, maintaining
 # every vertex and expression weight and the established customizable hue.
-irisV=0
-for o in irises:
- m=o.data;p=m.color_attributes.get('Pigment');assert p
- lo=Vector(tuple(min(v.co[i] for v in m.vertices) for i in range(3)));hi=Vector(tuple(max(v.co[i] for v in m.vertices) for i in range(3)))
- c=(lo+hi)*.5;rx=(hi.x-lo.x)*.5;rz=(hi.z-lo.z)*.5
- for v in m.vertices:
-  x=(v.co.x-c.x)/rx;z=(v.co.z-c.z)/rz;r=sqrt(x*x+z*z);ang=atan2(z,x);old=tuple(p.data[v.index].color[:3])
-  if max(old)<.016:continue
-  band=S(.20,.40,r)*(1-S(.78,.99,r));fibers=(.5+.5*sin(27*ang+3.2*r+.3*sin(9*ang)))**1.7
-  lower=G(z,-.40,.36)*G(r,.61,.31);upper=G(z,.54,.36)*G(r,.59,.45);limb=S(.78,1.02,r)
-  factor=(.98+.25*band*fibers+.29*lower-.22*upper-.17*limb)
-  paint(p,v.index,[x*factor for x in old]);irisV+=1
- m.update()
+# The retained irises use a genuine packed, radially painted texture,
+# not vertex colors. Refine that existing image rather than replacing it.
+import numpy as np
+irisV=sum(len(o.data.vertices) for o in irises);irisMaps=0
+materials={m for o in irises for m in o.data.materials}
+assert len(materials)==1
+for material in materials:
+ nt=material.node_tree;bs=nt.nodes.get('Principled BSDF')
+ node=next(n for n in nt.nodes if n.type=='TEX_IMAGE' and n.image and n.outputs['Color'].is_linked)
+ original=node.image;w,h=original.size;assert w>=64 and h>=64,(original.name,w,h)
+ px=np.zeros(w*h*4,dtype=np.float32);original.pixels.foreach_get(px);px=px.reshape(h,w,4)
+ x,y=np.meshgrid(np.linspace(-1,1,w,dtype=np.float32),np.linspace(-1,1,h,dtype=np.float32))
+ r=np.sqrt(x*x+y*y);angle=np.arctan2(y,x)
+ def sm(a,b,v):
+  t=np.clip((v-a)/(b-a),0,1);return t*t*(3-2*t)
+ band=sm(.22,.43,r)*(1-sm(.77,.97,r))
+ fibers=(.5+.5*np.sin(31*angle+4.1*r+.38*np.sin(9*angle)))**1.7
+ lower=np.exp(-((y+.40)/.37)**2)*np.exp(-((r-.61)/.30)**2)
+ upper=np.exp(-((y-.54)/.38)**2)*np.exp(-((r-.59)/.46)**2)
+ factor=(.99+.15*band*fibers+.14*lower-.09*upper-.08*sm(.79,1.02,r))
+ # The original pupil, limbus and pigment colors are retained.
+ mask=sm(.03,.12,np.max(px[:,:,:3],axis=2))*sm(.18,.31,r)*(1-sm(.94,1.04,r))
+ new=px.copy();new[:,:,:3]=np.clip(px[:,:,:3]*(1+(factor-1)*mask)[:,:,None],0,1)
+ im=bpy.data.images.new('Oathbound • jade radial iris refined',width=w,height=h,alpha=True)
+ im.colorspace_settings.name=original.colorspace_settings.name
+ im.pixels.foreach_set(new.reshape(-1));im.update();im.pack();assert im.packed_file
+ node.image=im;irisMaps+=1
+ print('ORIGINAL IRIS MAP REFINED',original.name,w,h,int(np.count_nonzero(np.abs(new-px)>.001)),flush=True)
 # Subtle connected cheek and chin planes and painted lower orbital detail.
 # Keep the previously ray-fitted eye/mouth/ear geometry entirely untouched.
 m=head.data;p=m.color_attributes.get('Pigment');assert p
@@ -153,7 +168,8 @@ for v in m.vertices:
  rgb=[color[i]+(.015,.007,.002)[i]*cheek-(.024,.020,.012)[i]*under-(.016,.014,.008)[i]*ala-(.005,.012,.011)[i]*lip for i in range(3)]
  paint(p,v.index,rgb)
 m.update()
-assert irisV>80 and skinV>100 and maxSkin<.002
+print('FACE SHAPING',irisV,irisMaps,skinV,maxSkin,flush=True)
+assert irisV>80 and irisMaps==1 and skinV>100 and maxSkin<.002
 assert all(sig(o,False)==before[o.name] for o in targets)
 assert all(sig(bpy.data.objects[name])==v for name,v in other.items())
 assert all(b.matrix_local==rest[b.name] for b in rig.data.bones)
@@ -164,5 +180,5 @@ if oldact and getattr(oldact,'slots',None):rig.animation_data.action_slot=oldact
 scene.frame_set(oldframe)
 for t,m in tracks:t.mute=m
 bpy.context.view_layer.update()
-print('NATIVE STRAND GAZE AUDIT '+json.dumps(dict(locks=len(locks),shapedHairVertices=allMoves,totalHairVertices=totalHair,maxHairMotion=maxHair,newClosedStrands=len(new),irisPigmentVertices=irisV,connectedSkinVertices=skinV,maxSkinMotion=maxSkin,otherMeshesExact=len(other),originalWeightsUVTopologyExact=True,bones=len(rest),clips=len(clips))),flush=True)
+print('NATIVE STRAND GAZE AUDIT '+json.dumps(dict(locks=len(locks),shapedHairVertices=allMoves,totalHairVertices=totalHair,maxHairMotion=maxHair,newClosedStrands=len(new),irisNativeVertices=irisV,irisPigmentVertices=irisV,refinedIrisMaps=irisMaps,connectedSkinVertices=skinV,maxSkinMotion=maxSkin,otherMeshesExact=len(other),originalWeightsUVTopologyExact=True,bones=len(rest),clips=len(clips))),flush=True)
 bpy.ops.wm.save_as_mainfile(filepath=sys.argv[sys.argv.index('--')+1],compress=True)
