@@ -66,12 +66,12 @@ for k,o in target.items():
   high=smooth((base.z-1.85)/1.15)
   outer=smooth((abs(base.x)+.77*abs(base.y))/.91)
   hue=.5+.5*sin(base.x*5.2+base.y*3.5+base.z*3.7+i*.015)
-  c=mix('#313e33' if tw else '#243e36','#75834e' if tw else '#668451',.34+.36*high+.15*hue)
-  c=mix(c,'#bca367' if tw else '#9ab16f',.18+.21*outer*high*seed)
+  c=mix('#303a24' if tw else '#223824','#69733c' if tw else '#506e39',.31+.39*high+.15*hue)
+  c=mix(c,'#aa9251' if tw else '#84994e',.09+.20*outer*high*seed)
   if seed>.87:
-   c=mix(c,'#b68b45' if tw else '#a6a56c',(seed-.87)*4.1*(.40+.60*outer));warmN+=1
+   c=mix(c,'#ad7938' if tw else '#9a8b43',(seed-.87)*4.1*(.40+.60*outer));warmN+=1
   for j,f in enumerate((.76,.86,.98,.86,.88,1.10,.90,1.04,.94)):
-   pig.data[i+j].color=(*grade(c,f*(.90+.16*hue)),1)
+   pig.data[i+j].color=(*grade(c,f*(.84+.17*hue)),1)
  # Leaf UV is not a cylindrical seam. Author its exact lamina coordinates
  # for each native vertex so the small veins follow the real midrib.
  for l in m.loops:uv.data[l.index].uv=uvTemplate[l.vertex_index%9]
