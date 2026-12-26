@@ -18,7 +18,7 @@ for(const n of ['combat-3d','combat-models','combat-environment-3d','combat-scul
   const j=JSON.parse(bin.subarray(20,20+bin.readUInt32LE(12)));
   assert(j.images.every(im=>!im.uri&&Number.isInteger(im.bufferView)));assert(j.buffers.every(b=>!b.uri));
  }
- for(const name of ['foundry-basalt','foundry-brick','foundry-slag','foundry-iron','foundry-basalt-normal','foundry-brick-normal','foundry-slag-normal','foundry-iron-normal','crypt-stone','crypt-court','crypt-debris','crypt-trim','crypt-stone-normal','crypt-court-normal','crypt-debris-normal','crypt-trim-normal','grove-earth','grove-stone','grove-moss','grove-autumn','grove-earth-normal','grove-stone-normal','grove-moss-normal','grove-autumn-normal']){const bytes=Buffer.from(payload[name],'base64');assert.deepEqual(bytes,fs.readFileSync('assets/sculpture/'+name+'.jpg'));assert.equal(bytes.readUInt16BE(0),0xffd8);}
+ for(const name of ['rift-slate','rift-observatory','rift-shards','rift-inlay','rift-slate-normal','rift-observatory-normal','rift-shards-normal','rift-inlay-normal','foundry-basalt','foundry-brick','foundry-slag','foundry-iron','foundry-basalt-normal','foundry-brick-normal','foundry-slag-normal','foundry-iron-normal','crypt-stone','crypt-court','crypt-debris','crypt-trim','crypt-stone-normal','crypt-court-normal','crypt-debris-normal','crypt-trim-normal','grove-earth','grove-stone','grove-moss','grove-autumn','grove-earth-normal','grove-stone-normal','grove-moss-normal','grove-autumn-normal']){const bytes=Buffer.from(payload[name],'base64');assert.deepEqual(bytes,fs.readFileSync('assets/sculpture/'+name+'.jpg'));assert.equal(bytes.readUInt16BE(0),0xffd8);}
  for(const key of Object.keys(manifest)){await vm.runInContext('d3SculptureRequest('+JSON.stringify(key)+')',env);assert.equal(vm.runInContext('D3_SCULPTURE_ASSETS.'+key+'.state',env),'ready',vm.runInContext('D3_SCULPTURE_ASSETS.'+key+'.error',env));}
  const result=vm.runInContext(`
  delve3D={geo:d3Geometries(),mats:new Map(),models:new Map(),shadowMat:new THREE.MeshBasicMaterial()};
@@ -116,7 +116,7 @@ for(const n of ['combat-3d','combat-models','combat-environment-3d','combat-scul
   for(const k of ['height','width','depth'])assert(hd.userData[k]===classic.userData[k],'footprint changed');
   hd.updateMatrixWorld(true);const b=new THREE.Box3().setFromObject(hd);assert(b.min.toArray().concat(b.max.toArray()).every(Number.isFinite),'invalid landmark');
   const high=active(hd);
-  if([0,1,2,3].includes(+kind)){const mod=D3_SCULPTURE_ASSETS[+kind===0?'grove':+kind===1?'foundry':'landmarks'].modules.get(indices[index]);assert(mod.object.position.length()<.001,'landmark accidentally exported in gallery coordinates '+indices[index]);const u=hd.userData;assert(u.near.length>0&&u.near.length===u.far.length,'missing landmark distance mesh');u.near.forEach(o=>o.visible=false);u.far.forEach(o=>o.visible=true);const low=active(hd);assert(low.tris<high.tris*.65,'invalid landmark LOD budget '+u.sculptureLandmark);landmarks.push({name:u.sculptureLandmark,high,low});}
+  if([0,1,2,3].includes(+kind)){const mod=D3_SCULPTURE_ASSETS[+kind===0?'grove':+kind===1?'foundry':+kind===3?'rift':'landmarks'].modules.get(indices[index]);assert(mod.object.position.length()<.001,'landmark accidentally exported in gallery coordinates '+indices[index]);const u=hd.userData;assert(u.near.length>0&&u.near.length===u.far.length,'missing landmark distance mesh');u.near.forEach(o=>o.visible=false);u.far.forEach(o=>o.visible=true);const low=active(hd);assert(low.tris<high.tris*.65,'invalid landmark LOD budget '+u.sculptureLandmark);landmarks.push({name:u.sculptureLandmark,high,low});}
   else landmarks.push({name:hd.userData.sculptureLandmark,...high});
  }
 
@@ -136,6 +136,11 @@ for(const n of ['combat-3d','combat-models','combat-environment-3d','combat-scul
   const m=d3SculptureFoundryCover(i);assert(m.userData.foundryCover==='foundry_cover_'+i,'foundry cover missing');
   m.updateMatrixWorld(true);const b=new THREE.Box3().setFromObject(m);assert(b.min.y>=-.01&&b.max.y<15,'foundry low cover too tall');
   const n=active(m);assert(n.tris>=50&&n.tris<600,'foundry cover triangles '+n.tris);cover.push({name:m.userData.foundryCover,...n});
+ }
+ for(let i=0;i<D3_RIFT_COVER_SIZES.length;i++){
+  const m=d3SculptureRiftCover(i);assert(m.userData.riftCover==='rift_cover_'+i,'rift cover missing');
+  m.updateMatrixWorld(true);const b=new THREE.Box3().setFromObject(m);assert(b.min.y>=-.01&&b.max.y<15,'rift low cover too tall');
+  const n=active(m);assert(n.tris>=50&&n.tris<600,'rift cover triangles '+n.tris);cover.push({name:m.userData.riftCover,...n});
  }
  const forest=[];
  for(let i=0;i<6;i++){

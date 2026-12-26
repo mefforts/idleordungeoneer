@@ -52,7 +52,22 @@ const result=vm.runInContext(`
   foundry.push({...tally,variants:[...tally.variants]});
  }
  if(foundry[2].iron<=foundry[1].iron||foundry[1].iron<=foundry[0].iron)throw Error('foundry depth differentiation');
- ({totals,crypt,foundry,viewProjection:DELVE_3D_Z*Math.sin(DELVE_3D_ELEVATION)})
+ const rift=[];
+ for(let stage=1;stage<=3;stage++){
+  const tally={slate:0,paved:0,shards:0,inlay:0,placements:0,gallery:0,variants:new Set()};
+  for(let x=-20;x<=20;x++)for(let y=-20;y<=20;y++){
+   const f=d3RiftTerrain(x*17,y*23,stage),keys=['slate','paved','shards','inlay'];
+   if(Math.abs(keys.reduce((sum,key)=>sum+f[key],0)-1)>1e-9||keys.some(key=>f[key]<0||f[key]>1))throw Error('rift material partition');
+   for(const key of keys)tally[key]+=f[key];
+   const a=d3RiftCoverPatch(x,y,stage),b=d3RiftCoverPatch(x,y,stage);
+   if(JSON.stringify(a)!==JSON.stringify(b))throw Error('unstable rift cover');
+   if(a){tally.placements++;tally.variants.add(a.variant);if(a.edge<.35){tally.gallery++;if(a.variant!==0&&a.variant!==4)throw Error('tall rift gallery cover');}if(Math.hypot(a.wx,a.wy)<111)throw Error('blocked rift spawn');}
+  }
+  if(tally.variants.size!==6||tally.gallery>tally.placements*.28)throw Error('rift side field cover distribution');
+  rift.push({...tally,variants:[...tally.variants]});
+ }
+ if(rift[2].paved<=rift[1].paved||rift[1].paved<=rift[0].paved||rift[2].inlay<=rift[0].inlay)throw Error('rift depth differentiation');
+ ({totals,crypt,foundry,rift,viewProjection:DELVE_3D_Z*Math.sin(DELVE_3D_ELEVATION)})
 `,env);
 assert.ok(Math.abs(result.viewProjection-1)<1e-12);
 for(const s of result.totals){assert.ok(s.path>250&&s.bank>400);assert.ok(s.placement>450&&s.placement<1800);assert.ok(s.trailPlacement<s.placement*.12);assert.ok(s.fern>100&&s.types.length>=5);}

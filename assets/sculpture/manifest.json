@@ -297,5 +297,29 @@
         "TEXCOORD": 6.103515625e-05
       }
     }
+  },
+  "rift": {
+    "sourceSha256": "a5b905bca912683442551a25dafd7080b0a0ebcb716af3a681bfe39c0cc0bb4c",
+    "sha256": "bdb70aef129dda6cdba7cec641e62bc2d5564ce3a28f2488c39efcb9fc3e8cd2",
+    "bytes": 5328158,
+    "glbBytes": 14419612,
+    "images": 36,
+    "clips": [],
+    "triangles": 147962,
+    "precision": {
+      "fixedGrid": {
+        "POSITION": 16384,
+        "NORMAL": 2048,
+        "TANGENT": 2048,
+        "TEXCOORD": 8192
+      },
+      "scalarCount": 1938440,
+      "maxError": {
+        "POSITION": 3.0517578125e-05,
+        "NORMAL": 0.000244140625,
+        "TANGENT": 0.0,
+        "TEXCOORD": 6.103515625e-05
+      }
+    }
   }
 }
