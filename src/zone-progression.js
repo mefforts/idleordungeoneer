@@ -100,7 +100,7 @@ function refinementForTarget(id,target=zoneBalance().dps){
  return null;
 }
 
-function skillMenuState(){return JSON.stringify([workshopTier,workshopGroup,workshopView,styleBench,recipeCategory,data.floor,data.cleared,data.weaponType,data.equipmentVersion,data.ownedArmor,data.equippedArmor,data.styles,data.tools,data.toolRefinements,data.trinketRefinements,data.specificVouchers,data.stationLevels,data.stationCredits,data.stationSaved,data.workshopPaths,data.craftGoal,data.idleJobs,data.idleNoticeSlots,game.pendingIdleSkill,...Object.keys(RESOURCE_LABEL).map(k=>data[k]),...Object.values(DISCIPLINES).map(d=>data[d.xp])]);}
+function skillMenuState(){return JSON.stringify([workshopTier,workshopGroup,workshopView,styleBench,recipeCategory,data.floor,data.cleared,data.weaponType,data.equipmentVersion,data.ownedArmor,data.equippedArmor,data.styles,data.tools,data.toolRefinements,data.trinketRefinements,data.specificVouchers,data.stationLevels,data.stationCredits,data.stationSaved,data.workshopPaths,data.weaponForms,data.craftGoal,data.idleJobs,data.idleNoticeSlots,game.pendingIdleSkill,...Object.keys(RESOURCE_LABEL).map(k=>data[k]),...Object.values(DISCIPLINES).map(d=>data[d.xp])]);}
 
 function enterActivity(key){
  if(!SKILLS[key])return false;if(!canUseSkill(key)){toast('Activity locked',skillLockReason(key));return false;}
@@ -180,7 +180,7 @@ function attack(){
   }
  }else{
   p.attackPose=.38;
-  const maxHits=(data.weaponType==='greatsword'?4:data.weaponType==='polearm'?3:1)+waveRank('cleave'),cone=data.weaponType==='greatsword'?1.65:data.weaponType==='polearm'?.68:1.05;let hits=0;
+  const form=weaponForm(),maxHits=Math.max(1,(data.weaponType==='greatsword'?4:data.weaponType==='polearm'?3:1)+waveRank('cleave')+form.hits),cone=(data.weaponType==='greatsword'?1.65:data.weaponType==='polearm'?.68:1.05)*form.cone;let hits=0;
   for(const t of targets){if(hits>=maxHits)break;const a=Math.atan2(t.point.y-p.y,t.point.x-p.x),delta=Math.atan2(Math.sin(a-angle),Math.cos(a-angle));if(Math.abs(delta)>cone)continue;dealDamage(t.e,damage*(hits?.84:1),p.x,p.y);hits++;}
   game.swings.push({x:p.x,y:p.y,angle,reach:reach*.94,cone,life:.22,max:.22,style:data.weaponType});burst(p.x+Math.cos(angle)*reach*.48,p.y+Math.sin(angle)*reach*.48,3,'#f8d7a0');
  }
