@@ -41,7 +41,7 @@ jobs:
           import json
           from pathlib import Path
           a=json.loads(next(l.split('NATIVE STRAND GAZE AUDIT ',1)[1] for l in Path('/tmp/strand-gaze.log').read_text().splitlines() if 'NATIVE STRAND GAZE AUDIT ' in l))
-          assert a['originalWeightsUVTopologyExact'] and a['bones']==213 and a['newClosedStrands']==6 and a['locks']==42 and a['irisPigmentVertices']>80 and a['clips']==21
+          assert a['refinedIrisMaps']==1 and a['originalWeightsUVTopologyExact'] and a['bones']==213 and a['newClosedStrands']==6 and a['locks']==42 and a['irisPigmentVertices']>80 and a['clips']==21
           e=json.loads(next(l.split('VISAGE ACTUAL DEFORM ',1)[1] for l in Path('/tmp/visage.log').read_text().splitlines() if 'VISAGE ACTUAL DEFORM ' in l));assert all(e['face.eye.'+s]['ratio']<.15 for s in ('L','R'))
           a['expressionAudit']=e
           assert len(list(Path('art/armory/review-strand-gaze/before').glob('*.jpg')))==6
