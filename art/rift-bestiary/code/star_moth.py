@@ -22,9 +22,14 @@ def moth():
   paint=lambda p,a,t,g:grade(mix('#262c4a','#6c668e',.33+.34*cos(t*17)**2+.10*sin(a*3)),.68+.30*(1-g)))
  skin=path('continuous forebody head',[(0,-.12,.85),(0,-.23,.91),(0,-.30,.96),(0,-.36,.92)],[.085,.142,.137,.057],[.079,.139,.12,.065],SKIN(),SLATE,'head',steps=43,n=34,normal=(0,0,1),relief=.036)
  face=[(-.132,-.333,.992),(-.06,-.36,1.029),(0,-.37,1.036),(.06,-.36,1.029),(.132,-.333,.992),(.113,-.361,.882),(0,-.394,.85),(-.113,-.361,.882)]
- mask=fitted_mask('seated moonstone moth facial mask',skin,face,'head',base='#8197b6',edge='#b2c6d0',depth=.015,mat=PORCELAIN())
+ mask=fitted_mask('dark partial chitin moth orbital carapace',skin,[(-.132,-.333,.992),(-.061,-.36,1.030),(0,-.37,1.016),(.060,-.36,1.030),(.132,-.333,.992),(.113,-.361,.909),(0,-.394,.895),(-.113,-.361,.909)],'head',base='#4d455f',edge='#7f6981',depth=.009,mat=CHITIN())
  for s,k in [(-1,'L'),(1,'R')]:
-  eye('moth optic '+k,(s*.064,-.388,.957),.052,.041,'head',-s*.08,TEAL,skin=mask)
+  eye('moth optic '+k,(s*.067,-.388,.956),.058,.043,'head',-s*.16,'#e7c394',skin=mask,sclera_colors=('#665a75','#302b4e'),iris_width=.76)
+  for j in range(4):
+   # Distinct swept scales form the collar ruff, each with a natural
+   # gradual taper; no repeated detached spheres around the neck.
+   x=s*(.06+.038*j);z=.87-.035*j
+   leaf('swept moonmoth neck scale '+k+str(j),(x,-.17,z),(s*(.20+.023*j),-.12+.018*j,z-.10-.019*j),.038-j*.002,MEMBRANE(),'#a28b9b' if j%2==0 else '#756987','body',bend=(s*.018,-.015,.012),normal=(s*.3,-.8,.5),lobe=0,step=20,n=12,thickness=.009)
   a=(s*.085,-.25,1.004);b=(s*.15,-.23,1.14);c=(s*.22,-.17,1.24);d=(s*.26,-.12,1.36)
   path('curved antenna cartilage '+k,[a,b,c,d],[.020,.016,.011,.002],[.017,.014,.010,.002],CHITIN(),BLUE,'antenna'+k,steps=37,n=16,relief=.04)
   shard('star antenna tip '+k,(s*.238,-.147,1.30),(s*.271,-.112,1.397),.023,.017,'antenna'+k,VIO if s<0 else TEAL,seed=3+s)
