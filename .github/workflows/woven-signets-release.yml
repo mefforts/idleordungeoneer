@@ -1,0 +1,190 @@
+name: Woven Signets staged release
+on:
+  push:
+    branches: [release-studio-12-16-1]
+    paths: ['.github/workflows/woven-signets-release.yml']
+permissions:
+  contents: write
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 38
+    outputs:
+      sha: ${{ steps.publish.outputs.sha }}
+      html_sha: ${{ steps.publish.outputs.html_sha }}
+      zip_sha: ${{ steps.publish.outputs.zip_sha }}
+    steps:
+      - uses: actions/checkout@v4
+        with: {fetch-depth: 0}
+      - uses: actions/setup-node@v4
+        with: {node-version: '22'}
+      - uses: actions/setup-python@v5
+        with: {python-version: '3.12'}
+      - name: Apply only the reviewed art, atmosphere and lossless packing changes to Tactical Instinct
+        run: |
+          git checkout --detach b3597e3836228044fc72a47c4cf72e600baa4fb4
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git cherry-pick --no-commit dcba981ab167e9bd5ffbec4693fc50553d2f7035 62971d1e8875ad9cad28d63da1abdd9577ac3162 4d4c38070f4819607eda8874cd501aeff21f0659 ba0db0b621f99a66d0020023ca63e8771511c5b4 ff5c01bae2c22d1ee06bc1642e251b234b9658db 88dae691503e24c0688ca2c2242cc4ad9e084cf3
+          git cherry-pick --no-commit 6097a44080a6b204bc4d9669f0e6d5e29c24e88f 2d4cf57b8458410fdfe0d99c859f7865a3ab3b03 4e4a3540c75045827e817c8b09b899098eda83f9
+          git cherry-pick --no-commit 4adc6631833de5df2e725525c541d87820dcc4b6 0e5698eeaa9e0b0dd4be0a27394add40487bcf37 5e7ea49f914425d322789f99eb19c155072202c2 bc834855220116ccd1041462ebcf22b1cb4760 9773bc5ff6903bd3f43cc4a41a083d222814ec2f 99947f932a0308f83d9a0767ef879de76b1f91c6 e14fcb196e98f3ee96e24c7eebe7938f69a626d1
+      - name: Install native Blender and packing dependencies
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y blender python3-numpy
+          pip install numpy Pillow
+          npm ci
+      - name: Sculpt and validate native model, then export both authored geometry tiers
+        run: |
+          blender -b art/armory/native/Oathbound-Armory.blend -t 4 --python-exit-code 1 -P art/armory/plate_refine.py -- /tmp/armory-plate.blend
+          blender -b /tmp/armory-plate.blend -t 4 --python-exit-code 1 -P art/armory/tailoring_refine.py -- /tmp/armory-tailored.blend
+          blender -b /tmp/armory-tailored.blend -t 4 --python-exit-code 1 -P art/armory/validate_tailoring.py
+          blender -b /tmp/armory-tailored.blend -t 4 --python-exit-code 1 -P art/armory/finalize_native.py -- art/armory/native/Oathbound-Armory.blend
+          blender -b art/armory/native/Oathbound-Armory.blend -t 4 --python-exit-code 1 -P art/armory/export_armory.py -- /tmp/hero.glb
+          blender -b art/armory/native/Oathbound-Armory.blend -t 4 --python-exit-code 1 -P art/armory/export_armory.py -- /tmp/heroCombat.glb --combat
+          python scripts/pack-sculpture.py --add hero /tmp/hero.glb heroCombat /tmp/heroCombat.glb
+          python scripts/compact-sculpture.py hero heroCombat
+          python scripts/pack-sculpture-streams.py hero heroCombat
+          python scripts/share-sculpture-images.py
+      - name: Version and document the reviewed incremental release
+        run: |
+          npm version 12.16.1 --no-git-tag-version --ignore-scripts
+          python - <<'PY'
+          from pathlib import Path
+          import json
+          p=Path('README.md');s=p.read_text()
+          before='**Current build: 12.16.0 Blackglass — Tactical Instinct.**'
+          assert s.count(before)==1
+          s=s.replace(before,'**Current build: 12.16.1 Blackglass — Woven Signets.**')
+          marker='**Tactical Instinct:**'
+          note='**Woven Signets:** The three native wardrobes now have individually fitted closed shoulder shells with true layered leather or metal lames, revised chest relief, more tapered helmets and fitted hair. Each cape gains original raised embroidery using actual mesh surfaces and the original skeletal cloth controls. Woodland leaves, foundry ash, crypt dust and Rift fragments are world-anchored, quality-bounded atmospheric details. A shared image dictionary restores byte-identical textures across catalogs without changing the decoded geometry or material pixels. Existing combat rules, equipment slots and saves are preserved.\n\n'
+          assert s.count(marker)==1;p.write_text(s.replace(marker,note+marker))
+          p=Path('art/armory/README.md')
+          p.write_text(p.read_text()+'''
+          ## Woven Signets (12.16.1)
+
+          From the previous 12.16.0 native master, the incremental studio pass is:
+
+          ```sh
+          blender -b PREVIOUS-Oathbound-Armory.blend -P plate_refine.py -- plate.blend
+          blender -b plate.blend -P tailoring_refine.py -- tailored.blend
+          blender -b tailored.blend -P validate_tailoring.py
+          blender -b tailored.blend -P finalize_native.py -- native/Oathbound-Armory.blend
+          blender -b native/Oathbound-Armory.blend -P export_armory.py -- hero.glb
+          blender -b native/Oathbound-Armory.blend -P export_armory.py -- heroCombat.glb --combat
+          ```
+
+          Conforming breastplate relief is ray-fitted to the original connected cuirass. Closed, layered pauldrons retain the original upper-arm bones; the cloaks have actual raised thread meshes with UV-sampled positions and normalized original cloth weights. Native pose checks measure the thread-to-cloth distance against the evaluated cape in eighteen locomotion and weapon poses. The full inspection export preserves additional embroidery geometry while the combat export keeps its original slot and frame-budget strategy.
+          '''.replace('\n          ','\n'))
+          p=Path('SCULPTURE_ART.md')
+          p.write_text(p.read_text()+'''
+          ## Woven Signets
+
+          This incremental art pass refines the existing three wardrobes rather than adding equipment tiers. All three cloaks carry distinct sculpted and weighted embroidery; the existing 39 slots, 21 hero clips, cloth controls, facial controls and game-facing rig remain. The world atmosphere uses world-locked fragments, reduced-motion sampling and one bounded transparent point draw per biome. Shared image packing (BGL3) removes byte-identical image spans from wrapped BGL2 catalogs and restores them on demand from a single dictionary; every restored GLB is checked against its original SHA-256. The authoring-resolution meshes and layered material maps are preserved. Mobile browser viewport validation is not equivalent to physical-device profiling.
+          '''.replace('\n          ','\n'))
+          p=Path('tests/zone-depths.cjs');s=p.read_text()
+          before="await p.route(runtime.baseURL+'/**',route=>route.fulfill({contentType:'text/html; charset=utf-8',body:html}));"
+          assert s.count(before)==1;p.write_text(s.replace(before,'runtime.serveHTML(html);'))
+          p=Path('package.json');data=json.loads(p.read_text())
+          data['scripts']['test']+=' && node tests/shared-sculpture-images.cjs && node tests/living-atmosphere.cjs'
+          p.write_text(json.dumps(data,indent=2)+'\n')
+          PY
+      - name: Build and verify exact standalone archive, geometry, progression and budget
+        run: |
+          npm run build
+          python scripts/package-release.py
+          unzip -t downloads/Idle_or_Dungeoneer_Latest.zip
+          NODE_OPTIONS=--max-old-space-size=4096 node tests/shared-sculpture-images.cjs
+          NODE_OPTIONS=--max-old-space-size=4096 node tests/3d-sculpture.cjs
+          node tests/living-atmosphere.cjs
+          node tests/3d-render-budget.cjs
+          node tests/environment-composition.cjs
+          node tests/auto-tactics.cjs
+          npm run check:balance
+      - name: Stage intended project files only and publish exact candidate
+        id: publish
+        run: |
+          git add README.md SCULPTURE_ART.md package.json package-lock.json index.html downloads/Idle_or_Dungeoneer_Latest.zip
+          git add art/armory/{README.md,plate_refine.py,tailoring_refine.py,validate_tailoring.py,contact_sheet.py,export_armory.py,native/Oathbound-Armory.blend}
+          git add src/combat-sculpture.js src/combat-environment-3d.js scripts/{sync-systems.cjs,share-sculpture-images.py,compact-sculpture.py,pack-sculpture-streams.py}
+          git add tests/{shared-sculpture-images.cjs,living-atmosphere.cjs,zone-depths.cjs}
+          git add assets/sculpture/{hero,heroCombat,regent,landmarks,foundry,rift,forest,cryptCreatures,grove,guardians,understory}.glb.gz assets/sculpture/{shared-images.bin,manifest.json}
+          git diff --cached --check
+          git diff --cached --stat
+          python - <<'PY'
+          import os,subprocess
+          paths=subprocess.check_output(['git','diff','--cached','--name-only','-z']).decode().split('\0')
+          for path in filter(None,paths):
+              assert os.path.isfile(path) and os.path.getsize(path)<100_000_000,path
+              assert not any(x in path.lower() for x in ['.env','credential','secret','private','save-export','diagnostic']),path
+          PY
+          if git diff --cached --name-only | grep -E '(^|/)\.github/'; then exit 1; fi
+          git commit -m "Blackglass 12.16.1 Woven Signets — refined wardrobe and shared textures"
+          sha=$(git rev-parse HEAD)
+          git push origin "${sha}:refs/heads/woven-signets-candidate-${{ github.run_number }}"
+          echo "sha=$sha" >> "$GITHUB_OUTPUT"
+          echo "html_sha=$(sha256sum index.html | cut -d' ' -f1)" >> "$GITHUB_OUTPUT"
+          echo "zip_sha=$(sha256sum downloads/Idle_or_Dungeoneer_Latest.zip | cut -d' ' -f1)" >> "$GITHUB_OUTPUT"
+  browser:
+    needs: build
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with: {ref: "${{ needs.build.outputs.sha }}"}
+      - uses: actions/setup-node@v4
+        with: {node-version: '22'}
+      - run: npm ci
+      - run: npx playwright install --with-deps chromium
+      - name: Real WebGL and phone viewport
+        run: |
+          echo '${{ needs.build.outputs.html_sha }}  index.html' | sha256sum -c -
+          export CHROMIUM_PATH="$(node -p "require('playwright').chromium.executablePath()")"
+          NODE_OPTIONS=--max-old-space-size=4096 node tests/3d-sculpture-browser.cjs
+          NODE_OPTIONS=--max-old-space-size=4096 node tests/3d-wardrobe.cjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: signets-browser-review
+          path: test-results/*.png
+          if-no-files-found: ignore
+      - name: Publish four actual browser screenshots for review, not as the release
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          mkdir -p art/armory/studio-review-browser
+          cp test-results/{blackglass-adventurer,blackglass-inspection,blackglass-overgrowth,blackglass-crypt}.png art/armory/studio-review-browser/
+          git add art/armory/studio-review-browser/{blackglass-adventurer,blackglass-inspection,blackglass-overgrowth,blackglass-crypt}.png
+          git diff --cached --check
+          git commit -m "Actual Woven Signets browser review"
+          git push origin HEAD:refs/heads/woven-signets-browser-review-${{ github.run_number }}
+  gameplay:
+    needs: build
+    runs-on: ubuntu-latest
+    timeout-minutes: 18
+    steps:
+      - uses: actions/checkout@v4
+        with: {ref: "${{ needs.build.outputs.sha }}"}
+      - uses: actions/setup-node@v4
+        with: {node-version: '22'}
+      - run: npm ci
+      - run: npx playwright install --with-deps chromium
+      - name: Verify actual auto combat, migration, depth and touch controls separately
+        run: |
+          echo '${{ needs.build.outputs.zip_sha }}  downloads/Idle_or_Dungeoneer_Latest.zip' | sha256sum -c -
+          export CHROMIUM_PATH="$(node -p "require('playwright').chromium.executablePath()")"
+          NODE_OPTIONS=--max-old-space-size=4096 node tests/auto-battle.cjs
+          NODE_OPTIONS=--max-old-space-size=4096 node tests/zone-depths.cjs
+          NODE_OPTIONS=--max-old-space-size=4096 node tests/gestures.cjs
+  ready:
+    needs: [build,browser,gameplay]
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with: {ref: "${{ needs.build.outputs.sha }}"}
+      - name: Expose only the validated immutable release candidate
+        run: |
+          echo '${{ needs.build.outputs.html_sha }}  index.html' | sha256sum -c -
+          echo '${{ needs.build.outputs.zip_sha }}  downloads/Idle_or_Dungeoneer_Latest.zip' | sha256sum -c -
+          unzip -t downloads/Idle_or_Dungeoneer_Latest.zip
+          git push origin "${{ needs.build.outputs.sha }}:refs/heads/woven-signets-ready-${{ github.run_number }}"
