@@ -2,7 +2,9 @@
 
 **[Play in your browser](https://mefforts.github.io/idleordungeoneer/)** · **[Download the latest ZIP](https://github.com/mefforts/idleordungeoneer/raw/refs/heads/main/downloads/Idle_or_Dungeoneer_Latest.zip)**
 
-**Current build: 12.16.3 Blackglass — Living Visages.** A standalone fantasy RPG about delving, gathering and crafting. Extract the ZIP and open `index.html` in a modern browser. The game, artwork and environments are embedded; the download needs no installation or internet connection.
+**Current build: 12.16.4 Blackglass — Amber & Ivory.** A standalone fantasy RPG about delving, gathering and crafting. Extract the ZIP and open `index.html` in a modern browser. The game, artwork and environments are embedded; the download needs no installation or internet connection.
+
+**Amber & Ivory:** The twelve existing woodland and Crypt creatures have individually refined material palettes and facial details. The Bramble Hound has a more tapered muzzle and angular eyes, the beetle and crawler use distinct shell coloration, and the spirits carry fitted funerary mask inlays and actual weighted shroud stitching. The Thrall and Scarab have surface-fitted burial relic details. Native near-detail and mobile-distance meshes retain their original triangle budgets and three clips. Creature locomotion now derives its visual cadence from actual displacement, settles when blocked, and blends into attacks and hits on near native rigs. No hitboxes, attack timers, enemy statistics or save progression change.
 
 **Living Visages:** The adventurer has a more fitted eye opening, refined skin and hair pigment, a moderated nasal profile and four newly sculpted helmet cheek panels with fitted metal relief. Existing eye, brow and mouth controls remain independently posed. Encountering ordinary monsters now discovers individual creature entries in the Codex; sixteen existing native models can be inspected in a separate rotating gallery, with selectable native animation poses and zoom. The collection reflects actual encounters instead of retroactively unlocking all creatures. Existing combat rules and equipment slots are unchanged.
 

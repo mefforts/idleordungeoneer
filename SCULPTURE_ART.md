@@ -84,3 +84,7 @@ The original packed Overgrowth-Guardians master is refined without rebuilding ri
 ## Living Visages
 
 The hero face refinement is applied to connected native skin, eye, iris, lash and mouth surfaces; the existing two eye pivots are aligned to the new openings. Cheek plates are reshaped and fitted with individually ray-cast solid metal applique, on the original head rig. The forty-two ordinary creature entries are linked to their encounter appearances; sixteen native creatures have a discovered-only inspection view reusing the existing renderer and independent near-rig pose selection. Browser inspection does not create a new continuous WebGL context, and closes and disposes its temporary image and material resources. Native face deformations are checked directly on evaluated mesh vertices.
+
+## Amber & Ivory
+
+The original six forest and six crypt native masters receive character-specific material treatment, coherent facial reshaping on the Bramble Hound, fitted metal mask ornamentation, weighted shroud stitching, and two further fitted relic details. The new surface geometry follows the original bind meshes, and the armor and elytra relief use barycentric interpolated skin weights. Original action names and near/far core budgets remain. The visual locomotion state belongs to each cloned rig, uses actual world displacement, and resets on rewind, pause or reduced motion; near rigs blend the actual original clips while low-quality and far rigs use direct pose sampling. Attack timing and game state remain independent of presentation.
