@@ -41,9 +41,9 @@ def crawler():
       v=iy/ny
       for ix in range(nx+1):
        u=ix/nx;t=t0+(t1-t0)*v+.015*sin(pi*u)*(2*v-1);a=s*(a0+(a1-a0)*u+.035*sin(v*4+j))
-       bev=clamp(min(u,1-u,v,1-v)*7);ridge=.042*max(0,1-abs(2*u-1)-.59*abs(2*v-1));q=surf(t,a,(-.010 if back else .008+.025*bev+ridge))
-       V.append(q);UV.append((u,v));base=('#465674','#63748e','#485777','#566080','#40516d')[j];paint=mix(base,BLUE,.39*gauss(u,.12,.18)+.15*gauss(v,.85,.14))
-       C.append(grade(paint,(.57 if back else .69+.30*bev+.20*gauss(u,.38,.23)+.09*sin(v*15+u*7))))
+       bev=clamp(min(u,1-u,v,1-v)*7);ridge=.062*max(0,1-abs(2*u-1)-.64*abs(2*v-1));q=surf(t,a,(-.010 if back else .008+.025*bev+ridge))
+       V.append(q);UV.append((u,v));base=('#35435d','#596986','#394966','#4b5570','#344359')[j];paint=mix(base,BLUE,.39*gauss(u,.12,.18)+.15*gauss(v,.85,.14))
+       C.append(grade(paint,(.57 if back else .54+.40*bev+.24*gauss(u,.38,.23)+.07*sin(v*15+u*7))))
     n=(nx+1)*(ny+1)
     for back in (False,True):
      for iy in range(ny):
@@ -65,10 +65,11 @@ def crawler():
   if j==1 or j==4:
    p=Vector(root);q=Vector(tip);filament('contained quartz seam '+str(j),[p+Vector((0,-.04,0)),p.lerp(q,.44)+Vector((0,-.064,0)),p.lerp(q,.80)+Vector((0,-.018,0))],.009,'body',TEAL,LUMEN())
  head=path('fitted continuous crawler head',[(0,-.23,.28),(0,-.36,.30),(0,-.44,.25),(0,-.49,.22)],[.105,.181,.143,.057],[.09,.133,.101,.045],SKIN(),SLATE,'head',steps=43,n=38,normal=(0,0,1),relief=.04)
+ mask=fitted_mask('seated single carved crawler frontal chitin',head,[(-.145,-.42,.357),(-.09,-.46,.393),(0,-.46,.366),(.09,-.46,.393),(.145,-.42,.357),(.132,-.46,.250),(.058,-.49,.216),(0,-.49,.229),(-.058,-.49,.216),(-.132,-.46,.250)],'head',base='#4b607f',edge='#829ab3',depth=.024,mat=CHITIN())
  for s,k in [(-1,'L'),(1,'R')]:
   plate('carved anterior armored cheek '+k,[(s*.03,-.41,.401),(s*.12,-.38,.421),(s*.174,-.42,.343),(s*.149,-.475,.266),(s*.063,-.493,.234),(s*.033,-.46,.31)],(s*.35,-.6,.55),'head',base='#526988',edge=BLUE,depth=.027)
-  eye('crawler '+k,(s*.106,-.488,.325),.049,.041,'head',s*.18,TEAL)
-  filament('insect optic brow '+k,[(s*.054,-.493,.36),(s*.107,-.50,.384),(s*.157,-.466,.369)],.010,'head','#304662',CHITIN())
+  eye('crawler '+k,(s*.089,-.488,.324),.052,.030,'head',s*.23,TEAL,skin=mask,predatory=True)
+  face_curve('insect optic brow '+k,mask,[(s*.038,-.493,.354),(s*.088,-.50,.369),(s*.138,-.466,.359)],.006,'head','#304662',CHITIN())
   a,b,c=claws[k][1:];n='arm'+k;p='claw'+k
   path('flexing claw upper arm '+k,[a,Vector(a).lerp(Vector(b),.45),b],[.075,.079,.060],[.065,.068,.051],SKIN(),SLATE,n,steps=28,n=22,relief=.04)
   plate('carved blade outer claw '+k,[(s*.23,-.48,.28),(s*.36,-.52,.30),(s*.38,-.63,.244),(s*.29,-.74,.20),(s*.19,-.77,.19),(s*.245,-.66,.226),(s*.26,-.57,.26)],(s*.3,-.15,.8),p,base='#63778f',edge=BLUE,depth=.045)
@@ -114,24 +115,18 @@ def hound():
  for s,k in [(-1,'L'),(1,'R')]:
   skin_path('defined scapular muscles '+k,[(s*.075,-.43,.72),(s*.17,-.32,.70),(s*.22,-.26,.55),(s*.16,-.34,.37)],[.061,.089,.083,.045],[.051,.079,.074,.042],'body',42,31,(s*.7,0,.5))
   skin_path('hind leg muscular haunch '+k,[(s*.065,.29,.55),(s*.16,.45,.60),(s*.195,.46,.43),(s*.13,.31,.31)],[.058,.101,.094,.051],[.050,.085,.076,.042],'body',42,31,(s*.7,0,.5))
-  leaf('pointed sculpted outer auricle '+k,(s*.11,-.57,.919),(s*.24,-.38,1.18),.062,SKIN(),SLATE,'ear'+k,bend=(s*.027,.025,0),normal=(s*.5,-.6,.4),lobe=0,step=30,n=18,thickness=.023)
-  leaf('recessed auricle cartilage '+k,(s*.124,-.581,.937),(s*.227,-.415,1.135),.039,MEMBRANE(),VIO,'ear'+k,bend=(s*.017,.015,0),normal=(s*.5,-.75,.3),lobe=0,step=26,n=14,thickness=.006)
-  # Optic rotated to the actual side-facing skull plane.
-  center=Vector((s*.132,-.763,.828));start=len(sk.PARTS);eye('sharp void hound '+k,(0,0,0),.057,.032,'head',s*.27,TEAL)
-  R=Matrix.Rotation(s*.63,3,'Z')
-  for ob in sk.PARTS[start:]:
-   for v in ob.data.vertices:v.co=center+R@v.co
-   ob.data.update()
+  leaf('pointed sculpted outer auricle '+k,(s*.11,-.57,.919),(s*.24,-.31,1.115),.078,SKIN(),SLATE,'ear'+k,bend=(s*.027,.025,0),normal=(s*.5,-.6,.4),lobe=0,step=30,n=18,thickness=.023)
+  leaf('recessed auricle cartilage '+k,(s*.124,-.581,.937),(s*.227,-.365,1.085),.049,MEMBRANE(),VIO,'ear'+k,bend=(s*.017,.015,0),normal=(s*.5,-.75,.3),lobe=0,step=26,n=14,thickness=.006)
   plate('shaped mineral brow '+k,[(s*.012,-.69,.98),(s*.089,-.59,.992),(s*.153,-.65,.913),(s*.160,-.76,.854),(s*.112,-.804,.858),(s*.043,-.75,.92)],(s*.48,-.39,.70),'head',base='#4b6080',edge=BLUE,depth=.026)
   plate('angular cheekbone facet '+k,[(s*.121,-.62,.857),(s*.166,-.71,.809),(s*.144,-.82,.755),(s*.102,-.9,.732),(s*.083,-.84,.784)],(s*.75,-.29,.25),'head',base='#546681',edge=BLUE,depth=.021)
-  for j in range(3):
-   y=-.81-.05*j;x=s*(.078-.013*j);path('hound seated canine tooth '+k+str(j),[(x,y,.687),(x+s*.004,y-.004,.663),(x,y-.009,.646)],[.010,.009,.0016],[.009,.007,.0013],PORCELAIN(),IVORY,'head',steps=13,n=12)
+  for j in range(2):
+   y=-.82-.067*j;x=s*(.077-.014*j);path('hound seated canine tooth '+k+str(j),[(x,y,.697),(x+s*.004,y-.004,.682),(x,y-.009,.659)],[.009,.006,.0013],[.008,.005,.0011],PORCELAIN(),IVORY,'head',steps=13,n=12)
   for n,(aa,bb,cc,dd) in legs.items():
    if not n.endswith(k):continue
    front=n.startswith('F');pts=[aa,Vector(aa).lerp(Vector(bb),.44),bb,Vector(bb).lerp(Vector(cc),.48),cc,dd]
    fn=lambda v,t,n=n:mixbone('leg'+n,'shin'+n,smooth((t-.27)/.48)) if t<.81 else mixbone('shin'+n,'paw'+n,smooth((t-.81)/.18))
    skin_path('continuous articulated hound leg '+n,pts,[.092 if front else .108,.111 if front else .127,.067,.046,.037,.046],[.086,.095,.061,.043,.032,.043],fn,44,29,(s*.35,0,1))
-   x,y,z=dd;ellipsoid('native grounded paw pad '+n,(x,y+.028,.052),(.069,.074,.043),SKIN(),NIGHT,'paw'+n,n=24,m=16)
+   x,y,z=dd;ellipsoid('native grounded paw pad '+n,(x,y+.028,.052),(.065,.069,.043),SKIN(),SLATE,'paw'+n,n=24,m=16)
    for j in (-1,0,1):
     xx=x+j*.038;yy=y-abs(j)*.006
     skin_path('separate sculpted toe '+n+str(j),[(xx,yy+.031,.052),(xx,yy-.010,.04),(xx,yy-.034,.033)],[.022,.025,.013],[.023,.020,.011],'paw'+n,18,14)
@@ -160,6 +155,7 @@ def hound():
   skin.data.materials[0]=SKIN()
   tree=BVHTree.FromPolygons([v.co for v in skin.data.vertices],[tuple(p.vertices) for p in skin.data.polygons])
   for s,k in [(-1,'L'),(1,'R')]:
+   eye('sharp void hound '+k,(s*.133,-.758,.825),.058,.029,'head',s*.24,TEAL,skin=skin,side=s*.72,predatory=True)
    outline=[(-.43,.73),(-.34,.81),(-.18,.72),(-.14,.61),(-.25,.57),(-.40,.67)]
    fitted=[]
    for y,z in outline:
