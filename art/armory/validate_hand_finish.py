@@ -30,7 +30,8 @@ for kit,labels in [('wayfarer',['bow advance','bow draw']),('oathbound',['shield
     if ob.get('asset_set') not in (kit,'base'):continue
     side=ob['hand_side'];assert side in hands
     evaluated=ob.evaluated_get(deps);m=evaluated.to_mesh();inv=poses[side].matrix_world.inverted()
-    for v in m.vertices[::max(1,len(m.vertices)//28)]:
+    for i in range(0,len(m.vertices),max(1,len(m.vertices)//28)):
+     v=m.vertices[i]
      result=trees[side].find_nearest(inv@evaluated.matrix_world@v.co)
      assert result[3] is not None and math.isfinite(result[3]),ob.name
      distances.append(result[3])
