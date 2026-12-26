@@ -615,7 +615,7 @@ function d3BestiarySpec(entry){
  const b=/^boss_(\d+)_(\d+)$/.exec(entry.id);
  if(b){const biome=Number(b[1]),index=Number(b[2]);if(biome===0&&index>=0&&index<3)return {catalog:'guardians',biome,index,boss:true};if(biome===2&&index===2)return {catalog:'regent',biome,index,boss:true};return null;}
  for(const biome of [0,2]){
-  const index=ENVIRONMENT_ZONES[biome].monsters.indexOf(entry.name);
+  const index=ENVIRONMENT_ZONES[biome].monsters.findIndex(name=>name.toLowerCase()===String(entry.name).trim().toLowerCase());
   if(index>=0)return {catalog:biome===0?'forest':'cryptCreatures',biome,index,boss:false};
  }
  return null;
