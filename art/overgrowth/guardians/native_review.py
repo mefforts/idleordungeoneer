@@ -24,7 +24,9 @@ for name,rig in rigs.items():
             if o.type=='MESH':o.hide_render=other!=rig;o.hide_viewport=other!=rig;o.hide_set(other!=rig)
     for tr in rig.animation_data.nla_tracks:tr.mute=True
     action=next(a for a in bpy.data.actions if a.name.startswith(name+' • ') and a.name.endswith('idle'))
-    rig.animation_data.action=action;scene.frame_set(int((action.frame_range[0]+action.frame_range[1])/2))
+    rig.animation_data.action=action
+    if hasattr(action,'slots') and len(action.slots):rig.animation_data.action_slot=action.slots[0]
+    scene.frame_set(int((action.frame_range[0]+action.frame_range[1])/2))
     deps=bpy.context.evaluated_depsgraph_get();deps.update()
     points=[]
     for o in parts:points.extend(o.evaluated_get(deps).matrix_world@Vector(v) for v in o.evaluated_get(deps).bound_box)
