@@ -1,0 +1,29 @@
+name: Native architectural relief sculpt and actual review
+on:
+  push:
+    branches: [studio-landmark-reliefs]
+    paths: ['.github/workflows/landmark-reliefs.yml']
+permissions:
+  contents: write
+jobs:
+  review:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+      - run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y blender
+      - run: |
+          blender -b art/firmament/native/Fractured-Firmament.blend -t 4 --python-exit-code 1 -P art/architectural_reliefs.py -- night /tmp/Firmament-reliefs.blend
+          blender -b art/embervault/native/Embervault-Native.blend -t 4 --python-exit-code 1 -P art/architectural_reliefs.py -- fire /tmp/Embervault-reliefs.blend
+          blender -b /tmp/Firmament-reliefs.blend -t 4 --python-exit-code 1 -P art/landmark_audit.py -- art/studio-landmark-reliefs astral_gateway
+          blender -b /tmp/Embervault-reliefs.blend -t 4 --python-exit-code 1 -P art/landmark_audit.py -- art/studio-landmark-reliefs iron_furnace
+          blender -b /tmp/Firmament-reliefs.blend -t 4 --python-exit-code 1 -P art/firmament/export_firmament.py -- /tmp/firmament.glb
+          blender -b /tmp/Embervault-reliefs.blend -t 4 --python-exit-code 1 -P art/embervault/export_foundry.py -- /tmp/foundry.glb
+          ls -lh /tmp/{firmament,foundry}.glb
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add art/studio-landmark-reliefs/*.jpg
+          git commit -m "Actual native Blender review of fitted Firekeeper and Night Archivist reliefs"
+          git push origin HEAD:refs/heads/landmark-reliefs-review-1
