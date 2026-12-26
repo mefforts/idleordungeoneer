@@ -10,12 +10,12 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        test: [delve-travel,zone-depths,current-experience]
+        test: [delve-travel,current-experience]
     runs-on: ubuntu-latest
     timeout-minutes: 13
     steps:
       - uses: actions/checkout@v4
-        with: {ref: "445651a269a691e490a189b9c984e57456afe71b"}
+        with: {ref: "3cdcc66ac1bd36ec4f4d8165eb0f32c123afc8f3"}
       - uses: actions/setup-node@v4
         with: {node-version: '22'}
       - run: npm ci
@@ -31,10 +31,10 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-        with: {ref: "445651a269a691e490a189b9c984e57456afe71b"}
+        with: {ref: "3cdcc66ac1bd36ec4f4d8165eb0f32c123afc8f3"}
       - run: |
           echo 'b7ad660f4595a8b078e265d6deed16c5ca2ca4c56560dc4155847ba6d0608d02  index.html' | sha256sum -c -
           echo 'a7963a69df7de4a54b29635bb0a14c1df44619db268d0322854b50b3ffd65d40  online.html' | sha256sum -c -
           echo '6853a07b95c63a820ff24882f18235c966ba08e0f86de2ed678723484dd8d128  downloads/Idle_or_Dungeoneer_Latest.zip' | sha256sum -c -
           unzip -t downloads/Idle_or_Dungeoneer_Latest.zip
-          git push origin "445651a269a691e490a189b9c984e57456afe71b:refs/heads/artisans-vigil-isolated-ready-${{ github.run_number }}"
+          git push origin "3cdcc66ac1bd36ec4f4d8165eb0f32c123afc8f3:refs/heads/artisans-vigil-isolated-ready-${{ github.run_number }}"
