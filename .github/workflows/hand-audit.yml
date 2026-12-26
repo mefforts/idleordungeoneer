@@ -1,0 +1,23 @@
+name: Native hand anatomy audit
+on:
+  push:
+    branches: [studio-hands-detail]
+    paths: ['.github/workflows/hand-audit.yml']
+permissions:
+  contents: write
+jobs:
+  review:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y blender python3-numpy
+      - run: |
+          blender -b art/armory/native/Oathbound-Armory.blend -t 4 --python-exit-code 1 -P art/armory/hand_audit.py -- art/studio-hand-audit
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add art/studio-hand-audit/*.jpg
+          git commit -m "Actual native hand anatomy closeups"
+          git push origin HEAD:refs/heads/hand-audit-review-1
