@@ -111,14 +111,14 @@ for i,(end,mount) in enumerate(zip((left,right),mounts)):
 pose('Armory • shield stance',0)
 W=rig.matrix_world@P['weapon.L'].matrix;I=W.inverted()
 fore=P['hand.L'];tail=I@rig.matrix_world@fore.head;head=I@rig.matrix_world@fore.tail
-axis=(head-tail).normalized();center=tail.lerp(head,.14)
+axis=(head-tail).normalized();center=tail.lerp(head,.42)
 behind=Vector((0,0,-1));behind=(behind-axis*behind.dot(axis)).normalized()
 across=axis.cross(behind).normalized()
 # Measure all three existing wearable kits at the actual wrist section.
 # Asymmetric padded cross-section accommodates the armored gauntlets.
-candidates=[o for o in vis if o.get('asset_set') in ('base','wayfarer','oathbound','riftwarden') and any(g.name in ('forearm.L','hand.L') for g in o.vertex_groups)]
+candidates=[o for o in vis if o.get('asset_set') in ('base','wayfarer','oathbound','riftwarden') and (o==hand or any(x in o.name.lower() for x in ('dorsal','knuckle cap','sewn leather welt'))) and any(g.name=='hand.L' for g in o.vertex_groups)]
 print('BRACE SURFACES',[o.name for o in candidates],flush=True)
-radius_side=.036;radius_back=.026
+radius_side=.032;radius_back=.023
 for kit in ('wayfarer','oathbound','riftwarden'):
  objects=[o for o in candidates if o.get('asset_set') in ('base',kit)];show(set(objects))
  dg=bpy.context.evaluated_depsgraph_get();dg.update();q=[]
@@ -133,7 +133,7 @@ for kit in ('wayfarer','oathbound','riftwarden'):
   print('BRACE SECTION',kit,len(q),a,b,flush=True)
 # Cap the padded cuff only if the native section is within a plausible
 # wrist-size range. Exceptionally large/colliding armor must be redesigned.
-assert radius_side<.082 and radius_back<.082,(radius_side,radius_back)
+assert radius_side<.070 and radius_back<.070,(radius_side,radius_back)
 print('BRACE RADII',radius_side,radius_back,flush=True)
 # Arc runs around the side of the cuff away from the shield. The leads
 # are separate flexible spans which do not constrain the existing arm motion.
