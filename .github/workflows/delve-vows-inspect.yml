@@ -1,0 +1,30 @@
+name: Delve runtime source inspection
+on:
+  push:
+    branches: [experiment-delving-vows]
+    paths: ['.github/workflows/delve-vows-inspect.yml']
+permissions:
+  contents: read
+jobs:
+  inspect:
+    runs-on: ubuntu-latest
+    timeout-minutes: 7
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: {node-version: '22'}
+      - run: npm ci
+      - run: |
+          node <<'JS'
+          const fs=require('fs'),acorn=require('acorn'),html=fs.readFileSync('index.html','utf8')
+          const src=[...html.matchAll(/<script(?: [^>]*)?>([\s\S]*?)<\/script>/g)].map(x=>x[1]).find(x=>x.includes('function startFloor(')&&x.includes('function hurt('))
+          if(!src)throw Error('missing runtime')
+          const ast=acorn.parse(src,{ecmaVersion:'latest',sourceType:'script'})
+          let functions=ast.body.filter(n=>n.type==='FunctionDeclaration').map(n=>[n.id.name,n])
+          console.log('FLOOR HOOKS',functions.filter(([name,n])=>/floor|wave|win|defeat|retry|reward|complete|load|save|cleared|death|die|status|overlay|tick|update|hud|autoBattle/i.test(name)).map(([name,n])=>name+' '+(n.end-n.start)).join('; '))
+          const names=['startFloor','winFloor','clearFloor','finishFloor','nextFloor','die','load','save','defaults','emptyZone','tick','update','updateHud','showOverlay','autoBattleEngaged','autoBattleClock','normalizeAutoBattle','setScene','startDelveFloor']
+          for(const [name,n] of functions.filter(([name])=>names.includes(name))){
+            const code=src.slice(n.start,n.end);
+            console.log('\n=== '+name+' ===\n'+(code.length<10000?code:code.slice(0,4000)+'\n...\n'+code.slice(-2500)))
+          }
+          JS
