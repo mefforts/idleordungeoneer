@@ -1,9 +1,9 @@
 {
   "hero": {
-    "sourceSha256": "ad377ddb531820d5aa1a95558ca7399b6762432044f6a563ba711ff78f857185",
-    "sha256": "48251783923bd97b43430bf25ced4f9cb8f5148fef0c6453164e2944a84231bb",
-    "bytes": 7307632,
-    "glbBytes": 21181180,
+    "sourceSha256": "14faa949cf1ffbfc087da3ba2abfef410209faa6198e94ecd114eb4726723a2b",
+    "sha256": "c560abf942bde1dbeb832ab9919cede61d3e8b8e60d679c474e5031ebaee554b",
+    "bytes": 7312726,
+    "glbBytes": 21181556,
     "images": 33,
     "clips": [
       "Armory \u2022 bow advance",
@@ -36,7 +36,7 @@
         "TANGENT": 2048,
         "TEXCOORD": 8192
       },
-      "scalarCount": 1724640,
+      "scalarCount": 1724648,
       "maxError": {
         "POSITION": 3.0517578125e-05,
         "NORMAL": 0.000244140625,
@@ -44,7 +44,7 @@
         "TEXCOORD": 6.103515625e-05
       }
     },
-    "restoredSha256": "2d0940e38d4658a8f0d04d2c26f6a491b0904b9ed29456b8178385a6af1e613f",
+    "restoredSha256": "4a94f26169f40a76a2ea25cf1c7043c5d31d48b24743ffed057165159427724a",
     "streamPacking": "BGL3",
     "sharedImageCount": 6
   },
@@ -257,10 +257,10 @@
     "streamPacking": "BGL2"
   },
   "heroCombat": {
-    "sourceSha256": "ea162de8cda7b64d9b3758e83af4d443b48ded9a3990bd3fe5cf3fe2230f454e",
-    "sha256": "d5ed54f9c5ef59d3617302ad1851b74a08f9dec8bf5b7f4b616fcab02cca83ff",
-    "bytes": 2928883,
-    "glbBytes": 7842408,
+    "sourceSha256": "e1c5308a6046bd00b5064d27a23ede84080dea3ffc324015785252799a3a30e6",
+    "sha256": "977d6fc5bb0bdac990a65ec6d3f7c59968a70fa66f566212f3dd4fcdab0f03c3",
+    "bytes": 2931849,
+    "glbBytes": 7842908,
     "images": 33,
     "clips": [
       "Armory \u2022 bow advance",
@@ -285,7 +285,7 @@
       "Idle \u2022 drawn weapon",
       "Run \u2022 forward"
     ],
-    "triangles": 77320,
+    "triangles": 77319,
     "precision": {
       "fixedGrid": {
         "POSITION": 16384,
@@ -293,7 +293,7 @@
         "TANGENT": 2048,
         "TEXCOORD": 8192
       },
-      "scalarCount": 387384,
+      "scalarCount": 387408,
       "maxError": {
         "POSITION": 3.0517578125e-05,
         "NORMAL": 0.000244140625,
@@ -301,7 +301,7 @@
         "TEXCOORD": 6.103515625e-05
       }
     },
-    "restoredSha256": "8121f2902ce39e419bfc41285ca1cf8eb398ece26495f18e5aae48c341bff9a3",
+    "restoredSha256": "1c079b0575d4a759ae9d7b8b902568770449db57e5032f010f08945895895304",
     "streamPacking": "BGL3",
     "sharedImageCount": 6
   },

@@ -1,0 +1,50 @@
+{
+  "geometry": {
+    "headVertices": 16280,
+    "headTopologyUnchanged": true,
+    "headWeightsUnchanged": true,
+    "maxHeadContourShift": 0.0016431196015294317,
+    "ears": 2,
+    "hairSurfaces": 43,
+    "boneRestDrift": 0.0,
+    "boneCount": 193
+  },
+  "expressions": {
+    "face.brow.inner.L": {
+      "count": 60,
+      "max_movement": 0.003
+    },
+    "face.brow.inner.R": {
+      "count": 60,
+      "max_movement": 0.003
+    },
+    "face.brow.outer.L": {
+      "count": 87,
+      "max_movement": 0.002
+    },
+    "face.brow.outer.R": {
+      "count": 86,
+      "max_movement": 0.002
+    },
+    "face.eye.L": {
+      "blink": 0.0004377,
+      "count": 1118,
+      "neutral": 0.0175128,
+      "ratio": 0.02499
+    },
+    "face.eye.R": {
+      "blink": 0.0004381,
+      "count": 1118,
+      "neutral": 0.0175218,
+      "ratio": 0.025
+    },
+    "face.mouth.L": {
+      "count": 92,
+      "max_movement": 0.0025001
+    },
+    "face.mouth.R": {
+      "count": 92,
+      "max_movement": 0.0025001
+    }
+  }
+}
