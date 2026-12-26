@@ -53,8 +53,21 @@ function d3CryptTerrain(x,y,stage){
  const trim=(1-smooth(9,13,Math.abs(lane-111)))*[.35,.82,.96][stage-1]*(1-age*.24);
  return {center,trim,rubble:(1-trim)*rubble,alternate:(1-trim)*(1-rubble)*alternate,base:(1-trim)*(1-rubble)*(1-alternate)};
 }
+/* The Foundry's open working lanes are an authored visual field: aged
+   basalt, side-bay firebricks, cooled slag, and reinforced iron walkways. */
+function d3FoundryTerrain(x,y,stage){
+ const smooth=(a,b,t)=>{t=Math.max(0,Math.min(1,(t-a)/(b-a)));return t*t*(3-2*t);};
+ const wrap=(a,p)=>Math.abs(((a+p*.5)%p+p)%p-p*.5);
+ const lane=wrap(x-18*Math.sin(y*.009),540),cross=wrap(y-12*Math.sin(x*.014),660);
+ const aisle=Math.max(1-smooth(72,122,lane),1-smooth(51,87,cross),1-smooth(100,175,Math.hypot(x,y)));
+ const age=smooth(-.78,.94,Math.sin(x*.019+y*.009)+.54*Math.sin(y*.022-x*.006));
+ const iron=aisle*[.12,.63,.89][stage-1]*smooth(-.85,.63,Math.sin(y*.005+x*.003)+.46);
+ const slag=(1-aisle)*age*[.64,.49,.72][stage-1];
+ const brick=(1-aisle)*(1-age*.48)*[.48,.78,.39][stage-1];
+ return {aisle,iron,slag:(1-iron)*slag,brick:(1-iron)*(1-slag)*brick,basalt:(1-iron)*(1-slag)*(1-brick)};
+}
 function d3GroveGroundUniforms(){
- return {groundViewport:{value:new THREE.Vector2(1,1)},groveStage:{value:0},cryptStage:{value:0},
+ return {groundViewport:{value:new THREE.Vector2(1,1)},groveStage:{value:0},cryptStage:{value:0},foundryStage:{value:0},
   groveStone:{value:null},groveMoss:{value:null},groveLeaf:{value:null},
   groveStoneNormal:{value:null},groveMossNormal:{value:null},groveLeafNormal:{value:null}};
 }
@@ -66,7 +79,7 @@ function d3PaintGroveFloor(material,u){
   shader.vertexShader='varying vec2 vTerrainWorld;\n'+shader.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\nvTerrainWorld=(modelMatrix*vec4(transformed,1.0)).xz;');
   shader.fragmentShader=`varying vec2 vTerrainWorld;
 uniform vec2 groundViewport;
-uniform float groveStage,cryptStage;
+uniform float groveStage,cryptStage,foundryStage;
 uniform sampler2D groveStone,groveMoss,groveLeaf,groveStoneNormal,groveMossNormal,groveLeafNormal;
 float grooveDist(float x,float period){return abs(mod(x+period*.5,period)-period*.5);}
 vec4 woodlandWeights(){
@@ -131,6 +144,17 @@ vec3 cryptRelief(vec3 base,vec2 q,vec4 w){
  if(w.w>.001){vec3 trim=texture2D(groveLeafNormal,cryptTrimUV()).xyz*2.0-1.0;n+=vec3(trim.y,-trim.x,trim.z)*w.w;}
  return normalize(n);
 }
+vec4 foundryWeights(){
+ vec2 p=vTerrainWorld*vec2(1.0,${1/DELVE_3D_Z});
+ float lane=grooveDist(p.x-18.0*sin(p.y*.009),540.0),cross=grooveDist(p.y-12.0*sin(p.x*.014),660.0);
+ float aisle=max(max(1.0-smoothstep(72.0,122.0,lane),1.0-smoothstep(51.0,87.0,cross)),1.0-smoothstep(100.0,175.0,length(p)));
+ float age=smoothstep(-.78,.94,sin(p.x*.019+p.y*.009)+.54*sin(p.y*.022-p.x*.006));
+ float iron=aisle*(foundryStage<1.5?.12:foundryStage<2.5?.63:.89)*smoothstep(-.85,.63,sin(p.y*.005+p.x*.003)+.46);
+ float slag=(1.0-aisle)*age*(foundryStage<1.5?.64:foundryStage<2.5?.49:.72);
+ float brick=(1.0-aisle)*(1.0-age*.48)*(foundryStage<1.5?.48:foundryStage<2.5?.78:.39);
+ return vec4((1.0-iron)*(1.0-slag)*(1.0-brick),(1.0-iron)*(1.0-slag)*brick,(1.0-iron)*slag,iron);
+}
+float temperLight(){vec2 p=vTerrainWorld*.004;return smoothstep(-.9,.9,sin(p.x*1.24+p.y*.81)+.73*sin(p.y*1.49-p.x*.55));}
 float canopyLight(){vec2 q=vTerrainWorld*.004;return smoothstep(-.66,.88,sin(q.x*1.45+sin(q.y*.92))+sin(q.y*1.33-q.x*.43));}
 `+shader.fragmentShader;
   shader.fragmentShader=shader.fragmentShader.replace('#include <map_fragment>',`#ifdef USE_MAP
@@ -139,10 +163,10 @@ vec4 sampledDiffuseColor=texture2D(map,amberwoodUV);
 if(groveStage>0.0){
  vec4 surface=woodlandWeights();sampledDiffuseColor.rgb=terrainPaint(sampledDiffuseColor.rgb,amberwoodUV,surface);
  float light=canopyLight();sampledDiffuseColor.rgb*=mix(vec3(.76,.86,.83),vec3(1.12,1.10,.95),light);
-}else if(cryptStage>0.0){sampledDiffuseColor.rgb=cryptPaint(sampledDiffuseColor.rgb,amberwoodUV,cryptWeights());}
+}else if(cryptStage>0.0){sampledDiffuseColor.rgb=cryptPaint(sampledDiffuseColor.rgb,amberwoodUV,cryptWeights());}else if(foundryStage>0.0){sampledDiffuseColor.rgb=terrainPaint(sampledDiffuseColor.rgb,amberwoodUV,foundryWeights())*mix(vec3(.86,.91,1.02),vec3(1.13,1.03,.91),temperLight());}
 diffuseColor*=sampledDiffuseColor;
 #endif`);
-  shader.fragmentShader=shader.fragmentShader.replace('#include <normal_fragment_maps>',THREE.ShaderChunk.normal_fragment_maps.replace('vec3 mapN = texture2D( normalMap, vNormalMapUv ).xyz * 2.0 - 1.0;','vec2 amberwoodNormalUV=groveStage>0.0?groveUV(vNormalMapUv):vNormalMapUv;vec3 mapN=texture2D(normalMap,amberwoodNormalUV).xyz*2.0-1.0;').replace('mapN.xy *= normalScale;','if(groveStage>0.0){mapN=terrainRelief(mapN,amberwoodNormalUV,woodlandWeights());}else if(cryptStage>0.0){mapN=cryptRelief(mapN,amberwoodNormalUV,cryptWeights());}\nmapN.xy *= normalScale;'));
+  shader.fragmentShader=shader.fragmentShader.replace('#include <normal_fragment_maps>',THREE.ShaderChunk.normal_fragment_maps.replace('vec3 mapN = texture2D( normalMap, vNormalMapUv ).xyz * 2.0 - 1.0;','vec2 amberwoodNormalUV=groveStage>0.0?groveUV(vNormalMapUv):vNormalMapUv;vec3 mapN=texture2D(normalMap,amberwoodNormalUV).xyz*2.0-1.0;').replace('mapN.xy *= normalScale;','if(groveStage>0.0){mapN=terrainRelief(mapN,amberwoodNormalUV,woodlandWeights());}else if(cryptStage>0.0){mapN=cryptRelief(mapN,amberwoodNormalUV,cryptWeights());}else if(foundryStage>0.0){mapN=terrainRelief(mapN,amberwoodNormalUV,foundryWeights());}\nmapN.xy *= normalScale;'));
   shader.fragmentShader=shader.fragmentShader.replace('#include <tonemapping_fragment>',`vec2 groundPosition=gl_FragCoord.xy/groundViewport;float edgeShade=smoothstep(.24,.76,length((groundPosition-vec2(.5,.52))*vec2(.92,1.0)));gl_FragColor.rgb*=1.0-edgeShade*.16;
 #include <tonemapping_fragment>`);
  };
@@ -343,7 +367,7 @@ function d3Decal(k,o){
 function d3CachedDecal(k,o){const d=delve3D,key='decal:'+k+':'+o.index;if(!d.models.has(key)){let m=d3Decal(k,o);d3FlattenScenery(m);d.models.set(key,m);}const m=d3CloneModel(d.models.get(key));m.rotation.y=o.angle||0;m.scale.setScalar(o.s||1);return m;}
 function d3SceneryOccludes(model,o,p,enemies){
  if(!model.userData.height)return false;
- const height=model.userData.height*model.scale.y*Math.cos(DELVE_3D_ELEVATION),width=Math.max(model.userData.width,model.userData.depth)*model.scale.x;
+ const height=(model.userData.visualHeight||model.userData.height)*model.scale.y*Math.cos(DELVE_3D_ELEVATION),width=Math.max(model.userData.width,model.userData.depth)*model.scale.x;
  if(height<28)return false;
  const covers=a=>{const foot=a===p?a.y+13:a.y+(a.rad||12)*.65;return foot<o.y+8&&foot>o.y-height-16&&Math.abs(a.x-o.x)<width*.44+8;};
  return covers(p)||enemies.some(covers);
@@ -389,7 +413,7 @@ function d3RebuildDressingInstances(d){
  for(const m of [...d.dressing.children]){d.dressing.remove(m);if(m.isInstancedMesh)m.dispose();}
  const buckets=new Map();
  for(const model of d.dressingMap.values()){model.updateMatrixWorld(true);model.traverse(o=>{if(!o.isMesh)return;const key=o.geometry.uuid+':'+o.material.uuid;let b=buckets.get(key);if(!b){b={geo:o.geometry,mat:o.material,matrices:[]};buckets.set(key,b);}b.matrices.push(o.matrixWorld.clone());});}
- for(const b of buckets.values()){const m=new THREE.InstancedMesh(b.geo,b.mat,b.matrices.length);b.matrices.forEach((matrix,i)=>m.setMatrixAt(i,matrix));m.instanceMatrix.needsUpdate=true;m.computeBoundingSphere();m.receiveShadow=b.mat!==d.shadowMat&&(d.dressingStyle?.endsWith(':grove')||d.dressingStyle?.endsWith(':crypt'));d.dressing.add(m);}
+ for(const b of buckets.values()){const m=new THREE.InstancedMesh(b.geo,b.mat,b.matrices.length);b.matrices.forEach((matrix,i)=>m.setMatrixAt(i,matrix));m.instanceMatrix.needsUpdate=true;m.computeBoundingSphere();m.receiveShadow=b.mat!==d.shadowMat&&(d.dressingStyle?.endsWith(':grove')||d.dressingStyle?.endsWith(':crypt')||d.dressingStyle?.endsWith(':foundry'));d.dressing.add(m);}
 }
 // Cover patches are persistent deterministic world locations. Clusters follow
 // the painted banks: mostly open paths, dense ferns/fungi in moss, warm leaves
@@ -417,15 +441,22 @@ function d3CryptCoverPatch(x,y,stage){
  const variant=side<.35?(q<.52?1:2):q<.20?0:q<.39?1:q<.64?2:q<.75?3:q<.90?4:5;
  return {wx,wy,variant,scale:.75+.43*d3Hash(x,y,242+stage),side};
 }
-function d3WorldDressing(d,k,stage,w,h,understory=false,cryptCover=false){
- const style=k+':'+stage+':'+(understory?'grove':cryptCover?'crypt':'classic');
+function d3FoundryCoverPatch(x,y,stage){
+ const step=76,wx=(x+.16+d3Hash(x,y,337+stage)*.68)*step,wy=(y+.14+d3Hash(y,x,363+stage)*.72)*step;
+ const f=d3FoundryTerrain(wx,wy,stage),r=d3Hash(x,y,391+stage),q=d3Hash(y,x,413+stage),bay=1-f.aisle;
+ if(Math.hypot(wx,wy)<111||r>(bay>.72?.83:bay>.30?.43:.08))return null;
+ const variant=bay<.35?(q<.49?0:1):q<.21?0:q<.40?1:q<.58?2:q<.75?3:q<.88?4:5;
+ return {wx,wy,variant,scale:.72+.49*d3Hash(x,y,442+stage),bay};
+}
+function d3WorldDressing(d,k,stage,w,h,understory=false,cryptCover=false,foundryCover=false){
+ const style=k+':'+stage+':'+(understory?'grove':cryptCover?'crypt':foundryCover?'foundry':'classic');
  let dirty=false;if(d.dressingStyle!==style){d.dressingStyle=style;d.dressingMap.clear();dirty=true;}
- const step=understory?64:cryptCover?79:111,west=Math.floor((game.camX-w/2-36)/step),east=Math.floor((game.camX+w/2+36)/step),north=Math.floor((game.camY-h/2-38)/step),south=Math.floor((game.camY+h/2+38)/step),active=new Set();
+ const step=understory?64:cryptCover?79:foundryCover?76:111,west=Math.floor((game.camX-w/2-36)/step),east=Math.floor((game.camX+w/2+36)/step),north=Math.floor((game.camY-h/2-38)/step),south=Math.floor((game.camY+h/2+38)/step),active=new Set();
  for(let x=west;x<=east;x++)for(let y=north;y<=south;y++){
   const id=x+':'+y;
   let wx,wy,v,scale=1;
-  if(understory||cryptCover){
-   const p=understory?d3UnderstoryPatch(x,y,stage):d3CryptCoverPatch(x,y,stage);
+  if(understory||cryptCover||foundryCover){
+   const p=understory?d3UnderstoryPatch(x,y,stage):cryptCover?d3CryptCoverPatch(x,y,stage):d3FoundryCoverPatch(x,y,stage);
    // At low quality, keep the near composition, but thin the most distant
    // visual-only cover. Deterministic threshold prevents positional popping.
    if(!p||d.gpuQuality===0&&Math.hypot(p.wx-game.player.x,p.wy-game.player.y)>220&&d3Hash(x,y,19)<.42)continue;
@@ -437,8 +468,8 @@ function d3WorldDressing(d,k,stage,w,h,understory=false,cryptCover=false){
   }
   active.add(id);let model=d.dressingMap.get(id);
   if(!model){
-   const key=understory?'understory:'+v:cryptCover?'crypt-cover:'+v:'dressing:'+k+':'+stage+':'+v;
-   if(!d.models.has(key))d.models.set(key,understory?d3SculptureUnderstory(v):cryptCover?d3SculptureCryptCover(v):d3DressingModel(k,v,stage));
+   const key=understory?'understory:'+v:cryptCover?'crypt-cover:'+v:foundryCover?'foundry-cover:'+v:'dressing:'+k+':'+stage+':'+v;
+   if(!d.models.has(key))d.models.set(key,understory?d3SculptureUnderstory(v):cryptCover?d3SculptureCryptCover(v):foundryCover?d3SculptureFoundryCover(v):d3DressingModel(k,v,stage));
    model=d3CloneModel(d.models.get(key));d3SetPosition(model,wx,wy);model.rotation.y=d3Hash(x,y,13)*6.28;model.scale.setScalar(scale);d.dressingMap.set(id,model);dirty=true;
   }
  }

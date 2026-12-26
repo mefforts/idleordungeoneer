@@ -32,7 +32,7 @@ function instrumentation(){
  const runtime=await createRuntime(),{browser,baseURL,resultsDir}=runtime,errors=[],passed=[];
  const raw=fs.readFileSync(path.resolve(__dirname,'../index.html'),'utf8'),baseline=JSON.parse(fs.readFileSync(path.join(__dirname,'environment-baseline.json')));assert.deepEqual(balanceHashes(raw,Object.keys(baseline)),baseline,'Existing creatures, terrain, gear and loot remain unchanged');
  const html=raw.replace('resize();resetRun();refreshUI();intro();requestAnimationFrame(frame);','('+instrumentation.toString()+')();resize();resetRun();refreshUI();intro();requestAnimationFrame(frame);');
- const p=await browser.newPage({viewport:{width:1440,height:900}});p.on('pageerror',e=>errors.push(e.message));await p.route(baseURL+'/**',r=>r.fulfill({contentType:'text/html; charset=utf-8',body:html}));
+ const p=await browser.newPage({viewport:{width:1440,height:900}});p.on('pageerror',e=>errors.push(e.message));runtime.serveHTML(html);
  try{
   await p.goto(baseURL);const assets=await p.evaluate(()=>__environmentTest.assets());assert.equal(assets.length,90);assert.equal(new Set(assets.map(a=>a.src)).size,90);
   const bounds=await p.evaluate(async assets=>{const c=document.createElement('canvas'),out=[];for(const a of assets){const im=new Image();im.src=a.src;await im.decode();c.width=im.width;c.height=im.height;const g=c.getContext('2d',{willReadFrequently:true});g.drawImage(im,0,0);const d=g.getImageData(0,0,c.width,c.height).data;let solid=0,edge=0;for(let y=0;y<c.height;y++)for(let x=0;x<c.width;x++){const alpha=d[(y*c.width+x)*4+3];if(alpha>80)solid++;if((x===0||y===0||x===c.width-1||y===c.height-1)&&alpha>0)edge++;}out.push({key:a.key,solid,edge,width:c.width,height:c.height});}return out;},assets);

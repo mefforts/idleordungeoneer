@@ -103,5 +103,11 @@ body.codex-modal-open .stage-wrap,body.mastery-modal-open .stage-wrap{z-index:20
 #gearInspectCanvas:active{cursor:grabbing}
 .gear-inspection-controls{display:flex;align-items:center;justify-content:space-between;gap:9px;margin-top:12px}
 .gear-inspection-controls button{min-width:46px;min-height:44px;font:20px system-ui}
+#gearInspect :is(header button,.gear-inspection-controls button){appearance:none!important;border:1px solid #9d895b80!important;border-radius:5px!important;color:#eee2c7!important;background:linear-gradient(#39434c,#202b35)!important;box-shadow:inset 0 1px #e6d5a619!important;cursor:pointer}
+#gearInspect :is(header button,.gear-inspection-controls button):hover{background:linear-gradient(#555d62,#303d48)!important;border-color:#c5ad76!important}
+#gearInspect :is(header button,.gear-inspection-controls button):focus-visible{outline:2px solid #e6bd72;outline-offset:2px}
+#gearInspect :is(header button,.gear-inspection-controls button):disabled{opacity:.45;cursor:wait}
+#gearInspect #gearInspectZoom[aria-pressed="true"]{background:linear-gradient(#526c73,#2b474c)!important;border-color:#92aea5!important;color:#f5f6eb!important}
+
 #gearInspectZoom{flex:1;font:600 13px system-ui}#gearInspectZoom[aria-pressed="true"]{background:#5c6d72;color:#fff}#gearInspectStatus{font:12px/1.4 system-ui;text-align:center;color:#c6c3ba;margin:8px 0 0}
 @media(max-width:360px){.gear-inspection{padding:12px}.gear-inspection h2{font-size:19px}}

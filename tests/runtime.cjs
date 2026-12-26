@@ -46,7 +46,7 @@ function assertRuntimeCatalogs(html, gameData, config) {
 }
 async function createRuntime() {
   fs.mkdirSync(resultsDir, { recursive: true });
-  const html = Buffer.from(withTestingCodes(fs.readFileSync(path.join(root, 'index.html'),'utf8')));
+  let html = Buffer.from(withTestingCodes(fs.readFileSync(path.join(root, 'index.html'),'utf8')));
   assertRuntimeCatalogs(html.toString(),JSON.parse(fs.readFileSync(path.join(root,'src/game-data.json'))),JSON.parse(fs.readFileSync(path.join(root,'src/balance-config.json'))));
   const expected = JSON.parse(fs.readFileSync(path.join(__dirname, 'original-balance.json')));
   assert.deepEqual(balanceHashes(html.toString(), Object.keys(expected)), expected, 'Static phase, wave-power, biome and jewelry definitions match the current approved baseline');
@@ -65,6 +65,10 @@ async function createRuntime() {
   try { browser = await chromium.launch({ ...(executablePath ? { executablePath } : {}), args: ['--no-sandbox'] }); }
   catch (error) { server.close(); throw error; }
   return {
+    // Serve fixtures directly over localhost. Supplying enormous standalone
+    // HTML through Playwright route.fulfill duplicates and serializes the
+    // entire payload across the driver, which is not a real page load.
+    serveHTML(source) { html = Buffer.isBuffer(source) ? source : Buffer.from(source); },
     browser, baseURL: `http://127.0.0.1:${server.address().port}`, resultsDir,
     async close() { await browser.close(); await new Promise(resolve => server.close(resolve)); }
   };

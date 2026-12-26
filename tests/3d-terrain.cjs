@@ -37,7 +37,22 @@ const result=vm.runInContext(`
   crypt.push({...tally,variants:[...tally.variants]});
  }
  if(crypt[1].alternate<=crypt[0].alternate||crypt[2].rubble>=crypt[0].rubble)throw Error('crypt depth differentiation');
- ({totals,crypt,viewProjection:DELVE_3D_Z*Math.sin(DELVE_3D_ELEVATION)})
+ const foundry=[];
+ for(let stage=1;stage<=3;stage++){
+  const tally={basalt:0,brick:0,slag:0,iron:0,placements:0,aisle:0,variants:new Set()};
+  for(let x=-20;x<=20;x++)for(let y=-20;y<=20;y++){
+   const f=d3FoundryTerrain(x*17,y*23,stage),sum=f.basalt+f.brick+f.slag+f.iron;
+   if(Math.abs(sum-1)>1e-9||[f.basalt,f.brick,f.slag,f.iron].some(v=>v<0||v>1))throw Error('foundry material partition');
+   for(const key of ['basalt','brick','slag','iron'])tally[key]+=f[key];
+   const a=d3FoundryCoverPatch(x,y,stage),b=d3FoundryCoverPatch(x,y,stage);
+   if(JSON.stringify(a)!==JSON.stringify(b))throw Error('unstable foundry cover');
+   if(a){tally.placements++;tally.variants.add(a.variant);if(a.bay<.35){tally.aisle++;if(a.variant!==0&&a.variant!==1)throw Error('tall foundry aisle cover');}if(Math.hypot(a.wx,a.wy)<111)throw Error('blocked foundry spawn');}
+  }
+  if(tally.variants.size!==6||tally.aisle>tally.placements*.30)throw Error('foundry work bay cover distribution');
+  foundry.push({...tally,variants:[...tally.variants]});
+ }
+ if(foundry[2].iron<=foundry[1].iron||foundry[1].iron<=foundry[0].iron)throw Error('foundry depth differentiation');
+ ({totals,crypt,foundry,viewProjection:DELVE_3D_Z*Math.sin(DELVE_3D_ELEVATION)})
 `,env);
 assert.ok(Math.abs(result.viewProjection-1)<1e-12);
 for(const s of result.totals){assert.ok(s.path>250&&s.bank>400);assert.ok(s.placement>450&&s.placement<1800);assert.ok(s.trailPlacement<s.placement*.12);assert.ok(s.fern>100&&s.types.length>=5);}

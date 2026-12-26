@@ -2,7 +2,7 @@
    A tilted orthographic camera compensates for foreshortening on the ground,
    so the existing 2D mechanic footprints, enemy anchors and touch controls align. */
 let delve3D=null,delve3DFailed=false;
-const DELVE_3D_ELEVATION=Math.PI*.223,DELVE_3D_Z=1/Math.sin(DELVE_3D_ELEVATION);
+const DELVE_3D_ELEVATION=Math.PI*.198,DELVE_3D_Z=1/Math.sin(DELVE_3D_ELEVATION);
 const DELVE_3D_PALETTES=[
  {floor:'#465649',stone:'#738365',accent:'#b6d27e',dark:'#344738',trim:'#879574',light:0xf9dfb2,enemy:'#94ac5b',secondary:'#5d6440'},
  {floor:'#493b3d',stone:'#74554c',accent:'#ffc369',dark:'#382b2e',trim:'#94745b',light:0xffce9a,enemy:'#b96d47',secondary:'#603b32'},
@@ -111,7 +111,22 @@ function d3CryptFixtureLights(d,enabled){
  const count=[1,2,3][d.gpuQuality??2];
  for(let i=0;i<group.children.length;i++){
   const light=group.children[i],m=i<count?sources[i]:null;
-  if(m){light.position.set(m.position.x,(m.userData.height||55)*m.scale.y*.85,m.position.z);const candles=m.userData.sculptureLandmark==='votive_candles';light.color.set(candles?0xffb779:0x94e9ff);light.intensity=candles?1650:3200;light.distance=candles?128:185;}
+  if(m){light.position.set(m.position.x,(m.userData.visualHeight||m.userData.height||55)*m.scale.y*.85,m.position.z);const candles=m.userData.sculptureLandmark==='votive_candles';light.color.set(candles?0xffb779:0x94e9ff);light.intensity=candles?1650:3200;light.distance=candles?128:185;}
+  else light.intensity=0;
+ }
+}
+function d3FoundryFixtureLights(d,enabled){
+ if(!enabled){if(d.foundryLamps)d.foundryLamps.visible=false;return;}
+ if(!d.foundryLamps){
+  const group=new THREE.Group();for(let i=0;i<3;i++){const light=new THREE.PointLight(0xff973f,0,155,2);light.castShadow=false;group.add(light);}d.foundryLamps=group;d.scene.add(group);
+ }
+ const group=d.foundryLamps;group.visible=true;
+ const sources=[...d.propMap.values()].filter(o=>['iron_furnace','smelting_furnace','chimney','ember_monolith'].includes(o.userData.sculptureLandmark)&&!o.userData.occluding);
+ sources.sort((a,b)=>a.position.distanceToSquared(d.player.position)-b.position.distanceToSquared(d.player.position));
+ const count=[1,2,3][d.gpuQuality??2];
+ for(let i=0;i<group.children.length;i++){
+  const light=group.children[i],m=i<count?sources[i]:null;
+  if(m){const name=m.userData.sculptureLandmark,height=m.userData.visualHeight||m.userData.height||80,depth=m.userData.depth||45;const local=new THREE.Vector3(0,height*(name==='ember_monolith'?.52:.29),depth*.28);m.updateMatrixWorld(true);light.position.copy(m.localToWorld(local));light.intensity=name==='iron_furnace'?3800:name==='smelting_furnace'?2900:1750;light.distance=name==='iron_furnace'?178:134;}
   else light.intensity=0;
  }
 }
@@ -120,14 +135,14 @@ function renderDelve3D(w,h){
  const d=initDelve3D();if(!d)return false;
  try{
   const kind=biomeIndex(),stage=zoneVisualBand(),pal=D3_ENV_PALETTES[kind][stage-1],camera=d.camera,scene=d.scene;
-  const detail=d3SculptureEnabled();if(detail){d3SculptureRequest('heroCombat');if(D3_SCULPTURE_ASSETS.heroCombat.state==='failed')d3SculptureRequest('hero');if(kind===2||kind===3)d3SculptureRequest('landmarks');if(kind===0){d3SculptureRequest('grove');d3SculptureRequest('understory');d3SculptureRequest('forest');d3SculptureRequestFloor(0);}if(kind===2)d3SculptureRequestFloor(2);if(game.enemies.some(e=>d3SculptureRegent(e,kind)))d3SculptureRequest('regent');if(game.enemies.some(e=>d3SculptureGuardianEligible(e,kind)))d3SculptureRequest('guardians');}
-  const heroGeometry=detail?(d3SculptureReady('heroCombat')?'combat':d3SculptureReady('hero')?'inspection':''):'',sculptHero=!!heroGeometry,sculptLandmarks=detail&&d3SculptureReady('landmarks'),sculptRegent=detail&&d3SculptureReady('regent'),sculptForest=detail&&d3SculptureReady('forest'),sculptGrove=detail&&d3SculptureReady('grove'),sculptGuardians=detail&&d3SculptureReady('guardians'),sculptUnderstory=detail&&d3SculptureReady('understory');
-  if((sculptHero||sculptLandmarks||sculptRegent||sculptForest||sculptGrove||sculptGuardians)&&!d.sculptureLighting)d3SculptureLighting(d);
+  const detail=d3SculptureEnabled();if(detail){d3SculptureRequest('heroCombat');if(D3_SCULPTURE_ASSETS.heroCombat.state==='failed')d3SculptureRequest('hero');if(kind===2||kind===3)d3SculptureRequest('landmarks');if(kind===1){d3SculptureRequest('foundry');d3SculptureRequestFloor(1);}if(kind===0){d3SculptureRequest('grove');d3SculptureRequest('understory');d3SculptureRequest('forest');d3SculptureRequestFloor(0);}if(kind===2)d3SculptureRequestFloor(2);if(game.enemies.some(e=>d3SculptureRegent(e,kind)))d3SculptureRequest('regent');if(game.enemies.some(e=>d3SculptureGuardianEligible(e,kind)))d3SculptureRequest('guardians');}
+  const heroGeometry=detail?(d3SculptureReady('heroCombat')?'combat':d3SculptureReady('hero')?'inspection':''):'',sculptHero=!!heroGeometry,sculptLandmarks=detail&&d3SculptureReady('landmarks'),sculptFoundry=detail&&d3SculptureReady('foundry'),sculptRegent=detail&&d3SculptureReady('regent'),sculptForest=detail&&d3SculptureReady('forest'),sculptGrove=detail&&d3SculptureReady('grove'),sculptGuardians=detail&&d3SculptureReady('guardians'),sculptUnderstory=detail&&d3SculptureReady('understory');
+  if((sculptHero||sculptLandmarks||sculptFoundry||sculptRegent||sculptForest||sculptGrove||sculptGuardians)&&!d.sculptureLighting)d3SculptureLighting(d);
   scene.environment=detail&&d.sculptureLighting?d.sculptureLighting.texture:null;
   const now=performance.now(),paused=game.menuPaused||game.manualPaused||game.customizing||game.status!=='running'||game.scene!=='combat'||!$('overlay').classList.contains('hidden');
   d3UpdateBudget(d,now,paused);
-  const heroSpec=d3HeroSpec(data),floorArt=detail&&(kind===0||kind===2)?d3SculptureFloor(stage,kind):null;
-  const staticTag=paused?d3StaticRenderTag(d,kind,stage,w,h,[heroGeometry,sculptLandmarks,sculptRegent,sculptForest,sculptGrove,sculptGuardians,sculptUnderstory,!!floorArt],heroSpec):'';
+  const heroSpec=d3HeroSpec(data),floorArt=detail&&kind!==3?d3SculptureFloor(stage,kind):null;
+  const staticTag=paused?d3StaticRenderTag(d,kind,stage,w,h,[heroGeometry,sculptLandmarks,sculptFoundry,sculptRegent,sculptForest,sculptGrove,sculptGuardians,sculptUnderstory,!!floorArt],heroSpec):'';
   // The intro, equipment drawers and paused game keep their already-rendered
   // backdrop. Asset readiness, camera, viewport, gear and pose changes invalidate
   // it immediately. No GPU work is needed until the paused scene changes.
@@ -145,25 +160,25 @@ function renderDelve3D(w,h){
   const groundTag=kind+':'+stage+':'+!!floorArt;
   if(d.groundTag!==groundTag){
    d.groundTag=groundTag;d.floor.material.map=floorArt||d3GroundTexture(kind,stage);
-   d.floor.material.color.set(floorArt?(kind===0?[0xe8e6db,0xdbe3d8,0xd3dedb][stage-1]:[0xe0e1e8,0xd9dce4,0xe3e0e4][stage-1]):0xffffff);
-   d.floor.material.normalMap=floorArt?d3SculptureFloorNormal(stage,kind):null;d.floor.material.normalScale.set(kind===2?.96:.64,kind===2?.96:.64);
-   const u=d.groundUniforms;u.groveStage.value=kind===0&&floorArt?stage:0;u.cryptStage.value=kind===2&&floorArt?stage:0;
+   d.floor.material.color.set(floorArt?(kind===0?[0xe8e6db,0xdbe3d8,0xd3dedb][stage-1]:kind===1?[0xfff6ec,0xf6f1e9,0xffede0][stage-1]:[0xe0e1e8,0xd9dce4,0xe3e0e4][stage-1]):0xffffff);
+   d.floor.material.normalMap=floorArt?d3SculptureFloorNormal(stage,kind):null;d.floor.material.normalScale.set(kind===2?.96:kind===1?.89:.64,kind===2?.96:kind===1?.89:.64);
+   const u=d.groundUniforms;u.groveStage.value=kind===0&&floorArt?stage:0;u.cryptStage.value=kind===2&&floorArt?stage:0;u.foundryStage.value=kind===1&&floorArt?stage:0;
    for(const [label,texture] of [['Stone','grove-stone'],['Moss','grove-moss'],['Leaf','grove-autumn']]){
-    const key=kind===0?texture:kind===2?({Stone:stage===3?'crypt-stone':'crypt-court',Moss:'crypt-debris',Leaf:'crypt-trim'})[label]:null;
+    const key=kind===0?texture:kind===1?({Stone:'foundry-brick',Moss:'foundry-slag',Leaf:'foundry-iron'})[label]:kind===2?({Stone:stage===3?'crypt-stone':'crypt-court',Moss:'crypt-debris',Leaf:'crypt-trim'})[label]:null;
     u['grove'+label].value=key&&floorArt?D3_SCULPTURE_FLOORS.textures[key]:d.floor.material.map;
     u['grove'+label+'Normal'].value=key&&floorArt?D3_SCULPTURE_FLOORS.textures[key+'-normal']:d.floor.material.normalMap;
    }
-   d.floor.material.roughness=floorArt?(kind===2?.83:.97):1;d.floor.material.needsUpdate=true;
+   d.floor.material.roughness=floorArt?(kind===2?.83:kind===1?.89:.97):1;d.floor.material.needsUpdate=true;
   }
   // World-locked pattern; compensating z-axis keeps pavers and arrows aligned.
   const span=Math.max(w,h*DELVE_3D_Z)+600,tex=d.floor.material.map;
   d.floor.scale.set(span,span,1);d.floor.position.set(game.camX,-.5,z);
-  const period=kind===0&&floorArt?170:kind===2&&floorArt?238:D3_GROUND_PERIOD;tex.repeat.set(span/period,span/period);tex.offset.set((game.camX-span/2)/period,-(z+span/2)/period);
+  const period=kind===0&&floorArt?170:kind===2&&floorArt?174:kind===1&&floorArt?178:D3_GROUND_PERIOD;tex.repeat.set(span/period,span/period);tex.offset.set((game.camX-span/2)/period,-(z+span/2)/period);
   if(d.floor.material.normalMap){d.floor.material.normalMap.repeat.copy(tex.repeat);d.floor.material.normalMap.offset.copy(tex.offset);}
-  d3WorldDressing(d,kind,stage,w,h,kind===0&&sculptUnderstory&&!!floorArt,kind===2&&sculptLandmarks&&!!floorArt);d3UpdateAtmosphere(d,w,h);
+  d3WorldDressing(d,kind,stage,w,h,kind===0&&sculptUnderstory&&!!floorArt,kind===2&&sculptLandmarks&&!!floorArt,kind===1&&sculptFoundry&&!!floorArt);d3UpdateAtmosphere(d,w,h);
   const visibleProps=worldScenery(kind,game.camX,game.camY,w,h).filter(o=>Math.abs(o.x-game.camX)<w/2+115&&Math.abs(o.y-game.camY)<h/2+160);
   const present=new Set();
-  for(const o of visibleProps){const hd=(kind===0?sculptGrove:sculptLandmarks)&&!o.decal&&!!d3SculptureLandmarkName(kind,o.index),key=kind+':'+o.x+':'+o.y+':'+o.index+':'+!!o.decal+':'+hd;present.add(key);let model=d.propMap.get(key);if(!model){model=o.decal?d3CachedDecal(kind,o):hd?d3SculptureScenery(kind,o):d3CachedScenery(kind,o);d3SetPosition(model,o.x,o.y);d.propMap.set(key,model);d.props.add(model);}model.visible=true;d3SculptureSceneryLOD(model,o,d);d3FadeScenery(model,!o.decal&&d3SceneryOccludes(model,o,game.player,game.enemies));}
+  for(const o of visibleProps){const hd=(kind===0?sculptGrove:kind===1?sculptFoundry:sculptLandmarks)&&!o.decal&&!!d3SculptureLandmarkName(kind,o.index),key=kind+':'+o.x+':'+o.y+':'+o.index+':'+!!o.decal+':'+hd;present.add(key);let model=d.propMap.get(key);if(!model){model=o.decal?d3CachedDecal(kind,o):hd?d3SculptureScenery(kind,o):d3CachedScenery(kind,o);d3SetPosition(model,o.x,o.y);d.propMap.set(key,model);d.props.add(model);}model.visible=true;d3SculptureSceneryLOD(model,o,d);d3FadeScenery(model,!o.decal&&d3SceneryOccludes(model,o,game.player,game.enemies));}
   for(const [key,m] of d.propMap)if(!present.has(key)){for(const q of m.userData.faded||[])q.fade.dispose();d.props.remove(m);d.propMap.delete(key);}
   const heroTag=heroSpec.key+":"+heroGeometry;if(!d.player||d.player.userData.renderTag!==heroTag){if(d.player){d3SculptureDispose(d.player);d.actors.remove(d.player);}d.player=sculptHero?d3SculptureHero(heroSpec,heroGeometry==='combat'):d3Hero(data);d.player.userData.renderTag=heroTag;d.actors.add(d.player);}d3ActorPosition(d.player,game.player,true);
   const live=new Set();
@@ -175,13 +190,13 @@ function renderDelve3D(w,h){
   }
   for(const [e,m] of d.actorMap)if(!live.has(e)){d3SculptureDispose(m);d.actors.remove(m);d.actorMap.delete(e);}
   const groveLighting=kind===0&&detail&&!!floorArt;
-  const lightingTag=kind+':'+stage+':'+groveLighting;if(d.lightingTag!==lightingTag){d.lightingTag=lightingTag;
-   d.hemi.intensity=groveLighting?1.60:1.28;d.sun.intensity=groveLighting?1.60:1.75;d.rim.intensity=groveLighting?1.30:.94;
+  const foundryLighting=kind===1&&detail&&!!floorArt;const lightingTag=kind+':'+stage+':'+groveLighting+':'+foundryLighting;if(d.lightingTag!==lightingTag){d.lightingTag=lightingTag;
+   d.hemi.intensity=groveLighting?1.60:1.28;d.sun.intensity=groveLighting?1.60:foundryLighting?2.10:1.75;d.rim.intensity=groveLighting?1.30:foundryLighting?1.28:.94;
    if(groveLighting){d.hemi.color.set(0xdce6e5);d.hemi.groundColor.set(0x78816a);d.sun.color.set(0xffe2ba);d.rim.color.set(0x91c7d9);}
    else {d.hemi.color.set(pal.sky);d.hemi.groundColor.set(pal.shade);d.sun.color.set(pal.light);d.rim.color.set(pal.rim);}
   }
-  d3CryptFixtureLights(d,kind===2&&detail&&sculptLandmarks&&!!floorArt);
-  d3SculptureShadowPass(d,w,h,sculptHero&&(groveLighting&&sculptGrove||kind===2&&detail&&!!floorArt&&sculptLandmarks));
+  d3CryptFixtureLights(d,kind===2&&detail&&sculptLandmarks&&!!floorArt);d3FoundryFixtureLights(d,kind===1&&detail&&sculptFoundry&&!!floorArt);
+  d3SculptureShadowPass(d,w,h,sculptHero&&(groveLighting&&sculptGrove||kind===2&&detail&&!!floorArt&&sculptLandmarks||foundryLighting&&sculptFoundry));
   d.renderer.domElement.classList.remove('hidden');canvas.classList.add('delve-3d-overlay');d.renderer.render(scene,camera);d.lastRenderAt=performance.now();d.renderSerial++;return true;
  }catch(_){if(d3SculptureEnabled()){d.sculptureFailed=true;return renderDelve3D(w,h);}delve3DFailed=true;hideDelve3D();return false;}
 }

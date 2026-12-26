@@ -8,7 +8,7 @@ const releaseVersion=JSON.parse(fs.readFileSync(path.join(root,'package.json'),'
 html=html.replace(/<meta name="idle-dungeoneer-build"[^>]*>\n?/,'').replace('</head>','<meta name="idle-dungeoneer-build" content="'+releaseVersion+'">\n</head>');
 // Apply legacy inline anchors when building on the original 2D revision.
 html=html.replace("const canvas = $('gameCanvas'), ctx = canvas.getContext('2d', {alpha:false});","const canvas = $('gameCanvas'), ctx = canvas.getContext('2d', {alpha:true});").replace("if(game.scene==='combat')drawCombat(w,h);else drawWorkstationScene(w,h,game.scene);","if(game.scene==='combat')drawCombat(w,h);else{hideDelve3D();drawWorkstationScene(w,h,game.scene);}");
-html=html.replace(/<script id="(?:combatThreeLibrary|sculptureVendor|sculptureAssets)"[^>]*>[\s\S]*?<\/script>\n?/g,'');
+html=html.replace(/<script id="(?:combatThreeLibrary|sculptureVendor|sculptureAssets|sculptureAsset-[A-Za-z0-9-]+)"[^>]*>[\s\S]*?<\/script>\n?/g,'');
 html=html.replace(/<!-- BEGIN LOADING SCREEN -->[\s\S]*?<!-- END LOADING SCREEN -->\n?/,'').replace(/<style id="loadingStyles">[\s\S]*?<\/style>\n?/,'');
 const scripts=[...html.matchAll(/<script>([\s\S]*?)<\/script>/g)],main=scripts.at(-1);
 let source=main[1].replace(/\/\* BEGIN LIVING SKILLS \*\/[\s\S]*?\/\* END LIVING SKILLS \*\/\n?/,'');
@@ -88,8 +88,8 @@ const sculptureVendor=[
  vendor('loaders/GLTFLoader.js','THREE.SculptureLoader=GLTFLoader;')
 ].join('\n');
 parse(sculptureVendor,{ecmaVersion:'latest'});
-const sculptureAssets=Object.fromEntries(['hero','heroCombat','regent','landmarks','forest','grove','guardians','understory'].map(name=>[name,fs.readFileSync(path.join(root,'assets/sculpture/'+name+'.glb.gz')).toString('base64')]));
+const sculptureAssets=Object.fromEntries(['hero','heroCombat','regent','landmarks','foundry','forest','grove','guardians','understory'].map(name=>[name,fs.readFileSync(path.join(root,'assets/sculpture/'+name+'.glb.gz')).toString('base64')]));
 html=html.replace('</head>',()=>'<script id="sculptureVendor">/*\n'+threeLicense+'\n*/\n'+sculptureVendor+'</script>\n</head>');
-for(const name of ['crypt-stone','crypt-court','crypt-debris','crypt-trim','crypt-stone-normal','crypt-court-normal','crypt-debris-normal','crypt-trim-normal','grove-earth','grove-stone','grove-moss','grove-autumn','grove-earth-normal','grove-stone-normal','grove-moss-normal','grove-autumn-normal'])sculptureAssets[name]=fs.readFileSync(path.join(root,'assets/sculpture/'+name+'.jpg')).toString('base64');
-const gameScripts=[...html.matchAll(/<script>[\s\S]*?<\/script>/g)],gameMain=gameScripts.at(-1);html=html.slice(0,gameMain.index)+'<script id="sculptureAssets" type="application/json">'+JSON.stringify(sculptureAssets)+'</script>\n'+html.slice(gameMain.index);
+for(const name of ['foundry-basalt','foundry-brick','foundry-slag','foundry-iron','foundry-basalt-normal','foundry-brick-normal','foundry-slag-normal','foundry-iron-normal','crypt-stone','crypt-court','crypt-debris','crypt-trim','crypt-stone-normal','crypt-court-normal','crypt-debris-normal','crypt-trim-normal','grove-earth','grove-stone','grove-moss','grove-autumn','grove-earth-normal','grove-stone-normal','grove-moss-normal','grove-autumn-normal'])sculptureAssets[name]=fs.readFileSync(path.join(root,'assets/sculpture/'+name+'.jpg')).toString('base64');
+const gameScripts=[...html.matchAll(/<script>[\s\S]*?<\/script>/g)],gameMain=gameScripts.at(-1);html=html.slice(0,gameMain.index)+Object.entries(sculptureAssets).map(([key,value])=>'<script id="sculptureAsset-'+key+'" type="application/octet-stream">'+value+'</script>\n').join('')+html.slice(gameMain.index);
 fs.writeFileSync(path.join(root,'index.html'),html);console.log('Synced Living Skills:',patches.length,'replacements; standalone HTML',Buffer.byteLength(html),'bytes');

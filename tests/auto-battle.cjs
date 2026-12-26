@@ -21,7 +21,7 @@ const fixture=()=>{
 (async()=>{const rt=await createRuntime();try{
  const html=fs.readFileSync(path.join(__dirname,'../index.html'),'utf8').replace('resize();resetRun();refreshUI();intro();requestAnimationFrame(frame);','('+fixture.toString()+')();\nresize();resetRun();refreshUI();intro();requestAnimationFrame(frame);');
  const p=await rt.browser.newPage({viewport:{width:390,height:844},hasTouch:true,deviceScaleFactor:1}),errors=[];
- p.on('pageerror',e=>errors.push(e.message));await p.route(rt.baseURL+'/**',r=>r.fulfill({contentType:'text/html',body:html}));await p.goto(rt.baseURL);await p.click('#introDelve');
+ p.on('pageerror',e=>errors.push(e.message));rt.serveHTML(html);await p.goto(rt.baseURL);await p.click('#introDelve');
  await p.waitForTimeout(400);
  const state=()=>p.evaluate(()=>__autoBattleTest.state());
  let s=await state();assert.equal(s.clock,1);assert.equal(s.mode,false);
