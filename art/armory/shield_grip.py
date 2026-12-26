@@ -1,0 +1,108 @@
+"""Create a genuine shield handle in the existing posed fist, using actual native meshes.
+No shield panel position, shape, socket, arm pose or existing strap is moved."""
+import bpy,sys,math,re,collections,json
+import numpy as np
+from mathutils import Vector
+from mathutils.bvhtree import BVHTree
+from pathlib import Path
+sys.path.insert(0,str(Path(__file__).resolve().parent))
+from core import pathmesh,rig,scene
+P=rig.pose.bones
+hand=next(o for o in bpy.data.objects if o.type=='MESH' and o.name.startswith('Sculpted carpus, thenar and metacarpal fan L'))
+shield=[o for o in bpy.data.objects if o.type=='MESH' and o.get('asset_set')=='weapons' and o.get('equip_slot')=='shield']
+vis={o:(o.hide_viewport,o.hide_get()) for o in bpy.data.objects if o.type=='MESH'}
+old=rig.animation_data.action;old_frame=scene.frame_current;tracks=[(t,t.mute) for t in rig.animation_data.nla_tracks]
+for t,_ in tracks:t.mute=True
+rig.hide_set(False);rig.hide_viewport=False
+def update():bpy.context.view_layer.update()
+def pose(name,phase):
+ a=bpy.data.actions[name];rig.animation_data.action=a
+ if getattr(a,'slots',None):rig.animation_data.action_slot=a.slots[0]
+ start,end=a.frame_range;scene.frame_set(round(start+phase*(end-start)));update()
+def show(objects):
+ for o in vis:o.hide_set(o not in objects);o.hide_viewport=o not in objects
+ update()
+def local_data():
+ dg=bpy.context.evaluated_depsgraph_get();dg.update();e=hand.evaluated_get(dg);m=e.to_mesh()
+ I=(rig.matrix_world@P['weapon.L'].matrix).inverted();M=I@e.matrix_world
+ d=collections.defaultdict(list)
+ for v in hand.data.vertices:
+  if v.index%4:continue
+  g=max(((q.weight,hand.vertex_groups[q.group].name) for q in v.groups),default=(0,''))
+  if g[0]>.60 and re.match(r'(index|middle|ring|little|thumb)\.0[23]\.L',g[1]):d[g[1].split('.')[0]].append(tuple(M@m.vertices[v.index].co))
+  elif g[0]>.65 and g[1]=='hand.L':d['palm'].append(tuple(M@m.vertices[v.index].co))
+ e.to_mesh_clear()
+ return {k:np.array(v) for k,v in d.items()}
+show({hand})
+poses=[]
+for name,phase in [('Armory • shield stance',0),('Armory • shield stance',.5),('Armory • shield advance',.5),('Armory • shield riposte',.5)]:
+ pose(name,phase);poses.append(local_data())
+digits=['index','middle','ring','little','thumb']
+assert all(all(len(q.get(d,[]))>25 for d in digits) for q in poses)
+# A cylindrical pad follows the diagonal of the four phalanges. Optimize
+# the local line, not the shield/world rig. End brackets are outside the fist.
+def line(p):
+ c=np.array(p[:3]);a=np.array([1,p[3],p[4]]);a/=np.linalg.norm(a);return c,a,p[5]
+def distances(v,p):
+ c,a,r=line(p);d=v-c;t=np.clip(d@a,-.058,.058)
+ return np.linalg.norm(d-t[:,None]*a,axis=1)-r
+def objective(p):
+ loss=[]
+ for q in poses:
+  for k in digits:
+   d=distances(q[k],p);err=np.sort(np.abs(d-.0008));n=max(4,round(len(d)*.14))
+   loss.append(np.mean(err[:n])+4.7*np.sqrt(np.mean(np.maximum(-d-.0015,0)**2))+.0025*max(0,.10-np.mean((d>=-.0015)&(d<=.004))))
+  if 'palm' in q:
+   p0=distances(q['palm'],p);loss.append(5*np.sqrt(np.mean(np.maximum(-p0-.0015,0)**2)))
+ return float(np.mean(loss))+.0007*abs(p[5]-.011)
+p=[.000,-.023,.025,.55,.08,.011];bounds=[(-.012,.012),(-.044,-.004),(.008,.050),(.22,.95),(-.30,.40),(.0085,.0145)]
+best=objective(p);print('HANDLE INITIAL',best,p,flush=True)
+for scale in (1,.68,.40,.20,.10):
+ for repeat in range(2):
+  for i,step in enumerate((.006,.007,.006,.12,.1,.0018)):
+   selected=p[i];v0=p[i]
+   for sign in (-1,1):
+    p[i]=max(bounds[i][0],min(bounds[i][1],v0+sign*step*scale));v=objective(p)
+    if v<best:best=v;selected=p[i]
+   p[i]=selected
+print('HANDLE SOLVED',best,p,flush=True);assert best<.005,(best,p)
+c,a,r=line(p);left,right=[Vector(c+a*u) for u in (-.063,.063)]
+# Find actual native shield body so mounts do not float above the inner leaf.
+pose('Armory • shield stance',0)
+panel=[o for o in shield if not re.search('rim|rivet|strap|inlay|filigree|gem|stud|emblem',o.name,re.I)]
+assert panel;show(set(panel)|{hand});dg=bpy.context.evaluated_depsgraph_get();dg.update();I=(rig.matrix_world@P['weapon.L'].matrix).inverted()
+V=[];F=[]
+for o in panel:
+ e=o.evaluated_get(dg);m=e.to_mesh();M=I@e.matrix_world;n=len(V)
+ V.extend(M@v.co for v in m.vertices);F.extend(tuple(n+i for i in f.vertices) for f in m.polygons);e.to_mesh_clear()
+ print('PANEL',o.name,flush=True)
+tree=BVHTree.FromPolygons(V,F)
+def anchor(end):
+ for dx in (0,.007,-.007,.014,-.014):
+  origin=end+Vector((dx,0,0));hit,normal,index,d=tree.ray_cast(origin,Vector((0,0,1)),.20)
+  if hit is not None and d>.007:
+   print('HANDLE PANEL ANCHOR',list(hit),d,flush=True);return hit+Vector((0,0,.002))
+ raise AssertionError('No actual shield panel immediately ahead of fitted handle: '+str(end))
+mounts=[anchor(e) for e in (left,right)]
+# The padded diagonal bar is a distinct real, rigid component. Bronze gooseneck
+# mount pieces sit beyond the skin contacts and terminate inside the native shell.
+rest=rig.data.bones['weapon.L'].matrix_local
+def G(v):return rest@Vector(v)
+leather=next(o.data.materials[0] for o in shield if 'interior leather bracing strap' in o.name)
+metal=next(o.data.materials[0] for o in shield if 'hammered perimeter rivet' in o.name)
+bar=pathmesh('Shield • fitted hand grip — leather padded crossbar',[G(left),G(Vector(c)),G(right)],[r*.88,r,r*.88],[r*.88,r,r*.88],leather,'weapons','shield','weapon.L',steps=28,n=20)
+for i,(end,mount) in enumerate(zip((left,right),mounts)):
+ mid=end.lerp(mount,.42);mid.z+=.005
+ pathmesh('Shield • fitted hand grip — forged mount '+str(i),[G(end),G(mid),G(mount)],[r*.70,.0075,.011],[r*.70,.0075,.008],metal,'weapons','shield','weapon.L',steps=18,n=16)
+ # Cast ferrule at both ends; decorative only outside the fingertips.
+ outward=Vector(a)*(1 if i else -1);q=end-outward*.002
+ pathmesh('Shield • fitted grip collar '+str(i),[G(q-outward*.005),G(q),G(q+outward*.004)],[r*1.03,r*1.10,r*.98],[r*1.03,r*1.10,r*.98],metal,'weapons','shield','weapon.L',steps=8,n=20)
+for _,q in enumerate(poses):
+ print('HANDLE CONTACT',json.dumps({k:{'near':round(float(np.min(np.abs(distances(q[k],p)))),5),'fraction':round(float(np.mean((distances(q[k],p)>=-.0015)&(distances(q[k],p)<=.004))),3),'depth':round(float(np.min(distances(q[k],p))),5)} for k in digits}),flush=True)
+for o,(hv,hs) in vis.items():o.hide_viewport=hv;o.hide_set(hs)
+for t,m in tracks:t.mute=m
+rig.animation_data.action=old
+if old and getattr(old,'slots',None):rig.animation_data.action_slot=old.slots[0]
+scene.frame_set(old_frame);update()
+scene['shield_fitted_handle']='Original diagonal leather crossbar optimized against deformed left-fist surface; mounts intersect native shield panel.'
+bpy.ops.wm.save_as_mainfile(filepath=sys.argv[sys.argv.index('--')+1],compress=True)
