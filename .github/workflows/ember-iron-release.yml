@@ -21,6 +21,7 @@ jobs:
         with: {node-version: '22'}
       - uses: actions/setup-python@v5
         with: {python-version: '3.12'}
+      - run: python -m pip install numpy Pillow
       - name: Integrate individually verified native art and camera from immutable reviews
         run: |
           git checkout --detach 9b741f50377e6c7a1134715325fe165c6612fcc9
