@@ -1,5 +1,30 @@
 /* Detailed rules live here, close to the item or skill they describe. */
 let codexSession=null,codexDetailId='',codexGridScroll=0;
+let creatureCodexRegistered=false;
+function ensureCreatureCodexEntries(){
+ if(creatureCodexRegistered)return;
+ creatureCodexRegistered=true;
+ for(let kind=0;kind<ENVIRONMENT_ZONES.length;kind++)for(let variant=0;variant<ENVIRONMENT_ZONES[kind].monsters.length;variant++){
+  const id='creature_'+kind+'_'+variant,zone=ENVIRONMENT_ZONES[kind],name=zone.monsters[variant];
+  if(!CODEX_ITEMS.some(e=>e.id===id))CODEX_ITEMS.push({id,cat:'Enemies',name,desc:'Ordinary creature · '+BIOMES[kind].name,creatureKind:kind,creatureVariant:variant});
+ }
+}
+function codexDiscoverCreature(e){
+ if(!e||e.boss||e.elite||!Number.isInteger(e.biome??biomeIndex())||!Number.isInteger(e.visualType))return;
+ const kind=e.biome??biomeIndex(),variant=e.visualType;
+ if(!ENVIRONMENT_ZONES[kind]?.monsters[variant])return;
+ ensureCreatureCodexEntries();codexDiscover('creature_'+kind+'_'+variant);
+}
+function codexEntryArt(entry){
+ if(entry?.id.startsWith('creature_')){
+  const zone=ENVIRONMENT_ZONES[entry.creatureKind],v=entry.creatureVariant;
+  const art=v>0&&ENVIRONMENT_ART[zone.key+'-'+zone.creatures[v-1]];
+  if(art?.src)return '<img src="'+art.src+'" alt="" draggable="false">';
+  return artHTML('codex-biome_'+entry.creatureKind);
+ }
+ return artHTML('codex-'+entry.id);
+}
+
 function codexEntry(id){return id==='zone_shop'?{id:'zone_shop',cat:'Guide',name:'Dungeon Shop'}:id==='controls'?{id:'controls',cat:'Guide',name:'Controls'}:CODEX_ITEMS.find(e=>e.id===id);}
 function codexCanRead(e){return e.cat==='Guide'||!!data.discovered?.[e.id]||/^(discipline_|resource_|skill_|weapon_|armor_set_|tool_|trinket_|dungeon_perk_|elite_boon_|mechanic_)/.test(e.id)||['controls','combat_language','zone_shop','rare_elites','health_pickup','unlock_steel','unlock_mithril','permanent_armor','permanent_enchant','permanent_mastery'].includes(e.id);}
 function codexParagraph(text){return '<p>'+escapeHTML(text)+'</p>';}
@@ -52,6 +77,7 @@ function codexDetailHtml(entry){
  else if(id.startsWith('elite_boon_'))body=eliteBoonCodexHtml(id.slice(11));
  else if(id==='health_pickup')body=healthCodexHtml();
  else if(id.startsWith('biome_')){const n=Number(id.slice(6)),b=BIOMES[n],z=zoneBalance(n);body=codexParagraph(b.label+'. '+b.mob+' inhabit this dungeon.')+codexRuleList([['Floors',zoneFloorCount(n)],['Encounters per floor','3 waves · 2 guardian packs · floor boss'],['Recommended DPS',Math.round(z.dps)],['Final guardian',b.boss[2]]])+codexParagraph('Guardians telegraph their attacks. Pale shield marks can reflect a strike; approach a totem to draw its stream when you are closer than its caster. Healing and power totems can remain and support another living enemy after their caster falls. Summoning spires survive and require bumps or dashes to destroy; clear their remaining summons to finish the encounter. Floor overlords use arena control, repeated barrages and shielded reinforcements. Purple attacks also damage other enemies caught in their area. Known guardians return as elite echoes: up to one, two or three per wave in the early, middle and deep floors. The final Embervault floor allows six elite echoes and three rare creatures per wave. The Hollow Crypt introduces pursuing souls from fallen enemies and expanding bone rings from its first guardian.')+codexHeading('Floors',codexRuleList(Array.from({length:zoneFloorCount(n)},(_,i)=>['Floor '+(i+1),zoneFloorName(n,i+1)])))+codexHeading('Creatures',codexParagraph(ENVIRONMENT_ZONES[n].monsters.join(' · ')))+codexParagraph(releasedAttackGuideText())+codexParagraph('Dungeon Sigils and permanent Dungeon abilities travel across Zones in the same Dungeon. Equipment, Dungeoneering milestones and Mastery travel with you.');}
+ else if(id.startsWith('creature_')){const kind=entry.creatureKind,zone=ENVIRONMENT_ZONES[kind];body=codexParagraph(entry.desc)+codexHeading('Habitat',codexParagraph(zone.floors.join(' · ')));}
  else if(id.startsWith('boss_'))body=bossCodexHtml(entry);
  else if(id.startsWith('trinket_')){const t=TRINKETS[id.slice(8)];body=codexParagraph(jewelryValueText(id.slice(8))+'.')+codexParagraph('Refinement '+jewelryRank(id.slice(8))+' / 50. Each rank adds '+jewelryRefinementRule(id.slice(8))+' in Artisan → Equipment.')+codexRuleList([['Slot',t.type==='ring'?'Ring · four slots':'Amulet · one slot'],['Bench','Artisan'],['Applies to','All combat styles']])+codexParagraph('Craft a trinket once, then equip or remove it in Inventory. Four different rings and one amulet can be worn together.');}
  else if(id.startsWith('upgrade_'))body=dungeonShopCodexHtml();
@@ -60,6 +86,7 @@ function codexDetailHtml(entry){
 }
 function showCodex(entryId=''){
  if(eliteRewardOpen())return false;
+ ensureCreatureCodexEntries();
  resetArenaTouch(true);
  if(!codexSession){
   const overlay=$('overlay'),card=$('overlayCard'),visible=!overlay.classList.contains('hidden'),fragment=document.createDocumentFragment(),focus=document.activeElement,focusKey=focus?.closest('[data-focus-key]')?.dataset.focusKey,cardScroll=card.scrollTop;
@@ -88,14 +115,14 @@ function renderCodexEntries(){
  const q=codexSearch.toLowerCase().trim(),entries=CODEX_ITEMS.filter(v=>(codexFilter==='All'||v.cat===(codexFilter==='Guides'?'Guide':codexFilter))&&(v.cat==='Guide'||codexUnknown||data.discovered?.[v.id])&&(!q||codexCanRead(v)&&(v.name+' '+v.desc).toLowerCase().includes(q)));
  $('codexResults').textContent=entries.length+' '+(codexFilter==='Guides'?(entries.length===1?'guide':'guides'):(entries.length===1?'entry':'entries'));
  $('codexKnown').closest('label').classList.toggle('hidden',codexFilter==='Guides');
- $('codexEntries').innerHTML=entries.length?entries.map(e=>{const known=codexCanRead(e);return '<button type="button" class="codex-item '+(known?'discovered':'unknown')+'" data-read-codex="'+e.id+'" aria-label="'+escapeHTML(known?e.name:'Undiscovered '+e.cat.toLowerCase()+' entry')+'"><span class="codex-icon">'+(known?artHTML('codex-'+e.id):'<span class="codex-mystery" aria-hidden="true">?</span>')+'</span><span><small class="codex-category">'+e.cat+'</small><strong>'+(known?e.name:'Undiscovered')+'</strong></span>'+uiIcon('chevron')+'</button>';}).join(''):'<p class="codex-empty">No matches.</p>';
+ $('codexEntries').innerHTML=entries.length?entries.map(e=>{const known=codexCanRead(e);return '<button type="button" class="codex-item '+(known?'discovered':'unknown')+'" data-read-codex="'+e.id+'" aria-label="'+escapeHTML(known?e.name:'Undiscovered '+e.cat.toLowerCase()+' entry')+'"><span class="codex-icon">'+(known?codexEntryArt(e):'<span class="codex-mystery" aria-hidden="true">?</span>')+'</span><span><small class="codex-category">'+e.cat+'</small><strong>'+(known?e.name:'Undiscovered')+'</strong></span>'+uiIcon('chevron')+'</button>';}).join(''):'<p class="codex-empty">No matches.</p>';
  $('codexEntries').querySelectorAll('[data-read-codex]').forEach(b=>b.onclick=()=>{codexGridScroll=$('overlayCard').scrollTop;renderCodexDetail(b.dataset.readCodex);});
 }
 function renderCodexDetail(id){
  const entry=codexEntry(id);if(!entry)return;codexDetailId=id;
  const known=codexCanRead(entry);
  $('codexIndex').classList.add('hidden');const host=$('codexReading');host.classList.remove('hidden');
- $('codexBack').classList.remove('hidden');host.innerHTML='<header class="codex-entry-heading"><span class="codex-icon">'+(id==='controls'?uiIcon('move'):known?artHTML('codex-'+id):'<span class="codex-mystery">?</span>')+'</span><div><small>'+entry.cat+'</small><h3>'+(known?entry.name:'Undiscovered')+'</h3></div></header><div class="codex-prose">'+(known?codexDetailHtml(entry):codexParagraph('Discover this entry while exploring, gathering or crafting.'))+'</div>';
+ $('codexBack').classList.remove('hidden');host.innerHTML='<header class="codex-entry-heading"><span class="codex-icon">'+(id==='controls'?uiIcon('move'):known?codexEntryArt(entry):'<span class="codex-mystery">?</span>')+'</span><div><small>'+entry.cat+'</small><h3>'+(known?entry.name:'Undiscovered')+'</h3></div></header><div class="codex-prose">'+(known?codexDetailHtml(entry):codexParagraph('Discover this entry while exploring, gathering or crafting.'))+'</div>';
  if(known&&data.combatView3D!==false&&data.sculptureDetail!==false&&d3BestiarySpec(entry)){
   const inspect=document.createElement('button');inspect.type='button';inspect.className='codex-action';inspect.id='codexInspectModel';inspect.textContent='Inspect model';inspect.onclick=()=>d3OpenBestiaryInspector(entry,inspect);
   host.querySelector('.codex-entry-heading').after(inspect);
