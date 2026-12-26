@@ -179,25 +179,25 @@ vec4 siteSurface(vec2 p,float kind,float stage,vec4 prior){
    // Curving packed-earth processional approach and irregular old stone
    // shoulders nearer the standing stones. Preserve natural side cover.
    float lane=abs(x-14.0*sin(y*.025));
-   float path=1.0-smoothstep(67.0,108.0,lane+8.0*weather);
-   float clearing=1.0-smoothstep(62.0,123.0,length(q*vec2(.98,1.32)));
-   blend=area*max(path,clearing)*.85;
+   float path=1.0-smoothstep(52.0,89.0,lane+8.0*weather);
+   float clearing=1.0-smoothstep(59.0,108.0,length(q*vec2(.98,1.24)));
+   blend=area*max(path,clearing)*.96;
    a=(stage<1.5?.15:stage<2.5?.56:.82)*(.52+.48*weather);
    b=.045*(1.0-weather);
   }else if(kind<1.5){
    // The foundries sit on worked rectangular aprons: basalt aisle, worn
    // firebrick bays and dark segmented drain tracks aligned to the forge.
    float apron=1.0-smoothstep(.78,1.0,max(abs(x)/186.0,abs(y)/230.0));
-   float rail=(1.0-smoothstep(4.0,11.0,abs(abs(x)-61.0)))*(.52+.48*smoothstep(-.6,.2,sin(y*.076)));
-   float workBay=smoothstep(68.0,139.0,abs(x));
+   float rail=(1.0-smoothstep(3.0,9.0,abs(abs(x)-57.0)))*(.68+.32*smoothstep(-.6,.2,sin(y*.076)));
+   float workBay=smoothstep(66.0,112.0,abs(x));
    blend=area*apron*.87;
-   c=max(rail*.88,stage<1.5?.06:stage<2.5?.29:.52)*(1.0-.24*weather);
+   c=max(rail*.98,stage<1.5?.06:stage<2.5?.23:.48)*(1.0-.16*weather);
    b=workBay*(.11+.28*weather)*(1.0-c);
    a=(1.0-c-b)*workBay*(stage<1.5?.41:.73);
   }else if(kind<2.5){
    // Chapel nave, broad traversable stone and weathered bronze side strips.
-   float nave=1.0-smoothstep(93.0,129.0,abs(x));
-   float sides=(1.0-smoothstep(3.0,10.0,abs(abs(x)-107.0)))*(1.0-.26*weather);
+   float nave=1.0-smoothstep(70.0,106.0,abs(x));
+   float sides=(1.0-smoothstep(3.0,10.0,abs(abs(x)-89.0)))*(1.0-.26*weather);
    blend=area*(.52+.42*nave);
    c=sides*(stage<1.5?.40:.77);
    b=(1.0-c)*(1.0-nave)*(.12+.34*weather);
@@ -206,8 +206,8 @@ vec4 siteSurface(vec2 p,float kind,float stage,vec4 prior){
    // Diagonal observatory gallery with fractured parallel inlay. Never
    // use a complete circular star sigil or target-shaped ornament.
    float axis=x+y*.18;
-   float gallery=1.0-smoothstep(79.0,123.0,abs(axis));
-   float border=(1.0-smoothstep(4.0,11.0,abs(abs(axis)-103.0)));
+   float gallery=1.0-smoothstep(67.0,105.0,abs(axis));
+   float border=(1.0-smoothstep(4.0,11.0,abs(abs(axis)-89.0)));
    float missing=smoothstep(-.35,.68,sin(y*.064+x*.014)+.50*sin(x*.11));
    blend=area*(.45+.51*gallery);
    c=border*missing*(stage<1.5?.30:.72);
@@ -275,10 +275,10 @@ vec4 cryptTrimFrame(){
   if(abs(d.x)>340.||abs(d.y)>340.)continue;
   vec2 q=vec2(dot(d,f.zw),dot(d,vec2(-f.w,f.z)));
   float area=1.-smoothstep(.70,1.,max(abs(q.x)/225.,abs(q.y)/274.));
-  float edge=abs(abs(q.x)-107.);
+  float edge=abs(abs(q.x)-89.);
   float local=area*(1.-smoothstep(3.,10.,edge))*(cryptStage<1.5?.40:.77)*.94;
   if(local>best&&local>.018){
-   result=vec4(q.y*.007,clamp((abs(q.x)-107.)/20.+.5,.002,.998),f.zw);
+   result=vec4(q.y*.007,clamp((abs(q.x)-89.)/20.+.5,.002,.998),f.zw);
    best=local;
   }
  }

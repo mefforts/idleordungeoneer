@@ -124,3 +124,7 @@ The native armory now includes an additional 44-bone articulated heavy-cloak lat
 ## Nightglass
 
 The retained 16,280-point craniofacial surface receives coherent fitted orbital and facial refinement, the original ear topology remains intact with sculpted internal cartilage, and 43 original hair surfaces receive individually shaped directional pigment and root treatments. See art/armory/review-anatomy/ for actual native renders and expression validation. Three existing Firmament landmark reliefs are authored in the original editable native source; review-reliefs/ includes before and after evidence. Actual mobile runtime captures of the revised combat lighting are in art/review-mobile/nightglass/. Existing mesh budgets and equipment mounts are preserved.
+
+## Processional Court
+
+Actual native before/after review for the facial anatomy and original Pale Sovereign is in art/armory/review-ink/ and art/crypt/review-forged/. Native shoulder plates replace 72 original isolated ornament islands, while retaining all other geometry and weights, and all three original action clips. Actual mobile runtime review of the tighter landmark composition is in art/review-mobile/processional-sites/.

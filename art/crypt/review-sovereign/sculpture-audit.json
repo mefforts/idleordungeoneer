@@ -1,0 +1,59 @@
+{
+  "meshes": 34,
+  "deformedVertices": 26052,
+  "maxRestShift": 0.037064669862975706,
+  "shifts": {
+    "Broken star diadem": 0.0006409363362201464,
+    "Fractured rib seal L": 0.015184738602048529,
+    "Fractured rib seal R": 0.015185555312600506,
+    "Gilt porcelain tear seal 0 0": 0.00040691350525847645,
+    "Gilt porcelain tear seal 1 0": 0.00016270205945744992,
+    "Gilt porcelain tear seal 2 0": 0.007736267422539902,
+    "Gilt porcelain tear seal 3 0": 0.007676318350199256,
+    "Gilt porcelain tear seal 4 0": 0.005078183836186683,
+    "Oath of the winter court": 0.004899391216618536,
+    "REGENT__arms.L": 0.02728863546275614,
+    "REGENT__arms.R": 0.025685055257367244,
+    "REGENT__body": 0.017257719415122597,
+    "REGENT__chest": 0.01521465905749823,
+    "REGENT__mask": 0.037064669862975706,
+    "REGENT__weapon": 0.02036504262065592,
+    "Weighted mantle border -1 0.14 0": 0.006067875550152008,
+    "Weighted mantle border -1 0.14 tail": 0.004719118088479583,
+    "Weighted mantle border -1 0.78 0": 0.014805829559504038,
+    "Weighted mantle border -1 0.78 1": 3.1389295170603116e-05,
+    "Weighted mantle border -1 0.78 tail": 3.725290298461914e-07,
+    "Weighted mantle border 1 0.14 0": 0.007717782746380727,
+    "Weighted mantle border 1 0.14 tail": 0.005631951996629771,
+    "Weighted mantle border 1 0.78 0": 0.015472893703570556,
+    "Weighted mantle border 1 0.78 1": 5.2817165326090084e-05,
+    "Weighted mantle border 1 0.78 tail": 6.258487701416016e-07,
+    "Weighted woven oath motif -1 0 0": 0.014569187306208526,
+    "Weighted woven oath motif -1 1 0": 0.017220948347484295,
+    "Weighted woven oath motif -1 2 0": 0.012260123962792547,
+    "Weighted woven oath motif 1 0 0": 0.014098682542852714,
+    "Weighted woven oath motif 1 1 0": 0.01589042489629003,
+    "Weighted woven oath motif 1 2 0": 0.012211484543780881,
+    "Weighted woven oath motif 1 2 1": 0.013078280255167087,
+    "Winter court engraved sweep -1 0": 0.0012843871082980558,
+    "Winter court engraved sweep 1 0": 0.0012710845776936546
+  },
+  "boneCount": 135,
+  "boneRestDrift": 0,
+  "topologyUnchanged": true,
+  "weightsUnchanged": true,
+  "clips": {
+    "Regent \u2022 float": {
+      "frames": 7,
+      "samples": 238
+    },
+    "Regent \u2022 invocation": {
+      "frames": 7,
+      "samples": 238
+    },
+    "Regent \u2022 oath cleave": {
+      "frames": 7,
+      "samples": 238
+    }
+  }
+}

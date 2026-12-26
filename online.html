@@ -33,7 +33,7 @@ html.game-loading #app{visibility:hidden!important}
   <meta name="theme-color" content="#29251f" />
   <meta name="description" content="Idle or Dungeoneer: a survival dungeon and idle crafting RPG." />
   <title>Idle or Dungeoneer — Living Skills</title>
-<meta name="idle-dungeoneer-build" content="12.18.0">
+<meta name="idle-dungeoneer-build" content="12.18.1">
 <script id="combatThreeLibrary">/*
 The MIT License
 
@@ -8970,28 +8970,26 @@ const ENVIRONMENT_ART={"overgrowth-twisted-oak":{"src":"data:image/webp;base64,U
 
 const ENV_COMPOSITION_PERIOD=880;
 
-const ENV_COMPOSITION_MOTIFS=[
- // Pair larger setpieces with asymmetric low companions. The chosen indices
- // are the existing original landmark catalog entries for each biome.
+const ENV_COMPOSITION_MOTIFS = [
  [
-  [[-152,-186,1,1.02,.12],[166,-168,0,1.00,.75],[-184,89,6,.79,1.21],[170,184,4,.93,.64],[-125,-245,8,.83,-.24]],
-  [[-158,-175,7,1.04,.24],[160,-198,1,.94,-.18],[-182,158,11,.91,.45],[176,128,0,1.04,1.8],[109,-236,9,.73,.61]],
-  [[-169,-198,0,1.07,.35],[149,-174,4,1.08,.95],[-173,132,11,.98,.28],[166,221,7,.98,-.25],[-88,-259,8,.82,.2]]
+  [[-116,-193,1,1.02,0.12],[123,-181,0,1,0.75],[-131,110,6,0.79,1.21],[123,205,4,0.93,0.64],[-91,-255,8,0.83,-0.24]],
+  [[-110,-189,7,1.04,0.24],[124,-207,1,0.94,-0.18],[-135,163,11,0.91,0.45],[120,141,0,1.04,1.8],[86,-251,9,0.73,0.61]],
+  [[-125,-207,0,1.07,0.35],[114,-181,4,1.08,0.95],[-129,137,11,0.98,0.28],[124,230,7,0.98,-0.25],[-72,-267,8,0.82,0.2]]
  ],
  [
-  [[-159,-189,0,1.02,0],[168,-167,9,1.00,.3],[-167,154,5,.97,.2],[164,170,4,1.05,0],[-98,-257,8,.85,.8]],
-  [[-158,-173,1,1.04,.12],[164,-176,4,1.06,0],[-184,168,6,1.00,.34],[159,176,0,1.08,.04],[95,-249,5,.77,.4]],
-  [[-163,-196,0,1.05,0],[167,-178,11,1.02,.16],[-169,166,9,.99,.18],[165,185,4,1.05,0],[-103,-263,8,.82,.5]]
+  [[-117,-197,0,1.02,0],[120,-183,9,1,0.3],[-129,163,5,0.97,0.2],[114,181,4,1.05,0],[-88,-272,8,0.85,0.8]],
+  [[-112,-193,1,1.04,0.12],[118,-180,4,1.06,0],[-134,176,6,1,0.34],[115,187,0,1.08,0.04],[86,-260,5,0.77,0.4]],
+  [[-122,-209,0,1.05,0],[119,-188,11,1.02,0.16],[-130,171,9,0.99,0.18],[114,192,4,1.05,0],[-83,-281,8,0.82,0.5]]
  ],
  [
-  [[-146,-175,2,1.06,.15],[150,-175,2,1.06,-.1],[-171,165,5,.96,.12],[160,139,11,.96,0],[-132,-252,7,.80,0]],
-  [[-162,-180,1,.99,0],[159,-179,5,.96,0],[-180,145,4,.99,.45],[168,169,11,1.06,0],[103,-245,9,.84,0]],
-  [[-157,-186,2,1.17,0],[157,-186,2,1.17,0],[-178,151,5,1.06,-.06],[171,171,11,1.09,0],[-100,-255,10,.88,.55]]
+  [[-110,-186,2,1.06,0.15],[112,-186,2,1.06,-0.1],[-126,173,5,0.96,0.12],[120,151,11,0.96,0],[-100,-272,7,0.8,0]],
+  [[-118,-195,1,0.99,0],[114,-181,5,0.96,0],[-130,153,4,0.99,0.45],[120,177,11,1.06,0],[95,-264,9,0.84,0]],
+  [[-112,-197,2,1.17,0],[112,-197,2,1.17,0],[-133,154,5,1.06,-0.06],[120,176,11,1.09,0],[-90,-282,10,0.88,0.55]]
  ],
  [
-  [[-161,-188,1,1.03,0],[165,-183,8,.94,.16],[-175,154,5,1.06,.1],[171,176,10,.97,.30],[-116,-257,7,.81,.5]],
-  [[-158,-175,4,1.0,0],[165,-191,5,1.08,.2],[-173,152,9,.94,.6],[166,174,6,1.08,.1],[99,-258,11,.84,.42]],
-  [[-169,-188,1,1.08,0],[164,-171,11,1.08,0],[-174,168,6,1.06,.1],[169,176,10,1.06,.15],[-107,-260,8,.80,.2]]
+  [[-118,-201,1,1.03,0],[121,-188,8,0.94,0.16],[-130,163,5,1.06,0.1],[120,188,10,0.97,0.3],[-98,-273,7,0.81,0.5]],
+  [[-113,-188,4,1,0],[119,-207,5,1.08,0.2],[-131,161,9,0.94,0.6],[119,184,6,1.08,0.1],[86,-278,11,0.84,0.42]],
+  [[-121,-204,1,1.08,0],[116,-185,11,1.08,0],[-132,175,6,1.06,0.1],[119,185,10,1.06,0.15],[-91,-277,8,0.8,0.2]]
  ]
 ];
 
@@ -16277,25 +16275,25 @@ vec4 siteSurface(vec2 p,float kind,float stage,vec4 prior){
    // Curving packed-earth processional approach and irregular old stone
    // shoulders nearer the standing stones. Preserve natural side cover.
    float lane=abs(x-14.0*sin(y*.025));
-   float path=1.0-smoothstep(67.0,108.0,lane+8.0*weather);
-   float clearing=1.0-smoothstep(62.0,123.0,length(q*vec2(.98,1.32)));
-   blend=area*max(path,clearing)*.85;
+   float path=1.0-smoothstep(52.0,89.0,lane+8.0*weather);
+   float clearing=1.0-smoothstep(59.0,108.0,length(q*vec2(.98,1.24)));
+   blend=area*max(path,clearing)*.96;
    a=(stage<1.5?.15:stage<2.5?.56:.82)*(.52+.48*weather);
    b=.045*(1.0-weather);
   }else if(kind<1.5){
    // The foundries sit on worked rectangular aprons: basalt aisle, worn
    // firebrick bays and dark segmented drain tracks aligned to the forge.
    float apron=1.0-smoothstep(.78,1.0,max(abs(x)/186.0,abs(y)/230.0));
-   float rail=(1.0-smoothstep(4.0,11.0,abs(abs(x)-61.0)))*(.52+.48*smoothstep(-.6,.2,sin(y*.076)));
-   float workBay=smoothstep(68.0,139.0,abs(x));
+   float rail=(1.0-smoothstep(3.0,9.0,abs(abs(x)-57.0)))*(.68+.32*smoothstep(-.6,.2,sin(y*.076)));
+   float workBay=smoothstep(66.0,112.0,abs(x));
    blend=area*apron*.87;
-   c=max(rail*.88,stage<1.5?.06:stage<2.5?.29:.52)*(1.0-.24*weather);
+   c=max(rail*.98,stage<1.5?.06:stage<2.5?.23:.48)*(1.0-.16*weather);
    b=workBay*(.11+.28*weather)*(1.0-c);
    a=(1.0-c-b)*workBay*(stage<1.5?.41:.73);
   }else if(kind<2.5){
    // Chapel nave, broad traversable stone and weathered bronze side strips.
-   float nave=1.0-smoothstep(93.0,129.0,abs(x));
-   float sides=(1.0-smoothstep(3.0,10.0,abs(abs(x)-107.0)))*(1.0-.26*weather);
+   float nave=1.0-smoothstep(70.0,106.0,abs(x));
+   float sides=(1.0-smoothstep(3.0,10.0,abs(abs(x)-89.0)))*(1.0-.26*weather);
    blend=area*(.52+.42*nave);
    c=sides*(stage<1.5?.40:.77);
    b=(1.0-c)*(1.0-nave)*(.12+.34*weather);
@@ -16304,8 +16302,8 @@ vec4 siteSurface(vec2 p,float kind,float stage,vec4 prior){
    // Diagonal observatory gallery with fractured parallel inlay. Never
    // use a complete circular star sigil or target-shaped ornament.
    float axis=x+y*.18;
-   float gallery=1.0-smoothstep(79.0,123.0,abs(axis));
-   float border=(1.0-smoothstep(4.0,11.0,abs(abs(axis)-103.0)));
+   float gallery=1.0-smoothstep(67.0,105.0,abs(axis));
+   float border=(1.0-smoothstep(4.0,11.0,abs(abs(axis)-89.0)));
    float missing=smoothstep(-.35,.68,sin(y*.064+x*.014)+.50*sin(x*.11));
    blend=area*(.45+.51*gallery);
    c=border*missing*(stage<1.5?.30:.72);
@@ -16373,10 +16371,10 @@ vec4 cryptTrimFrame(){
   if(abs(d.x)>340.||abs(d.y)>340.)continue;
   vec2 q=vec2(dot(d,f.zw),dot(d,vec2(-f.w,f.z)));
   float area=1.-smoothstep(.70,1.,max(abs(q.x)/225.,abs(q.y)/274.));
-  float edge=abs(abs(q.x)-107.);
+  float edge=abs(abs(q.x)-89.);
   float local=area*(1.-smoothstep(3.,10.,edge))*(cryptStage<1.5?.40:.77)*.94;
   if(local>best&&local>.018){
-   result=vec4(q.y*.007,clamp((abs(q.x)-107.)/20.+.5,.002,.998),f.zw);
+   result=vec4(q.y*.007,clamp((abs(q.x)-89.)/20.+.5,.002,.998),f.zw);
    best=local;
   }
  }
@@ -17082,7 +17080,7 @@ function d3SculptureEnabled(){return data.sculptureDetail!==false&&!delve3D?.scu
 
 /* The online edition is generated from the verified standalone build.
    Asset URLs are fixed at build time, same-origin only, and SHA-bound. */
-const D3_ONLINE_ASSETS={"hero":{"url":"assets/sculpture/hero.glb.gz","sha256":"c560abf942bde1dbeb832ab9919cede61d3e8b8e60d679c474e5031ebaee554b","bytes":7312726},"heroCombat":{"url":"assets/sculpture/heroCombat.glb.gz","sha256":"977d6fc5bb0bdac990a65ec6d3f7c59968a70fa66f566212f3dd4fcdab0f03c3","bytes":2931849},"regent":{"url":"assets/sculpture/regent.glb.gz","sha256":"74d9cce8ee496fdf9024275479e1ecb2586001fdbcf5ff247369f824400fbb2d","bytes":2212827},"landmarks":{"url":"assets/sculpture/landmarks.glb.gz","sha256":"83d1e029e776333c6149017b0f10b4f191bfbf9474c57f20af8a62ee82bd31ad","bytes":2315091},"foundry":{"url":"assets/sculpture/foundry.glb.gz","sha256":"deb1b9a44eb97a4dd817a8566a1b68dde86cc41e8a6fd69cd972d63f14c6151e","bytes":5427152},"rift":{"url":"assets/sculpture/rift.glb.gz","sha256":"75fdf81c3e65460eb1b6a1b44e904b4d06c3ea539dc95f602ba0ea1dcbd6c1a1","bytes":4982643},"forest":{"url":"assets/sculpture/forest.glb.gz","sha256":"014d85bb54f1d8df70cad9637139a0bb8e3580a7826d2928bdf6bac54d93124f","bytes":1334960},"cryptCreatures":{"url":"assets/sculpture/cryptCreatures.glb.gz","sha256":"d27ade7126e6e489e1aeb57e0a979e71899c9bbe2b784c8a3975d7af858c9fac","bytes":3146523},"emberCreatures":{"url":"assets/sculpture/emberCreatures.glb.gz","sha256":"4b2d3ed2169af98c22f4fff343437977e740cdcb5a5da45b3731d33581f766c1","bytes":2488295},"grove":{"url":"assets/sculpture/grove.glb.gz","sha256":"ff579f3914cfa6938829705787f5dcddcdcd8c4131fdd6c5e1ed5b4de2575f0b","bytes":3408227},"guardians":{"url":"assets/sculpture/guardians.glb.gz","sha256":"7be276201002032a37d98328eac1d8da9455364895db39746d9be891d882ce24","bytes":2360205},"understory":{"url":"assets/sculpture/understory.glb.gz","sha256":"05ee572a0bae9158aa69f3b52648dd9ad690b50c5fae5275529409b90b1d8287","bytes":411960},"sharedImages":{"url":"assets/sculpture/shared-images.bin","sha256":"e0d80f0ae4c7f369943f97abc5a3f01ea082b6000a1475c0068f6a175116fe65","bytes":1749685},"rift-slate":{"url":"assets/sculpture/rift-slate.jpg","sha256":"4204828da3922c5d57631dffe0e3151c53fc66b9b43c8e2c093c53d108083183","bytes":111158},"rift-observatory":{"url":"assets/sculpture/rift-observatory.jpg","sha256":"dddc8b5f2da4fd69b2f6515001edd03fc44a470b15f5663139e8c177b86788b2","bytes":139720},"rift-shards":{"url":"assets/sculpture/rift-shards.jpg","sha256":"8ca8923831769a3980c7331b45f36497eb700639337ec8e1d8dd4b543c808e95","bytes":114828},"rift-inlay":{"url":"assets/sculpture/rift-inlay.jpg","sha256":"7e8feea6561eb2eae0aabfeb20ad37d2a9b8a4edde8a009f177b6a3366b69891","bytes":147401},"rift-slate-normal":{"url":"assets/sculpture/rift-slate-normal.jpg","sha256":"709358d3ba247127f59289b830b5720774443405baee36906ed6210e3537444a","bytes":216716},"rift-observatory-normal":{"url":"assets/sculpture/rift-observatory-normal.jpg","sha256":"8a38c11132dea489fc1fccde8c08e93d34a407bcc1d6e3ec6d1e0356e8977652","bytes":240387},"rift-shards-normal":{"url":"assets/sculpture/rift-shards-normal.jpg","sha256":"c6ebc43a22ed6a86652043447275e27b92a009f5e4a5f4498562de4270a9b663","bytes":247318},"rift-inlay-normal":{"url":"assets/sculpture/rift-inlay-normal.jpg","sha256":"e2aa3a1ffbbdb943aff7e01b99e9ae2580a9131d3c121bed600abba04c90f0f7","bytes":206128},"foundry-basalt":{"url":"assets/sculpture/foundry-basalt.jpg","sha256":"5a82192ed4cb97a79478bd3d94847a02539e488dd7f198c389d2a16770706e65","bytes":106843},"foundry-brick":{"url":"assets/sculpture/foundry-brick.jpg","sha256":"8a653d0150888d059bfb31740d8f66d004c8aa6485c39f438ff3692ed5273220","bytes":162729},"foundry-slag":{"url":"assets/sculpture/foundry-slag.jpg","sha256":"67cd7579bddb07ea9ac01a6fcd136430dc58ca53a355835f045f0684b6871c60","bytes":109741},"foundry-iron":{"url":"assets/sculpture/foundry-iron.jpg","sha256":"8de3c7a3763758d6f812660cf9dc16b04d32b42d42f025f538d59dbe63bce797","bytes":147757},"foundry-basalt-normal":{"url":"assets/sculpture/foundry-basalt-normal.jpg","sha256":"cd83edd3e5a4c7b0e96ba5e5bdb1a34c2d1b96a35a0e832594acf227c6b64ca0","bytes":195214},"foundry-brick-normal":{"url":"assets/sculpture/foundry-brick-normal.jpg","sha256":"ec6823b5073821ae1e8ef17d28236692b2d0a36e1e01804adcc14a8ad2f6f5e8","bytes":243455},"foundry-slag-normal":{"url":"assets/sculpture/foundry-slag-normal.jpg","sha256":"f44ddccd22711520876421c53d5f9b7842bf22d7d584d5fba2afcc0eb4ec8d9c","bytes":217848},"foundry-iron-normal":{"url":"assets/sculpture/foundry-iron-normal.jpg","sha256":"4dd2b1107e076020344eabc364b22b0ab5f5586637fe679efe82a18b7057f9bd","bytes":166337},"crypt-stone":{"url":"assets/sculpture/crypt-stone.jpg","sha256":"400ee32396b9883bdd6b188f9b0d3a773846ab2f757186694fb8c864a2263a48","bytes":110520},"crypt-court":{"url":"assets/sculpture/crypt-court.jpg","sha256":"6ca6dd4faddcda65353a399f004e991334603e9983b69d9d47c65e894b2d7b25","bytes":118953},"crypt-debris":{"url":"assets/sculpture/crypt-debris.jpg","sha256":"f69c20874fcd56d267b9645e824fa6d7122c5c55fbdac8038158e90b219dd2ee","bytes":97975},"crypt-trim":{"url":"assets/sculpture/crypt-trim.jpg","sha256":"9442f1b832c45f6637dba6e69a02ac6e1ded6c6dc37cc2e04633d65bd7160a86","bytes":78447},"crypt-stone-normal":{"url":"assets/sculpture/crypt-stone-normal.jpg","sha256":"477aad65f3e28449ccfbd551da3c2568fca5d7699df91f257ae21a7fa9e5b93e","bytes":195573},"crypt-court-normal":{"url":"assets/sculpture/crypt-court-normal.jpg","sha256":"4c3354fa67a9050d907d22a23c0d33ab23e7306e5ae7bbdf5337301f62964e19","bytes":169408},"crypt-debris-normal":{"url":"assets/sculpture/crypt-debris-normal.jpg","sha256":"96130732b63755b6aa908413cf38ebebc67e8a08a68ca71318419afdbad02d46","bytes":200109},"crypt-trim-normal":{"url":"assets/sculpture/crypt-trim-normal.jpg","sha256":"6e360714a47a4519749c2c8597b47ee8eb55aac5c1a2f2c395397da64c42cd20","bytes":83832},"grove-earth":{"url":"assets/sculpture/grove-earth.jpg","sha256":"021e4c1401d6b1e7a1bfeb7f08a6b17a387789d6de1d2b02e36fc75e7ffcef0d","bytes":91369},"grove-stone":{"url":"assets/sculpture/grove-stone.jpg","sha256":"e42e9d19d6019d8db47a47e3231eaf61ef38b1c5e2477d8f4484dafa86eab58f","bytes":106740},"grove-moss":{"url":"assets/sculpture/grove-moss.jpg","sha256":"d4f6787e798d7542417cea5f2939beed4a5818a81ad0762f61854aedea6f4b35","bytes":142622},"grove-autumn":{"url":"assets/sculpture/grove-autumn.jpg","sha256":"4843d24d04253fa00581c26bde2a88c6d9285c65e62df2f4b3fbc3b3a4c76774","bytes":144572},"grove-earth-normal":{"url":"assets/sculpture/grove-earth-normal.jpg","sha256":"d9d5a59ea2a14c93a671c8b22c4aafdf50b989b19378fc49202dad501336efc6","bytes":82399},"grove-stone-normal":{"url":"assets/sculpture/grove-stone-normal.jpg","sha256":"51ce50dfe06967ce026c2a566488f2ba4e4cea8030df0eba90e3de9d6be43cee","bytes":101124},"grove-moss-normal":{"url":"assets/sculpture/grove-moss-normal.jpg","sha256":"cbc57ca3a3f8c764e45f88faa4ee28aa166b85de34eca7b380384c59aa05dcd4","bytes":143937},"grove-autumn-normal":{"url":"assets/sculpture/grove-autumn-normal.jpg","sha256":"e6ab778cd108d5d81f5acf0b4bf582fcff9c43ec547c282ae6f54fcc3b1eac26","bytes":133979}};
+const D3_ONLINE_ASSETS={"hero":{"url":"assets/sculpture/hero.glb.gz","sha256":"a274f6c58759346b7d3844055be2f0d8a096713aca4b820eccc2026d76a20677","bytes":7318884},"heroCombat":{"url":"assets/sculpture/heroCombat.glb.gz","sha256":"a4afd61f214f9ca1da5488f4c07f1a390c5dc32a38a2e6269b9a3961a2c9a37e","bytes":2931204},"regent":{"url":"assets/sculpture/regent.glb.gz","sha256":"255765564b04f94e21bee596a673dc695bd95fc687027053e4526d1e923d37a1","bytes":2299794},"landmarks":{"url":"assets/sculpture/landmarks.glb.gz","sha256":"83d1e029e776333c6149017b0f10b4f191bfbf9474c57f20af8a62ee82bd31ad","bytes":2315091},"foundry":{"url":"assets/sculpture/foundry.glb.gz","sha256":"deb1b9a44eb97a4dd817a8566a1b68dde86cc41e8a6fd69cd972d63f14c6151e","bytes":5427152},"rift":{"url":"assets/sculpture/rift.glb.gz","sha256":"75fdf81c3e65460eb1b6a1b44e904b4d06c3ea539dc95f602ba0ea1dcbd6c1a1","bytes":4982643},"forest":{"url":"assets/sculpture/forest.glb.gz","sha256":"014d85bb54f1d8df70cad9637139a0bb8e3580a7826d2928bdf6bac54d93124f","bytes":1334960},"cryptCreatures":{"url":"assets/sculpture/cryptCreatures.glb.gz","sha256":"d27ade7126e6e489e1aeb57e0a979e71899c9bbe2b784c8a3975d7af858c9fac","bytes":3146523},"emberCreatures":{"url":"assets/sculpture/emberCreatures.glb.gz","sha256":"4b2d3ed2169af98c22f4fff343437977e740cdcb5a5da45b3731d33581f766c1","bytes":2488295},"grove":{"url":"assets/sculpture/grove.glb.gz","sha256":"ff579f3914cfa6938829705787f5dcddcdcd8c4131fdd6c5e1ed5b4de2575f0b","bytes":3408227},"guardians":{"url":"assets/sculpture/guardians.glb.gz","sha256":"7be276201002032a37d98328eac1d8da9455364895db39746d9be891d882ce24","bytes":2360205},"understory":{"url":"assets/sculpture/understory.glb.gz","sha256":"05ee572a0bae9158aa69f3b52648dd9ad690b50c5fae5275529409b90b1d8287","bytes":411960},"sharedImages":{"url":"assets/sculpture/shared-images.bin","sha256":"e0d80f0ae4c7f369943f97abc5a3f01ea082b6000a1475c0068f6a175116fe65","bytes":1749685},"rift-slate":{"url":"assets/sculpture/rift-slate.jpg","sha256":"4204828da3922c5d57631dffe0e3151c53fc66b9b43c8e2c093c53d108083183","bytes":111158},"rift-observatory":{"url":"assets/sculpture/rift-observatory.jpg","sha256":"dddc8b5f2da4fd69b2f6515001edd03fc44a470b15f5663139e8c177b86788b2","bytes":139720},"rift-shards":{"url":"assets/sculpture/rift-shards.jpg","sha256":"8ca8923831769a3980c7331b45f36497eb700639337ec8e1d8dd4b543c808e95","bytes":114828},"rift-inlay":{"url":"assets/sculpture/rift-inlay.jpg","sha256":"7e8feea6561eb2eae0aabfeb20ad37d2a9b8a4edde8a009f177b6a3366b69891","bytes":147401},"rift-slate-normal":{"url":"assets/sculpture/rift-slate-normal.jpg","sha256":"709358d3ba247127f59289b830b5720774443405baee36906ed6210e3537444a","bytes":216716},"rift-observatory-normal":{"url":"assets/sculpture/rift-observatory-normal.jpg","sha256":"8a38c11132dea489fc1fccde8c08e93d34a407bcc1d6e3ec6d1e0356e8977652","bytes":240387},"rift-shards-normal":{"url":"assets/sculpture/rift-shards-normal.jpg","sha256":"c6ebc43a22ed6a86652043447275e27b92a009f5e4a5f4498562de4270a9b663","bytes":247318},"rift-inlay-normal":{"url":"assets/sculpture/rift-inlay-normal.jpg","sha256":"e2aa3a1ffbbdb943aff7e01b99e9ae2580a9131d3c121bed600abba04c90f0f7","bytes":206128},"foundry-basalt":{"url":"assets/sculpture/foundry-basalt.jpg","sha256":"5a82192ed4cb97a79478bd3d94847a02539e488dd7f198c389d2a16770706e65","bytes":106843},"foundry-brick":{"url":"assets/sculpture/foundry-brick.jpg","sha256":"8a653d0150888d059bfb31740d8f66d004c8aa6485c39f438ff3692ed5273220","bytes":162729},"foundry-slag":{"url":"assets/sculpture/foundry-slag.jpg","sha256":"67cd7579bddb07ea9ac01a6fcd136430dc58ca53a355835f045f0684b6871c60","bytes":109741},"foundry-iron":{"url":"assets/sculpture/foundry-iron.jpg","sha256":"8de3c7a3763758d6f812660cf9dc16b04d32b42d42f025f538d59dbe63bce797","bytes":147757},"foundry-basalt-normal":{"url":"assets/sculpture/foundry-basalt-normal.jpg","sha256":"cd83edd3e5a4c7b0e96ba5e5bdb1a34c2d1b96a35a0e832594acf227c6b64ca0","bytes":195214},"foundry-brick-normal":{"url":"assets/sculpture/foundry-brick-normal.jpg","sha256":"ec6823b5073821ae1e8ef17d28236692b2d0a36e1e01804adcc14a8ad2f6f5e8","bytes":243455},"foundry-slag-normal":{"url":"assets/sculpture/foundry-slag-normal.jpg","sha256":"f44ddccd22711520876421c53d5f9b7842bf22d7d584d5fba2afcc0eb4ec8d9c","bytes":217848},"foundry-iron-normal":{"url":"assets/sculpture/foundry-iron-normal.jpg","sha256":"4dd2b1107e076020344eabc364b22b0ab5f5586637fe679efe82a18b7057f9bd","bytes":166337},"crypt-stone":{"url":"assets/sculpture/crypt-stone.jpg","sha256":"400ee32396b9883bdd6b188f9b0d3a773846ab2f757186694fb8c864a2263a48","bytes":110520},"crypt-court":{"url":"assets/sculpture/crypt-court.jpg","sha256":"6ca6dd4faddcda65353a399f004e991334603e9983b69d9d47c65e894b2d7b25","bytes":118953},"crypt-debris":{"url":"assets/sculpture/crypt-debris.jpg","sha256":"f69c20874fcd56d267b9645e824fa6d7122c5c55fbdac8038158e90b219dd2ee","bytes":97975},"crypt-trim":{"url":"assets/sculpture/crypt-trim.jpg","sha256":"9442f1b832c45f6637dba6e69a02ac6e1ded6c6dc37cc2e04633d65bd7160a86","bytes":78447},"crypt-stone-normal":{"url":"assets/sculpture/crypt-stone-normal.jpg","sha256":"477aad65f3e28449ccfbd551da3c2568fca5d7699df91f257ae21a7fa9e5b93e","bytes":195573},"crypt-court-normal":{"url":"assets/sculpture/crypt-court-normal.jpg","sha256":"4c3354fa67a9050d907d22a23c0d33ab23e7306e5ae7bbdf5337301f62964e19","bytes":169408},"crypt-debris-normal":{"url":"assets/sculpture/crypt-debris-normal.jpg","sha256":"96130732b63755b6aa908413cf38ebebc67e8a08a68ca71318419afdbad02d46","bytes":200109},"crypt-trim-normal":{"url":"assets/sculpture/crypt-trim-normal.jpg","sha256":"6e360714a47a4519749c2c8597b47ee8eb55aac5c1a2f2c395397da64c42cd20","bytes":83832},"grove-earth":{"url":"assets/sculpture/grove-earth.jpg","sha256":"021e4c1401d6b1e7a1bfeb7f08a6b17a387789d6de1d2b02e36fc75e7ffcef0d","bytes":91369},"grove-stone":{"url":"assets/sculpture/grove-stone.jpg","sha256":"e42e9d19d6019d8db47a47e3231eaf61ef38b1c5e2477d8f4484dafa86eab58f","bytes":106740},"grove-moss":{"url":"assets/sculpture/grove-moss.jpg","sha256":"d4f6787e798d7542417cea5f2939beed4a5818a81ad0762f61854aedea6f4b35","bytes":142622},"grove-autumn":{"url":"assets/sculpture/grove-autumn.jpg","sha256":"4843d24d04253fa00581c26bde2a88c6d9285c65e62df2f4b3fbc3b3a4c76774","bytes":144572},"grove-earth-normal":{"url":"assets/sculpture/grove-earth-normal.jpg","sha256":"d9d5a59ea2a14c93a671c8b22c4aafdf50b989b19378fc49202dad501336efc6","bytes":82399},"grove-stone-normal":{"url":"assets/sculpture/grove-stone-normal.jpg","sha256":"51ce50dfe06967ce026c2a566488f2ba4e4cea8030df0eba90e3de9d6be43cee","bytes":101124},"grove-moss-normal":{"url":"assets/sculpture/grove-moss-normal.jpg","sha256":"cbc57ca3a3f8c764e45f88faa4ee28aa166b85de34eca7b380384c59aa05dcd4","bytes":143937},"grove-autumn-normal":{"url":"assets/sculpture/grove-autumn-normal.jpg","sha256":"e6ab778cd108d5d81f5acf0b4bf582fcff9c43ec547c282ae6f54fcc3b1eac26","bytes":133979}};
 let d3OnlineDictionaryPromise;
 async function d3OnlineAssetBytes(key){
  const entry=D3_ONLINE_ASSETS[key];if(!entry)throw Error('Unknown online asset: '+key);
