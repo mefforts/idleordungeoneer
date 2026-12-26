@@ -1,0 +1,57 @@
+name: Embervault lean release validation
+on:
+  push:
+    branches: [release-transport-12-12-lean]
+    paths: [release-transport/READY]
+permissions:
+  contents: write
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+        with: {fetch-depth: 0}
+      - name: Restore reviewed source changes
+        run: |
+          cat release-transport/part-* > /tmp/reviewed.tar.zst
+          echo '50ed4a3f9a96ebc9dac16fbcf870d1496f100386b056b73313c57c4bb15f251b  /tmp/reviewed.tar.zst' | sha256sum -c -
+          cp release-transport/commit.raw /tmp/commit.raw
+          git checkout --detach ad6afa751b982eeebc7f1a4ab59f8a4d031f6af9
+          zstd -q -d -c /tmp/reviewed.tar.zst | tar -xf -
+      - uses: actions/setup-node@v4
+        with: {node-version: '22'}
+      - run: npm ci
+      - name: Rebuild byte-identical candidate and verify package
+        run: |
+          npm run build
+          echo '41efae0f832e910ff6f3c5e62e306671dc249453ed201394e1fb6bb59c893588  index.html' | sha256sum -c -
+          python3 scripts/package-release.py
+          echo '9657b8ba5a6eb56d149b20b9efabdca6c48893a0facdee908d485de703022763  downloads/Idle_or_Dungeoneer_Latest.zip' | sha256sum -c -
+          unzip -t downloads/Idle_or_Dungeoneer_Latest.zip
+          git add -A
+          test "$(git write-tree)" = "ecf3e44e589af443ea479fc5ac57ed8696a072da"
+          test "$(git hash-object -t commit -w /tmp/commit.raw)" = "0d40faae48760ed8921ba6f0302f27463f28e847"
+          git checkout --detach 0d40faae48760ed8921ba6f0302f27463f28e847
+          test "$(git rev-parse HEAD^)" = "ad6afa751b982eeebc7f1a4ab59f8a4d031f6af9"
+      - run: npx playwright install --with-deps chromium
+      - name: Validate exact asset and browser build
+        run: |
+          export CHROMIUM_PATH="$(node -p "require('playwright').chromium.executablePath()")"
+          node tests/3d-sculpture.cjs
+          node tests/3d-models.cjs
+          node tests/3d-render-budget.cjs
+          node tests/3d-terrain.cjs
+          npm run check:balance
+          node tests/3d-sculpture-browser.cjs
+          node tests/3d-wardrobe.cjs
+          node tests/auto-battle.cjs
+          node tests/environments.cjs
+      - name: Promote only a passing reviewed commit
+        run: git push origin "0d40faae48760ed8921ba6f0302f27463f28e847:refs/heads/release-ready-12-12"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: embervault-lean-browser-review
+          path: test-results/blackglass-*.png
+          if-no-files-found: ignore
