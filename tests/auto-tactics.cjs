@@ -28,6 +28,27 @@ const output=vm.runInContext(`
  let pos={...zero},prev=null,steps=0;
  for(;steps<18&&pos.x<130;steps++){const r=plan({start:pos,previous:prev,collide:wall,canDash:false});prev=r.dir;pos=autoBattleMove(pos,r.dir,175*.12,wall).q;}
  check(pos.x>=130,'swept planner failed to route around obstacle '+JSON.stringify(pos));
+ // Actual scene collision ellipses form a broad barrier larger than the
+ // local movement beam. The waypoint graph must go around without making
+ // a diagonal through a collider or spending the player's dash.
+ const barriers=[{x:100,y:0,rx:54,ry:87},{x:199,y:25,rx:42,ry:69}];
+ const destination={x:300,y:0,range:20,label:'Keep range'};
+ const route=autoBattleTerrainRoute(zero,destination,barriers);
+ check(route&&route.path.length>=2,'no route around broadly blocked terrain');
+ const pts=[zero,...route.path];for(let i=1;i<pts.length;i++)check(autoBattleRouteSegment(pts[i-1],pts[i],barriers),'route intersects scenery '+JSON.stringify(pts));
+ check(JSON.stringify(route)===JSON.stringify(autoBattleTerrainRoute(zero,destination,barriers)),'terrain route is not deterministic');
+ check(!autoBattleTerrainRoute(zero,{...destination,y:400},barriers),'unobstructed path should stay direct');
+ check(!autoBattleTerrainRoute(zero,{...destination,label:'Counter rune',interaction:true},barriers),'urgent mechanic must not be delayed by long route');
+ check(!autoBattleTerrainRoute(zero,{...destination,dashAny:true},barriers),'dash counter should not be rerouted');
+ const ellipseCollision=q=>{for(const o of barriers){const dx=q.x-o.x,dy=q.y-o.y,d=Math.hypot(dx/o.rx,dy/o.ry);if(d<1){if(d<.001)q.x=o.x+o.rx;else{q.x=o.x+dx/d;q.y=o.y+dy/d;}}}};
+ let walker={...zero},way=null,navPrev=null,walkSteps=0;
+ for(;walkSteps<95&&Math.hypot(walker.x-destination.x,walker.y-destination.y)>destination.range+10;walkSteps++){
+  way=autoBattleTerrainRoute(walker,destination,barriers,way);
+  const goal=way?{...destination,x:way.point.x,y:way.point.y,routePoint:way.point}:destination;
+  const decision=plan({start:walker,goal,previous:navPrev,collide:ellipseCollision,canDash:false});
+  navPrev=decision.dir;walker=autoBattleMove(walker,decision.dir,175*.12,ellipseCollision).q;
+ }
+ check(Math.hypot(walker.x-destination.x,walker.y-destination.y)<=destination.range+10,'guided beam stuck '+JSON.stringify({walker,walkSteps}));
  const counter=plan({goal:{...point(68,10),dashPoint:{x:68,y:10},dashRadius:25}});
  check(counter.dash&&counter.counter&&counter.dir.x>.8,'counter dash did not cross visible point');
  const seeded=plan({goal:{...point(0,0),dashAny:true}});check(seeded.dash&&seeded.counter,'attached seed should use guard dash');
@@ -45,6 +66,6 @@ const output=vm.runInContext(`
  const timings=[];let result;
  for(let i=0;i<8;i++){const now=performance.now();result=plan({fields:dense,canDash:true});timings.push(performance.now()-now);}
  check(JSON.stringify(result)===JSON.stringify(plan({fields:dense,canDash:true})),'planner is nondeterministic');
- ({pursuit:pursuit.dir,evade:flee.dir,route:{steps,pos},counter:counter.dir,medianDenseMs:timings.sort((a,b)=>a-b)[4]})
+ ({pursuit:pursuit.dir,evade:flee.dir,route:{steps,pos},counter:counter.dir,terrainRoute:{waypoints:route.path.length,walkSteps,walker},medianDenseMs:timings.sort((a,b)=>a-b)[4]})
 `,env);
 assert.ok(output.route.steps<=18);console.log('Tactical planner: time-aware threats, swept obstacle route, dash landing, real counter crossing, ranged spacing, doctrine unlock/migration and deterministic pursuit passed.',JSON.stringify(output));
