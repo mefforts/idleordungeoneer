@@ -1,0 +1,127 @@
+name: Native heavy cloak lattice review
+on:
+  push:
+    branches: [studio-hem-lattice]
+    paths: ['.github/workflows/hem-lattice.yml']
+permissions:
+  contents: write
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 50
+    outputs:
+      sha: ${{ steps.publish.outputs.sha }}
+      html_sha: ${{ steps.publish.outputs.html_sha }}
+    steps:
+      - uses: actions/checkout@v4
+        with: {fetch-depth: 0}
+      - uses: actions/setup-node@v4
+        with: {node-version: '22'}
+      - uses: actions/setup-python@v5
+        with: {python-version: '3.12'}
+      - name: Install exact native authoring and runtime validation dependencies
+        run: |
+          sudo apt-get -o Acquire::Retries=2 -o Acquire::http::Timeout=25 -o Acquire::https::Timeout=25 update -qq
+          sudo apt-get -o Acquire::Retries=2 -o Acquire::http::Timeout=25 -o Acquire::https::Timeout=25 install -y blender python3-numpy
+          python -m pip install numpy Pillow
+          npm ci
+      - name: Measure native before and after against every actual armor and body surface
+        run: |
+          blender -b art/armory/native/Oathbound-Armory.blend -t 4 --python-exit-code 1 -P art/armory/cloth_contact_audit.py | tee /tmp/hem-before.log
+          blender -b art/armory/native/Oathbound-Armory.blend -t 4 --python-exit-code 1 -P art/armory/hem_refine.py -- /tmp/Heavy-Hem.blend | tee /tmp/hem-fit.log
+          blender -b /tmp/Heavy-Hem.blend -t 4 --python-exit-code 1 -P art/armory/cloth_contact_audit.py | tee /tmp/hem-after.log
+          python - <<'PY'
+          import json
+          from pathlib import Path
+          def read(path,tag):
+              return [json.loads(x.split(tag,1)[1]) for x in Path(path).read_text().splitlines() if tag in x]
+          b,a=read('/tmp/hem-before.log','CLOTH TOTALS ')[0],read('/tmp/hem-after.log','CLOTH TOTALS ')[0]
+          print('HEM CONTACT BEFORE AFTER',b,a,flush=True)
+          assert a['samples']==b['samples'] and a['samples']>=120000,(b,a)
+          assert a['inside']<=b['inside']*.68 and a['deep']<=b['deep']*.68,(b,a)
+          x,y=read('/tmp/hem-before.log','CLOTH COLLISION AUDIT '),read('/tmp/hem-after.log','CLOTH COLLISION AUDIT ')
+          assert len(x)==len(y)
+          for old,new in zip(x,y):
+              assert old['panel']==new['panel'] and old['samples']==new['samples']
+              if old['kit']=='wayfarer' or 'cloak' not in old['panel']:assert old==new,(old,new)
+              else:assert new['inside']<=old['inside'] and new['worst']<=old['worst'],(old,new)
+          fit=read('/tmp/hem-fit.log','HEM REFINEMENT AUDIT ')[0]
+          assert fit['extraControls']==44 and fit['protectedMatrixDrift']<.00001 and fit['pinnedWorst']<.002
+          p=Path('art/armory/review-heavy-hem');p.mkdir(exist_ok=True)
+          (p/'actual-contact-audit.json').write_text(json.dumps({'before':b,'after':a,'perPanelBefore':x,'perPanelAfter':y,'fit':fit},indent=2)+'\n')
+          PY
+          blender -b /tmp/Heavy-Hem.blend -t 4 --python-exit-code 1 -P art/armory/validate_tailoring.py
+          blender -b /tmp/Heavy-Hem.blend -t 4 --python-exit-code 1 -P art/armory/validate_hand_finish.py
+          blender -b /tmp/Heavy-Hem.blend -t 4 --python-exit-code 1 -P art/armory/twohand_audit.py
+      - name: Render both actual native armories at identical moving poses
+        run: |
+          blender -b art/armory/native/Oathbound-Armory.blend -t 4 --python-exit-code 1 -P art/armory/cloth_contact_review.py -- art/armory/review-heavy-hem/before
+          blender -b /tmp/Heavy-Hem.blend -t 4 --python-exit-code 1 -P art/armory/cloth_contact_review.py -- art/armory/review-heavy-hem/after
+      - name: Export the native rig with the original clips and polygon budgets
+        run: |
+          cp /tmp/Heavy-Hem.blend art/armory/native/Oathbound-Armory.blend
+          blender -b art/armory/native/Oathbound-Armory.blend -t 4 --python-exit-code 1 -P art/armory/export_armory.py -- /tmp/hero.glb
+          blender -b art/armory/native/Oathbound-Armory.blend -t 4 --python-exit-code 1 -P art/armory/export_armory.py -- /tmp/heroCombat.glb --combat
+          python - <<'PY'
+          import json,struct
+          from pathlib import Path
+          old=json.loads(Path('assets/sculpture/manifest.json').read_text())
+          for k in ('hero','heroCombat'):
+              with open('/tmp/'+k+'.glb','rb') as p:
+                  assert p.read(4)==b'glTF';p.read(8);n=struct.unpack('<I',p.read(4))[0];assert p.read(4)==b'JSON';j=json.loads(p.read(n))
+              clips=sorted(x['name'] for x in j['animations']);assert clips==sorted(old[k]['clips'])
+              triangles=sum(j['accessors'][p['indices']]['count']//3 for m in j['meshes'] for p in m['primitives'] if 'indices' in p)
+              assert triangles==old[k]['triangles'],(k,triangles)
+              hem={i for i,node in enumerate(j['nodes']) if node.get('name','').startswith('cloth.hem.')}
+              assert len(hem)==44,(k,len(hem))
+              for a in j['animations']:
+                  assert hem<=set(c['target']['node'] for c in a['channels']),(k,a['name'])
+              for m in j['meshes']:
+                  for p in m['primitives']:assert 'WEIGHTS_1' not in p['attributes'],(k,m)
+              print('NATIVE HEM EXPORT',k,len(hem),len(clips),triangles)
+          PY
+          python scripts/pack-sculpture.py --add hero /tmp/hero.glb heroCombat /tmp/heroCombat.glb
+          python scripts/compact-sculpture.py hero heroCombat
+          python scripts/pack-sculpture-streams.py hero heroCombat
+          python scripts/share-sculpture-images.py
+          npm run build
+          NODE_OPTIONS=--max-old-space-size=4096 node tests/3d-sculpture.cjs
+          NODE_OPTIONS=--max-old-space-size=4096 node tests/shared-sculpture-images.cjs
+          node tests/3d-render-budget.cjs
+      - name: Stage exact native review candidate
+        id: publish
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add art/armory/native/Oathbound-Armory.blend art/armory/review-heavy-hem assets/sculpture index.html online.html
+          git diff --cached --check
+          git commit -m "Actual heavy cloak lattice, contact audit, and native motion reviews"
+          sha=$(git rev-parse HEAD)
+          git push origin "$sha:refs/heads/hem-lattice-review-${{ github.run_number }}"
+          echo "sha=$sha" >> "$GITHUB_OUTPUT"
+          echo "html_sha=$(sha256sum index.html | cut -d' ' -f1)" >> "$GITHUB_OUTPUT"
+  browser:
+    needs: build
+    strategy:
+      fail-fast: false
+      matrix:
+        test: [3d-sculpture-browser, 3d-wardrobe, hero-grounded-gait, blade-motion-trails, adventurer-cel, online-build]
+    runs-on: ubuntu-latest
+    timeout-minutes: 18
+    steps:
+      - uses: actions/checkout@v4
+        with: {ref: "${{ needs.build.outputs.sha }}"}
+      - uses: actions/setup-node@v4
+        with: {node-version: '22'}
+      - run: npm ci
+      - run: npx playwright install --with-deps chromium
+      - run: |
+          echo '${{ needs.build.outputs.html_sha }}  index.html' | sha256sum -c -
+          export CHROMIUM_PATH="$(node -p "require('playwright').chromium.executablePath()")"
+          mkdir -p test-results
+          NODE_OPTIONS=--max-old-space-size=4096 node tests/${{ matrix.test }}.cjs
+  ready:
+    needs: [build,browser]
+    runs-on: ubuntu-latest
+    steps:
+      - run: echo "Verified native hem candidate ${{ needs.build.outputs.sha }}"
