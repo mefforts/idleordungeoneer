@@ -1,0 +1,14 @@
+{
+  "originalNativeParts": 60,
+  "axisGuidedParts": 60,
+  "sculptedOriginalVertices": 28676,
+  "trunkVertices": 5807,
+  "branchVertices": 10557,
+  "rootVertices": 12312,
+  "paintedOriginalVertices": 46023,
+  "maxNativeMotion": 0.01507966239284482,
+  "originalTopologyUVMaterialSlotsExact": true,
+  "otherLandmarksExact": 18,
+  "originalFloorExact": true,
+  "maxBoundsDrift": 0.0
+}
