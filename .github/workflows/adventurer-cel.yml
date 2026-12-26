@@ -1,4 +1,4 @@
-name: Native hero combat contrast A/B review
+name: Native hero combat contrast and true strike bearing review
 on:
   push:
     branches: [experiment-adventurer-cel]
@@ -54,4 +54,4 @@ jobs:
           git add art/studio-hero-cel/*.jpg
           git diff --cached --check
           git commit -m "Actual same-scene mobile comparison of adventurer-specific lighting"
-          git push origin HEAD:refs/heads/adventurer-cel-review-1
+          git push origin HEAD:refs/heads/adventurer-cel-review-2
