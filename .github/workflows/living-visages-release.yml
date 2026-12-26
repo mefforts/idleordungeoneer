@@ -1,0 +1,184 @@
+name: Living Visages staged release
+on:
+  push:
+    branches: [release-studio-12-16-3]
+    paths: ['.github/workflows/living-visages-release.yml']
+permissions:
+  contents: write
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 36
+    outputs:
+      sha: ${{ steps.publish.outputs.sha }}
+      html_sha: ${{ steps.publish.outputs.html_sha }}
+      zip_sha: ${{ steps.publish.outputs.zip_sha }}
+    steps:
+      - uses: actions/checkout@v4
+        with: {fetch-depth: 0}
+      - uses: actions/setup-node@v4
+        with: {node-version: '22'}
+      - uses: actions/setup-python@v5
+        with: {python-version: '3.12'}
+      - name: Integrate reviewed Codex and visage sources over Verdant Relics
+        run: |
+          git checkout --detach b5e4a94024689445fb60c3b5e8953948247d0c23
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git checkout fe1ddb64f80cbe15ffb3811de57c97e45d7f0b4e -- src/codex.js src/environments.js tests/bestiary-inspection.cjs
+          git show fe1ddb64f80cbe15ffb3811de57c97e45d7f0b4e:src/combat-sculpture.js > /tmp/bestiary-source.js
+          python - <<'PY'
+          from pathlib import Path
+          p=Path('src/combat-sculpture.js');s=p.read_text();ref=Path('/tmp/bestiary-source.js').read_text()
+          marker='/* Bestiary inspection uses the actual near-detail rig and its original clips.'
+          assert marker not in s and ref.count(marker)==1
+          p.write_text(s.rstrip()+'\n\n'+ref[ref.index(marker):])
+          PY
+          git checkout 861ed9d8f8c7476883e52af97dc0350defb31b13 -- art/armory/{visage_finish.py,visage_studio.py}
+          git checkout d6203fcaebf0bf9f5ca4a77314d894a0b88c0879 -- art/armory/validate_visage.py
+      - name: Install native Blender and packing dependencies
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y blender python3-numpy
+          pip install numpy Pillow
+          npm ci
+      - name: Refine native face, validate actual facial bone deformation, export inspection and combat meshes
+        run: |
+          blender -b art/armory/native/Oathbound-Armory.blend -t 4 --python-exit-code 1 -P art/armory/visage_finish.py -- /tmp/visage-refined.blend
+          blender -b /tmp/visage-refined.blend -t 4 --python-exit-code 1 -P art/armory/validate_visage.py
+          blender -b /tmp/visage-refined.blend -t 4 --python-exit-code 1 -P art/armory/finalize_native.py -- art/armory/native/Oathbound-Armory.blend
+          blender -b art/armory/native/Oathbound-Armory.blend -t 4 --python-exit-code 1 -P art/armory/export_armory.py -- /tmp/hero.glb
+          blender -b art/armory/native/Oathbound-Armory.blend -t 4 --python-exit-code 1 -P art/armory/export_armory.py -- /tmp/heroCombat.glb --combat
+          python scripts/pack-sculpture.py --add hero /tmp/hero.glb heroCombat /tmp/heroCombat.glb
+          python scripts/compact-sculpture.py hero heroCombat
+          python scripts/pack-sculpture-streams.py hero heroCombat
+          python scripts/share-sculpture-images.py
+      - name: Document facial sculpt and encounter-driven creature discovery
+        run: |
+          npm version 12.16.3 --no-git-tag-version --ignore-scripts
+          python - <<'PY'
+          from pathlib import Path
+          import json
+          p=Path('README.md');s=p.read_text()
+          before='**Current build: 12.16.2 Blackglass — Verdant Relics.**'
+          assert s.count(before)==1
+          s=s.replace(before,'**Current build: 12.16.3 Blackglass — Living Visages.**')
+          marker='**Verdant Relics:**'
+          note='**Living Visages:** The adventurer has a more fitted eye opening, refined skin and hair pigment, a moderated nasal profile and four newly sculpted helmet cheek panels with fitted metal relief. Existing eye, brow and mouth controls remain independently posed. Encountering ordinary monsters now discovers individual creature entries in the Codex; sixteen existing native models can be inspected in a separate rotating gallery, with selectable native animation poses and zoom. The collection reflects actual encounters instead of retroactively unlocking all creatures. Existing combat rules and equipment slots are unchanged.\n\n'
+          assert s.count(marker)==1;p.write_text(s.replace(marker,note+marker))
+          p=Path('SCULPTURE_ART.md')
+          p.write_text(p.read_text()+'''
+          ## Living Visages
+
+          The hero face refinement is applied to connected native skin, eye, iris, lash and mouth surfaces; the existing two eye pivots are aligned to the new openings. Cheek plates are reshaped and fitted with individually ray-cast solid metal applique, on the original head rig. The forty-two ordinary creature entries are linked to their encounter appearances; sixteen native creatures have a discovered-only inspection view reusing the existing renderer and independent near-rig pose selection. Browser inspection does not create a new continuous WebGL context, and closes and disposes its temporary image and material resources. Native face deformations are checked directly on evaluated mesh vertices.
+          '''.replace('\n          ','\n'))
+          p=Path('package.json');data=json.loads(p.read_text())
+          data['scripts']['test']+=' && node tests/bestiary-inspection.cjs'
+          p.write_text(json.dumps(data,indent=2)+'\n')
+          PY
+      - name: Build exact standalone game and verify all geometry and archive contents
+        run: |
+          npm run build
+          python scripts/package-release.py
+          unzip -t downloads/Idle_or_Dungeoneer_Latest.zip
+          NODE_OPTIONS=--max-old-space-size=4096 node tests/shared-sculpture-images.cjs
+          NODE_OPTIONS=--max-old-space-size=4096 node tests/3d-sculpture.cjs
+          node tests/living-atmosphere.cjs
+          node tests/ground-site-frames.cjs
+          node tests/coherent-lighting.cjs
+          node tests/3d-render-budget.cjs
+          node tests/environment-composition.cjs
+          node tests/3d-terrain.cjs
+          node tests/auto-tactics.cjs
+          npm run check:balance
+      - name: Stage intended files only and push immutable candidate
+        id: publish
+        run: |
+          git add README.md SCULPTURE_ART.md package.json package-lock.json index.html downloads/Idle_or_Dungeoneer_Latest.zip
+          git add art/armory/{visage_finish.py,visage_studio.py,validate_visage.py} art/armory/native/Oathbound-Armory.blend
+          git add src/{codex.js,environments.js,combat-sculpture.js} tests/bestiary-inspection.cjs
+          git add assets/sculpture/{hero,heroCombat,regent,landmarks,foundry,rift,forest,cryptCreatures,grove,guardians,understory}.glb.gz assets/sculpture/{shared-images.bin,manifest.json}
+          git diff --cached --check
+          git diff --cached --stat
+          python - <<'PY'
+          import os,subprocess
+          paths=subprocess.check_output(['git','diff','--cached','--name-only','-z']).decode().split('\0')
+          for path in filter(None,paths):
+              assert os.path.isfile(path) and os.path.getsize(path)<100_000_000,path
+              assert not any(x in path.lower() for x in ['.env','credential','secret','private','save-export','diagnostic']),path
+          PY
+          if git diff --cached --name-only | grep -E '(^|/)\.github/'; then exit 1; fi
+          git commit -m "Blackglass 12.16.3 Living Visages — native face polish and creature Codex"
+          sha=$(git rev-parse HEAD)
+          git push origin "${sha}:refs/heads/living-visages-candidate-${{ github.run_number }}"
+          echo "sha=$sha" >> "$GITHUB_OUTPUT"
+          echo "html_sha=$(sha256sum index.html | cut -d' ' -f1)" >> "$GITHUB_OUTPUT"
+          echo "zip_sha=$(sha256sum downloads/Idle_or_Dungeoneer_Latest.zip | cut -d' ' -f1)" >> "$GITHUB_OUTPUT"
+  browser:
+    needs: build
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with: {ref: "${{ needs.build.outputs.sha }}"}
+      - uses: actions/setup-node@v4
+        with: {node-version: '22'}
+      - run: npm ci
+      - run: npx playwright install --with-deps chromium
+      - name: Actual WebGL models, shadows, animations and phone viewport
+        run: |
+          echo '${{ needs.build.outputs.html_sha }}  index.html' | sha256sum -c -
+          export CHROMIUM_PATH="$(node -p "require('playwright').chromium.executablePath()")"
+          NODE_OPTIONS=--max-old-space-size=4096 node tests/3d-sculpture-browser.cjs
+          NODE_OPTIONS=--max-old-space-size=4096 node tests/3d-wardrobe.cjs
+          NODE_OPTIONS=--max-old-space-size=4096 node tests/bestiary-inspection.cjs
+      - name: Publish actual browser review images, outside release
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          mkdir -p art/studio-visage-review
+          python -m pip install Pillow
+          python - <<'PY'
+          from PIL import Image
+          from pathlib import Path
+          paths=list(Path('test-results').glob('bestiary-*.png'));assert len(paths)==4,paths
+          for p in paths:
+              im=Image.open(p).convert('RGB');im.thumbnail((480,760));im.save(Path('art/studio-visage-review')/(p.stem+'.jpg'),quality=86)
+          PY
+          git add art/studio-visage-review/*.jpg
+          git diff --cached --check
+          git commit -m "Actual Living Visages mobile browser review"
+          git push origin HEAD:refs/heads/living-visages-review-${{ github.run_number }}
+  gameplay:
+    needs: build
+    runs-on: ubuntu-latest
+    timeout-minutes: 18
+    steps:
+      - uses: actions/checkout@v4
+        with: {ref: "${{ needs.build.outputs.sha }}"}
+      - uses: actions/setup-node@v4
+        with: {node-version: '22'}
+      - run: npm ci
+      - run: npx playwright install --with-deps chromium
+      - name: Actual gameplay and migrated saves
+        run: |
+          echo '${{ needs.build.outputs.zip_sha }}  downloads/Idle_or_Dungeoneer_Latest.zip' | sha256sum -c -
+          export CHROMIUM_PATH="$(node -p "require('playwright').chromium.executablePath()")"
+          NODE_OPTIONS=--max-old-space-size=4096 node tests/auto-battle.cjs
+          NODE_OPTIONS=--max-old-space-size=4096 node tests/zone-depths.cjs
+          NODE_OPTIONS=--max-old-space-size=4096 node tests/gestures.cjs
+          NODE_OPTIONS=--max-old-space-size=4096 node tests/presentation.cjs
+          NODE_OPTIONS=--max-old-space-size=4096 node tests/ux-flow.cjs
+          NODE_OPTIONS=--max-old-space-size=4096 node tests/current-experience.cjs
+  ready:
+    needs: [build,browser,gameplay]
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with: {ref: "${{ needs.build.outputs.sha }}"}
+      - name: Expose only the immutable validated candidate
+        run: |
+          echo '${{ needs.build.outputs.html_sha }}  index.html' | sha256sum -c -
+          echo '${{ needs.build.outputs.zip_sha }}  downloads/Idle_or_Dungeoneer_Latest.zip' | sha256sum -c -
+          unzip -t downloads/Idle_or_Dungeoneer_Latest.zip
+          git push origin "${{ needs.build.outputs.sha }}:refs/heads/living-visages-ready-${{ github.run_number }}"
