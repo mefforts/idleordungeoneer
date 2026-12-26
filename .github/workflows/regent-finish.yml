@@ -1,0 +1,61 @@
+name: Sovereign native finish studio
+on:
+  push:
+    branches: [studio-regent-relic]
+    paths: ['.github/workflows/regent-finish.yml']
+permissions:
+  contents: write
+jobs:
+  review:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: '3.12'}
+      - name: Restore exactly the original native game asset
+        run: |
+          pip install numpy
+          sudo apt-get update -qq
+          sudo apt-get install -y blender python3-numpy
+          python - <<'PY'
+          import gzip,json,runpy,hashlib
+          from pathlib import Path
+          h=runpy.run_path('scripts/share-sculpture-images.py')
+          out=Path('assets/sculpture');m=json.loads((out/'manifest.json').read_text())['regent'];packed=(out/'regent.glb.gz').read_bytes()
+          assert hashlib.sha256(packed).hexdigest()==m['sha256']
+          inner=h['restore_inner'](gzip.decompress(packed),(out/'shared-images.bin').read_bytes())
+          raw=h['unpack_streams'](inner);assert hashlib.sha256(raw).hexdigest()==m['restoredSha256']
+          Path('/tmp/regent-original.glb').write_bytes(raw)
+          PY
+      - name: Inspect real rig and materials, render native front and face
+        run: blender -b -t 4 --python-exit-code 1 -P art/crypt/recover_regent.py -- /tmp/regent-original.glb /tmp/regent-review
+      - name: Refine real skin surfaces and render actual poses
+        run: |
+          blender -b /tmp/regent-review/Pale-Sovereign-Recovered.blend -t 4 --python-exit-code 1 -P art/crypt/refine_regent.py -- /tmp/Pale-Sovereign.blend
+          blender -b /tmp/Pale-Sovereign.blend -t 4 --python-exit-code 1 -P art/crypt/review_regent.py -- /tmp/regent-finished-review
+          blender -b /tmp/Pale-Sovereign.blend -t 4 --python-exit-code 1 -P art/crypt/export_regent.py -- /tmp/regent-finished.glb
+          python - <<'PY'
+          import json,struct
+          def info(p):
+              with open(p,'rb') as f:
+                  assert f.read(4)==b'glTF';f.read(8);n=struct.unpack('<I',f.read(4))[0];assert f.read(4)==b'JSON';j=json.loads(f.read(n))
+              clips=sorted(a['name'] for a in j['animations'])
+              joints={j['nodes'][i]['name'] for skin in j['skins'] for i in skin['joints']}
+              tris=sum(j['accessors'][p['indices']]['count']//3 for m in j['meshes'] for p in m['primitives'] if 'indices' in p)
+              return clips,joints,tris
+          a,b=info('/tmp/regent-original.glb'),info('/tmp/regent-finished.glb')
+          assert a[:2]==b[:2],(a[0],b[0],a[1]-b[1],b[1]-a[1]);assert b[2]<a[2]*1.14,(a[2],b[2])
+          print('Original Sovereign rig retained',len(a[1]),'bones',a[0],'triangles',a[2],b[2])
+          PY
+      - name: Publish only native review images outside main
+        run: |
+          mkdir -p art/studio-regent-finish
+          cp /tmp/regent-finished-review/*.jpg art/studio-regent-finish/
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add art/studio-regent-finish/*
+          git diff --cached --check
+          git diff --cached --stat
+          git commit -m "Actual refined Sovereign studio contact sheet"
+          git push origin HEAD:refs/heads/regent-finish-review-${{ github.run_number }}
