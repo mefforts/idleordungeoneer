@@ -172,14 +172,14 @@ function attack(){
  let damage=weaponHitDamage(attackDamage());
  if(isRanged()){
   const ammo=ammunitionResource();if(!loadAmmunition(ammo)){if(game.frame-(game.lastAmmoMessage||0)>2){game.lastAmmoMessage=game.frame;floater(p.x,p.y-39,'NEED '+ammo.toUpperCase(),'#e8bba1');}return false;}
-  p.attackPose=.38;
+  p.attackPose=.38;p.attackAimAngle=angle;
   const socket=DeepwellAvatar.poseRig({pose:'combat',attack:1,aimAngle:localAimAngle(p.aimAngle),data}),hand=data.weaponType==='bow'?socket.main:socket.back,origin={x:p.x+hand.x*p.facing*.98,y:p.y+18+hand.y*.98},speed=data.weaponType==='bow'?360:295;
   for(let i=0;i<1+waveRank('multishot');i++){
    const target=targets[Math.min(i,targets.length-1)].e,point=bodyPoint(target,origin.x,origin.y),a=Math.atan2(point.y-origin.y,point.x-origin.x);
    game.shots.push({x:origin.x,y:origin.y,vx:Math.cos(a)*speed,vy:Math.sin(a)*speed,damage:damage*(i===0?1:.15),combatStyle:combatStyle(),life:Math.max(1.4,(reach+90)/speed),pierce:waveRank('pierce'),ricochet:data.weaponType==='staff'?waveRank('echo'):0,homing:data.weaponType==='staff'?waveRank('technique'):0,hits:new Set(),magic:data.weaponType==='staff'});
   }
  }else{
-  p.attackPose=.38;
+  p.attackPose=.38;p.attackAimAngle=angle;
   const maxHits=(data.weaponType==='greatsword'?4:data.weaponType==='polearm'?3:1)+waveRank('cleave'),cone=data.weaponType==='greatsword'?1.65:data.weaponType==='polearm'?.68:1.05;let hits=0;
   for(const t of targets){if(hits>=maxHits)break;const a=Math.atan2(t.point.y-p.y,t.point.x-p.x),delta=Math.atan2(Math.sin(a-angle),Math.cos(a-angle));if(Math.abs(delta)>cone)continue;dealDamage(t.e,damage*(hits?.84:1),p.x,p.y);hits++;}
   game.swings.push({x:p.x,y:p.y,angle,reach:reach*.94,cone,life:.22,max:.22,style:data.weaponType});burst(p.x+Math.cos(angle)*reach*.48,p.y+Math.sin(angle)*reach*.48,3,'#f8d7a0');
