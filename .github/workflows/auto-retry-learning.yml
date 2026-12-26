@@ -1,0 +1,24 @@
+name: Autonomous retry learning review
+on:
+  push:
+    branches: [studio-auto-retry-learning]
+    paths: ['.github/workflows/auto-retry-learning.yml','src/auto-battle.js','src/delve-update.js','src/encounter-damage.js','src/arena.js','tests/auto-retry-learning.cjs']
+permissions:
+  contents: read
+jobs:
+  review:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: {node-version: '22'}
+      - run: npm ci
+      - run: npm run build
+      - run: node tests/auto-tactics.cjs
+      - run: npx playwright install --with-deps chromium
+      - run: |
+          export CHROMIUM_PATH="$(node -p "require('playwright').chromium.executablePath()")"
+          export NODE_OPTIONS=--max-old-space-size=4096
+          node tests/auto-retry-learning.cjs
+          node tests/auto-battle.cjs
