@@ -103,8 +103,8 @@ def measure(side,tree,ids):
   out[label]={'nearest':round(min(abs(v) for v in dist),5),'contact':round(contact,3),'penetration':round(min(dist),5),'score':round(allscores[-1],5)}
  o.to_mesh_clear()
  return sum(allscores)/len(allscores),out
-def fit(slot,side,label,pattern):
- a=bpy.data.actions[label];action(a);scene.frame_set(round(a.frame_range[0]));update()
+def fit(slot,side,label,pattern,frame=None):
+ a=bpy.data.actions[label];action(a);scene.frame_set(frame if frame is not None else round(a.frame_range[0]));update()
  spec=keys(side);used=sorted(set(x[0] for x in spec));original={n:P[n].rotation_quaternion.copy() for n in used}
  w=P['weapon.'+side];M=w.matrix.copy();tree=tree_for(slot,side,pattern);ids=sample_points(side);show([hands[side]])
  before,report=measure(side,tree,ids);print('GRIP BEFORE',slot,before,json.dumps(report),flush=True)
@@ -147,6 +147,10 @@ plans=[
 fits=[]
 for slot,side,label,pattern,names in plans:
  fitdata=fit(slot,side,label,pattern);fits.append((slot,side,names,*fitdata))
+dynamic={}
+for label,frame in [('Armory • greatsword advance',1),('Armory • greatsword cleave',14)]:
+ spec,params,before,after=fit('greatsword','L',label,r'Wrapped grip|Hilt binding|extended leather grip winding',frame)
+ dynamic[label]=params
 show([])
 for slot,side,names,spec,params,base_score,good_score in fits:
  names_to_modify=sorted(set(x[0] for x in spec))
@@ -157,15 +161,18 @@ for slot,side,names,spec,params,base_score,good_score in fits:
   for frame in frames:
    scene.frame_set(frame);update()
    rel=primary.matrix.inverted()@w.matrix;offset=math.hypot(rel.translation.x,rel.translation.z)
-   samples.append((frame,{n:P[n].rotation_quaternion.copy() for n in names_to_modify},w.matrix.copy(),primary.matrix.copy(),offset))
+   samples.append((frame,{n:P[n].rotation_quaternion.copy() for n in names_to_modify},w.matrix.copy(),primary.matrix.copy(),offset,(rel.translation-Vector((0,-.074,0))).length))
   worst=0;releases=[]
-  for frame,q,world,right_world,offset in samples:
+  for frame,q,world,right_world,offset,delta in samples:
    scene.frame_set(frame);update()
    # Real arm reach ends before the polearm's full extension. A clear
    # releasing hand is anatomically preferable to stretching the arm.
    release=max(0,min(1,(offset-.018)/.041)) if slot=='glaive' and label.endswith('thrust') else 0
    release=release*release*(3-2*release);releases.append((frame,release))
-   for (n,axis,lim),v in zip(spec,params):q[n]=rotation(q[n],axis,v*(1-release))
+   mix=max(0,min(1,delta/(.0085 if label.endswith('advance') else .0438))) if label in dynamic else 0
+   mix=mix*mix*(3-2*mix)
+   selected=[v*(1-mix)+u*mix for v,u in zip(params,dynamic.get(label,params))]
+   for (n,axis,lim),v in zip(spec,selected):q[n]=rotation(q[n],axis,v*(1-release))
    if release:
     for n in names_to_modify:
      if not n.startswith(digits):continue
