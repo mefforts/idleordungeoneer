@@ -56,10 +56,10 @@ def guarded(p,delta):
 counts={'cranialVertices':0,'jawVertices':0,'longBoneVertices':0,'clothVertices':0,'paintedVertices':0};changed=[];cloth=[];bone_parts=[];maxmove=0
 for o in parts:
  n=o.name.lower();kind=None
- if n.startswith('cranium'):kind='skull'
- elif n.startswith('mandible'):kind='jaw'
- elif n.startswith(('humerus with','heavy triangular tibia','curved femur shaft','triangular shoulder blade','clavicle s curve')):kind='long'
- elif n.startswith(('long front burial apron','split hip shroud','over-the-shoulder funeral mantle')):kind='cloth'
+ if 'cranium' in n:kind='skull'
+ elif 'mandible • chin' in n:kind='jaw'
+ elif any(a in n for a in ('humerus with','heavy triangular tibia','curved femur shaft','triangular shoulder blade','clavicle s curve')):kind='long'
+ elif any(a in n for a in ('long front burial apron','split hip shroud','over-the-shoulder funeral mantle')) and not o.get('fitted_finish'):kind='cloth'
  if not kind:continue
  changed.append(o.name);mesh=o.data;A=to_rig[o.name];inv=A.to_3x3().inverted();N=inv.transposed()
  pp=points(o);uv=None;axis=None
@@ -105,7 +105,7 @@ for o in parts:
    if not uv[i]:continue
    u=sum(p0[0] for p0 in uv[i])/len(uv[i]);t=sum(p0[1] for p0 in uv[i])/len(uv[i])
    u=max(0,min(1,u));t=max(0,min(1,t))
-   mantle=n.startswith('over-the');hip=n.startswith('split hip')
+   mantle='over-the-shoulder' in n;hip='split hip shroud' in n
    start=.56 if mantle else .22
    amt=smooth((t-start)/(.92-start))*(1-.12*abs(2*u-1))
    # Paired inside/outside UV vertices get the same displacement: the
@@ -125,6 +125,7 @@ for o in parts:
    v.co+=inv@d;counts[key]+=1;maxmove=max(maxmove,d.length)
   paint(o,i,shade,tint,blend);counts['paintedVertices']+=1
  mesh.update()
+print('THRALL SCULPT TARGETS',changed,flush=True)
 assert len(cloth)==3 and len(bone_parts)>=8,(len(cloth),len(bone_parts))
 assert counts['cranialVertices']>1000 and counts['jawVertices']>300 and counts['clothVertices']>1800 and counts['longBoneVertices']>1800,counts
 for o in parts:
