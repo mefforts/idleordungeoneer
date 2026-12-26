@@ -1,5 +1,11 @@
 // Deterministic progression for navigation checks; injected into responses only.
 function delveFixture(){
+ const advanceProductionClock=advanceProduction;
+ // The idle assignment test controls the production clock, independently of
+ // requestAnimationFrame/browser load. The real production function is restored
+ // immediately after the swap; its unfinished-cycle semantics are tested exactly.
+ let productionFrozen=false;
+ advanceProduction=function(...args){return productionFrozen?{mined:0,smelted:0}:advanceProductionClock(...args);};
  function fresh(floor=1,cleared=0){
   resetArenaTouch();if(codexSession)closeCodex();closeDrawer(false);hideOverlay();data=defaults();data.floor=floor;data.cleared=cleared;data.onboardingDone=data.tutorialSeen=data.skillsNudgeSeen=data.zone2SkillsAnnounced=true;
   normalizeProgression();normalizeZone();ensureJobs();resetRun();game.scene='combat';game.status='running';game.manualPaused=game.menuPaused=true;game.keys={};game.enemies=[];game.phase=1;game.phaseTarget=1e9;game.attackTimer=1e9;game.player.invuln=1e9;game.holdSkill=null;tourIndex=-1;setScene('combat',false);$('toastStack').replaceChildren();refreshUI();
@@ -12,7 +18,9 @@ function delveFixture(){
   travel(floor){return startDelveFloor(floor);},
   clearNotices(){ $('toastStack').replaceChildren();},
   open(){openDelveTravel();},
-  idleCase(two=false,empty=false){fresh(two?zoneStart(1):2,two?zoneEnd(0):1);data.idleJobs=two?['mine',empty?'':'forge']:['mine'];data.jobTimers.mine=3.4;ensureJobs();openWorkshop('woodworking','gather');},
+  idleCase(two=false,empty=false){fresh(two?zoneStart(1):2,two?zoneEnd(0):1);data.idleJobs=two?['mine',empty?'':'forge']:['mine'];data.jobTimers.mine=skillInterval('mine',false)*.4;ensureJobs();openWorkshop('woodworking','gather');},
+  freezeProduction(){productionFrozen=true;return data.jobTimers.mine;},
+  resumeProduction(){productionFrozen=false;return data.jobTimers.mine;},
   activityIdle(two=false){this.idleCase(two);enterActivity('wood');},
   save(){save();}
  };
