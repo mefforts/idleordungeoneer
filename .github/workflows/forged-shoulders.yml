@@ -1,4 +1,4 @@
-name: Original modular shoulder silhouette and active stance review
+name: Original modular shoulder couture — pronounced crests and tucked collar edges
 on:
   push:
     branches: [studio-hero-forging]
@@ -91,7 +91,7 @@ jobs:
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add art/armory/native/Oathbound-Armory.blend art/armory/forged_shoulders.py art/armory/forged_review.py art/armory/review-forging assets/sculpture index.html online.html
           git diff --cached --check
-          git commit -m "Three original modular shoulder styles with coherent sculpted shell silhouettes and preserved attachments"
+          git commit -m "Three original modular shoulder styles with pronounced asymmetric sculpted shell silhouettes and preserved attachments"
           sha=$(git rev-parse HEAD)
           git push origin "$sha:refs/heads/forged-shoulders-review-${{ github.run_number }}"
           echo "sha=$sha" >> "$GITHUB_OUTPUT"
