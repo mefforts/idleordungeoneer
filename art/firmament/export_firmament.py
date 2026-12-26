@@ -15,6 +15,7 @@ def export_gallery(roots,out):
    bpy.context.view_layer.update();deps=bpy.context.evaluated_depsgraph_get()
    for src in original:
     if src.type!='MESH':continue
+    if lod=='far' and src.get('relief_far_skip'):continue
     if lod=='far' and key=='astral_obelisk' and 'Carved small astronomical crescent' in src.name:
      # The distant spire keeps the central lunette, not all three tiny
      # cratered appliques. Its main silhouette remains exactly the same.
