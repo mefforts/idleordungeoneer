@@ -75,7 +75,7 @@ function refreshEquipmentUI(){
     const frame=$(id).closest('.equipment-row')?.querySelector('.equipment-icon');
     if(frame&&frame.dataset.art!==(art||'empty')){frame.innerHTML=art?artHTML(art):'<span aria-hidden="true">◇</span>';frame.dataset.art=art||'empty';}
   }
-  refreshWeaponFormsUI();$('fireStat').textContent=(1/Math.max(.001,attackCooldown())*waveHasteFactor()).toFixed(1)+'/s';
+  refreshWeaponFormsUI();$('fireStat').textContent=(1/Math.max(.001,attackCooldown())).toFixed(1)+'/s';
   const host=$('armorEquipment');if(host){const signature=JSON.stringify([data.equippedArmor,data.ownedArmor,data.styles]);if(host.dataset.signature!==signature){host.innerHTML=armorEquipmentHtml();host.querySelectorAll('button').forEach(bindTouchNavigation);host.dataset.signature=signature;if(focusKey)host.querySelector('[data-focus-key="'+focusKey+'"]')?.focus({preventScroll:true});}}
 }
 function installEquipmentUI(){
