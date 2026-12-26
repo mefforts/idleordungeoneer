@@ -154,7 +154,7 @@ def hound():
  # Fuse only real continuous skin (not equipment, face inserts or tail silk).
  # The generic native transfer uses actual spatial surface/weight recovery.
  names=('continuous angular ribcage','continuous long neck','anatomical tapered skull','defined scapular muscles','hind leg muscular haunch','continuous articulated hound leg')
- skinparts=[ob for ob in sk.PARTS if ob.name.startswith(names)]
+ skinparts=[ob for ob in sk.PARTS if ob.name.split(' • ',1)[-1].startswith(names)]
  if len(skinparts)>3:
   skin=unify_anatomy('unified anatomical void hound skin',skinparts,.010)
   skin.data.materials[0]=SKIN()
