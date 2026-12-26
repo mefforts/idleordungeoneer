@@ -67,7 +67,23 @@ const result=vm.runInContext(`
   rift.push({...tally,variants:[...tally.variants]});
  }
  if(rift[2].paved<=rift[1].paved||rift[1].paved<=rift[0].paved||rift[2].inlay<=rift[0].inlay)throw Error('rift depth differentiation');
- ({totals,crypt,foundry,rift,viewProjection:DELVE_3D_Z*Math.sin(DELVE_3D_ELEVATION)})
+ const clusters=[];
+ for(let k=0;k<4;k++)for(let stage=1;stage<=3;stage++){
+  let roots=0,extra=0;
+  for(let x=-16;x<=16;x++)for(let y=-16;y<=16;y++){
+   const p=[d3UnderstoryPatch,d3FoundryCoverPatch,d3CryptCoverPatch,d3RiftCoverPatch][k](x,y,stage);
+   if(!p)continue;roots++;
+   const children=d3DressingSatellites(x,y,p,k,stage);
+   if(JSON.stringify(children)!==JSON.stringify(d3DressingSatellites(x,y,p,k,stage)))throw Error('unstable material clusters');
+   for(const v of children){
+    if(Math.hypot(v.wx,v.wy)<119||Math.hypot(v.wx-p.wx,v.wy-p.wy)>27||v.scale>.79)throw Error('bad cover cluster');
+    extra++;
+   }
+  }
+  if(extra<roots*.12||extra>roots*1.5)throw Error('cluster coverage');
+  clusters.push({k,stage,roots,extra});
+ }
+ ({clusters,totals,crypt,foundry,rift,viewProjection:DELVE_3D_Z*Math.sin(DELVE_3D_ELEVATION)})
 `,env);
 assert.ok(Math.abs(result.viewProjection-1)<1e-12);
 for(const s of result.totals){assert.ok(s.path>250&&s.bank>400);assert.ok(s.placement>450&&s.placement<1800);assert.ok(s.trailPlacement<s.placement*.12);assert.ok(s.fern>100&&s.types.length>=5);}

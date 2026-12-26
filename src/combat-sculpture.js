@@ -117,9 +117,9 @@ vec3 contourN=normalize(normal);float contourEdge=pow(1.0-clamp(dot(contourN,nor
 float contourKey=smoothstep(-.65,.8,contourN.x+contourN.y*.75);
 float value=dot(gl_FragColor.rgb,vec3(.2126,.7152,.0722));
 float bounce=1.0-smoothstep(.018,.21,value);
-gl_FragColor.rgb+=diffuseColor.rgb*bounce*${combat?'.29':'.16'};
-gl_FragColor.rgb+=contourEdge*mix(vec3(.040,.074,.105),vec3(.14,.111,.067),contourKey)*${combat?'1.35':'0.82'};
-${combat?'':`vec3 portraitLinear=max(vec3(0.0),gl_FragColor.rgb)*.90;
+gl_FragColor.rgb+=diffuseColor.rgb*bounce*${combat?'.36':'.16'};
+gl_FragColor.rgb+=contourEdge*mix(vec3(.044,.083,.129),vec3(.16,.121,.074),contourKey)*${combat?'1.45':'0.82'};
+${combat?`vec3 combatLinear=max(vec3(0.0),gl_FragColor.rgb);gl_FragColor.rgb=pow(combatLinear,vec3(.90))*1.07/(1.+.14*combatLinear);`:`vec3 portraitLinear=max(vec3(0.0),gl_FragColor.rgb)*.90;
 gl_FragColor.rgb=clamp((portraitLinear*(2.51*portraitLinear+.03))/(portraitLinear*(2.43*portraitLinear+.59)+.14),0.0,1.0);`}
 
 `);
@@ -194,7 +194,7 @@ function d3SculptureActor(key){
  d3Shadow(root,hero?58:90,hero?40:68);
  const body=d3Body(root),rig=d3CloneSculpture(a.gltf.scene);
  body.add(rig);rig.scale.setScalar(hero?42:43);
- if(hero)root.scale.set(key==='heroCombat'?1.24:1.17,key==='heroCombat'?1.46:1.17,key==='heroCombat'?1.24:1.17);
+ if(hero)root.scale.set(key==='heroCombat'?1.29:1.17,key==='heroCombat'?1.54:1.17,key==='heroCombat'?1.29:1.17);
  const mixer=new THREE.AnimationMixer(rig),clips=new Map();
  for(const c of a.gltf.animations){const label=c.name.split(' • ')[1];if(label)clips.set(label,mixer.clipAction(c));}
  // Per-frame skinned bounding boxes are not needed: the simulation already
@@ -391,9 +391,15 @@ function d3SculptureScenery(kind,o){
  const mod=D3_SCULPTURE_ASSETS[kind===0?'grove':kind===1?'foundry':kind===3?'rift':'landmarks'].modules?.get(name);
  if(!mod)return legacy;
  const root=new THREE.Group(),detail=mod.object.clone(true),meta=legacy.userData;
- const visualHeight=meta.height*(meta.height>65?1.17:1),sx=meta.width/Math.max(.001,mod.size.x),sy=visualHeight/Math.max(.001,mod.size.y),sz=meta.depth/Math.max(.001,mod.size.z);
+ const visualHeight=meta.height*(meta.height>65?1.30:1.02),sx=meta.width/Math.max(.001,mod.size.x),sy=visualHeight/Math.max(.001,mod.size.y),sz=meta.depth/Math.max(.001,mod.size.z);
  detail.scale.set(sx,sy,sz);detail.position.set(-(mod.box.min.x+mod.box.max.x)*.5*sx,-mod.box.min.y*sy,-(mod.box.min.z+mod.box.max.z)*.5*sz);
- const shadowMeshes=[],near=[],far=[];detail.traverse(o=>{if(o.isMesh){o.receiveShadow=true;shadowMeshes.push(o);}const lod=o.userData.sculpture_lod;if(lod==='near')near.push(o);else if(lod==='far'){far.push(o);o.visible=false;}});root.add(detail);d3Shadow(root,91,63);root.userData={...meta,visualHeight,sculptureLandmark:name,shadowMeshes,near,far,lod:'near'};root.rotation.copy(legacy.rotation);root.scale.copy(legacy.scale);d3LandmarkPool(root,kind,o.index);return root;
+ const shadowMeshes=[],near=[],far=[];detail.traverse(o=>{if(o.isMesh){o.receiveShadow=true;d3SculptureEnvironmentLight(o.material);shadowMeshes.push(o);}const lod=o.userData.sculpture_lod;if(lod==='near')near.push(o);else if(lod==='far'){far.push(o);o.visible=false;}});root.add(detail);
+ // The native materials identify actual luminous surfaces, so the glow and
+ // bounce light follow the sculpture instead of guessed bounding-box centers.
+ root.updateMatrixWorld(true);const luminous=new THREE.Box3();
+ detail.traverseVisible(q=>{if(q.isMesh&&q.material.emissive?.getHex()&&q.material.emissiveIntensity>.08){if(!q.geometry.boundingBox)q.geometry.computeBoundingBox();if(q.geometry.boundingBox)luminous.union(q.geometry.boundingBox.clone().applyMatrix4(q.matrixWorld));}});
+ const emitter=luminous.isEmpty()?null:luminous.getCenter(new THREE.Vector3());
+ d3Shadow(root,91,63);root.userData={...meta,visualHeight,sculptureLandmark:name,shadowMeshes,near,far,lod:'near',emitter};root.rotation.copy(legacy.rotation);root.scale.copy(legacy.scale);d3LandmarkPool(root,kind,o.index);return root;
 }
 const D3_UNDERSTORY=['fern_patch','fungal_patch','mossy_shards','exposed_roots','fallen_bark','ruined_fragment'];
 const D3_UNDERSTORY_SIZES=[[53,23,45],[30,19,26],[26,8,17],[41,8,29],[36,7,18],[30,8,22]];
@@ -461,7 +467,7 @@ function d3SculptureShadowPass(d,w,h,active){
  if(d.sculptureShadows!==on){
   d.sculptureShadows=on;d.renderer.shadowMap.enabled=on;d.renderer.shadowMap.type=THREE.PCFSoftShadowMap;
   d.sun.castShadow=on;d.floor.receiveShadow=on;d.floor.material.needsUpdate=true;
-  if(on){d.renderer.shadowMap.autoUpdate=false;d.renderer.shadowMap.needsUpdate=true;d.sun.shadow.mapSize.set(1024,1024);d.sun.shadow.bias=-.0004;d.sun.shadow.normalBias=1.25;d.sun.shadow.radius=1.3;d.scene.add(d.sun.target);}
+  if(on){d.renderer.shadowMap.autoUpdate=false;d.renderer.shadowMap.needsUpdate=true;d.sun.shadow.mapSize.set(1024,1024);d.sun.shadow.bias=-.0004;d.sun.shadow.normalBias=.93;d.sun.shadow.radius=1.7;d.scene.add(d.sun.target);}
   else {d.renderer.shadowMap.autoUpdate=true;d.sun.position.set(-360,600,-250);d.sun.target.position.set(0,0,0);}
  }
  if(!on)return;
@@ -469,7 +475,7 @@ function d3SculptureShadowPass(d,w,h,active){
  if(d.sun.shadow.mapSize.x!==mapSize){d.sun.shadow.map?.dispose();d.sun.shadow.map=null;d.sun.shadow.mapSize.set(mapSize,mapSize);d.renderer.shadowMap.needsUpdate=true;}
  if(d.staticTag||d.renderSerial%budget.shadowEvery===0)d.renderer.shadowMap.needsUpdate=true;
  const z=game.camY*DELVE_3D_Z,span=Math.max(w,h*DELVE_3D_Z)*.66+115,cam=d.sun.shadow.camera;
- d.sun.position.set(game.camX-290,640,z+255);d.sun.target.position.set(game.camX,0,z);d.sun.target.updateMatrixWorld();
+ d.sun.position.set(game.camX-410,470,z+315);d.sun.target.position.set(game.camX,0,z);d.sun.target.updateMatrixWorld();
  if(cam.left!==-span){cam.left=-span;cam.right=span;cam.top=span;cam.bottom=-span;cam.near=20;cam.far=1250;cam.updateProjectionMatrix();}
  const closest=(models,n)=>new Set([...models].filter(m=>m.userData.shadowMeshes?.length&&!m.userData.occluding).sort((a,b)=>a.position.distanceToSquared(d.player.position)-b.position.distanceToSquared(d.player.position)).slice(0,n));
  const actors=closest(d.actorMap.values(),budget.shadows),props=closest(d.propMap.values(),budget.propShadows);

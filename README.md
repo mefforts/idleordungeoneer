@@ -2,7 +2,9 @@
 
 **[Play in your browser](https://mefforts.github.io/idleordungeoneer/)** · **[Download the latest ZIP](https://github.com/mefforts/idleordungeoneer/raw/refs/heads/main/downloads/Idle_or_Dungeoneer_Latest.zip)**
 
-**Current build: 12.14.0 Blackglass — Sepulchral Bestiary.** A standalone fantasy RPG about delving, gathering and crafting. Extract the ZIP and open `index.html` in a modern browser. The game, artwork and environments are embedded; the download needs no installation or internet connection.
+**Current build: 12.15.0 Blackglass — Cinematic Delve.** A standalone fantasy RPG about delving, gathering and crafting. Extract the ZIP and open `index.html` in a modern browser. The game, artwork and environments are embedded; the download needs no installation or internet connection.
+
+**Cinematic Delve:** Twelve deliberately composed approaches put the existing native landmarks into recognizable sites, with open combat lanes, real shared collision, stable exploration motifs and material-aware clusters of instanced small scenery. A lower compensated camera angle, stronger warm/cool lighting, longer silhouette shadows, larger combat-readable adventurer and taller landmarks make their authored shapes easier to see. Actual emissive surfaces locate the nearest fixtures' glow; effects are kept below the combat layer. The classic 2D and lightweight 3D paths remain available.
 
 **Sepulchral Bestiary:** All six existing Crypt creatures have individually authored native Blender models, separate skeletal/cloth rigs, custom geometry and three motion clips apiece. The Bone Thrall has an open rib cage and articulated jaw/hands; the Shade and Shroudling have fitted open masks and weighted thick cloth, the Grave Moth has four individually jointed veined wings, and the Scarab and Crawler have distinctive articulated anatomy. Their mobile-distance meshes share each creature's rig and preserve combat coordinates. A lossless standalone stream-packing improvement also reduces the existing catalog footprint without changing reconstructed GLB bytes. See [Sepulchral Bestiary source art](art/crypt-bestiary/README.md).
 

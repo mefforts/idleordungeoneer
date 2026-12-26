@@ -2,7 +2,7 @@
    A tilted orthographic camera compensates for foreshortening on the ground,
    so the existing 2D mechanic footprints, enemy anchors and touch controls align. */
 let delve3D=null,delve3DFailed=false;
-const DELVE_3D_ELEVATION=Math.PI*.198,DELVE_3D_Z=1/Math.sin(DELVE_3D_ELEVATION);
+const DELVE_3D_ELEVATION=Math.PI*.18,DELVE_3D_Z=1/Math.sin(DELVE_3D_ELEVATION);
 const DELVE_3D_PALETTES=[
  {floor:'#465649',stone:'#738365',accent:'#b6d27e',dark:'#344738',trim:'#879574',light:0xf9dfb2,enemy:'#94ac5b',secondary:'#5d6440'},
  {floor:'#493b3d',stone:'#74554c',accent:'#ffc369',dark:'#382b2e',trim:'#94745b',light:0xffce9a,enemy:'#b96d47',secondary:'#603b32'},
@@ -98,6 +98,28 @@ function d3StaticRenderTag(d,kind,stage,w,h,ready,spec){
  const enemies=game.enemies.map(e=>[e.id,e.x,e.y,e.rad,e.hp,e.visualType,e.biome,e.boss,e.bossElite,e.elite,e.champion,e.bossIndex,e.cast?.windup,e.cast?.total,e.charge?.remaining,e.stagger,e.hitPose,e.contact,e.wobble]);
  return JSON.stringify([kind,stage,w,h,canvas.clientWidth,canvas.clientHeight,window.devicePixelRatio||1,ready,spec.key,data.weaponType,typeof weaponArtTier==='function'?weaponArtTier():1,game.status,game.scene,game.status==='running'?game.frame:0,reducedMotion(),d.gpuQuality,game.camX,game.camY,p.x,p.y,p.hp,p.vx,p.vy,p.facing,p.aimAngle,!!p.aimTarget,p.attackPose,p.dashTime,p.invuln,enemies]);
 }
+// At most three small, depth-tested additive halos, positioned on genuine
+// emissive surfaces. They are atmospheric light, never a ground cue.
+function d3EmitterPosition(model,fallback){
+ model.updateMatrixWorld(true);return model.localToWorld(model.userData.emitter?.clone()||fallback);
+}
+function d3FixtureHalos(d,lamps,kind){
+ if(!lamps?.visible){if(d.fixtureHalos)d.fixtureHalos.visible=false;return;}
+ if(!d.fixtureHalos){
+  const c=document.createElement('canvas');c.width=c.height=64;const g=c.getContext('2d'),r=g.createRadialGradient(32,32,0,32,32,31);
+  r.addColorStop(0,'rgba(255,255,255,.78)');r.addColorStop(.14,'rgba(255,255,255,.45)');r.addColorStop(.47,'rgba(255,255,255,.13)');r.addColorStop(1,'rgba(255,255,255,0)');g.fillStyle=r;g.fillRect(0,0,64,64);
+  const map=new THREE.CanvasTexture(c),group=new THREE.Group();
+  for(let i=0;i<3;i++){const sprite=new THREE.Sprite(new THREE.SpriteMaterial({map,color:0xffffff,transparent:true,depthWrite:false,depthTest:true,blending:THREE.AdditiveBlending,opacity:.40}));group.add(sprite);}
+  d.fixtureHalos=group;d.scene.add(group);
+ }
+ const group=d.fixtureHalos;group.visible=true;
+ for(let i=0;i<3;i++){
+  const light=lamps.children[i],halo=group.children[i];halo.visible=light.intensity>0&&!!light.userData.authoredEmitter&&d.gpuQuality>0;
+  if(!halo.visible)continue;
+  halo.position.copy(light.position);halo.position.y+=5;halo.position.z+=7;halo.material.color.copy(light.color);
+  halo.material.opacity=kind===1?.42:.36;const size=kind===1?39:31;halo.scale.set(size,size,1);
+ }
+}
 function d3CryptFixtureLights(d,enabled){
  if(!enabled){if(d.cryptLamps)d.cryptLamps.visible=false;return;}
  if(!d.cryptLamps){
@@ -111,7 +133,7 @@ function d3CryptFixtureLights(d,enabled){
  const count=[1,2,3][d.gpuQuality??2];
  for(let i=0;i<group.children.length;i++){
   const light=group.children[i],m=i<count?sources[i]:null;
-  if(m){light.position.set(m.position.x,(m.userData.visualHeight||m.userData.height||55)*m.scale.y*.85,m.position.z);const candles=m.userData.sculptureLandmark==='votive_candles';light.color.set(candles?0xffb779:0x94e9ff);light.intensity=candles?1650:3200;light.distance=candles?128:185;}
+  if(m){light.position.copy(d3EmitterPosition(m,new THREE.Vector3(0,(m.userData.visualHeight||m.userData.height||55)*.85,0)));light.userData.authoredEmitter=!!m.userData.emitter;const candles=m.userData.sculptureLandmark==='votive_candles';light.color.set(candles?0xffb779:0x94e9ff);light.intensity=candles?1650:3200;light.distance=candles?128:185;}
   else light.intensity=0;
  }
 }
@@ -126,7 +148,7 @@ function d3FoundryFixtureLights(d,enabled){
  const count=[1,2,3][d.gpuQuality??2];
  for(let i=0;i<group.children.length;i++){
   const light=group.children[i],m=i<count?sources[i]:null;
-  if(m){const name=m.userData.sculptureLandmark,height=m.userData.visualHeight||m.userData.height||80,depth=m.userData.depth||45;const local=new THREE.Vector3(0,height*(name==='ember_monolith'?.52:.29),depth*.28);m.updateMatrixWorld(true);light.position.copy(m.localToWorld(local));light.intensity=name==='iron_furnace'?3800:name==='smelting_furnace'?2900:1750;light.distance=name==='iron_furnace'?178:134;}
+  if(m){const name=m.userData.sculptureLandmark,height=m.userData.visualHeight||m.userData.height||80,depth=m.userData.depth||45;const local=new THREE.Vector3(0,height*(name==='ember_monolith'?.52:.29),depth*.28);light.position.copy(d3EmitterPosition(m,local));light.userData.authoredEmitter=!!m.userData.emitter;light.intensity=name==='iron_furnace'?3800:name==='smelting_furnace'?2900:1750;light.distance=name==='iron_furnace'?178:134;}
   else light.intensity=0;
  }
 }
@@ -141,7 +163,7 @@ function d3RiftFixtureLights(d,enabled){
  const count=[1,2,3][d.gpuQuality??2];
  for(let i=0;i<group.children.length;i++){
   const light=group.children[i],m=i<count?sources[i]:null;
-  if(m){const height=m.userData.visualHeight||m.userData.height||65;light.position.set(m.position.x,height*.46,m.position.z);light.color.set(m.userData.sculptureLandmark==='moon_marker'?0xbaa3e4:0x9fcde7);light.intensity=m.userData.sculptureLandmark==='armillary'?2400:1800;}
+  if(m){const height=m.userData.visualHeight||m.userData.height||65;light.position.copy(d3EmitterPosition(m,new THREE.Vector3(0,height*.46,0)));light.userData.authoredEmitter=!!m.userData.emitter;light.color.set(m.userData.sculptureLandmark==='moon_marker'?0xbaa3e4:0x9fcde7);light.intensity=m.userData.sculptureLandmark==='armillary'?2400:1800;}
   else light.intensity=0;
  }
 }
@@ -205,13 +227,26 @@ function renderDelve3D(w,h){
   }
   for(const [e,m] of d.actorMap)if(!live.has(e)){d3SculptureDispose(m);d.actors.remove(m);d.actorMap.delete(e);}
   const groveLighting=kind===0&&detail&&!!floorArt;
-  const foundryLighting=kind===1&&detail&&!!floorArt,riftLighting=kind===3&&detail&&!!floorArt;const lightingTag=kind+':'+stage+':'+groveLighting+':'+foundryLighting+':'+riftLighting;if(d.lightingTag!==lightingTag){d.lightingTag=lightingTag;
-   d.hemi.intensity=groveLighting?1.60:1.28;d.sun.intensity=groveLighting?1.60:foundryLighting?2.10:riftLighting?1.98:1.75;d.rim.intensity=groveLighting?1.30:foundryLighting?1.28:riftLighting?1.44:.94;
-   if(groveLighting){d.hemi.color.set(0xdce6e5);d.hemi.groundColor.set(0x78816a);d.sun.color.set(0xffe2ba);d.rim.color.set(0x91c7d9);}
-   else {d.hemi.color.set(pal.sky);d.hemi.groundColor.set(pal.shade);d.sun.color.set(pal.light);d.rim.color.set(pal.rim);}
+  const foundryLighting=kind===1&&detail&&!!floorArt,riftLighting=kind===3&&detail&&!!floorArt,cryptLighting=kind===2&&detail&&!!floorArt;
+  const authoredLighting=groveLighting||foundryLighting||riftLighting||cryptLighting,lightingTag=kind+':'+stage+':'+authoredLighting;
+  if(d.lightingTag!==lightingTag){
+   d.lightingTag=lightingTag;
+   if(authoredLighting){
+    // Distinct cinematic color temperatures; the hero and bright combat cues
+    // remain readable against directional, cool-toned environmental shadows.
+    const light=[
+      [0xc3d8df,0x506b61,0xffebbd,0x92ced5,1.22,2.31,1.50],
+      [0xaebacc,0x473a43,0xffc58a,0xb5c9e4,1.06,2.48,1.42],
+      [0xb3c5de,0x51475f,0xffe4c6,0x9cbfeb,1.12,2.34,1.49],
+      [0xb6c4eb,0x3c456b,0xdce5ff,0xc4b7f8,1.13,2.40,1.65]
+    ][kind];
+    d.hemi.color.set(light[0]);d.hemi.groundColor.set(light[1]);d.sun.color.set(light[2]);d.rim.color.set(light[3]);
+    d.hemi.intensity=light[4];d.sun.intensity=light[5];d.rim.intensity=light[6];
+   }else {d.hemi.color.set(pal.sky);d.hemi.groundColor.set(pal.shade);d.sun.color.set(pal.light);d.rim.color.set(pal.rim);d.hemi.intensity=1.28;d.sun.intensity=1.75;d.rim.intensity=.94;}
   }
   d3CryptFixtureLights(d,kind===2&&detail&&sculptLandmarks&&!!floorArt);d3FoundryFixtureLights(d,kind===1&&detail&&sculptFoundry&&!!floorArt);d3RiftFixtureLights(d,kind===3&&detail&&sculptRift&&!!floorArt);
-  d3SculptureShadowPass(d,w,h,sculptHero&&(groveLighting&&sculptGrove||kind===2&&detail&&!!floorArt&&sculptLandmarks||foundryLighting&&sculptFoundry||riftLighting&&sculptRift));
+  d3FixtureHalos(d,kind===2?d.cryptLamps:kind===1?d.foundryLamps:kind===3?d.riftLamps:null,kind);
+   d3SculptureShadowPass(d,w,h,sculptHero&&(groveLighting&&sculptGrove||kind===2&&detail&&!!floorArt&&sculptLandmarks||foundryLighting&&sculptFoundry||riftLighting&&sculptRift));
   d.renderer.domElement.classList.remove('hidden');canvas.classList.add('delve-3d-overlay');d.renderer.render(scene,camera);d.lastRenderAt=performance.now();d.renderSerial++;return true;
  }catch(_){if(d3SculptureEnabled()){d.sculptureFailed=true;return renderDelve3D(w,h);}delve3DFailed=true;hideDelve3D();return false;}
 }

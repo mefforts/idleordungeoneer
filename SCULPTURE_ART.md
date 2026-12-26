@@ -68,3 +68,7 @@ bit. Native data and the 12.12 fixed-grid quality limits are unchanged.
 Each catalog's manifest records a restored SHA-256, and the Node regression
 suite validates the complete reconstructed GLB bytes in addition to the
 compressed payload. Older ordinary gzip GLBs remain supported.
+
+
+## Cinematic Delve (12.15)
+This pass composes existing native models rather than expanding the library. Twelve authored approach motifs use the original collision dimensions; additional districts remain sparse, deterministic and rotationally varied. Material-aware companion ground-cover meshes are instanced and culled on low render quality. The compensated lower camera keeps the original world-to-mechanic projection. Environment and combat-only material treatment uses softer highlight compression and controlled colored edge/bounce. The nearest three real emissive fixtures receive light and a depth-tested halo, while ground cues remain on their independent canvas. Deliberate taller visual silhouettes retain the existing gameplay footprint.

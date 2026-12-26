@@ -69,8 +69,11 @@ function environmentCell(kind,gx,gy){
 }
 function worldScenery(kind,camX,camY,w,h){
  const step=260,result=[],left=Math.floor((camX-w/2-240)/step),right=Math.ceil((camX+w/2+240)/step),top=Math.floor((camY-h/2-240)/step),bottom=Math.ceil((camY+h/2+200)/step);
- for(let gx=left;gx<=right;gx++)for(let gy=top;gy<=bottom;gy++)result.push(...environmentCell(kind,gx,gy));
- return result;
+ const sites=environmentComposition(kind,camX,camY,w,h);
+ for(let gx=left;gx<=right;gx++)for(let gy=top;gy<=bottom;gy++)for(const o of environmentCell(kind,gx,gy)){
+  if(o.decal||!sites.some(site=>environmentCompositionOverlaps(o,site)))result.push(o);
+ }
+ return [...result,...sites];
 }
 function resolveWorldCollisions(p){
  for(const o of worldScenery(biomeIndex(),p.x,p.y,180,180)){
