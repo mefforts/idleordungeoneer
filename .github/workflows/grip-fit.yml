@@ -1,0 +1,39 @@
+name: Native hand-to-weapon contact fitting and validation
+on:
+  push:
+    branches: [studio-grip-fit]
+    paths: ['.github/workflows/grip-fit.yml']
+permissions:
+  contents: write
+jobs:
+  review:
+    runs-on: ubuntu-latest
+    timeout-minutes: 28
+    steps:
+      - uses: actions/checkout@v4
+      - run: |
+          sudo apt-get -o Acquire::Retries=2 -o Acquire::http::Timeout=25 -o Acquire::https::Timeout=25 update -qq
+          sudo apt-get -o Acquire::Retries=2 -o Acquire::http::Timeout=25 -o Acquire::https::Timeout=25 install -y blender python3-numpy
+      - run: |
+          blender -b art/armory/native/Oathbound-Armory.blend -t 4 --python-exit-code 1 -P art/armory/hand_finish.py -- /tmp/Armory-Hands.blend
+          blender -b /tmp/Armory-Hands.blend -t 4 --python-exit-code 1 -P art/armory/hand_leather.py -- /tmp/Armory-Leather.blend
+          blender -b /tmp/Armory-Leather.blend -t 4 --python-exit-code 1 -P art/armory/grip_fit.py -- /tmp/Armory-Grip.blend
+          blender -b /tmp/Armory-Grip.blend -t 4 --python-exit-code 1 -P art/armory/grip_contact_audit.py
+          blender -b /tmp/Armory-Grip.blend -t 4 --python-exit-code 1 -P art/armory/validate_hand_finish.py
+          blender -b /tmp/Armory-Grip.blend -t 4 --python-exit-code 1 -P art/armory/hand_finish_review.py -- art/studio-grip-fit
+          blender -b /tmp/Armory-Grip.blend -t 4 --python-exit-code 1 -P art/armory/export_armory.py -- /tmp/heroCombat.glb --combat
+          python - <<'PY'
+          import json,struct
+          from pathlib import Path
+          old=json.loads(Path('assets/sculpture/manifest.json').read_text())['heroCombat']
+          with open('/tmp/heroCombat.glb','rb') as p:
+              assert p.read(4)==b'glTF';p.read(8);n=struct.unpack('<I',p.read(4))[0];assert p.read(4)==b'JSON';j=json.loads(p.read(n))
+          assert sorted(a['name'] for a in j['animations'])==sorted(old['clips'])
+          print('GRIP NATIVE CLIPS',len(j['animations']),'retained')
+          PY
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add art/studio-grip-fit/*actual-grip.jpg
+          git diff --cached --check
+          git commit -m "Actual posed hand-to-weapon contact fitting review"
+          git push origin HEAD:refs/heads/grip-fit-review-1
