@@ -1,4 +1,4 @@
-name: Fast online edition experiment
+name: Fast online edition and exact image reuse experiment
 on:
   push:
     branches: [experiment-fast-online]
@@ -21,7 +21,7 @@ jobs:
           node scripts/build-online.cjs
           sha256sum -c /tmp/standalone.sha
       - run: npx playwright install --with-deps chromium
-      - name: Actual same-origin browser loading, fallback integrity, and save migration
+      - name: Actual same-origin image loading, 3D integrity, and save migration
         run: |
           export CHROMIUM_PATH="$(node -p "require('playwright').chromium.executablePath()")"
           NODE_OPTIONS=--max-old-space-size=4096 node tests/online-build.cjs
