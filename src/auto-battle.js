@@ -21,6 +21,48 @@ function renderAutoBattleSettings(root){
  root.append(section);const select=section.querySelector('#autoDoctrine');select.onchange=()=>{const next=AUTO_BATTLE_PROFILES[select.value];if(next&&next.floor<=data.cleared){data.autoBattleProfile=select.value;game.autoDecision=null;section.querySelector('#autoDoctrineDescription').textContent=next.desc;save();}};
 }
 
+// Bounded, session-only tactical learning from actual damage received while
+// the autonomous controller was in control. No changes to the simulator's
+// health, damage, rewards, speed, equipment, or authored enemy behavior.
+function autoBattleActiveLesson(){
+ const q=game.autoRetryLesson;
+ return q&&q.floor===data.floor&&q.phase===game.phase?q:null;
+}
+function clearAutoBattleLesson(){game.autoRetryLesson=null;game.autoDamageTrace=null;}
+function autoBattleNoteDamage(amount,kind){
+ if(!game.autoBattleDriving||data.autoBattle!==true||autoBattleManualInput()||!(amount>0))return;
+ const floor=data.floor,phase=game.phase,time=game.frame;
+ let t=game.autoDamageTrace;
+ if(!t||t.floor!==floor||t.phase!==phase||time<t.time)t=game.autoDamageTrace={floor,phase,time,hits:[]};
+ t.time=time;t.hits=t.hits.filter(h=>time-h.time<=7);
+ t.hits.push({time,amount:Math.min(amount,game.player.maxHp),kind:kind==='contact'?'contact':'hazard'});
+ if(t.hits.length>36)t.hits.shift();
+}
+function autoBattleLearnRetry(phase){
+ if(phase!==game.phase)return null;
+ const old=autoBattleActiveLesson(),t=game.autoDamageTrace;
+ if(!t||t.floor!==data.floor||t.phase!==phase||!t.hits.length)return old;
+ let body=0,field=0;
+ for(const hit of t.hits){
+  const age=game.frame-hit.time;if(age<0||age>7)continue;
+  const weight=hit.amount*(1-age/10);
+  if(hit.kind==='contact')body+=weight;else field+=weight;
+ }
+ if(body+field<=0)return old;
+ const q={floor:data.floor,phase,count:Math.min(9,(old?.count||0)+1),body:old?.body||0,field:old?.field||0};
+ if(body>=field*.78)q.body=Math.min(3,q.body+1);
+ if(field>=body*.78)q.field=Math.min(3,q.field+1);
+ q.label=q.body>q.field?'Wider spacing':q.field>q.body?'Earlier evasions':'Balanced caution';
+ return q;
+}
+function autoBattleLearnedProfile(base,lesson=autoBattleActiveLesson()){
+ if(!lesson)return base;
+ return {...base,caution:base.caution*(1+.095*lesson.field)};
+}
+function autoBattleBodyLearning(lesson=autoBattleActiveLesson()){
+ const n=lesson?.body||0;return {margin:3*n,risk:1+.16*n};
+}
+
 function autoBattleRate(cleared=data.cleared){return Math.round(((AUTO_BATTLE_MILESTONES.filter(t=>cleared>=t.floor).at(-1)?.rate||.5)+delveVowBonus(cleared))*100)/100;}
 function autoBattleNext(){return AUTO_BATTLE_MILESTONES.find(t=>t.floor>data.cleared);}
 function autoBattleManualInput(){
@@ -33,14 +75,16 @@ function autoBattleEngaged(){
 }
 function autoBattleOutOfAmmo(){const key=ammunitionResource();return !!key&&ammunitionCharge(key)<=0&&(data[key]||0)<1;}
 function autoBattleClock(){return autoBattleEngaged()?autoBattleRate():1;}
-function autoBattleInput(){game.autoManualUntil=performance.now()+450;game.autoDecision=null;}
+function autoBattleInput(){game.autoManualUntil=performance.now()+450;game.autoDecision=null;game.autoDamageTrace=null;}
 function autoBattleRetryPhase(){
  // Only a fully finished encounter counts. Required surviving summons and
  // released attacks must be faced again if they defeated the player.
  return Math.min(6,Math.max(0,game.phase+(game.transition>0?1:0)));
 }
 function scheduleAutoInterlude(kind,phase=0){
- game.autoInterlude={kind,phase,left:AUTO_BATTLE_RETRY,floor:data.floor,rareCount:game.rareEliteCount||0};
+ const lesson=kind==='retry'?autoBattleLearnRetry(phase):null;
+ game.autoDamageTrace=null;
+ game.autoInterlude={kind,phase,left:AUTO_BATTLE_RETRY,floor:data.floor,rareCount:game.rareEliteCount||0,lesson};
  game.autoBattleDriving=false;
 }
 function cancelAutoInterlude(){
@@ -56,10 +100,10 @@ function updateAutoBattleInterlude(dt){
  a.left=Math.max(0,a.left-dt);
  if(a.left>0||autoBattleOutOfAmmo())return;
  game.autoInterlude=null;
- if(a.kind==='advance'){startFloor();return;}
+ if(a.kind==='advance'){clearAutoBattleLesson();startFloor();return;}
  // Bank earned items in their original floor cache; retain the rare quota.
  resetRun();game.rareEliteCount=a.rareCount;game.rareEliteSpawned=a.rareCount>=rareEliteQuota();
- game.status='running';game.phase=a.phase-1;game.autoBattleDriving=true;nextPhase();save();refreshUI();
+ game.status='running';game.phase=a.phase-1;game.autoBattleDriving=true;nextPhase();game.autoRetryLesson=a.lesson||null;game.autoDamageTrace=null;save();refreshUI();
 }
 // Evaluate the geometry at the intended movement time, rather than treating
 // every windup, active effect and moving projectile as a permanent wall.
@@ -290,7 +334,7 @@ function autoBattlePlan({start,speed,goal,previous,fields,bodyRisk,collide,canDa
 function autoBattleSteering(dt){
  const p=game.player;if(p.dashTime>0)return {x:p.dashDX,y:p.dashDY,label:'Dashing'};
  if(!game.autoDecision||game.frame>=game.autoDecision.until){
-  const goal=autoBattleGoal(),speed=playerMoveSpeed(),profile=autoBattleProfile(),radius=Math.max(420,speed*.70+350);
+  const lesson=autoBattleActiveLesson(),goal=autoBattleGoal(),speed=playerMoveSpeed(),profile=autoBattleLearnedProfile(autoBattleProfile(),lesson),bodyLearning=autoBattleBodyLearning(lesson),radius=Math.max(420,speed*.70+350);
   goal.targetRadius=goal.target?bodyPoint(goal.target,p.x,p.y).r:0;
   const scenery=worldScenery(biomeIndex(),p.x,p.y,radius*2,radius*2).filter(o=>!o.decal&&environmentProp(o.kind,o.index).rx>0&&Math.hypot(o.x-p.x,o.y-p.y)<radius);
   const fields=Array.from({length:9},(_,i)=>autoBattleThreats(i*.08,.08));
@@ -299,8 +343,8 @@ function autoBattleSteering(dt){
   function bodyRisk(q,t){
    let risk=0;for(const e of foes){if(e.stagger>t||e.contact>t+.22)continue;
     const d0=Math.hypot(e.x-p.x,e.y-p.y)||1,v=e.cast||e.charge?0:Math.min(d0,Math.max(0,e.speed||0)*t*.90),x=e.x+(p.x-e.x)/d0*v,y=e.y+(p.y-e.y)/d0*v;
-    const d=Math.hypot(q.x-x,q.y+4-y),margin=(e.rad||12)+(ranged?40:25);
-    if(d<margin)risk+=(margin-d)*(1.35+low*1.25)*(e.boss||e.elite?1.25:1);
+    const d=Math.hypot(q.x-x,q.y+4-y),margin=(e.rad||12)+(ranged?40:25)+bodyLearning.margin;
+    if(d<margin)risk+=(margin-d)*(1.35+low*1.25)*(e.boss||e.elite?1.25:1)*bodyLearning.risk;
    }return risk;
   }
   const plan=autoBattlePlan({start:{x:p.x,y:p.y},goal,previous:game.autoDecision,speed,fields,bodyRisk,collide:q=>resolveWorldCollisions(q,scenery),canDash:p.dashCooldown<=0,profile});
@@ -318,7 +362,7 @@ function autoBattleChooseBoon(drop){
 function installAutoBattleUI(){
  const stage=$('stageWrap');if($('autoBattleControls'))return;
  stage.insertAdjacentHTML('beforeend','<div id="autoBattleControls" class="auto-battle-controls hidden"><button type="button" id="autoBattleToggle" aria-pressed="false"><span class="auto-orbit" aria-hidden="true">◉</span><span><b id="autoBattleModeLabel">Auto delve</b><small id="autoBattleRate">0.5×</small></span></button><div class="auto-battle-info"><b id="autoBattleStatus">Manual</b><small id="autoBattleNext"></small></div><button type="button" id="combatViewToggle" aria-label="Toggle 3D combat view" aria-pressed="true">3D</button><button type="button" id="sculptureViewToggle" aria-label="Toggle detailed 3D character models" aria-pressed="true">HD</button></div>');
- $('autoBattleToggle').onclick=()=>{data.autoBattle=data.autoBattle!==true;game.autoDecision=null;if(!data.autoBattle)cancelAutoInterlude();else{game.autoManualUntil=0;toast('Auto delve enabled','Move or dash to take over. Idle combat uses '+autoBattleRate()+'× speed.');}save();refreshAutoBattleUI();};
+ $('autoBattleToggle').onclick=()=>{data.autoBattle=data.autoBattle!==true;game.autoDecision=null;if(!data.autoBattle){clearAutoBattleLesson();cancelAutoInterlude();}else{game.autoManualUntil=0;toast('Auto delve enabled','Move or dash to take over. Idle combat uses '+autoBattleRate()+'× speed.');}save();refreshAutoBattleUI();};
  $('combatViewToggle').onclick=()=>{data.combatView3D=data.combatView3D===false;save();refreshAutoBattleUI();};
  $('sculptureViewToggle').onclick=()=>{data.sculptureDetail=data.sculptureDetail===false;save();refreshAutoBattleUI();};
  for(const id of ['autoBattleToggle','combatViewToggle','sculptureViewToggle'])bindTouchNavigation($(id));
@@ -329,11 +373,11 @@ function refreshAutoBattleUI(){
  const host=$('autoBattleControls');if(!host)return;
  const visible=game.scene==='combat'&&(game.status==='running'||!!game.autoInterlude)&&!drawerKind&&$('overlay').classList.contains('hidden')&&!game.customizing&&tourIndex<0;
  host.classList.toggle('hidden',!visible);
- const vow=activeDelveVow(),active=data.autoBattle===true,manual=active&&autoBattleManualInput(),engaged=autoBattleEngaged(),pending=game.autoInterlude,next=autoBattleNext();
+ const vow=activeDelveVow(),active=data.autoBattle===true,manual=active&&autoBattleManualInput(),engaged=autoBattleEngaged(),pending=game.autoInterlude,next=autoBattleNext(),lesson=pending?.lesson||autoBattleActiveLesson();
  $('autoBattleToggle').disabled=!!vow;$('autoBattleToggle').setAttribute('aria-pressed',String(active&&!vow));host.classList.toggle('auto-enabled',active);
  $('autoBattleModeLabel').textContent=vow?delveVowName(vow.mask):'Auto delve';$('autoBattleRate').textContent=vow?'Manual only':autoBattleRate()+'×';
  const status=game.manualPaused?'Paused':pending?(pending.kind==='retry'?'Retry wave '+(pending.phase+1):'Next floor')+' · '+Math.ceil(pending.left)+'s':engaged&&autoBattleOutOfAmmo()?'Waiting for ammo':engaged?(game.autoDecision?.label||'Auto battling'):manual?'Manual control':active?'Standby':'Manual combat';
  $('autoBattleStatus').textContent=vow?(vow.mask&1?(vow.damageBroken?'Unbroken lost':'Unbroken intact'):(vow.dashBroken?'Measured lost':'Measured intact')):status;
- $('autoBattleNext').textContent=vow?(vow.mask&2?(vow.dashBroken?'Dash vow lost':'Dashes '+vow.dashes+'/'+DELVE_VOW_DASH_LIMIT):'Take no damage'):next?'Next: '+Math.round((next.rate+delveVowBonus())*100)/100+'× after floor '+next.floor:'Max frontier speed'+(delveVowBonus()<.05?' · Oaths +'+Math.round(delveVowBonus()*100)+'%':'');
+ $('autoBattleNext').textContent=vow?(vow.mask&2?(vow.dashBroken?'Dash vow lost':'Dashes '+vow.dashes+'/'+DELVE_VOW_DASH_LIMIT):'Take no damage'):active&&lesson?'Retry '+lesson.count+' · '+lesson.label:next?'Next: '+Math.round((next.rate+delveVowBonus())*100)/100+'× after floor '+next.floor:'Max frontier speed'+(delveVowBonus()<.05?' · Oaths +'+Math.round(delveVowBonus()*100)+'%':'');
  const view=$('combatViewToggle');view.textContent=data.combatView3D===false||delve3DFailed?'2D':'3D';view.setAttribute('aria-pressed',String(data.combatView3D!==false&&!delve3DFailed));const quality=$('sculptureViewToggle'),failed=!!delve3D?.sculptureFailed||D3_SCULPTURE_ASSETS.hero.state==='failed',hd=data.sculptureDetail!==false&&!failed;quality.disabled=failed;quality.classList.toggle('hidden',data.combatView3D===false||delve3DFailed);quality.textContent=hd?'HD':'Lite';quality.setAttribute('aria-pressed',String(hd));quality.title=failed?'Detailed models unavailable on this device; classic 3D remains active':hd?'Detailed 3D models; switch to lightweight classic 3D':'Classic 3D models; switch to detailed sculpture';view.title=delve3DFailed?'3D unavailable on this device; classic renderer is active':'Switch between new 3D and classic 2D combat';
 }

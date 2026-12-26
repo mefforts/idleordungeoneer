@@ -33,7 +33,7 @@ html.game-loading #app{visibility:hidden!important}
   <meta name="theme-color" content="#29251f" />
   <meta name="description" content="Idle or Dungeoneer: a survival dungeon and idle crafting RPG." />
   <title>Idle or Dungeoneer — Living Skills</title>
-<meta name="idle-dungeoneer-build" content="12.16.9">
+<meta name="idle-dungeoneer-build" content="12.16.10">
 <script id="combatThreeLibrary">/*
 The MIT License
 
@@ -14239,7 +14239,7 @@ function hostileDamage(owner,fraction){const boost=(owner?.furyLinked?1.12:1)*th
 
 function hurtEncounter(owner,attack,amount){
  const special=owner&&!owner.uncommon&&(owner.boss||owner.elite||owner.bossElite||owner.champion);
- return hurt(special?Math.max(amount,game.player.maxHp*ENCOUNTER_DAMAGE.minimum/incomingDamageScale()):amount,special?{eliteHit:attack||owner}:{});
+ return hurt(special?Math.max(amount,game.player.maxHp*ENCOUNTER_DAMAGE.minimum/incomingDamageScale()):amount,special?{eliteHit:attack||owner,autoKind:attack===owner?'contact':'hazard'}:{autoKind:attack===owner?'contact':'hazard'});
 }
 
 function bossAttackDamage(owner,type=owner.cast?.type){
@@ -15098,6 +15098,50 @@ function renderAutoBattleSettings(root){
  root.append(section);const select=section.querySelector('#autoDoctrine');select.onchange=()=>{const next=AUTO_BATTLE_PROFILES[select.value];if(next&&next.floor<=data.cleared){data.autoBattleProfile=select.value;game.autoDecision=null;section.querySelector('#autoDoctrineDescription').textContent=next.desc;save();}};
 }
 
+function autoBattleActiveLesson(){
+ const q=game.autoRetryLesson;
+ return q&&q.floor===data.floor&&q.phase===game.phase?q:null;
+}
+
+function clearAutoBattleLesson(){game.autoRetryLesson=null;game.autoDamageTrace=null;}
+
+function autoBattleNoteDamage(amount,kind){
+ if(!game.autoBattleDriving||data.autoBattle!==true||autoBattleManualInput()||!(amount>0))return;
+ const floor=data.floor,phase=game.phase,time=game.frame;
+ let t=game.autoDamageTrace;
+ if(!t||t.floor!==floor||t.phase!==phase||time<t.time)t=game.autoDamageTrace={floor,phase,time,hits:[]};
+ t.time=time;t.hits=t.hits.filter(h=>time-h.time<=7);
+ t.hits.push({time,amount:Math.min(amount,game.player.maxHp),kind:kind==='contact'?'contact':'hazard'});
+ if(t.hits.length>36)t.hits.shift();
+}
+
+function autoBattleLearnRetry(phase){
+ if(phase!==game.phase)return null;
+ const old=autoBattleActiveLesson(),t=game.autoDamageTrace;
+ if(!t||t.floor!==data.floor||t.phase!==phase||!t.hits.length)return old;
+ let body=0,field=0;
+ for(const hit of t.hits){
+  const age=game.frame-hit.time;if(age<0||age>7)continue;
+  const weight=hit.amount*(1-age/10);
+  if(hit.kind==='contact')body+=weight;else field+=weight;
+ }
+ if(body+field<=0)return old;
+ const q={floor:data.floor,phase,count:Math.min(9,(old?.count||0)+1),body:old?.body||0,field:old?.field||0};
+ if(body>=field*.78)q.body=Math.min(3,q.body+1);
+ if(field>=body*.78)q.field=Math.min(3,q.field+1);
+ q.label=q.body>q.field?'Wider spacing':q.field>q.body?'Earlier evasions':'Balanced caution';
+ return q;
+}
+
+function autoBattleLearnedProfile(base,lesson=autoBattleActiveLesson()){
+ if(!lesson)return base;
+ return {...base,caution:base.caution*(1+.095*lesson.field)};
+}
+
+function autoBattleBodyLearning(lesson=autoBattleActiveLesson()){
+ const n=lesson?.body||0;return {margin:3*n,risk:1+.16*n};
+}
+
 function autoBattleRate(cleared=data.cleared){return Math.round(((AUTO_BATTLE_MILESTONES.filter(t=>cleared>=t.floor).at(-1)?.rate||.5)+delveVowBonus(cleared))*100)/100;}
 
 function autoBattleNext(){return AUTO_BATTLE_MILESTONES.find(t=>t.floor>data.cleared);}
@@ -15116,7 +15160,7 @@ function autoBattleOutOfAmmo(){const key=ammunitionResource();return !!key&&ammu
 
 function autoBattleClock(){return autoBattleEngaged()?autoBattleRate():1;}
 
-function autoBattleInput(){game.autoManualUntil=performance.now()+450;game.autoDecision=null;}
+function autoBattleInput(){game.autoManualUntil=performance.now()+450;game.autoDecision=null;game.autoDamageTrace=null;}
 
 function autoBattleRetryPhase(){
  // Only a fully finished encounter counts. Required surviving summons and
@@ -15125,7 +15169,9 @@ function autoBattleRetryPhase(){
 }
 
 function scheduleAutoInterlude(kind,phase=0){
- game.autoInterlude={kind,phase,left:AUTO_BATTLE_RETRY,floor:data.floor,rareCount:game.rareEliteCount||0};
+ const lesson=kind==='retry'?autoBattleLearnRetry(phase):null;
+ game.autoDamageTrace=null;
+ game.autoInterlude={kind,phase,left:AUTO_BATTLE_RETRY,floor:data.floor,rareCount:game.rareEliteCount||0,lesson};
  game.autoBattleDriving=false;
 }
 
@@ -15143,10 +15189,10 @@ function updateAutoBattleInterlude(dt){
  a.left=Math.max(0,a.left-dt);
  if(a.left>0||autoBattleOutOfAmmo())return;
  game.autoInterlude=null;
- if(a.kind==='advance'){startFloor();return;}
+ if(a.kind==='advance'){clearAutoBattleLesson();startFloor();return;}
  // Bank earned items in their original floor cache; retain the rare quota.
  resetRun();game.rareEliteCount=a.rareCount;game.rareEliteSpawned=a.rareCount>=rareEliteQuota();
- game.status='running';game.phase=a.phase-1;game.autoBattleDriving=true;nextPhase();save();refreshUI();
+ game.status='running';game.phase=a.phase-1;game.autoBattleDriving=true;nextPhase();game.autoRetryLesson=a.lesson||null;game.autoDamageTrace=null;save();refreshUI();
 }
 
 function autoBattleThreats(t=0,interval=.08){
@@ -15381,7 +15427,7 @@ function autoBattlePlan({start,speed,goal,previous,fields,bodyRisk,collide,canDa
 function autoBattleSteering(dt){
  const p=game.player;if(p.dashTime>0)return {x:p.dashDX,y:p.dashDY,label:'Dashing'};
  if(!game.autoDecision||game.frame>=game.autoDecision.until){
-  const goal=autoBattleGoal(),speed=playerMoveSpeed(),profile=autoBattleProfile(),radius=Math.max(420,speed*.70+350);
+  const lesson=autoBattleActiveLesson(),goal=autoBattleGoal(),speed=playerMoveSpeed(),profile=autoBattleLearnedProfile(autoBattleProfile(),lesson),bodyLearning=autoBattleBodyLearning(lesson),radius=Math.max(420,speed*.70+350);
   goal.targetRadius=goal.target?bodyPoint(goal.target,p.x,p.y).r:0;
   const scenery=worldScenery(biomeIndex(),p.x,p.y,radius*2,radius*2).filter(o=>!o.decal&&environmentProp(o.kind,o.index).rx>0&&Math.hypot(o.x-p.x,o.y-p.y)<radius);
   const fields=Array.from({length:9},(_,i)=>autoBattleThreats(i*.08,.08));
@@ -15390,8 +15436,8 @@ function autoBattleSteering(dt){
   function bodyRisk(q,t){
    let risk=0;for(const e of foes){if(e.stagger>t||e.contact>t+.22)continue;
     const d0=Math.hypot(e.x-p.x,e.y-p.y)||1,v=e.cast||e.charge?0:Math.min(d0,Math.max(0,e.speed||0)*t*.90),x=e.x+(p.x-e.x)/d0*v,y=e.y+(p.y-e.y)/d0*v;
-    const d=Math.hypot(q.x-x,q.y+4-y),margin=(e.rad||12)+(ranged?40:25);
-    if(d<margin)risk+=(margin-d)*(1.35+low*1.25)*(e.boss||e.elite?1.25:1);
+    const d=Math.hypot(q.x-x,q.y+4-y),margin=(e.rad||12)+(ranged?40:25)+bodyLearning.margin;
+    if(d<margin)risk+=(margin-d)*(1.35+low*1.25)*(e.boss||e.elite?1.25:1)*bodyLearning.risk;
    }return risk;
   }
   const plan=autoBattlePlan({start:{x:p.x,y:p.y},goal,previous:game.autoDecision,speed,fields,bodyRisk,collide:q=>resolveWorldCollisions(q,scenery),canDash:p.dashCooldown<=0,profile});
@@ -15412,7 +15458,7 @@ function autoBattleChooseBoon(drop){
 function installAutoBattleUI(){
  const stage=$('stageWrap');if($('autoBattleControls'))return;
  stage.insertAdjacentHTML('beforeend','<div id="autoBattleControls" class="auto-battle-controls hidden"><button type="button" id="autoBattleToggle" aria-pressed="false"><span class="auto-orbit" aria-hidden="true">◉</span><span><b id="autoBattleModeLabel">Auto delve</b><small id="autoBattleRate">0.5×</small></span></button><div class="auto-battle-info"><b id="autoBattleStatus">Manual</b><small id="autoBattleNext"></small></div><button type="button" id="combatViewToggle" aria-label="Toggle 3D combat view" aria-pressed="true">3D</button><button type="button" id="sculptureViewToggle" aria-label="Toggle detailed 3D character models" aria-pressed="true">HD</button></div>');
- $('autoBattleToggle').onclick=()=>{data.autoBattle=data.autoBattle!==true;game.autoDecision=null;if(!data.autoBattle)cancelAutoInterlude();else{game.autoManualUntil=0;toast('Auto delve enabled','Move or dash to take over. Idle combat uses '+autoBattleRate()+'× speed.');}save();refreshAutoBattleUI();};
+ $('autoBattleToggle').onclick=()=>{data.autoBattle=data.autoBattle!==true;game.autoDecision=null;if(!data.autoBattle){clearAutoBattleLesson();cancelAutoInterlude();}else{game.autoManualUntil=0;toast('Auto delve enabled','Move or dash to take over. Idle combat uses '+autoBattleRate()+'× speed.');}save();refreshAutoBattleUI();};
  $('combatViewToggle').onclick=()=>{data.combatView3D=data.combatView3D===false;save();refreshAutoBattleUI();};
  $('sculptureViewToggle').onclick=()=>{data.sculptureDetail=data.sculptureDetail===false;save();refreshAutoBattleUI();};
  for(const id of ['autoBattleToggle','combatViewToggle','sculptureViewToggle'])bindTouchNavigation($(id));
@@ -15424,12 +15470,12 @@ function refreshAutoBattleUI(){
  const host=$('autoBattleControls');if(!host)return;
  const visible=game.scene==='combat'&&(game.status==='running'||!!game.autoInterlude)&&!drawerKind&&$('overlay').classList.contains('hidden')&&!game.customizing&&tourIndex<0;
  host.classList.toggle('hidden',!visible);
- const vow=activeDelveVow(),active=data.autoBattle===true,manual=active&&autoBattleManualInput(),engaged=autoBattleEngaged(),pending=game.autoInterlude,next=autoBattleNext();
+ const vow=activeDelveVow(),active=data.autoBattle===true,manual=active&&autoBattleManualInput(),engaged=autoBattleEngaged(),pending=game.autoInterlude,next=autoBattleNext(),lesson=pending?.lesson||autoBattleActiveLesson();
  $('autoBattleToggle').disabled=!!vow;$('autoBattleToggle').setAttribute('aria-pressed',String(active&&!vow));host.classList.toggle('auto-enabled',active);
  $('autoBattleModeLabel').textContent=vow?delveVowName(vow.mask):'Auto delve';$('autoBattleRate').textContent=vow?'Manual only':autoBattleRate()+'×';
  const status=game.manualPaused?'Paused':pending?(pending.kind==='retry'?'Retry wave '+(pending.phase+1):'Next floor')+' · '+Math.ceil(pending.left)+'s':engaged&&autoBattleOutOfAmmo()?'Waiting for ammo':engaged?(game.autoDecision?.label||'Auto battling'):manual?'Manual control':active?'Standby':'Manual combat';
  $('autoBattleStatus').textContent=vow?(vow.mask&1?(vow.damageBroken?'Unbroken lost':'Unbroken intact'):(vow.dashBroken?'Measured lost':'Measured intact')):status;
- $('autoBattleNext').textContent=vow?(vow.mask&2?(vow.dashBroken?'Dash vow lost':'Dashes '+vow.dashes+'/'+DELVE_VOW_DASH_LIMIT):'Take no damage'):next?'Next: '+Math.round((next.rate+delveVowBonus())*100)/100+'× after floor '+next.floor:'Max frontier speed'+(delveVowBonus()<.05?' · Oaths +'+Math.round(delveVowBonus()*100)+'%':'');
+ $('autoBattleNext').textContent=vow?(vow.mask&2?(vow.dashBroken?'Dash vow lost':'Dashes '+vow.dashes+'/'+DELVE_VOW_DASH_LIMIT):'Take no damage'):active&&lesson?'Retry '+lesson.count+' · '+lesson.label:next?'Next: '+Math.round((next.rate+delveVowBonus())*100)/100+'× after floor '+next.floor:'Max frontier speed'+(delveVowBonus()<.05?' · Oaths +'+Math.round(delveVowBonus()*100)+'%':'');
  const view=$('combatViewToggle');view.textContent=data.combatView3D===false||delve3DFailed?'2D':'3D';view.setAttribute('aria-pressed',String(data.combatView3D!==false&&!delve3DFailed));const quality=$('sculptureViewToggle'),failed=!!delve3D?.sculptureFailed||D3_SCULPTURE_ASSETS.hero.state==='failed',hd=data.sculptureDetail!==false&&!failed;quality.disabled=failed;quality.classList.toggle('hidden',data.combatView3D===false||delve3DFailed);quality.textContent=hd?'HD':'Lite';quality.setAttribute('aria-pressed',String(hd));quality.title=failed?'Detailed models unavailable on this device; classic 3D remains active':hd?'Detailed 3D models; switch to lightweight classic 3D':'Classic 3D models; switch to detailed sculpture';view.title=delve3DFailed?'3D unavailable on this device; classic renderer is active':'Switch between new 3D and classic 2D combat';
 }
 
@@ -16974,7 +17020,7 @@ function d3SculptureEnabled(){return data.sculptureDetail!==false&&!delve3D?.scu
 
 /* The online edition is generated from the verified standalone build.
    Asset URLs are fixed at build time, same-origin only, and SHA-bound. */
-const D3_ONLINE_ASSETS={"hero":{"url":"assets/sculpture/hero.glb.gz","sha256":"d942ba3216ddffafb4c747c9ad2b1f00229da4f958e3c369d018ae16412455cc","bytes":6742708},"heroCombat":{"url":"assets/sculpture/heroCombat.glb.gz","sha256":"939189de5d12890415381041819c3ecfce8ad80995f7c4df055e00df8ed8acbd","bytes":2375971},"regent":{"url":"assets/sculpture/regent.glb.gz","sha256":"74d9cce8ee496fdf9024275479e1ecb2586001fdbcf5ff247369f824400fbb2d","bytes":2212827},"landmarks":{"url":"assets/sculpture/landmarks.glb.gz","sha256":"c72d8b0bb716406a64d5f78cf27e347ef2893b6d9c29f0de03a6f508edb48be5","bytes":2263743},"foundry":{"url":"assets/sculpture/foundry.glb.gz","sha256":"aef28d053aa560bf6224e9a64926700c6549d33027735c148dc6128ffdf65e46","bytes":5123088},"rift":{"url":"assets/sculpture/rift.glb.gz","sha256":"2125e8da4978ec64b96efd203577a2d65fa19a6f425e378299cc416e53ebf566","bytes":4850436},"forest":{"url":"assets/sculpture/forest.glb.gz","sha256":"014d85bb54f1d8df70cad9637139a0bb8e3580a7826d2928bdf6bac54d93124f","bytes":1334960},"cryptCreatures":{"url":"assets/sculpture/cryptCreatures.glb.gz","sha256":"d27ade7126e6e489e1aeb57e0a979e71899c9bbe2b784c8a3975d7af858c9fac","bytes":3146523},"grove":{"url":"assets/sculpture/grove.glb.gz","sha256":"ff579f3914cfa6938829705787f5dcddcdcd8c4131fdd6c5e1ed5b4de2575f0b","bytes":3408227},"guardians":{"url":"assets/sculpture/guardians.glb.gz","sha256":"7be276201002032a37d98328eac1d8da9455364895db39746d9be891d882ce24","bytes":2360205},"understory":{"url":"assets/sculpture/understory.glb.gz","sha256":"05ee572a0bae9158aa69f3b52648dd9ad690b50c5fae5275529409b90b1d8287","bytes":411960},"sharedImages":{"url":"assets/sculpture/shared-images.bin","sha256":"e0d80f0ae4c7f369943f97abc5a3f01ea082b6000a1475c0068f6a175116fe65","bytes":1749685},"rift-slate":{"url":"assets/sculpture/rift-slate.jpg","sha256":"4204828da3922c5d57631dffe0e3151c53fc66b9b43c8e2c093c53d108083183","bytes":111158},"rift-observatory":{"url":"assets/sculpture/rift-observatory.jpg","sha256":"dddc8b5f2da4fd69b2f6515001edd03fc44a470b15f5663139e8c177b86788b2","bytes":139720},"rift-shards":{"url":"assets/sculpture/rift-shards.jpg","sha256":"8ca8923831769a3980c7331b45f36497eb700639337ec8e1d8dd4b543c808e95","bytes":114828},"rift-inlay":{"url":"assets/sculpture/rift-inlay.jpg","sha256":"7e8feea6561eb2eae0aabfeb20ad37d2a9b8a4edde8a009f177b6a3366b69891","bytes":147401},"rift-slate-normal":{"url":"assets/sculpture/rift-slate-normal.jpg","sha256":"709358d3ba247127f59289b830b5720774443405baee36906ed6210e3537444a","bytes":216716},"rift-observatory-normal":{"url":"assets/sculpture/rift-observatory-normal.jpg","sha256":"8a38c11132dea489fc1fccde8c08e93d34a407bcc1d6e3ec6d1e0356e8977652","bytes":240387},"rift-shards-normal":{"url":"assets/sculpture/rift-shards-normal.jpg","sha256":"c6ebc43a22ed6a86652043447275e27b92a009f5e4a5f4498562de4270a9b663","bytes":247318},"rift-inlay-normal":{"url":"assets/sculpture/rift-inlay-normal.jpg","sha256":"e2aa3a1ffbbdb943aff7e01b99e9ae2580a9131d3c121bed600abba04c90f0f7","bytes":206128},"foundry-basalt":{"url":"assets/sculpture/foundry-basalt.jpg","sha256":"5a82192ed4cb97a79478bd3d94847a02539e488dd7f198c389d2a16770706e65","bytes":106843},"foundry-brick":{"url":"assets/sculpture/foundry-brick.jpg","sha256":"8a653d0150888d059bfb31740d8f66d004c8aa6485c39f438ff3692ed5273220","bytes":162729},"foundry-slag":{"url":"assets/sculpture/foundry-slag.jpg","sha256":"67cd7579bddb07ea9ac01a6fcd136430dc58ca53a355835f045f0684b6871c60","bytes":109741},"foundry-iron":{"url":"assets/sculpture/foundry-iron.jpg","sha256":"8de3c7a3763758d6f812660cf9dc16b04d32b42d42f025f538d59dbe63bce797","bytes":147757},"foundry-basalt-normal":{"url":"assets/sculpture/foundry-basalt-normal.jpg","sha256":"cd83edd3e5a4c7b0e96ba5e5bdb1a34c2d1b96a35a0e832594acf227c6b64ca0","bytes":195214},"foundry-brick-normal":{"url":"assets/sculpture/foundry-brick-normal.jpg","sha256":"ec6823b5073821ae1e8ef17d28236692b2d0a36e1e01804adcc14a8ad2f6f5e8","bytes":243455},"foundry-slag-normal":{"url":"assets/sculpture/foundry-slag-normal.jpg","sha256":"f44ddccd22711520876421c53d5f9b7842bf22d7d584d5fba2afcc0eb4ec8d9c","bytes":217848},"foundry-iron-normal":{"url":"assets/sculpture/foundry-iron-normal.jpg","sha256":"4dd2b1107e076020344eabc364b22b0ab5f5586637fe679efe82a18b7057f9bd","bytes":166337},"crypt-stone":{"url":"assets/sculpture/crypt-stone.jpg","sha256":"400ee32396b9883bdd6b188f9b0d3a773846ab2f757186694fb8c864a2263a48","bytes":110520},"crypt-court":{"url":"assets/sculpture/crypt-court.jpg","sha256":"6ca6dd4faddcda65353a399f004e991334603e9983b69d9d47c65e894b2d7b25","bytes":118953},"crypt-debris":{"url":"assets/sculpture/crypt-debris.jpg","sha256":"f69c20874fcd56d267b9645e824fa6d7122c5c55fbdac8038158e90b219dd2ee","bytes":97975},"crypt-trim":{"url":"assets/sculpture/crypt-trim.jpg","sha256":"9442f1b832c45f6637dba6e69a02ac6e1ded6c6dc37cc2e04633d65bd7160a86","bytes":78447},"crypt-stone-normal":{"url":"assets/sculpture/crypt-stone-normal.jpg","sha256":"477aad65f3e28449ccfbd551da3c2568fca5d7699df91f257ae21a7fa9e5b93e","bytes":195573},"crypt-court-normal":{"url":"assets/sculpture/crypt-court-normal.jpg","sha256":"4c3354fa67a9050d907d22a23c0d33ab23e7306e5ae7bbdf5337301f62964e19","bytes":169408},"crypt-debris-normal":{"url":"assets/sculpture/crypt-debris-normal.jpg","sha256":"96130732b63755b6aa908413cf38ebebc67e8a08a68ca71318419afdbad02d46","bytes":200109},"crypt-trim-normal":{"url":"assets/sculpture/crypt-trim-normal.jpg","sha256":"6e360714a47a4519749c2c8597b47ee8eb55aac5c1a2f2c395397da64c42cd20","bytes":83832},"grove-earth":{"url":"assets/sculpture/grove-earth.jpg","sha256":"021e4c1401d6b1e7a1bfeb7f08a6b17a387789d6de1d2b02e36fc75e7ffcef0d","bytes":91369},"grove-stone":{"url":"assets/sculpture/grove-stone.jpg","sha256":"e42e9d19d6019d8db47a47e3231eaf61ef38b1c5e2477d8f4484dafa86eab58f","bytes":106740},"grove-moss":{"url":"assets/sculpture/grove-moss.jpg","sha256":"d4f6787e798d7542417cea5f2939beed4a5818a81ad0762f61854aedea6f4b35","bytes":142622},"grove-autumn":{"url":"assets/sculpture/grove-autumn.jpg","sha256":"4843d24d04253fa00581c26bde2a88c6d9285c65e62df2f4b3fbc3b3a4c76774","bytes":144572},"grove-earth-normal":{"url":"assets/sculpture/grove-earth-normal.jpg","sha256":"d9d5a59ea2a14c93a671c8b22c4aafdf50b989b19378fc49202dad501336efc6","bytes":82399},"grove-stone-normal":{"url":"assets/sculpture/grove-stone-normal.jpg","sha256":"51ce50dfe06967ce026c2a566488f2ba4e4cea8030df0eba90e3de9d6be43cee","bytes":101124},"grove-moss-normal":{"url":"assets/sculpture/grove-moss-normal.jpg","sha256":"cbc57ca3a3f8c764e45f88faa4ee28aa166b85de34eca7b380384c59aa05dcd4","bytes":143937},"grove-autumn-normal":{"url":"assets/sculpture/grove-autumn-normal.jpg","sha256":"e6ab778cd108d5d81f5acf0b4bf582fcff9c43ec547c282ae6f54fcc3b1eac26","bytes":133979}};
+const D3_ONLINE_ASSETS={"hero":{"url":"assets/sculpture/hero.glb.gz","sha256":"5186e58ebc1704a1b8fe94d1681a4ed2873064ce9264f5c90f1de2e8762d9b1c","bytes":6762625},"heroCombat":{"url":"assets/sculpture/heroCombat.glb.gz","sha256":"c3d8450c159bedeb41f7b003781faf2a3a4aedeaabc266cd72b6feb32b53fed3","bytes":2395253},"regent":{"url":"assets/sculpture/regent.glb.gz","sha256":"74d9cce8ee496fdf9024275479e1ecb2586001fdbcf5ff247369f824400fbb2d","bytes":2212827},"landmarks":{"url":"assets/sculpture/landmarks.glb.gz","sha256":"83d1e029e776333c6149017b0f10b4f191bfbf9474c57f20af8a62ee82bd31ad","bytes":2315091},"foundry":{"url":"assets/sculpture/foundry.glb.gz","sha256":"aef28d053aa560bf6224e9a64926700c6549d33027735c148dc6128ffdf65e46","bytes":5123088},"rift":{"url":"assets/sculpture/rift.glb.gz","sha256":"2125e8da4978ec64b96efd203577a2d65fa19a6f425e378299cc416e53ebf566","bytes":4850436},"forest":{"url":"assets/sculpture/forest.glb.gz","sha256":"014d85bb54f1d8df70cad9637139a0bb8e3580a7826d2928bdf6bac54d93124f","bytes":1334960},"cryptCreatures":{"url":"assets/sculpture/cryptCreatures.glb.gz","sha256":"d27ade7126e6e489e1aeb57e0a979e71899c9bbe2b784c8a3975d7af858c9fac","bytes":3146523},"grove":{"url":"assets/sculpture/grove.glb.gz","sha256":"ff579f3914cfa6938829705787f5dcddcdcd8c4131fdd6c5e1ed5b4de2575f0b","bytes":3408227},"guardians":{"url":"assets/sculpture/guardians.glb.gz","sha256":"7be276201002032a37d98328eac1d8da9455364895db39746d9be891d882ce24","bytes":2360205},"understory":{"url":"assets/sculpture/understory.glb.gz","sha256":"05ee572a0bae9158aa69f3b52648dd9ad690b50c5fae5275529409b90b1d8287","bytes":411960},"sharedImages":{"url":"assets/sculpture/shared-images.bin","sha256":"e0d80f0ae4c7f369943f97abc5a3f01ea082b6000a1475c0068f6a175116fe65","bytes":1749685},"rift-slate":{"url":"assets/sculpture/rift-slate.jpg","sha256":"4204828da3922c5d57631dffe0e3151c53fc66b9b43c8e2c093c53d108083183","bytes":111158},"rift-observatory":{"url":"assets/sculpture/rift-observatory.jpg","sha256":"dddc8b5f2da4fd69b2f6515001edd03fc44a470b15f5663139e8c177b86788b2","bytes":139720},"rift-shards":{"url":"assets/sculpture/rift-shards.jpg","sha256":"8ca8923831769a3980c7331b45f36497eb700639337ec8e1d8dd4b543c808e95","bytes":114828},"rift-inlay":{"url":"assets/sculpture/rift-inlay.jpg","sha256":"7e8feea6561eb2eae0aabfeb20ad37d2a9b8a4edde8a009f177b6a3366b69891","bytes":147401},"rift-slate-normal":{"url":"assets/sculpture/rift-slate-normal.jpg","sha256":"709358d3ba247127f59289b830b5720774443405baee36906ed6210e3537444a","bytes":216716},"rift-observatory-normal":{"url":"assets/sculpture/rift-observatory-normal.jpg","sha256":"8a38c11132dea489fc1fccde8c08e93d34a407bcc1d6e3ec6d1e0356e8977652","bytes":240387},"rift-shards-normal":{"url":"assets/sculpture/rift-shards-normal.jpg","sha256":"c6ebc43a22ed6a86652043447275e27b92a009f5e4a5f4498562de4270a9b663","bytes":247318},"rift-inlay-normal":{"url":"assets/sculpture/rift-inlay-normal.jpg","sha256":"e2aa3a1ffbbdb943aff7e01b99e9ae2580a9131d3c121bed600abba04c90f0f7","bytes":206128},"foundry-basalt":{"url":"assets/sculpture/foundry-basalt.jpg","sha256":"5a82192ed4cb97a79478bd3d94847a02539e488dd7f198c389d2a16770706e65","bytes":106843},"foundry-brick":{"url":"assets/sculpture/foundry-brick.jpg","sha256":"8a653d0150888d059bfb31740d8f66d004c8aa6485c39f438ff3692ed5273220","bytes":162729},"foundry-slag":{"url":"assets/sculpture/foundry-slag.jpg","sha256":"67cd7579bddb07ea9ac01a6fcd136430dc58ca53a355835f045f0684b6871c60","bytes":109741},"foundry-iron":{"url":"assets/sculpture/foundry-iron.jpg","sha256":"8de3c7a3763758d6f812660cf9dc16b04d32b42d42f025f538d59dbe63bce797","bytes":147757},"foundry-basalt-normal":{"url":"assets/sculpture/foundry-basalt-normal.jpg","sha256":"cd83edd3e5a4c7b0e96ba5e5bdb1a34c2d1b96a35a0e832594acf227c6b64ca0","bytes":195214},"foundry-brick-normal":{"url":"assets/sculpture/foundry-brick-normal.jpg","sha256":"ec6823b5073821ae1e8ef17d28236692b2d0a36e1e01804adcc14a8ad2f6f5e8","bytes":243455},"foundry-slag-normal":{"url":"assets/sculpture/foundry-slag-normal.jpg","sha256":"f44ddccd22711520876421c53d5f9b7842bf22d7d584d5fba2afcc0eb4ec8d9c","bytes":217848},"foundry-iron-normal":{"url":"assets/sculpture/foundry-iron-normal.jpg","sha256":"4dd2b1107e076020344eabc364b22b0ab5f5586637fe679efe82a18b7057f9bd","bytes":166337},"crypt-stone":{"url":"assets/sculpture/crypt-stone.jpg","sha256":"400ee32396b9883bdd6b188f9b0d3a773846ab2f757186694fb8c864a2263a48","bytes":110520},"crypt-court":{"url":"assets/sculpture/crypt-court.jpg","sha256":"6ca6dd4faddcda65353a399f004e991334603e9983b69d9d47c65e894b2d7b25","bytes":118953},"crypt-debris":{"url":"assets/sculpture/crypt-debris.jpg","sha256":"f69c20874fcd56d267b9645e824fa6d7122c5c55fbdac8038158e90b219dd2ee","bytes":97975},"crypt-trim":{"url":"assets/sculpture/crypt-trim.jpg","sha256":"9442f1b832c45f6637dba6e69a02ac6e1ded6c6dc37cc2e04633d65bd7160a86","bytes":78447},"crypt-stone-normal":{"url":"assets/sculpture/crypt-stone-normal.jpg","sha256":"477aad65f3e28449ccfbd551da3c2568fca5d7699df91f257ae21a7fa9e5b93e","bytes":195573},"crypt-court-normal":{"url":"assets/sculpture/crypt-court-normal.jpg","sha256":"4c3354fa67a9050d907d22a23c0d33ab23e7306e5ae7bbdf5337301f62964e19","bytes":169408},"crypt-debris-normal":{"url":"assets/sculpture/crypt-debris-normal.jpg","sha256":"96130732b63755b6aa908413cf38ebebc67e8a08a68ca71318419afdbad02d46","bytes":200109},"crypt-trim-normal":{"url":"assets/sculpture/crypt-trim-normal.jpg","sha256":"6e360714a47a4519749c2c8597b47ee8eb55aac5c1a2f2c395397da64c42cd20","bytes":83832},"grove-earth":{"url":"assets/sculpture/grove-earth.jpg","sha256":"021e4c1401d6b1e7a1bfeb7f08a6b17a387789d6de1d2b02e36fc75e7ffcef0d","bytes":91369},"grove-stone":{"url":"assets/sculpture/grove-stone.jpg","sha256":"e42e9d19d6019d8db47a47e3231eaf61ef38b1c5e2477d8f4484dafa86eab58f","bytes":106740},"grove-moss":{"url":"assets/sculpture/grove-moss.jpg","sha256":"d4f6787e798d7542417cea5f2939beed4a5818a81ad0762f61854aedea6f4b35","bytes":142622},"grove-autumn":{"url":"assets/sculpture/grove-autumn.jpg","sha256":"4843d24d04253fa00581c26bde2a88c6d9285c65e62df2f4b3fbc3b3a4c76774","bytes":144572},"grove-earth-normal":{"url":"assets/sculpture/grove-earth-normal.jpg","sha256":"d9d5a59ea2a14c93a671c8b22c4aafdf50b989b19378fc49202dad501336efc6","bytes":82399},"grove-stone-normal":{"url":"assets/sculpture/grove-stone-normal.jpg","sha256":"51ce50dfe06967ce026c2a566488f2ba4e4cea8030df0eba90e3de9d6be43cee","bytes":101124},"grove-moss-normal":{"url":"assets/sculpture/grove-moss-normal.jpg","sha256":"cbc57ca3a3f8c764e45f88faa4ee28aa166b85de34eca7b380384c59aa05dcd4","bytes":143937},"grove-autumn-normal":{"url":"assets/sculpture/grove-autumn-normal.jpg","sha256":"e6ab778cd108d5d81f5acf0b4bf582fcff9c43ec547c282ae6f54fcc3b1eac26","bytes":133979}};
 let d3OnlineDictionaryPromise;
 async function d3OnlineAssetBytes(key){
  const entry=D3_ONLINE_ASSETS[key];if(!entry)throw Error('Unknown online asset: '+key);
@@ -18190,7 +18236,7 @@ function renderTour(){if(tourIndex<0)return;const t=TOUR[tourIndex];$('tourShiel
 function finishTour(){tourIndex=-1;for(const id of ['tourShield','tourSpotlight','tourPanel'])$(id).classList.add('hidden');game.menuPaused=!!game.manualPaused;updatePauseHud();data.onboardingDone=true;save();}
 function showMasteryIntroduction(){if(data.masteryIntroSeen||!masteryUnlocked())return;data.masteryIntroSeen=true;save();toast('Dungeoneering point earned','Choose Delving or Skilling game time in the Dungeon Shop.');}
 function resetRun(){
- game.autoDecision=null;game.autoInterlude=null;game.autoBattleDriving=false;
+ game.autoDecision=null;game.autoInterlude=null;game.autoBattleDriving=false;clearAutoBattleLesson();
  checkpointGroundLoot();
  game.healthDrops=[];game.lootDrops=[];game.rareEliteSpawned=false;game.rareEliteCount=0;game.workBonusReaction=null;
  resetArenaTouch();
@@ -18239,7 +18285,7 @@ function clearFloor(){
  if(idle)toast('Idle unlocked',clearedZone===0&&floor===1?'Your second idle slot unlocks when you reach Zone 2.':'Two tasks can now run together.');
 }
 function die(){
- const auto=game.autoBattleDriving&&data.autoBattle===true,phase=autoBattleRetryPhase();game.status='dead';clearEncounterState();syncZone();save();if(auto){scheduleAutoInterlude('retry',phase);refreshUI();return;}showDeathAgain();$('repeatFloor').id='retryFloor';refreshUI();
+ const auto=game.autoBattleDriving&&data.autoBattle===true,phase=autoBattleRetryPhase();game.status='dead';clearEncounterState();syncZone();save();if(auto){scheduleAutoInterlude('retry',phase);refreshUI();return;}clearAutoBattleLesson();showDeathAgain();$('repeatFloor').id='retryFloor';refreshUI();
 }
 function spawnEnemy(boss=false,bossIndex=0){
  const e=spawnBaseEnemy(boss,bossIndex);e.biome=biomeIndex();e.mechanicIndex=0;e.mechanicsUsed=[];e.castCooldown=boss?1.8:0;
@@ -18265,7 +18311,7 @@ function hurt(amount,options={}){
  if(options.eliteHit&&(options.eliteHit.playerHurtUntil??-Infinity)>game.frame)return false;
  if(options.eliteHit)options.eliteHit.playerHurtUntil=game.frame+ENCOUNTER_DAMAGE.hitWindow;
  const defense=Math.max(0,1-styleStats().guardPercent/100)*Math.max(0,1-trinketBonus('guard'))*Math.max(0,1-vigorDamageReduction())*Math.max(0,1-.02*waveRank('ward'))*(data.weaponType==='shield'?.72:1)*eliteBoonValue('protection'),damage=amount*incomingDamageScale()*Math.max(1-BALANCE_CONFIG.combat.maximumDamageReduction,defense);
- noteDelveVowDamage(damage);p.hp-=damage;if(!options.dot){p.hitPose=.26;p.invuln=Math.max(p.invuln,ENCOUNTER_DAMAGE.hitWindow);p.hitInvuln=ENCOUNTER_DAMAGE.hitWindow;game.shake=6;floater(p.x,p.y-31,'-'+Math.ceil(damage),'#ffb5a5');burst(p.x,p.y,5,'#fa8b87');}else{p.dotDamage=(p.dotDamage||0)+damage;if(game.frame>=(p.dotDisplayAt||0)){floater(p.x,p.y-31,'-'+Math.ceil(p.dotDamage),'#ffc184');p.dotDamage=0;p.dotDisplayAt=game.frame+.6;burst(p.x,p.y,2,'#e79762');}}if(p.hp<=0){p.hp=0;die();}return true;
+ noteDelveVowDamage(damage);autoBattleNoteDamage(damage,options.autoKind);p.hp-=damage;if(!options.dot){p.hitPose=.26;p.invuln=Math.max(p.invuln,ENCOUNTER_DAMAGE.hitWindow);p.hitInvuln=ENCOUNTER_DAMAGE.hitWindow;game.shake=6;floater(p.x,p.y-31,'-'+Math.ceil(damage),'#ffb5a5');burst(p.x,p.y,5,'#fa8b87');}else{p.dotDamage=(p.dotDamage||0)+damage;if(game.frame>=(p.dotDisplayAt||0)){floater(p.x,p.y-31,'-'+Math.ceil(p.dotDamage),'#ffc184');p.dotDamage=0;p.dotDisplayAt=game.frame+.6;burst(p.x,p.y,2,'#e79762');}}if(p.hp<=0){p.hp=0;die();}return true;
 }
 function onKill(e){
  if(!game.enemies.includes(e))return;spawnGraveEcho(e);clearOwnerMechanics(e);flushBurnDamage(e);game.enemies.splice(game.enemies.indexOf(e),1);if(e.summoned){burst(e.x,e.y,6,combatTheme('shield').color);completeSummonCleanup();return;}

@@ -186,7 +186,7 @@ function showDeathAgain(){
  showOverlay('<div class="floor-result"><div class="overlay-sigil"></div><h2>Defeated</h2><p>Equipment, loot and training kept.</p><button type="button" class="primary-cta" id="repeatFloor">Retry Floor '+zoneStage()+uiIcon('arrow')+'</button><button type="button" class="secondary-cta" id="deathSkills">'+uiIcon('craft')+'Go skilling</button></div>');$('repeatFloor').onclick=startFloor;$('deathSkills').onclick=skillAfterDefeat;$('overlayCard').querySelectorAll('button').forEach(bindTouchNavigation);
 }
 function die(){
- const auto=game.autoBattleDriving&&data.autoBattle===true,phase=autoBattleRetryPhase();game.status='dead';clearEncounterState();syncZone();save();if(auto){scheduleAutoInterlude('retry',phase);refreshUI();return;}showDeathAgain();$('repeatFloor').id='retryFloor';refreshUI();
+ const auto=game.autoBattleDriving&&data.autoBattle===true,phase=autoBattleRetryPhase();game.status='dead';clearEncounterState();syncZone();save();if(auto){scheduleAutoInterlude('retry',phase);refreshUI();return;}clearAutoBattleLesson();showDeathAgain();$('repeatFloor').id='retryFloor';refreshUI();
 }
 function showClearAgain(){
  const floor=game.lastClearedFloor??Math.max(1,data.floor-1),zone=zoneForFloor(floor),stage=floorStage(floor);

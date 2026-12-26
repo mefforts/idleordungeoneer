@@ -1,9 +1,9 @@
 {
   "hero": {
-    "sourceSha256": "4b6b84c71fe1b81d97989c3be4df4168b92793e1161299b7c390fa1df88d4add",
-    "sha256": "d942ba3216ddffafb4c747c9ad2b1f00229da4f958e3c369d018ae16412455cc",
-    "bytes": 6742708,
-    "glbBytes": 19979320,
+    "sourceSha256": "9f3d946d84c28501d228e6db6a16445ff55cb3cc93cf7f9a58beb891ff240e75",
+    "sha256": "5186e58ebc1704a1b8fe94d1681a4ed2873064ce9264f5c90f1de2e8762d9b1c",
+    "bytes": 6762625,
+    "glbBytes": 20010624,
     "images": 33,
     "clips": [
       "Armory \u2022 bow advance",
@@ -44,7 +44,7 @@
         "TEXCOORD": 6.103515625e-05
       }
     },
-    "restoredSha256": "803e7be6c4f248f5d66a11f34a3525fda7d5c5ea73e40c127cf96bd4dc6e50f7",
+    "restoredSha256": "30b7da777d3a48a41d05bd25e8a6ef659f10e64cf39d8c3fbcfb81f442a0735b",
     "streamPacking": "BGL3",
     "sharedImageCount": 6
   },
@@ -80,13 +80,13 @@
     "sharedImageCount": 4
   },
   "landmarks": {
-    "sourceSha256": "277c7a892ea4a4172b8417e7cecc38deb33850465a12bd19f698a977b5f95ad8",
-    "sha256": "c72d8b0bb716406a64d5f78cf27e347ef2893b6d9c29f0de03a6f508edb48be5",
-    "bytes": 2263743,
-    "glbBytes": 9035600,
+    "sourceSha256": "4275172915b87fbaf2017e9b1c60fc94ed5b51d380ad0d94b25a09ec65aa104f",
+    "sha256": "83d1e029e776333c6149017b0f10b4f191bfbf9474c57f20af8a62ee82bd31ad",
+    "bytes": 2315091,
+    "glbBytes": 9227904,
     "images": 18,
     "clips": [],
-    "triangles": 138191,
+    "triangles": 139234,
     "precision": {
       "fixedGrid": {
         "POSITION": 16384,
@@ -94,7 +94,7 @@
         "TANGENT": 2048,
         "TEXCOORD": 8192
       },
-      "scalarCount": 1440024,
+      "scalarCount": 1478598,
       "maxError": {
         "POSITION": 3.0517578125e-05,
         "NORMAL": 0.000244140625,
@@ -103,15 +103,14 @@
       }
     },
     "moduleRefinement": {
-      "priorRuntimeSha256": "e5d01ee3ef5f06e47820b0fb4012a8c6d85c71565057fd64a160faaecf479585",
-      "nativeExportSha256": "0c20cf3b5de06c6cd47923e13a0c1a5713e022ad1f5c6380d54e11f4f68dc23d",
+      "priorRuntimeSha256": "3c5c266b9c7666e5a086b90b959cf132c640c465692597902a3a942a36f4d25c",
+      "nativeExportSha256": "4183d49fb52d3dc4e13a85461ce1ef5e3a82372605c1d4d626cbdd961693a9f3",
       "modules": [
-        "arch",
-        "mausoleum",
-        "fallen_effigy"
+        "grave_marker",
+        "grave_cluster"
       ]
     },
-    "restoredSha256": "3c5c266b9c7666e5a086b90b959cf132c640c465692597902a3a942a36f4d25c",
+    "restoredSha256": "47027664a171c26d4a82409058f9dcf58a531a18a72b92fe89298e3d14054159",
     "streamPacking": "BGL3",
     "sharedImageCount": 4
   },
@@ -258,10 +257,10 @@
     "streamPacking": "BGL2"
   },
   "heroCombat": {
-    "sourceSha256": "98db23159e39b97528fdd543c8547e07160ed2d80739f4687f27e5a2ed5165f2",
-    "sha256": "939189de5d12890415381041819c3ecfce8ad80995f7c4df055e00df8ed8acbd",
-    "bytes": 2375971,
-    "glbBytes": 6642536,
+    "sourceSha256": "5d8c6f51e3af8404288e5d236eb889a6647d9c8ce318b19afd260146f99f9cff",
+    "sha256": "c3d8450c159bedeb41f7b003781faf2a3a4aedeaabc266cd72b6feb32b53fed3",
+    "bytes": 2395253,
+    "glbBytes": 6673776,
     "images": 33,
     "clips": [
       "Armory \u2022 bow advance",
@@ -302,7 +301,7 @@
         "TEXCOORD": 6.103515625e-05
       }
     },
-    "restoredSha256": "88653f80dc58872a049bffb6d2988e76cf6db14e917b6bc958d77e570bde8d59",
+    "restoredSha256": "a9e5bf4ef01547cefdee7283f01f82cdb325876dc30953031feb85a1c1542394",
     "streamPacking": "BGL3",
     "sharedImageCount": 6
   },
