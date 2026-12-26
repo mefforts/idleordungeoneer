@@ -1,0 +1,150 @@
+name: Blackglass 12.19.0 Firmament — native creatures and sculpted terrain staged release
+on:
+  push:
+    branches: [release-studio-12-19-0]
+    paths: ['.github/workflows/firmament-release.yml']
+permissions:
+  contents: write
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 35
+    outputs:
+      sha: ${{ steps.publish.outputs.sha }}
+      html_sha: ${{ steps.publish.outputs.html_sha }}
+      zip_sha: ${{ steps.publish.outputs.zip_sha }}
+      online_sha: ${{ steps.publish.outputs.online_sha }}
+    steps:
+      - uses: actions/checkout@v4
+        with: {fetch-depth: 0}
+      - uses: actions/setup-node@v4
+        with: {node-version: '22'}
+      - uses: actions/setup-python@v5
+        with: {python-version: '3.12'}
+      - run: python -m pip install numpy Pillow
+      - name: Integrate only exact independently verified source and catalog candidates
+        run: |
+          git checkout --detach 3f9d1260404e1ede1b83211d15f69abdf5d13252
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git checkout 7d8a80d541dbf5142156cd8ee99a6ce654e16e85 -- src/combat-sculpture.js src/combat-3d.js scripts/sync-systems.cjs scripts/pack-sculpture.py tests/3d-sculpture.cjs tests/online-build.cjs tests/bestiary-inspection.cjs tests/rift-bestiary.cjs package.json art/rift-bestiary assets/sculpture
+          test ! -e art/rift-bestiary/runtime-review.glb
+          git checkout 17eb541ca74232206d225375150ef2c49731a1fa -- art/overgrowth/{woodland_stonework.py,review_woodland_stonework.py,native/Overgrowth-Landmarks.blend,review-stonework}
+          git checkout bb14c00a0ffdb19b87ecfb59e708a8c2feb662e3 -- src/combat-environment-3d.js art/review-mobile/terrain-relief
+          git diff 3f9d1260404e1ede1b83211d15f69abdf5d13252 bb14c00a0ffdb19b87ecfb59e708a8c2feb662e3 -- src/combat-3d.js | git apply -3
+          python scripts/merge-reviewed-catalogs.py grove=17eb541ca74232206d225375150ef2c49731a1fa
+          python - <<'PY'
+          import json,subprocess
+          from pathlib import Path
+          old=json.loads(subprocess.check_output(['git','show','3f9d1260404e1ede1b83211d15f69abdf5d13252:assets/sculpture/manifest.json']))
+          native=json.loads(subprocess.check_output(['git','show','7d8a80d541dbf5142156cd8ee99a6ce654e16e85:assets/sculpture/manifest.json']))
+          woodland=json.loads(subprocess.check_output(['git','show','17eb541ca74232206d225375150ef2c49731a1fa:assets/sculpture/manifest.json']))
+          m=json.loads(Path('assets/sculpture/manifest.json').read_text())
+          assert set(m)==set(old)|{'riftCreatures'}
+          for k in old:
+              expected=woodland[k]['restoredSha256'] if k=='grove' else old[k]['restoredSha256']
+              assert m[k]['restoredSha256']==expected,k
+          assert m['riftCreatures']['restoredSha256']==native['riftCreatures']['restoredSha256']
+          assert len(m['riftCreatures']['clips'])==18 and m['riftCreatures']['triangles']<138000 and m['riftCreatures']['bytes']<3000000
+          a=json.loads(Path('art/overgrowth/review-stonework/audit.json').read_text())
+          assert len(a)==4 and sum(q['newClosedReliefs'] for q in a.values())==6 and all(q['maxBoundDrift']<.052 for q in a.values())
+          s=json.loads(Path('art/rift-bestiary/review/native-inventory.json').read_text())
+          assert set(s)=={'riftling','shard_crawler','astral_jelly','star_moth','void_hound','rift_wisp'}
+          assert 'new THREE.PlaneGeometry(1,1,64,64)' in Path('src/combat-3d.js').read_text()
+          assert 'riftCreatures' in Path('src/combat-3d.js').read_text()
+          PY
+      - name: Document native creature sculpture and physically shaded landscape
+        run: |
+          npm version 12.19.0 --no-git-tag-version --ignore-scripts
+          python - <<'PY'
+          from pathlib import Path
+          p=Path('README.md');s=p.read_text();a='**Current build: 12.18.1 Blackglass — Processional Court.**';assert s.count(a)==1
+          s=s.replace(a,'**Current build: 12.19.0 Blackglass — Firmament.**')
+          a='**Processional Court:**';assert s.count(a)==1
+          note='**Firmament:** Six existing Astral Rift combat inhabitants now use original editable native sculpts, individually fitted optics, shaped mineral armor and articulated anatomies. Physical ground-contact fitting, eighteen actual weighted clips, adaptive distance geometry, and six new native materials preserve mobile performance while replacing the former simple geometry. Four original Overgrowth stone landmarks gain six seated carved relief surfaces with original woodland motifs and retained obstacle bounds. All four native arena floors gain a shallow world-locked displaced surface, more physical directional normals and a restrained light grade. The flat simulation, telegraph mapping, stats and idle speed are unchanged.\\n\\n'
+          p.write_text(s.replace(a,note+a))
+          p=Path('SCULPTURE_ART.md');p.write_text(p.read_text()+'\\n## Firmament\\n\\nSix existing Astral Rift inhabitants were rebuilt with native sculpt source, custom original material maps, weighted near/far geometry and independent idle/travel/attack animation. The native master and source are retained in art/rift-bestiary/; the actual native renders and phone viewport captures are included there. Four existing woodland stone landmarks retain gameplay bounds while adding closed, BVH-seated ancestral faces and leaf reliefs. The mobile terrain uses finely subdivided world-locked shader vertex displacement and physically aligned normals, with no alteration to the flat gameplay simulation. See art/overgrowth/review-stonework/ and art/review-mobile/terrain-relief/.\\n')
+          p=Path('art/rift-bestiary/README.md');p.write_text('# Original Firmament bestiary\\n\\nThe six existing Rift inhabitants are original editable Blender sculptures with six independently weighted rigs and eighteen authored action clips. The near/far catalog retains expressive fitted eye surfaces and physical gait contact for the grounded shard crawler and void hound; the other four creatures use actual floating animations. All material maps are generated locally from code, not third-party assets. This directory contains the native master, reconstructable source and actual native and mobile review imagery.\\n\\nTo regenerate the native master and intermediate GLB with Blender: `python art/rift-bestiary/code/make_materials.py`, then `blender -b -P art/rift-bestiary/code/export_bestiary.py -- /tmp/rift-studio --review`. The runtime is packaged through the existing pack, compact, stream and shared-image pipeline.\\n')
+          PY
+          npm ci
+      - name: Rebuild exact standalone and online editions and verify the archive
+        run: |
+          npm run build
+          python scripts/package-release.py
+          unzip -t downloads/Idle_or_Dungeoneer_Latest.zip
+          python - <<'PY'
+          from pathlib import Path
+          import zipfile
+          with zipfile.ZipFile('downloads/Idle_or_Dungeoneer_Latest.zip') as z:
+              assert z.read('Idle_or_Dungeoneer/index.html')==Path('index.html').read_bytes()
+          PY
+          NODE_OPTIONS=--max-old-space-size=4096 node tests/shared-sculpture-images.cjs
+          NODE_OPTIONS=--max-old-space-size=4096 node tests/3d-sculpture.cjs
+          node tests/3d-render-budget.cjs
+          node tests/living-atmosphere.cjs
+          node tests/ground-site-frames.cjs
+          node tests/environment-composition.cjs
+          node tests/auto-tactics.cjs
+          npm run check:balance
+      - name: Stage exact reviewed Firmament release
+        id: publish
+        run: |
+          git add README.md SCULPTURE_ART.md package.json package-lock.json index.html online.html downloads/Idle_or_Dungeoneer_Latest.zip assets/sculpture
+          git add art/rift-bestiary art/overgrowth/{woodland_stonework.py,review_woodland_stonework.py,native/Overgrowth-Landmarks.blend,review-stonework} art/review-mobile/terrain-relief
+          git add src/{combat-sculpture.js,combat-3d.js,combat-environment-3d.js} scripts/{sync-systems.cjs,pack-sculpture.py} tests/{3d-sculpture.cjs,online-build.cjs,bestiary-inspection.cjs,rift-bestiary.cjs}
+          git diff --cached --check
+          git diff --cached --stat
+          python - <<'PY'
+          import os,subprocess
+          paths=subprocess.check_output(['git','diff','--cached','--name-only','-z']).decode().split('\0')
+          for p in filter(None,paths):
+              assert os.path.isfile(p) and os.path.getsize(p)<100_000_000,p
+              assert not any(x in p.lower() for x in ['.env','credential','secret','private','save-export','diagnostic']),p
+          PY
+          git commit -m "Blackglass 12.19.0 Firmament — native Rift inhabitants, woodland stonework and world-space terrain relief"
+          sha=$(git rev-parse HEAD)
+          git push origin "$sha:refs/heads/firmament-release-candidate-${{ github.run_number }}"
+          echo "sha=$sha" >> "$GITHUB_OUTPUT"
+          echo "html_sha=$(sha256sum index.html | cut -d' ' -f1)" >> "$GITHUB_OUTPUT"
+          echo "zip_sha=$(sha256sum downloads/Idle_or_Dungeoneer_Latest.zip | cut -d' ' -f1)" >> "$GITHUB_OUTPUT"
+          echo "online_sha=$(sha256sum online.html | cut -d' ' -f1)" >> "$GITHUB_OUTPUT"
+  browser:
+    needs: build
+    strategy:
+      fail-fast: false
+      max-parallel: 7
+      matrix:
+        test: [3d-sculpture-browser,3d-wardrobe,bestiary-inspection,online-build,atmospheric-volumes,combat-camera,workshop-paths,auto-battle,delve-vows,delve-travel,zone-depths,gestures,presentation,current-experience,offscreen-threats,blade-motion-trails,adventurer-cel,weapon-forms,terrain-patina,hero-grounded-gait,auto-retry-learning,ember-bestiary,adaptive-framing,organic-motion,native-gestures,rift-bestiary]
+    runs-on: ubuntu-latest
+    timeout-minutes: 16
+    steps:
+      - uses: actions/checkout@v4
+        with: {ref: "${{ needs.build.outputs.sha }}"}
+      - uses: actions/setup-node@v4
+        with: {node-version: '22'}
+      - run: npm ci
+      - run: npx playwright install --with-deps chromium
+      - run: |
+          echo '${{ needs.build.outputs.html_sha }}  index.html' | sha256sum -c -
+          echo '${{ needs.build.outputs.online_sha }}  online.html' | sha256sum -c -
+          echo '${{ needs.build.outputs.zip_sha }}  downloads/Idle_or_Dungeoneer_Latest.zip' | sha256sum -c -
+          export CHROMIUM_PATH="$(node -p "require('playwright').chromium.executablePath()")"
+          mkdir -p test-results
+          ACTOR_REVIEW_DIR=test-results ACTOR_REVIEW_VARIANT=after NODE_OPTIONS=--max-old-space-size=4096 node tests/${{ matrix.test }}.cjs
+      - uses: actions/upload-artifact@v4
+        if: always() && (matrix.test == 'adaptive-framing' || matrix.test == 'ember-bestiary' || matrix.test == '3d-sculpture-browser')
+        with:
+          name: firmament-${{ matrix.test }}
+          path: test-results/
+          if-no-files-found: ignore
+  ready:
+    needs: [build,browser]
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - run: |
+          echo "The native build, archive equality check and all 26 independently hash-verified browser groups passed."
+          echo "Candidate: ${{ needs.build.outputs.sha }}"
+          echo "Standalone SHA-256: ${{ needs.build.outputs.html_sha }}"
+          echo "Online SHA-256: ${{ needs.build.outputs.online_sha }}"
+          echo "Archive SHA-256: ${{ needs.build.outputs.zip_sha }}"
