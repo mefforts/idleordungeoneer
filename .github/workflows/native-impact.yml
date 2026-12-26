@@ -1,0 +1,93 @@
+name: Native confirmed contact couture mobile review
+on:
+  push:
+    branches: [studio-native-impact]
+    paths: ['.github/workflows/native-impact.yml']
+permissions:
+  contents: write
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 24
+    outputs:
+      sha: ${{ steps.publish.outputs.sha }}
+      html_sha: ${{ steps.publish.outputs.html_sha }}
+    steps:
+      - uses: actions/checkout@v4
+        with: {fetch-depth: 0}
+      - uses: actions/setup-node@v4
+        with: {node-version: '22'}
+      - run: |
+          git checkout --detach 7b5e12ef6bc3a8dd2ddf6b0ec7a788dc804560d4
+          git checkout "$GITHUB_SHA" -- src/combat-blade-trail.js src/combat-3d.js src/dungeoneering.js tests/native-impact.cjs
+          npm ci && npm run build
+          npm run check:balance
+          node tests/3d-render-budget.cjs
+      - name: Publish source and exact standalone build for review
+        id: publish
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add src/combat-blade-trail.js src/combat-3d.js src/dungeoneering.js tests/native-impact.cjs index.html online.html
+          git diff --cached --check
+          git commit -m "Native depth-tested contact sparks from actual confirmed damage, no combat or RNG changes"
+          sha=$(git rev-parse HEAD)
+          git push origin "$sha:refs/heads/native-impact-review-${{ github.run_number }}"
+          echo "sha=$sha" >> "$GITHUB_OUTPUT"
+          echo "html_sha=$(sha256sum index.html | cut -d' ' -f1)" >> "$GITHUB_OUTPUT"
+  browser:
+    needs: build
+    strategy:
+      fail-fast: false
+      matrix:
+        test: [native-impact,blade-motion-trails,3d-sculpture-browser,auto-battle,offscreen-threats,online-build,combat-camera]
+    runs-on: ubuntu-latest
+    timeout-minutes: 22
+    steps:
+      - uses: actions/checkout@v4
+        with: {ref: "${{ needs.build.outputs.sha }}",fetch-depth: 0}
+      - uses: actions/setup-node@v4
+        with: {node-version: '22'}
+      - run: npm ci
+      - run: npx playwright install --with-deps chromium
+      - run: |
+          echo '${{ needs.build.outputs.html_sha }}  index.html' | sha256sum -c -
+          export CHROMIUM_PATH="$(node -p "require('playwright').chromium.executablePath()")"
+          export NODE_OPTIONS=--max-old-space-size=4096
+          mkdir -p test-results
+          IMPACT_REVIEW=1 node tests/${{ matrix.test }}.cjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: native-impact-${{ matrix.test }}
+          path: test-results/
+          if-no-files-found: ignore
+  review:
+    needs: [build,browser]
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with: {ref: "${{ needs.build.outputs.sha }}"}
+      - uses: actions/download-artifact@v4
+        with: {name: native-impact-native-impact,path: /tmp/terrain}
+      - uses: actions/setup-python@v5
+        with: {python-version: '3.12'}
+      - run: python -m pip install Pillow
+      - run: |
+          mkdir -p art/review-mobile/native-impact
+          python - <<'PY'
+          from pathlib import Path
+          import shutil,json
+          out=Path('art/review-mobile/native-impact')
+          for p in Path('/tmp/terrain').rglob('*'):
+              if p.name.startswith('impact-') and p.suffix=='.jpg':shutil.copyfile(p,out/p.name)
+              if p.name=='native-impact.json':shutil.copyfile(p,out/p.name)
+          assert len(list(out.glob('*.jpg')))==4
+          a=json.loads((out/'native-impact.json').read_text())
+          assert any(r['surface'] for r in a['report']) and all(r['classic']==r['native'] for r in a['report'])
+          PY
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add art/review-mobile/native-impact
+          git commit -m "Actual mobile impact capture, native surface and RNG parity evidence"
+          git push origin HEAD:refs/heads/native-impact-view-${{ github.run_number }}
