@@ -1,4 +1,4 @@
-name: Real weapon techniques, combat balance and mobile equipment
+name: Weapon techniques visible Weapons tab and actual combat balance
 on:
   push:
     branches: [studio-combat-builds]
