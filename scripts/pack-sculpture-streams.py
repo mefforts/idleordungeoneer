@@ -64,7 +64,10 @@ def main():
  out=Path(__file__).resolve().parents[1]/'assets/sculpture'
  mf=out/'manifest.json';manifest=json.loads(mf.read_text())
  for name in sys.argv[1:] or list(manifest):
-  path=out/(name+'.glb.gz');before=path.read_bytes();raw=unpack(gzip.decompress(before))
+  path=out/(name+'.glb.gz');before=path.read_bytes();inner=gzip.decompress(before)
+  if inner[:4]==b'BGL3':
+   print(name,'already shares exact texture bytes; rerun shared packer after adding catalogs',flush=True);continue
+  raw=unpack(inner)
   assert raw[:4]==b'glTF'
   restored_sha=hashlib.sha256(raw).hexdigest()
   previous=manifest[name].get('restoredSha256')
