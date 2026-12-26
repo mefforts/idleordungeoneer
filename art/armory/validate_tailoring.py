@@ -23,8 +23,8 @@ for kit,act,attack in [('wayfarer','bow advance','bow draw'),('oathbound','shiel
         distances=[]
         for ob in threads:
             obj=ob.evaluated_get(deps);me=obj.to_mesh()
-            for v in me.vertices[::max(1,len(me.vertices)//24)]:
-                point=inv@obj.matrix_world@v.co
+            for i in range(0,len(me.vertices),max(1,len(me.vertices)//24)):
+                point=inv@obj.matrix_world@me.vertices[i].co
                 hit,normal,index,d=tree.find_nearest(point)
                 assert d is not None and math.isfinite(d)
                 distances.append(d)
