@@ -1,0 +1,58 @@
+name: In-game world-locked terrain patina and rotated crypt trim review
+on:
+  push:
+    branches: [experiment-terrain-patina]
+    paths: ['.github/workflows/terrain-patina.yml']
+permissions:
+  contents: write
+jobs:
+  visual:
+    runs-on: ubuntu-latest
+    timeout-minutes: 22
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: {node-version: '22'}
+      - run: npm ci
+      - run: npx playwright install --with-deps chromium
+      - run: |
+          mkdir -p /tmp/terrain
+          cp index.html /tmp/old-index.html
+          export CHROMIUM_PATH="$(node -p "require('playwright').chromium.executablePath()")"
+          TERRAIN_REVIEW_DIR=/tmp/terrain TERRAIN_REVIEW_HTML=/tmp/old-index.html TERRAIN_REVIEW_VARIANT=before NODE_OPTIONS=--max-old-space-size=4096 node tests/terrain-patina.cjs
+          npm run build
+          TERRAIN_REVIEW_DIR=/tmp/terrain TERRAIN_REVIEW_VARIANT=after NODE_OPTIONS=--max-old-space-size=4096 node tests/terrain-patina.cjs
+          node tests/ground-site-frames.cjs
+          node tests/3d-terrain.cjs
+          node tests/coherent-lighting.cjs
+      - run: |
+          python -m pip install Pillow numpy
+          mkdir -p art/studio-terrain-patina
+          python - <<'PY'
+          from PIL import Image,ImageDraw
+          from pathlib import Path
+          import numpy as np,json
+          src=Path('/tmp/terrain');out=Path('art/studio-terrain-patina')
+          a,b=[json.loads((src/(v+'-stats.json')).read_text()) for v in ('before','after')]
+          for k,name in enumerate(('grove','foundry','crypt','rift')):
+              sheet=Image.new('RGB',(740,1060),'#17191c');d=ImageDraw.Draw(sheet)
+              for row,where in enumerate(('open','site')):
+                  assert a[k][where]['calls']==b[k][where]['calls'],(k,where)
+                  assert a[k][where]['tris']==b[k][where]['tris'],(k,where)
+                  x=Image.open(src/f'before-{k}-{where}.png').convert('RGB')
+                  y=Image.open(src/f'after-{k}-{where}.png').convert('RGB')
+                  delta=np.abs(np.array(x,dtype=float)-np.array(y,dtype=float))
+                  print('ACTUAL PATINA IMAGE CHANGE',name,where,'mean',round(delta.mean(),3),'changed',round(float(np.mean(delta.max(axis=2)>8)),3))
+                  assert delta.mean()>.7,(k,where,'no visible floor difference')
+                  for col,(v,im) in enumerate((('before',x),('after',y))):
+                      im.save(out/f'{v}-{name}-{where}.jpg',quality=89)
+                      crop=im.crop((0,125,390,695));crop.thumbnail((360,485))
+                      sheet.paste(crop,(col*370+(370-crop.width)//2,row*530+28))
+                      d.text((col*370+12,row*530+7),name.upper()+' • '+where+' • '+v,fill='#eddfc4')
+              sheet.save(out/f'comparison-{name}.jpg',quality=90)
+          PY
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add art/studio-terrain-patina/*.jpg
+          git commit -m "Actual matching four biome terrain patina and rotated site comparisons"
+          git push origin HEAD:refs/heads/terrain-patina-review-1
