@@ -47,6 +47,7 @@ def reduce_constituents(obs,k):
     bpy.ops.object.select_all(action='DESELECT')
 stats={}
 for k,obs in GEAR.items():
+    stitched=any('cape •' in o.name for o in obs)
     bpy.ops.object.select_all(action='DESELECT')
     for o in obs:
         o.hide_set(False);o.hide_render=False;o.hide_viewport=False
@@ -84,7 +85,7 @@ for k,obs in GEAR.items():
     if k[1].startswith('boots.'):ratio=.13
     if k==('base','head'):ratio=.74
     elif k==('base','hair'):ratio=.39
-    elif k[1]=='cloak' and any('cape •' in o.name for o in obs):ratio=.55
+    elif k[1]=='cloak' and stitched:ratio=.55
     elif k[1] in ('cloak','waist') or k==('regent','body'):ratio=.39
     elif k[0]=='base':ratio=.42
     if combat:ratio=1.
