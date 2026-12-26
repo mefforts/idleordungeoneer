@@ -115,18 +115,18 @@ vec3 bgWorldLight(vec2 wp,float g,float f,float c,float r){
  }
  if(f>0.){
   float wash=smoothstep(-.65,.78,sin(p.x*.009-p.y*.0035)+.44*sin(p.y*.016));
-  return mix(vec3(.71,.83,1.04),vec3(1.44,1.15,.86),wash);
+  return mix(vec3(.52,.64,.83),vec3(1.37,1.12,.89),wash);
  }
  if(c>0.){
   // Cool nave shade with long pale light between imagined upper bays.
   float slant=p.y*.014+p.x*.0055+.13*sin(p.x*.022);
   float bay=smoothstep(.0,.86,cos(slant));
   float nave=1.-smoothstep(42.,150.,abs(mod(p.x+240.,480.)-240.));
-  return mix(vec3(.59,.69,.86),vec3(1.20,1.15,1.05),bay*(.58+.42*nave));
+  return mix(vec3(.50,.61,.81),vec3(1.29,1.20,1.09),bay*(.58+.42*nave));
  }
  if(r>0.){
   float arc=smoothstep(-.44,.83,sin(p.x*.008+p.y*.011+.45*sin(p.x*.024-p.y*.010)));
-  return mix(vec3(.57,.65,.86),vec3(1.15,1.13,1.23),arc);
+  return mix(vec3(.48,.59,.82),vec3(1.23,1.18,1.30),arc);
  }
  return vec3(1.);
 }
@@ -179,25 +179,25 @@ vec4 siteSurface(vec2 p,float kind,float stage,vec4 prior){
    // Curving packed-earth processional approach and irregular old stone
    // shoulders nearer the standing stones. Preserve natural side cover.
    float lane=abs(x-14.0*sin(y*.025));
-   float path=1.0-smoothstep(67.0,108.0,lane+8.0*weather);
-   float clearing=1.0-smoothstep(62.0,123.0,length(q*vec2(.98,1.32)));
-   blend=area*max(path,clearing)*.85;
+   float path=1.0-smoothstep(52.0,89.0,lane+8.0*weather);
+   float clearing=1.0-smoothstep(59.0,108.0,length(q*vec2(.98,1.24)));
+   blend=area*max(path,clearing)*.96;
    a=(stage<1.5?.15:stage<2.5?.56:.82)*(.52+.48*weather);
    b=.045*(1.0-weather);
   }else if(kind<1.5){
    // The foundries sit on worked rectangular aprons: basalt aisle, worn
    // firebrick bays and dark segmented drain tracks aligned to the forge.
    float apron=1.0-smoothstep(.78,1.0,max(abs(x)/186.0,abs(y)/230.0));
-   float rail=(1.0-smoothstep(4.0,11.0,abs(abs(x)-61.0)))*(.52+.48*smoothstep(-.6,.2,sin(y*.076)));
-   float workBay=smoothstep(68.0,139.0,abs(x));
+   float rail=(1.0-smoothstep(3.0,9.0,abs(abs(x)-57.0)))*(.68+.32*smoothstep(-.6,.2,sin(y*.076)));
+   float workBay=smoothstep(66.0,112.0,abs(x));
    blend=area*apron*.87;
-   c=max(rail*.88,stage<1.5?.06:stage<2.5?.29:.52)*(1.0-.24*weather);
+   c=max(rail*.98,stage<1.5?.06:stage<2.5?.23:.48)*(1.0-.16*weather);
    b=workBay*(.11+.28*weather)*(1.0-c);
    a=(1.0-c-b)*workBay*(stage<1.5?.41:.73);
   }else if(kind<2.5){
    // Chapel nave, broad traversable stone and weathered bronze side strips.
-   float nave=1.0-smoothstep(93.0,129.0,abs(x));
-   float sides=(1.0-smoothstep(3.0,10.0,abs(abs(x)-107.0)))*(1.0-.26*weather);
+   float nave=1.0-smoothstep(70.0,106.0,abs(x));
+   float sides=(1.0-smoothstep(3.0,10.0,abs(abs(x)-89.0)))*(1.0-.26*weather);
    blend=area*(.52+.42*nave);
    c=sides*(stage<1.5?.40:.77);
    b=(1.0-c)*(1.0-nave)*(.12+.34*weather);
@@ -206,8 +206,8 @@ vec4 siteSurface(vec2 p,float kind,float stage,vec4 prior){
    // Diagonal observatory gallery with fractured parallel inlay. Never
    // use a complete circular star sigil or target-shaped ornament.
    float axis=x+y*.18;
-   float gallery=1.0-smoothstep(79.0,123.0,abs(axis));
-   float border=(1.0-smoothstep(4.0,11.0,abs(abs(axis)-103.0)));
+   float gallery=1.0-smoothstep(67.0,105.0,abs(axis));
+   float border=(1.0-smoothstep(4.0,11.0,abs(abs(axis)-89.0)));
    float missing=smoothstep(-.35,.68,sin(y*.064+x*.014)+.50*sin(x*.11));
    blend=area*(.45+.51*gallery);
    c=border*missing*(stage<1.5?.30:.72);
@@ -275,10 +275,10 @@ vec4 cryptTrimFrame(){
   if(abs(d.x)>340.||abs(d.y)>340.)continue;
   vec2 q=vec2(dot(d,f.zw),dot(d,vec2(-f.w,f.z)));
   float area=1.-smoothstep(.70,1.,max(abs(q.x)/225.,abs(q.y)/274.));
-  float edge=abs(abs(q.x)-107.);
+  float edge=abs(abs(q.x)-89.);
   float local=area*(1.-smoothstep(3.,10.,edge))*(cryptStage<1.5?.40:.77)*.94;
   if(local>best&&local>.018){
-   result=vec4(q.y*.007,clamp((abs(q.x)-107.)/20.+.5,.002,.998),f.zw);
+   result=vec4(q.y*.007,clamp((abs(q.x)-89.)/20.+.5,.002,.998),f.zw);
    best=local;
   }
  }
@@ -358,7 +358,7 @@ if(groveStage+foundryStage+cryptStage+riftStage>0.)sampledDiffuseColor.rgb*=bgTe
 diffuseColor*=sampledDiffuseColor;
 #endif`);
   shader.fragmentShader=shader.fragmentShader.replace('#include <normal_fragment_maps>',THREE.ShaderChunk.normal_fragment_maps.replace('vec3 mapN = texture2D( normalMap, vNormalMapUv ).xyz * 2.0 - 1.0;','vec2 amberwoodNormalUV=groveStage>0.0?groveUV(vNormalMapUv):vNormalMapUv;vec3 mapN=texture2D(normalMap,amberwoodNormalUV).xyz*2.0-1.0;').replace('mapN.xy *= normalScale;','if(groveStage>0.0){mapN=terrainRelief(mapN,amberwoodNormalUV,woodlandWeights());}else if(cryptStage>0.0){mapN=cryptRelief(mapN,amberwoodNormalUV,cryptWeights());}else if(foundryStage>0.0){mapN=terrainRelief(mapN,amberwoodNormalUV,foundryWeights());}else if(riftStage>0.0){mapN=terrainRelief(mapN,amberwoodNormalUV,riftWeights());}\nmapN.xy *= normalScale;'));
-  shader.fragmentShader=shader.fragmentShader.replace('#include <tonemapping_fragment>',`vec2 groundPosition=gl_FragCoord.xy/groundViewport;float edgeShade=smoothstep(.24,.79,length((groundPosition-vec2(.5,.52))*vec2(.91,1.0)));gl_FragColor.rgb*=1.0-edgeShade*.21;
+  shader.fragmentShader=shader.fragmentShader.replace('#include <tonemapping_fragment>',`vec2 groundPosition=gl_FragCoord.xy/groundViewport;float edgeShade=smoothstep(.24,.79,length((groundPosition-vec2(.5,.52))*vec2(.91,1.0)));gl_FragColor.rgb*=1.0-edgeShade*.16;
 #include <tonemapping_fragment>`);
  };
 }
