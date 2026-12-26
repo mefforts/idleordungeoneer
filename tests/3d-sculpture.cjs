@@ -231,6 +231,44 @@ for(const n of ['combat-3d','combat-models','combat-environment-3d','combat-scul
   emberCreatures.push({species:u.species,bones:bones.length,height:u.height,stride:u.nativeGaitStride,high,low});
   d3SculptureDispose(g);d3SculptureDispose(clone);
  }
+ const riftCreatures=[];
+ for(let i=0;i<6;i++){
+  const e={visualType:i,biome:3,rad:13,champion:false},g=d3SculptureRiftCreature(e),u=g.userData,clone=d3SculptureRiftCreature(e);
+  assert(u.species===D3_RIFT_SPECIES[i]&&u.clips.size===3&&u.near.length===1&&u.far.length===1,'wrong Firmament asset or LOD '+i);
+  assert(u.far.every(o=>!o.visible)&&u.near.every(o=>o.visible),'incorrect default Firmament LOD');
+  const high=active(g);u.near.forEach(o=>o.visible=false);u.far.forEach(o=>o.visible=true);const low=active(g);
+  assert(high.tris>low.tris&&high.tris<24000&&low.tris<12500,'Firmament LOD budget '+i+' '+JSON.stringify({high,low}));
+  u.near.forEach(o=>o.visible=true);u.far.forEach(o=>o.visible=false);
+  g.updateMatrixWorld(true);const bounds=new THREE.Box3().setFromObject(g);
+  assert(u.height>18&&u.height<85&&Math.abs(bounds.min.y)<12,'Firmament physical scale '+i+' '+u.height+' '+bounds.min.y);
+  const bones=[],other=[];u.rig.traverse(o=>{if(o.isBone)bones.push(o);});clone.userData.rig.traverse(o=>{if(o.isBone)other.push(o);});
+  assert(bones.length>=[12,27,19,15,22,12][i]&&bones.every((b,j)=>b!==other[j]),'shared or absent Firmament rig');
+  const names=bones.map(b=>b.name);
+  const terminal=[['footL','footR'],['tipL0','tipL1','tipL2','tipR0','tipR1','tipR2'],['t0a','t0b','t7a','t7b'],['wingFL','wingFR','wingBL','wingBR'],['pawFL','pawFR','pawBL','pawBR'],['arcL','arcR','ribbonA','ribbonB']][i];
+  assert(terminal.every(n=>names.some(b=>b.endsWith('_'+n))),'missing articulated feet '+i);
+  assert(([0,2,3,5].includes(i))?u.hover>0:u.hover===0,'Firmament hover calibration');
+  assert(u.nativeGaitStride>=8&&u.nativeGaitStride<=20,'native stride unavailable '+u.nativeGaitStride);
+  const before=JSON.stringify(other.map(b=>b.quaternion.toArray()));
+  for(const [name,action] of u.clips){
+   const poses=new Set();for(const phase of [0,.18,.39,.64,.88]){
+    d3SculpturePose(g,name,phase,false);g.updateMatrixWorld(true);poses.add(JSON.stringify(bones.map(b=>[b.quaternion.toArray(),b.position.toArray()])));
+    u.rig.traverseVisible(o=>{if(o.isSkinnedMesh){o.skeleton.update();for(const n of [0,Math.floor(o.geometry.attributes.position.count/2),o.geometry.attributes.position.count-1])assert(o.getVertexPosition(n,new THREE.Vector3()).toArray().every(Number.isFinite),'invalid Firmament skin');}});
+   }
+   assert(poses.size>1,'static Firmament animation '+u.species+' '+name);
+  }
+  assert(before===JSON.stringify(other.map(b=>b.quaternion.toArray())),'Firmament clone action leaked');
+  const heat=[];u.rig.traverse(o=>{if(o.isMesh){const m=o.material;if(m?.name.includes('cyan inner lumen')||m?.name.includes('violet inner lumen')||m?.name.includes('eye catchlight'))heat.push(m);}});
+  assert(heat.length&&heat.every(m=>m.vertexColors&&m.userData.actorLighting),'missing authored surface emission '+i);
+  const motion={x:0,y:0};d3CreatureGait(u,motion,0,false,u.nativeGaitStride,true);
+  for(let j=1;j<=10;j++){motion.x=u.nativeGaitStride*j/10;d3CreatureGait(u,motion,j/30,false,u.nativeGaitStride,true);}
+  assert(Math.abs(u.gait.phase-1)<.00001,'physical gait drift '+i+' '+u.gait.phase);
+  const motion2={x:0,y:0};u.gait=null;d3CreatureGait(u,motion2,0,false,u.nativeGaitStride,true);
+  for(let j=1;j<=10;j++){motion2.y=u.nativeGaitStride*j/10/DELVE_3D_Z;d3CreatureGait(u,motion2,j/30,false,u.nativeGaitStride,true);}
+  assert(Math.abs(u.gait.phase-1)<.00001,'projected gait drift '+i+' '+u.gait.phase);
+  assert(d3SculptureRiftEligible(e,3)&&d3SculptureRiftEligible({...e,elite:true,champion:true},3)&&!d3SculptureRiftEligible({...e,boss:true},3)&&!d3SculptureRiftEligible({...e,elite:true},3)&&!d3SculptureRiftEligible({...e,biome:2},3),'Firmament eligibility');
+  riftCreatures.push({species:u.species,bones:bones.length,height:u.height,stride:u.nativeGaitStride,high,low});
+  d3SculptureDispose(g);d3SculptureDispose(clone);
+ }
  const guardians=[];
  for(let i=0;i<3;i++){
   const e={biome:0,boss:true,elite:true,bossIndex:i,rad:32},g=d3SculptureGuardian(e),u=g.userData,echo=d3SculptureGuardian({...e,boss:false,bossElite:true});
@@ -254,7 +292,7 @@ for(const n of ['combat-3d','combat-models','combat-environment-3d','combat-scul
  }
  assert(d3SculptureRegent({biome:2,boss:true,bossIndex:2},2),'wrong boss mapping');
  assert(!d3SculptureRegent({biome:1,boss:true,bossIndex:2},1)&&!d3SculptureRegent({biome:2,boss:true,bossIndex:1},2),'other bosses changed');
- ({stats,anim,landmarks,cover,forest,cryptCreatures,emberCreatures,guardians,boss:active(boss)})
+ ({stats,anim,landmarks,cover,forest,cryptCreatures,emberCreatures,riftCreatures,guardians,boss:active(boss)})
  `,env);
- console.log('Blackglass standalone asset loading, all ten outfits, eighteen weapon states per outfit, twenty-four hero/regent clips and articulated bow string, cloth/finger skinning, eighteen independently animated forest, Embervault and Crypt creatures with near/far LOD, three independently rigged guardian models with fifteen clips, and landmark footprints/distance meshes passed.',JSON.stringify(result));
+ console.log('Blackglass standalone asset loading, all ten outfits, eighteen weapon states per outfit, twenty-four hero/regent clips and articulated bow string, cloth/finger skinning, twenty-four independently animated forest, Embervault, Crypt and Firmament creatures with near/far LOD, three independently rigged guardian models with fifteen clips, and landmark footprints/distance meshes passed.',JSON.stringify(result));
 })().catch(e=>{console.error(e);process.exit(1)});
