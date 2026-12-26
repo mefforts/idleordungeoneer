@@ -1,0 +1,105 @@
+{
+  "parts": 100,
+  "preservedParts": 1537,
+  "boneCount": 193,
+  "topologyWeightsExact": true,
+  "untouchedVertexExact": true,
+  "sets": {
+    "oathbound.L.2": {
+      "parts": 2,
+      "vertices": 1064,
+      "maxDisplacement": 0.01585849358964123,
+      "meanDisplacement": 0.004687505665376808
+    },
+    "oathbound.L.1": {
+      "parts": 2,
+      "vertices": 1064,
+      "maxDisplacement": 0.01585851587034787,
+      "meanDisplacement": 0.0047447632180345044
+    },
+    "oathbound.L.0": {
+      "parts": 10,
+      "vertices": 2456,
+      "maxDisplacement": 0.028728246632945643,
+      "meanDisplacement": 0.008012792359223904
+    },
+    "oathbound.R.2": {
+      "parts": 2,
+      "vertices": 1064,
+      "maxDisplacement": 0.01385950361726959,
+      "meanDisplacement": 0.00433305686202284
+    },
+    "oathbound.R.1": {
+      "parts": 2,
+      "vertices": 1064,
+      "maxDisplacement": 0.014986273449922722,
+      "meanDisplacement": 0.0047391494502597165
+    },
+    "oathbound.R.0": {
+      "parts": 10,
+      "vertices": 2456,
+      "maxDisplacement": 0.025997338815648027,
+      "meanDisplacement": 0.007428068330950778
+    },
+    "riftwarden.L.2": {
+      "parts": 2,
+      "vertices": 1064,
+      "maxDisplacement": 0.025384338169289505,
+      "meanDisplacement": 0.006717395036044026
+    },
+    "riftwarden.L.1": {
+      "parts": 2,
+      "vertices": 1064,
+      "maxDisplacement": 0.025376521315852732,
+      "meanDisplacement": 0.007071613435699143
+    },
+    "riftwarden.L.0": {
+      "parts": 12,
+      "vertices": 2728,
+      "maxDisplacement": 0.038,
+      "meanDisplacement": 0.008213108778541327
+    },
+    "riftwarden.R.2": {
+      "parts": 2,
+      "vertices": 1064,
+      "maxDisplacement": 0.02360957718406706,
+      "meanDisplacement": 0.0057073327513952
+    },
+    "riftwarden.R.1": {
+      "parts": 2,
+      "vertices": 1064,
+      "maxDisplacement": 0.025367250421036044,
+      "meanDisplacement": 0.006716679379761771
+    },
+    "riftwarden.R.0": {
+      "parts": 12,
+      "vertices": 2728,
+      "maxDisplacement": 0.038,
+      "meanDisplacement": 0.007834000061407933
+    },
+    "wayfarer.L.1": {
+      "parts": 2,
+      "vertices": 1064,
+      "maxDisplacement": 0.006740972044606768,
+      "meanDisplacement": 0.0027210077152919937
+    },
+    "wayfarer.L.0": {
+      "parts": 18,
+      "vertices": 2246,
+      "maxDisplacement": 0.00999818787241869,
+      "meanDisplacement": 0.0035206836069594663
+    },
+    "wayfarer.R.1": {
+      "parts": 2,
+      "vertices": 1064,
+      "maxDisplacement": 0.005766225851737937,
+      "meanDisplacement": 0.002002389911627754
+    },
+    "wayfarer.R.0": {
+      "parts": 18,
+      "vertices": 2246,
+      "maxDisplacement": 0.009998708402303812,
+      "meanDisplacement": 0.003342997607657839
+    }
+  }
+}
