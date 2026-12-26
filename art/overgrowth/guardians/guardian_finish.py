@@ -8,7 +8,7 @@ from mathutils.bvhtree import BVHTree
 import sculpt_kit as sk
 from sculpt_kit import srgb, mix, grade, clamp, smooth, gauss
 
-FINISH_VERSION=2
+FINISH_VERSION=3
 
 def paint_finish(rig,parts):
     name=rig['creature']
@@ -124,7 +124,7 @@ class NativeSurface:
             u=u0+du;v=v0+dv
             center=self.cast(u,v,axis)
             if center is None:continue
-            r=scale*(.50+.72*rng.random());count=10+rng.randrange(4);theta=rng.random()*math.tau
+            r=scale*(.68+.85*rng.random());count=10+rng.randrange(4);theta=rng.random()*math.tau
             samples=[]
             for i in range(count):
                 a=theta+i*math.tau/count;rr=r*(.60+.38*rng.random())*(1+.13*math.cos(a*3))
@@ -174,6 +174,65 @@ PATCHES={
 }
 PALETTES={'root_sentinel':('#425438','#829c51','#b2c487'),'bramble_warden':('#414337','#77794b','#b49b65'),'elder_grove':('#3a5a45','#849c73','#c0cdb2')}
 
+
+def refine_expression(rig,parts):
+    """Individual optic shapes and intentional asymmetric crown growth.
+    All adjusted meshes remain on their authored facial/crown skin weights.
+    """
+    name=rig['creature']
+    params={
+       'root_sentinel':('sentinel narrowed amber eye',1.16,1.22,'#e4ce69','#292619'),
+       'bramble_warden':('wardens slit amber eye',1.13,1.16,'#f29436','#241616'),
+       'elder_grove':('elder narrow luminous eye',1.15,1.26,'#9fdfb6','#223c32')}
+    prefix,sx,sz,iris,pupil=params[name]
+    for side,sign in [('L',-1),('R',1)]:
+        eyes=[o for o in parts if (' • '+prefix+' '+side+' • ') in o.name]
+        assert len(eyes)>=5,(name,side,[o.name for o in eyes])
+        cornea=next(p for p in eyes if p.name.endswith(' • cornea'))
+        co=[v.co for v in cornea.data.vertices]
+        center=sum(co,Vector())/len(co)
+        angle=sign*.57 if name=='bramble_warden' else 0.
+        tx=Vector((math.cos(angle),math.sin(angle),0));ny=Vector((-math.sin(angle),math.cos(angle),0))
+        for p in eyes:
+            is_pupil=p.name.endswith('optic pupil');is_iris=p.name.endswith('iris radially painted')
+            attr=p.data.color_attributes.get('Pigment')
+            for v in p.data.vertices:
+                q=v.co-center
+                wx=sx
+                wz=sz
+                if is_pupil:
+                    # The Warden's narrow slit differs from the Sentinel's
+                    # rounder watchful eye and the Elder's serene jade iris.
+                    wx*=.54 if name=='bramble_warden' else .78
+                    wz*=1.27 if name=='bramble_warden' else .98
+                v.co=center+tx*q.dot(tx)*wx+ny*q.dot(ny)+Vector((0,0,q.z*wz))
+                if attr and (is_pupil or is_iris):
+                    old=tuple(attr.data[v.index].color[:3])
+                    # Preserve radial iris painting, but tint it deliberately.
+                    tint=srgb(pupil if is_pupil else iris)
+                    rgb=mix(old,grade(tint,.65+.35*clamp(sum(old)/.40)),.81)
+                    attr.data[v.index].color=(*rgb,1)
+            p.data.update()
+    for o in parts:
+        label=o.name.lower()
+        if name=='root_sentinel' and any(q in label for q in ['crown','antler','bough']):
+            for v in o.data.vertices:
+                x,y,z=v.co
+                a=smooth((z-2.21)/.63)
+                # The left fork grew in shade and bent outward; the right
+                # remains a compact spear. The root attachment is unchanged.
+                v.co.x=x+(-.12 if x<-.035 else .025)*a
+                v.co.y=y+(.06 if x<-.035 else -.04)*a
+            o.data.update()
+        elif name=='elder_grove' and any(q in label for q in ['dense living canopy','crown','bough']):
+            for v in o.data.vertices:
+                x,y,z=v.co
+                a=smooth((z-3.28)/.76)
+                v.co.x=x+.045*a*math.sin(z*3+x)
+                v.co.z=z-.065*a*smooth((x+.3)/1.3)
+            o.data.update()
+    print('GUARDIAN FACIAL FINISH',name,flush=True)
+
 def finish_guardian(rig,parts):
     if rig.get('guardian_finish_version')==FINISH_VERSION:return False
     name=rig['creature'];assert name in PATCHES
@@ -181,6 +240,7 @@ def finish_guardian(rig,parts):
     for m in sk.bpy.data.materials:
         if m.use_nodes:sk.MATS.setdefault(m.name,m)
     paint_finish(rig,list(parts))
+    refine_expression(rig,list(parts))
     rng=random.Random(864+len(name));growth=[]
     for tag,(label,rel,spread,axis,scale) in enumerate(PATCHES[name]):
         ob=next((p for p in parts if p.name.endswith(' • '+label)),None)
