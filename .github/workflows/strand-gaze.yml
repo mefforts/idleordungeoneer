@@ -1,0 +1,126 @@
+name: Native original adventurer strand and gaze facial sculpture review
+on:
+  push:
+    branches: [studio-strand-and-gaze]
+    paths: ['.github/workflows/strand-gaze.yml']
+permissions:
+  contents: write
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 35
+    outputs:
+      sha: ${{ steps.publish.outputs.sha }}
+      html_sha: ${{ steps.publish.outputs.html_sha }}
+    steps:
+      - uses: actions/checkout@v4
+        with: {fetch-depth: 0}
+      - uses: actions/setup-node@v4
+        with: {node-version: '22'}
+      - uses: actions/setup-python@v5
+        with: {python-version: '3.12'}
+      - name: Install native authoring and renderer dependencies
+        run: |
+          sudo apt-get -o Acquire::Retries=2 -o Acquire::http::Timeout=25 -o Acquire::https::Timeout=25 update -qq
+          sudo apt-get -o Acquire::Retries=2 -o Acquire::http::Timeout=25 -o Acquire::https::Timeout=25 install -y blender python3-numpy
+          python -m pip install numpy Pillow
+          npm ci
+      - name: Review original face, actual hair and measured expressions before and after
+        run: |
+          git checkout --detach 7b5e12ef6bc3a8dd2ddf6b0ec7a788dc804560d4
+          git checkout "$GITHUB_SHA" -- art/armory/strand_gaze.py
+          mkdir -p art/armory/review-strand-gaze/{before,after}
+          blender -b art/armory/native/Oathbound-Armory.blend -t 4 --python-exit-code 1 -P art/armory/visage_studio.py -- art/armory/review-strand-gaze/before
+          blender -b art/armory/native/Oathbound-Armory.blend -t 4 --python-exit-code 1 -P art/armory/strand_gaze.py -- /tmp/Anatomy-Refined.blend | tee /tmp/strand-gaze.log
+          test -s /tmp/Anatomy-Refined.blend
+          blender -b /tmp/Anatomy-Refined.blend -t 4 --python-exit-code 1 -P art/armory/validate_hand_finish.py
+          blender -b /tmp/Anatomy-Refined.blend -t 4 --python-exit-code 1 -P art/armory/validate_visage.py | tee /tmp/visage.log
+          blender -b /tmp/Anatomy-Refined.blend -t 4 --python-exit-code 1 -P art/armory/validate_tailoring.py
+          blender -b /tmp/Anatomy-Refined.blend -t 4 --python-exit-code 1 -P art/armory/visage_studio.py -- art/armory/review-strand-gaze/after
+          python - <<'PY'
+          import json
+          from pathlib import Path
+          a=json.loads(next(l.split('NATIVE STRAND GAZE AUDIT ',1)[1] for l in Path('/tmp/strand-gaze.log').read_text().splitlines() if 'NATIVE STRAND GAZE AUDIT ' in l))
+          assert a['originalWeightsUVTopologyExact'] and a['bones']==213 and a['newClosedStrands']==6 and a['locks']==42 and a['irisPigmentVertices']>80 and a['clips']==21
+          e=json.loads(next(l.split('VISAGE ACTUAL DEFORM ',1)[1] for l in Path('/tmp/visage.log').read_text().splitlines() if 'VISAGE ACTUAL DEFORM ' in l));assert all(e['face.eye.'+s]['ratio']<.15 for s in ('L','R'))
+          a['expressionAudit']=e
+          assert len(list(Path('art/armory/review-strand-gaze/before').glob('*.jpg')))==6
+          assert len(list(Path('art/armory/review-strand-gaze/after').glob('*.jpg')))==6
+          Path('art/armory/review-strand-gaze/audit.json').write_text(json.dumps(a,indent=2)+'\n')
+          PY
+      - name: Export actual mobile and inspection meshes and verify retained native rig
+        run: |
+          cp /tmp/Anatomy-Refined.blend art/armory/native/Oathbound-Armory.blend
+          blender -b art/armory/native/Oathbound-Armory.blend -t 4 --python-exit-code 1 -P art/armory/export_armory.py -- /tmp/hero.glb
+          blender -b art/armory/native/Oathbound-Armory.blend -t 4 --python-exit-code 1 -P art/armory/export_armory.py -- /tmp/heroCombat.glb --combat
+          python - <<'PY'
+          import json,struct
+          from pathlib import Path
+          original=json.loads(Path('assets/sculpture/manifest.json').read_text())
+          for k in ('hero','heroCombat'):
+              with open('/tmp/'+k+'.glb','rb') as p:
+                  assert p.read(4)==b'glTF';p.read(8);n=struct.unpack('<I',p.read(4))[0];assert p.read(4)==b'JSON';j=json.loads(p.read(n))
+              clips=sorted(x['name'] for x in j['animations']);assert clips==sorted(original[k]['clips'])
+              triangles=sum(j['accessors'][p['indices']]['count']//3 for m in j['meshes'] for p in m['primitives'] if 'indices' in p)
+              assert original[k]['triangles']-15000<=triangles<=original[k]['triangles']+15000 if k=='hero' else abs(triangles-original[k]['triangles'])<=250,(k,triangles,original[k]['triangles'])
+              hem=[n for n in j['nodes'] if n.get('name','').startswith('cloth.hem.')];assert len(hem)==44,(k,len(hem))
+              waist=[n for n in j['nodes'] if n.get('name','').startswith('cloth.waist.')];assert len(waist)==20,(k,len(waist))
+              face=[n for n in j['nodes'] if n.get('name','').startswith('face.')];assert len(face)==8,(k,len(face))
+              for m in j['meshes']:
+                  for p in m['primitives']:assert 'WEIGHTS_1' not in p['attributes'],(k,m)
+              print('REFINED NATIVE ARMORY',k,len(clips),len(hem),len(face),triangles)
+          PY
+          python scripts/pack-sculpture.py --add hero /tmp/hero.glb heroCombat /tmp/heroCombat.glb
+          python scripts/compact-sculpture.py hero heroCombat
+          python scripts/pack-sculpture-streams.py hero heroCombat
+          python scripts/share-sculpture-images.py
+          python - <<'PY'
+          import json,subprocess
+          from pathlib import Path
+          old=json.loads(subprocess.check_output(['git','show','7b5e12ef6bc3a8dd2ddf6b0ec7a788dc804560d4:assets/sculpture/manifest.json']))
+          new=json.loads(Path('assets/sculpture/manifest.json').read_text())
+          assert set(old)==set(new)
+          for k in old:
+              if k not in ('hero','heroCombat'):assert old[k]['restoredSha256']==new[k]['restoredSha256'],k
+          PY
+          npm run build
+          NODE_OPTIONS=--max-old-space-size=4096 node tests/3d-sculpture.cjs
+          NODE_OPTIONS=--max-old-space-size=4096 node tests/shared-sculpture-images.cjs
+          node tests/3d-render-budget.cjs
+      - name: Stage actual native strand and gaze review
+        id: publish
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add art/armory/native/Oathbound-Armory.blend art/armory/strand_gaze.py art/armory/review-strand-gaze assets/sculpture index.html online.html
+          git diff --cached --check
+          git commit -m "Native adventurer flatter sculpted hair locks, seated physical loose strands, radial iris and cheek planes"
+          sha=$(git rev-parse HEAD)
+          git push origin "$sha:refs/heads/strand-gaze-review-${{ github.run_number }}"
+          echo "sha=$sha" >> "$GITHUB_OUTPUT"
+          echo "html_sha=$(sha256sum index.html | cut -d' ' -f1)" >> "$GITHUB_OUTPUT"
+  browser:
+    needs: build
+    strategy:
+      fail-fast: false
+      matrix:
+        test: [3d-sculpture-browser,3d-wardrobe,adventurer-cel,hero-grounded-gait,blade-motion-trails,native-gestures,online-build]
+    runs-on: ubuntu-latest
+    timeout-minutes: 18
+    steps:
+      - uses: actions/checkout@v4
+        with: {ref: "${{ needs.build.outputs.sha }}"}
+      - uses: actions/setup-node@v4
+        with: {node-version: '22'}
+      - run: npm ci
+      - run: npx playwright install --with-deps chromium
+      - run: |
+          echo '${{ needs.build.outputs.html_sha }}  index.html' | sha256sum -c -
+          export CHROMIUM_PATH="$(node -p "require('playwright').chromium.executablePath()")"
+          mkdir -p test-results
+          NODE_OPTIONS=--max-old-space-size=4096 node tests/${{ matrix.test }}.cjs
+  ready:
+    needs: [build,browser]
+    runs-on: ubuntu-latest
+    steps:
+      - run: echo "Verified native strand and gaze candidate ${{ needs.build.outputs.sha }}"
