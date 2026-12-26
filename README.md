@@ -2,7 +2,9 @@
 
 **[Play in your browser](https://mefforts.github.io/idleordungeoneer/)** · **[Download the latest ZIP](https://github.com/mefforts/idleordungeoneer/raw/refs/heads/main/downloads/Idle_or_Dungeoneer_Latest.zip)**
 
-**Current build: 12.15.0 Blackglass — Cinematic Delve.** A standalone fantasy RPG about delving, gathering and crafting. Extract the ZIP and open `index.html` in a modern browser. The game, artwork and environments are embedded; the download needs no installation or internet connection.
+**Current build: 12.16.0 Blackglass — Tactical Instinct.** A standalone fantasy RPG about delving, gathering and crafting. Extract the ZIP and open `index.html` in a modern browser. The game, artwork and environments are embedded; the download needs no installation or internet connection.
+
+**Tactical Instinct:** Auto delve now uses a bounded route planner with future hazard geometry, current enemy contact and swept world collision. It preserves manual dash/attack rules, considers actual counter interactions (siphons, gold sigils, tethers, anchors and moving hazards), predicts the exposed dash landing, and keeps ranged weapon spacing. Earn different behavioral doctrines after floors 5, 15 and 35 in Settings; they change the controller's priorities without granting stats. Existing auto rate milestones, manual handoff, ammunition and retry rules remain intact.
 
 **Cinematic Delve:** Twelve deliberately composed approaches put the existing native landmarks into recognizable sites, with open combat lanes, real shared collision, stable exploration motifs and material-aware clusters of instanced small scenery. A lower compensated camera angle, stronger warm/cool lighting, longer silhouette shadows, larger combat-readable adventurer and taller landmarks make their authored shapes easier to see. Actual emissive surfaces locate the nearest fixtures' glow; effects are kept below the combat layer. The classic 2D and lightweight 3D paths remain available.
 

@@ -5,6 +5,22 @@ const AUTO_BATTLE_MILESTONES=Object.freeze([
  {floor:35,rate:.70},{floor:75,rate:.75},{floor:155,rate:.80},{floor:315,rate:.85}
 ]);
 const AUTO_BATTLE_RETRY=4;
+// Earn alternate behavioral doctrines, never hidden attack/defense bonuses.
+const AUTO_BATTLE_PROFILES=Object.freeze({
+ balanced:{name:'Wayfarer',floor:0,caution:1.12,pursuit:.91,heal:.75,loot:95,desc:'Balanced pursuit, counters and recovery.'},
+ sentinel:{name:'Sentinel',floor:5,caution:1.44,pursuit:.79,heal:.90,loot:75,desc:'Prioritize survival, separation and healing motes.'},
+ reaver:{name:'Reaver',floor:15,caution:.94,pursuit:1.13,heal:.60,loot:75,desc:'Press vulnerable enemies and interrupt channels.'},
+ salvager:{name:'Salvager',floor:35,caution:1.20,pursuit:.92,heal:.84,loot:180,desc:'Collect nearby drops when the route remains defensible.'}
+});
+function autoBattleProfile(){const key=data.autoBattleProfile,profile=Object.hasOwn(AUTO_BATTLE_PROFILES,key)?AUTO_BATTLE_PROFILES[key]:null;return profile&&data.cleared>=profile.floor?profile:AUTO_BATTLE_PROFILES.balanced;}
+function normalizeAutoBattle(){data.autoBattle=data.autoBattle===true;const profile=Object.hasOwn(AUTO_BATTLE_PROFILES,data.autoBattleProfile)?AUTO_BATTLE_PROFILES[data.autoBattleProfile]:null;if(!profile||data.cleared<profile.floor)data.autoBattleProfile='balanced';}
+function renderAutoBattleSettings(root){
+ const section=document.createElement('section');section.className='settings-group auto-tactics-settings';
+ const current=autoBattleProfile(),next=Object.values(AUTO_BATTLE_PROFILES).find(p=>p.floor>data.cleared);
+ section.innerHTML='<div class="settings-item"><div><strong>Auto delve doctrine</strong><small id="autoDoctrineDescription">'+current.desc+'</small></div><select id="autoDoctrine" aria-label="Auto delve doctrine">'+Object.entries(AUTO_BATTLE_PROFILES).map(([id,p])=>'<option value="'+id+'" '+(p.floor>data.cleared?'disabled':'')+' '+(p===current?'selected':'')+'>'+p.name+(p.floor>data.cleared?' · floor '+p.floor:'')+'</option>').join('')+'</select></div><p class="auto-doctrine-note">'+(next?next.name+' unlocks after floor '+next.floor+'. ':'All doctrines unlocked. ')+'Doctrines change decisions, not combat stats.</p>';
+ root.append(section);const select=section.querySelector('#autoDoctrine');select.onchange=()=>{const next=AUTO_BATTLE_PROFILES[select.value];if(next&&next.floor<=data.cleared){data.autoBattleProfile=select.value;game.autoDecision=null;section.querySelector('#autoDoctrineDescription').textContent=next.desc;save();}};
+}
+
 function autoBattleRate(cleared=data.cleared){return AUTO_BATTLE_MILESTONES.filter(t=>cleared>=t.floor).at(-1)?.rate||.5;}
 function autoBattleNext(){return AUTO_BATTLE_MILESTONES.find(t=>t.floor>data.cleared);}
 function autoBattleManualInput(){
@@ -17,7 +33,7 @@ function autoBattleEngaged(){
 }
 function autoBattleOutOfAmmo(){const key=ammunitionResource();return !!key&&ammunitionCharge(key)<=0&&(data[key]||0)<1;}
 function autoBattleClock(){return autoBattleEngaged()?autoBattleRate():1;}
-function autoBattleInput(){game.autoManualUntil=performance.now()+450;}
+function autoBattleInput(){game.autoManualUntil=performance.now()+450;game.autoDecision=null;}
 function autoBattleRetryPhase(){
  // Only a fully finished encounter counts. Required surviving summons and
  // released attacks must be faced again if they defeated the player.
@@ -45,88 +61,251 @@ function updateAutoBattleInterlude(dt){
  resetRun();game.rareEliteCount=a.rareCount;game.rareEliteSpawned=a.rareCount>=rareEliteQuota();
  game.status='running';game.phase=a.phase-1;game.autoBattleDriving=true;nextPhase();save();refreshUI();
 }
-function autoBattleThreats(){
- const shapes=[];
- const add=(f,weight)=>{if(f?.shape)shapes.push({f,weight});};
+// Evaluate the geometry at the intended movement time, rather than treating
+// every windup, active effect and moving projectile as a permanent wall.
+function autoBattleThreats(t=0,interval=.08){
+ const shapes=[],p=game.player;
+ const add=(f,weight)=>{if(f?.shape&&weight>0)shapes.push({f,weight});};
+ const warning=(until,end=.24)=>until>1.05||until< -end?0:until<=.10?106:until<=.35?54:22;
+ const eventFields=(event,age,preview=false)=>{
+  for(const f of themedFields(event,Math.max(0,age))){
+   if(f.reveal!==undefined&&event.age<f.reveal&&!preview)continue;
+   if(f.end<age-interval)continue;
+   const until=f.start-age,w=until<=.05?105:warning(until);
+   if(f.dot||!event.playerHits?.has(f.key)||event.playerHits.get(f.key)<=age)add(f,w*(f.dot?.68:1));
+  }
+  if(age<0||preview)return;
+  const before=themedProjectileShapes(event,Math.max(0,age-interval));
+  for(const s of themedProjectileShapes(event,age)){
+   if(event.playerHits?.get(s.key)>age)continue;
+   const prior=before.find(q=>q.key===s.key&&q.portal===s.portal)||s;
+   add({shape:'segment',a:prior,b:s,width:2*(s.r||10)},94);
+  }
+  if(event.type==='collapsingNova'&&age<2.5){const q=event.points[0],r=Math.max(30,180-age*62);add({...q,shape:'ring',r:r+24,inner:Math.max(0,r-24)},104);}
+  if(event.type==='emberCatch'&&age>event.total-.4&&age<event.total+.12)add({...event.points[0],shape:'circle',r:MECHANIC_RULES.opportunity.emberFailRadius},100);
+  if(event.type==='cinderStitch')for(let i=0;i<12;i++){if(i%4===3||age<i*.13+1||age>i*.13+3)continue;add({shape:'circle',x:event.origin.x+Math.cos(event.angle)*(i+1)*28,y:event.origin.y+Math.sin(event.angle)*(i+1)*28,r:18},68);}
+ };
  for(const e of game.enemies){
-  const c=e.cast;if(e.charge){const a={x:e.x,y:e.y},length=Math.min(180,e.charge.remaining||180);add({shape:'segment',a,b:{x:a.x+Math.cos(e.charge.angle)*length,y:a.y+Math.sin(e.charge.angle)*length},width:60},85);}
-  if(!c||isReflectCast(c))continue;
-  const urgent=c.windup<.45?95:45;
+  const c=e.cast;
+  if(e.charge){const angle=e.charge.angle,length=Math.min(420,e.charge.remaining||180),speed=460*enemyMovementFactor(),advance=Math.min(length,speed*Math.max(0,t-interval)),end=Math.min(length,speed*t+30),a={x:e.x+Math.cos(angle)*advance,y:e.y+Math.sin(angle)*advance};add({shape:'segment',a,b:{x:e.x+Math.cos(angle)*end,y:e.y+Math.sin(angle)*end},width:enemyChargeHalfWidth(e)*2},96);}
+  if(!c||isReflectCast(c)||c.siphon)continue;
+  const until=(c.windup||0)-t,urgent=warning(until);
+  if(c.themed&&until<=.9&&until>=-.7)eventFields(c.themed,-until,true);
+  if(!urgent)continue;
   for(const f of c.shapes||[])add(f,urgent);
-  if(c.type==='ground')for(const t of c.targets||[])add({...t,shape:'circle'},urgent);
+  if(c.type==='ground')for(const q of c.targets||[])add({...q,shape:'circle'},urgent);
   if(c.type==='beam'&&c.origin)add({shape:'segment',a:c.origin,b:{x:c.origin.x+Math.cos(c.angle)*540,y:c.origin.y+Math.sin(c.angle)*540},width:c.beamWidth||40},urgent);
   if(c.type==='cleave'&&c.origin)add({...c,shape:'cone'},urgent);
-  if(c.themed)for(const f of themedFields(c.themed,0))if(f.start<=.65)add(f,urgent);
  }
  for(const h of game.hazards||[]){
-  if(h.delay>.8||h.playerHit&&!h.lingering)continue;
-  const weight=h.delay>0?55:110;
-  if(h.wave)add({...h,shape:'ring',inner:Math.max(0,h.inner-15),r:h.r+20},weight);
-  else if(h.shape)add(h,weight);
+  const delay=h.delay||0,age=Math.max(0,t-delay);
+  if(delay-t>.75||h.playerHit&&!h.lingering||!h.wave&&h.life<age-interval)continue;
+  const weight=delay>t?warning(delay-t)*.68:h.lingering?78:115;
+  if(h.wave){
+   let growth=(h.waveSpeed||0)*age;
+   // Follow-up grave rims are limited by the preceding active rim.
+   if(h.abilityType==='gravePulse'){
+    const lead=game.hazards.find(q=>q.abilityType==='gravePulse'&&q.owner===h.owner&&q.sequenceIndex===h.sequenceIndex-1);
+    growth=Math.min(growth,lead?Math.max(0,lead.inner+(lead.waveSpeed||0)*Math.max(0,t-(lead.delay||0))-h.inner-GRAVE_PULSE.minimumSpacing):Infinity);
+   }
+   add({...h,shape:'ring',inner:Math.max(0,h.inner+growth-(h.waveSpeed||0)*interval-8),r:h.r+growth+9},weight);
+  }else if(h.shape)add(h,weight);
   else if(h.type==='ground')add({...h,shape:'circle'},weight);
   else if(Number.isFinite(h.angle))add({shape:'segment',a:h,b:{x:h.x+Math.cos(h.angle)*h.length,y:h.y+Math.sin(h.angle)*h.length},width:h.width},weight);
  }
- for(const event of game.themedEvents||[])if(!event.done)for(const f of themedFields(event,event.age+.22))if(f.start<=event.age+.65&&f.end>=event.age)add(f,90);
- for(const s of (game.hostileShots||[]).slice(0,60)){
-  if(Math.hypot(s.x-game.player.x,s.y-game.player.y)>230)continue;
-  add({shape:'segment',a:s,b:{x:s.x+(s.vx||0)*.42,y:s.y+(s.vy||0)*.42},width:Math.max(12,(s.rad||5)*2)},58);
+ for(const event of game.themedEvents||[])if(!event.done)eventFields(event,event.age+t);
+ // Closest approaching projectiles only. Predict current velocity, orbital
+ // motion, growth and simple wall rebound without advancing the real shots.
+ const shots=(game.hostileShots||[]).filter(s=>s.life>t-interval&&Math.hypot(s.x-p.x,s.y-p.y)<Math.max(250,Math.hypot(s.vx||0,s.vy||0)*.75+160)).sort((a,b)=>Math.hypot(a.x-p.x,a.y-p.y)-Math.hypot(b.x-p.x,b.y-p.y)).slice(0,64);
+ function shotPoint(s,time){
+  time=Math.max(0,time);if(s.orbit){const u=Math.min(time,s.orbit.remaining),a=s.orbit.angle+u*1.8,x=s.owner.x+Math.cos(a)*s.orbit.radius,y=s.owner.y+Math.sin(a)*s.orbit.radius;return {x:x+Math.cos(a)*s.speed*(time-u),y:y+Math.sin(a)*s.speed*(time-u)};}
+  let vx=s.vx||0,vy=s.vy||0;
+  if(s.returning&&s.owner){const d=Math.hypot(s.owner.x-s.x,s.owner.y-s.y)||1;vx=(s.owner.x-s.x)/d*(s.speed||Math.hypot(vx,vy));vy=(s.owner.y-s.y)/d*(s.speed||Math.hypot(vx,vy));}
+  let x=s.x+vx*time,y=s.y+vy*time;
+  if(s.bounce>0&&s.bounds){const r=s.rad||6,b=s.bounds,reflect=(v,lo,hi)=>v<lo?2*lo-v:v>hi?2*hi-v:v;x=reflect(x,b.left+r,b.right-r);y=reflect(y,b.top+r,b.bottom-r);}
+  return {x,y};
  }
+ for(const s of shots){const r=s.growing?Math.min(23,(s.baseRad||6)+((s.age||0)+t)*4.5):(s.rad||6);add({shape:'segment',a:shotPoint(s,t-interval),b:shotPoint(s,t),width:r*2+4},94);}
  return shapes;
 }
+function autoBattleDashGoal(point,label,radius=28){
+ return {...point,range:Math.min(16,radius*.55),label,interaction:true,dashPoint:point,dashRadius:radius};
+}
+function autoBattleMechanicGoal(){
+ const p=game.player,dist=q=>Math.hypot(q.x-p.x,q.y-p.y),nearest=qs=>qs.filter(Boolean).sort((a,b)=>dist(a)-dist(b))[0];
+ for(const owner of game.enemies){
+  const s=owner.cast?.siphon;if(!s)continue;
+  if(s.variant==='knot'&&s.cut)return autoBattleDashGoal(s.cut,'Cut siphon',SIPHON_TETHER.cutRadius);
+  const d=Math.hypot(p.x-owner.x,p.y-owner.y)||1;return {x:p.x+(p.x-owner.x||1)/d*105,y:p.y+(p.y-owner.y)/d*105,range:5,label:'Break siphon',interaction:true,dashAway:owner};
+ }
+ const events=[...(game.themedEvents||[]),...game.enemies.map(e=>e.cast?.themed).filter(e=>e&&['briarLeash','rallyThread'].includes(e.type))].filter(e=>!e.done);
+ for(const e of events){
+  const st=e.state||{},q=e.points?.[0];
+  if(e.type==='clingingSeeds'&&st.attachedAt!==null&&st.attachedAt!==undefined)return {x:p.x,y:p.y,range:1,label:'Shed seeds',interaction:true,dashAny:true};
+  if(e.type==='returningSigil'){const i=st.stage||0,point=e.points[i];if(point&&(!i||e.age>=(st.stageAt||0)+.50))return {...point,range:11,label:'Return sigil',interaction:true};}
+  if(e.type==='borrowedBreath'){const stone=nearest(e.points||[]);if(stone)return {...stone,range:9,label:'Reach breath stone',interaction:true};}
+  if(e.type==='emberCatch'&&q)return {...q,range:8,label:'Catch ember',interaction:true};
+  if(e.type==='collapsingNova'&&q&&e.age<2.5)return {...q,range:10,label:'Return nova',interaction:true};
+  if(e.type==='slagAnchors'){const anchor=nearest((e.points||[]).filter((_,i)=>!st['anchor'+i]));if(anchor)return autoBattleDashGoal(anchor,'Break anchor',36);}
+  if(e.type==='soulLantern'&&q)return autoBattleDashGoal(q,'Break lantern',37);
+  if(['briarLeash','rallyThread'].includes(e.type)&&liveThemedLink(e)){
+   const end=themedLinkEnd(e),a=e.owner,dx=end.x-a.x,dy=end.y-a.y,d=Math.hypot(dx,dy)||1,u=clamp(((p.x-a.x)*dx+(p.y-a.y)*dy)/(d*d),.20,.80);
+   const cross={x:a.x+dx*u,y:a.y+dy*u},side=(p.x-cross.x)*(-dy)+(p.y-cross.y)*dx>=0?1:-1,point={x:cross.x-dy/d*45*side,y:cross.y+dx/d*45*side};
+   return {...point,range:9,label:'Sever tether',interaction:true,dashLine:{a,b:end}};
+  }
+ }
+ return null;
+}
+function autoBattleRefugeGoal(){
+ const p=game.player,dist=q=>Math.hypot(q.x-p.x,q.y-p.y);
+ for(const e of game.themedEvents||[]){
+  if(e.done)continue;
+  if(e.type==='coolingIslands'){
+   const field=themedFields(e,e.age+.52).find(f=>f.shape==='flood');
+   if(field&&playerShapeContains(field,p)){const spot=[...field.refuges].sort((a,b)=>dist(a)-dist(b))[0];if(spot)return {...spot,range:Math.min(12,field.r*.25),label:'Cooling stone',interaction:true};}
+  }
+  if(e.type==='graveClock'){
+   const f=themedFields(e,e.age+.35).find(q=>q.groundRefuge&&playerShapeContains(q,p));
+   if(f){const r=f.groundRefuge,d=Math.hypot(p.x-r.x,p.y-r.y)||1,radius=(r.inner+r.r)/2;return {x:r.x+(p.x-r.x||1)/d*radius,y:r.y+(p.y-r.y)/d*radius,range:5,label:'Thread clock gap',interaction:true};}
+  }
+ }
+ for(const e of game.enemies){
+  const c=e.cast;if(!c||c.windup>1.3)continue;
+  for(const f of c.shapes||[]){
+   if(!playerShapeContains(f,p))continue;
+   if(f.shape==='quarters'&&f.safe){const q=f.safe;return {x:clamp(p.x,q.left+16,q.right-16),y:clamp(p.y,q.top+16,q.bottom-16),range:4,label:'Enter open quarter',interaction:true};}
+   if(f.shape==='ring'&&f.refuge&&f.inner>20){const d=dist(f);if(d-f.inner<f.r-d+18)return {x:f.x,y:f.y,range:Math.max(4,f.inner-24),label:'Reach inner refuge',interaction:true};}
+  }
+ }
+ return null;
+}
 function autoBattleGoal(){
- const p=game.player,reach=attackReach(),ranged=isRanged();
+ const p=game.player,reach=attackReach(),ranged=isRanged(),profile=autoBattleProfile();
  // Gold mechanics use their real ground entry locations, including jaw openings.
  const reflect=game.enemies.map(e=>e.cast).find(isReflectCast)||(game.releasedWards||[]).map(w=>w.cast).find(isReflectCast);
  if(reflect?.point&&!reflect.resolved){
   const q=reflect.point,d=Math.hypot(p.x-q.x,p.y+13-q.y),angle=d>2?Math.atan2(p.y+13-q.y,p.x-q.x):q.gapAngle||0;
-  if(!q.armed)return {x:q.x+Math.cos(angle)*(q.inner+30),y:q.y+Math.sin(angle)*(q.inner+30)-13,range:5,label:'Counter rune'};
-  if(q.variant==='jaw'&&d>q.inner+9&&!hitboxAngleContains(angle,q.gapAngle,q.gapHalf*.55))return {x:q.x+Math.cos(q.gapAngle)*(q.r+24),y:q.y+Math.sin(q.gapAngle)*(q.r+24)-13,range:5,label:'Counter rune'};
-  return {x:q.x,y:q.y-13,range:3,label:'Counter rune'};
+  if(!q.armed)return {x:q.x+Math.cos(angle)*(q.inner+30),y:q.y+Math.sin(angle)*(q.inner+30)-13,range:5,label:'Counter rune',interaction:true};
+  if(q.variant==='jaw'&&d>q.inner+9&&!hitboxAngleContains(angle,q.gapAngle,q.gapHalf*.55))return {x:q.x+Math.cos(q.gapAngle)*(q.r+24),y:q.y+Math.sin(q.gapAngle)*(q.r+24)-13,range:5,label:'Counter rune',interaction:true};
+  return {x:q.x,y:q.y-13,range:3,label:'Counter rune',interaction:true};
  }
+ const mechanic=autoBattleMechanicGoal();if(mechanic)return mechanic;const refuge=autoBattleRefugeGoal();if(refuge)return refuge;
  // Spires must actually be bumped. Approach, step clear, then re-enter.
  const spire=(game.totems||[]).filter(t=>t.destructible&&t.hp>0).sort((a,b)=>Math.hypot(a.x-p.x,a.y-p.y)-Math.hypot(b.x-p.x,b.y-p.y))[0];
  if(spire){const d=Math.hypot(p.x-spire.x,p.y+13-spire.y)||1;
-  return spire.bumpContact?{x:spire.x+(p.x-spire.x||1)/d*65,y:spire.y+(p.y+13-spire.y)/d*65-13,range:4,label:'Break spire'}:{x:spire.x,y:spire.y-13,range:1,label:'Break spire'};
+  return spire.bumpContact?{x:spire.x+(p.x-spire.x||1)/d*65,y:spire.y+(p.y+13-spire.y)/d*65-13,range:4,label:'Break spire',interaction:true}:{x:spire.x,y:spire.y-13,range:1,label:'Break spire',interaction:true};
  }
- const health=(game.healthDrops||[]).filter(m=>p.hp<p.maxHp*.75&&Math.hypot(m.x-p.x,m.y-p.y)<230).sort((a,b)=>Math.hypot(a.x-p.x,a.y-p.y)-Math.hypot(b.x-p.x,b.y-p.y))[0];
- if(health)return {...health,range:8,label:'Recover'};
+ const health=(game.healthDrops||[]).filter(m=>p.hp<p.maxHp*profile.heal&&Math.hypot(m.x-p.x,m.y-p.y)<230).sort((a,b)=>Math.hypot(a.x-p.x,a.y-p.y)-Math.hypot(b.x-p.x,b.y-p.y))[0];
+ if(health)return {...health,range:8,label:'Recover',interaction:true};
  const spoils=(data.eliteSpoils||[]).find(d=>d.zone===zoneNumber()&&Math.hypot(d.x-p.x,d.y-p.y)<175);
- if(spoils)return {...spoils,range:4,label:'Blessing'};
- const nearby=combatTargets().sort((a,b)=>bodyDistance(a,p.x,p.y)-bodyDistance(b,p.x,p.y));
- const target=nearby.find(e=>(e.eliteTask?.interruptible||e.charge)&&bodyDistance(e,p.x,p.y)<185)||nearby[0];
+ if(spoils)return {...spoils,range:4,label:'Blessing',interaction:true};
+ const nearby=combatTargets(),previous=game.autoDecision?.target;
+ const targetScore=e=>{const d=bodyDistance(e,p.x,p.y),interrupt=e.eliteTask&&d<200?58:e.charge&&d<185?38:0,guard=nearby.some(o=>o!==e&&(e.shieldLink?.target===o||o.guardIds?.includes(e)))&&d<reach+90?42:0;
+  return d-interrupt-guard-(e===previous?22:0)-(1-e.hp/Math.max(e.maxHp||e.hp,1))*18+(e.stagger>0&&d>reach?8:0);};
+ const scored=nearby.map(e=>({e,score:targetScore(e)})).sort((a,b)=>a.score-b.score);const target=scored[0]?.e;
  const loot=(game.groundLoot||[]).filter(d=>d.age>.35).sort((a,b)=>Math.hypot(a.x-p.x,a.y-p.y)-Math.hypot(b.x-p.x,b.y-p.y))[0];
- if(loot&&(!target||Math.hypot(loot.x-p.x,loot.y-p.y)<95&&bodyDistance(target,p.x,p.y)>reach))return {...loot,range:10,label:'Collect loot'};
- if(target){const point=bodyPoint(target,p.x,p.y);return {...point,target,range:Math.max(12,reach*(ranged?.72:.70)+point.r),label:ranged?'Keep range':'Engage'};}
+ if(loot&&(!target||Math.hypot(loot.x-p.x,loot.y-p.y)<profile.loot&&bodyDistance(target,p.x,p.y)>reach))return {...loot,range:10,label:'Collect loot',interaction:true};
+ if(target){const point=bodyPoint(target,p.x,p.y);return {...point,target,range:Math.max(12,reach*(ranged?.83:.74)+point.r),label:ranged?'Keep range':'Engage'};}
  return {x:p.x,y:p.y,range:0,label:'Await enemies'};
 }
+// All candidate movement is read-only. Terrain collisions are evaluated at
+// short swept intervals, and dose/landing risk is separately accumulated.
+const AUTO_DIRECTIONS=Array.from({length:16},(_,i)=>({x:Math.cos(i*Math.PI/8),y:Math.sin(i*Math.PI/8)}));
+const AUTO_STEP=.16,AUTO_STEPS=4;
+function autoUnit(x,y){const n=Math.hypot(x,y);return n>1e-6?{x:x/n,y:y/n}:{x:0,y:0};}
+function autoBattleMove(at,v,travel,collide){
+ const q={x:at.x,y:at.y},n=Math.max(1,Math.ceil(travel/12));let bump=0;
+ for(let i=0;i<n;i++){q.x+=v.x*travel/n;q.y+=v.y*travel/n;const x=q.x,y=q.y;collide(q);bump+=Math.hypot(q.x-x,q.y-y);}
+ return {q,bump};
+}
+function autoBattleGoalError(q,goal){
+ const d=goal.target?bodyDistance(goal.target,q.x,q.y)+(goal.targetRadius||0):Math.hypot(q.x-goal.x,q.y-goal.y);
+ return goal.interaction?Math.max(0,d-goal.range):Math.max(0,Math.abs(d-goal.range)-9);
+}
+function autoBattlePlan({start,speed,goal,previous,fields,bodyRisk,collide,canDash,profile}){
+ // Bounded beam: sixteen first directions, then the strongest five partial
+ // routes get eight continuations plus the current direct approach and hold.
+ const hold={x:0,y:0},priority=goal.interaction?1.05:profile.pursuit;
+ const bounds=f=>{
+  if(f.shape==='circle'||f.shape==='ring'||f.shape==='arc'){const r=f.r+(f.width||0)/2;return [f.x-r-12,f.x+r+12,f.y-r-15,f.y+r+42];}
+  if(f.shape==='segment'){const r=f.width/2;return [Math.min(f.a.x,f.b.x)-r-12,Math.max(f.a.x,f.b.x)+r+12,Math.min(f.a.y,f.b.y)-r-15,Math.max(f.a.y,f.b.y)+r+42];}
+  return null;
+ };
+ const indexed=fields.map(rows=>rows.map(({f,weight})=>({f,weight,b:bounds(f)})));
+ const danger=(at,i)=>{let total=0;for(const {f,weight,b} of indexed[i]||[])if((!b||at.x>=b[0]&&at.x<=b[1]&&at.y>=b[2]&&at.y<=b[3])&&playerShapeContains(f,at))total+=weight;return total;};
+ const utility=(q,risk,bump,continuity)=>-autoBattleGoalError(q,goal)*priority-risk*profile.caution-bump*2.1+continuity;
+ const initial={q:start,risk:0,bump:0,continuity:0,dir:hold,last:previous||hold,peak:0};
+ let beam=[initial];
+ for(let depth=0;depth<AUTO_STEPS;depth++){
+  const out=[],seen=new Set(),j=depth*2;
+  for(const state of beam){
+   const direct=autoUnit(goal.x-state.q.x,goal.y-state.q.y),directions=[hold,direct,...(depth?AUTO_DIRECTIONS.filter((_,i)=>i%2===0):AUTO_DIRECTIONS),state.last];
+   for(const dir of directions){
+    const mid=autoBattleMove(state.q,dir,speed*AUTO_STEP/2,collide),end=autoBattleMove(mid.q,dir,speed*AUTO_STEP/2,collide);
+    const m=danger(mid.q,j+1),e=danger(end.q,j+2),peak=Math.max(m,e);
+    const body=(bodyRisk(mid.q,(j+1)*AUTO_STEP/2)+bodyRisk(end.q,(j+2)*AUTO_STEP/2))*.50;
+    const risk=state.risk+(m+e)*.24+body*.34,bumps=state.bump+mid.bump+end.bump;
+    const stable=state.continuity+(dir.x*state.last.x+dir.y*state.last.y)*1.8+(dir===hold&&autoBattleGoalError(state.q,goal)<4?1.7:0);
+    const first=depth?state.dir:dir,score=utility(end.q,risk+e*.32,bumps,stable);
+    out.push({q:end.q,risk,bump:bumps,continuity:stable,dir:first,last:dir,peak:Math.max(state.peak,peak),score});
+   }
+  }
+  out.sort((a,b)=>b.score-a.score);beam=[];
+  for(const o of out){const key=Math.round(o.q.x/8)+':'+Math.round(o.q.y/8)+':'+Math.round(o.dir.x*2)+':'+Math.round(o.dir.y*2);if(seen.has(key))continue;seen.add(key);beam.push(o);if(beam.length===5)break;}
+ }
+ let best=beam[0],choice={...best,dash:false,imminent:best.peak>65};
+ if(!canDash)return choice;
+ const isCounter=goal.dashAny||goal.dashAway||goal.dashPoint||goal.dashLine;
+ // Dash only for an imminent hit, a genuinely better landing, or an actual
+ // visible dash-counter interaction. Don't spend it on routine pursuit.
+ const current=danger(start,0),early=fields[1]?.some(({f,weight})=>weight>=78&&playerShapeContains(f,start));
+ if(!isCounter&&current<65&&!early&&best.peak<75)return choice;
+ const direct=autoUnit(goal.x-start.x,goal.y-start.y),dirs=[...AUTO_DIRECTIONS,direct].filter(v=>v.x||v.y);
+ for(const dir of dirs){
+  let q=start,bumps=0,counter=false,risk=0;
+  // The actual guard expires at .35. Simulate the .22s dash in short
+  // segments, then evaluate both holding and walking to a clear landing.
+  for(let j=1;j<=3;j++){
+   const t=j*.08,travel=650*Math.max(0,Math.min(t,.22)-(j-1)*.08),move=autoBattleMove(q,dir,travel,collide);
+   if(goal.dashAny)counter=true;
+   if(goal.dashPoint&&segmentDistance(goal.dashPoint.x,goal.dashPoint.y,q.x,q.y,move.q.x,move.q.y)<=goal.dashRadius)counter=true;
+   if(goal.dashLine&&segmentsDistance(q.x,q.y,move.q.x,move.q.y,goal.dashLine.a.x,goal.dashLine.a.y,goal.dashLine.b.x,goal.dashLine.b.y)<17)counter=true;
+   if(goal.dashAway&&Math.hypot(move.q.x-goal.dashAway.x,move.q.y-goal.dashAway.y)-Math.hypot(start.x-goal.dashAway.x,start.y-goal.dashAway.y)>=24)counter=true;
+   q=move.q;bumps+=move.bump;risk+=(danger(q,j)*.48+bodyRisk(q,t)*.17)*.05;
+  }
+  if(bumps>30||isCounter&&!counter&&best.peak<75)continue;
+  for(const after of [hold,dir,autoUnit(goal.x-q.x,goal.y-q.y),...AUTO_DIRECTIONS.filter((_,i)=>i%4===0)]){
+   let point=q,spread=risk,blocked=bumps,peak=0;
+   for(let j=4;j<=8;j++){
+    const t=j*.08,move=autoBattleMove(point,after,speed*.08,collide);point=move.q;blocked+=move.bump;
+    const hazard=danger(point,j),body=bodyRisk(point,t);spread+=(hazard*.48+body*.17)*(t<=.32?.05:1);if(t>.32)peak=Math.max(peak,hazard);if(j===8)spread+=hazard*.32;
+   }
+   if(blocked>35||peak>125)continue;
+   const score=utility(point,spread,blocked,0)+(counter?125+autoBattleGoalError(point,goal)*priority:-28);
+   if(score>choice.score+5&&(counter||spread+18<best.risk||peak<best.peak-60))choice={q:point,dir,score,risk:spread,bump:blocked,peak,dash:true,imminent:!counter,counter};
+  }
+ }
+ return choice;
+}
 function autoBattleSteering(dt){
- const p=game.player;
- // Re-plan at a bounded frequency rather than evaluating every projectile every render.
+ const p=game.player;if(p.dashTime>0)return {x:p.dashDX,y:p.dashDY,label:'Dashing'};
  if(!game.autoDecision||game.frame>=game.autoDecision.until){
-  const goal=autoBattleGoal(),shapes=autoBattleThreats(),speed=playerMoveSpeed(),distance=Math.hypot(p.x-goal.x,p.y-goal.y);
-  const enemies=game.enemies.filter(e=>Math.hypot(e.x-p.x,e.y-p.y)<reachForAuto()).slice(0,24);
-  const candidates=[{x:0,y:0},...Array.from({length:16},(_,i)=>({x:Math.cos(i*Math.PI/8),y:Math.sin(i*Math.PI/8)}))];
-  if(distance>1)candidates.push({x:(goal.x-p.x)/distance,y:(goal.y-p.y)/distance});
-  const look=Math.min(78,speed*.38);
-  function score(v,travel=look){
-   const q={x:p.x+v.x*travel,y:p.y+v.y*travel};const original={...q};resolveWorldCollisions(q);
-   let value=-Math.abs(Math.hypot(q.x-goal.x,q.y-goal.y)-goal.range)*.43-Math.hypot(original.x-q.x,original.y-q.y)*1.7;
-   const halfway={x:(p.x+q.x)/2,y:(p.y+q.y)/2};
-   for(const {f,weight} of shapes){if(playerShapeContains(f,q))value-=weight;if(playerShapeContains(f,halfway))value-=weight*.36;}
-   for(const e of enemies){const d=Math.hypot(e.x-q.x,e.y-q.y);if(d<e.rad+34)value-=(e.rad+34-d)*1.7;}
-   // Don't endlessly oscillate near the ideal distance.
-   if(v.x===0&&v.y===0)value+=distance<goal.range+8&&distance>goal.range-8?10:0;
-   if(game.autoDecision)value+=(v.x*game.autoDecision.x+v.y*game.autoDecision.y)*2;
-   return value;
+  const goal=autoBattleGoal(),speed=playerMoveSpeed(),profile=autoBattleProfile(),radius=Math.max(420,speed*.70+350);
+  goal.targetRadius=goal.target?bodyPoint(goal.target,p.x,p.y).r:0;
+  const scenery=worldScenery(biomeIndex(),p.x,p.y,radius*2,radius*2).filter(o=>!o.decal&&environmentProp(o.kind,o.index).rx>0&&Math.hypot(o.x-p.x,o.y-p.y)<radius);
+  const fields=Array.from({length:9},(_,i)=>autoBattleThreats(i*.08,.08));
+  const foes=game.enemies.filter(e=>e.hp>0&&Math.hypot(e.x-p.x,e.y-p.y)<reachForAuto()+140).sort((a,b)=>Math.hypot(a.x-p.x,a.y-p.y)-Math.hypot(b.x-p.x,b.y-p.y)).slice(0,30);
+  const ranged=isRanged(),low=1-p.hp/Math.max(1,p.maxHp);
+  function bodyRisk(q,t){
+   let risk=0;for(const e of foes){if(e.stagger>t||e.contact>t+.22)continue;
+    const d0=Math.hypot(e.x-p.x,e.y-p.y)||1,v=e.cast||e.charge?0:Math.min(d0,Math.max(0,e.speed||0)*t*.90),x=e.x+(p.x-e.x)/d0*v,y=e.y+(p.y-e.y)/d0*v;
+    const d=Math.hypot(q.x-x,q.y+4-y),margin=(e.rad||12)+(ranged?40:25);
+    if(d<margin)risk+=(margin-d)*(1.35+low*1.25)*(e.boss||e.elite?1.25:1);
+   }return risk;
   }
-  let best=candidates[0],bestScore=-Infinity;
-  for(const v of candidates){const s=score(v);if(s>bestScore){bestScore=s;best=v;}}
-  const imminent=shapes.some(o=>o.weight>=80&&playerShapeContains(o.f,p));
-  const dashVector=best.x||best.y?best:null;
-  if(imminent&&dashVector&&p.dashCooldown<=0&&p.dashTime<=0&&score(best,130)>bestScore-12){
-   p.vx=best.x;p.vy=best.y;dash();
-  }
-  game.autoDecision={...best,until:game.frame+.12,label:imminent?'Evade':goal.label};
+  const plan=autoBattlePlan({start:{x:p.x,y:p.y},goal,previous:game.autoDecision,speed,fields,bodyRisk,collide:q=>resolveWorldCollisions(q,scenery),canDash:p.dashCooldown<=0,profile});
+  if(plan.dash){p.vx=plan.dir.x;p.vy=plan.dir.y;dash();}
+  game.autoDecision={...plan.dir,until:game.frame+.12,label:plan.counter?goal.label:plan.imminent?'Evade':goal.label,target:goal.target||null};
  }
  return game.autoDecision;
 }

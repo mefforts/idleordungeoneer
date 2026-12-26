@@ -75,8 +75,8 @@ function worldScenery(kind,camX,camY,w,h){
  }
  return [...result,...sites];
 }
-function resolveWorldCollisions(p){
- for(const o of worldScenery(biomeIndex(),p.x,p.y,180,180)){
+function resolveWorldCollisions(p,scenery=worldScenery(biomeIndex(),p.x,p.y,180,180)){
+ for(const o of scenery){
   if(o.decal)continue;const def=environmentProp(o.kind,o.index);if(!def.rx)continue;
   const rx=def.rx*o.s+9,ry=def.ry*o.s+7,dx=p.x-o.x,dy=p.y+13-(o.y-4*o.s),distance=Math.hypot(dx/rx,dy/ry);
   if(distance<1){if(distance<.001)p.x=o.x+rx;else{p.x=o.x+dx/distance;p.y=o.y-4*o.s+dy/distance-13;}}

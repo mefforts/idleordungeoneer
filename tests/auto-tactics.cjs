@@ -1,0 +1,50 @@
+/* Real predictor, hurtbox and beam planner in deterministic headless scenarios.
+   Browser tests separately cover live input, settings, retries and combat. */
+const fs=require('node:fs'),vm=require('node:vm'),assert=require('node:assert/strict'),{performance}=require('node:perf_hooks');
+const env={Math,performance,console};vm.createContext(env);
+const prelude=`
+const clamp=(n,a,b)=>Math.max(a,Math.min(b,n));
+const segmentDistance=(px,py,ax,ay,bx,by)=>{const dx=bx-ax,dy=by-ay,t=clamp(((px-ax)*dx+(py-ay)*dy)/Math.max(.001,dx*dx+dy*dy),0,1);return Math.hypot(px-ax-dx*t,py-ay-dy*t);};
+function segmentsDistance(ax,ay,bx,by,cx,cy,dx,dy){const orient=(x1,y1,x2,y2,x3,y3)=>(x2-x1)*(y3-y1)-(y2-y1)*(x3-x1),o1=orient(ax,ay,bx,by,cx,cy),o2=orient(ax,ay,bx,by,dx,dy),o3=orient(cx,cy,dx,dy,ax,ay),o4=orient(cx,cy,dx,dy,bx,by);if(o1*o2<0&&o3*o4<0)return 0;return Math.min(segmentDistance(ax,ay,cx,cy,dx,dy),segmentDistance(bx,by,cx,cy,dx,dy),segmentDistance(cx,cy,ax,ay,bx,by),segmentDistance(dx,dy,ax,ay,bx,by));}
+const insideRect=(p,r,m=0)=>p.x>=r.left-m&&p.x<=r.right+m&&p.y>=r.top-m&&p.y<=r.bottom+m;
+const bodyDistance=(e,x,y)=>Math.max(0,Math.hypot(e.x-x,e.y-y)-e.rad);
+const bodyPoint=e=>({x:e.x,y:e.y,r:e.rad});
+const game={player:{x:0,y:0},enemies:[],hazards:[],themedEvents:[],hostileShots:[]};
+const data={cleared:0,autoBattleProfile:'balanced'},enemyMovementFactor=()=>1,enemyChargeHalfWidth=e=>e.rad;
+const isReflectCast=c=>c?.type==='reflect',GRAVE_PULSE={minimumSpacing:35};
+function themedFields(e,age){return e.fields(age);}
+function themedProjectileShapes(e,age){return e.projectiles?.(age)||[];}
+`;
+vm.runInContext(prelude,env);
+for(const file of ['player-hitbox','auto-battle'])vm.runInContext(fs.readFileSync('src/'+file+'.js','utf8'),env);
+const output=vm.runInContext(`
+ const zero={x:0,y:0},empty=()=>Array.from({length:9},()=>[]),profile=AUTO_BATTLE_PROFILES.balanced,point=(x,y,range=3)=>({x,y,range,interaction:true});
+ function plan(extra={}){return autoBattlePlan({start:zero,speed:175,goal:point(180,0),previous:null,fields:empty(),bodyRisk:()=>0,collide:()=>{},canDash:true,profile,...extra});}
+ function check(ok,label){if(!ok)throw Error(label);}
+ const pursuit=plan();check(pursuit.dir.x>.96&&!pursuit.dash,'routine pursuit should not spend dash');
+ const circle={f:{shape:'circle',x:0,y:0,r:75},weight:112},fields=Array.from({length:9},()=>[circle]);
+ const flee=plan({fields,goal:point(0,0)});check(flee.dash&&flee.peak<75,'imminent circular hazard should warrant a dash: '+JSON.stringify(flee));
+ const wall=q=>{if(q.x>16&&q.x<64&&q.y>-20&&q.y<60){const choices=[[q.x-16,'x',16],[64-q.x,'x',64],[q.y+20,'y',-20],[60-q.y,'y',60]].sort((a,b)=>a[0]-b[0]);q[choices[0][1]]=choices[0][2];}};
+ let pos={...zero},prev=null,steps=0;
+ for(;steps<18&&pos.x<130;steps++){const r=plan({start:pos,previous:prev,collide:wall,canDash:false});prev=r.dir;pos=autoBattleMove(pos,r.dir,175*.12,wall).q;}
+ check(pos.x>=130,'swept planner failed to route around obstacle '+JSON.stringify(pos));
+ const counter=plan({goal:{...point(68,10),dashPoint:{x:68,y:10},dashRadius:25}});
+ check(counter.dash&&counter.counter&&counter.dir.x>.8,'counter dash did not cross visible point');
+ const seeded=plan({goal:{...point(0,0),dashAny:true}});check(seeded.dash&&seeded.counter,'attached seed should use guard dash');
+ const keepRange=plan({start:{x:100,y:0},goal:{x:0,y:0,range:100},canDash:false});
+ check(keepRange.dir.x===0&&keepRange.dir.y===0,'ranged idle should not oscillate at ideal spacing');
+ data.autoBattleProfile='reaver';check(autoBattleProfile()===profile,'locked profile active');data.cleared=15;check(autoBattleProfile()===AUTO_BATTLE_PROFILES.reaver,'earned profile not active');data.cleared=0;normalizeAutoBattle();check(data.autoBattleProfile==='balanced','locked profile survives normalization');
+ game.hazards=[{wave:true,shape:'ring',x:0,y:0,inner:20,r:37,waveSpeed:140,life:5,delay:.10}];
+ const old=JSON.stringify(game.hazards),a=autoBattleThreats(0),b=autoBattleThreats(.45);
+ check(a[0].f.r<b[0].f.r&&b[0].f.inner>a[0].f.inner&&JSON.stringify(game.hazards)===old,'moving rings did not advance read-only');
+ game.hazards=[];game.hostileShots=[{x:120,y:0,vx:-210,vy:0,rad:8,life:2}];
+ const projectile=autoBattleThreats(.4)[0].f;check(projectile.b.x<40&&projectile.b.x>30&&projectile.a.x>projectile.b.x,'shot projection not time-aware');
+ game.enemies=[{cast:{type:'ground',targets:[{x:10,y:10,r:50}],windup:.55}},{cast:{type:'reflect',shapes:[{shape:'circle',x:0,y:0,r:50}],windup:.1}}];game.hostileShots=[];
+ check(autoBattleThreats(0).length===1&&autoBattleThreats(.5)[0].weight>autoBattleThreats(0)[0].weight,'reflect is not a hazard and urgency should increase');
+ const dense=Array.from({length:9},(_,j)=>Array.from({length:64},(_,i)=>({f:{shape:'segment',a:{x:Math.cos(i)*160-j*5,y:Math.sin(i)*160},b:{x:Math.cos(i)*160-j*5+12,y:Math.sin(i)*160+14},width:14},weight:94})));
+ const timings=[];let result;
+ for(let i=0;i<8;i++){const now=performance.now();result=plan({fields:dense,canDash:true});timings.push(performance.now()-now);}
+ check(JSON.stringify(result)===JSON.stringify(plan({fields:dense,canDash:true})),'planner is nondeterministic');
+ ({pursuit:pursuit.dir,evade:flee.dir,route:{steps,pos},counter:counter.dir,medianDenseMs:timings.sort((a,b)=>a-b)[4]})
+`,env);
+assert.ok(output.route.steps<=18);console.log('Tactical planner: time-aware threats, swept obstacle route, dash landing, real counter crossing, ranged spacing, doctrine unlock/migration and deterministic pursuit passed.',JSON.stringify(output));

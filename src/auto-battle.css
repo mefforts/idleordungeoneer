@@ -23,3 +23,10 @@
 #sculptureViewToggle[aria-pressed=true]{color:#c9f2e3;border-color:#82c4b0a8}
 #sculptureViewToggle.hidden{display:none!important}
 @media(max-width:600px){.auto-battle-controls{gap:4px}.auto-battle-info{min-width:0;flex:1;overflow:hidden}.auto-battle-info small{overflow:hidden;text-overflow:ellipsis}#combatViewToggle,#sculptureViewToggle{min-width:44px;padding:2px 4px}.auto-orbit{display:none}}
+
+.auto-tactics-settings .settings-item{gap:12px;align-items:center}
+.auto-tactics-settings .settings-item>div{min-width:0;flex:1}
+.auto-tactics-settings strong{display:block}
+.auto-tactics-settings small{display:block;margin-top:4px;color:#b4c0b9;font-size:.82rem;line-height:1.35}
+.auto-tactics-settings select{max-width:48%;min-height:44px;padding:6px 8px;border:1px solid #a98d5e88;border-radius:8px;background:#202b2a;color:#f0deae;font:600 .85rem system-ui}
+.auto-doctrine-note{margin:0;padding:0 12px 10px;color:#adbdaf;font-size:.76rem;line-height:1.4}
