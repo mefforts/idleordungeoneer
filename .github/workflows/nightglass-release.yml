@@ -1,0 +1,143 @@
+name: Blackglass 12.18.0 Nightglass staged release
+on:
+  push:
+    branches: [release-studio-12-18-0]
+    paths: ['.github/workflows/nightglass-release.yml']
+permissions:
+  contents: write
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 35
+    outputs:
+      sha: ${{ steps.publish.outputs.sha }}
+      html_sha: ${{ steps.publish.outputs.html_sha }}
+      zip_sha: ${{ steps.publish.outputs.zip_sha }}
+      online_sha: ${{ steps.publish.outputs.online_sha }}
+    steps:
+      - uses: actions/checkout@v4
+        with: {fetch-depth: 0}
+      - uses: actions/setup-node@v4
+        with: {node-version: '22'}
+      - uses: actions/setup-python@v5
+        with: {python-version: '3.12'}
+      - run: python -m pip install numpy Pillow
+      - name: Integrate only exact independently verified source and catalog candidates
+        run: |
+          git checkout --detach e34160d72c20cacc0d7f4b1c29c1084a557b3635
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git checkout b2aec0cbef05ee7d488f6dda480ee1d6f307ad71 -- art/armory/{cartilage_finish.py,anatomy_inventory.py,native/Oathbound-Armory.blend,review-anatomy}
+          git checkout 26a6f70996fbbdf67c04abe60d9b356791f58e7a -- art/firmament/{astral_relief_finish.py,review_astral_reliefs.py,export_firmament.py,native/Fractured-Firmament.blend,review-reliefs}
+          git checkout bcd0383a0dbe4f55fe8faff7baace4ebffde484e -- src/auto-battle.js tests/auto-tactics.cjs
+          git checkout 76919388e705398e6dc2fb019909d063a66adacb -- src/combat-3d.js src/combat-environment-3d.js src/combat-sculpture.js art/review-mobile/nightglass
+          python scripts/merge-reviewed-catalogs.py hero=b2aec0cbef05ee7d488f6dda480ee1d6f307ad71 heroCombat=b2aec0cbef05ee7d488f6dda480ee1d6f307ad71 rift=26a6f70996fbbdf67c04abe60d9b356791f58e7a
+          python - <<'PY'
+          import json,subprocess
+          from pathlib import Path
+          a=json.loads(Path('art/armory/review-anatomy/anatomy-audit.json').read_text())
+          assert a['geometry']['headTopologyUnchanged'] and a['geometry']['headWeightsUnchanged'] and not a['geometry']['boneRestDrift']
+          assert a['geometry']['boneCount']==193 and a['geometry']['headVertices']==16280
+          m=json.loads(Path('assets/sculpture/manifest.json').read_text())
+          old=json.loads(subprocess.check_output(['git','show','e34160d72c20cacc0d7f4b1c29c1084a557b3635:assets/sculpture/manifest.json']))
+          assert m['hero']['triangles']==old['hero']['triangles'] and m['heroCombat']['triangles']==old['heroCombat']['triangles']
+          for k in old:
+              if k not in ('hero','heroCombat','rift'):assert m[k]['triangles']==old[k]['triangles'],k
+          PY
+      - name: Document native anatomy, architecture and tactical routing
+        run: |
+          npm version 12.18.0 --no-git-tag-version --ignore-scripts
+          python - <<'PY'
+          from pathlib import Path
+          p=Path('README.md');s=p.read_text();a='**Current build: 12.17.1 Blackglass — The Woven Oath.**';assert s.count(a)==1
+          s=s.replace(a,'**Current build: 12.18.0 Blackglass — Nightglass.**')
+          a='**The Woven Oath:**';assert s.count(a)==1
+          note='**Nightglass:** The existing adventurer gains fitted original pinna cartilage, refined lower facial and orbital planes, shaded sclera with preserved iris texture, and individually sculpted and pigmented hair locks. All original expression weights, equipment registrations and 193 rig controls remain intact. Three existing Firmament landmarks gain distinct cast astronomical symbols and chiselled relief, with their original gameplay footprints retained. Combat materials have more deliberate dark planes, narrow metal-dependent edge lighting and restrained luminance-based highlights, reviewed in actual mobile captures; higher quality supports higher phone pixel density within the same pixel budget. Auto delve can now route around up to six nearby physical obstacle ellipses when direct pursuit or collection is blocked; urgent counters and short-horizon hazard avoidance retain priority. No changes to damage, health, loot, or idle speed.\n\n'
+          p.write_text(s.replace(a,note+a))
+          p=Path('SCULPTURE_ART.md');p.write_text(p.read_text()+'\n## Nightglass\n\nThe retained 16,280-point craniofacial surface receives coherent fitted orbital and facial refinement, the original ear topology remains intact with sculpted internal cartilage, and 43 original hair surfaces receive individually shaped directional pigment and root treatments. See art/armory/review-anatomy/ for actual native renders and expression validation. Three existing Firmament landmark reliefs are authored in the original editable native source; review-reliefs/ includes before and after evidence. Actual mobile runtime captures of the revised combat lighting are in art/review-mobile/nightglass/. Existing mesh budgets and equipment mounts are preserved.\n')
+          p=Path('art/armory/README.md');p.write_text(p.read_text()+'\n## Nightglass facial anatomy\n\ncartilage_finish.py preserves the exact original connected head topology and expression weights, and the fitted 193-bone rig. review-anatomy/anatomy-audit.json records native geometry and independent expression validation. The ear retains its original outer boundary and attachment with a small true surface cartilage relief.\n')
+          p=Path('art/firmament/README.md');p.write_text(p.read_text()+'\n## Nightglass astronomical relief\n\nThe original obelisk, star dais and broken bridge receive individually designed fitted cast astronomical symbols, oxidized metal and chiselled stone details. The source is astral_relief_finish.py and review-reliefs/ documents the reviewed geometry and preserved footprints.\n')
+          PY
+          npm ci
+      - name: Rebuild exact standalone and online editions and verify the archive
+        run: |
+          npm run build
+          python scripts/package-release.py
+          unzip -t downloads/Idle_or_Dungeoneer_Latest.zip
+          python - <<'PY'
+          from pathlib import Path
+          import zipfile
+          with zipfile.ZipFile('downloads/Idle_or_Dungeoneer_Latest.zip') as z:
+              assert z.read('Idle_or_Dungeoneer/index.html')==Path('index.html').read_bytes()
+          PY
+          NODE_OPTIONS=--max-old-space-size=4096 node tests/shared-sculpture-images.cjs
+          NODE_OPTIONS=--max-old-space-size=4096 node tests/3d-sculpture.cjs
+          node tests/3d-render-budget.cjs
+          node tests/living-atmosphere.cjs
+          node tests/ground-site-frames.cjs
+          node tests/environment-composition.cjs
+          node tests/auto-tactics.cjs
+          npm run check:balance
+      - name: Stage exact reviewed Nightglass release
+        id: publish
+        run: |
+          git add README.md SCULPTURE_ART.md package.json package-lock.json index.html online.html downloads/Idle_or_Dungeoneer_Latest.zip assets/sculpture
+          git add art/armory/{README.md,cartilage_finish.py,anatomy_inventory.py,native/Oathbound-Armory.blend,review-anatomy}
+          git add art/firmament/{README.md,astral_relief_finish.py,review_astral_reliefs.py,export_firmament.py,native/Fractured-Firmament.blend,review-reliefs}
+          git add src/{auto-battle.js,combat-3d.js,combat-environment-3d.js,combat-sculpture.js} tests/auto-tactics.cjs art/review-mobile/nightglass
+          git diff --cached --check
+          git diff --cached --stat
+          python - <<'PY'
+          import os,subprocess
+          paths=subprocess.check_output(['git','diff','--cached','--name-only','-z']).decode().split('\0')
+          for p in filter(None,paths):
+              assert os.path.isfile(p) and os.path.getsize(p)<100_000_000,p
+              assert not any(x in p.lower() for x in ['.env','credential','secret','private','save-export','diagnostic']),p
+          PY
+          git commit -m "Blackglass 12.18.0 Nightglass — anatomical and architectural sculpture, mobile lighting, obstacle routing"
+          sha=$(git rev-parse HEAD)
+          git push origin "$sha:refs/heads/nightglass-release-candidate-${{ github.run_number }}"
+          echo "sha=$sha" >> "$GITHUB_OUTPUT"
+          echo "html_sha=$(sha256sum index.html | cut -d' ' -f1)" >> "$GITHUB_OUTPUT"
+          echo "zip_sha=$(sha256sum downloads/Idle_or_Dungeoneer_Latest.zip | cut -d' ' -f1)" >> "$GITHUB_OUTPUT"
+          echo "online_sha=$(sha256sum online.html | cut -d' ' -f1)" >> "$GITHUB_OUTPUT"
+  browser:
+    needs: build
+    strategy:
+      fail-fast: false
+      max-parallel: 7
+      matrix:
+        test: [3d-sculpture-browser,3d-wardrobe,bestiary-inspection,online-build,atmospheric-volumes,combat-camera,workshop-paths,auto-battle,delve-vows,delve-travel,zone-depths,gestures,presentation,current-experience,offscreen-threats,blade-motion-trails,adventurer-cel,weapon-forms,terrain-patina,hero-grounded-gait,auto-retry-learning,ember-bestiary,adaptive-framing,organic-motion,native-gestures]
+    runs-on: ubuntu-latest
+    timeout-minutes: 16
+    steps:
+      - uses: actions/checkout@v4
+        with: {ref: "${{ needs.build.outputs.sha }}"}
+      - uses: actions/setup-node@v4
+        with: {node-version: '22'}
+      - run: npm ci
+      - run: npx playwright install --with-deps chromium
+      - run: |
+          echo '${{ needs.build.outputs.html_sha }}  index.html' | sha256sum -c -
+          echo '${{ needs.build.outputs.online_sha }}  online.html' | sha256sum -c -
+          echo '${{ needs.build.outputs.zip_sha }}  downloads/Idle_or_Dungeoneer_Latest.zip' | sha256sum -c -
+          export CHROMIUM_PATH="$(node -p "require('playwright').chromium.executablePath()")"
+          mkdir -p test-results
+          ACTOR_REVIEW_DIR=test-results ACTOR_REVIEW_VARIANT=after NODE_OPTIONS=--max-old-space-size=4096 node tests/${{ matrix.test }}.cjs
+      - uses: actions/upload-artifact@v4
+        if: always() && (matrix.test == 'adaptive-framing' || matrix.test == 'ember-bestiary' || matrix.test == '3d-sculpture-browser')
+        with:
+          name: nightglass-${{ matrix.test }}
+          path: test-results/
+          if-no-files-found: ignore
+  ready:
+    needs: [build,browser]
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - run: |
+          echo "The native build, archive equality check and all 25 independently hash-verified browser groups passed."
+          echo "Candidate: ${{ needs.build.outputs.sha }}"
+          echo "Standalone SHA-256: ${{ needs.build.outputs.html_sha }}"
+          echo "Online SHA-256: ${{ needs.build.outputs.online_sha }}"
+          echo "Archive SHA-256: ${{ needs.build.outputs.zip_sha }}"
