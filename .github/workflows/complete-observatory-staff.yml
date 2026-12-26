@@ -1,0 +1,123 @@
+name: Native original fractured observatory staff and fitted metalwork
+on:
+  push:
+    branches: [studio-complete-observatory-staff]
+    paths: ['.github/workflows/complete-observatory-staff.yml']
+permissions:
+  contents: write
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 35
+    outputs:
+      sha: ${{ steps.publish.outputs.sha }}
+      html_sha: ${{ steps.publish.outputs.html_sha }}
+    steps:
+      - uses: actions/checkout@v4
+        with: {fetch-depth: 0}
+      - uses: actions/setup-node@v4
+        with: {node-version: '22'}
+      - uses: actions/setup-python@v5
+        with: {python-version: '3.12'}
+      - name: Install native authoring and renderer dependencies
+        run: |
+          sudo apt-get -o Acquire::Retries=2 -o Acquire::http::Timeout=25 -o Acquire::https::Timeout=25 update -qq
+          sudo apt-get -o Acquire::Retries=2 -o Acquire::http::Timeout=25 -o Acquire::https::Timeout=25 install -y blender python3-numpy
+          python -m pip install numpy Pillow
+          npm ci
+      - name: Review original staff crescent, soulglass, and seated metalwork before and after
+        run: |
+          git checkout --detach a83011153817858fdd9ff2089edeee9e6a2be275
+          git checkout "$GITHUB_SHA" -- art/armory/fractured_staff.py art/armory/fractured_staff_review.py
+          mkdir -p art/armory/review-fractured-staff/{before,after}
+          blender -b art/armory/native/Oathbound-Armory.blend -t 4 --python-exit-code 1 -P art/armory/fractured_staff.py -- /tmp/Anatomy-Refined.blend | tee /tmp/staff.log
+          test -s /tmp/Anatomy-Refined.blend
+          blender -b art/armory/native/Oathbound-Armory.blend -t 4 --python-exit-code 1 -P art/armory/fractured_staff_review.py -- art/armory/review-fractured-staff/before
+          blender -b /tmp/Anatomy-Refined.blend -t 4 --python-exit-code 1 -P art/armory/validate_hand_finish.py
+          blender -b /tmp/Anatomy-Refined.blend -t 4 --python-exit-code 1 -P art/armory/grip_contact_audit.py | tee /tmp/grip.log
+          blender -b /tmp/Anatomy-Refined.blend -t 4 --python-exit-code 1 -P art/armory/fractured_staff_review.py -- art/armory/review-fractured-staff/after
+          python - <<'PY'
+          import json
+          from pathlib import Path
+          a=json.loads(next(l.split('FRACTURED STAFF NATIVE AUDIT ',1)[1] for l in Path('/tmp/staff.log').read_text().splitlines() if 'FRACTURED STAFF NATIVE AUDIT ' in l))
+          assert a['originalTipLengthExact'] and a['originalTopologyUVWeightsExact'] and a['bones']==213 and a['newClosedParts']==12 and a['movedOriginalVertices']>1400 and a['newWidth']>a['oldWidth']*1.22
+          assert len(list(Path('art/armory/review-fractured-staff/before').glob('*.jpg')))==4
+          assert len(list(Path('art/armory/review-fractured-staff/after').glob('*.jpg')))==4
+          Path('art/armory/review-fractured-staff/audit.json').write_text(json.dumps(a,indent=2)+'\n')
+          PY
+      - name: Export actual mobile and inspection meshes and verify retained native rig
+        run: |
+          cp /tmp/Anatomy-Refined.blend art/armory/native/Oathbound-Armory.blend
+          blender -b art/armory/native/Oathbound-Armory.blend -t 4 --python-exit-code 1 -P art/armory/export_armory.py -- /tmp/hero.glb
+          blender -b art/armory/native/Oathbound-Armory.blend -t 4 --python-exit-code 1 -P art/armory/export_armory.py -- /tmp/heroCombat.glb --combat
+          python - <<'PY'
+          import json,struct
+          from pathlib import Path
+          original=json.loads(Path('assets/sculpture/manifest.json').read_text())
+          for k in ('hero','heroCombat'):
+              with open('/tmp/'+k+'.glb','rb') as p:
+                  assert p.read(4)==b'glTF';p.read(8);n=struct.unpack('<I',p.read(4))[0];assert p.read(4)==b'JSON';j=json.loads(p.read(n))
+              clips=sorted(x['name'] for x in j['animations']);assert clips==sorted(original[k]['clips'])
+              triangles=sum(j['accessors'][p['indices']]['count']//3 for m in j['meshes'] for p in m['primitives'] if 'indices' in p)
+              assert original[k]['triangles']-15000<=triangles<=original[k]['triangles']+15000 if k=='hero' else abs(triangles-original[k]['triangles'])<=250,(k,triangles,original[k]['triangles'])
+              hem=[n for n in j['nodes'] if n.get('name','').startswith('cloth.hem.')];assert len(hem)==44,(k,len(hem))
+              waist=[n for n in j['nodes'] if n.get('name','').startswith('cloth.waist.')];assert len(waist)==20,(k,len(waist))
+              face=[n for n in j['nodes'] if n.get('name','').startswith('face.')];assert len(face)==8,(k,len(face))
+              for m in j['meshes']:
+                  for p in m['primitives']:assert 'WEIGHTS_1' not in p['attributes'],(k,m)
+              print('REFINED NATIVE ARMORY',k,len(clips),len(hem),len(face),triangles)
+          PY
+          python scripts/pack-sculpture.py --add hero /tmp/hero.glb heroCombat /tmp/heroCombat.glb
+          python scripts/compact-sculpture.py hero heroCombat
+          python scripts/pack-sculpture-streams.py hero heroCombat
+          python scripts/share-sculpture-images.py
+          python - <<'PY'
+          import json,subprocess
+          from pathlib import Path
+          old=json.loads(subprocess.check_output(['git','show','a83011153817858fdd9ff2089edeee9e6a2be275:assets/sculpture/manifest.json']))
+          new=json.loads(Path('assets/sculpture/manifest.json').read_text())
+          assert set(old)==set(new)
+          for k in old:
+              if k not in ('hero','heroCombat'):assert old[k]['restoredSha256']==new[k]['restoredSha256'],k
+          PY
+          npm run build
+          NODE_OPTIONS=--max-old-space-size=4096 node tests/3d-sculpture.cjs
+          NODE_OPTIONS=--max-old-space-size=4096 node tests/shared-sculpture-images.cjs
+          node tests/3d-render-budget.cjs
+      - name: Stage actual native cathedral forging review
+        id: publish
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add art/armory/native/Oathbound-Armory.blend art/armory/fractured_staff.py art/armory/fractured_staff_review.py art/armory/review-fractured-staff assets/sculpture index.html online.html
+          git diff --cached --check
+          git commit -m "Original fractured-observatory staff crescent, fitted chiseled metal wings, retained grip and prismatic soulglass"
+          sha=$(git rev-parse HEAD)
+          git push origin "$sha:refs/heads/complete-observatory-staff-review-${{ github.run_number }}"
+          echo "sha=$sha" >> "$GITHUB_OUTPUT"
+          echo "html_sha=$(sha256sum index.html | cut -d' ' -f1)" >> "$GITHUB_OUTPUT"
+  browser:
+    needs: build
+    strategy:
+      fail-fast: false
+      matrix:
+        test: [3d-sculpture-browser,3d-wardrobe,adventurer-cel,hero-grounded-gait,blade-motion-trails,online-build]
+    runs-on: ubuntu-latest
+    timeout-minutes: 18
+    steps:
+      - uses: actions/checkout@v4
+        with: {ref: "${{ needs.build.outputs.sha }}"}
+      - uses: actions/setup-node@v4
+        with: {node-version: '22'}
+      - run: npm ci
+      - run: npx playwright install --with-deps chromium
+      - run: |
+          echo '${{ needs.build.outputs.html_sha }}  index.html' | sha256sum -c -
+          export CHROMIUM_PATH="$(node -p "require('playwright').chromium.executablePath()")"
+          mkdir -p test-results
+          NODE_OPTIONS=--max-old-space-size=4096 node tests/${{ matrix.test }}.cjs
+  ready:
+    needs: [build,browser]
+    runs-on: ubuntu-latest
+    steps:
+      - run: echo "Verified native cathedral greatsword candidate ${{ needs.build.outputs.sha }}"
