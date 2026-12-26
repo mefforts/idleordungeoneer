@@ -1,0 +1,136 @@
+name: Blackglass 12.17.1 high-detail tailoring staged release
+on:
+  push:
+    branches: [release-studio-12-17-1]
+    paths: ['.github/workflows/tailoring-release.yml']
+permissions:
+  contents: write
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 35
+    outputs:
+      sha: ${{ steps.publish.outputs.sha }}
+      html_sha: ${{ steps.publish.outputs.html_sha }}
+      zip_sha: ${{ steps.publish.outputs.zip_sha }}
+      online_sha: ${{ steps.publish.outputs.online_sha }}
+    steps:
+      - uses: actions/checkout@v4
+        with: {fetch-depth: 0}
+      - uses: actions/setup-node@v4
+        with: {node-version: '22'}
+      - uses: actions/setup-python@v5
+        with: {python-version: '3.12'}
+      - run: python -m pip install numpy Pillow
+      - name: Integrate the exact independently verified heavy cloak sculpture
+        run: |
+          git checkout --detach 66c1549c75ee2d166072f85ebac66e0c530eabc5
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git checkout "$GITHUB_SHA" -- scripts/merge-reviewed-catalogs.py
+          git checkout ba7a34be7c8d7136de7fc56a4a295051036f1e83 -- art/armory/{hem_refine.py,validate_tailoring.py,native/Oathbound-Armory.blend,review-heavy-hem}
+          python scripts/merge-reviewed-catalogs.py hero=ba7a34be7c8d7136de7fc56a4a295051036f1e83 heroCombat=ba7a34be7c8d7136de7fc56a4a295051036f1e83
+          python - <<'PY'
+          import json,subprocess
+          from pathlib import Path
+          a=json.loads(Path('art/armory/review-heavy-hem/actual-contact-audit.json').read_text())
+          assert a['before']['samples']==a['after']['samples']==121044
+          assert a['before']['inside']==98 and a['before']['deep']==78 and not a['after']['inside'] and not a['after']['deep']
+          manifest=json.loads(Path('assets/sculpture/manifest.json').read_text())
+          old=json.loads(subprocess.check_output(['git','show','66c1549c75ee2d166072f85ebac66e0c530eabc5:assets/sculpture/manifest.json']))
+          assert all(manifest[k]['triangles']==old[k]['triangles'] for k in old)
+          PY
+      - name: Document actual tailoring and preserve simulation rules
+        run: |
+          npm version 12.17.1 --no-git-tag-version --ignore-scripts
+          python - <<'PY'
+          from pathlib import Path
+          p=Path('README.md');s=p.read_text();a='**Current build: 12.17.0 Blackglass — Ember and Iron.**';assert s.count(a)==1
+          s=s.replace(a,'**Current build: 12.17.1 Blackglass — The Woven Oath.**')
+          a='**Ember and Iron:**';assert s.count(a)==1
+          note='**The Woven Oath:** The existing heavy Oathbound and Riftwarden cloaks now have 44 additional articulated tailoring controls, independently fitted to each area of the cloth. The 21 original locomotion, attack, spell, guard and defeat clips remain intact, with the original body and weapon rig unchanged. Across 121,044 sampled native surface/contact checks the prior 98 intersections (78 deep) were reduced to zero detected intersections; this is a sampled result, not a guarantee for every frame or arbitrary pose. The separately fitted trim and embroidery follow the same controls. The mobile and inspection mesh triangle counts are unchanged. Combat and economy rules are unchanged.\n\n'
+          p.write_text(s.replace(a,note+a))
+          p=Path('SCULPTURE_ART.md');p.write_text(p.read_text()+'\n## The Woven Oath\n\nThe native armory now includes an additional 44-bone articulated heavy-cloak lattice (193 bones in total), fitted through all 21 clips without changing the original body and weapon rest or pose matrices. 26,664 actual cloak, border and embroidery vertices were reweighted. The actual native contact audit samples 121,044 points with zero detected armor or body penetrations after refinement, down from 98. See art/armory/review-heavy-hem/actual-contact-audit.json for per-panel methods and results. Both deployed mesh tiers retain their original triangle counts.\n')
+          p=Path('art/armory/README.md');p.write_text(p.read_text()+'\n## The Woven Oath heavy tailoring\n\nThe editable native master includes the fitted heavy-cloak lattice. hem_refine.py builds and validates the 44 additional controls, 35 lower corrective controls and original skin/metal attachment registration. The before-and-after native render set and detailed contact audit are in review-heavy-hem/. The extra bones are exported with the original 21 clips; geometry budgets and simulation remain unchanged.\n')
+          PY
+          npm ci
+      - name: Rebuild exact standalone and online editions and verify the archive
+        run: |
+          npm run build
+          python scripts/package-release.py
+          unzip -t downloads/Idle_or_Dungeoneer_Latest.zip
+          python - <<'PY'
+          from pathlib import Path
+          import zipfile
+          with zipfile.ZipFile('downloads/Idle_or_Dungeoneer_Latest.zip') as z:
+              assert z.read('Idle_or_Dungeoneer/index.html')==Path('index.html').read_bytes()
+          PY
+          NODE_OPTIONS=--max-old-space-size=4096 node tests/shared-sculpture-images.cjs
+          NODE_OPTIONS=--max-old-space-size=4096 node tests/3d-sculpture.cjs
+          node tests/3d-render-budget.cjs
+          node tests/living-atmosphere.cjs
+          node tests/ground-site-frames.cjs
+          node tests/environment-composition.cjs
+          node tests/auto-tactics.cjs
+          npm run check:balance
+      - name: Stage exact reviewed tailoring release
+        id: publish
+        run: |
+          git add README.md SCULPTURE_ART.md package.json package-lock.json index.html online.html downloads/Idle_or_Dungeoneer_Latest.zip scripts/merge-reviewed-catalogs.py assets/sculpture
+          git add art/armory/{README.md,hem_refine.py,validate_tailoring.py,native/Oathbound-Armory.blend,review-heavy-hem}
+          git diff --cached --check
+          git diff --cached --stat
+          python - <<'PY'
+          import os,subprocess
+          paths=subprocess.check_output(['git','diff','--cached','--name-only','-z']).decode().split('\0')
+          for p in filter(None,paths):
+              assert os.path.isfile(p) and os.path.getsize(p)<100_000_000,p
+              assert not any(x in p.lower() for x in ['.env','credential','secret','private','save-export','diagnostic']),p
+          PY
+          git commit -m "Blackglass 12.17.1 The Woven Oath — native heavy cloak contact correction"
+          sha=$(git rev-parse HEAD)
+          git push origin "$sha:refs/heads/woven-oath-candidate-${{ github.run_number }}"
+          echo "sha=$sha" >> "$GITHUB_OUTPUT"
+          echo "html_sha=$(sha256sum index.html | cut -d' ' -f1)" >> "$GITHUB_OUTPUT"
+          echo "zip_sha=$(sha256sum downloads/Idle_or_Dungeoneer_Latest.zip | cut -d' ' -f1)" >> "$GITHUB_OUTPUT"
+          echo "online_sha=$(sha256sum online.html | cut -d' ' -f1)" >> "$GITHUB_OUTPUT"
+  browser:
+    needs: build
+    strategy:
+      fail-fast: false
+      max-parallel: 7
+      matrix:
+        test: [3d-sculpture-browser,3d-wardrobe,bestiary-inspection,online-build,atmospheric-volumes,combat-camera,workshop-paths,auto-battle,delve-vows,delve-travel,zone-depths,gestures,presentation,current-experience,offscreen-threats,blade-motion-trails,adventurer-cel,weapon-forms,terrain-patina,hero-grounded-gait,auto-retry-learning,ember-bestiary,adaptive-framing,organic-motion,native-gestures]
+    runs-on: ubuntu-latest
+    timeout-minutes: 16
+    steps:
+      - uses: actions/checkout@v4
+        with: {ref: "${{ needs.build.outputs.sha }}"}
+      - uses: actions/setup-node@v4
+        with: {node-version: '22'}
+      - run: npm ci
+      - run: npx playwright install --with-deps chromium
+      - run: |
+          echo '${{ needs.build.outputs.html_sha }}  index.html' | sha256sum -c -
+          echo '${{ needs.build.outputs.online_sha }}  online.html' | sha256sum -c -
+          echo '${{ needs.build.outputs.zip_sha }}  downloads/Idle_or_Dungeoneer_Latest.zip' | sha256sum -c -
+          export CHROMIUM_PATH="$(node -p "require('playwright').chromium.executablePath()")"
+          mkdir -p test-results
+          ACTOR_REVIEW_DIR=test-results ACTOR_REVIEW_VARIANT=after NODE_OPTIONS=--max-old-space-size=4096 node tests/${{ matrix.test }}.cjs
+      - uses: actions/upload-artifact@v4
+        if: always() && (matrix.test == 'adaptive-framing' || matrix.test == 'ember-bestiary' || matrix.test == '3d-sculpture-browser')
+        with:
+          name: woven-oath-${{ matrix.test }}
+          path: test-results/
+          if-no-files-found: ignore
+  ready:
+    needs: [build,browser]
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - run: |
+          echo "The native build, archive equality check and all 25 independently hash-verified browser groups passed."
+          echo "Candidate: ${{ needs.build.outputs.sha }}"
+          echo "Standalone SHA-256: ${{ needs.build.outputs.html_sha }}"
+          echo "Online SHA-256: ${{ needs.build.outputs.online_sha }}"
+          echo "Archive SHA-256: ${{ needs.build.outputs.zip_sha }}"
