@@ -6,7 +6,7 @@ function fixture(){
   ready(){return D3_SCULPTURE_ASSETS.heroCombat.state==='ready'&&D3_SCULPTURE_ASSETS.grove.state==='ready'&&D3_SCULPTURE_ASSETS.understory.state==='ready'&&D3_SCULPTURE_FLOORS.groveState==='ready'&&!delve3DFailed&&!delve3D?.sculptureFailed;},
   probe(){
    const d=delve3D,ids=['ancient_oak','twisted_oak'];return ids.map(name=>{
-    const index=D3_SCULPTURE_LANDMARKS[0].indexOf(name),o={index,x:0,y:0,s:1},m=d3SculptureScenery(0,o),u=m.userData,mod=D3_SCULPTURE_ASSETS.grove.modules.get(name),w=Math.max(u.visualWidth,u.visualDepth),height=u.visualHeight*Math.cos(DELVE_3D_ELEVATION);
+    const index=Number(Object.keys(D3_SCULPTURE_LANDMARKS[0]).find(i=>D3_SCULPTURE_LANDMARKS[0][i]===name)),o={index,x:0,y:0,s:1},m=d3SculptureScenery(0,o),u=m.userData,mod=D3_SCULPTURE_ASSETS.grove.modules.get(name),w=Math.max(u.visualWidth,u.visualDepth),height=u.visualHeight*Math.cos(DELVE_3D_ELEVATION);
     const crown={x:w*.34,y:-height*.76-13};let covered=d3SceneryOccludes(m,o,crown,[]);d3FadeScenery(m,covered);
     const crownOnly={covered,mode:u.occlusionMode||'legacy',canopyFaded:(u.faded||[]).filter(q=>q.canopy&&q.o.material===q.fade).length,contoursSolid:(u.faded||[]).filter(q=>!q.canopy&&q.o.material===q.original).length};
     covered=d3SceneryOccludes(m,o,{x:0,y:-height*.30-13},[]);d3FadeScenery(m,covered);
