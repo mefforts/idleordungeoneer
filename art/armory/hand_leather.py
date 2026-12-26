@@ -4,7 +4,17 @@ import os,sys,math,collections
 from mathutils import Vector
 sys.path.insert(0,os.path.dirname(__file__))
 from core import *
-from hand_finish import axes,groups,segment,clamp,DIGITS
+DIGITS=('index','middle','ring','little','thumb')
+def clamp(x,a,b):return min(b,max(a,x))
+def groups(o,v):return {o.vertex_groups[g.group].name:g.weight for g in v.groups if g.weight>.000001}
+def segment(p,a,b):
+ v=b-a;t=clamp((p-a).dot(v)/max(1e-10,v.length_squared),0,1);return a+v*t,t
+def axes(side):
+ wrist=rig.data.bones['hand.'+side].head_local.copy()
+ k=[rig.data.bones[d+'.01.'+side].head_local.copy() for d in DIGITS[:4]]
+ center=sum(k,Vector())/4;forward=center-wrist;forward.y=0
+ L=forward.length;forward.normalize();cross=Vector((forward.z,0,-forward.x))
+ return wrist,center,forward,cross,L
 orig=bpy.data.materials['Oathbound • supple worn black glove']
 leather=orig.copy();leather.name='Oathbound • hand-dyed charcoal glove, polished palms';leather.use_nodes=True
 nt=leather.node_tree;bs=nt.nodes.get('Principled BSDF')
