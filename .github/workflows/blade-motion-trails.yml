@@ -1,0 +1,42 @@
+name: Native posed weapon motion ribbon review
+on:
+  push:
+    branches: [experiment-blade-motion-trails]
+    paths: ['.github/workflows/blade-motion-trails.yml']
+permissions:
+  contents: write
+jobs:
+  review:
+    runs-on: ubuntu-latest
+    timeout-minutes: 16
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: {node-version: '22'}
+      - run: npm ci
+      - run: npx playwright install --with-deps chromium
+      - run: |
+          npm run build
+          export CHROMIUM_PATH="$(node -p "require('playwright').chromium.executablePath()")"
+          NODE_OPTIONS=--max-old-space-size=4096 node tests/blade-motion-trails.cjs
+      - run: |
+          python -m pip install Pillow
+          mkdir -p art/studio-blade-review
+          python - <<'PY'
+          from PIL import Image,ImageDraw
+          from pathlib import Path
+          out=Path('art/studio-blade-review')
+          for s in ('sword','shield','greatsword','polearm'):
+              sheet=Image.new('RGB',(680,460),'#151719');draw=ImageDraw.Draw(sheet)
+              for i,v in enumerate(('before','after')):
+                  p=Path('test-results')/f'blade-{s}-{v}.png'
+                  im=Image.open(p).convert('RGB');im.save(out/(p.stem+'.jpg'),quality=90)
+                  w,h=im.size;crop=im.crop((int(w*.17),int(h*.22),int(w*.83),int(h*.70)));crop.thumbnail((324,420));crop=crop.resize((int(crop.width*1.15),int(crop.height*1.15)));crop.thumbnail((324,420))
+                  sheet.paste(crop,(i*340+(340-crop.width)//2,28));draw.text((i*340+10,8),v.upper()+' • '+s,fill='#f3e7ce')
+              sheet.save(out/f'blade-{s}-comparison.jpg',quality=91)
+          PY
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add art/studio-blade-review/*.jpg
+          git commit -m "Actual native skinned melee weapon motion trail review"
+          git push origin HEAD:refs/heads/blade-motion-trails-review-1
