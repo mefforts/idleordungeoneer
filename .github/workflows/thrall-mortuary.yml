@@ -1,4 +1,4 @@
-name: Native Bone Thrall mortuary anatomy and original animated cloth review
+name: Native Bone Thrall mortuary anatomy and original animated cloth review 2
 on:
   push:
     branches: [studio-thrall-mortuary]
