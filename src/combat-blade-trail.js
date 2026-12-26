@@ -46,7 +46,7 @@ function d3ClearBladeTrail(d){
 function d3ActualBladeTip(root,style){
  const u=root.userData,weapon=D3_BLADE_TRAIL_STYLE[style];
  if(!weapon||!u?.rig||u.sculpture!=='hero')return null;
- const bone=u.rig.getObjectByName('weapon.R');
+ let bone=u.rig.getObjectByName('weapon.R');if(!bone)u.rig.traverse(o=>{if(o.isBone&&o.name.replace(/[^a-z]/gi,'').toLowerCase()==='weaponr')bone=o;});
  if(!bone?.isBone)return null;
  root.updateMatrixWorld(true);
  const grip=bone.getWorldPosition(new THREE.Vector3()),axis=bone.localToWorld(new THREE.Vector3(0,1,0)).sub(grip).normalize(),v=new THREE.Vector3(),seen=new Set();let best=null;
