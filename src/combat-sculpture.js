@@ -397,6 +397,42 @@ function d3FacePose(g,t,effort=0,wince=0,still=false,dead=false){
   move('mouth',-effort*.0015+wince*(side==='L'?-.001:.003),wince*.001);
  }
 }
+// Forward travel measured from exported GLTF foot-bone matrices at 49
+// evenly spaced samples, including the exporter's leading duplicate frame. Invert planted-foot travel instead
+// of playing a time-driven loop; the naturally eased foot stays on the ground.
+const D3_HERO_STEP_TRAVEL={"forward":[[0,0,0.000715,0.009772,0.021225,0.044678,0.073261,0.116303,0.163508,0.218967,0.276827,0.338338,0.402568,0.470068,0.536898,0.604027,0.668598,0.732193,0.788685,0.842592,0.886305,0.927311,0.956318,0.982961,0.992127,1],[0,0.009489,0.020677,0.043513,0.070937,0.11414,0.160984,0.216505,0.274128,0.335658,0.399632,0.467194,0.534075,0.601223,0.665965,0.729518,0.786448,0.840397,0.884784,0.925986,0.955076,0.981169,0.991408,1]],"advance":[[0,0,0.001239,0.017017,0.033302,0.050033,0.074779,0.124065,0.173492,0.22274,0.27829,0.343533,0.40816,0.471925,0.535483,0.600202,0.66569,0.731702,0.784194,0.831677,0.879249,0.926707,0.94857,0.966535,0.98398,1],[0,0.015678,0.031872,0.04852,0.071956,0.12135,0.170893,0.220265,0.275232,0.340512,0.405186,0.469007,0.532542,0.597242,0.662718,0.728731,0.782068,0.829664,0.877361,0.92495,0.947931,0.965837,0.983227,1]]};
+const D3_HERO_STRIDE=1.159;
+function d3HeroTravelPhase(travel,table){
+ const cycle=travel-Math.floor(travel),half=Math.floor(cycle*2),p=cycle*2-half,q=table[half],offset=half?25:0;
+ if(p<.0000001)return offset/48;
+ let i=1;while(i<q.length-1&&p>q[i])i++;
+ const f=(p-q[i-1])/Math.max(.000001,q[i]-q[i-1]);
+ return (offset+i-1+f)/48;
+}
+function d3HeroGroundedGait(g,e,t,hold,yaw,clip){
+ const u=g.userData,old=u.heroGait,dt=old?t-old.time:0;
+ const stride=D3_HERO_STRIDE* Math.abs(g.scale.x*u.rig.scale.x);
+ const table=clip==='forward'?D3_HERO_STEP_TRAVEL.forward:D3_HERO_STEP_TRAVEL.advance;
+ const duration=u.clips.get(clip)?.getClip().duration||1;
+ const dx=old?e.x-old.x:0,dz=old?(e.y-old.y)*DELVE_3D_Z:0,dist=Math.hypot(dx,dz);
+ if(!old||hold||dt<0||dt>=.4||!Number.isFinite(dist)||dist>Math.max(60,dt*500)){
+  u.heroGait={x:e.x,y:e.y,time:t,travel:old?.travel||0,phase:d3HeroTravelPhase(old?.travel||0,table)*duration,moving:false,speed:0};
+  return u.heroGait;
+ }
+ if(dt===0)return old;
+ const raw=dist/dt;
+ old.time=t;old.x=e.x;old.y=e.y;old.speed+=(raw-old.speed)*(1-Math.exp(-dt*19));
+ old.moving=raw>2||old.speed>7;
+ if(dist>.0001){
+  // Backpedalling plays the same planted-foot curve backwards. When aiming
+  // across the direction of travel, short steps retain the upper-body aim.
+  const projected=dx*Math.sin(yaw)+dz*Math.cos(yaw);
+  const signed=projected<0?-dist:dist;
+  old.travel+=signed/Math.max(.001,stride);
+ }
+ old.phase=d3HeroTravelPhase(old.travel,table)*duration;
+ return old;
+}
 /* Motion presentation uses actual world displacement, not a free-running
    walk cycle. This state belongs to the render-only clone, never to a save,
    encounter, attack timer, hitbox or movement controller. */
@@ -453,7 +489,9 @@ function d3SculpturePosition(g,e,isPlayer){
   const aimed=attack&&Number.isFinite(e.attackAimAngle)?e.attackAimAngle:e.aimTarget||attack?e.aimAngle:move?Math.atan2(e.vy,e.vx):e.facing<0?Math.PI:0;
   const aim=dash&&Math.hypot(e.dashDX||0,e.dashDY||0)>.001?Math.atan2(e.dashDY,e.dashDX):aimed;
   const rest=!e.aimTarget&&!attack&&!dash&&!move&&!dead;
-  body.rotation.y=rest?(e.facing<0?-.90:.90):Math.atan2(Math.cos(aim),Math.sin(aim));
+  body.rotation.y=rest?(e.facing<0?-.90:.90):Math.atan2(Math.cos(aim),Math.sin(aim)*DELVE_3D_Z);
+  const paused=game.menuPaused||game.manualPaused||game.status!=='running',walk=d3HeroMotion(g,data.weaponType,1);
+  const gait=d3HeroGroundedGait(g,e,t,still||paused||dead||dash||attack,body.rotation.y,walk);
   const pose=(name,phase,loop=true,duration=.14)=>{
    if(still||game.menuPaused||game.manualPaused||game.status!=='running')d3SculpturePose(g,name,phase,loop);
    else d3SculptureMotion(g,name,phase,loop,t,duration);
@@ -462,7 +500,8 @@ function d3SculpturePosition(g,e,isPlayer){
   else if(e.hp<=0||game.status==='dead')pose('collapse',.99,false,.08);
   else if(e.dashTime>0)pose('sidestep',t*1.8,true,.075);
   else if(e.attackPose>0)pose(d3HeroMotion(g,data.weaponType,2),1-clamp(e.attackPose/.38,0,1),false,.075);
-  else if(move)pose(d3HeroMotion(g,data.weaponType,1),t*1.25,true,.14);
+  else if(paused&&move)pose(walk,gait.phase,true,.14);
+  else if(gait.moving)pose(walk,gait.phase,true,.12);
   else pose(d3HeroMotion(g,data.weaponType,0),t,true,.16);
   const effort=still?0:Math.max(e.attackPose>0?.85:0,e.dashTime>0?.55:0),wince=still?0:Math.min(.55,(e.invuln||0)*.9);
   d3FacePose(g,t,effort,wince,still,e.hp<=0||game.status==='dead');

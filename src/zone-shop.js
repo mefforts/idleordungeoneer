@@ -71,13 +71,13 @@ function waveSwiftFactor(){return 1+.02*waveRank('swift');}
 function waveCritChance(){return BALANCE_CONFIG.equipment.baseCriticalChance+.015*waveRank('crit');}
 function waveVitality(){return 5*waveRank('vitality');}
 function zoneCombatProfile(id=data.weaponType,options={}){
- const index=options.zone??zoneNumber(),ranks=options.ranks||dungeonShopFor(index).ranks,style=styleForWeapon(id),w=WEAPON_TYPES[id],s=data.styles[style],stats=styleStats(style),rank=options.rank??s.weapon,speed=options.speed??stats.speedPercent,percent=options.percent??stats.damagePercent;
- const gearDamage=weaponDamageBase(id,rank)*w.power*(1+percent/100),gearCooldown=w.cooldown/(1+speed/100),gear=gearDamage/gearCooldown*(1+BALANCE_CONFIG.equipment.baseCriticalChance),crit=BALANCE_CONFIG.equipment.baseCriticalChance,extra=effectiveDungeonRank('multishot',style,ranks),raw=gear*(1+.15*extra),budget=Math.max(shopBudget(index),TIER_LIMITS[styleTier(style)].dps),dps=raw<=budget?raw:budget+(raw-budget)*.25,factor=raw?dps/raw:1;
+ const index=options.zone??zoneNumber(),ranks=options.ranks||dungeonShopFor(index).ranks,style=styleForWeapon(id),w=WEAPON_TYPES[id],s=data.styles[style],stats=styleStats(style),rank=options.rank??s.weapon,speed=options.speed??stats.speedPercent,percent=options.percent??stats.damagePercent,form=weaponForm(id);
+ const gearDamage=weaponDamageBase(id,rank)*w.power*(1+percent/100)*form.damage,gearCooldown=w.cooldown/(1+speed/100)*form.interval,gear=gearDamage/gearCooldown*(1+BALANCE_CONFIG.equipment.baseCriticalChance),crit=BALANCE_CONFIG.equipment.baseCriticalChance,extra=effectiveDungeonRank('multishot',style,ranks),raw=gear*(1+.15*extra),budget=Math.max(shopBudget(index),TIER_LIMITS[styleTier(style)].dps),dps=raw<=budget?raw:budget+(raw-budget)*.25,factor=raw?dps/raw:1;
  return {dps,raw,core:gear,gear,training:0,budget,crit,extra,cooldown:gearCooldown,damage:gearDamage*factor,softFactor:factor};
 }
 function weaponReach(id=data.weaponType){
  const style=styleForWeapon(id),stats=styleStats(style),weapon=WEAPON_TYPES[id];
- return weapon.reach*(1+stats.reachPercent/100)*(style==='melee'?1+.12*dungeonRank('technique'):1)*eliteBoonValue('range');
+ return weapon.reach*(1+stats.reachPercent/100)*(style==='melee'?1+.12*dungeonRank('technique'):1)*eliteBoonValue('range')*weaponForm(id).reach;
 }
 function weaponAttackInterval(id=data.weaponType){return zoneCombatProfile(id).cooldown/eliteBoonValue('attackSpeed');}
 function weaponHitDamage(base,id=data.weaponType){

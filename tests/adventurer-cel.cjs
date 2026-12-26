@@ -25,7 +25,7 @@ function fixture(){
    const sample=(name,fields)=>{Object.assign(p,{vx:0,vy:0,dashTime:0,attackPose:0,attackAimAngle:undefined,aimTarget:null,aimAngle:0,facing:1,hp:100},fields);d3SculpturePosition(root,p,true);result[name]=root.userData.body.rotation.y;};
    sample('restRight',{});sample('restLeft',{facing:-1});sample('moveNorth',{vx:0,vy:-10});sample('moveEast',{vx:10,vy:0});
    sample('aim',{aimTarget:{},aimAngle:-.7});sample('strikeAfterClear',{attackPose:.24,attackAimAngle:1.12,aimAngle:0});sample('dash',{dashTime:.1,dashDX:-.6,dashDY:.8,aimTarget:{},aimAngle:0});
-   Object.assign(p,original);d3SculpturePosition(root,p,true);draw();return result;
+   Object.assign(p,original);d3SculpturePosition(root,p,true);draw();result.projectionZ=DELVE_3D_Z;return result;
   },
   facingFront(){delve3D.player.userData.body.rotation.y=.48;draw();},
   subjectCount(){const m=new Set();delve3D.player.traverse(o=>{if(o.isMesh&&visible(o)&&o.material?.userData?.actorSubject&&o.material.isMeshStandardMaterial)m.add(o.material.uuid);});return m.size;},
@@ -42,7 +42,7 @@ function fixture(){
  for(const [kind,kit,label] of [[1,false,'foundry'],[2,true,'crypt'],[0,false,'grove']]){
    await call('set',kind,kit);await p.waitForFunction(()=>__actorAudit.ready(),null,{timeout:120000});await p.waitForTimeout(1500);
    const stats=await call('freeze');assert.equal(stats.geometry,'combat');assert(stats.mats.filter(m=>m.type!=='MeshBasicMaterial').every(m=>m.opacity===1&&!m.transparent&&m.depthWrite));
-   if(variant!=='before'){const a=await call('bearing'),near=(x,y)=>assert(Math.abs(x-y)<.00001,JSON.stringify(a));near(a.restRight,.9);near(a.restLeft,-.9);near(a.moveNorth,Math.PI);near(a.moveEast,Math.PI/2);near(a.aim,Math.atan2(Math.cos(-.7),Math.sin(-.7)));near(a.strikeAfterClear,Math.PI/2-1.12);near(a.dash,Math.atan2(-.6,.8));console.log('ACTUAL PLAYER BEARINGS',JSON.stringify(a));} const subject=await call('subjectCount');assert(variant==='before'?subject===0:subject>20);console.log('HERO CEL',variant,label,'subject materials',subject);
+   if(variant!=='before'){const a=await call('bearing'),near=(x,y)=>assert(Math.abs(x-y)<.00001,JSON.stringify(a));near(a.restRight,.9);near(a.restLeft,-.9);near(a.moveNorth,Math.PI);near(a.moveEast,Math.PI/2);const z=a.projectionZ;near(a.aim,Math.atan2(Math.cos(-.7),Math.sin(-.7)*z));near(a.strikeAfterClear,Math.atan2(Math.cos(1.12),Math.sin(1.12)*z));near(a.dash,Math.atan2(-.6,.8*z));console.log('ACTUAL PLAYER BEARINGS',JSON.stringify(a));} const subject=await call('subjectCount');assert(variant==='before'?subject===0:subject>20);console.log('HERO CEL',variant,label,'subject materials',subject);
    await p.screenshot({path:process.env.ACTOR_REVIEW_DIR+'/'+variant+'-'+label+'-profile.png'});
    await call('facingFront');await p.waitForTimeout(180);await p.screenshot({path:process.env.ACTOR_REVIEW_DIR+'/'+variant+'-'+label+'-front.png'});
    await call('noPlayer');await p.screenshot({path:process.env.ACTOR_REVIEW_DIR+'/'+variant+'-'+label+'-empty.png'});

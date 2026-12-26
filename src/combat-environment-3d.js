@@ -262,11 +262,29 @@ vec4 cryptWeights(){
  float trim=(1.0-smoothstep(9.0,13.0,abs(lane-111.0)))*(cryptStage<1.5?.35:cryptStage<2.5?.82:.96)*(1.0-age*.24);
  return siteSurface(p,2.0,cryptStage,vec4((1.0-trim)*(1.0-rubble)*(1.0-alternate),(1.0-trim)*(1.0-rubble)*alternate,(1.0-trim)*rubble,trim));
 }
-vec2 cryptTrimUV(){
+// The inlay artwork follows the actual rotated chapel district, including
+// its tangent-space relief. Outside the district, the older main nave persists.
+vec4 cryptTrimFrame(){
  vec2 p=vTerrainWorld*vec2(1.0,${1/DELVE_3D_Z});
  float lane=abs(mod(p.x+240.0,480.0)-240.0);
- return vec2(p.y*.007,clamp((lane-111.0)/26.0+.5,0.002,.998));
+ vec4 result=vec4(p.y*.007,clamp((lane-111.0)/26.0+.5,0.002,.998),1.,0.);
+ float best=(1.-smoothstep(9.,13.,abs(lane-111.)))*(cryptStage<1.5?.35:cryptStage<2.5?.82:.96);
+ for(int i=0;i<4;i++){
+  if(float(i)>=siteCount)break;
+  vec4 f=siteFrames[i];vec2 d=p-f.xy;
+  if(abs(d.x)>340.||abs(d.y)>340.)continue;
+  vec2 q=vec2(dot(d,f.zw),dot(d,vec2(-f.w,f.z)));
+  float area=1.-smoothstep(.70,1.,max(abs(q.x)/225.,abs(q.y)/274.));
+  float edge=abs(abs(q.x)-107.);
+  float local=area*(1.-smoothstep(3.,10.,edge))*(cryptStage<1.5?.40:.77)*.94;
+  if(local>best&&local>.018){
+   result=vec4(q.y*.007,clamp((abs(q.x)-107.)/20.+.5,.002,.998),f.zw);
+   best=local;
+  }
+ }
+ return result;
 }
+vec2 cryptTrimUV(){return cryptTrimFrame().xy;}
 vec3 cryptPaint(vec3 base,vec2 q,vec4 w){
  vec3 c=base*w.x;
  if(w.y>.001)c+=texture2D(groveStone,q*.98+vec2(.17,.22)).rgb*w.y;
@@ -278,7 +296,9 @@ vec3 cryptRelief(vec3 base,vec2 q,vec4 w){
  vec3 n=base*w.x;
  if(w.y>.001)n+=(texture2D(groveStoneNormal,q*.98+vec2(.17,.22)).xyz*2.0-1.0)*w.y;
  if(w.z>.001)n+=(texture2D(groveMossNormal,q*1.48+vec2(.28,.4)).xyz*2.0-1.0)*w.z;
- if(w.w>.001){vec3 trim=texture2D(groveLeafNormal,cryptTrimUV()).xyz*2.0-1.0;n+=vec3(trim.y,-trim.x,trim.z)*w.w;}
+ if(w.w>.001){vec4 f=cryptTrimFrame();vec3 trim=texture2D(groveLeafNormal,f.xy).xyz*2.0-1.0;
+  vec2 tangent=normalize(vec2(-f.w,f.z*${DELVE_3D_Z})),side=normalize(vec2(f.z,f.w*${DELVE_3D_Z}));
+  n+=vec3(trim.y*side-trim.x*tangent,trim.z)*w.w;}
  return normalize(n);
 }
 vec4 foundryWeights(){
@@ -301,6 +321,30 @@ vec4 riftWeights(){
  float paved=gallery*(riftStage<1.5?.31:riftStage<2.5?.82:.95)*(1.-age*.19);
  return siteSurface(p,3.0,riftStage,vec4((1.-inlay)*(1.-shards)*(1.-paved),(1.-inlay)*(1.-shards)*paved,(1.-inlay)*shards,inlay));
 }
+// Broad hand-painted age is world-locked, never a screen overlay.
+// Two warped irregular scales break the repeated native material without
+// new textures, geometry, draw calls or bright mechanic-shaped marks.
+float bgPigmentHash(vec2 p){p=fract(p*vec2(.1031,.11369));p+=dot(p,p.yx+19.19);return fract((p.x+p.y)*p.x);}
+float bgPigmentNoise(vec2 p){
+ vec2 i=floor(p),f=fract(p);vec2 u=f*f*(3.-2.*f);
+ return mix(mix(bgPigmentHash(i),bgPigmentHash(i+vec2(1.,0.)),u.x),mix(bgPigmentHash(i+vec2(0.,1.)),bgPigmentHash(i+vec2(1.,1.)),u.x),u.y);
+}
+vec3 bgTerrainPatina(vec2 w){
+ vec2 p=w*vec2(1.,${1/DELVE_3D_Z});
+ vec2 q=vec2(dot(p,vec2(.84,.54)),dot(p,vec2(-.54,.84)));
+ float a=bgPigmentNoise(q*.0039+vec2(2.4,8.1));
+ float b=bgPigmentNoise(q*.0107+vec2(a*2.1,a*.9));
+ float pith=bgPigmentNoise(q*.027+vec2(b*1.5,-a*2.));
+ float wear=smoothstep(.19,.78,.56*a+.34*b+.10*pith);
+ float mineral=smoothstep(.22,.76,.65*b+.35*pith);
+ vec3 cool,old;
+ if(groveStage>0.){cool=vec3(.69,.84,.85);old=vec3(1.20,1.12,.86);}
+ else if(foundryStage>0.){cool=vec3(.75,.78,.94);old=vec3(1.22,1.07,.83);}
+ else if(cryptStage>0.){cool=vec3(.70,.82,.96);old=vec3(1.15,1.07,.86);}
+ else{cool=vec3(.66,.82,.98);old=vec3(1.12,1.07,1.04);}
+ vec3 pigment=mix(cool,old,wear);
+ return pigment*mix(.91,1.06,mineral);
+}
 ${d3CoherentLightGLSL()}
 `+shader.fragmentShader;
   shader.fragmentShader=shader.fragmentShader.replace('#include <map_fragment>',`#ifdef USE_MAP
@@ -310,6 +354,7 @@ if(groveStage>0.0){
  vec4 surface=woodlandWeights();sampledDiffuseColor.rgb=terrainPaint(sampledDiffuseColor.rgb,amberwoodUV,surface);
  sampledDiffuseColor.rgb*=bgWorldLight(vTerrainWorld,groveStage,foundryStage,cryptStage,riftStage);
 }else if(cryptStage>0.0){sampledDiffuseColor.rgb=cryptPaint(sampledDiffuseColor.rgb,amberwoodUV,cryptWeights())*bgWorldLight(vTerrainWorld,groveStage,foundryStage,cryptStage,riftStage);}else if(foundryStage>0.0){sampledDiffuseColor.rgb=terrainPaint(sampledDiffuseColor.rgb,amberwoodUV,foundryWeights())*bgWorldLight(vTerrainWorld,groveStage,foundryStage,cryptStage,riftStage);}else if(riftStage>0.0){sampledDiffuseColor.rgb=terrainPaint(sampledDiffuseColor.rgb,amberwoodUV,riftWeights())*bgWorldLight(vTerrainWorld,groveStage,foundryStage,cryptStage,riftStage);}
+if(groveStage+foundryStage+cryptStage+riftStage>0.)sampledDiffuseColor.rgb*=bgTerrainPatina(vTerrainWorld);
 diffuseColor*=sampledDiffuseColor;
 #endif`);
   shader.fragmentShader=shader.fragmentShader.replace('#include <normal_fragment_maps>',THREE.ShaderChunk.normal_fragment_maps.replace('vec3 mapN = texture2D( normalMap, vNormalMapUv ).xyz * 2.0 - 1.0;','vec2 amberwoodNormalUV=groveStage>0.0?groveUV(vNormalMapUv):vNormalMapUv;vec3 mapN=texture2D(normalMap,amberwoodNormalUV).xyz*2.0-1.0;').replace('mapN.xy *= normalScale;','if(groveStage>0.0){mapN=terrainRelief(mapN,amberwoodNormalUV,woodlandWeights());}else if(cryptStage>0.0){mapN=cryptRelief(mapN,amberwoodNormalUV,cryptWeights());}else if(foundryStage>0.0){mapN=terrainRelief(mapN,amberwoodNormalUV,foundryWeights());}else if(riftStage>0.0){mapN=terrainRelief(mapN,amberwoodNormalUV,riftWeights());}\nmapN.xy *= normalScale;'));

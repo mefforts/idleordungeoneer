@@ -33,7 +33,7 @@ html.game-loading #app{visibility:hidden!important}
   <meta name="theme-color" content="#29251f" />
   <meta name="description" content="Idle or Dungeoneer: a survival dungeon and idle crafting RPG." />
   <title>Idle or Dungeoneer — Living Skills</title>
-<meta name="idle-dungeoneer-build" content="12.16.8">
+<meta name="idle-dungeoneer-build" content="12.16.9">
 <script id="combatThreeLibrary">/*
 The MIT License
 
@@ -7954,6 +7954,7 @@ body.blessing-choices-open .elite-reward-choices{gap:9px}body.blessing-choices-o
 .workshop-path-options button[aria-pressed=true] em{color:#bfead7}
 .workshop-path-options button:disabled:not([aria-pressed=true]){opacity:.55}
 
+.weapon-form-panel{padding:10px 0 8px}.weapon-form-panel details{border:1px solid #b7a17b44;border-radius:8px;background:linear-gradient(150deg,#242422,#1a2025);padding:8px 10px}.weapon-form-panel summary{display:flex;min-height:42px;align-items:center;justify-content:space-between;gap:8px;color:#e6d4aa;font-weight:700;cursor:pointer;list-style:none}.weapon-form-panel summary:after{content:'⌄';color:#9f9a8c}.weapon-form-panel details[open] summary:after{content:'⌃'}.weapon-form-panel summary small{margin-left:auto;color:#b9ad91;font-size:12px}.weapon-form-note{margin:6px 0 10px;color:#c8c5ba;font-size:12px;line-height:1.45}.weapon-form-list{display:grid;gap:7px}.weapon-form-list button{text-align:left;display:flex;flex-direction:column;gap:4px;padding:10px;border:1px solid #b7a17b3b;border-radius:6px;background:#222b31;color:#e7dcc5;min-height:64px;white-space:normal;line-height:1.3}.weapon-form-list button strong{font-size:14px}.weapon-form-list button span{font-size:12px;color:#c9c6bd}.weapon-form-list button small{font-size:11px;color:#d6bd82;font-weight:600}.weapon-form-list button[aria-pressed=true]{border-color:#ceaf76;background:#3d3424;box-shadow:inset 3px 0 #d5bb83}.weapon-form-list button:disabled{opacity:.75;cursor:default}.weapon-form-list button:focus-visible{outline:2px solid #e7c785;outline-offset:2px}
 /* Compact, reachable controls. The HUD never obstructs the arena center. */
 .auto-battle-controls{position:absolute;z-index:21;left:50%;transform:translateX(-50%);bottom:max(19px,env(safe-area-inset-bottom));display:flex;align-items:center;gap:9px;padding:5px;border:1px solid #bca57c83;border-radius:13px;background:linear-gradient(150deg,#232c2bef,#111819f5);box-shadow:0 6px 20px #0009,0 0 0 1px #0006;color:#f1e7d0;max-width:calc(100% - 120px);font:500 12px/1.15 system-ui;pointer-events:auto}
 .auto-battle-controls button{border:1px solid #7e71635c;background:#282e2c;color:#eae2ce;border-radius:8px;min-height:44px;min-width:44px;cursor:pointer;touch-action:manipulation}
@@ -8887,6 +8888,17 @@ const WEAPON_BASE_NAMES={sword:'Arming Sword',shield:'Sword & Shield',polearm:'H
 
 let equipmentInstalled=false,equipmentImages=null;
 
+const FORM_BASE=Object.freeze({name:'Standard',damage:1,interval:1,reach:1,cone:1,hits:0,detail:'Original weapon balance.'});
+
+const WEAPON_FORMS=Object.freeze({
+ sword:{lunge:{name:'Duelist',damage:1.08,interval:1.08,reach:1.22,cone:.64,hits:0,detail:'Long, narrow single-target cuts.'},sweep:{name:'Whirl',damage:.84,interval:.88,reach:.92,cone:1.35,hits:1,detail:'Shorter sweeping cuts strike an extra foe.'}},
+ shield:{pike:{name:'Vanguard',damage:1.10,interval:1.10,reach:1.17,cone:.74,hits:0,detail:'Measure the distance and strike through a narrow opening.'},brace:{name:'Close Guard',damage:.85,interval:.85,reach:.88,cone:1.20,hits:0,detail:'Quick close-range ripostes; same block chance.'}},
+ greatsword:{execution:{name:'Executioner',damage:1.20,interval:1.20,reach:1.08,cone:.65,hits:-2,detail:'Deliberate crushing blows into a smaller group.'},harvest:{name:'Harvest',damage:.88,interval:.94,reach:.94,cone:1.14,hits:1,detail:'Wider, shorter arcs cut through larger packs.'}},
+ polearm:{thrust:{name:'Impaler',damage:1.12,interval:1.12,reach:1.25,cone:.55,hits:-1,detail:'A precise long thrust into a narrow line.'},reap:{name:'Reaper',damage:.88,interval:.93,reach:.90,cone:1.40,hits:1,detail:'Shorten your reach to sweep an extra enemy.'}},
+ bow:{longshot:{name:'Longshot',damage:1.24,interval:1.24,reach:1.22,cone:1,hits:0,detail:'Measured heavy arrows, more damage per arrow.'},quickdraw:{name:'Quickdraw',damage:.80,interval:.80,reach:.88,cone:1,hits:0,detail:'Rapid short-range shots consume arrows faster.'}},
+ staff:{focus:{name:'Channeler',damage:1.25,interval:1.25,reach:1.14,cone:1,hits:0,detail:'Concentrated bolts deliver more damage per rune.'},weave:{name:'Weaver',damage:.80,interval:.80,reach:.90,cone:1,hits:0,detail:'Rapid shorter-range casts consume runes faster.'}}
+});
+
 const DELVE_GOLD=BALANCE_CONFIG.rewards.gold;
 
 const DUNGEON_THEMES=[
@@ -9406,6 +9418,10 @@ const D3_HERO_WEAPON_CLIPS={
  shield:['shield stance','shield advance','shield riposte'],sword:['drawn weapon','forward','crescent slash']
 };
 
+const D3_HERO_STEP_TRAVEL={"forward":[[0,0,0.000715,0.009772,0.021225,0.044678,0.073261,0.116303,0.163508,0.218967,0.276827,0.338338,0.402568,0.470068,0.536898,0.604027,0.668598,0.732193,0.788685,0.842592,0.886305,0.927311,0.956318,0.982961,0.992127,1],[0,0.009489,0.020677,0.043513,0.070937,0.11414,0.160984,0.216505,0.274128,0.335658,0.399632,0.467194,0.534075,0.601223,0.665965,0.729518,0.786448,0.840397,0.884784,0.925986,0.955076,0.981169,0.991408,1]],"advance":[[0,0,0.001239,0.017017,0.033302,0.050033,0.074779,0.124065,0.173492,0.22274,0.27829,0.343533,0.40816,0.471925,0.535483,0.600202,0.66569,0.731702,0.784194,0.831677,0.879249,0.926707,0.94857,0.966535,0.98398,1],[0,0.015678,0.031872,0.04852,0.071956,0.12135,0.170893,0.220265,0.275232,0.340512,0.405186,0.469007,0.532542,0.597242,0.662718,0.728731,0.782068,0.829664,0.877361,0.92495,0.947931,0.965837,0.983227,1]]};
+
+const D3_HERO_STRIDE=1.159;
+
 const D3_UNDERSTORY=['fern_patch','fungal_patch','mossy_shards','exposed_roots','fallen_bark','ruined_fragment'];
 
 const D3_UNDERSTORY_SIZES=[[53,23,45],[30,19,26],[26,8,17],[41,8,29],[36,7,18],[30,8,22]];
@@ -9630,7 +9646,7 @@ function normalizeProgression(){
   data.skillsNudgeSeen=!!data.skillsNudgeSeen||data.unlockedWeapons?.length>1;
   data.idleNoticeSlots=Math.min(2,finiteRank(data.idleNoticeSlots));data.idleFirstAssigned=!!data.idleFirstAssigned||data.idleJobs?.some(Boolean)||false;
   if(data.idleJobs?.filter(Boolean).length>=idleSlotsUnlocked()&&idleSlotsUnlocked()>0)data.idleNoticeSlots=idleSlotsUnlocked();
-  data.progressionVersion=5;normalizeArtisanProgression();normalizeSkillXpCurve();normalizeWorkshopPaths();normalizeSkillingBuffs();normalizeArenaData();normalizeMonsterLoot();normalizeEquipment();normalizeTierProgression();normalizePreparationEconomy();normalizeDungeoneering();normalizeZoneShopProgression();normalizeFirstWeaponHint();normalizeAmmunition();normalizeMasteryMilestones();normalizeRareEliteProgression();normalizeAutoBattle();projectCombatStyle();
+  data.progressionVersion=5;normalizeArtisanProgression();normalizeSkillXpCurve();normalizeWorkshopPaths();normalizeSkillingBuffs();normalizeArenaData();normalizeMonsterLoot();normalizeEquipment();normalizeWeaponForms();normalizeTierProgression();normalizePreparationEconomy();normalizeDungeoneering();normalizeZoneShopProgression();normalizeFirstWeaponHint();normalizeAmmunition();normalizeMasteryMilestones();normalizeRareEliteProgression();normalizeAutoBattle();projectCombatStyle();
 }
 
 function stationRank(group){return data.stationLevels?.[group]||0;}
@@ -9747,7 +9763,7 @@ function refreshSystemsUI(){
   const style=combatStyle(),stats=styleStats();$('weaponEffect').textContent=Math.round(attackDamage())+' '+STYLE_DEFS[style].name+' damage · '+Math.round(attackReach())+' reach';
   $('armorName').textContent=STYLE_DEFS[style].armor+' +'+data.armor;$('armorEffect').textContent=maxHp()+' health · '+style+' armor';$('avatarArmorText').textContent=data.armor?STYLE_DEFS[style].armor+' +'+data.armor:'Your chosen tunic';
   $('fireStat').textContent=(1/attackCooldown()).toFixed(2)+'/s';$('speedStat').textContent=Math.round((1+trinketBonus('speed'))*(1+stats.movePercent/100)*waveSwiftFactor()*100)+'%';
-  const host=$('combatStyles');if(host){const signature=JSON.stringify([data.styles,data.weaponType,data.equippedArmor,data.unlockedWeapons,inspectedStyle,...Object.values(STYLE_DEFS).map(d=>levelRange(data[DISCIPLINES[d.group].xp]||0).lvl)]);if(host.dataset.signature!==signature){host.innerHTML=styleCardsHtml();host.dataset.signature=signature;host.querySelectorAll('[data-inspect-style]').forEach(b=>b.onclick=()=>{inspectedStyle=b.dataset.inspectStyle;host.dataset.signature='';refreshSystemsUI();host.querySelector('[data-inspect-style="'+inspectedStyle+'"]')?.focus({preventScroll:true});});host.querySelectorAll('[data-train-style]').forEach(b=>b.onclick=()=>openWorkshop(STYLE_DEFS[b.dataset.trainStyle].group,'equipment'));host.querySelectorAll('[data-equip-style]').forEach(b=>b.onclick=()=>{const id=b.dataset.equipStyle,s=data.styles[id],weapon=data.unlockedWeapons.find(w=>w===s.lastWeapon)||data.unlockedWeapons.find(w=>styleForWeapon(w)===id);if(weapon)chooseWeapon(weapon);else openWorkshop(STYLE_DEFS[id].group,'equipment');});}}
+  const host=$('combatStyles');if(host){const signature=JSON.stringify([data.styles,data.weaponType,data.equippedArmor,data.unlockedWeapons,data.weaponForms,inspectedStyle,...Object.values(STYLE_DEFS).map(d=>levelRange(data[DISCIPLINES[d.group].xp]||0).lvl)]);if(host.dataset.signature!==signature){host.innerHTML=styleCardsHtml();host.dataset.signature=signature;host.querySelectorAll('[data-inspect-style]').forEach(b=>b.onclick=()=>{inspectedStyle=b.dataset.inspectStyle;host.dataset.signature='';refreshSystemsUI();host.querySelector('[data-inspect-style="'+inspectedStyle+'"]')?.focus({preventScroll:true});});host.querySelectorAll('[data-train-style]').forEach(b=>b.onclick=()=>openWorkshop(STYLE_DEFS[b.dataset.trainStyle].group,'equipment'));host.querySelectorAll('[data-equip-style]').forEach(b=>b.onclick=()=>{const id=b.dataset.equipStyle,s=data.styles[id],weapon=data.unlockedWeapons.find(w=>w===s.lastWeapon)||data.unlockedWeapons.find(w=>styleForWeapon(w)===id);if(weapon)chooseWeapon(weapon);else openWorkshop(STYLE_DEFS[id].group,'equipment');});}}
   if(drawerKind==='skills'&&skillMenuSignature!==skillMenuState())renderDisciplineDrawer();
   if(SKILLS[game.scene]){
     const key=game.scene,last=game.lastActiveAt?.[key],idling=data.idleJobs.includes(key)&&game.holdSkill!==key,ready=hasIngredients(skillCost(key));
@@ -9977,6 +9993,7 @@ function refreshEquipmentUI(){
     const frame=$(id).closest('.equipment-row')?.querySelector('.equipment-icon');
     if(frame&&frame.dataset.art!==(art||'empty')){frame.innerHTML=art?artHTML(art):'<span aria-hidden="true">◇</span>';frame.dataset.art=art||'empty';}
   }
+  refreshWeaponFormsUI();
   const host=$('armorEquipment');if(host){const signature=JSON.stringify([data.equippedArmor,data.ownedArmor,data.styles]);if(host.dataset.signature!==signature){host.innerHTML=armorEquipmentHtml();host.querySelectorAll('button').forEach(bindTouchNavigation);host.dataset.signature=signature;if(focusKey)host.querySelector('[data-focus-key="'+focusKey+'"]')?.focus({preventScroll:true});}}
 }
 
@@ -10017,6 +10034,59 @@ function legacyRecipeHtml(group){
   if(group==='artisan')return `<div class="recipe-filter" role="group" aria-label="Jewelry type">${[['all','All jewelry'],['ring','Rings'],['amulet','Amulets']].map(([id,name])=>`<button type="button" data-recipe-cat="${id}" class="${recipeCategory===id?'active':''}" aria-pressed="${recipeCategory===id}">${name}</button>`).join('')}</div><div class="craft-tile-list">${Object.entries(TRINKETS).filter(([id,v])=>recipeCategory==='all'||v.type===recipeCategory).map(([id,t])=>recipeCard('',t.name,t.effect,trinketCost(id),`data-craft-trinket="${id}"`,'MAKE',data.trinkets.includes(id),t.type==='ring'?data.equippedRings.includes(id):data.equippedAmulet===id,t.icon)).join('')}</div><p class="recipe-hint">Four ring slots and one amulet slot. Jewelry bonuses remain shared across combat styles.</p>`;
   if(group==='scavenging')return `<div class="craft-tile-list">${recipeCard('','Prospect Opal','Recover a rough opal. Fragments are also used with cloth to inscribe runes.',stationCost({scraps:12},group),'data-prospect-opal','PROSPECT',false,false,'rough-opal')}</div><p class="recipe-hint">Choose Tools to build a mattock, or take fragments to Warding for runes.</p>`;
   return '';
+}
+
+function weaponFormUnlocked(){return (Number(data.cleared)||0)>=5;}
+
+function weaponFormCanChange(){return game.scene!=='combat'||game.status!=='running'||game.phase<0;}
+
+function normalizeWeaponForms(){
+ const old=data.weaponForms&&typeof data.weaponForms==='object'&&!Array.isArray(data.weaponForms)?data.weaponForms:{};
+ data.weaponForms=Object.fromEntries(Object.keys(WEAPON_FORMS).map(id=>[id,typeof old[id]==='string'&&Object.hasOwn(WEAPON_FORMS[id],old[id])?old[id]:'']));
+}
+
+function weaponFormId(id=data.weaponType){
+ const key=data.weaponForms?.[id];return weaponFormUnlocked()&&typeof key==='string'&&Object.hasOwn(WEAPON_FORMS[id]||{},key)?key:'';
+}
+
+function weaponForm(id=data.weaponType){return WEAPON_FORMS[id]?.[weaponFormId(id)]||FORM_BASE;}
+
+function selectWeaponForm(key){
+ const id=data.weaponType;
+ if(!weaponFormUnlocked()||!weaponFormCanChange()||!data.unlockedWeapons?.includes(id)||!Object.hasOwn(WEAPON_FORMS,id)||typeof key!=='string'||(key!==''&&!Object.hasOwn(WEAPON_FORMS[id],key)))return false;
+ normalizeWeaponForms();if(data.weaponForms[id]===key)return true;data.weaponForms[id]=key;
+ // Equipment choices cannot reset an already running attack interval.
+ if(game.player)game.attackTimer=Math.max(game.attackTimer||0,attackCooldown());
+ save();refreshUI();return true;
+}
+
+function weaponFormLine(f,id){
+ const part=(value,label)=>value===1?'':(value>1?'+':'')+Math.round((value-1)*100)+'% '+label;
+ const stats=[part(f.damage,'hit damage'),part(f.interval,'attack interval'),part(f.reach,'reach')];
+ if(styleForWeapon(id)==='melee'){stats.push(part(f.cone,'arc'));if(f.hits)stats.push((f.hits>0?'+':'')+f.hits+' targets');}
+ return stats.filter(Boolean).join(' · ')||'Unmodified attacks';
+}
+
+function installWeaponFormsUI(){
+ const anchor=$('loadoutWeapons');if(!anchor||$('weaponFormChoice'))return;
+ anchor.insertAdjacentHTML('afterbegin','<section id="weaponFormChoice" class="panel-section weapon-form-panel"><details><summary><span>Combat technique</span><small id="weaponFormSummary"></small></summary><div id="weaponFormBody"></div></details></section>');
+ $('weaponFormBody').addEventListener('click',event=>{const b=event.target.closest('[data-weapon-form]');if(b&&!b.disabled)selectWeaponForm(b.dataset.weaponForm);});
+}
+
+function refreshWeaponFormsUI(){
+ const host=$('weaponFormChoice');if(!host)return;
+ const id=data.weaponType,forms=WEAPON_FORMS[id],selected=weaponFormId(id),unlocked=weaponFormUnlocked(),can=weaponFormCanChange(),body=$('weaponFormBody');
+ host.hidden=!forms;if(!forms)return;
+ $('weaponFormSummary').textContent=unlocked?weaponForm(id).name:'Floor 5';
+ const signature=JSON.stringify([id,selected,unlocked,can]);
+ if(body.dataset.signature===signature)return;
+ const focus=document.activeElement?.closest('[data-weapon-form]')?.dataset.weaponForm;
+ body.dataset.signature=signature;
+ if(!unlocked){body.innerHTML='<p class="weapon-form-note">Clear Floor 5 to learn a technique for each weapon you craft. Techniques trade one strength for another.</p>';return;}
+ const cards=[['',FORM_BASE],...Object.entries(forms)];
+ body.innerHTML='<p class="weapon-form-note">'+(can?'Choose a technique for '+WEAPON_BASE_NAMES[id]+'. No gold cost; each choice has a trade-off.':'Finish or leave the current encounter to change technique.')+'</p><div class="weapon-form-list">'+cards.map(([key,f])=>'<button type="button" data-weapon-form="'+key+'" aria-pressed="'+(selected===key)+'" '+(can?'':'disabled')+'><strong>'+f.name+'</strong><span>'+f.detail+'</span><small>'+weaponFormLine(f,id)+'</small></button>').join('')+'</div>';
+ for(const button of body.querySelectorAll('button'))bindTouchNavigation(button);
+ if(focus!==undefined)Array.from(body.querySelectorAll('[data-weapon-form]')).find(b=>b.dataset.weaponForm===focus)?.focus({preventScroll:true});
 }
 
 function delveGoldReward(kind,floor=data.floor,index=0){
@@ -10246,7 +10316,7 @@ function refinementForTarget(id,target=zoneBalance().dps){
  return null;
 }
 
-function skillMenuState(){return JSON.stringify([workshopTier,workshopGroup,workshopView,styleBench,recipeCategory,data.floor,data.cleared,data.weaponType,data.equipmentVersion,data.ownedArmor,data.equippedArmor,data.styles,data.tools,data.toolRefinements,data.trinketRefinements,data.specificVouchers,data.stationLevels,data.stationCredits,data.stationSaved,data.workshopPaths,data.craftGoal,data.idleJobs,data.idleNoticeSlots,game.pendingIdleSkill,...Object.keys(RESOURCE_LABEL).map(k=>data[k]),...Object.values(DISCIPLINES).map(d=>data[d.xp])]);}
+function skillMenuState(){return JSON.stringify([workshopTier,workshopGroup,workshopView,styleBench,recipeCategory,data.floor,data.cleared,data.weaponType,data.equipmentVersion,data.ownedArmor,data.equippedArmor,data.styles,data.tools,data.toolRefinements,data.trinketRefinements,data.specificVouchers,data.stationLevels,data.stationCredits,data.stationSaved,data.workshopPaths,data.weaponForms,data.craftGoal,data.idleJobs,data.idleNoticeSlots,game.pendingIdleSkill,...Object.keys(RESOURCE_LABEL).map(k=>data[k]),...Object.values(DISCIPLINES).map(d=>data[d.xp])]);}
 
 function installTierProgressionUI(){
  if(tierProgressionInstalled)return;tierProgressionInstalled=true;
@@ -10392,7 +10462,7 @@ function armorEquipmentHtml(){
  return (owned.length?'<div class="owned-armor-grid">'+owned.map(a=>'<button type="button" data-equip-armor="'+a.id+'" class="owned-armor-option" aria-pressed="'+(worn?.id===a.id)+'" data-focus-key="equip-armor-'+a.id+'" aria-label="'+escapeHTML((worn?.id===a.id?'Equipped: ':'Equip ')+a.name)+'">'+artHTML(a.art)+'<span><b>'+a.name+'</b><small>'+uiIcon('heart')+' +'+a.health+'</small></span>'+(worn?.id===a.id?uiIcon('check','selection-check'):'')+'</button>').join('')+'</div><button type="button" class="travel-clothes" data-equip-armor="" '+(!worn?'disabled':'')+'>Travel clothes</button>':'<div class="empty-loadout">'+uiIcon('shield')+'<p>No armor</p></div>')+'<div class="armor-craft-links">'+Object.entries(ARMOR_STYLES).map(([style,d])=>'<button type="button" data-armor-bench="'+d.group+'">'+d.label+uiIcon('craft')+'</button>').join('')+'</div>';
 }
 
-function equipmentUIState(){return JSON.stringify([data.weaponType,data.unlockedWeapons,data.styles,data.equippedArmor,data.equippedRings,data.equippedAmulet,data.trinketRefinements,game.player.rallyTime>0,game.player.hp<game.player.maxHp*.5,(data.eliteBoons||[]).map(b=>b.id).join(','),zoneNumber(),zoneShopFor().ranks,...Object.values(STYLE_DEFS).map(d=>levelRange(data[DISCIPLINES[d.group].xp]||0).lvl),game.upgrades]);}
+function equipmentUIState(){return JSON.stringify([data.weaponType,data.unlockedWeapons,data.styles,data.weaponForms,data.equippedArmor,data.equippedRings,data.equippedAmulet,data.trinketRefinements,game.player.rallyTime>0,game.player.hp<game.player.maxHp*.5,(data.eliteBoons||[]).map(b=>b.id).join(','),zoneNumber(),zoneShopFor().ranks,...Object.values(STYLE_DEFS).map(d=>levelRange(data[DISCIPLINES[d.group].xp]||0).lvl),game.upgrades]);}
 
 function refreshArenaUI(){
  if(!arenaInstalled)return;const dps=weaponDps(data.weaponType,{run:true});$('quickDamage').textContent=Math.round(dps);$('hudWeapon').querySelector('small').textContent='DPS';$('hudWeapon').title=dps.toFixed(1)+' DPS';$('hudWeapon').setAttribute('aria-label','Equipment · '+dps.toFixed(1)+' damage per second');
@@ -10417,7 +10487,7 @@ function styleCardsHtml(){
 
 function installEquipmentSurface(){
  const panel=$('combatPanel'),surface=document.createElement('section');surface.className='equipment-surface';surface.innerHTML='<div class="loadout-hero"><div class="loadout-avatar" id="loadoutAvatar"></div><div class="loadout-names"><strong id="loadoutWeaponName"></strong><span id="loadoutArmorName"></span><div id="loadoutStats"></div></div>'+codexLink('permanent_armor','Equipment guide')+'</div><nav class="loadout-tabs" aria-label="Equipment type">'+[['weapons','sword','Weapons'],['armor','shield','Armor'],['jewelry','spark','Jewelry'],['materials','bag','Materials']].map(([id,icon,name])=>'<button type="button" data-equipment-tab="'+id+'" aria-pressed="'+(id===equipmentTab)+'">'+uiIcon(icon)+'<span>'+name+'</span></button>').join('')+'<button type="button" id="equipmentCodex" data-codex-entry="" aria-label="Open Codex guides">'+uiIcon('book')+'<span>Codex</span></button></nav><div id="loadoutWeapons" class="loadout-page"></div><div id="loadoutArmor" class="loadout-page hidden"></div><div id="loadoutJewelry" class="loadout-page hidden"></div><div id="loadoutMaterials" class="loadout-page hidden"></div><details class="loadout-training"><summary>Training</summary><div id="loadoutTraining"></div></details><div class="loadout-powers" id="loadoutPowers"></div>';
- panel.append(surface);$('loadoutAvatar').append($('avatarPreview'));d3InstallInspector();$('loadoutStats').append($('combatReadiness'));$('loadoutWeapons').append($('combatWeaponSelector'),$('gearCraftLink'));$('loadoutArmor').append($('armorEquipment'));$('loadoutJewelry').append($('trinketEquipment'),$('jewelryCraftLink'));$('loadoutTraining').append($('combatStyles'));$('loadoutPowers').append($('activeBuffs'));
+ panel.append(surface);$('loadoutAvatar').append($('avatarPreview'));d3InstallInspector();$('loadoutStats').append($('combatReadiness'));$('loadoutWeapons').append($('combatWeaponSelector'),$('gearCraftLink'));installWeaponFormsUI();$('loadoutArmor').append($('armorEquipment'));$('loadoutJewelry').append($('trinketEquipment'),$('jewelryCraftLink'));$('loadoutTraining').append($('combatStyles'));$('loadoutPowers').append($('activeBuffs'));
  $('gearCraftLink').innerHTML=uiIcon('craft')+'<span>Craft weapons</span>'+uiIcon('arrow');$('jewelryCraftLink').innerHTML=uiIcon('craft')+'<span>Craft jewelry</span>'+uiIcon('arrow');
  bindTouchNavigation($('equipmentCodex'));surface.querySelectorAll('[data-equipment-tab]').forEach(b=>b.onclick=()=>{equipmentTab=b.dataset.equipmentTab;renderEquipmentTab();});renderEquipmentTab();
 }
@@ -10715,14 +10785,14 @@ function waveCritChance(){return BALANCE_CONFIG.equipment.baseCriticalChance+.01
 function waveVitality(){return 5*waveRank('vitality');}
 
 function zoneCombatProfile(id=data.weaponType,options={}){
- const index=options.zone??zoneNumber(),ranks=options.ranks||dungeonShopFor(index).ranks,style=styleForWeapon(id),w=WEAPON_TYPES[id],s=data.styles[style],stats=styleStats(style),rank=options.rank??s.weapon,speed=options.speed??stats.speedPercent,percent=options.percent??stats.damagePercent;
- const gearDamage=weaponDamageBase(id,rank)*w.power*(1+percent/100),gearCooldown=w.cooldown/(1+speed/100),gear=gearDamage/gearCooldown*(1+BALANCE_CONFIG.equipment.baseCriticalChance),crit=BALANCE_CONFIG.equipment.baseCriticalChance,extra=effectiveDungeonRank('multishot',style,ranks),raw=gear*(1+.15*extra),budget=Math.max(shopBudget(index),TIER_LIMITS[styleTier(style)].dps),dps=raw<=budget?raw:budget+(raw-budget)*.25,factor=raw?dps/raw:1;
+ const index=options.zone??zoneNumber(),ranks=options.ranks||dungeonShopFor(index).ranks,style=styleForWeapon(id),w=WEAPON_TYPES[id],s=data.styles[style],stats=styleStats(style),rank=options.rank??s.weapon,speed=options.speed??stats.speedPercent,percent=options.percent??stats.damagePercent,form=weaponForm(id);
+ const gearDamage=weaponDamageBase(id,rank)*w.power*(1+percent/100)*form.damage,gearCooldown=w.cooldown/(1+speed/100)*form.interval,gear=gearDamage/gearCooldown*(1+BALANCE_CONFIG.equipment.baseCriticalChance),crit=BALANCE_CONFIG.equipment.baseCriticalChance,extra=effectiveDungeonRank('multishot',style,ranks),raw=gear*(1+.15*extra),budget=Math.max(shopBudget(index),TIER_LIMITS[styleTier(style)].dps),dps=raw<=budget?raw:budget+(raw-budget)*.25,factor=raw?dps/raw:1;
  return {dps,raw,core:gear,gear,training:0,budget,crit,extra,cooldown:gearCooldown,damage:gearDamage*factor,softFactor:factor};
 }
 
 function weaponReach(id=data.weaponType){
  const style=styleForWeapon(id),stats=styleStats(style),weapon=WEAPON_TYPES[id];
- return weapon.reach*(1+stats.reachPercent/100)*(style==='melee'?1+.12*dungeonRank('technique'):1)*eliteBoonValue('range');
+ return weapon.reach*(1+stats.reachPercent/100)*(style==='melee'?1+.12*dungeonRank('technique'):1)*eliteBoonValue('range')*weaponForm(id).reach;
 }
 
 function weaponAttackInterval(id=data.weaponType){return zoneCombatProfile(id).cooldown/eliteBoonValue('attackSpeed');}
@@ -16182,11 +16252,29 @@ vec4 cryptWeights(){
  float trim=(1.0-smoothstep(9.0,13.0,abs(lane-111.0)))*(cryptStage<1.5?.35:cryptStage<2.5?.82:.96)*(1.0-age*.24);
  return siteSurface(p,2.0,cryptStage,vec4((1.0-trim)*(1.0-rubble)*(1.0-alternate),(1.0-trim)*(1.0-rubble)*alternate,(1.0-trim)*rubble,trim));
 }
-vec2 cryptTrimUV(){
+// The inlay artwork follows the actual rotated chapel district, including
+// its tangent-space relief. Outside the district, the older main nave persists.
+vec4 cryptTrimFrame(){
  vec2 p=vTerrainWorld*vec2(1.0,${1/DELVE_3D_Z});
  float lane=abs(mod(p.x+240.0,480.0)-240.0);
- return vec2(p.y*.007,clamp((lane-111.0)/26.0+.5,0.002,.998));
+ vec4 result=vec4(p.y*.007,clamp((lane-111.0)/26.0+.5,0.002,.998),1.,0.);
+ float best=(1.-smoothstep(9.,13.,abs(lane-111.)))*(cryptStage<1.5?.35:cryptStage<2.5?.82:.96);
+ for(int i=0;i<4;i++){
+  if(float(i)>=siteCount)break;
+  vec4 f=siteFrames[i];vec2 d=p-f.xy;
+  if(abs(d.x)>340.||abs(d.y)>340.)continue;
+  vec2 q=vec2(dot(d,f.zw),dot(d,vec2(-f.w,f.z)));
+  float area=1.-smoothstep(.70,1.,max(abs(q.x)/225.,abs(q.y)/274.));
+  float edge=abs(abs(q.x)-107.);
+  float local=area*(1.-smoothstep(3.,10.,edge))*(cryptStage<1.5?.40:.77)*.94;
+  if(local>best&&local>.018){
+   result=vec4(q.y*.007,clamp((abs(q.x)-107.)/20.+.5,.002,.998),f.zw);
+   best=local;
+  }
+ }
+ return result;
 }
+vec2 cryptTrimUV(){return cryptTrimFrame().xy;}
 vec3 cryptPaint(vec3 base,vec2 q,vec4 w){
  vec3 c=base*w.x;
  if(w.y>.001)c+=texture2D(groveStone,q*.98+vec2(.17,.22)).rgb*w.y;
@@ -16198,7 +16286,9 @@ vec3 cryptRelief(vec3 base,vec2 q,vec4 w){
  vec3 n=base*w.x;
  if(w.y>.001)n+=(texture2D(groveStoneNormal,q*.98+vec2(.17,.22)).xyz*2.0-1.0)*w.y;
  if(w.z>.001)n+=(texture2D(groveMossNormal,q*1.48+vec2(.28,.4)).xyz*2.0-1.0)*w.z;
- if(w.w>.001){vec3 trim=texture2D(groveLeafNormal,cryptTrimUV()).xyz*2.0-1.0;n+=vec3(trim.y,-trim.x,trim.z)*w.w;}
+ if(w.w>.001){vec4 f=cryptTrimFrame();vec3 trim=texture2D(groveLeafNormal,f.xy).xyz*2.0-1.0;
+  vec2 tangent=normalize(vec2(-f.w,f.z*${DELVE_3D_Z})),side=normalize(vec2(f.z,f.w*${DELVE_3D_Z}));
+  n+=vec3(trim.y*side-trim.x*tangent,trim.z)*w.w;}
  return normalize(n);
 }
 vec4 foundryWeights(){
@@ -16221,6 +16311,30 @@ vec4 riftWeights(){
  float paved=gallery*(riftStage<1.5?.31:riftStage<2.5?.82:.95)*(1.-age*.19);
  return siteSurface(p,3.0,riftStage,vec4((1.-inlay)*(1.-shards)*(1.-paved),(1.-inlay)*(1.-shards)*paved,(1.-inlay)*shards,inlay));
 }
+// Broad hand-painted age is world-locked, never a screen overlay.
+// Two warped irregular scales break the repeated native material without
+// new textures, geometry, draw calls or bright mechanic-shaped marks.
+float bgPigmentHash(vec2 p){p=fract(p*vec2(.1031,.11369));p+=dot(p,p.yx+19.19);return fract((p.x+p.y)*p.x);}
+float bgPigmentNoise(vec2 p){
+ vec2 i=floor(p),f=fract(p);vec2 u=f*f*(3.-2.*f);
+ return mix(mix(bgPigmentHash(i),bgPigmentHash(i+vec2(1.,0.)),u.x),mix(bgPigmentHash(i+vec2(0.,1.)),bgPigmentHash(i+vec2(1.,1.)),u.x),u.y);
+}
+vec3 bgTerrainPatina(vec2 w){
+ vec2 p=w*vec2(1.,${1/DELVE_3D_Z});
+ vec2 q=vec2(dot(p,vec2(.84,.54)),dot(p,vec2(-.54,.84)));
+ float a=bgPigmentNoise(q*.0039+vec2(2.4,8.1));
+ float b=bgPigmentNoise(q*.0107+vec2(a*2.1,a*.9));
+ float pith=bgPigmentNoise(q*.027+vec2(b*1.5,-a*2.));
+ float wear=smoothstep(.19,.78,.56*a+.34*b+.10*pith);
+ float mineral=smoothstep(.22,.76,.65*b+.35*pith);
+ vec3 cool,old;
+ if(groveStage>0.){cool=vec3(.69,.84,.85);old=vec3(1.20,1.12,.86);}
+ else if(foundryStage>0.){cool=vec3(.75,.78,.94);old=vec3(1.22,1.07,.83);}
+ else if(cryptStage>0.){cool=vec3(.70,.82,.96);old=vec3(1.15,1.07,.86);}
+ else{cool=vec3(.66,.82,.98);old=vec3(1.12,1.07,1.04);}
+ vec3 pigment=mix(cool,old,wear);
+ return pigment*mix(.91,1.06,mineral);
+}
 ${d3CoherentLightGLSL()}
 `+shader.fragmentShader;
   shader.fragmentShader=shader.fragmentShader.replace('#include <map_fragment>',`#ifdef USE_MAP
@@ -16230,6 +16344,7 @@ if(groveStage>0.0){
  vec4 surface=woodlandWeights();sampledDiffuseColor.rgb=terrainPaint(sampledDiffuseColor.rgb,amberwoodUV,surface);
  sampledDiffuseColor.rgb*=bgWorldLight(vTerrainWorld,groveStage,foundryStage,cryptStage,riftStage);
 }else if(cryptStage>0.0){sampledDiffuseColor.rgb=cryptPaint(sampledDiffuseColor.rgb,amberwoodUV,cryptWeights())*bgWorldLight(vTerrainWorld,groveStage,foundryStage,cryptStage,riftStage);}else if(foundryStage>0.0){sampledDiffuseColor.rgb=terrainPaint(sampledDiffuseColor.rgb,amberwoodUV,foundryWeights())*bgWorldLight(vTerrainWorld,groveStage,foundryStage,cryptStage,riftStage);}else if(riftStage>0.0){sampledDiffuseColor.rgb=terrainPaint(sampledDiffuseColor.rgb,amberwoodUV,riftWeights())*bgWorldLight(vTerrainWorld,groveStage,foundryStage,cryptStage,riftStage);}
+if(groveStage+foundryStage+cryptStage+riftStage>0.)sampledDiffuseColor.rgb*=bgTerrainPatina(vTerrainWorld);
 diffuseColor*=sampledDiffuseColor;
 #endif`);
   shader.fragmentShader=shader.fragmentShader.replace('#include <normal_fragment_maps>',THREE.ShaderChunk.normal_fragment_maps.replace('vec3 mapN = texture2D( normalMap, vNormalMapUv ).xyz * 2.0 - 1.0;','vec2 amberwoodNormalUV=groveStage>0.0?groveUV(vNormalMapUv):vNormalMapUv;vec3 mapN=texture2D(normalMap,amberwoodNormalUV).xyz*2.0-1.0;').replace('mapN.xy *= normalScale;','if(groveStage>0.0){mapN=terrainRelief(mapN,amberwoodNormalUV,woodlandWeights());}else if(cryptStage>0.0){mapN=cryptRelief(mapN,amberwoodNormalUV,cryptWeights());}else if(foundryStage>0.0){mapN=terrainRelief(mapN,amberwoodNormalUV,foundryWeights());}else if(riftStage>0.0){mapN=terrainRelief(mapN,amberwoodNormalUV,riftWeights());}\nmapN.xy *= normalScale;'));
@@ -16859,7 +16974,7 @@ function d3SculptureEnabled(){return data.sculptureDetail!==false&&!delve3D?.scu
 
 /* The online edition is generated from the verified standalone build.
    Asset URLs are fixed at build time, same-origin only, and SHA-bound. */
-const D3_ONLINE_ASSETS={"hero":{"url":"assets/sculpture/hero.glb.gz","sha256":"f3ec6d4aaf277c33966bf7e340ed960a89f94026f42eb598fab437ee203a8188","bytes":6735643},"heroCombat":{"url":"assets/sculpture/heroCombat.glb.gz","sha256":"a595e0cbf83e9f1d352011cbc6e2acbb8d4926aa758522ea4d2222b28f14e818","bytes":2371387},"regent":{"url":"assets/sculpture/regent.glb.gz","sha256":"74d9cce8ee496fdf9024275479e1ecb2586001fdbcf5ff247369f824400fbb2d","bytes":2212827},"landmarks":{"url":"assets/sculpture/landmarks.glb.gz","sha256":"c72d8b0bb716406a64d5f78cf27e347ef2893b6d9c29f0de03a6f508edb48be5","bytes":2263743},"foundry":{"url":"assets/sculpture/foundry.glb.gz","sha256":"aef28d053aa560bf6224e9a64926700c6549d33027735c148dc6128ffdf65e46","bytes":5123088},"rift":{"url":"assets/sculpture/rift.glb.gz","sha256":"2125e8da4978ec64b96efd203577a2d65fa19a6f425e378299cc416e53ebf566","bytes":4850436},"forest":{"url":"assets/sculpture/forest.glb.gz","sha256":"014d85bb54f1d8df70cad9637139a0bb8e3580a7826d2928bdf6bac54d93124f","bytes":1334960},"cryptCreatures":{"url":"assets/sculpture/cryptCreatures.glb.gz","sha256":"d27ade7126e6e489e1aeb57e0a979e71899c9bbe2b784c8a3975d7af858c9fac","bytes":3146523},"grove":{"url":"assets/sculpture/grove.glb.gz","sha256":"ff579f3914cfa6938829705787f5dcddcdcd8c4131fdd6c5e1ed5b4de2575f0b","bytes":3408227},"guardians":{"url":"assets/sculpture/guardians.glb.gz","sha256":"7be276201002032a37d98328eac1d8da9455364895db39746d9be891d882ce24","bytes":2360205},"understory":{"url":"assets/sculpture/understory.glb.gz","sha256":"05ee572a0bae9158aa69f3b52648dd9ad690b50c5fae5275529409b90b1d8287","bytes":411960},"sharedImages":{"url":"assets/sculpture/shared-images.bin","sha256":"e0d80f0ae4c7f369943f97abc5a3f01ea082b6000a1475c0068f6a175116fe65","bytes":1749685},"rift-slate":{"url":"assets/sculpture/rift-slate.jpg","sha256":"4204828da3922c5d57631dffe0e3151c53fc66b9b43c8e2c093c53d108083183","bytes":111158},"rift-observatory":{"url":"assets/sculpture/rift-observatory.jpg","sha256":"dddc8b5f2da4fd69b2f6515001edd03fc44a470b15f5663139e8c177b86788b2","bytes":139720},"rift-shards":{"url":"assets/sculpture/rift-shards.jpg","sha256":"8ca8923831769a3980c7331b45f36497eb700639337ec8e1d8dd4b543c808e95","bytes":114828},"rift-inlay":{"url":"assets/sculpture/rift-inlay.jpg","sha256":"7e8feea6561eb2eae0aabfeb20ad37d2a9b8a4edde8a009f177b6a3366b69891","bytes":147401},"rift-slate-normal":{"url":"assets/sculpture/rift-slate-normal.jpg","sha256":"709358d3ba247127f59289b830b5720774443405baee36906ed6210e3537444a","bytes":216716},"rift-observatory-normal":{"url":"assets/sculpture/rift-observatory-normal.jpg","sha256":"8a38c11132dea489fc1fccde8c08e93d34a407bcc1d6e3ec6d1e0356e8977652","bytes":240387},"rift-shards-normal":{"url":"assets/sculpture/rift-shards-normal.jpg","sha256":"c6ebc43a22ed6a86652043447275e27b92a009f5e4a5f4498562de4270a9b663","bytes":247318},"rift-inlay-normal":{"url":"assets/sculpture/rift-inlay-normal.jpg","sha256":"e2aa3a1ffbbdb943aff7e01b99e9ae2580a9131d3c121bed600abba04c90f0f7","bytes":206128},"foundry-basalt":{"url":"assets/sculpture/foundry-basalt.jpg","sha256":"5a82192ed4cb97a79478bd3d94847a02539e488dd7f198c389d2a16770706e65","bytes":106843},"foundry-brick":{"url":"assets/sculpture/foundry-brick.jpg","sha256":"8a653d0150888d059bfb31740d8f66d004c8aa6485c39f438ff3692ed5273220","bytes":162729},"foundry-slag":{"url":"assets/sculpture/foundry-slag.jpg","sha256":"67cd7579bddb07ea9ac01a6fcd136430dc58ca53a355835f045f0684b6871c60","bytes":109741},"foundry-iron":{"url":"assets/sculpture/foundry-iron.jpg","sha256":"8de3c7a3763758d6f812660cf9dc16b04d32b42d42f025f538d59dbe63bce797","bytes":147757},"foundry-basalt-normal":{"url":"assets/sculpture/foundry-basalt-normal.jpg","sha256":"cd83edd3e5a4c7b0e96ba5e5bdb1a34c2d1b96a35a0e832594acf227c6b64ca0","bytes":195214},"foundry-brick-normal":{"url":"assets/sculpture/foundry-brick-normal.jpg","sha256":"ec6823b5073821ae1e8ef17d28236692b2d0a36e1e01804adcc14a8ad2f6f5e8","bytes":243455},"foundry-slag-normal":{"url":"assets/sculpture/foundry-slag-normal.jpg","sha256":"f44ddccd22711520876421c53d5f9b7842bf22d7d584d5fba2afcc0eb4ec8d9c","bytes":217848},"foundry-iron-normal":{"url":"assets/sculpture/foundry-iron-normal.jpg","sha256":"4dd2b1107e076020344eabc364b22b0ab5f5586637fe679efe82a18b7057f9bd","bytes":166337},"crypt-stone":{"url":"assets/sculpture/crypt-stone.jpg","sha256":"400ee32396b9883bdd6b188f9b0d3a773846ab2f757186694fb8c864a2263a48","bytes":110520},"crypt-court":{"url":"assets/sculpture/crypt-court.jpg","sha256":"6ca6dd4faddcda65353a399f004e991334603e9983b69d9d47c65e894b2d7b25","bytes":118953},"crypt-debris":{"url":"assets/sculpture/crypt-debris.jpg","sha256":"f69c20874fcd56d267b9645e824fa6d7122c5c55fbdac8038158e90b219dd2ee","bytes":97975},"crypt-trim":{"url":"assets/sculpture/crypt-trim.jpg","sha256":"9442f1b832c45f6637dba6e69a02ac6e1ded6c6dc37cc2e04633d65bd7160a86","bytes":78447},"crypt-stone-normal":{"url":"assets/sculpture/crypt-stone-normal.jpg","sha256":"477aad65f3e28449ccfbd551da3c2568fca5d7699df91f257ae21a7fa9e5b93e","bytes":195573},"crypt-court-normal":{"url":"assets/sculpture/crypt-court-normal.jpg","sha256":"4c3354fa67a9050d907d22a23c0d33ab23e7306e5ae7bbdf5337301f62964e19","bytes":169408},"crypt-debris-normal":{"url":"assets/sculpture/crypt-debris-normal.jpg","sha256":"96130732b63755b6aa908413cf38ebebc67e8a08a68ca71318419afdbad02d46","bytes":200109},"crypt-trim-normal":{"url":"assets/sculpture/crypt-trim-normal.jpg","sha256":"6e360714a47a4519749c2c8597b47ee8eb55aac5c1a2f2c395397da64c42cd20","bytes":83832},"grove-earth":{"url":"assets/sculpture/grove-earth.jpg","sha256":"021e4c1401d6b1e7a1bfeb7f08a6b17a387789d6de1d2b02e36fc75e7ffcef0d","bytes":91369},"grove-stone":{"url":"assets/sculpture/grove-stone.jpg","sha256":"e42e9d19d6019d8db47a47e3231eaf61ef38b1c5e2477d8f4484dafa86eab58f","bytes":106740},"grove-moss":{"url":"assets/sculpture/grove-moss.jpg","sha256":"d4f6787e798d7542417cea5f2939beed4a5818a81ad0762f61854aedea6f4b35","bytes":142622},"grove-autumn":{"url":"assets/sculpture/grove-autumn.jpg","sha256":"4843d24d04253fa00581c26bde2a88c6d9285c65e62df2f4b3fbc3b3a4c76774","bytes":144572},"grove-earth-normal":{"url":"assets/sculpture/grove-earth-normal.jpg","sha256":"d9d5a59ea2a14c93a671c8b22c4aafdf50b989b19378fc49202dad501336efc6","bytes":82399},"grove-stone-normal":{"url":"assets/sculpture/grove-stone-normal.jpg","sha256":"51ce50dfe06967ce026c2a566488f2ba4e4cea8030df0eba90e3de9d6be43cee","bytes":101124},"grove-moss-normal":{"url":"assets/sculpture/grove-moss-normal.jpg","sha256":"cbc57ca3a3f8c764e45f88faa4ee28aa166b85de34eca7b380384c59aa05dcd4","bytes":143937},"grove-autumn-normal":{"url":"assets/sculpture/grove-autumn-normal.jpg","sha256":"e6ab778cd108d5d81f5acf0b4bf582fcff9c43ec547c282ae6f54fcc3b1eac26","bytes":133979}};
+const D3_ONLINE_ASSETS={"hero":{"url":"assets/sculpture/hero.glb.gz","sha256":"d942ba3216ddffafb4c747c9ad2b1f00229da4f958e3c369d018ae16412455cc","bytes":6742708},"heroCombat":{"url":"assets/sculpture/heroCombat.glb.gz","sha256":"939189de5d12890415381041819c3ecfce8ad80995f7c4df055e00df8ed8acbd","bytes":2375971},"regent":{"url":"assets/sculpture/regent.glb.gz","sha256":"74d9cce8ee496fdf9024275479e1ecb2586001fdbcf5ff247369f824400fbb2d","bytes":2212827},"landmarks":{"url":"assets/sculpture/landmarks.glb.gz","sha256":"c72d8b0bb716406a64d5f78cf27e347ef2893b6d9c29f0de03a6f508edb48be5","bytes":2263743},"foundry":{"url":"assets/sculpture/foundry.glb.gz","sha256":"aef28d053aa560bf6224e9a64926700c6549d33027735c148dc6128ffdf65e46","bytes":5123088},"rift":{"url":"assets/sculpture/rift.glb.gz","sha256":"2125e8da4978ec64b96efd203577a2d65fa19a6f425e378299cc416e53ebf566","bytes":4850436},"forest":{"url":"assets/sculpture/forest.glb.gz","sha256":"014d85bb54f1d8df70cad9637139a0bb8e3580a7826d2928bdf6bac54d93124f","bytes":1334960},"cryptCreatures":{"url":"assets/sculpture/cryptCreatures.glb.gz","sha256":"d27ade7126e6e489e1aeb57e0a979e71899c9bbe2b784c8a3975d7af858c9fac","bytes":3146523},"grove":{"url":"assets/sculpture/grove.glb.gz","sha256":"ff579f3914cfa6938829705787f5dcddcdcd8c4131fdd6c5e1ed5b4de2575f0b","bytes":3408227},"guardians":{"url":"assets/sculpture/guardians.glb.gz","sha256":"7be276201002032a37d98328eac1d8da9455364895db39746d9be891d882ce24","bytes":2360205},"understory":{"url":"assets/sculpture/understory.glb.gz","sha256":"05ee572a0bae9158aa69f3b52648dd9ad690b50c5fae5275529409b90b1d8287","bytes":411960},"sharedImages":{"url":"assets/sculpture/shared-images.bin","sha256":"e0d80f0ae4c7f369943f97abc5a3f01ea082b6000a1475c0068f6a175116fe65","bytes":1749685},"rift-slate":{"url":"assets/sculpture/rift-slate.jpg","sha256":"4204828da3922c5d57631dffe0e3151c53fc66b9b43c8e2c093c53d108083183","bytes":111158},"rift-observatory":{"url":"assets/sculpture/rift-observatory.jpg","sha256":"dddc8b5f2da4fd69b2f6515001edd03fc44a470b15f5663139e8c177b86788b2","bytes":139720},"rift-shards":{"url":"assets/sculpture/rift-shards.jpg","sha256":"8ca8923831769a3980c7331b45f36497eb700639337ec8e1d8dd4b543c808e95","bytes":114828},"rift-inlay":{"url":"assets/sculpture/rift-inlay.jpg","sha256":"7e8feea6561eb2eae0aabfeb20ad37d2a9b8a4edde8a009f177b6a3366b69891","bytes":147401},"rift-slate-normal":{"url":"assets/sculpture/rift-slate-normal.jpg","sha256":"709358d3ba247127f59289b830b5720774443405baee36906ed6210e3537444a","bytes":216716},"rift-observatory-normal":{"url":"assets/sculpture/rift-observatory-normal.jpg","sha256":"8a38c11132dea489fc1fccde8c08e93d34a407bcc1d6e3ec6d1e0356e8977652","bytes":240387},"rift-shards-normal":{"url":"assets/sculpture/rift-shards-normal.jpg","sha256":"c6ebc43a22ed6a86652043447275e27b92a009f5e4a5f4498562de4270a9b663","bytes":247318},"rift-inlay-normal":{"url":"assets/sculpture/rift-inlay-normal.jpg","sha256":"e2aa3a1ffbbdb943aff7e01b99e9ae2580a9131d3c121bed600abba04c90f0f7","bytes":206128},"foundry-basalt":{"url":"assets/sculpture/foundry-basalt.jpg","sha256":"5a82192ed4cb97a79478bd3d94847a02539e488dd7f198c389d2a16770706e65","bytes":106843},"foundry-brick":{"url":"assets/sculpture/foundry-brick.jpg","sha256":"8a653d0150888d059bfb31740d8f66d004c8aa6485c39f438ff3692ed5273220","bytes":162729},"foundry-slag":{"url":"assets/sculpture/foundry-slag.jpg","sha256":"67cd7579bddb07ea9ac01a6fcd136430dc58ca53a355835f045f0684b6871c60","bytes":109741},"foundry-iron":{"url":"assets/sculpture/foundry-iron.jpg","sha256":"8de3c7a3763758d6f812660cf9dc16b04d32b42d42f025f538d59dbe63bce797","bytes":147757},"foundry-basalt-normal":{"url":"assets/sculpture/foundry-basalt-normal.jpg","sha256":"cd83edd3e5a4c7b0e96ba5e5bdb1a34c2d1b96a35a0e832594acf227c6b64ca0","bytes":195214},"foundry-brick-normal":{"url":"assets/sculpture/foundry-brick-normal.jpg","sha256":"ec6823b5073821ae1e8ef17d28236692b2d0a36e1e01804adcc14a8ad2f6f5e8","bytes":243455},"foundry-slag-normal":{"url":"assets/sculpture/foundry-slag-normal.jpg","sha256":"f44ddccd22711520876421c53d5f9b7842bf22d7d584d5fba2afcc0eb4ec8d9c","bytes":217848},"foundry-iron-normal":{"url":"assets/sculpture/foundry-iron-normal.jpg","sha256":"4dd2b1107e076020344eabc364b22b0ab5f5586637fe679efe82a18b7057f9bd","bytes":166337},"crypt-stone":{"url":"assets/sculpture/crypt-stone.jpg","sha256":"400ee32396b9883bdd6b188f9b0d3a773846ab2f757186694fb8c864a2263a48","bytes":110520},"crypt-court":{"url":"assets/sculpture/crypt-court.jpg","sha256":"6ca6dd4faddcda65353a399f004e991334603e9983b69d9d47c65e894b2d7b25","bytes":118953},"crypt-debris":{"url":"assets/sculpture/crypt-debris.jpg","sha256":"f69c20874fcd56d267b9645e824fa6d7122c5c55fbdac8038158e90b219dd2ee","bytes":97975},"crypt-trim":{"url":"assets/sculpture/crypt-trim.jpg","sha256":"9442f1b832c45f6637dba6e69a02ac6e1ded6c6dc37cc2e04633d65bd7160a86","bytes":78447},"crypt-stone-normal":{"url":"assets/sculpture/crypt-stone-normal.jpg","sha256":"477aad65f3e28449ccfbd551da3c2568fca5d7699df91f257ae21a7fa9e5b93e","bytes":195573},"crypt-court-normal":{"url":"assets/sculpture/crypt-court-normal.jpg","sha256":"4c3354fa67a9050d907d22a23c0d33ab23e7306e5ae7bbdf5337301f62964e19","bytes":169408},"crypt-debris-normal":{"url":"assets/sculpture/crypt-debris-normal.jpg","sha256":"96130732b63755b6aa908413cf38ebebc67e8a08a68ca71318419afdbad02d46","bytes":200109},"crypt-trim-normal":{"url":"assets/sculpture/crypt-trim-normal.jpg","sha256":"6e360714a47a4519749c2c8597b47ee8eb55aac5c1a2f2c395397da64c42cd20","bytes":83832},"grove-earth":{"url":"assets/sculpture/grove-earth.jpg","sha256":"021e4c1401d6b1e7a1bfeb7f08a6b17a387789d6de1d2b02e36fc75e7ffcef0d","bytes":91369},"grove-stone":{"url":"assets/sculpture/grove-stone.jpg","sha256":"e42e9d19d6019d8db47a47e3231eaf61ef38b1c5e2477d8f4484dafa86eab58f","bytes":106740},"grove-moss":{"url":"assets/sculpture/grove-moss.jpg","sha256":"d4f6787e798d7542417cea5f2939beed4a5818a81ad0762f61854aedea6f4b35","bytes":142622},"grove-autumn":{"url":"assets/sculpture/grove-autumn.jpg","sha256":"4843d24d04253fa00581c26bde2a88c6d9285c65e62df2f4b3fbc3b3a4c76774","bytes":144572},"grove-earth-normal":{"url":"assets/sculpture/grove-earth-normal.jpg","sha256":"d9d5a59ea2a14c93a671c8b22c4aafdf50b989b19378fc49202dad501336efc6","bytes":82399},"grove-stone-normal":{"url":"assets/sculpture/grove-stone-normal.jpg","sha256":"51ce50dfe06967ce026c2a566488f2ba4e4cea8030df0eba90e3de9d6be43cee","bytes":101124},"grove-moss-normal":{"url":"assets/sculpture/grove-moss-normal.jpg","sha256":"cbc57ca3a3f8c764e45f88faa4ee28aa166b85de34eca7b380384c59aa05dcd4","bytes":143937},"grove-autumn-normal":{"url":"assets/sculpture/grove-autumn-normal.jpg","sha256":"e6ab778cd108d5d81f5acf0b4bf582fcff9c43ec547c282ae6f54fcc3b1eac26","bytes":133979}};
 let d3OnlineDictionaryPromise;
 async function d3OnlineAssetBytes(key){
  const entry=D3_ONLINE_ASSETS[key];if(!entry)throw Error('Unknown online asset: '+key);
@@ -17201,6 +17316,39 @@ function d3FacePose(g,t,effort=0,wince=0,still=false,dead=false){
  }
 }
 
+function d3HeroTravelPhase(travel,table){
+ const cycle=travel-Math.floor(travel),half=Math.floor(cycle*2),p=cycle*2-half,q=table[half],offset=half?25:0;
+ if(p<.0000001)return offset/48;
+ let i=1;while(i<q.length-1&&p>q[i])i++;
+ const f=(p-q[i-1])/Math.max(.000001,q[i]-q[i-1]);
+ return (offset+i-1+f)/48;
+}
+
+function d3HeroGroundedGait(g,e,t,hold,yaw,clip){
+ const u=g.userData,old=u.heroGait,dt=old?t-old.time:0;
+ const stride=D3_HERO_STRIDE* Math.abs(g.scale.x*u.rig.scale.x);
+ const table=clip==='forward'?D3_HERO_STEP_TRAVEL.forward:D3_HERO_STEP_TRAVEL.advance;
+ const duration=u.clips.get(clip)?.getClip().duration||1;
+ const dx=old?e.x-old.x:0,dz=old?(e.y-old.y)*DELVE_3D_Z:0,dist=Math.hypot(dx,dz);
+ if(!old||hold||dt<0||dt>=.4||!Number.isFinite(dist)||dist>Math.max(60,dt*500)){
+  u.heroGait={x:e.x,y:e.y,time:t,travel:old?.travel||0,phase:d3HeroTravelPhase(old?.travel||0,table)*duration,moving:false,speed:0};
+  return u.heroGait;
+ }
+ if(dt===0)return old;
+ const raw=dist/dt;
+ old.time=t;old.x=e.x;old.y=e.y;old.speed+=(raw-old.speed)*(1-Math.exp(-dt*19));
+ old.moving=raw>2||old.speed>7;
+ if(dist>.0001){
+  // Backpedalling plays the same planted-foot curve backwards. When aiming
+  // across the direction of travel, short steps retain the upper-body aim.
+  const projected=dx*Math.sin(yaw)+dz*Math.cos(yaw);
+  const signed=projected<0?-dist:dist;
+  old.travel+=signed/Math.max(.001,stride);
+ }
+ old.phase=d3HeroTravelPhase(old.travel,table)*duration;
+ return old;
+}
+
 function d3CreatureGait(u,e,t,still,nominal=75){
  const previous=u.gait,dt=previous?t-previous.time:0;
  if(previous&&dt===0&&!still){previous.x=e.x;previous.y=e.y;return previous;}
@@ -17258,7 +17406,9 @@ function d3SculpturePosition(g,e,isPlayer){
   const aimed=attack&&Number.isFinite(e.attackAimAngle)?e.attackAimAngle:e.aimTarget||attack?e.aimAngle:move?Math.atan2(e.vy,e.vx):e.facing<0?Math.PI:0;
   const aim=dash&&Math.hypot(e.dashDX||0,e.dashDY||0)>.001?Math.atan2(e.dashDY,e.dashDX):aimed;
   const rest=!e.aimTarget&&!attack&&!dash&&!move&&!dead;
-  body.rotation.y=rest?(e.facing<0?-.90:.90):Math.atan2(Math.cos(aim),Math.sin(aim));
+  body.rotation.y=rest?(e.facing<0?-.90:.90):Math.atan2(Math.cos(aim),Math.sin(aim)*DELVE_3D_Z);
+  const paused=game.menuPaused||game.manualPaused||game.status!=='running',walk=d3HeroMotion(g,data.weaponType,1);
+  const gait=d3HeroGroundedGait(g,e,t,still||paused||dead||dash||attack,body.rotation.y,walk);
   const pose=(name,phase,loop=true,duration=.14)=>{
    if(still||game.menuPaused||game.manualPaused||game.status!=='running')d3SculpturePose(g,name,phase,loop);
    else d3SculptureMotion(g,name,phase,loop,t,duration);
@@ -17267,7 +17417,8 @@ function d3SculpturePosition(g,e,isPlayer){
   else if(e.hp<=0||game.status==='dead')pose('collapse',.99,false,.08);
   else if(e.dashTime>0)pose('sidestep',t*1.8,true,.075);
   else if(e.attackPose>0)pose(d3HeroMotion(g,data.weaponType,2),1-clamp(e.attackPose/.38,0,1),false,.075);
-  else if(move)pose(d3HeroMotion(g,data.weaponType,1),t*1.25,true,.14);
+  else if(paused&&move)pose(walk,gait.phase,true,.14);
+  else if(gait.moving)pose(walk,gait.phase,true,.12);
   else pose(d3HeroMotion(g,data.weaponType,0),t,true,.16);
   const effort=still?0:Math.max(e.attackPose>0?.85:0,e.dashTime>0?.55:0),wince=still?0:Math.min(.55,(e.invuln||0)*.9);
   d3FacePose(g,t,effort,wince,still,e.hp<=0||game.status==='dead');
@@ -18181,7 +18332,7 @@ function attack(){
   }
  }else{
   p.attackPose=.38;p.attackAimAngle=angle;
-  const maxHits=(data.weaponType==='greatsword'?4:data.weaponType==='polearm'?3:1)+waveRank('cleave'),cone=data.weaponType==='greatsword'?1.65:data.weaponType==='polearm'?.68:1.05;let hits=0;
+  const form=weaponForm(),maxHits=Math.max(1,(data.weaponType==='greatsword'?4:data.weaponType==='polearm'?3:1)+waveRank('cleave')+form.hits),cone=(data.weaponType==='greatsword'?1.65:data.weaponType==='polearm'?.68:1.05)*form.cone;let hits=0;
   for(const t of targets){if(hits>=maxHits)break;const a=Math.atan2(t.point.y-p.y,t.point.x-p.x),delta=Math.atan2(Math.sin(a-angle),Math.cos(a-angle));if(Math.abs(delta)>cone)continue;dealDamage(t.e,damage*(hits?.84:1),p.x,p.y);hits++;}
   game.swings.push({x:p.x,y:p.y,angle,reach:reach*.94,cone,life:.22,max:.22,style:data.weaponType});burst(p.x+Math.cos(angle)*reach*.48,p.y+Math.sin(angle)*reach*.48,3,'#f8d7a0');
  }
