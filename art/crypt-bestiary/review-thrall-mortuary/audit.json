@@ -1,0 +1,24 @@
+{
+  "cranialVertices": 29130,
+  "jawVertices": 4594,
+  "longBoneVertices": 3239,
+  "clothVertices": 2459,
+  "paintedVertices": 49048,
+  "originalParts": 227,
+  "sculptedParts": 15,
+  "clothPanels": 3,
+  "otherCreaturesExact": 5,
+  "otherPartsExact": 212,
+  "originalTopologyWeightsUVExact": true,
+  "originalNativeBoundsExact": true,
+  "maxBoundsDrift": 0.0,
+  "maxSculptMove": 0.008158505809240255,
+  "originalBones": 44,
+  "clips": [
+    "bone_thrall \u2022 attack",
+    "bone_thrall \u2022 idle",
+    "bone_thrall \u2022 travel"
+  ],
+  "animatedClothVertexSamples": 46464,
+  "distinctClothPoses": 12
+}
