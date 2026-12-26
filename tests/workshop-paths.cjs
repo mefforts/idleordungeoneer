@@ -1,6 +1,9 @@
 const assert=require('node:assert/strict'),fs=require('node:fs'),path=require('node:path'),{createRuntime}=require('./runtime.cjs');
 function fixture(){
- const realProduction=advanceProduction;let productionFrozen=true;
+ const realProduction=advanceProduction,realActive=advanceActiveWork;let productionFrozen=true;
+ // Hold both real work clocks while tapping through the choice UI. Explicit
+ // production and interval checks call the actual routines below.
+ advanceActiveWork=(...args)=>productionFrozen?undefined:realActive(...args);
  advanceProduction=(...args)=>productionFrozen?{mined:0,smelted:0}:realProduction(...args);
  window.__paths={
   fresh(level=1,gold=100){closeDrawer(false);hideOverlay(true);data=defaults();data.floor=6;data.cleared=5;data.gold=gold;data.blacksmithXp=skillXpThreshold(level);data.skillXpCurveVersion=1;data.onboardingDone=data.tutorialSeen=data.masteryIntroSeen=data.skillsNudgeSeen=true;normalizeProgression();normalizeZone();ensureJobs();resetRun();game.scene='combat';game.status='running';game.manualPaused=game.menuPaused=true;game.enemies=[];setScene('combat',false);refreshUI();},
@@ -23,9 +26,9 @@ function fixture(){
  await call('fresh');assert.equal(await call('select','industry'),false);await call('open');await p.locator('.workshop-paths summary').tap();assert.match(await p.locator('.workshop-paths').innerText(),/Reach level 5/);assert.equal(await p.locator('[data-workshop-path]').count(),0);
  await call('fresh',5);await call('open');const base=await call('seedPartial');
  if(!await p.locator('.workshop-paths').evaluate(e=>e.open))await p.locator('.workshop-paths summary').tap();
- await p.locator('[data-workshop-path="industry"]').tap();let state=await call('state');assert.equal(state.path,'industry');assert.equal(state.gold,100);near(base.idle/state.idle,1.12);near(base.active,state.active);near(state.idleFraction,base.idleFraction);near(state.activeFraction,base.activeFraction,.02);near(state.wood,base.wood);assert.equal(state.other,'');
+ await p.locator('[data-workshop-path="industry"]').tap();let state=await call('state');assert.equal(state.path,'industry');assert.equal(state.gold,100);near(base.idle/state.idle,1.12);near(base.active,state.active);near(state.idleFraction,base.idleFraction);near(state.activeFraction,base.activeFraction);near(state.wood,base.wood);assert.equal(state.other,'');
  const elapsed=base.idle*.95,prod=await call('production',elapsed);assert.ok(prod.mined>0,'Industry completes a real idle batch earlier than baseline');
- await call('seedPartial');const prior=await call('state');await p.locator('[data-workshop-path="craft"]').tap();state=await call('state');assert.equal(state.path,'craft');assert.equal(state.gold,75);near(base.active/state.active,1.12);near(state.idle,base.idle);near(prior.idleFraction,state.idleFraction);near(prior.activeFraction,state.activeFraction,.02);
+ await call('seedPartial');const prior=await call('state');await p.locator('[data-workshop-path="craft"]').tap();state=await call('state');assert.equal(state.path,'craft');assert.equal(state.gold,75);near(base.active/state.active,1.12);near(state.idle,base.idle);near(prior.idleFraction,state.idleFraction);near(prior.activeFraction,state.activeFraction);
  await p.locator('[data-workshop-path="study"]').tap();state=await call('state');assert.equal(state.path,'study');assert.equal(state.gold,50);near(base.active,state.active);near(base.idle,state.idle);
  const normal=await call('training',''),study=await call('training','study');near(study.gained/normal.gained,1.15,.00001);near(study.preview,study.gained);
  await call('save');await p.reload({timeout:120000});await p.waitForFunction(()=>window.__paths&&!document.documentElement.classList.contains('game-loading'),null,{timeout:120000});assert.equal((await call('state')).path,'study');
