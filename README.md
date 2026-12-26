@@ -2,7 +2,9 @@
 
 **[Play in your browser](https://mefforts.github.io/idleordungeoneer/)** · **[Download the latest ZIP](https://github.com/mefforts/idleordungeoneer/raw/refs/heads/main/downloads/Idle_or_Dungeoneer_Latest.zip)**
 
-**Current build: 12.8.0 Blackglass — Living Visage.** A standalone fantasy RPG about delving, gathering and crafting. Extract the ZIP and open `index.html` in a modern browser. The game, artwork and environments are embedded; the download needs no installation or internet connection.
+**Current build: 12.9.0 Blackglass — The Amberwood Path.** A standalone fantasy RPG about delving, gathering and crafting. Extract the ZIP and open `index.html` in a modern browser. The game, artwork and environments are embedded; the download needs no installation or internet connection.
+
+**The Amberwood Path:** The woodland now has authored painterly earth, ancient slate, moss/fern and autumn-leaf surface maps, with matching relief. Winding trails, open clearings and depth-dependent paving stay anchored to the world. Sculpted ferns, mushrooms, moss-covered shards, exposed roots, deadwood and ruin fragments populate the actual trail banks. These six compact instanced meshes come directly from the editable landmark sculptures; they are traversable visual detail, not new obstacles. A slightly lower, still orthographic camera preserves exact ground cue projection.
 
 **The Overgrowth — visual refinement:** Six original woodland creatures have been remodeled with weighted articulated anatomy, painted material detail, sculpted eyes, and separate idle, travel, and attack clips. All twelve woodland landmarks have new sculpted geometry, ranging from individually shaped oak foliage and broken masonry to carved deadwood and moss-covered standing stones. Detailed forest terrain blends original overhead foliage/earth/stone textures with surface normals and bounded real-time shadows. Distant/crowded enemies use a reduced mesh on the same rig. The [editable source art](art/overgrowth/README.md) is separate from the single-file game download. Existing saves, combat mechanics, and idle progression continue unchanged.
 

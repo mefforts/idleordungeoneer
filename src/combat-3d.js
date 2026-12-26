@@ -2,7 +2,7 @@
    A tilted orthographic camera compensates for foreshortening on the ground,
    so the existing 2D mechanic footprints, enemy anchors and touch controls align. */
 let delve3D=null,delve3DFailed=false;
-const DELVE_3D_ELEVATION=Math.PI*.245,DELVE_3D_Z=1/Math.sin(DELVE_3D_ELEVATION);
+const DELVE_3D_ELEVATION=Math.PI*.223,DELVE_3D_Z=1/Math.sin(DELVE_3D_ELEVATION);
 const DELVE_3D_PALETTES=[
  {floor:'#465649',stone:'#738365',accent:'#b6d27e',dark:'#344738',trim:'#879574',light:0xf9dfb2,enemy:'#94ac5b',secondary:'#5d6440'},
  {floor:'#493b3d',stone:'#74554c',accent:'#ffc369',dark:'#382b2e',trim:'#94745b',light:0xffce9a,enemy:'#b96d47',secondary:'#603b32'},
@@ -19,12 +19,12 @@ function initDelve3D(){
   sun.position.set(-360,600,-250);rim.position.set(180,150,500);scene.add(hemi,sun,rim);
   const floor=new THREE.Mesh(new THREE.PlaneGeometry(1,1),new THREE.MeshStandardMaterial({color:0xffffff,roughness:1}));floor.rotation.x=-Math.PI/2;scene.add(floor);
   // Gentle depth/edge shading for the ground only. Actor and 2D combat cues are not darkened.
-  const groundViewport={value:new THREE.Vector2(1,1)},groveAlt={value:null},groveAltNormal={value:null},groveBlend={value:0};floor.material.onBeforeCompile=shader=>{shader.uniforms.groundViewport=groundViewport;shader.uniforms.groveAlt=groveAlt;shader.uniforms.groveAltNormal=groveAltNormal;shader.uniforms.groveBlend=groveBlend;shader.fragmentShader='uniform vec2 groundViewport;\nuniform sampler2D groveAlt;\nuniform sampler2D groveAltNormal;\nuniform float groveBlend;\n'+shader.fragmentShader;shader.fragmentShader=shader.fragmentShader.replace('#include <map_fragment>','#include <map_fragment>\n#ifdef USE_MAP\nif(groveBlend>0.0){vec2 q=vMapUv;float blendMask=smoothstep(-.25,.7,sin(q.x*3.1+sin(q.y*1.7))+sin(q.y*2.3-q.x*.25));vec3 alt=texture2D(groveAlt,q*.91+vec2(.27,.11)).rgb;diffuseColor.rgb=mix(diffuseColor.rgb,alt*diffuse,blendMask*groveBlend);float canopy=smoothstep(-.65,.85,sin(q.x*1.55+sin(q.y*.92))+sin(q.y*1.33-q.x*.43));diffuseColor.rgb*=mix(vec3(.85,.95,.98),vec3(1.20,1.28,1.12),canopy);}\n#endif');shader.fragmentShader=shader.fragmentShader.replace('#include <normal_fragment_maps>',THREE.ShaderChunk.normal_fragment_maps.replace('mapN.xy *= normalScale;','if(groveBlend>0.0){vec2 q=vNormalMapUv;float blendMask=smoothstep(-.25,.7,sin(q.x*3.1+sin(q.y*1.7))+sin(q.y*2.3-q.x*.25));vec3 alt=texture2D(groveAltNormal,q*.91+vec2(.27,.11)).xyz*2.0-1.0;mapN=normalize(mix(mapN,alt,blendMask*groveBlend));}\nmapN.xy *= normalScale;'));shader.fragmentShader=shader.fragmentShader.replace('#include <tonemapping_fragment>','vec2 groundPosition=gl_FragCoord.xy/groundViewport; float edgeShade=smoothstep(.24,.76,length((groundPosition-vec2(.5,.52))*vec2(.92,1.0))); gl_FragColor.rgb*=1.0-edgeShade*.16;\n#include <tonemapping_fragment>');};
+  const groundUniforms=d3GroveGroundUniforms(),groundViewport=groundUniforms.groundViewport;d3PaintGroveFloor(floor.material,groundUniforms);
   const actors=new THREE.Group(),props=new THREE.Group(),dressing=new THREE.Group();scene.add(actors,props,dressing);
   const shadowCanvas=document.createElement('canvas');shadowCanvas.width=shadowCanvas.height=64;const sc=shadowCanvas.getContext('2d');const gradient=sc.createRadialGradient(32,32,4,32,32,31);gradient.addColorStop(0,'rgba(0,0,0,.58)');gradient.addColorStop(.45,'rgba(0,0,0,.32)');gradient.addColorStop(1,'rgba(0,0,0,0)');sc.fillStyle=gradient;sc.fillRect(0,0,64,64);
   const shadowTex=new THREE.CanvasTexture(shadowCanvas),shadowMat=new THREE.MeshBasicMaterial({map:shadowTex,transparent:true,depthWrite:false});
   const geo=d3Geometries();
-  delve3D={renderer,scene,camera,hemi,sun,rim,floor,groundViewport,groveAlt,groveAltNormal,groveBlend,actors,props,dressing,shadowMat,geo,mats:new Map(),models:new Map(),actorMap:new Map(),propMap:new Map(),dressingMap:new Map(),textures:new Map(),zone:-1,view:'',player:null,size:'',gpuQuality:2,gpuFrameMs:16.7,gpuSlowSince:0,gpuFastSince:0,lastFrameTime:0,lastRenderAt:0,renderSerial:0,staticTag:''};
+  delve3D={renderer,scene,camera,hemi,sun,rim,floor,groundViewport,groundUniforms,actors,props,dressing,shadowMat,geo,mats:new Map(),models:new Map(),actorMap:new Map(),propMap:new Map(),dressingMap:new Map(),textures:new Map(),zone:-1,view:'',player:null,size:'',gpuQuality:2,gpuFrameMs:16.7,gpuSlowSince:0,gpuFastSince:0,lastFrameTime:0,lastRenderAt:0,renderSerial:0,staticTag:''};
   renderer.domElement.addEventListener('webglcontextlost',()=>{delve3DFailed=true;renderer.domElement.remove();delve3D=null;});
   return delve3D;
  }catch(_){delve3DFailed=true;return null;}
@@ -103,14 +103,14 @@ function renderDelve3D(w,h){
  const d=initDelve3D();if(!d)return false;
  try{
   const kind=biomeIndex(),stage=zoneVisualBand(),pal=D3_ENV_PALETTES[kind][stage-1],camera=d.camera,scene=d.scene;
-  const detail=d3SculptureEnabled();if(detail){d3SculptureRequest('hero');if(kind===2||kind===3)d3SculptureRequest('landmarks');if(kind===0){d3SculptureRequest('grove');d3SculptureRequest('forest');d3SculptureRequestFloor(0);}if(kind===2)d3SculptureRequestFloor(2);if(game.enemies.some(e=>d3SculptureRegent(e,kind)))d3SculptureRequest('regent');if(game.enemies.some(e=>d3SculptureGuardianEligible(e,kind)))d3SculptureRequest('guardians');}
-  const sculptHero=detail&&d3SculptureReady('hero'),sculptLandmarks=detail&&d3SculptureReady('landmarks'),sculptRegent=detail&&d3SculptureReady('regent'),sculptForest=detail&&d3SculptureReady('forest'),sculptGrove=detail&&d3SculptureReady('grove'),sculptGuardians=detail&&d3SculptureReady('guardians');
+  const detail=d3SculptureEnabled();if(detail){d3SculptureRequest('hero');if(kind===2||kind===3)d3SculptureRequest('landmarks');if(kind===0){d3SculptureRequest('grove');d3SculptureRequest('understory');d3SculptureRequest('forest');d3SculptureRequestFloor(0);}if(kind===2)d3SculptureRequestFloor(2);if(game.enemies.some(e=>d3SculptureRegent(e,kind)))d3SculptureRequest('regent');if(game.enemies.some(e=>d3SculptureGuardianEligible(e,kind)))d3SculptureRequest('guardians');}
+  const sculptHero=detail&&d3SculptureReady('hero'),sculptLandmarks=detail&&d3SculptureReady('landmarks'),sculptRegent=detail&&d3SculptureReady('regent'),sculptForest=detail&&d3SculptureReady('forest'),sculptGrove=detail&&d3SculptureReady('grove'),sculptGuardians=detail&&d3SculptureReady('guardians'),sculptUnderstory=detail&&d3SculptureReady('understory');
   if((sculptHero||sculptLandmarks||sculptRegent||sculptForest||sculptGrove||sculptGuardians)&&!d.sculptureLighting)d3SculptureLighting(d);
   scene.environment=detail&&d.sculptureLighting?d.sculptureLighting.texture:null;
   const now=performance.now(),paused=game.menuPaused||game.manualPaused||game.customizing||game.status!=='running'||game.scene!=='combat'||!$('overlay').classList.contains('hidden');
   d3UpdateBudget(d,now,paused);
   const heroSpec=d3HeroSpec(data),floorArt=detail&&(kind===0||kind===2)?d3SculptureFloor(stage,kind):null;
-  const staticTag=paused?d3StaticRenderTag(d,kind,stage,w,h,[sculptHero,sculptLandmarks,sculptRegent,sculptForest,sculptGrove,sculptGuardians,!!floorArt],heroSpec):'';
+  const staticTag=paused?d3StaticRenderTag(d,kind,stage,w,h,[sculptHero,sculptLandmarks,sculptRegent,sculptForest,sculptGrove,sculptGuardians,sculptUnderstory,!!floorArt],heroSpec):'';
   // The intro, equipment drawers and paused game keep their already-rendered
   // backdrop. Asset readiness, camera, viewport, gear and pose changes invalidate
   // it immediately. No GPU work is needed until the paused scene changes.
@@ -128,17 +128,21 @@ function renderDelve3D(w,h){
   const groundTag=kind+':'+stage+':'+!!floorArt;
   if(d.groundTag!==groundTag){
    d.groundTag=groundTag;d.floor.material.map=floorArt||d3GroundTexture(kind,stage);
-   d.floor.material.color.set(floorArt?(kind===0?[0xd3d1bd,0xc9d3bf,0xc7c8b6][stage-1]:[0xa9b1ba,0xb6b7c5,0xaaaabd][stage-1]):0xffffff);
-   d.floor.material.normalMap=floorArt?d3SculptureFloorNormal(stage,kind):null;d.floor.material.normalScale.set(kind===2?.82:.46,kind===2?.82:.46);
-   d.groveAlt.value=kind===0&&floorArt?d3SculptureGroveAlt(stage):d.floor.material.map;d.groveAltNormal.value=kind===0&&floorArt?d3SculptureGroveAlt(stage,true):d.floor.material.normalMap;d.groveBlend.value=kind===0&&floorArt?(stage===1?.64:.36):0;
+   d.floor.material.color.set(floorArt?(kind===0?[0xe8e6db,0xdbe3d8,0xd3dedb][stage-1]:[0xa9b1ba,0xb6b7c5,0xaaaabd][stage-1]):0xffffff);
+   d.floor.material.normalMap=floorArt?d3SculptureFloorNormal(stage,kind):null;d.floor.material.normalScale.set(kind===2?.82:.64,kind===2?.82:.64);
+   const u=d.groundUniforms;u.groveStage.value=kind===0&&floorArt?stage:0;
+   for(const [label,texture] of [['Stone','grove-stone'],['Moss','grove-moss'],['Leaf','grove-autumn']]){
+    u['grove'+label].value=kind===0&&floorArt?D3_SCULPTURE_FLOORS.textures[texture]:d.floor.material.map;
+    u['grove'+label+'Normal'].value=kind===0&&floorArt?D3_SCULPTURE_FLOORS.textures[texture+'-normal']:d.floor.material.normalMap;
+   }
    d.floor.material.roughness=floorArt?(kind===2?.83:.97):1;d.floor.material.needsUpdate=true;
   }
   // World-locked pattern; compensating z-axis keeps pavers and arrows aligned.
   const span=Math.max(w,h*DELVE_3D_Z)+600,tex=d.floor.material.map;
   d.floor.scale.set(span,span,1);d.floor.position.set(game.camX,-.5,z);
-  const period=kind===0&&floorArt?440:D3_GROUND_PERIOD;tex.repeat.set(span/period,span/period);tex.offset.set((game.camX-span/2)/period,-(z+span/2)/period);
+  const period=kind===0&&floorArt?285:D3_GROUND_PERIOD;tex.repeat.set(span/period,span/period);tex.offset.set((game.camX-span/2)/period,-(z+span/2)/period);
   if(d.floor.material.normalMap){d.floor.material.normalMap.repeat.copy(tex.repeat);d.floor.material.normalMap.offset.copy(tex.offset);}
-  d3WorldDressing(d,kind,stage,w,h);d3UpdateAtmosphere(d,w,h);
+  d3WorldDressing(d,kind,stage,w,h,kind===0&&sculptUnderstory&&!!floorArt);d3UpdateAtmosphere(d,w,h);
   const visibleProps=worldScenery(kind,game.camX,game.camY,w,h).filter(o=>Math.abs(o.x-game.camX)<w/2+115&&Math.abs(o.y-game.camY)<h/2+160);
   const present=new Set();
   for(const o of visibleProps){const hd=(kind===0?sculptGrove:sculptLandmarks)&&!o.decal&&!!d3SculptureLandmarkName(kind,o.index),key=kind+':'+o.x+':'+o.y+':'+o.index+':'+!!o.decal+':'+hd;present.add(key);let model=d.propMap.get(key);if(!model){model=o.decal?d3CachedDecal(kind,o):hd?d3SculptureScenery(kind,o):d3CachedScenery(kind,o);d3SetPosition(model,o.x,o.y);d.propMap.set(key,model);d.props.add(model);}model.visible=true;d3SculptureSceneryLOD(model,o,d);d3FadeScenery(model,!o.decal&&d3SceneryOccludes(model,o,game.player,game.enemies));}

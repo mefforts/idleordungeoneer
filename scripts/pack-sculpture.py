@@ -34,7 +34,7 @@ def pack(path,name):
             im=images[i]; idx=doc["images"].index(im)
             kind=roles.get(idx,{"data"})
             pic=Image.open(io.BytesIO(chunk)); pic.load()
-            cap=512 if "color" in kind else 256
+            cap=(256 if "color" in kind else 128) if name in ("understory","heroCombat") else (512 if "color" in kind else 256)
             pic.thumbnail((cap,cap),Image.Resampling.LANCZOS)
             f=io.BytesIO()
             if kind=={"color"} and ("A" not in pic.getbands() or pic.getchannel("A").getextrema()==(255,255)):
@@ -61,7 +61,7 @@ if __name__=="__main__":
     elif len(sys.argv)>=4 and sys.argv[1]=="--add" and (len(sys.argv)-2)%2==0:
         manifest=json.loads((OUT/"manifest.json").read_text())
         for name,p in zip(sys.argv[2::2],sys.argv[3::2]):
-            if name not in ("hero","forest","grove","guardians"):raise SystemExit("Unsupported additional catalog name")
+            if name not in ("hero","forest","grove","guardians","understory","heroCombat"):raise SystemExit("Unsupported additional catalog name")
             manifest[name]=pack(p,name)
     else:raise SystemExit(__doc__+"\nOr: python scripts/pack-sculpture.py --add forest FOREST.glb grove GROVE.glb")
     (OUT/"manifest.json").write_text(json.dumps(manifest,indent=2)+"\n")

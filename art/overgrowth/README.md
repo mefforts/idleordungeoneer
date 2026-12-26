@@ -32,7 +32,9 @@ blender -b -P art/overgrowth/export_creatures.py -- /tmp/overgrowth-creatures
 blender -b -P art/overgrowth/export_grove.py -- /tmp/overgrowth-grove
 blender -b -P art/overgrowth/guardians/export_guardians.py -- /tmp/overgrowth-guardians
 python scripts/pack-sculpture.py --add forest /tmp/overgrowth-creatures.glb grove /tmp/overgrowth-grove.glb guardians /tmp/overgrowth-guardians.glb
-python art/overgrowth/make_floor.py art/overgrowth/reference/floor-source.png assets/sculpture
+blender -b art/overgrowth/native/Overgrowth-Landmarks.blend -P art/overgrowth/export_understory.py -- /tmp/understory.glb
+python scripts/pack-sculpture.py --add understory /tmp/understory.glb
+python art/overgrowth/make_floor.py art/overgrowth/reference/woodland-surface-source.png assets/sculpture
 npm run build
 ```
 
@@ -44,3 +46,5 @@ of the browser ZIP and are not loaded by the game.
 
 All scenery is strictly visual; obstacle positions, sizes, hitboxes, enemy
 species/behavior, progression, and loot continue to come from the existing game.
+
+The Amberwood Path pass uses a new, original 2×2 brush-painted surface atlas (the earlier atlas remains in the reference folder), distinct terrain blending and actual low-height understory mesh instances. The understory exporter reduces each constituent shape from the landmark master without replacing its detailed authored contour.

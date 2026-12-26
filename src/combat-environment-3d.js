@@ -23,6 +23,80 @@ const D3_ENV_PALETTES=[
   {floor:'#343b5a',dark:'#22273f',trim:'#8993b7',stone:'#616d94',sky:0xd4d5ff,shade:0x413b6b,light:0xd6d4ff,rim:0x9ef2ed}]
 ];
 function d3Hash(x,y=0,z=0){const n=Math.sin(x*127.1+y*311.7+z*74.7)*43758.5453123;return n-Math.floor(n);}
+/* Overgrowth path art is a presentation field, not a navigation mesh. Keep the
+   same low-frequency layout in JS and GLSL so planted banks follow the visible
+   trail even when the camera moves. Material blends use actual painted maps. */
+function d3GroveTerrain(x,y,stage){
+ const smooth=(a,b,t)=>{t=Math.max(0,Math.min(1,(t-a)/(b-a)));return t*t*(3-2*t);};
+ const wrap=(a,p)=>Math.abs(((a+p*.5)%p+p)%p-p*.5);
+ const lane=wrap(x-92*Math.sin(y*.0053)-26*(Math.sin(y*.013+1.2)-Math.sin(1.2)),610);
+ const crossing=wrap(y-63*Math.sin(x*.007)-19*Math.sin(x*.018),780);
+ const edge=Math.min(lane,crossing*1.25)-(13*Math.sin(x*.038+y*.026)+7*Math.sin(y*.072-x*.022));
+ const width=65+12*Math.sin(y*.009-x*.003)+stage*5;
+ const clearing=1-smooth(105,183,Math.hypot(x*.93,y*1.08));
+ const trail=Math.max(1-smooth(width-14,width+20,edge),clearing);
+ const leaves=smooth(-.46,.64,Math.sin(x*.012+y*.005)+.72*Math.sin(y*.015-x*.008));
+ const paved=stage===1?.08*smooth(.28,1,Math.sin(x*.016-y*.007)):stage===2?.65*smooth(-.65,.7,Math.sin(y*.009+x*.006)+.5*Math.sin(x*.021)): .88;
+ return {trail,leaf:(1-trail)*leaves,moss:(1-trail)*(1-leaves),stone:trail*paved,earth:trail*(1-paved)};
+}
+function d3GroveGroundUniforms(){
+ return {groundViewport:{value:new THREE.Vector2(1,1)},groveStage:{value:0},
+  groveStone:{value:null},groveMoss:{value:null},groveLeaf:{value:null},
+  groveStoneNormal:{value:null},groveMossNormal:{value:null},groveLeafNormal:{value:null}};
+}
+function d3PaintGroveFloor(material,u){
+ // Plane moves with camera, but the materials and the path masks never do.
+ // Do not use shadow/dimming passes on the overlaid mechanic footprints.
+ material.onBeforeCompile=shader=>{
+  Object.assign(shader.uniforms,u);
+  shader.vertexShader='varying vec2 vTerrainWorld;\n'+shader.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\nvTerrainWorld=(modelMatrix*vec4(transformed,1.0)).xz;');
+  shader.fragmentShader=`varying vec2 vTerrainWorld;
+uniform vec2 groundViewport;
+uniform float groveStage;
+uniform sampler2D groveStone,groveMoss,groveLeaf,groveStoneNormal,groveMossNormal,groveLeafNormal;
+float grooveDist(float x,float period){return abs(mod(x+period*.5,period)-period*.5);}
+vec4 woodlandWeights(){
+ vec2 p=vTerrainWorld*vec2(1.0,${1/DELVE_3D_Z});float x=p.x,y=p.y;
+ float lane=grooveDist(x-92.0*sin(y*.0053)-26.0*(sin(y*.013+1.2)-sin(1.2)),610.0);
+ float crossing=grooveDist(y-63.0*sin(x*.007)-19.0*sin(x*.018),780.0);
+ float edge=min(lane,crossing*1.25)-(13.0*sin(x*.038+y*.026)+7.0*sin(y*.072-x*.022));
+ float width=65.0+12.0*sin(y*.009-x*.003)+groveStage*5.0;
+ float clearing=1.0-smoothstep(105.0,183.0,length(p*vec2(.93,1.08)));
+ float trail=max(1.0-smoothstep(width-14.0,width+20.0,edge),clearing);
+ float leaves=smoothstep(-.46,.64,sin(x*.012+y*.005)+.72*sin(y*.015-x*.008));
+ float paved=groveStage<1.5?.08*smoothstep(.28,1.0,sin(x*.016-y*.007)):groveStage<2.5?.65*smoothstep(-.65,.7,sin(y*.009+x*.006)+.5*sin(x*.021)):.88;
+ return vec4(trail*(1.0-paved),trail*paved,(1.0-trail)*(1.0-leaves),(1.0-trail)*leaves);
+}
+vec3 terrainPaint(vec3 earth,vec2 q,vec4 weights){
+ vec3 tint=earth*weights.x;
+ if(weights.y>.001)tint+=texture2D(groveStone,q*.91+vec2(.27,.11)).rgb*weights.y;
+ if(weights.z>.001)tint+=texture2D(groveMoss,q*.86+vec2(.13,.52)).rgb*weights.z;
+ if(weights.w>.001)tint+=texture2D(groveLeaf,q*1.13+vec2(.49,.20)).rgb*weights.w;
+ return tint;
+}
+vec3 terrainRelief(vec3 earth,vec2 q,vec4 weights){
+ vec3 n=earth*weights.x;
+ if(weights.y>.001)n+=(texture2D(groveStoneNormal,q*.91+vec2(.27,.11)).xyz*2.0-1.0)*weights.y;
+ if(weights.z>.001)n+=(texture2D(groveMossNormal,q*.86+vec2(.13,.52)).xyz*2.0-1.0)*weights.z;
+ if(weights.w>.001)n+=(texture2D(groveLeafNormal,q*1.13+vec2(.49,.20)).xyz*2.0-1.0)*weights.w;
+ return normalize(n);
+}
+float canopyLight(){vec2 q=vTerrainWorld*.004;return smoothstep(-.66,.88,sin(q.x*1.45+sin(q.y*.92))+sin(q.y*1.33-q.x*.43));}
+`+shader.fragmentShader;
+  shader.fragmentShader=shader.fragmentShader.replace('#include <map_fragment>',`#include <map_fragment>
+#ifdef USE_MAP
+if(groveStage>0.0){
+ vec4 surface=woodlandWeights();vec3 earth=texture2D(map,vMapUv).rgb;
+ diffuseColor.rgb=diffuse*terrainPaint(earth,vMapUv,surface);
+ // Cool green shadow over planted banks; warmer, airy ground between canopies.
+ float light=canopyLight();diffuseColor.rgb*=mix(vec3(.76,.86,.83),vec3(1.12,1.10,.95),light);
+}
+#endif`);
+  shader.fragmentShader=shader.fragmentShader.replace('#include <normal_fragment_maps>',THREE.ShaderChunk.normal_fragment_maps.replace('mapN.xy *= normalScale;','if(groveStage>0.0){mapN=terrainRelief(mapN,vNormalMapUv,woodlandWeights());}\nmapN.xy *= normalScale;'));
+  shader.fragmentShader=shader.fragmentShader.replace('#include <tonemapping_fragment>',`vec2 groundPosition=gl_FragCoord.xy/groundViewport;float edgeShade=smoothstep(.24,.76,length((groundPosition-vec2(.5,.52))*vec2(.92,1.0)));gl_FragColor.rgb*=1.0-edgeShade*.16;
+#include <tonemapping_fragment>`);
+ };
+}
 function d3EnvGeo(){
  const d=delve3D;if(d.geo.masonry)return;
  // Bevelled rectangular blocks, flat stone shards, and a pointed crystal prism.
@@ -265,16 +339,48 @@ function d3RebuildDressingInstances(d){
  for(const m of [...d.dressing.children]){d.dressing.remove(m);if(m.isInstancedMesh)m.dispose();}
  const buckets=new Map();
  for(const model of d.dressingMap.values()){model.updateMatrixWorld(true);model.traverse(o=>{if(!o.isMesh)return;const key=o.geometry.uuid+':'+o.material.uuid;let b=buckets.get(key);if(!b){b={geo:o.geometry,mat:o.material,matrices:[]};buckets.set(key,b);}b.matrices.push(o.matrixWorld.clone());});}
- for(const b of buckets.values()){const m=new THREE.InstancedMesh(b.geo,b.mat,b.matrices.length);b.matrices.forEach((matrix,i)=>m.setMatrixAt(i,matrix));m.instanceMatrix.needsUpdate=true;m.computeBoundingSphere();d.dressing.add(m);}
+ for(const b of buckets.values()){const m=new THREE.InstancedMesh(b.geo,b.mat,b.matrices.length);b.matrices.forEach((matrix,i)=>m.setMatrixAt(i,matrix));m.instanceMatrix.needsUpdate=true;m.computeBoundingSphere();m.receiveShadow=b.mat!==d.shadowMat&&d.dressingStyle?.endsWith(':true');d.dressing.add(m);}
 }
-function d3WorldDressing(d,k,stage,w,h){
- const step=111,west=Math.floor((game.camX-w/2-36)/step),east=Math.floor((game.camX+w/2+36)/step),north=Math.floor((game.camY-h/2-38)/step),south=Math.floor((game.camY+h/2+38)/step),active=new Set();let dirty=false;
+// Cover patches are persistent deterministic world locations. Clusters follow
+// the painted banks: mostly open paths, dense ferns/fungi in moss, warm leaves
+// and occasional fallen wood beyond. All new detail remains traversable.
+function d3UnderstoryPatch(x,y,stage){
+ const step=64,rx=d3Hash(x,y,37+stage),ry=d3Hash(y,x,63+stage),wx=(x+.14+rx*.72)*step,wy=(y+.12+ry*.76)*step;
+ const f=d3GroveTerrain(wx,wy,stage),r=d3Hash(x,y,91+stage),variation=d3Hash(y,x,113+stage),bank=f.moss+f.leaf;
+ // Keep the opening and all main trails readable. A sparse, flat shard can
+ // cross a trail; ferns and mushrooms remain at its edge (not on it).
+ if(Math.hypot(wx*.93,wy*1.08)<112||r>(bank>.70?.90:bank>.35?.66:.09))return null;
+ let variant;
+ if(bank<.35)variant=f.stone>.25?5:2;
+ else if(f.moss>f.leaf)variant=variation<.64?0:variation<.81?1:variation<.92?2:3;
+ else variant=variation<.32?0:variation<.56?1:variation<.72?4:variation<.84?3:stage>1?5:2;
+ const scale=.72+.51*d3Hash(x,y,142+stage);
+ return {wx,wy,variant,scale,bank};
+}
+function d3WorldDressing(d,k,stage,w,h,understory=false){
+ const style=k+':'+stage+':'+understory;
+ let dirty=false;if(d.dressingStyle!==style){d.dressingStyle=style;d.dressingMap.clear();dirty=true;}
+ const step=understory?64:111,west=Math.floor((game.camX-w/2-36)/step),east=Math.floor((game.camX+w/2+36)/step),north=Math.floor((game.camY-h/2-38)/step),south=Math.floor((game.camY+h/2+38)/step),active=new Set();
  for(let x=west;x<=east;x++)for(let y=north;y<=south;y++){
-  // Ground cover is intentionally absent from the spawn clearing. Small tufts
-  // may be crossed freely; never a new invisible obstacle.
-  const id=x+':'+y,rx=d3Hash(x,y,k*11+stage),ry=d3Hash(y,x,k*31+stage),wx=(x+.22+rx*.56)*step,wy=(y+.18+ry*.64)*step;
-  if(d3Hash(x,y,k*13+stage)<.29||Math.hypot(wx,wy)<77)continue;active.add(id);
-  let model=d.dressingMap.get(id);if(!model){const v=Math.floor(d3Hash(x,y,stage*11+k)*6),key='dressing:'+k+':'+stage+':'+v;if(!d.models.has(key))d.models.set(key,d3DressingModel(k,v,stage));model=d3CloneModel(d.models.get(key));d3SetPosition(model,wx,wy);model.rotation.y=d3Hash(x,y,13)*6.28;d.dressingMap.set(id,model);dirty=true;}
+  const id=x+':'+y;
+  let wx,wy,v,scale=1;
+  if(understory){
+   const p=d3UnderstoryPatch(x,y,stage);
+   // At low quality, keep the near composition, but thin the most distant
+   // visual-only cover. Deterministic threshold prevents positional popping.
+   if(!p||d.gpuQuality===0&&Math.hypot(p.wx-game.player.x,p.wy-game.player.y)>220&&d3Hash(x,y,19)<.42)continue;
+   ({wx,wy,variant:v,scale}=p);
+  }else{
+   const rx=d3Hash(x,y,k*11+stage),ry=d3Hash(y,x,k*31+stage);wx=(x+.22+rx*.56)*step;wy=(y+.18+ry*.64)*step;
+   if(d3Hash(x,y,k*13+stage)<.29||Math.hypot(wx,wy)<77)continue;
+   v=Math.floor(d3Hash(x,y,stage*11+k)*6);
+  }
+  active.add(id);let model=d.dressingMap.get(id);
+  if(!model){
+   const key=understory?'understory:'+v:'dressing:'+k+':'+stage+':'+v;
+   if(!d.models.has(key))d.models.set(key,understory?d3SculptureUnderstory(v):d3DressingModel(k,v,stage));
+   model=d3CloneModel(d.models.get(key));d3SetPosition(model,wx,wy);model.rotation.y=d3Hash(x,y,13)*6.28;model.scale.setScalar(scale);d.dressingMap.set(id,model);dirty=true;
+  }
  }
  for(const [id,m] of d.dressingMap)if(!active.has(id)){d.dressingMap.delete(id);dirty=true;}
  if(dirty)d3RebuildDressingInstances(d);

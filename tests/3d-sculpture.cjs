@@ -87,6 +87,13 @@ for(const n of ['combat-3d','combat-models','combat-environment-3d','combat-scul
   else landmarks.push({name:hd.userData.sculptureLandmark,...high});
  }
 
+ const cover=[];
+ for(let i=0;i<D3_UNDERSTORY.length;i++){
+  const root=d3SculptureUnderstory(i);assert(root.userData.understory===D3_UNDERSTORY[i],'understory missing');
+  root.updateMatrixWorld(true);const b=new THREE.Box3().setFromObject(root);assert(b.min.y>=-.01&&b.max.y<18,'ground cover exceeds navigable height');
+  const n=active(root);assert(n.tris>=100&&n.tris<1500,'understory triangle budget '+n.tris);
+  cover.push({name:root.userData.understory,...n});
+ }
  const forest=[];
  for(let i=0;i<6;i++){
   const e={visualType:i,biome:0,rad:13,champion:false},g=d3SculptureForest(e),u=g.userData,clone=d3SculptureForest(e);
@@ -133,7 +140,7 @@ for(const n of ['combat-3d','combat-models','combat-environment-3d','combat-scul
  }
  assert(d3SculptureRegent({biome:2,boss:true,bossIndex:2},2),'wrong boss mapping');
  assert(!d3SculptureRegent({biome:1,boss:true,bossIndex:2},1)&&!d3SculptureRegent({biome:2,boss:true,bossIndex:1},2),'other bosses changed');
- ({stats,anim,landmarks,forest,guardians,boss:active(boss)})
+ ({stats,anim,landmarks,cover,forest,guardians,boss:active(boss)})
  `,env);
  console.log('Blackglass standalone asset loading, all ten outfits, eighteen weapon states per outfit, twenty-four hero/regent clips and articulated bow string, cloth/finger skinning, six independently animated forest creatures with near/far LOD, three independently rigged guardian models with fifteen clips, and landmark footprints/distance meshes passed.',JSON.stringify(result));
 })().catch(e=>{console.error(e);process.exit(1)});

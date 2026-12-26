@@ -1,7 +1,7 @@
 /* Blackglass: original rigged, textured sculpture assets. This layer never writes
    simulation coordinates or stats. Classic models remain available while loading,
    for older devices, and for the full selection of classic appearance shapes. */
-const D3_SCULPTURE_ASSETS={hero:{state:'idle'},regent:{state:'idle'},landmarks:{state:'idle'},forest:{state:'idle'},grove:{state:'idle'},guardians:{state:'idle'}};
+const D3_SCULPTURE_ASSETS={hero:{state:'idle'},regent:{state:'idle'},landmarks:{state:'idle'},forest:{state:'idle'},grove:{state:'idle'},guardians:{state:'idle'},understory:{state:'idle'}};
 const D3_SCULPTURE_WARDROBES=['wayfarer','oathbound','riftwarden'];
 const D3_SCULPTURE_LANDMARKS={0:{0:'ancient_oak',1:'weathered_shrine',2:'standing_stone',3:'moss_boulder',4:'twisted_oak',5:'hollow_stump',6:'fallen_log',7:'rooted_menhir',8:'woodland_ferns',9:'toadstool_colony',10:'root_tangle',11:'moss_plinth'},2:{1:'arch',2:'column',3:'ruin',4:'tomb',7:'tomb',9:'brazier',11:'brazier'},3:{7:'rime'}};
 let d3SculpturePayload=null;
@@ -23,7 +23,7 @@ function d3SculptureRequest(key){
   for(let i=0;i<binary.length;i++)bytes[i]=binary.charCodeAt(i);
   const stream=new Blob([bytes]).stream().pipeThrough(new DecompressionStream('gzip'));
   const gltf=await new THREE.SculptureLoader().parseAsync(await new Response(stream).arrayBuffer(),'');
-  if(key==='landmarks'||key==='grove'||key==='forest'||key==='guardians'){
+  if(key==='landmarks'||key==='grove'||key==='forest'||key==='guardians'||key==='understory'){
    a.modules=new Map();gltf.scene.updateMatrixWorld(true);
    gltf.scene.traverse(o=>{const id=(key==='forest'||key==='guardians')?o.userData.creature:o.userData.landmark;if(id){const box=new THREE.Box3().setFromObject(o),size=box.getSize(new THREE.Vector3());a.modules.set(id,{object:o,box,size});}});
    if(!a.modules.size)throw Error('Sculpture catalog empty: '+key);
@@ -292,6 +292,17 @@ function d3SculptureScenery(kind,o){
  detail.scale.set(sx,sy,sz);detail.position.set(-(mod.box.min.x+mod.box.max.x)*.5*sx,-mod.box.min.y*sy,-(mod.box.min.z+mod.box.max.z)*.5*sz);
  const shadowMeshes=[],near=[],far=[];detail.traverse(o=>{if(o.isMesh){o.receiveShadow=true;shadowMeshes.push(o);}const lod=o.userData.sculpture_lod;if(lod==='near')near.push(o);else if(lod==='far'){far.push(o);o.visible=false;}});root.add(detail);d3Shadow(root,91,63);root.userData={...meta,sculptureLandmark:name,shadowMeshes,near,far,lod:'near'};root.rotation.copy(legacy.rotation);root.scale.copy(legacy.scale);d3LandmarkPool(root,kind,o.index);return root;
 }
+const D3_UNDERSTORY=['fern_patch','fungal_patch','mossy_shards','exposed_roots','fallen_bark','ruined_fragment'];
+const D3_UNDERSTORY_SIZES=[[43,17,38],[26,15,22],[26,8,17],[41,8,29],[36,7,18],[30,8,22]];
+function d3SculptureUnderstory(variant){
+ const name=D3_UNDERSTORY[variant],mod=D3_SCULPTURE_ASSETS.understory.modules?.get(name);if(!mod)return null;
+ const root=new THREE.Group(),detail=mod.object.clone(true),[w,h,d]=D3_UNDERSTORY_SIZES[variant];
+ const sx=w/Math.max(.001,mod.size.x),sy=h/Math.max(.001,mod.size.y),sz=d/Math.max(.001,mod.size.z);
+ detail.scale.set(sx,sy,sz);detail.position.set(-(mod.box.min.x+mod.box.max.x)*.5*sx,-mod.box.min.y*sy,-(mod.box.min.z+mod.box.max.z)*.5*sz);
+ root.add(detail);root.userData={understory:name,height:h,width:w,depth:d};
+ // A small soft contact patch is instanced along with the real geometry.
+ d3Shadow(root,w*.94,d*.78);return root;
+}
 function d3SculptureSceneryLOD(model,o,d){
  const u=model.userData;if(!u.far?.length)return;
  const distance=Math.hypot(o.x-game.player.x,o.y-game.player.y),limit=[120,190,290][d.gpuQuality??2],far=distance>limit+(u.lod==='near'?22:-22),lod=far?'far':'near';
@@ -309,13 +320,13 @@ function d3SculptureRequestFloor(kind=2){
   tex.wrapS=tex.wrapT=THREE.MirroredRepeatWrapping;tex.colorSpace=key.endsWith('-normal')?THREE.NoColorSpace:THREE.SRGBColorSpace;tex.anisotropy=2;a.textures[key]=tex;delete d3SculpturePayload[key];
  })).then(()=>a[property]='ready').catch(()=>a[property]='failed');
 }
-function d3SculptureGroveFloorName(stage){return ['grove-earth','grove-moss','grove-stone'][stage-1]||'grove-earth';}
+function d3SculptureGroveFloorName(stage){return 'grove-earth';}
 function d3SculptureFloor(stage,kind=2){
  const a=D3_SCULPTURE_FLOORS;
  return kind===0?(a.groveState==='ready'?a.textures[d3SculptureGroveFloorName(stage)]:null):a.state==='ready'?a.textures[stage===3?'crypt-court':'crypt-stone']:null;
 }
 function d3SculptureFloorNormal(stage,kind=2){const a=D3_SCULPTURE_FLOORS;return kind===0?(a.groveState==='ready'?a.textures[d3SculptureGroveFloorName(stage)+'-normal']:null):a.state==='ready'?a.textures[(stage===3?'crypt-court':'crypt-stone')+'-normal']:null;}
-function d3SculptureGroveAlt(stage,normal=false){return D3_SCULPTURE_FLOORS.groveState==='ready'?D3_SCULPTURE_FLOORS.textures[(stage===1?'grove-autumn':'grove-earth')+(normal?'-normal':'')]:null;}
+
 // A bounded directional shadow map. Real silhouettes anchor the new scenery
 // and actors; only the nearest visible casters participate in the shadow pass.
 function d3SculptureShadowPass(d,w,h,active){

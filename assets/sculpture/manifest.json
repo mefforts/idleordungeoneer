@@ -113,5 +113,14 @@
       "elder_grove \u2022 travel"
     ],
     "triangles": 154100
+  },
+  "understory": {
+    "sourceSha256": "4142c47aa6106d5ff9a0dc316532950b3b1cc27bab09769112960f63612336fc",
+    "sha256": "fdd45558253096e6b1de25757902386da01c65cab2f92569e861045af2471c1f",
+    "bytes": 453466,
+    "glbBytes": 506340,
+    "images": 10,
+    "clips": [],
+    "triangles": 3882
   }
 }
