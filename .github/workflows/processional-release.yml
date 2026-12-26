@@ -1,0 +1,142 @@
+name: Blackglass 12.18.1 Processional Court staged release
+on:
+  push:
+    branches: [release-studio-12-18-1]
+    paths: ['.github/workflows/processional-release.yml']
+permissions:
+  contents: write
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 35
+    outputs:
+      sha: ${{ steps.publish.outputs.sha }}
+      html_sha: ${{ steps.publish.outputs.html_sha }}
+      zip_sha: ${{ steps.publish.outputs.zip_sha }}
+      online_sha: ${{ steps.publish.outputs.online_sha }}
+    steps:
+      - uses: actions/checkout@v4
+        with: {fetch-depth: 0}
+      - uses: actions/setup-node@v4
+        with: {node-version: '22'}
+      - uses: actions/setup-python@v5
+        with: {python-version: '3.12'}
+      - run: python -m pip install numpy Pillow
+      - name: Integrate only exact independently verified source and catalog candidates
+        run: |
+          git checkout --detach 5245f52a8550ad7d70c3cb1c53f01bab02ae6ed9
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git checkout b717968fa8e9d27c583abf8bd7af3059d522d7f9 -- art/armory/{visage_ink_finish.py,native/Oathbound-Armory.blend,review-ink}
+          git checkout 2830f8ec5ce979d9ca7547ea07fd195d101d8be1 -- art/crypt/{sovereign_sculpture.py,sovereign_forged_armor.py,regent_inventory.py,review_regent.py,export_regent.py,native/Pale-Sovereign.blend,review-sovereign,review-forged}
+          git checkout c214aa8825748b346f2efb57a179d6b78a6fc4c8 -- src/environment-composition.js src/combat-environment-3d.js tests/environment-composition.cjs art/review-mobile/processional-sites
+          python scripts/merge-reviewed-catalogs.py hero=b717968fa8e9d27c583abf8bd7af3059d522d7f9 heroCombat=b717968fa8e9d27c583abf8bd7af3059d522d7f9 regent=2830f8ec5ce979d9ca7547ea07fd195d101d8be1
+          python - <<'PY'
+          import json,subprocess
+          from pathlib import Path
+          a=json.loads(Path('art/armory/review-ink/anatomy-audit.json').read_text())['geometry']
+          assert a['headTopologyUnchanged'] and a['headWeightsUnchanged'] and not a['boneRestDrift'] and a['boneCount']==193 and a['rayFittedInkPoints']==210
+          b=json.loads(Path('art/crypt/review-forged/sculpture-audit.json').read_text())
+          assert b['otherPartsUnchanged'] and not b['boneRestDrift'] and len(b['clips'])==3
+          assert all(v['otherVerticesAndWeightsExact'] and v['newTriangles']<=v['removedTriangles'] for v in b['shoulders'].values())
+          m=json.loads(Path('assets/sculpture/manifest.json').read_text())
+          old=json.loads(subprocess.check_output(['git','show','5245f52a8550ad7d70c3cb1c53f01bab02ae6ed9:assets/sculpture/manifest.json']))
+          assert m['hero']['triangles']==old['hero']['triangles'] and m['heroCombat']['triangles']<=old['heroCombat']['triangles']
+          for k in old:
+              if k not in ('hero','heroCombat','regent'):assert m[k]['triangles']==old[k]['triangles'],k
+          PY
+      - name: Document reviewed anatomy, native armor and processional environments
+        run: |
+          npm version 12.18.1 --no-git-tag-version --ignore-scripts
+          python - <<'PY'
+          from pathlib import Path
+          p=Path('README.md');s=p.read_text();a='**Current build: 12.18.0 Blackglass — Nightglass.**';assert s.count(a)==1
+          s=s.replace(a,'**Current build: 12.18.1 Blackglass — Processional Court.**')
+          a='**Nightglass:**';assert s.count(a)==1
+          note='**Processional Court:** Twelve existing authored landmarks now form closer, readable processional spaces at cinematic phone scale, with open central battle space, four clear cardinal routes and collision footprints aligned to the architecture. The Pale Sovereign gains a carved porcelain visage, more deliberate rib and cloth sculpture, a detailed sword, and physically layered, tapered dark-steel shoulder plates replacing the previous assembled ornament. The adventurer receives finer orbital, cheek and lip planes, fitted lash and brow ink, and sculpted hair grooves; the existing facial topology, expression weights and equipment skeleton remain intact. No combat statistics or idle speed changes.\n\n'
+          p.write_text(s.replace(a,note+a))
+          p=Path('SCULPTURE_ART.md');p.write_text(p.read_text()+'\n## Processional Court\n\nActual native before/after review for the facial anatomy and original Pale Sovereign is in art/armory/review-ink/ and art/crypt/review-forged/. Native shoulder plates replace 72 original isolated ornament islands, while retaining all other geometry and weights, and all three original action clips. Actual mobile runtime review of the tighter landmark composition is in art/review-mobile/processional-sites/.\n')
+          PY
+          npm ci
+      - name: Rebuild exact standalone and online editions and verify the archive
+        run: |
+          npm run build
+          python scripts/package-release.py
+          unzip -t downloads/Idle_or_Dungeoneer_Latest.zip
+          python - <<'PY'
+          from pathlib import Path
+          import zipfile
+          with zipfile.ZipFile('downloads/Idle_or_Dungeoneer_Latest.zip') as z:
+              assert z.read('Idle_or_Dungeoneer/index.html')==Path('index.html').read_bytes()
+          PY
+          NODE_OPTIONS=--max-old-space-size=4096 node tests/shared-sculpture-images.cjs
+          NODE_OPTIONS=--max-old-space-size=4096 node tests/3d-sculpture.cjs
+          node tests/3d-render-budget.cjs
+          node tests/living-atmosphere.cjs
+          node tests/ground-site-frames.cjs
+          node tests/environment-composition.cjs
+          node tests/auto-tactics.cjs
+          npm run check:balance
+      - name: Stage exact reviewed Processional Court release
+        id: publish
+        run: |
+          git add README.md SCULPTURE_ART.md package.json package-lock.json index.html online.html downloads/Idle_or_Dungeoneer_Latest.zip assets/sculpture
+          git add art/armory/{visage_ink_finish.py,native/Oathbound-Armory.blend,review-ink}
+          git add art/crypt/{sovereign_sculpture.py,sovereign_forged_armor.py,regent_inventory.py,review_regent.py,export_regent.py,native/Pale-Sovereign.blend,review-sovereign,review-forged}
+          git add src/{environment-composition.js,combat-environment-3d.js} tests/environment-composition.cjs art/review-mobile/processional-sites
+          git diff --cached --check
+          git diff --cached --stat
+          python - <<'PY'
+          import os,subprocess
+          paths=subprocess.check_output(['git','diff','--cached','--name-only','-z']).decode().split('\0')
+          for p in filter(None,paths):
+              assert os.path.isfile(p) and os.path.getsize(p)<100_000_000,p
+              assert not any(x in p.lower() for x in ['.env','credential','secret','private','save-export','diagnostic']),p
+          PY
+          git commit -m "Blackglass 12.18.1 Processional Court — hand-sculpted armor, face finish and mobile world composition"
+          sha=$(git rev-parse HEAD)
+          git push origin "$sha:refs/heads/processional-release-candidate-${{ github.run_number }}"
+          echo "sha=$sha" >> "$GITHUB_OUTPUT"
+          echo "html_sha=$(sha256sum index.html | cut -d' ' -f1)" >> "$GITHUB_OUTPUT"
+          echo "zip_sha=$(sha256sum downloads/Idle_or_Dungeoneer_Latest.zip | cut -d' ' -f1)" >> "$GITHUB_OUTPUT"
+          echo "online_sha=$(sha256sum online.html | cut -d' ' -f1)" >> "$GITHUB_OUTPUT"
+  browser:
+    needs: build
+    strategy:
+      fail-fast: false
+      max-parallel: 7
+      matrix:
+        test: [3d-sculpture-browser,3d-wardrobe,bestiary-inspection,online-build,atmospheric-volumes,combat-camera,workshop-paths,auto-battle,delve-vows,delve-travel,zone-depths,gestures,presentation,current-experience,offscreen-threats,blade-motion-trails,adventurer-cel,weapon-forms,terrain-patina,hero-grounded-gait,auto-retry-learning,ember-bestiary,adaptive-framing,organic-motion,native-gestures]
+    runs-on: ubuntu-latest
+    timeout-minutes: 16
+    steps:
+      - uses: actions/checkout@v4
+        with: {ref: "${{ needs.build.outputs.sha }}"}
+      - uses: actions/setup-node@v4
+        with: {node-version: '22'}
+      - run: npm ci
+      - run: npx playwright install --with-deps chromium
+      - run: |
+          echo '${{ needs.build.outputs.html_sha }}  index.html' | sha256sum -c -
+          echo '${{ needs.build.outputs.online_sha }}  online.html' | sha256sum -c -
+          echo '${{ needs.build.outputs.zip_sha }}  downloads/Idle_or_Dungeoneer_Latest.zip' | sha256sum -c -
+          export CHROMIUM_PATH="$(node -p "require('playwright').chromium.executablePath()")"
+          mkdir -p test-results
+          ACTOR_REVIEW_DIR=test-results ACTOR_REVIEW_VARIANT=after NODE_OPTIONS=--max-old-space-size=4096 node tests/${{ matrix.test }}.cjs
+      - uses: actions/upload-artifact@v4
+        if: always() && (matrix.test == 'adaptive-framing' || matrix.test == 'ember-bestiary' || matrix.test == '3d-sculpture-browser')
+        with:
+          name: processional-${{ matrix.test }}
+          path: test-results/
+          if-no-files-found: ignore
+  ready:
+    needs: [build,browser]
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - run: |
+          echo "The native build, archive equality check and all 25 independently hash-verified browser groups passed."
+          echo "Candidate: ${{ needs.build.outputs.sha }}"
+          echo "Standalone SHA-256: ${{ needs.build.outputs.html_sha }}"
+          echo "Online SHA-256: ${{ needs.build.outputs.online_sha }}"
+          echo "Archive SHA-256: ${{ needs.build.outputs.zip_sha }}"
