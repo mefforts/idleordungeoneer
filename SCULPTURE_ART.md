@@ -139,3 +139,8 @@ Native armor shoulder sculpt curves and bones are retained in art/armory/forged_
 ## Ashen Oath
 
 Original native waist lattice, shield couture and Ash Imp sculpt scripts and corresponding before/after imagery remain editable in the repository. The waist contact and shield grip audits preserve the prior armory, including 213 native skeletal controls. The equipment angle is reviewed with six real mobile loadouts.
+
+
+## Cathedral Grove
+
+The native cathedral blade and oak canopy scripts, exact source files and before/after imagery are retained. Mobile review documents both ancient and twisted native proportions, selective occlusion and original foot projection at 320 and 390 pixels.

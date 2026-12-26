@@ -611,9 +611,19 @@ function d3CachedDecal(k,o){const d=delve3D,key='decal:'+k+':'+o.index;if(!d.mod
 function d3SceneryOccludes(model,o,p,enemies){
  if(!model.userData.height)return false;
  const height=(model.userData.visualHeight||model.userData.height)*model.scale.y*Math.cos(DELVE_3D_ELEVATION),width=Math.max(model.userData.visualWidth||model.userData.width,model.userData.visualDepth||model.userData.depth)*model.scale.x;
+ model.userData.occlusionTrunk=false;
  if(height<28)return false;
  const covers=a=>{const foot=a===p?a.y+13:a.y+(a.rad||12)*.65;return foot<o.y+8&&foot>o.y-height-16&&Math.abs(a.x-o.x)<width*.44+8;};
- return covers(p)||enemies.some(covers);
+ const covered=covers(p)||enemies.some(covers);
+ if(covered&&model.userData.nativeTree){
+  // Broad overhead foliage can obscure a hero without the lower trunk
+  // doing so. The physical trunk retains its opacity unless it overlaps
+  // an actor's projected body; only the crown is then translucent.
+  const trunkWidth=Math.min(width*.40,Math.max(model.userData.width*model.scale.x*.76,width*.21)),
+   trunk=a=>{const foot=a===p?a.y+13:a.y+(a.rad||12)*.65;return foot<o.y+8&&foot>o.y-height*.57-13&&Math.abs(a.x-o.x)<trunkWidth*.50+8;};
+  model.userData.occlusionTrunk=trunk(p)||enemies.some(trunk);
+ }
+ return covered;
 }
 /* Low visual-only clusters fill the positive space between landmarks. A sparse
    grid has a finite active window and never participates in collision queries. */

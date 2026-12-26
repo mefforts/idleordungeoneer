@@ -1,6 +1,6 @@
 const assert=require('node:assert/strict'),fs=require('node:fs'),path=require('node:path'),{createRuntime}=require('./runtime.cjs');
 function fixture(){
- const draw=drawCombat;let visible=null;
+ const draw=drawCombat;let visible=null,quietState=null;
  drawCombat=(w,h)=>{visible={w,h,view:[game.viewWidth,game.viewHeight],scale:ctx.getTransform().a,corners:offscreenThreatCorners(w,h)};return draw(w,h);};
  window.__cinematic={
   setup(){closeDrawer();hideOverlay();data=defaults();delete data.combatFraming;data.combatView3D=true;data.sculptureDetail=true;data.reducedMotion=false;data.onboardingDone=data.tutorialSeen=data.masteryIntroSeen=true;normalizeProgression();data.floor=floorAtZone(1,sampleFloorStage(1,2));data.cleared=data.floor-1;normalizeZone();resetRun();game.scene='combat';game.status='running';game.menuPaused=game.manualPaused=true;game.enemies=[];game.camX=game.camY=0;game.player.x=0;game.player.y=84;
@@ -8,6 +8,8 @@ function fixture(){
   ready(){return D3_SCULPTURE_ASSETS.emberCreatures.state==='ready'&&D3_SCULPTURE_ASSETS.foundry.state==='ready'&&D3_SCULPTURE_FLOORS.foundryState==='ready'&&game.enemies.every(e=>delve3D?.actorMap.get(e)?.userData.sculpture==='emberCreature')&&!delve3DFailed&&!delve3D?.sculptureFailed;},
   state(){render();const q=new THREE.Vector3(game.camX+73,0,(game.camY-91)*DELVE_3D_Z).project(delve3D.camera),u=delveCameraState;return {mode:delveCameraMode().name,zoom:u.zoom,target:u.target,visible,base:[game.viewWidth,game.viewHeight],css:[canvas.clientWidth,canvas.clientHeight],canvas:[canvas.width,canvas.height],projection:[q.x*canvas.clientWidth/2,-q.y*canvas.clientHeight/2],player:[game.player.x,game.player.y,game.player.hp],enemies:game.enemies.map(e=>[e.x,e.y,e.rad,e.hp]),calls:delve3D.renderer.info.render.calls,triangles:delve3D.renderer.info.render.triangles};},
   select(k){data.combatFraming=k;delveCameraState=null;return this.state();},
+  quiet(){quietState={enemies:game.enemies,xy:[game.player.x,game.player.y]};game.enemies=[];game.player.x=game.camX;game.player.y=game.camY;data.combatFraming='cinematic';delveCameraState=null;return this.state();},
+  restoreQuiet(){game.enemies=quietState.enemies;[game.player.x,game.player.y]=quietState.xy;quietState=null;delveCameraState=null;return this.state();},
   boss(){const e=spawnEnemy();Object.assign(e,{biome:1,boss:true,elite:true,champion:false,bossElite:false,bossIndex:1,rad:34,x:178,y:15,hp:100,maxHp:100,cast:{windup:.8,total:1},contact:0});return this.state();},
   removeBoss(){game.enemies=game.enemies.filter(e=>!e.boss);return this.state();},
   ease(){const w=game.viewWidth,h=game.viewHeight,prev=game.enemies.slice();data.combatFraming='cinematic';game.menuPaused=game.manualPaused=false;delveCameraState=null;
@@ -19,12 +21,13 @@ function fixture(){
  const raw=fs.readFileSync(path.resolve(__dirname,'../index.html'),'utf8'),html=raw.replace('resize();resetRun();refreshUI();intro();requestAnimationFrame(frame);','('+fixture.toString()+')();resize();resetRun();refreshUI();intro();requestAnimationFrame(frame);');assert.notEqual(html,raw);rt.serveHTML(html);
  const p=await rt.browser.newPage({viewport:{width:390,height:844},deviceScaleFactor:1,hasTouch:true,isMobile:true});p.on('pageerror',e=>errors.push(e.message));p.on('console',m=>{if(m.type()==='error'&&/THREE|GL_INVALID|Shader Error|WebGLProgram/i.test(m.text()))errors.push(m.text());});
  await p.goto(rt.baseURL,{timeout:120000});await p.click('#introDelve');await p.evaluate(()=>__cinematic.setup());await p.waitForFunction(()=>__cinematic.ready(),null,{timeout:120000});const call=n=>p.evaluate(n=>__cinematic[n](),n);
- const cine=await call('state');assert.equal(cine.mode,'Cinematic');assert.ok(cine.zoom>=1.40&&cine.zoom<=1.54,JSON.stringify(cine));await p.screenshot({path:rt.resultsDir+'/cinematic-390.jpg',type:'jpeg',quality:94});
+ const cine=await call('state');assert.equal(cine.mode,'Cinematic');assert.ok(cine.zoom>=1.40&&cine.zoom<=1.80,JSON.stringify(cine));await p.screenshot({path:rt.resultsDir+'/cinematic-390.jpg',type:'jpeg',quality:94});
  const wide=await p.evaluate(()=>__cinematic.select('wide'));assert.equal(wide.zoom,1);assert.deepEqual(wide.base,cine.base);assert.deepEqual(wide.player,cine.player);assert.deepEqual(wide.enemies,cine.enemies);await p.screenshot({path:rt.resultsDir+'/tactical-390.jpg',type:'jpeg',quality:94});
  function aligned(q){assert.ok(Math.abs(q.projection[0]-73*q.css[0]/q.visible.w)<.02);assert.ok(Math.abs(q.projection[1]+91*q.css[1]/q.visible.h)<.02);assert.ok(Math.abs(q.visible.scale-q.canvas[0]/q.visible.w)<.001);assert.deepEqual(q.visible.view,[q.visible.w,q.visible.h]);}
  aligned(cine);aligned(wide);assert.ok(Math.abs(cine.projection[0]/wide.projection[0]-cine.zoom)<.001);
+ const quiet=await call('quiet');assert.ok(quiet.zoom>=1.79&&quiet.zoom<=1.801,JSON.stringify(quiet));aligned(quiet);await p.screenshot({path:rt.resultsDir+'/cinematic-quiet-390.jpg',type:'jpeg',quality:94});await call('restoreQuiet');
  await p.evaluate(()=>__cinematic.select('cinematic'));const boss=await call('boss');assert.ok(boss.zoom>=1&&boss.zoom<1.15,JSON.stringify(boss));aligned(boss);await p.screenshot({path:rt.resultsDir+'/cinematic-boss-390.jpg',type:'jpeg',quality:94});await call('removeBoss');
  const ease=await call('ease');assert.ok(ease.outward<ease.start&&ease.outward>ease.target&&ease.open<ease.outward&&ease.inward>ease.open&&ease.late>ease.inward&&ease.late<=ease.start+.001,JSON.stringify(ease));assert.deepEqual(await call('reduced'),[1.23,1.23]);
- await p.setViewportSize({width:320,height:720});await p.waitForTimeout(300);const small=await call('state');assert.ok(small.zoom>=1.20&&small.zoom<=1.54);aligned(small);await p.screenshot({path:rt.resultsDir+'/cinematic-320.jpg',type:'jpeg',quality:94});
- assert.deepEqual(errors,[]);console.log('Native adaptive cinematic rendering, wide tactical choice, unchanged physical coordinates and projection, boss framing and smooth bounded zoom passed',JSON.stringify({cine,wide,boss,ease,small}));
+ await p.setViewportSize({width:320,height:720});await p.waitForTimeout(300);const small=await call('state');assert.ok(small.zoom>=1.20&&small.zoom<=1.80);aligned(small);await p.screenshot({path:rt.resultsDir+'/cinematic-320.jpg',type:'jpeg',quality:94});
+ assert.deepEqual(errors,[]);console.log('Native adaptive cinematic rendering, wide tactical choice, unchanged physical coordinates and projection, boss framing and smooth bounded zoom passed',JSON.stringify({cine,wide,quiet,boss,ease,small}));
 }finally{await rt.close();}})().catch(e=>{console.error(e);process.exit(1)});

@@ -1,0 +1,25 @@
+{
+  "trees": {
+    "ancient_oak": {
+      "nativeBlades": 3390,
+      "changedVertices": 64035,
+      "meanLeafVertexMotion": 0.24252631552239098,
+      "maxBoughMotion": 0.3756551359428424,
+      "maxBoundDrift": 0.0,
+      "hiddenCrownBlades": 1176,
+      "warmTipBlades": 993
+    },
+    "twisted_oak": {
+      "nativeBlades": 2825,
+      "changedVertices": 56426,
+      "meanLeafVertexMotion": 0.2088342160499637,
+      "maxBoughMotion": 0.30850380630971663,
+      "maxBoundDrift": 0.0,
+      "hiddenCrownBlades": 890,
+      "warmTipBlades": 859
+    }
+  },
+  "untouchedLandmarks": 10,
+  "originalTopologyAndUVExact": true,
+  "groundRootGeometryExact": true
+}

@@ -1,0 +1,151 @@
+{
+  "props": [
+    {
+      "name": "ancient_oak",
+      "visual": [
+        169.84861532151987,
+        305.85405816909076,
+        110.64480893667024
+      ],
+      "collision": [
+        147.69444810566947,
+        170.86818892127974,
+        100.58618994242748
+      ],
+      "native": [
+        4.0838623046875,
+        3.460693359375,
+        3.47052001953125
+      ],
+      "crownOnly": {
+        "covered": true,
+        "mode": "legacy",
+        "canopyFaded": 0,
+        "contoursSolid": 0
+      },
+      "trunk": {
+        "covered": true,
+        "mode": "legacy",
+        "allFaded": true
+      },
+      "clear": {
+        "covered": false,
+        "allSolid": true
+      }
+    },
+    {
+      "name": "twisted_oak",
+      "visual": [
+        115.90872613388089,
+        288.0873466024545,
+        98.97693011813287
+      ],
+      "collision": [
+        105.37156921261898,
+        174.59839188027547,
+        91.64530566493784
+      ],
+      "native": [
+        4.1949462890625,
+        3.68756103515625,
+        3.07659912109375
+      ],
+      "crownOnly": {
+        "covered": true,
+        "mode": "legacy",
+        "canopyFaded": 0,
+        "contoursSolid": 0
+      },
+      "trunk": {
+        "covered": true,
+        "mode": "legacy",
+        "allFaded": true
+      },
+      "clear": {
+        "covered": false,
+        "allSolid": true
+      }
+    }
+  ],
+  "wide": {
+    "zoom": 1,
+    "player": [
+      197,
+      151,
+      120
+    ],
+    "foot": [
+      197,
+      306.06905353889306
+    ],
+    "expected": [
+      197,
+      306.06905353889306
+    ],
+    "tree": [
+      120,
+      141
+    ],
+    "view": [
+      490,
+      1060.4102564102564
+    ],
+    "calls": 201,
+    "triangles": 354019,
+    "renderMode": "3d"
+  },
+  "cine": {
+    "zoom": 1.54,
+    "player": [
+      197,
+      151,
+      120
+    ],
+    "foot": [
+      197,
+      306.06905353889306
+    ],
+    "expected": [
+      197,
+      306.06905353889306
+    ],
+    "tree": [
+      120,
+      141
+    ],
+    "view": [
+      490,
+      1060.4102564102564
+    ],
+    "calls": 130,
+    "triangles": 208100,
+    "renderMode": "3d"
+  },
+  "small": {
+    "zoom": 1.54,
+    "player": [
+      197,
+      151,
+      120
+    ],
+    "foot": [
+      197,
+      306.06905353889306
+    ],
+    "expected": [
+      197,
+      306.06905353889306
+    ],
+    "tree": [
+      120,
+      141
+    ],
+    "view": [
+      490.00000000000006,
+      1102.5
+    ],
+    "calls": 133,
+    "triangles": 211762,
+    "renderMode": "3d"
+  }
+}
