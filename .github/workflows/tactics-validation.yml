@@ -1,0 +1,58 @@
+name: Tactical Instinct release validation
+on:
+  push:
+    branches: [release-transport-12-16]
+    paths: [release-transport/READY]
+permissions:
+  contents: write
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+        with: {fetch-depth: 0}
+      - name: Restore reviewed source changes
+        run: |
+          cp release-transport/files.tar.zst /tmp/reviewed.tar.zst
+          echo '8d95bc7937c97d576150d26f7854e69525f9d223a67af1a1cf57218c385e76e1  /tmp/reviewed.tar.zst' | sha256sum -c -
+          cp release-transport/commit.raw /tmp/commit.raw
+          git checkout --detach 8a926ffd055f46a795f35dfe5b224a4196f04ef1
+          zstd -q -d -c /tmp/reviewed.tar.zst | tar -xf -
+      - uses: actions/setup-node@v4
+        with: {node-version: '22'}
+      - run: npm ci
+      - name: Rebuild byte-identical candidate and verify package
+        run: |
+          npm run build
+          echo '2f87e13b1e372581ddb1c6daeb14c721855a86050842e6c31cb3ee56ac3e92d1  index.html' | sha256sum -c -
+          python3 scripts/package-release.py
+          echo 'd7fcc86c5ab0a7e5e65c1df9624240964260cc5a7787236af820b26db5d71c4d  downloads/Idle_or_Dungeoneer_Latest.zip' | sha256sum -c -
+          unzip -t downloads/Idle_or_Dungeoneer_Latest.zip
+          git add -A
+          test "$(git write-tree)" = "9f7c620308c6015209e211ea1815e69869d483ea"
+          test "$(git hash-object -t commit -w /tmp/commit.raw)" = "b3597e3836228044fc72a47c4cf72e600baa4fb4"
+          git checkout --detach b3597e3836228044fc72a47c4cf72e600baa4fb4
+          test "$(git rev-parse HEAD^)" = "8a926ffd055f46a795f35dfe5b224a4196f04ef1"
+      - run: npx playwright install --with-deps chromium
+      - name: Validate exact tactical and gameplay build
+        run: |
+          export CHROMIUM_PATH="$(node -p "require('playwright').chromium.executablePath()")"
+          node tests/combat.cjs
+          node tests/auto-tactics.cjs
+          npm run check:balance
+          node tests/auto-battle.cjs
+          node tests/3d-sculpture-browser.cjs
+          node tests/3d-wardrobe.cjs
+          node tests/environment-composition.cjs
+          node tests/environments.cjs
+          node tests/gestures.cjs
+          node tests/zone-depths.cjs
+      - name: Publish only a passing reviewed commit to review branch
+        run: git push origin "b3597e3836228044fc72a47c4cf72e600baa4fb4:refs/heads/release-ready-12-16"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: tactics-browser-review
+          path: test-results/blackglass-*.png
+          if-no-files-found: ignore
