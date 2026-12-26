@@ -6,7 +6,7 @@ scene=bpy.context.scene;out=Path(sys.argv[sys.argv.index('--')+1]);out.mkdir(par
 root=next(o for o in bpy.data.objects if o.get('landmark')=='dead_tree')
 for o in list(bpy.data.objects):
  if o.type in ('CAMERA','LIGHT'):bpy.data.objects.remove(o,do_unlink=True)
- if o.type=='MESH':
+ elif o.type=='MESH':
   o.hide_render=o.parent!=root;o.hide_viewport=o.parent!=root;o.hide_set(o.parent!=root)
 root.location=(0,0,0);bpy.context.view_layer.update()
 pts=[o.matrix_local@v.co for o in root.children if o.type=='MESH' for v in o.data.vertices]
