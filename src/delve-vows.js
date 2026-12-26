@@ -9,7 +9,7 @@ function normalizeDelveVows(){
   if(!Number.isSafeInteger(f)||String(f)!==key||f<1||f>Math.min(data.cleared||0,zoneEnd(999))||zoneEnd(zoneForFloor(f))!==f||!value||typeof value!=='object')continue;
   const entry={};
   for(const k of ['unbroken','measured','crown']){
-   const n=Number(value[k]);if(Number.isFinite(n)&&n>0&&n<=86400)entry[k]=Math.round(n*100)/100;
+   const n=Number(value[k]);if(Number.isFinite(n)&&n>0&&n<=86400)entry[k]=Math.max(.01,Math.round(n*100)/100);
   }
   // A crown encodes a simultaneous success, never the union of separate attempts.
   if(entry.crown&&(!entry.unbroken||!entry.measured))delete entry.crown;
@@ -73,14 +73,14 @@ function renderDelveVows(host,zone){
  for(const [bit,key,name,description] of [[1,'unbroken','Unbroken','Take no damage.'],[2,'measured','Measured','Use at most '+DELVE_VOW_DASH_LIMIT+' dashes.']]){
   html+='<button type="button" class="vow-choice" data-vow-bit="'+bit+'" aria-pressed="'+!!(delveVowSelection&bit)+'"><b>'+name+'</b><small>'+description+'</small><span>'+ (record[key]?'Best '+delveVowClock(record[key]):'Not yet earned')+'</span></button>';
  }
- html+='</div><div class="vow-earn"><b>'+(record.crown?'Crown Seal · Best '+delveVowClock(record.crown):'Crown Seal')+'</b><small>Complete both in the same run. First seal per zone adds +1 percentage point of auto speed. '+bonus+' / '+DELVE_VOW_CAP+' earned.</small></div><button type="button" id="beginDelveVow" class="primary-cta" '+(!delveVowSelection?'disabled':'')+'>Begin '+delveVowName(delveVowSelection)+uiIcon('arrow')+'</button></section>';
- host.insertAdjacentHTML('beforeend',html);
+ html+='</div><div class="vow-earn"><b>'+(record.crown?'Crown Seal · Best '+delveVowClock(record.crown):'Crown Seal')+'</b><small>Complete both in the same run. First seal per zone adds +1 percentage point of auto speed. '+bonus+' / '+DELVE_VOW_CAP+' earned.</small></div><button type="button" id="beginDelveVow" class="primary-cta" '+(!delveVowSelection?'disabled':'')+'>'+ (delveVowSelection?'Begin '+delveVowName(delveVowSelection):'Choose an oath')+uiIcon('arrow')+'</button></section>';
+ host.querySelector('.delve-floor-list').insertAdjacentHTML('beforebegin',html);
  host.querySelectorAll('[data-vow-bit]').forEach(button=>button.onclick=()=>{delveVowSelection^=Number(button.dataset.vowBit);renderDelveTravel();host.querySelector('[data-vow-bit="'+button.dataset.vowBit+'"]')?.focus({preventScroll:true});});
  $('beginDelveVow').onclick=()=>beginDelveVow(floor,delveVowSelection);
 }
 function showDelveVowResult(v,award,essence){
  const status=(v.mask&1?'<span class="'+(v.unbroken?'earned':'lost')+'">Unbroken · '+(v.unbroken?'fulfilled':'lost')+'</span>':'')+(v.mask&2?'<span class="'+(v.measured?'earned':'lost')+'">Measured · '+(v.measured?'fulfilled':'lost')+'</span>':'');
- showOverlay('<div class="floor-result vow-result"><h2>'+(v.crown?'Crown Seal earned':v.unbroken||v.measured?'Oath fulfilled':'Trial complete')+'</h2><p>'+escapeHTML(biome().name)+' · '+delveVowClock(v.seconds)+' combat time</p><div class="vow-result-status">'+status+'</div><p>'+ (v.bonus?'Auto speed increased by '+v.bonus+' percentage point.':v.crown?'Crown personal best: '+delveVowClock(data.oathRecords[v.floor].crown)+'.':'Normal guardian rewards are retained.')+'</p><div class="floor-rewards"><span>'+artHTML('coins')+'+'+award+'</span><span>'+artHTML('essence')+'+'+essence+'</span></div><button type="button" class="primary-cta" id="vowRetry">Retry '+delveVowName(v.mask)+uiIcon('arrow')+'</button><button type="button" class="secondary-cta" id="vowReturn">Return to frontier</button></div>','floor-clear-overlay');
+ showOverlay('<div class="floor-result vow-result"><h2>'+(v.crown?(v.newHonors.includes('crown')?'Crown Seal earned':'Crown Trial fulfilled'):v.unbroken||v.measured?'Oath fulfilled':'Trial complete')+'</h2><p>'+escapeHTML(biome().name)+' · '+delveVowClock(v.seconds)+' combat time</p><div class="vow-result-status">'+status+'</div><p>'+ (v.bonus?'Auto speed increased by '+v.bonus+' percentage point.':v.crown?'Crown personal best: '+delveVowClock(data.oathRecords[v.floor].crown)+'.':'Normal guardian rewards are retained.')+'</p><div class="floor-rewards"><span>'+artHTML('coins')+'+'+award+'</span><span>'+artHTML('essence')+'+'+essence+'</span></div><button type="button" class="primary-cta" id="vowRetry">Retry '+delveVowName(v.mask)+uiIcon('arrow')+'</button><button type="button" class="secondary-cta" id="vowReturn">Return to frontier</button></div>','floor-clear-overlay');
  $('vowRetry').onclick=()=>beginDelveVow(v.floor,v.mask);$('vowReturn').onclick=()=>startDelveFloor(delveFrontier());
 }
 function startFloor(){
