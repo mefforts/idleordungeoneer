@@ -149,3 +149,8 @@ The native cathedral blade and oak canopy scripts, exact source files and before
 ## Emberlight
 
 Native source Blender masters, before/after renders and measured source audits are retained for the existing adventurer and Furnace Hound. Mobile reviews record actual architectural aspect and arch apertures, coherent fixture lighting, confirmed native hit surfaces and native surface contact patches.
+
+
+## Soulglass
+
+The revised original staff master and fixed-view before/after renders are retained with the source Blender audit. The Moss Beetle and Wraithwood original-mesh passes preserve their original topology, rig weights where present, UV maps and scene footprint; each has its native source, sculpt and render script, and fixed-view native review audit retained alongside the original assets.
