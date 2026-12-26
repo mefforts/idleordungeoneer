@@ -33,6 +33,7 @@ jobs:
           python art/ember-bestiary/code/prepare_materials.py art/ember-bestiary/materials/Embervault-Material-Source.png art/ember-bestiary/materials
       - name: Sculpt, fit actual ground contact, and export native scene and all poses
         run: |
+          set -o pipefail
           blender -b -t 4 --python-exit-code 1 -P art/ember-bestiary/code/export_bestiary.py -- /tmp/ember --review | tee /tmp/ember-native.log
           cp /tmp/ember/Embervault-Bestiary.blend art/ember-bestiary/native/
           cp /tmp/ember/native-inventory.json art/ember-bestiary/native/
