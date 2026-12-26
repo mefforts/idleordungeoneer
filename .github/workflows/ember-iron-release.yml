@@ -93,6 +93,13 @@ jobs:
           p.write_text(json.dumps(d,indent=2)+'\n')
           PY
           npm ci
+      - name: Normalize only reviewed source-file ending whitespace
+        run: |
+          python - <<'PY'
+          from pathlib import Path
+          for name in ['scripts/pack-sculpture.py','scripts/sync-systems.cjs','src/combat-3d.js','src/combat-sculpture.js','tests/3d-sculpture.cjs','tests/bestiary-inspection.cjs','tests/ember-bestiary.cjs','tests/online-build.cjs']:
+              p=Path(name);p.write_bytes(p.read_bytes().rstrip(b'\r\n')+b'\n')
+          PY
       - name: Build exact editions and validate release archive, art and balance
         run: |
           npm run build
