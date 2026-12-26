@@ -1,0 +1,29 @@
+name: Native hero visage studio
+on:
+  push:
+    branches: [studio-hero-visage-polish]
+    paths: ['.github/workflows/hero-visage-review.yml','art/armory/visage_studio.py','art/armory/visage_finish.py']
+permissions:
+  contents: write
+jobs:
+  native:
+    runs-on: ubuntu-latest
+    timeout-minutes: 24
+    steps:
+      - uses: actions/checkout@v4
+      - run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y blender python3-numpy
+      - name: Render actual existing close-up native sculpt
+        run: |
+          blender -b art/armory/native/Oathbound-Armory.blend -t 4 --python-exit-code 1 -P art/armory/visage_studio.py -- /tmp/visage-review
+          mkdir -p art/armory/visage-review
+          cp /tmp/visage-review/*.jpg art/armory/visage-review/
+      - name: Publish actual review renders
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add art/armory/visage-review/*.jpg
+          git diff --cached --check
+          git commit -m "Native hero close-up review"
+          git push origin HEAD:refs/heads/hero-visage-review-${{ github.run_number }}
