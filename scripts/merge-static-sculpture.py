@@ -74,15 +74,15 @@ class Composer:
    assert not v.get('extensions')
    for p in v['primitives']:
     assert not p.get('extensions') and p.get('mode',4)==4
-    p['attributes']={a:self.item(s,'accessors',x) for a,x in p['attributes'].items()}
+    p['attributes']={a:self.item(s,'accessors',x) for a,x in sorted(p['attributes'].items())}
     if 'indices'in p:p['indices']=self.item(s,'accessors',p['indices'])
     if 'material'in p:p['material']=self.item(s,'materials',p['material'])
-    if 'targets'in p:p['targets']=[{a:self.item(s,'accessors',x) for a,x in t.items()} for t in p['targets']]
+    if 'targets'in p:p['targets']=[{a:self.item(s,'accessors',x) for a,x in sorted(t.items())} for t in p['targets']]
   elif k=='materials':
    # All KHR_materials_* textureInfo properties have a *Texture key.
    def textures(o):
     if isinstance(o,dict):
-     for a,b in o.items():
+     for a,b in sorted(o.items()):
       if a.lower().endswith('texture') and isinstance(b,dict) and 'index'in b:b['index']=self.item(s,'textures',b['index'])
       else:textures(b)
     elif isinstance(o,list):
@@ -91,7 +91,7 @@ class Composer:
   elif k=='textures':
    if 'source'in v:v['source']=self.item(s,'images',v['source'])
    if 'sampler'in v:v['sampler']=self.item(s,'samplers',v['sampler'])
-   for a,b in v.get('extensions',{}).items():
+   for a,b in sorted(v.get('extensions',{}).items()):
     assert a in ('KHR_texture_basisu','EXT_texture_webp','MSFT_texture_dds'),a
     if 'source'in b:b['source']=self.item(s,'images',b['source'])
   elif k=='images':
