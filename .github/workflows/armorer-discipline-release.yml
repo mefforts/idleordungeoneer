@@ -1,0 +1,179 @@
+name: Armorer's Discipline staged release
+on:
+  push:
+    branches: [release-studio-12-16-9]
+    paths: ['.github/workflows/armorer-discipline-release.yml']
+permissions:
+  contents: write
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 42
+    outputs:
+      sha: ${{ steps.publish.outputs.sha }}
+      html_sha: ${{ steps.publish.outputs.html_sha }}
+      zip_sha: ${{ steps.publish.outputs.zip_sha }}
+      online_sha: ${{ steps.publish.outputs.online_sha }}
+    steps:
+      - uses: actions/checkout@v4
+        with: {fetch-depth: 0}
+      - uses: actions/setup-node@v4
+        with: {node-version: '22'}
+      - uses: actions/setup-python@v5
+        with: {python-version: '3.12'}
+      - name: Merge reviewed source over exact Mortuary Vesper
+        run: |
+          git checkout --detach 8e049febe53fc824faf38ec1ee4b71c916e4946e
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git checkout da97f825f5e349c9fa9af45f7f1a6bc459d91594 -- src/{weapon-forms.js,weapon-forms.css,systems.js,equipment.js,zone-shop.js,presentation.js} tests/weapon-forms.cjs
+          git checkout bccfd95b6e2e2d25b5b566db07a8d233ff9ae49a -- src/combat-environment-3d.js tests/terrain-patina.cjs
+          git checkout 9b4466a9df234e9ba663a5d5a7af6728e7bbe6ec -- src/combat-sculpture.js tests/{adventurer-cel.cjs,hero-grounded-gait.cjs}
+          git checkout 666bdc0c4b8d18e6c444f7096371199f4eb0d59c -- art/armory/{shield_grip.py,shield_grip_review.py}
+          git checkout 76869ace754be9a3cd08d6e0974dce06171c4019 -- art/armory/{twohand_fit.py,twohand_audit.py}
+          python - <<'PY'
+          from pathlib import Path
+          p=Path('src/zone-progression.js');s=p.read_text()
+          a="  const maxHits=(data.weaponType==='greatsword'?4:data.weaponType==='polearm'?3:1)+waveRank('cleave'),cone=data.weaponType==='greatsword'?1.65:data.weaponType==='polearm'?.68:1.05;let hits=0;"
+          b="  const form=weaponForm(),maxHits=Math.max(1,(data.weaponType==='greatsword'?4:data.weaponType==='polearm'?3:1)+waveRank('cleave')+form.hits),cone=(data.weaponType==='greatsword'?1.65:data.weaponType==='polearm'?.68:1.05)*form.cone;let hits=0;"
+          assert s.count(a)==1;s=s.replace(a,b)
+          a="data.stationSaved,data.workshopPaths,data.craftGoal";b="data.stationSaved,data.workshopPaths,data.weaponForms,data.craftGoal";assert s.count(a)==1;s=s.replace(a,b)
+          assert s.count('p.attackAimAngle=angle')==2
+          p.write_text(s)
+          p=Path('scripts/sync-systems.cjs');s=p.read_text()
+          for a,b in [("'equipment-regions','equipment','economy'","'equipment-regions','equipment','weapon-forms','economy'"),("'workshop-update','workshop-paths','auto-battle','delve-vows'].map","'workshop-update','workshop-paths','weapon-forms','auto-battle','delve-vows'].map")]:
+              assert s.count(a)==1,(a,s.count(a));s=s.replace(a,b)
+          assert "'combat-blade-trail'" in s
+          p.write_text(s)
+          p=Path('art/armory/shield_grip.py');s=p.read_text()
+          p.write_text(s.replace("No shield panel position, shape, socket, arm pose or existing strap is moved.","The shield panel, sockets and authored arm motion are preserved. Old loose strips are replaced with a fitted wrist retention band.").replace("the middle moves with the arm","the middle moves with the hand"))
+          PY
+      - name: Install native Blender and build dependencies
+        run: |
+          sudo apt-get -o Acquire::Retries=2 -o Acquire::http::Timeout=25 -o Acquire::https::Timeout=25 update -qq
+          sudo apt-get -o Acquire::Retries=2 -o Acquire::http::Timeout=25 -o Acquire::https::Timeout=25 install -y blender python3-numpy
+          pip install numpy Pillow
+          npm ci
+      - name: Refine native armory contact and verify unchanged animation clips
+        run: |
+          blender -b art/armory/native/Oathbound-Armory.blend -t 4 --python-exit-code 1 -P art/armory/shield_grip.py -- /tmp/Armory-Shield.blend
+          blender -b /tmp/Armory-Shield.blend -t 4 --python-exit-code 1 -P art/armory/twohand_fit.py -- /tmp/Armory-TwoHand.blend
+          cp /tmp/Armory-TwoHand.blend art/armory/native/Oathbound-Armory.blend
+          blender -b art/armory/native/Oathbound-Armory.blend -t 4 --python-exit-code 1 -P art/armory/validate_hand_finish.py
+          blender -b art/armory/native/Oathbound-Armory.blend -t 4 --python-exit-code 1 -P art/armory/twohand_audit.py
+          blender -b art/armory/native/Oathbound-Armory.blend -t 4 --python-exit-code 1 -P art/armory/export_armory.py -- /tmp/hero.glb
+          blender -b art/armory/native/Oathbound-Armory.blend -t 4 --python-exit-code 1 -P art/armory/export_armory.py -- /tmp/heroCombat.glb --combat
+          python - <<'PY'
+          import json,struct
+          from pathlib import Path
+          old=json.loads(Path('assets/sculpture/manifest.json').read_text())
+          for name in ('hero','heroCombat'):
+              with open('/tmp/'+name+'.glb','rb') as p:
+                  assert p.read(4)==b'glTF';p.read(8);n=struct.unpack('<I',p.read(4))[0];assert p.read(4)==b'JSON';j=json.loads(p.read(n))
+              clips=sorted(a['name'] for a in j['animations']);assert clips==sorted(old[name]['clips'])
+              triangles=sum(j['accessors'][p['indices']]['count']//3 for m in j['meshes'] for p in m['primitives'] if 'indices' in p)
+              assert triangles<old[name]['triangles']*1.12,(name,triangles,old[name]['triangles'])
+              print('NATIVE EXPORT',name,len(clips),'clips',triangles,'triangles, old',old[name]['triangles'])
+          PY
+          python scripts/pack-sculpture.py --add hero /tmp/hero.glb heroCombat /tmp/heroCombat.glb
+          python scripts/compact-sculpture.py hero heroCombat
+          python scripts/pack-sculpture-streams.py hero heroCombat
+          python scripts/share-sculpture-images.py
+      - name: Document techniques, grounded movement and art
+        run: |
+          npm version 12.16.9 --no-git-tag-version --ignore-scripts
+          python - <<'PY'
+          from pathlib import Path
+          import json
+          p=Path('README.md');s=p.read_text();a='**Current build: 12.16.8 Blackglass — Mortuary Vesper.**';assert s.count(a)==1
+          s=s.replace(a,'**Current build: 12.16.9 Blackglass — The Armorer’s Discipline.**')
+          marker='**Mortuary Vesper:**';assert s.count(marker)==1
+          note="""**The Armorer’s Discipline:** At floor 5, all six weapon families unlock two optional, lateral combat techniques. Each exchanges reach, cadence, hit density, or cone width rather than becoming a straight damage upgrade. Techniques are per-weapon choices, editable between encounters, and carry into auto combat. Actual skinned walking poses now advance by projected travel distance, with measured planted-foot timing, correct diagonal aim, reverse backpedalling, and no walking-in-place while blocked. The native shield has a fitted padded handle and stable wrist retaining strap; the greatsword has a longer two-hand hilt, and the glaive has a second wrapped grip and a deliberate release/regrip during full extension. Terrain materials have subtle world-space pigment patina and corrected normal orientation at rotated Crypt sites.\n\n"""
+          p.write_text(s.replace(marker,note+marker))
+          p=Path('SCULPTURE_ART.md');p.write_text(p.read_text()+"""
+          ## The Armorer’s Discipline
+          
+          The native armory's original 21 animation clips and primary weapon matrices are preserved. The shield grip uses the evaluated glove surface and mounted endpoints measured on the original shield panel; the compact wrist strap is weighted to the actual hand and shield, retaining its length across native stances, advances and ripostes. The longer greatsword hilt and secondary glaive wrap are real mesh geometry with fitted left-hand rotations; the full glaive thrust deliberately releases and regrips. Small residual interpenetration may persist. Hero locomotion in the runtime uses measured exported GLTF foot positions rather than free-running fixed animation time. The test checks both planted feet and all six weapon styles at multiple speeds and confirms no phase advance during pause, blocked movement or teleports. Terrain pigment is shader-based and does not increase draw count or triangles.
+          """.replace('\n          ','\n'))
+          p=Path('package.json');d=json.loads(p.read_text());d['scripts']['test']+=' && node tests/weapon-forms.cjs && node tests/terrain-patina.cjs && node tests/hero-grounded-gait.cjs'
+          p.write_text(json.dumps(d,indent=2)+'\n')
+          PY
+      - name: Build exact editions and validate archive, packing, art and balance
+        run: |
+          npm run build
+          python scripts/package-release.py
+          unzip -t downloads/Idle_or_Dungeoneer_Latest.zip
+          python - <<'PY'
+          from pathlib import Path
+          import zipfile
+          with zipfile.ZipFile('downloads/Idle_or_Dungeoneer_Latest.zip') as z:
+              assert z.read('Idle_or_Dungeoneer/index.html')==Path('index.html').read_bytes()
+          PY
+          NODE_OPTIONS=--max-old-space-size=4096 node tests/shared-sculpture-images.cjs
+          NODE_OPTIONS=--max-old-space-size=4096 node tests/3d-sculpture.cjs
+          node tests/living-atmosphere.cjs
+          node tests/ground-site-frames.cjs
+          node tests/3d-render-budget.cjs
+          node tests/environment-composition.cjs
+          node tests/coherent-lighting.cjs
+          node tests/3d-terrain.cjs
+          node tests/auto-tactics.cjs
+          npm run check:balance
+      - name: Stage only reviewed changes and immutable candidate
+        id: publish
+        run: |
+          git add README.md SCULPTURE_ART.md package.json package-lock.json index.html online.html downloads/Idle_or_Dungeoneer_Latest.zip
+          git add art/armory/{shield_grip.py,shield_grip_review.py,twohand_fit.py,twohand_audit.py} art/armory/native/Oathbound-Armory.blend
+          git add src/{zone-progression.js,combat-sculpture.js,combat-environment-3d.js,weapon-forms.js,weapon-forms.css,systems.js,equipment.js,zone-shop.js,presentation.js} scripts/sync-systems.cjs tests/{adventurer-cel.cjs,weapon-forms.cjs,terrain-patina.cjs,hero-grounded-gait.cjs}
+          git add assets/sculpture/{hero,heroCombat,regent,landmarks,foundry,rift,forest,cryptCreatures,grove,guardians,understory}.glb.gz assets/sculpture/{shared-images.bin,manifest.json}
+          git diff --cached --check
+          git diff --cached --stat
+          python - <<'PY'
+          import os,subprocess
+          paths=subprocess.check_output(['git','diff','--cached','--name-only','-z']).decode().split('\0')
+          for p in filter(None,paths):
+              assert os.path.isfile(p) and os.path.getsize(p)<100_000_000,p
+              assert not any(x in p.lower() for x in ['.env','credential','secret','private','save-export','diagnostic']),p
+          PY
+          if git diff --cached --name-only | grep -E '(^|/)\.github/'; then exit 1; fi
+          git commit -m "Blackglass 12.16.9 Armorer's Discipline — martial techniques, native fitted grips and grounded motion"
+          sha=$(git rev-parse HEAD)
+          git push origin "$sha:refs/heads/armorer-discipline-candidate-${{ github.run_number }}"
+          echo "sha=$sha" >> "$GITHUB_OUTPUT"
+          echo "html_sha=$(sha256sum index.html | cut -d' ' -f1)" >> "$GITHUB_OUTPUT"
+          echo "zip_sha=$(sha256sum downloads/Idle_or_Dungeoneer_Latest.zip | cut -d' ' -f1)" >> "$GITHUB_OUTPUT"
+          echo "online_sha=$(sha256sum online.html | cut -d' ' -f1)" >> "$GITHUB_OUTPUT"
+  browser:
+    needs: build
+    strategy:
+      fail-fast: false
+      max-parallel: 7
+      matrix:
+        test: [3d-sculpture-browser,3d-wardrobe,bestiary-inspection,online-build,atmospheric-volumes,combat-camera,workshop-paths,auto-battle,delve-vows,delve-travel,zone-depths,gestures,presentation,current-experience,offscreen-threats,blade-motion-trails,adventurer-cel,weapon-forms,terrain-patina,hero-grounded-gait]
+    runs-on: ubuntu-latest
+    timeout-minutes: 16
+    steps:
+      - uses: actions/checkout@v4
+        with: {ref: "${{ needs.build.outputs.sha }}"}
+      - uses: actions/setup-node@v4
+        with: {node-version: '22'}
+      - run: npm ci
+      - run: npx playwright install --with-deps chromium
+      - run: |
+          echo '${{ needs.build.outputs.html_sha }}  index.html' | sha256sum -c -
+          echo '${{ needs.build.outputs.online_sha }}  online.html' | sha256sum -c -
+          echo '${{ needs.build.outputs.zip_sha }}  downloads/Idle_or_Dungeoneer_Latest.zip' | sha256sum -c -
+          export CHROMIUM_PATH="$(node -p "require('playwright').chromium.executablePath()")"
+          mkdir -p test-results
+          ACTOR_REVIEW_DIR=test-results ACTOR_REVIEW_VARIANT=after NODE_OPTIONS=--max-old-space-size=4096 node tests/${{ matrix.test }}.cjs
+  ready:
+    needs: [build,browser]
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - run: |
+          echo "The native build, archive equality check and all 20 independently hash-verified browser groups passed."
+          echo "Candidate: ${{ needs.build.outputs.sha }}"
+          echo "Standalone SHA-256: ${{ needs.build.outputs.html_sha }}"
+          echo "Online SHA-256: ${{ needs.build.outputs.online_sha }}"
+          echo "Archive SHA-256: ${{ needs.build.outputs.zip_sha }}"
