@@ -12,15 +12,15 @@ function fixture(){
  const tables={};
   g.position.set(0,0,0);u.body.rotation.y=0;
   function point(b){g.updateMatrixWorld(true);return b.getWorldPosition(new THREE.Vector3());}
-  function cycle(clip,speed,steps,grounded){
+  function cycle(clip,speed,steps,grounded,half=0){
    u.heroGait=null;let start=null,max=0,sum=0,positions=[],phase=0;
    for(let i=0;i<=steps;i++){
-    const moved=stride*.5*i/steps,t=1+moved/speed,e={x:0,y:moved/DELVE_3D_Z};
+    const moved=stride*(half+i/steps)*.5,t=1+moved/speed,e={x:0,y:moved/DELVE_3D_Z};
     g.position.z=moved;
-    const a=d3HeroGroundedGait(g,e,t,false,0,clip);
+    const a=d3HeroGroundedGait(g,e,t,false,0,clip);if(i===0&&half){a.travel=.5;a.phase=d3HeroTravelPhase(.5,clip==='forward'?D3_HERO_STEP_TRAVEL.forward:D3_HERO_STEP_TRAVEL.advance)*u.clips.get(clip).getClip().duration;}
     phase=grounded?a.phase:(t-1)*1.25;
     d3SculpturePose(g,clip,phase,true);
-    const p=point(bones.footR);if(!start)start=p.clone();
+    const p=point(half?bones.footL:bones.footR);if(!start)start=p.clone();
     const slide=Math.hypot(p.x-start.x,p.z-start.z);
     max=Math.max(max,slide);sum+=slide;positions.push([i,p.x,p.y,p.z,phase]);
    }
@@ -32,7 +32,7 @@ function fixture(){
    for(let i=0;i<=48;i++){d3SculpturePose(g,clip,Math.min(duration-.00001,i/48*duration),true);table.push([i,point(bones.footR).z,point(bones.footL).z]);}
    tables[weapon]={duration,table};
    const slow=cycle(clip,40,30,true),fast=cycle(clip,120,19,true),baseline=cycle(clip,120,19,false);
-   result[weapon]={slow,fast,baseline};
+   const left=cycle(clip,95,25,true,1);result[weapon]={slow,fast,baseline,left};
   }
   u.heroGait=null;const e={x:0,y:0},clip='forward';
   d3HeroGroundedGait(g,e,1,false,0,clip);e.y=10/DELVE_3D_Z;
@@ -53,9 +53,9 @@ function fixture(){
  const p=await rt.browser.newPage({viewport:{width:390,height:844},deviceScaleFactor:1,hasTouch:true,isMobile:true});
  p.on('pageerror',e=>errors.push(e.message));p.on('console',m=>{if(m.type()==='error'&&/THREE|GL_INVALID|Shader Error|WebGLProgram/i.test(m.text()))errors.push(m.text());});
  await p.goto(rt.baseURL,{timeout:120000});await p.waitForFunction(()=>window.__grounding&&!document.documentElement.classList.contains('game-loading'),null,{timeout:120000});await p.evaluate(()=>__grounding.set());await p.waitForFunction(()=>__grounding.ready(),null,{timeout:120000});
- const a=await p.evaluate(()=>__grounding.sample());console.log('NATIVE EXPORTED FOOT TABLES',JSON.stringify(a.tables));for(const [w,v] of Object.entries(a.result)){
-  console.log('ACTUAL NATIVE PLANTED FOOT',w,'stride',a.stride,'slow max',v.slow.max,'fast max',v.fast.max,'old fixed timer max',v.baseline.max);
-  assert(v.slow.max<4&&v.fast.max<4,JSON.stringify({w,...v}));
+ const a=await p.evaluate(()=>__grounding.sample());for(const [w,v] of Object.entries(a.result)){
+  console.log('ACTUAL NATIVE PLANTED FOOT',w,'stride',a.stride,'slow max',v.slow.max,'fast max',v.fast.max,'left max',v.left.max,'old fixed timer max',v.baseline.max);
+  assert(v.slow.max<1.2&&v.fast.max<1.2&&v.left.max<1.2,JSON.stringify({w,...v}));
   assert(v.fast.max<v.baseline.max*.40);assert(Math.abs(v.slow.phase-v.fast.phase)<.000001);
  }
  assert.equal(a.same.travel,a.initial.travel);assert.equal(a.blocked.travel,a.initial.travel);assert.equal(a.blocked.moving,false);
