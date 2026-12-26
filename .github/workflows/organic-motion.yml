@@ -1,0 +1,24 @@
+name: Organic creature motion experiment
+on:
+  push:
+    branches: [experiment-organic-motion]
+    paths: ['.github/workflows/organic-motion.yml']
+permissions:
+  contents: read
+jobs:
+  motion:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: {node-version: '22'}
+      - run: npm ci
+      - run: npm run build
+      - run: npx playwright install --with-deps chromium
+      - name: Actual browser and gameplay integrity
+        run: |
+          export CHROMIUM_PATH="$(node -p "require('playwright').chromium.executablePath()")"
+          NODE_OPTIONS=--max-old-space-size=4096 node tests/organic-motion.cjs
+          NODE_OPTIONS=--max-old-space-size=4096 node tests/3d-sculpture-browser.cjs
+          NODE_OPTIONS=--max-old-space-size=4096 node tests/auto-battle.cjs
