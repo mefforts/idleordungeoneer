@@ -6,7 +6,7 @@ from mathutils import Vector,Matrix
 from mathutils.bvhtree import BVHTree
 from math import sin,cos,pi,exp
 from collections import defaultdict
-sys.path.insert(0,os.path.join(os.path.dirname(__file__),'embervault'))
+sys.path.insert(0,os.path.join(os.path.dirname(__file__),'..','embervault'))
 from forge_shapes import Forge
 root=next(o for o in bpy.data.objects if o.get('landmark')=='fallen_effigy')
 collection=root.users_collection[0]
