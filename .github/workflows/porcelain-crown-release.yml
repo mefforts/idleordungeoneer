@@ -1,0 +1,186 @@
+name: Porcelain Crown staged release
+on:
+  push:
+    branches: [release-studio-12-16-5]
+    paths: ['.github/workflows/porcelain-crown-release.yml']
+permissions:
+  contents: write
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 36
+    outputs:
+      sha: ${{ steps.publish.outputs.sha }}
+      html_sha: ${{ steps.publish.outputs.html_sha }}
+      zip_sha: ${{ steps.publish.outputs.zip_sha }}
+      online_sha: ${{ steps.publish.outputs.online_sha }}
+    steps:
+      - uses: actions/checkout@v4
+        with: {fetch-depth: 0}
+      - uses: actions/setup-node@v4
+        with: {node-version: '22'}
+      - uses: actions/setup-python@v5
+        with: {python-version: '3.12'}
+      - name: Merge reviewed native boss and optional web delivery over Amber & Ivory
+        run: |
+          git checkout --detach 1a0367d0e7ff671ba0fe079f7fa4f615b6dca720
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git checkout 5f62ed6fd1e7d02d5b4396a743a730ca7279586e -- art/crypt/{recover_regent.py,refine_regent.py,review_regent.py,export_regent.py}
+          git checkout 2a0acaaa933b77ad70ed4957a7f13f46de509c2c -- scripts/build-online.cjs tests/online-build.cjs
+      - name: Install native Blender and packing dependencies
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y blender python3-numpy
+          pip install numpy Pillow
+          npm ci
+      - name: Refine the exact original Pale Sovereign rig and verify each preserved clip
+        run: |
+          python - <<'PY'
+          import runpy,json,gzip,hashlib
+          from pathlib import Path
+          h=runpy.run_path('scripts/share-sculpture-images.py')
+          out=Path('assets/sculpture');m=json.loads((out/'manifest.json').read_text())['regent'];packed=(out/'regent.glb.gz').read_bytes()
+          assert hashlib.sha256(packed).hexdigest()==m['sha256']
+          inner=h['restore_inner'](gzip.decompress(packed),(out/'shared-images.bin').read_bytes())
+          raw=h['unpack_streams'](inner);assert hashlib.sha256(raw).hexdigest()==m['restoredSha256']
+          Path('/tmp/regent-original.glb').write_bytes(raw)
+          PY
+          blender -b -t 4 --python-exit-code 1 -P art/crypt/recover_regent.py -- /tmp/regent-original.glb /tmp/regent-review
+          mkdir -p art/crypt/native
+          blender -b /tmp/regent-review/Pale-Sovereign-Recovered.blend -t 4 --python-exit-code 1 -P art/crypt/refine_regent.py -- art/crypt/native/Pale-Sovereign.blend
+          blender -b art/crypt/native/Pale-Sovereign.blend -t 4 --python-exit-code 1 -P art/crypt/export_regent.py -- /tmp/regent-finished.glb
+          python - <<'PY'
+          import json,struct
+          def info(p):
+              with open(p,'rb') as f:
+                  assert f.read(4)==b'glTF';f.read(8);n=struct.unpack('<I',f.read(4))[0];assert f.read(4)==b'JSON';j=json.loads(f.read(n))
+              clips=sorted(a['name'] for a in j['animations'])
+              joints={j['nodes'][i]['name'] for skin in j['skins'] for i in skin['joints']}
+              tris=sum(j['accessors'][p['indices']]['count']//3 for m in j['meshes'] for p in m['primitives'] if 'indices' in p)
+              return clips,joints,tris
+          a,b=info('/tmp/regent-original.glb'),info('/tmp/regent-finished.glb')
+          assert a[:2]==b[:2],(a[0],b[0],a[1]-b[1],b[1]-a[1]);assert b[2]<a[2]*1.14,(a[2],b[2])
+          print('Original Sovereign rig retained',len(a[1]),'bones',a[0],'triangles',a[2],b[2])
+          PY
+          python scripts/pack-sculpture.py --add regent /tmp/regent-finished.glb
+          python scripts/compact-sculpture.py regent
+          python scripts/pack-sculpture-streams.py regent
+          python scripts/share-sculpture-images.py
+      - name: Document both delivery modes and the native boss source
+        run: |
+          npm version 12.16.5 --no-git-tag-version --ignore-scripts
+          python - <<'PY'
+          from pathlib import Path
+          import json
+          p=Path('README.md');s=p.read_text()
+          before='**Current build: 12.16.4 Blackglass — Amber & Ivory.**'
+          assert s.count(before)==1
+          s=s.replace(before,'**Current build: 12.16.5 Blackglass — Porcelain Crown.**')
+          marker='**Amber & Ivory:**'
+          note='**Porcelain Crown:** The Pale Sovereign gains carved porcelain mask inlay, an asymmetric broken diadem, fitted chest relics and weighted mantle embroidery. Its original runtime mesh was recovered into an editable native Blender source, preserving all 135 original bones and all three motion clips. The optional [faster online edition](https://mefforts.github.io/idleordungeoneer/online.html) loads only relevant 3D catalogs as needed, reuses exact existing hosted artwork and verifies model bytes before decoding. It shares the same browser save with the original page. The original root page and ZIP remain self-contained and offline-capable.\n\n'
+          assert s.count(marker)==1;p.write_text(s.replace(marker,note+marker))
+          p=Path('SCULPTURE_ART.md')
+          p.write_text(p.read_text()+'''
+          ## Porcelain Crown
+          
+          The existing Pale Sovereign runtime GLB was losslessly restored from the current shared-image payload and imported into Blender because an editable original sculpt was not available in the tracked source. The new master is art/crypt/native/Pale-Sovereign.blend. Its original 135 joints and three action names are preserved. New porcelain inlays, chest marks and weighted fabric trim use fitted actual bind geometry and barycentric source weights. The source is a native, editable refinement of the runtime model, not the recovered original sculpt history.
+          '''.replace('\n          ','\n'))
+          p=Path('package.json');data=json.loads(p.read_text())
+          data['scripts']['build']+=' && node scripts/build-online.cjs'
+          data['scripts']['test']+=' && node tests/online-build.cjs'
+          p.write_text(json.dumps(data,indent=2)+'\n')
+          PY
+      - name: Build exact standalone game and verify all geometry and archive contents
+        run: |
+          npm run build
+          python scripts/package-release.py
+          unzip -t downloads/Idle_or_Dungeoneer_Latest.zip
+          NODE_OPTIONS=--max-old-space-size=4096 node tests/shared-sculpture-images.cjs
+          NODE_OPTIONS=--max-old-space-size=4096 node tests/3d-sculpture.cjs
+          node tests/living-atmosphere.cjs
+          node tests/ground-site-frames.cjs
+          node tests/coherent-lighting.cjs
+          node tests/3d-render-budget.cjs
+          node tests/environment-composition.cjs
+          node tests/3d-terrain.cjs
+          node tests/auto-tactics.cjs
+          npm run check:balance
+      - name: Stage intended files only and push immutable candidate
+        id: publish
+        run: |
+          git add README.md SCULPTURE_ART.md package.json package-lock.json index.html downloads/Idle_or_Dungeoneer_Latest.zip
+          git add art/crypt/{recover_regent.py,refine_regent.py,review_regent.py,export_regent.py} art/crypt/native/Pale-Sovereign.blend
+          git add online.html scripts/build-online.cjs tests/online-build.cjs
+          git add assets/sculpture/{hero,heroCombat,regent,landmarks,foundry,rift,forest,cryptCreatures,grove,guardians,understory}.glb.gz assets/sculpture/{shared-images.bin,manifest.json}
+          git diff --cached --check
+          git diff --cached --stat
+          python - <<'PY'
+          import os,subprocess
+          paths=subprocess.check_output(['git','diff','--cached','--name-only','-z']).decode().split('\0')
+          for path in filter(None,paths):
+              assert os.path.isfile(path) and os.path.getsize(path)<100_000_000,path
+              assert not any(x in path.lower() for x in ['.env','credential','secret','private','save-export','diagnostic']),path
+          PY
+          if git diff --cached --name-only | grep -E '(^|/)\.github/'; then exit 1; fi
+          git commit -m "Blackglass 12.16.5 Porcelain Crown — native Sovereign and faster optional online edition"
+          sha=$(git rev-parse HEAD)
+          git push origin "${sha}:refs/heads/porcelain-crown-candidate-${{ github.run_number }}"
+          echo "sha=$sha" >> "$GITHUB_OUTPUT"
+          echo "html_sha=$(sha256sum index.html | cut -d' ' -f1)" >> "$GITHUB_OUTPUT"
+          echo "zip_sha=$(sha256sum downloads/Idle_or_Dungeoneer_Latest.zip | cut -d' ' -f1)" >> "$GITHUB_OUTPUT"
+          echo "online_sha=$(sha256sum online.html | cut -d' ' -f1)" >> "$GITHUB_OUTPUT"
+  browser:
+    needs: build
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with: {ref: "${{ needs.build.outputs.sha }}"}
+      - uses: actions/setup-node@v4
+        with: {node-version: '22'}
+      - run: npm ci
+      - run: npx playwright install --with-deps chromium
+      - name: Actual WebGL models, shadows, animations and phone viewport
+        run: |
+          echo '${{ needs.build.outputs.html_sha }}  index.html' | sha256sum -c -
+          export CHROMIUM_PATH="$(node -p "require('playwright').chromium.executablePath()")"
+          NODE_OPTIONS=--max-old-space-size=4096 node tests/3d-sculpture-browser.cjs
+          NODE_OPTIONS=--max-old-space-size=4096 node tests/3d-wardrobe.cjs
+          NODE_OPTIONS=--max-old-space-size=4096 node tests/bestiary-inspection.cjs
+          NODE_OPTIONS=--max-old-space-size=4096 node tests/organic-motion.cjs
+          NODE_OPTIONS=--max-old-space-size=4096 node tests/online-build.cjs
+  gameplay:
+    needs: build
+    runs-on: ubuntu-latest
+    timeout-minutes: 18
+    steps:
+      - uses: actions/checkout@v4
+        with: {ref: "${{ needs.build.outputs.sha }}"}
+      - uses: actions/setup-node@v4
+        with: {node-version: '22'}
+      - run: npm ci
+      - run: npx playwright install --with-deps chromium
+      - name: Actual gameplay and migrated saves
+        run: |
+          echo '${{ needs.build.outputs.zip_sha }}  downloads/Idle_or_Dungeoneer_Latest.zip' | sha256sum -c -
+          export CHROMIUM_PATH="$(node -p "require('playwright').chromium.executablePath()")"
+          NODE_OPTIONS=--max-old-space-size=4096 node tests/auto-battle.cjs
+          NODE_OPTIONS=--max-old-space-size=4096 node tests/zone-depths.cjs
+          NODE_OPTIONS=--max-old-space-size=4096 node tests/gestures.cjs
+          NODE_OPTIONS=--max-old-space-size=4096 node tests/presentation.cjs
+          NODE_OPTIONS=--max-old-space-size=4096 node tests/ux-flow.cjs
+          NODE_OPTIONS=--max-old-space-size=4096 node tests/current-experience.cjs
+  ready:
+    needs: [build,browser,gameplay]
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with: {ref: "${{ needs.build.outputs.sha }}"}
+      - name: Expose only the immutable validated candidate
+        run: |
+          echo '${{ needs.build.outputs.html_sha }}  index.html' | sha256sum -c -
+          echo '${{ needs.build.outputs.zip_sha }}  downloads/Idle_or_Dungeoneer_Latest.zip' | sha256sum -c -
+          echo '${{ needs.build.outputs.online_sha }}  online.html' | sha256sum -c -
+          unzip -t downloads/Idle_or_Dungeoneer_Latest.zip
+          git push origin "${{ needs.build.outputs.sha }}:refs/heads/porcelain-crown-ready-${{ github.run_number }}"
