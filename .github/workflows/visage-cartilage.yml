@@ -1,4 +1,4 @@
-name: Native anatomical cartilage studio review (second silhouette pass)
+name: Native anatomical cartilage studio review (preserved pinna attachment)
 on:
   push:
     branches: [studio-visage-cartilage]
