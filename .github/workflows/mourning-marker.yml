@@ -2,7 +2,7 @@ name: Native mourning marker review
 on:
   push:
     branches: [studio-mourning-marker]
-    paths: ['.github/workflows/mourning-marker.yml','art/crypt/mourning_marker.py','art/crypt/mourning_marker_review.py']
+    paths: ['.github/workflows/mourning-marker.yml','art/crypt/mourning_marker.py','art/crypt/mourning_marker_review.py','art/crypt/export_gallery.py']
 permissions:
   contents: write
 jobs:
