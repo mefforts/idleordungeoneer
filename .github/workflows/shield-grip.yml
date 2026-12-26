@@ -1,4 +1,4 @@
-name: Native shield handle and fist fit review
+name: Native shield handle and weighted forearm brace review
 on:
   push:
     branches: [studio-shield-grip]
@@ -23,4 +23,4 @@ jobs:
           git add art/studio-shield-grip/*.jpg
           git diff --cached --check
           git commit -m "Native shield handle, actual fist contact and posed review"
-          git push origin HEAD:refs/heads/shield-grip-review-2
+          git push origin HEAD:refs/heads/shield-grip-review-3
