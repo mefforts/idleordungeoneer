@@ -27,6 +27,7 @@ jobs:
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git checkout ed55ef5134579e01c7da1418c2969ecd95158c4e -- src/{delve-vows.js,delve-vows.css,delve-travel.js,delve-update.js,zone-progression.js,zone-shop.js,auto-battle.js} tests/delve-vows.cjs tests/auto-tactics.cjs
+          git checkout 87e2a4720837e7252255812dc0bdf3b62be1ddcc -- tests/delve-fixture.cjs tests/delve-travel.cjs
           git checkout 5de8df15fec199a1d3d9a607a4f73cf7d2fb5479 -- src/{combat-camera.js,presentation.js} tests/combat-camera.cjs
           git show cbfdc0afea5a8eeef719d0a714f1d0ba2e1426e5:src/combat-sculpture.js > /tmp/ink.js
           python - <<'PY'
@@ -79,7 +80,7 @@ jobs:
         id: publish
         run: |
           git add README.md SCULPTURE_ART.md package.json package-lock.json index.html online.html downloads/Idle_or_Dungeoneer_Latest.zip
-          git add src/{delve-vows.js,delve-vows.css,delve-travel.js,delve-update.js,zone-progression.js,zone-shop.js,auto-battle.js,combat-camera.js,presentation.js,combat-sculpture.js} scripts/sync-systems.cjs tests/{delve-vows.cjs,combat-camera.cjs,auto-tactics.cjs}
+          git add src/{delve-vows.js,delve-vows.css,delve-travel.js,delve-update.js,zone-progression.js,zone-shop.js,auto-battle.js,combat-camera.js,presentation.js,combat-sculpture.js} scripts/sync-systems.cjs tests/{delve-vows.cjs,combat-camera.cjs,auto-tactics.cjs,delve-fixture.cjs,delve-travel.cjs}
           git diff --cached --check
           git diff --cached --stat
           python - <<'PY'
