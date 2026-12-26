@@ -1,0 +1,57 @@
+name: Native hero combat contrast A/B review
+on:
+  push:
+    branches: [experiment-adventurer-cel]
+    paths: ['.github/workflows/adventurer-cel.yml']
+permissions:
+  contents: write
+jobs:
+  review:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: {node-version: '22'}
+      - run: npm ci
+      - run: npx playwright install --with-deps chromium
+      - run: |
+          mkdir -p /tmp/hero-cel
+          cp index.html /tmp/old-index.html
+          export CHROMIUM_PATH="$(node -p "require('playwright').chromium.executablePath()")"
+          ACTOR_REVIEW_DIR=/tmp/hero-cel ACTOR_REVIEW_HTML=/tmp/old-index.html ACTOR_REVIEW_VARIANT=before NODE_OPTIONS=--max-old-space-size=4096 node tests/adventurer-cel.cjs
+          npm run build
+          ACTOR_REVIEW_DIR=/tmp/hero-cel ACTOR_REVIEW_VARIANT=after NODE_OPTIONS=--max-old-space-size=4096 node tests/adventurer-cel.cjs
+      - run: |
+          python -m pip install Pillow numpy
+          mkdir -p art/studio-hero-cel
+          python - <<'PY'
+          from PIL import Image,ImageDraw
+          import numpy as np
+          from pathlib import Path
+          src=Path('/tmp/hero-cel');out=Path('art/studio-hero-cel')
+          def im(v,zone,pose):return Image.open(src/f'{v}-{zone}-{pose}.png').convert('RGB')
+          for zone in ['foundry','crypt','grove']:
+              sheet=Image.new('RGB',(680,770),'#151719');draw=ImageDraw.Draw(sheet)
+              for row,pose in enumerate(['profile','front']):
+                  for col,v in enumerate(['before','after']):
+                      a=im(v,zone,pose);a.save(out/f'{v}-{zone}-{pose}.jpg',quality=86)
+                      b=im(v,zone,'empty')
+                      px=np.array(a,dtype=np.float32);bg=np.array(b,dtype=np.float32);h,w,_=px.shape
+                      box=(int(w*.35),int(h*.35),int(w*.65),int(h*.61))
+                      pix=px[box[1]:box[3],box[0]:box[2]];base=bg[box[1]:box[3],box[0]:box[2]]
+                      delta=np.linalg.norm(pix-base,axis=2);mask=delta>30
+                      if mask.any():
+                          l=np.dot(pix,[.2126,.7152,.0722]);bl=np.dot(base,[.2126,.7152,.0722])
+                          print('HERO LOCAL CONTRAST',zone,pose,v,'pixels',int(mask.sum()),'delta',round(float(delta[mask].mean()),1),'luma separation',round(float(np.abs(l-bl)[mask].mean()),1),'color span',round(float((pix.max(2)-pix.min(2))[mask].mean()),1))
+                      crop=a.crop(box);crop.thumbnail((320,365));crop=crop.resize((int(crop.width*2.3),int(crop.height*2.3)));crop.thumbnail((320,350))
+                      x=col*340+(340-crop.width)//2;y=row*385+30
+                      sheet.paste(crop,(x,y));draw.text((col*340+12,row*385+8),f'{zone.upper()}  {pose}  {v}',fill='#f6e7cd')
+              sheet.save(out/f'comparison-{zone}.jpg',quality=90)
+          PY
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add art/studio-hero-cel/*.jpg
+          git diff --cached --check
+          git commit -m "Actual same-scene mobile comparison of adventurer-specific lighting"
+          git push origin HEAD:refs/heads/adventurer-cel-review-1
