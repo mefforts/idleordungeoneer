@@ -24,6 +24,29 @@ function d3SculptureDecode(key){
  }
  return bytes;
 }
+// Shared byte-identical images are loaded only on the first catalog that uses them.
+let d3SculptureSharedImageBytes;
+function d3SculptureRestoreImages(buffer){
+ const v=new DataView(buffer);
+ if(buffer.byteLength<12)throw Error('Short shared-image catalog');
+ const size=v.getUint32(4,true),count=v.getUint32(8,true),header=12+count*12;
+ if(!count||count>100000||size!==buffer.byteLength-header||size<12)throw Error('Invalid shared-image table');
+ const result=buffer.slice(header),dst=new Uint8Array(result),inner=new DataView(result);
+ if(![0x324c4742,0x46546c67].includes(inner.getUint32(0,true)))throw Error('Invalid inner catalog');
+ if(!d3SculptureSharedImageBytes){
+  d3SculptureSharedImageBytes=d3SculptureDecode('sharedImages');
+  d3SculptureRelease('sharedImages');
+ }
+ const dictionary=d3SculptureSharedImageBytes;
+ let previous=0;
+ for(let i=0;i<count;i++){
+  const p=12+i*12,off=v.getUint32(p,true),n=v.getUint32(p+4,true),source=v.getUint32(p+8,true);
+  if(!n||off<previous||off<28||off+n>size||source+n>dictionary.length)throw Error('Invalid shared-image span');
+  for(let j=off;j<off+n;j++)if(dst[j]!==0)throw Error('Unexpected shared-image data');
+  dst.set(dictionary.subarray(source,source+n),off);previous=off+n;
+ }
+ return result;
+}
 // Restore exact GLB bytes from a losslessly preconditioned gzip. BGL2 is
 // a bounded stream table, never executable content and never an external
 // decoder dependency. Old, plain gzip GLBs still load unchanged.
@@ -32,6 +55,7 @@ function d3SculptureRestore(buffer){
  if(packed.length<12)throw Error('Short detailed catalog');
  const magic=v.getUint32(0,true);
  if(magic===0x46546c67)return buffer;
+ if(magic===0x334c4742)return d3SculptureRestore(d3SculptureRestoreImages(buffer));
  if(magic!==0x324c4742)throw Error('Unknown detailed catalog encoding');
  const size=v.getUint32(4,true),count=v.getUint32(8,true),header=12+count*16;
  if(header>packed.length||size!==packed.length-header||count>100000)throw Error('Invalid stream table');

@@ -2,7 +2,9 @@
 
 **[Play in your browser](https://mefforts.github.io/idleordungeoneer/)** · **[Download the latest ZIP](https://github.com/mefforts/idleordungeoneer/raw/refs/heads/main/downloads/Idle_or_Dungeoneer_Latest.zip)**
 
-**Current build: 12.16.0 Blackglass — Tactical Instinct.** A standalone fantasy RPG about delving, gathering and crafting. Extract the ZIP and open `index.html` in a modern browser. The game, artwork and environments are embedded; the download needs no installation or internet connection.
+**Current build: 12.16.1 Blackglass — Woven Signets.** A standalone fantasy RPG about delving, gathering and crafting. Extract the ZIP and open `index.html` in a modern browser. The game, artwork and environments are embedded; the download needs no installation or internet connection.
+
+**Woven Signets:** The three native wardrobes now have individually fitted closed shoulder shells with true layered leather or metal lames, revised chest relief, more tapered helmets and fitted hair. Each cape gains original raised embroidery using actual mesh surfaces and the original skeletal cloth controls. Woodland leaves, foundry ash, crypt dust and Rift fragments are world-anchored, quality-bounded atmospheric details. A shared image dictionary restores byte-identical textures across catalogs without changing the decoded geometry or material pixels. Existing combat rules, equipment slots and saves are preserved.
 
 **Tactical Instinct:** Auto delve now uses a bounded route planner with future hazard geometry, current enemy contact and swept world collision. It preserves manual dash/attack rules, considers actual counter interactions (siphons, gold sigils, tethers, anchors and moving hazards), predicts the exposed dash landing, and keeps ranged weapon spacing. Earn different behavioral doctrines after floors 5, 15 and 35 in Settings; they change the controller's priorities without granting stats. Existing auto rate milestones, manual handoff, ammunition and retry rules remain intact.
 

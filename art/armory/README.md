@@ -33,3 +33,18 @@ python ../../scripts/pack-sculpture.py --add hero hero.glb heroCombat heroCombat
 ```
 
 The combat export reduces each original constituent individually before batching; the high-resolution inspection export preserves additional cast surface detail. Both retain the 39 slots, same skinned rig, 21 clips, and eight weighted facial controls. Combat clip blending is visual and simulation-clock driven, with interrupted transitions retaining the current pose weights and pause/reduced motion using deterministic direct sampling. The illustration `reference/visage-direction.png` is an original concept target, not a game screenshot; the refined review PNGs are renders of the actual native model.
+
+## Woven Signets (12.16.1)
+
+From the previous 12.16.0 native master, the incremental studio pass is:
+
+```sh
+blender -b PREVIOUS-Oathbound-Armory.blend -P plate_refine.py -- plate.blend
+blender -b plate.blend -P tailoring_refine.py -- tailored.blend
+blender -b tailored.blend -P validate_tailoring.py
+blender -b tailored.blend -P finalize_native.py -- native/Oathbound-Armory.blend
+blender -b native/Oathbound-Armory.blend -P export_armory.py -- hero.glb
+blender -b native/Oathbound-Armory.blend -P export_armory.py -- heroCombat.glb --combat
+```
+
+Conforming breastplate relief is ray-fitted to the original connected cuirass. Closed, layered pauldrons retain the original upper-arm bones; the cloaks have actual raised thread meshes with UV-sampled positions and normalized original cloth weights. Native pose checks measure the thread-to-cloth distance against the evaluated cape in eighteen locomotion and weapon poses. The full inspection export preserves additional embroidery geometry while the combat export keeps its original slot and frame-budget strategy.
