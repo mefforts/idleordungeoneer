@@ -73,6 +73,18 @@ function d3HazeCandidates(d,kind,stage,w,h){
    const top=p.clone().add(new THREE.Vector3(13+12*angle,kind===1?92:126,16-8*angle));
    list.push({key:'emitter:'+p.x.toFixed(2)+':'+p.z.toFixed(2),bottom:p,upper:top,radius:kind===1?21:18});
   }
+  // The Firmament's light-pool budget intentionally omits distant fixtures.
+  // Cold haze may still be anchored to actual visible carved or quartz
+  // landmarks; use their real world transform, never a screen-space cone.
+  if(kind===3&&!list.length){
+   for(const [key,model] of d.propMap){
+    const name=model.userData.sculptureLandmark;
+    if(!['crystal_pinnacle','crystal_arch','armillary','star_dais','moon_marker','split_spire','astral_obelisk','split_column'].includes(name)||model.userData.occluding||!model.visible)continue;
+    const height=model.userData.visualHeight||model.userData.height||65;
+    const p=d3EmitterPosition(model,new THREE.Vector3(0,height*.52,0)),angle=Math.sin(p.x*.021+p.z*.014)*.75;
+    list.push({key:'rift-landmark:'+key,bottom:p,upper:p.clone().add(new THREE.Vector3(13+12*angle,116,16-8*angle)),radius:19});
+   }
+  }
  }
  return list.filter(q=>{
   const x=(q.bottom.x+q.upper.x)*.5,y=(q.bottom.z+q.upper.z)*.5/DELVE_3D_Z;
