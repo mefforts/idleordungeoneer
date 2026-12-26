@@ -1,0 +1,6400 @@
+{
+  "parts": [
+    {
+      "name": "Broken star diadem",
+      "slot": "mask",
+      "verts": 96,
+      "polygons": 90,
+      "bounds": [
+        [
+          -0.0463766,
+          -0.1108725,
+          1.7563496
+        ],
+        [
+          0.0463766,
+          -0.0264318,
+          1.8426217
+        ]
+      ],
+      "materials": [
+        {
+          "name": "Sovereign \u2022 veiled blue-black alloy",
+          "vertices": 80,
+          "bounds": [
+            [
+              -0.0385512,
+              -0.1108725,
+              1.7637935
+            ],
+            [
+              0.0384502,
+              -0.0822792,
+              1.8344082
+            ]
+          ],
+          "nodes": [
+            {
+              "name": "Principled BSDF",
+              "type": "ShaderNodeBsdfPrincipled",
+              "image": null
+            },
+            {
+              "name": "Material Output",
+              "type": "ShaderNodeOutputMaterial",
+              "image": null
+            }
+          ]
+        },
+        {
+          "name": "Sovereign \u2022 age-gilt incised brass",
+          "vertices": 32,
+          "bounds": [
+            [
+              -0.0463766,
+              -0.1079989,
+              1.7563496
+            ],
+            [
+              0.0463766,
+              -0.0264318,
+              1.8426217
+            ]
+          ],
+          "nodes": [
+            {
+              "name": "Principled BSDF",
+              "type": "ShaderNodeBsdfPrincipled",
+              "image": null
+            },
+            {
+              "name": "Material Output",
+              "type": "ShaderNodeOutputMaterial",
+              "image": null
+            }
+          ]
+        }
+      ],
+      "vertexGroups": [
+        "head"
+      ]
+    },
+    {
+      "name": "Fractured rib seal L",
+      "slot": "chest",
+      "verts": 60,
+      "polygons": 57,
+      "bounds": [
+        [
+          -0.1382214,
+          -0.1792751,
+          1.3363881
+        ],
+        [
+          -0.0814106,
+          -0.0931447,
+          1.3908515
+        ]
+      ],
+      "materials": [
+        {
+          "name": "Sovereign \u2022 veiled blue-black alloy",
+          "vertices": 50,
+          "bounds": [
+            [
+              -0.133101,
+              -0.1792751,
+              1.3419083
+            ],
+            [
+              -0.087734,
+              -0.0962208,
+              1.386389
+            ]
+          ],
+          "nodes": [
+            {
+              "name": "Principled BSDF",
+              "type": "ShaderNodeBsdfPrincipled",
+              "image": null
+            },
+            {
+              "name": "Material Output",
+              "type": "ShaderNodeOutputMaterial",
+              "image": null
+            }
+          ]
+        },
+        {
+          "name": "Sovereign \u2022 age-gilt incised brass",
+          "vertices": 20,
+          "bounds": [
+            [
+              -0.1382214,
+              -0.1792751,
+              1.3363881
+            ],
+            [
+              -0.0814106,
+              -0.0931447,
+              1.3908515
+            ]
+          ],
+          "nodes": [
+            {
+              "name": "Principled BSDF",
+              "type": "ShaderNodeBsdfPrincipled",
+              "image": null
+            },
+            {
+              "name": "Material Output",
+              "type": "ShaderNodeOutputMaterial",
+              "image": null
+            }
+          ]
+        }
+      ],
+      "vertexGroups": [
+        "chest"
+      ]
+    },
+    {
+      "name": "Fractured rib seal R",
+      "slot": "chest",
+      "verts": 60,
+      "polygons": 57,
+      "bounds": [
+        [
+          0.0813934,
+          -0.1792399,
+          1.336326
+        ],
+        [
+          0.1382234,
+          -0.0931561,
+          1.3912308
+        ]
+      ],
+      "materials": [
+        {
+          "name": "Sovereign \u2022 veiled blue-black alloy",
+          "vertices": 50,
+          "bounds": [
+            [
+              0.0877163,
+              -0.1792399,
+              1.3419083
+            ],
+            [
+              0.1331035,
+              -0.0962351,
+              1.3858752
+            ]
+          ],
+          "nodes": [
+            {
+              "name": "Principled BSDF",
+              "type": "ShaderNodeBsdfPrincipled",
+              "image": null
+            },
+            {
+              "name": "Material Output",
+              "type": "ShaderNodeOutputMaterial",
+              "image": null
+            }
+          ]
+        },
+        {
+          "name": "Sovereign \u2022 age-gilt incised brass",
+          "vertices": 20,
+          "bounds": [
+            [
+              0.0813934,
+              -0.1792399,
+              1.336326
+            ],
+            [
+              0.1382234,
+              -0.0931561,
+              1.3912308
+            ]
+          ],
+          "nodes": [
+            {
+              "name": "Principled BSDF",
+              "type": "ShaderNodeBsdfPrincipled",
+              "image": null
+            },
+            {
+              "name": "Material Output",
+              "type": "ShaderNodeOutputMaterial",
+              "image": null
+            }
+          ]
+        }
+      ],
+      "vertexGroups": [
+        "chest"
+      ]
+    },
+    {
+      "name": "Gilt porcelain tear seal 0 0",
+      "slot": "mask",
+      "verts": 147,
+      "polygons": 142,
+      "bounds": [
+        [
+          -0.0559338,
+          -0.0689052,
+          1.7624602
+        ],
+        [
+          0.0557838,
+          -0.0431599,
+          1.7871019
+        ]
+      ],
+      "materials": [
+        {
+          "name": "Sovereign \u2022 age-gilt incised brass",
+          "vertices": 147,
+          "bounds": [
+            [
+              -0.0559338,
+              -0.0689052,
+              1.7624602
+            ],
+            [
+              0.0557838,
+              -0.0431599,
+              1.7871019
+            ]
+          ],
+          "nodes": [
+            {
+              "name": "Principled BSDF",
+              "type": "ShaderNodeBsdfPrincipled",
+              "image": null
+            },
+            {
+              "name": "Material Output",
+              "type": "ShaderNodeOutputMaterial",
+              "image": null
+            }
+          ]
+        }
+      ],
+      "vertexGroups": [
+        "head"
+      ]
+    },
+    {
+      "name": "Gilt porcelain tear seal 1 0",
+      "slot": "mask",
+      "verts": 119,
+      "polygons": 114,
+      "bounds": [
+        [
+          -0.0112358,
+          -0.0618164,
+          1.773507
+        ],
+        [
+          0.0112358,
+          -0.0228321,
+          1.810951
+        ]
+      ],
+      "materials": [
+        {
+          "name": "Sovereign \u2022 age-gilt incised brass",
+          "vertices": 119,
+          "bounds": [
+            [
+              -0.0112358,
+              -0.0618164,
+              1.773507
+            ],
+            [
+              0.0112358,
+              -0.0228321,
+              1.810951
+            ]
+          ],
+          "nodes": [
+            {
+              "name": "Principled BSDF",
+              "type": "ShaderNodeBsdfPrincipled",
+              "image": null
+            },
+            {
+              "name": "Material Output",
+              "type": "ShaderNodeOutputMaterial",
+              "image": null
+            }
+          ]
+        }
+      ],
+      "vertexGroups": [
+        "head"
+      ]
+    },
+    {
+      "name": "Gilt porcelain tear seal 2 0",
+      "slot": "mask",
+      "verts": 105,
+      "polygons": 100,
+      "bounds": [
+        [
+          -0.0717501,
+          -0.0590708,
+          1.5924166
+        ],
+        [
+          -0.0253216,
+          -0.0447041,
+          1.677139
+        ]
+      ],
+      "materials": [
+        {
+          "name": "Sovereign \u2022 age-gilt incised brass",
+          "vertices": 105,
+          "bounds": [
+            [
+              -0.0717501,
+              -0.0590708,
+              1.5924166
+            ],
+            [
+              -0.0253216,
+              -0.0447041,
+              1.677139
+            ]
+          ],
+          "nodes": [
+            {
+              "name": "Principled BSDF",
+              "type": "ShaderNodeBsdfPrincipled",
+              "image": null
+            },
+            {
+              "name": "Material Output",
+              "type": "ShaderNodeOutputMaterial",
+              "image": null
+            }
+          ]
+        }
+      ],
+      "vertexGroups": [
+        "head"
+      ]
+    },
+    {
+      "name": "Gilt porcelain tear seal 3 0",
+      "slot": "mask",
+      "verts": 105,
+      "polygons": 100,
+      "bounds": [
+        [
+          0.0252972,
+          -0.058907,
+          1.5924492
+        ],
+        [
+          0.0717893,
+          -0.04476,
+          1.6770811
+        ]
+      ],
+      "materials": [
+        {
+          "name": "Sovereign \u2022 age-gilt incised brass",
+          "vertices": 105,
+          "bounds": [
+            [
+              0.0252972,
+              -0.058907,
+              1.5924492
+            ],
+            [
+              0.0717893,
+              -0.04476,
+              1.6770811
+            ]
+          ],
+          "nodes": [
+            {
+              "name": "Principled BSDF",
+              "type": "ShaderNodeBsdfPrincipled",
+              "image": null
+            },
+            {
+              "name": "Material Output",
+              "type": "ShaderNodeOutputMaterial",
+              "image": null
+            }
+          ]
+        }
+      ],
+      "vertexGroups": [
+        "head"
+      ]
+    },
+    {
+      "name": "Gilt porcelain tear seal 4 0",
+      "slot": "mask",
+      "verts": 63,
+      "polygons": 58,
+      "bounds": [
+        [
+          -0.0173421,
+          -0.0753888,
+          1.601597
+        ],
+        [
+          0.017363,
+          -0.0661716,
+          1.623257
+        ]
+      ],
+      "materials": [
+        {
+          "name": "Sovereign \u2022 age-gilt incised brass",
+          "vertices": 63,
+          "bounds": [
+            [
+              -0.0173421,
+              -0.0753888,
+              1.601597
+            ],
+            [
+              0.017363,
+              -0.0661716,
+              1.623257
+            ]
+          ],
+          "nodes": [
+            {
+              "name": "Principled BSDF",
+              "type": "ShaderNodeBsdfPrincipled",
+              "image": null
+            },
+            {
+              "name": "Material Output",
+              "type": "ShaderNodeOutputMaterial",
+              "image": null
+            }
+          ]
+        }
+      ],
+      "vertexGroups": [
+        "head"
+      ]
+    },
+    {
+      "name": "Oath of the winter court",
+      "slot": "chest",
+      "verts": 96,
+      "polygons": 90,
+      "bounds": [
+        [
+          -0.0367426,
+          -0.1350035,
+          1.3812855
+        ],
+        [
+          0.0368721,
+          -0.093946,
+          1.4653982
+        ]
+      ],
+      "materials": [
+        {
+          "name": "Sovereign \u2022 veiled blue-black alloy",
+          "vertices": 80,
+          "bounds": [
+            [
+              -0.0298128,
+              -0.1333522,
+              1.3890876
+            ],
+            [
+              0.029802,
+              -0.1002327,
+              1.4577063
+            ]
+          ],
+          "nodes": [
+            {
+              "name": "Principled BSDF",
+              "type": "ShaderNodeBsdfPrincipled",
+              "image": null
+            },
+            {
+              "name": "Material Output",
+              "type": "ShaderNodeOutputMaterial",
+              "image": null
+            }
+          ]
+        },
+        {
+          "name": "Sovereign \u2022 age-gilt incised brass",
+          "vertices": 32,
+          "bounds": [
+            [
+              -0.0367426,
+              -0.1350035,
+              1.3812855
+            ],
+            [
+              0.0368721,
+              -0.093946,
+              1.4653982
+            ]
+          ],
+          "nodes": [
+            {
+              "name": "Principled BSDF",
+              "type": "ShaderNodeBsdfPrincipled",
+              "image": null
+            },
+            {
+              "name": "Material Output",
+              "type": "ShaderNodeOutputMaterial",
+              "image": null
+            }
+          ]
+        }
+      ],
+      "vertexGroups": [
+        "chest"
+      ]
+    },
+    {
+      "name": "REGENT__arms.L",
+      "slot": "arms.L",
+      "verts": 5770,
+      "polygons": 9675,
+      "bounds": [
+        [
+          0.1160279,
+          -0.1115841,
+          0.8539428
+        ],
+        [
+          0.480713,
+          0.0789795,
+          1.685331
+        ]
+      ],
+      "materials": [
+        {
+          "name": "Regent \u2022 age-darkened articulated phalanx",
+          "vertices": 1683,
+          "bounds": [
+            [
+              0.3859864,
+              -0.0997925,
+              0.8539428
+            ],
+            [
+              0.480713,
+              -0.0147095,
+              0.9799194
+            ]
+          ],
+          "nodes": [
+            {
+              "name": "Principled BSDF",
+              "type": "ShaderNodeBsdfPrincipled",
+              "image": null
+            },
+            {
+              "name": "Material Output",
+              "type": "ShaderNodeOutputMaterial",
+              "image": null
+            },
+            {
+              "name": "Color Attribute",
+              "type": "ShaderNodeVertexColor",
+              "image": null
+            }
+          ]
+        },
+        {
+          "name": "Blackiron",
+          "vertices": 1237,
+          "bounds": [
+            [
+              0.1160279,
+              -0.1115841,
+              0.9625854
+            ],
+            [
+              0.43042,
+              0.0789795,
+              1.685331
+            ]
+          ],
+          "nodes": [
+            {
+              "name": "Principled BSDF",
+              "type": "ShaderNodeBsdfPrincipled",
+              "image": null
+            },
+            {
+              "name": "Material Output",
+              "type": "ShaderNodeOutputMaterial",
+              "image": null
+            },
+            {
+              "name": "Mix",
+              "type": "ShaderNodeMix",
+              "image": null
+            },
+            {
+              "name": "Color Attribute",
+              "type": "ShaderNodeVertexColor",
+              "image": null
+            },
+            {
+              "name": "Image Texture",
+              "type": "ShaderNodeTexImage",
+              "image": "blackiron-base"
+            },
+            {
+              "name": "Separate Color",
+              "type": "ShaderNodeSeparateColor",
+              "image": null
+            },
+            {
+              "name": "Image Texture.001",
+              "type": "ShaderNodeTexImage",
+              "image": "blackiron-orm"
+            },
+            {
+              "name": "Normal Map",
+              "type": "ShaderNodeNormalMap",
+              "image": null
+            },
+            {
+              "name": "Image Texture.002",
+              "type": "ShaderNodeTexImage",
+              "image": "blackiron-normal"
+            }
+          ]
+        },
+        {
+          "name": "Silver",
+          "vertices": 1383,
+          "bounds": [
+            [
+              0.1160279,
+              -0.0984002,
+              0.9999999
+            ],
+            [
+              0.4169923,
+              -0.0282593,
+              1.5415562
+            ]
+          ],
+          "nodes": [
+            {
+              "name": "Principled BSDF",
+              "type": "ShaderNodeBsdfPrincipled",
+              "image": null
+            },
+            {
+              "name": "Material Output",
+              "type": "ShaderNodeOutputMaterial",
+              "image": null
+            },
+            {
+              "name": "Mix",
+              "type": "ShaderNodeMix",
+              "image": null
+            },
+            {
+              "name": "Color Attribute",
+              "type": "ShaderNodeVertexColor",
+              "image": null
+            },
+            {
+              "name": "Image Texture",
+              "type": "ShaderNodeTexImage",
+              "image": "silver-base"
+            },
+            {
+              "name": "Separate Color",
+              "type": "ShaderNodeSeparateColor",
+              "image": null
+            },
+            {
+              "name": "Image Texture.001",
+              "type": "ShaderNodeTexImage",
+              "image": "silver-orm"
+            },
+            {
+              "name": "Normal Map",
+              "type": "ShaderNodeNormalMap",
+              "image": null
+            },
+            {
+              "name": "Image Texture.002",
+              "type": "ShaderNodeTexImage",
+              "image": "silver-normal"
+            }
+          ]
+        },
+        {
+          "name": "Brass",
+          "vertices": 258,
+          "bounds": [
+            [
+              0.1849934,
+              -0.0278409,
+              1.4661822
+            ],
+            [
+              0.3871381,
+              0.0789795,
+              1.685331
+            ]
+          ],
+          "nodes": [
+            {
+              "name": "Principled BSDF",
+              "type": "ShaderNodeBsdfPrincipled",
+              "image": null
+            },
+            {
+              "name": "Material Output",
+              "type": "ShaderNodeOutputMaterial",
+              "image": null
+            },
+            {
+              "name": "Mix",
+              "type": "ShaderNodeMix",
+              "image": null
+            },
+            {
+              "name": "Color Attribute",
+              "type": "ShaderNodeVertexColor",
+              "image": null
+            },
+            {
+              "name": "Image Texture",
+              "type": "ShaderNodeTexImage",
+              "image": "brass-base"
+            },
+            {
+              "name": "Separate Color",
+              "type": "ShaderNodeSeparateColor",
+              "image": null
+            },
+            {
+              "name": "Image Texture.001",
+              "type": "ShaderNodeTexImage",
+              "image": "brass-orm"
+            },
+            {
+              "name": "Normal Map",
+              "type": "ShaderNodeNormalMap",
+              "image": null
+            },
+            {
+              "name": "Image Texture.002",
+              "type": "ShaderNodeTexImage",
+              "image": "brass-normal"
+            }
+          ]
+        },
+        {
+          "name": "Regent \u2022 black cartilaginous joints",
+          "vertices": 1209,
+          "bounds": [
+            [
+              0.3867799,
+              -0.0914307,
+              0.854309
+            ],
+            [
+              0.4803468,
+              -0.0534058,
+              0.9210814
+            ]
+          ],
+          "nodes": [
+            {
+              "name": "Principled BSDF",
+              "type": "ShaderNodeBsdfPrincipled",
+              "image": null
+            },
+            {
+              "name": "Material Output",
+              "type": "ShaderNodeOutputMaterial",
+              "image": null
+            },
+            {
+              "name": "Mix",
+              "type": "ShaderNodeMix",
+              "image": null
+            },
+            {
+              "name": "Color Attribute",
+              "type": "ShaderNodeVertexColor",
+              "image": null
+            }
+          ]
+        }
+      ],
+      "vertexGroups": [
+        "root",
+        "pelvis",
+        "spine",
+        "chest",
+        "neck",
+        "head",
+        "clavicle.L",
+        "upper_arm.L",
+        "forearm.L",
+        "hand.L",
+        "weapon.L",
+        "index.01.L",
+        "index.02.L",
+        "index.03.L",
+        "middle.01.L",
+        "middle.02.L",
+        "middle.03.L",
+        "ring.01.L",
+        "ring.02.L",
+        "ring.03.L",
+        "little.01.L",
+        "little.02.L",
+        "little.03.L",
+        "thumb.01.L",
+        "thumb.02.L",
+        "thumb.03.L",
+        "clavicle.R",
+        "upper_arm.R",
+        "forearm.R",
+        "hand.R",
+        "weapon.R",
+        "index.01.R",
+        "index.02.R",
+        "index.03.R",
+        "middle.01.R",
+        "middle.02.R",
+        "middle.03.R",
+        "ring.01.R",
+        "ring.02.R",
+        "ring.03.R",
+        "little.01.R",
+        "little.02.R",
+        "little.03.R",
+        "thumb.01.R",
+        "thumb.02.R",
+        "thumb.03.R",
+        "cloak.01",
+        "cloak.02",
+        "cloak.03",
+        "cloth.cape.00.00",
+        "cloth.cape.00.01",
+        "cloth.cape.00.02",
+        "cloth.cape.00.03",
+        "cloth.cape.01.00",
+        "cloth.cape.01.01",
+        "cloth.cape.01.02",
+        "cloth.cape.01.03",
+        "cloth.cape.02.00",
+        "cloth.cape.02.01",
+        "cloth.cape.02.02",
+        "cloth.cape.02.03",
+        "cloth.cape.03.00",
+        "cloth.cape.03.01",
+        "cloth.cape.03.02",
+        "cloth.cape.03.03",
+        "cloth.cape.04.00",
+        "cloth.cape.04.01",
+        "cloth.cape.04.02",
+        "cloth.cape.04.03",
+        "cloth.cape.05.00",
+        "cloth.cape.05.01",
+        "cloth.cape.05.02",
+        "cloth.cape.05.03",
+        "cloth.streamL.00.00",
+        "cloth.streamL.00.01",
+        "cloth.streamL.01.00",
+        "cloth.streamL.01.01",
+        "cloth.streamL.02.00",
+        "cloth.streamL.02.01",
+        "cloth.streamL.03.00",
+        "cloth.streamL.03.01",
+        "cloth.streamR.00.00",
+        "cloth.streamR.00.01",
+        "cloth.streamR.01.00",
+        "cloth.streamR.01.01",
+        "cloth.streamR.02.00",
+        "cloth.streamR.02.01",
+        "cloth.streamR.03.00",
+        "cloth.streamR.03.01",
+        "thigh.L",
+        "shin.L",
+        "foot.L",
+        "thigh.R",
+        "shin.R",
+        "foot.R",
+        "cloth.frontL.00.00",
+        "cloth.frontL.00.01",
+        "cloth.frontL.01.00",
+        "cloth.frontL.01.01",
+        "cloth.frontL.02.00",
+        "cloth.frontL.02.01",
+        "cloth.frontL.03.00",
+        "cloth.frontL.03.01",
+        "cloth.frontL.04.00",
+        "cloth.frontL.04.01",
+        "cloth.sideL.00.00",
+        "cloth.sideL.00.01",
+        "cloth.sideL.01.00",
+        "cloth.sideL.01.01",
+        "cloth.sideL.02.00",
+        "cloth.sideL.02.01",
+        "cloth.sideL.03.00",
+        "cloth.sideL.03.01",
+        "cloth.sideL.04.00",
+        "cloth.sideL.04.01",
+        "cloth.frontR.00.00",
+        "cloth.frontR.00.01",
+        "cloth.frontR.01.00",
+        "cloth.frontR.01.01",
+        "cloth.frontR.02.00",
+        "cloth.frontR.02.01",
+        "cloth.frontR.03.00",
+        "cloth.frontR.03.01",
+        "cloth.frontR.04.00",
+        "cloth.frontR.04.01",
+        "cloth.sideR.00.00",
+        "cloth.sideR.00.01",
+        "cloth.sideR.01.00",
+        "cloth.sideR.01.01",
+        "cloth.sideR.02.00",
+        "cloth.sideR.02.01",
+        "cloth.sideR.03.00",
+        "cloth.sideR.03.01",
+        "cloth.sideR.04.00",
+        "cloth.sideR.04.01"
+      ]
+    },
+    {
+      "name": "REGENT__arms.R",
+      "slot": "arms.R",
+      "verts": 5768,
+      "polygons": 9675,
+      "bounds": [
+        [
+          -0.480713,
+          -0.1115015,
+          0.8539428
+        ],
+        [
+          -0.1160279,
+          0.0789795,
+          1.6852653
+        ]
+      ],
+      "materials": [
+        {
+          "name": "Regent \u2022 age-darkened articulated phalanx",
+          "vertices": 1680,
+          "bounds": [
+            [
+              -0.480713,
+              -0.0997925,
+              0.8539428
+            ],
+            [
+              -0.3859864,
+              -0.0147095,
+              0.9799194
+            ]
+          ],
+          "nodes": [
+            {
+              "name": "Principled BSDF",
+              "type": "ShaderNodeBsdfPrincipled",
+              "image": null
+            },
+            {
+              "name": "Material Output",
+              "type": "ShaderNodeOutputMaterial",
+              "image": null
+            },
+            {
+              "name": "Color Attribute",
+              "type": "ShaderNodeVertexColor",
+              "image": null
+            }
+          ]
+        },
+        {
+          "name": "Blackiron",
+          "vertices": 1245,
+          "bounds": [
+            [
+              -0.4306031,
+              -0.1115015,
+              0.9625854
+            ],
+            [
+              -0.1160279,
+              0.0789795,
+              1.6852653
+            ]
+          ],
+          "nodes": [
+            {
+              "name": "Principled BSDF",
+              "type": "ShaderNodeBsdfPrincipled",
+              "image": null
+            },
+            {
+              "name": "Material Output",
+              "type": "ShaderNodeOutputMaterial",
+              "image": null
+            },
+            {
+              "name": "Mix",
+              "type": "ShaderNodeMix",
+              "image": null
+            },
+            {
+              "name": "Color Attribute",
+              "type": "ShaderNodeVertexColor",
+              "image": null
+            },
+            {
+              "name": "Image Texture",
+              "type": "ShaderNodeTexImage",
+              "image": "blackiron-base"
+            },
+            {
+              "name": "Separate Color",
+              "type": "ShaderNodeSeparateColor",
+              "image": null
+            },
+            {
+              "name": "Image Texture.001",
+              "type": "ShaderNodeTexImage",
+              "image": "blackiron-orm"
+            },
+            {
+              "name": "Normal Map",
+              "type": "ShaderNodeNormalMap",
+              "image": null
+            },
+            {
+              "name": "Image Texture.002",
+              "type": "ShaderNodeTexImage",
+              "image": "blackiron-normal"
+            }
+          ]
+        },
+        {
+          "name": "Silver",
+          "vertices": 1384,
+          "bounds": [
+            [
+              -0.4169923,
+              -0.0984002,
+              0.9999999
+            ],
+            [
+              -0.1160279,
+              -0.0282593,
+              1.5405449
+            ]
+          ],
+          "nodes": [
+            {
+              "name": "Principled BSDF",
+              "type": "ShaderNodeBsdfPrincipled",
+              "image": null
+            },
+            {
+              "name": "Material Output",
+              "type": "ShaderNodeOutputMaterial",
+              "image": null
+            },
+            {
+              "name": "Mix",
+              "type": "ShaderNodeMix",
+              "image": null
+            },
+            {
+              "name": "Color Attribute",
+              "type": "ShaderNodeVertexColor",
+              "image": null
+            },
+            {
+              "name": "Image Texture",
+              "type": "ShaderNodeTexImage",
+              "image": "silver-base"
+            },
+            {
+              "name": "Separate Color",
+              "type": "ShaderNodeSeparateColor",
+              "image": null
+            },
+            {
+              "name": "Image Texture.001",
+              "type": "ShaderNodeTexImage",
+              "image": "silver-orm"
+            },
+            {
+              "name": "Normal Map",
+              "type": "ShaderNodeNormalMap",
+              "image": null
+            },
+            {
+              "name": "Image Texture.002",
+              "type": "ShaderNodeTexImage",
+              "image": "silver-normal"
+            }
+          ]
+        },
+        {
+          "name": "Brass",
+          "vertices": 255,
+          "bounds": [
+            [
+              -0.3871381,
+              -0.0278409,
+              1.4630854
+            ],
+            [
+              -0.1849934,
+              0.0789795,
+              1.6852653
+            ]
+          ],
+          "nodes": [
+            {
+              "name": "Principled BSDF",
+              "type": "ShaderNodeBsdfPrincipled",
+              "image": null
+            },
+            {
+              "name": "Material Output",
+              "type": "ShaderNodeOutputMaterial",
+              "image": null
+            },
+            {
+              "name": "Mix",
+              "type": "ShaderNodeMix",
+              "image": null
+            },
+            {
+              "name": "Color Attribute",
+              "type": "ShaderNodeVertexColor",
+              "image": null
+            },
+            {
+              "name": "Image Texture",
+              "type": "ShaderNodeTexImage",
+              "image": "brass-base"
+            },
+            {
+              "name": "Separate Color",
+              "type": "ShaderNodeSeparateColor",
+              "image": null
+            },
+            {
+              "name": "Image Texture.001",
+              "type": "ShaderNodeTexImage",
+              "image": "brass-orm"
+            },
+            {
+              "name": "Normal Map",
+              "type": "ShaderNodeNormalMap",
+              "image": null
+            },
+            {
+              "name": "Image Texture.002",
+              "type": "ShaderNodeTexImage",
+              "image": "brass-normal"
+            }
+          ]
+        },
+        {
+          "name": "Regent \u2022 black cartilaginous joints",
+          "vertices": 1204,
+          "bounds": [
+            [
+              -0.4803468,
+              -0.0914307,
+              0.854309
+            ],
+            [
+              -0.3867799,
+              -0.0534058,
+              0.9210814
+            ]
+          ],
+          "nodes": [
+            {
+              "name": "Principled BSDF",
+              "type": "ShaderNodeBsdfPrincipled",
+              "image": null
+            },
+            {
+              "name": "Material Output",
+              "type": "ShaderNodeOutputMaterial",
+              "image": null
+            },
+            {
+              "name": "Mix",
+              "type": "ShaderNodeMix",
+              "image": null
+            },
+            {
+              "name": "Color Attribute",
+              "type": "ShaderNodeVertexColor",
+              "image": null
+            }
+          ]
+        }
+      ],
+      "vertexGroups": [
+        "root",
+        "pelvis",
+        "spine",
+        "chest",
+        "neck",
+        "head",
+        "clavicle.L",
+        "upper_arm.L",
+        "forearm.L",
+        "hand.L",
+        "weapon.L",
+        "index.01.L",
+        "index.02.L",
+        "index.03.L",
+        "middle.01.L",
+        "middle.02.L",
+        "middle.03.L",
+        "ring.01.L",
+        "ring.02.L",
+        "ring.03.L",
+        "little.01.L",
+        "little.02.L",
+        "little.03.L",
+        "thumb.01.L",
+        "thumb.02.L",
+        "thumb.03.L",
+        "clavicle.R",
+        "upper_arm.R",
+        "forearm.R",
+        "hand.R",
+        "weapon.R",
+        "index.01.R",
+        "index.02.R",
+        "index.03.R",
+        "middle.01.R",
+        "middle.02.R",
+        "middle.03.R",
+        "ring.01.R",
+        "ring.02.R",
+        "ring.03.R",
+        "little.01.R",
+        "little.02.R",
+        "little.03.R",
+        "thumb.01.R",
+        "thumb.02.R",
+        "thumb.03.R",
+        "cloak.01",
+        "cloak.02",
+        "cloak.03",
+        "cloth.cape.00.00",
+        "cloth.cape.00.01",
+        "cloth.cape.00.02",
+        "cloth.cape.00.03",
+        "cloth.cape.01.00",
+        "cloth.cape.01.01",
+        "cloth.cape.01.02",
+        "cloth.cape.01.03",
+        "cloth.cape.02.00",
+        "cloth.cape.02.01",
+        "cloth.cape.02.02",
+        "cloth.cape.02.03",
+        "cloth.cape.03.00",
+        "cloth.cape.03.01",
+        "cloth.cape.03.02",
+        "cloth.cape.03.03",
+        "cloth.cape.04.00",
+        "cloth.cape.04.01",
+        "cloth.cape.04.02",
+        "cloth.cape.04.03",
+        "cloth.cape.05.00",
+        "cloth.cape.05.01",
+        "cloth.cape.05.02",
+        "cloth.cape.05.03",
+        "cloth.streamL.00.00",
+        "cloth.streamL.00.01",
+        "cloth.streamL.01.00",
+        "cloth.streamL.01.01",
+        "cloth.streamL.02.00",
+        "cloth.streamL.02.01",
+        "cloth.streamL.03.00",
+        "cloth.streamL.03.01",
+        "cloth.streamR.00.00",
+        "cloth.streamR.00.01",
+        "cloth.streamR.01.00",
+        "cloth.streamR.01.01",
+        "cloth.streamR.02.00",
+        "cloth.streamR.02.01",
+        "cloth.streamR.03.00",
+        "cloth.streamR.03.01",
+        "thigh.L",
+        "shin.L",
+        "foot.L",
+        "thigh.R",
+        "shin.R",
+        "foot.R",
+        "cloth.frontL.00.00",
+        "cloth.frontL.00.01",
+        "cloth.frontL.01.00",
+        "cloth.frontL.01.01",
+        "cloth.frontL.02.00",
+        "cloth.frontL.02.01",
+        "cloth.frontL.03.00",
+        "cloth.frontL.03.01",
+        "cloth.frontL.04.00",
+        "cloth.frontL.04.01",
+        "cloth.sideL.00.00",
+        "cloth.sideL.00.01",
+        "cloth.sideL.01.00",
+        "cloth.sideL.01.01",
+        "cloth.sideL.02.00",
+        "cloth.sideL.02.01",
+        "cloth.sideL.03.00",
+        "cloth.sideL.03.01",
+        "cloth.sideL.04.00",
+        "cloth.sideL.04.01",
+        "cloth.frontR.00.00",
+        "cloth.frontR.00.01",
+        "cloth.frontR.01.00",
+        "cloth.frontR.01.01",
+        "cloth.frontR.02.00",
+        "cloth.frontR.02.01",
+        "cloth.frontR.03.00",
+        "cloth.frontR.03.01",
+        "cloth.frontR.04.00",
+        "cloth.frontR.04.01",
+        "cloth.sideR.00.00",
+        "cloth.sideR.00.01",
+        "cloth.sideR.01.00",
+        "cloth.sideR.01.01",
+        "cloth.sideR.02.00",
+        "cloth.sideR.02.01",
+        "cloth.sideR.03.00",
+        "cloth.sideR.03.01",
+        "cloth.sideR.04.00",
+        "cloth.sideR.04.01"
+      ]
+    },
+    {
+      "name": "REGENT__body",
+      "slot": "body",
+      "verts": 15859,
+      "polygons": 27029,
+      "bounds": [
+        [
+          -0.434021,
+          -0.1956273,
+          0.0677828
+        ],
+        [
+          0.43396,
+          0.3368689,
+          1.5999756
+        ]
+      ],
+      "materials": [
+        {
+          "name": "Embroidered funerary textile",
+          "vertices": 4446,
+          "bounds": [
+            [
+              -0.434021,
+              0.0794678,
+              0.0677828
+            ],
+            [
+              0.43396,
+              0.3368689,
+              1.4899905
+            ]
+          ],
+          "nodes": [
+            {
+              "name": "Principled BSDF",
+              "type": "ShaderNodeBsdfPrincipled",
+              "image": null
+            },
+            {
+              "name": "Material Output",
+              "type": "ShaderNodeOutputMaterial",
+              "image": null
+            },
+            {
+              "name": "Image Texture",
+              "type": "ShaderNodeTexImage",
+              "image": "wine_cloak-base"
+            },
+            {
+              "name": "Separate Color",
+              "type": "ShaderNodeSeparateColor",
+              "image": null
+            },
+            {
+              "name": "Image Texture.001",
+              "type": "ShaderNodeTexImage",
+              "image": "wine_cloak-orm"
+            },
+            {
+              "name": "Normal Map",
+              "type": "ShaderNodeNormalMap",
+              "image": null
+            },
+            {
+              "name": "Image Texture.002",
+              "type": "ShaderNodeTexImage",
+              "image": "wine_cloak-normal"
+            },
+            {
+              "name": "Color Attribute",
+              "type": "ShaderNodeVertexColor",
+              "image": null
+            },
+            {
+              "name": "Mix (Legacy)",
+              "type": "ShaderNodeMixRGB",
+              "image": null
+            }
+          ]
+        },
+        {
+          "name": "Brass.001",
+          "vertices": 2163,
+          "bounds": [
+            [
+              -0.434021,
+              -0.1809461,
+              0.0677828
+            ],
+            [
+              0.43396,
+              0.3368689,
+              1.4899905
+            ]
+          ],
+          "nodes": [
+            {
+              "name": "Principled BSDF",
+              "type": "ShaderNodeBsdfPrincipled",
+              "image": null
+            },
+            {
+              "name": "Material Output",
+              "type": "ShaderNodeOutputMaterial",
+              "image": null
+            },
+            {
+              "name": "Image Texture",
+              "type": "ShaderNodeTexImage",
+              "image": "brass-base"
+            },
+            {
+              "name": "Separate Color",
+              "type": "ShaderNodeSeparateColor",
+              "image": null
+            },
+            {
+              "name": "Image Texture.001",
+              "type": "ShaderNodeTexImage",
+              "image": "brass-orm"
+            },
+            {
+              "name": "Normal Map",
+              "type": "ShaderNodeNormalMap",
+              "image": null
+            },
+            {
+              "name": "Image Texture.002",
+              "type": "ShaderNodeTexImage",
+              "image": "brass-normal"
+            },
+            {
+              "name": "Color Attribute",
+              "type": "ShaderNodeVertexColor",
+              "image": null
+            },
+            {
+              "name": "Mix (Legacy)",
+              "type": "ShaderNodeMixRGB",
+              "image": null
+            }
+          ]
+        },
+        {
+          "name": "Blackiron.001",
+          "vertices": 673,
+          "bounds": [
+            [
+              -0.2036133,
+              -0.0967407,
+              0.789978
+            ],
+            [
+              0.2036133,
+              0.1097412,
+              1.5999756
+            ]
+          ],
+          "nodes": [
+            {
+              "name": "Principled BSDF",
+              "type": "ShaderNodeBsdfPrincipled",
+              "image": null
+            },
+            {
+              "name": "Material Output",
+              "type": "ShaderNodeOutputMaterial",
+              "image": null
+            },
+            {
+              "name": "Image Texture",
+              "type": "ShaderNodeTexImage",
+              "image": "blackiron-base"
+            },
+            {
+              "name": "Separate Color",
+              "type": "ShaderNodeSeparateColor",
+              "image": null
+            },
+            {
+              "name": "Image Texture.001",
+              "type": "ShaderNodeTexImage",
+              "image": "blackiron-orm"
+            },
+            {
+              "name": "Normal Map",
+              "type": "ShaderNodeNormalMap",
+              "image": null
+            },
+            {
+              "name": "Image Texture.002",
+              "type": "ShaderNodeTexImage",
+              "image": "blackiron-normal"
+            },
+            {
+              "name": "Color Attribute",
+              "type": "ShaderNodeVertexColor",
+              "image": null
+            },
+            {
+              "name": "Mix (Legacy)",
+              "type": "ShaderNodeMixRGB",
+              "image": null
+            }
+          ]
+        },
+        {
+          "name": "Regent \u2022 weathered gravecloth",
+          "vertices": 3928,
+          "bounds": [
+            [
+              -0.3981884,
+              -0.1956273,
+              0.079334
+            ],
+            [
+              0.3994092,
+              -0.0535257,
+              1.090027
+            ]
+          ],
+          "nodes": [
+            {
+              "name": "Principled BSDF",
+              "type": "ShaderNodeBsdfPrincipled",
+              "image": null
+            },
+            {
+              "name": "Material Output",
+              "type": "ShaderNodeOutputMaterial",
+              "image": null
+            },
+            {
+              "name": "Image Texture",
+              "type": "ShaderNodeTexImage",
+              "image": "gravecloth-base"
+            },
+            {
+              "name": "Separate Color",
+              "type": "ShaderNodeSeparateColor",
+              "image": null
+            },
+            {
+              "name": "Image Texture.001",
+              "type": "ShaderNodeTexImage",
+              "image": "gravecloth-orm"
+            },
+            {
+              "name": "Normal Map",
+              "type": "ShaderNodeNormalMap",
+              "image": null
+            },
+            {
+              "name": "Image Texture.002",
+              "type": "ShaderNodeTexImage",
+              "image": "gravecloth-normal"
+            },
+            {
+              "name": "Color Attribute",
+              "type": "ShaderNodeVertexColor",
+              "image": null
+            },
+            {
+              "name": "Mix (Legacy)",
+              "type": "ShaderNodeMixRGB",
+              "image": null
+            }
+          ]
+        },
+        {
+          "name": "Icecloth",
+          "vertices": 3638,
+          "bounds": [
+            [
+              -0.4329833,
+              0.0047607,
+              0.0914328
+            ],
+            [
+              0.4329834,
+              0.2092611,
+              1.0900271
+            ]
+          ],
+          "nodes": [
+            {
+              "name": "Principled BSDF",
+              "type": "ShaderNodeBsdfPrincipled",
+              "image": null
+            },
+            {
+              "name": "Material Output",
+              "type": "ShaderNodeOutputMaterial",
+              "image": null
+            },
+            {
+              "name": "Image Texture",
+              "type": "ShaderNodeTexImage",
+              "image": "icecloth-base"
+            },
+            {
+              "name": "Separate Color",
+              "type": "ShaderNodeSeparateColor",
+              "image": null
+            },
+            {
+              "name": "Image Texture.001",
+              "type": "ShaderNodeTexImage",
+              "image": "icecloth-orm"
+            },
+            {
+              "name": "Normal Map",
+              "type": "ShaderNodeNormalMap",
+              "image": null
+            },
+            {
+              "name": "Image Texture.002",
+              "type": "ShaderNodeTexImage",
+              "image": "icecloth-normal"
+            },
+            {
+              "name": "Color Attribute",
+              "type": "ShaderNodeVertexColor",
+              "image": null
+            },
+            {
+              "name": "Mix (Legacy)",
+              "type": "ShaderNodeMixRGB",
+              "image": null
+            }
+          ]
+        },
+        {
+          "name": "Silver.001",
+          "vertices": 1011,
+          "bounds": [
+            [
+              -0.4329833,
+              0.0047607,
+              0.0914328
+            ],
+            [
+              0.4329834,
+              0.2092611,
+              1.0900271
+            ]
+          ],
+          "nodes": [
+            {
+              "name": "Principled BSDF",
+              "type": "ShaderNodeBsdfPrincipled",
+              "image": null
+            },
+            {
+              "name": "Material Output",
+              "type": "ShaderNodeOutputMaterial",
+              "image": null
+            },
+            {
+              "name": "Image Texture",
+              "type": "ShaderNodeTexImage",
+              "image": "silver-base"
+            },
+            {
+              "name": "Separate Color",
+              "type": "ShaderNodeSeparateColor",
+              "image": null
+            },
+            {
+              "name": "Image Texture.001",
+              "type": "ShaderNodeTexImage",
+              "image": "silver-orm"
+            },
+            {
+              "name": "Normal Map",
+              "type": "ShaderNodeNormalMap",
+              "image": null
+            },
+            {
+              "name": "Image Texture.002",
+              "type": "ShaderNodeTexImage",
+              "image": "silver-normal"
+            },
+            {
+              "name": "Color Attribute",
+              "type": "ShaderNodeVertexColor",
+              "image": null
+            },
+            {
+              "name": "Mix (Legacy)",
+              "type": "ShaderNodeMixRGB",
+              "image": null
+            }
+          ]
+        }
+      ],
+      "vertexGroups": [
+        "root",
+        "pelvis",
+        "spine",
+        "chest",
+        "neck",
+        "head",
+        "clavicle.L",
+        "upper_arm.L",
+        "forearm.L",
+        "hand.L",
+        "weapon.L",
+        "index.01.L",
+        "index.02.L",
+        "index.03.L",
+        "middle.01.L",
+        "middle.02.L",
+        "middle.03.L",
+        "ring.01.L",
+        "ring.02.L",
+        "ring.03.L",
+        "little.01.L",
+        "little.02.L",
+        "little.03.L",
+        "thumb.01.L",
+        "thumb.02.L",
+        "thumb.03.L",
+        "clavicle.R",
+        "upper_arm.R",
+        "forearm.R",
+        "hand.R",
+        "weapon.R",
+        "index.01.R",
+        "index.02.R",
+        "index.03.R",
+        "middle.01.R",
+        "middle.02.R",
+        "middle.03.R",
+        "ring.01.R",
+        "ring.02.R",
+        "ring.03.R",
+        "little.01.R",
+        "little.02.R",
+        "little.03.R",
+        "thumb.01.R",
+        "thumb.02.R",
+        "thumb.03.R",
+        "cloak.01",
+        "cloak.02",
+        "cloak.03",
+        "cloth.cape.00.00",
+        "cloth.cape.00.01",
+        "cloth.cape.00.02",
+        "cloth.cape.00.03",
+        "cloth.cape.01.00",
+        "cloth.cape.01.01",
+        "cloth.cape.01.02",
+        "cloth.cape.01.03",
+        "cloth.cape.02.00",
+        "cloth.cape.02.01",
+        "cloth.cape.02.02",
+        "cloth.cape.02.03",
+        "cloth.cape.03.00",
+        "cloth.cape.03.01",
+        "cloth.cape.03.02",
+        "cloth.cape.03.03",
+        "cloth.cape.04.00",
+        "cloth.cape.04.01",
+        "cloth.cape.04.02",
+        "cloth.cape.04.03",
+        "cloth.cape.05.00",
+        "cloth.cape.05.01",
+        "cloth.cape.05.02",
+        "cloth.cape.05.03",
+        "cloth.streamL.00.00",
+        "cloth.streamL.00.01",
+        "cloth.streamL.01.00",
+        "cloth.streamL.01.01",
+        "cloth.streamL.02.00",
+        "cloth.streamL.02.01",
+        "cloth.streamL.03.00",
+        "cloth.streamL.03.01",
+        "cloth.streamR.00.00",
+        "cloth.streamR.00.01",
+        "cloth.streamR.01.00",
+        "cloth.streamR.01.01",
+        "cloth.streamR.02.00",
+        "cloth.streamR.02.01",
+        "cloth.streamR.03.00",
+        "cloth.streamR.03.01",
+        "thigh.L",
+        "shin.L",
+        "foot.L",
+        "thigh.R",
+        "shin.R",
+        "foot.R",
+        "cloth.frontL.00.00",
+        "cloth.frontL.00.01",
+        "cloth.frontL.01.00",
+        "cloth.frontL.01.01",
+        "cloth.frontL.02.00",
+        "cloth.frontL.02.01",
+        "cloth.frontL.03.00",
+        "cloth.frontL.03.01",
+        "cloth.frontL.04.00",
+        "cloth.frontL.04.01",
+        "cloth.sideL.00.00",
+        "cloth.sideL.00.01",
+        "cloth.sideL.01.00",
+        "cloth.sideL.01.01",
+        "cloth.sideL.02.00",
+        "cloth.sideL.02.01",
+        "cloth.sideL.03.00",
+        "cloth.sideL.03.01",
+        "cloth.sideL.04.00",
+        "cloth.sideL.04.01",
+        "cloth.frontR.00.00",
+        "cloth.frontR.00.01",
+        "cloth.frontR.01.00",
+        "cloth.frontR.01.01",
+        "cloth.frontR.02.00",
+        "cloth.frontR.02.01",
+        "cloth.frontR.03.00",
+        "cloth.frontR.03.01",
+        "cloth.frontR.04.00",
+        "cloth.frontR.04.01",
+        "cloth.sideR.00.00",
+        "cloth.sideR.00.01",
+        "cloth.sideR.01.00",
+        "cloth.sideR.01.01",
+        "cloth.sideR.02.00",
+        "cloth.sideR.02.01",
+        "cloth.sideR.03.00",
+        "cloth.sideR.03.01",
+        "cloth.sideR.04.00",
+        "cloth.sideR.04.01"
+      ]
+    },
+    {
+      "name": "REGENT__chest",
+      "slot": "chest",
+      "verts": 5855,
+      "polygons": 7874,
+      "bounds": [
+        [
+          -0.210022,
+          -0.1833165,
+          0.7619629
+        ],
+        [
+          0.210022,
+          0.1099854,
+          1.5700073
+        ]
+      ],
+      "materials": [
+        {
+          "name": "Blackiron.001",
+          "vertices": 2004,
+          "bounds": [
+            [
+              -0.210022,
+              -0.1788501,
+              0.7619629
+            ],
+            [
+              0.210022,
+              0.1099854,
+              1.5700073
+            ]
+          ],
+          "nodes": [
+            {
+              "name": "Principled BSDF",
+              "type": "ShaderNodeBsdfPrincipled",
+              "image": null
+            },
+            {
+              "name": "Material Output",
+              "type": "ShaderNodeOutputMaterial",
+              "image": null
+            },
+            {
+              "name": "Image Texture",
+              "type": "ShaderNodeTexImage",
+              "image": "blackiron-base"
+            },
+            {
+              "name": "Separate Color",
+              "type": "ShaderNodeSeparateColor",
+              "image": null
+            },
+            {
+              "name": "Image Texture.001",
+              "type": "ShaderNodeTexImage",
+              "image": "blackiron-orm"
+            },
+            {
+              "name": "Normal Map",
+              "type": "ShaderNodeNormalMap",
+              "image": null
+            },
+            {
+              "name": "Image Texture.002",
+              "type": "ShaderNodeTexImage",
+              "image": "blackiron-normal"
+            },
+            {
+              "name": "Color Attribute",
+              "type": "ShaderNodeVertexColor",
+              "image": null
+            },
+            {
+              "name": "Mix (Legacy)",
+              "type": "ShaderNodeMixRGB",
+              "image": null
+            }
+          ]
+        },
+        {
+          "name": "Brass.001",
+          "vertices": 491,
+          "bounds": [
+            [
+              -0.1820068,
+              -0.1274206,
+              1.0608521
+            ],
+            [
+              0.1820068,
+              -0.0291138,
+              1.4900513
+            ]
+          ],
+          "nodes": [
+            {
+              "name": "Principled BSDF",
+              "type": "ShaderNodeBsdfPrincipled",
+              "image": null
+            },
+            {
+              "name": "Material Output",
+              "type": "ShaderNodeOutputMaterial",
+              "image": null
+            },
+            {
+              "name": "Image Texture",
+              "type": "ShaderNodeTexImage",
+              "image": "brass-base"
+            },
+            {
+              "name": "Separate Color",
+              "type": "ShaderNodeSeparateColor",
+              "image": null
+            },
+            {
+              "name": "Image Texture.001",
+              "type": "ShaderNodeTexImage",
+              "image": "brass-orm"
+            },
+            {
+              "name": "Normal Map",
+              "type": "ShaderNodeNormalMap",
+              "image": null
+            },
+            {
+              "name": "Image Texture.002",
+              "type": "ShaderNodeTexImage",
+              "image": "brass-normal"
+            },
+            {
+              "name": "Color Attribute",
+              "type": "ShaderNodeVertexColor",
+              "image": null
+            },
+            {
+              "name": "Mix (Legacy)",
+              "type": "ShaderNodeMixRGB",
+              "image": null
+            }
+          ]
+        },
+        {
+          "name": "Silver.001",
+          "vertices": 3260,
+          "bounds": [
+            [
+              -0.210022,
+              -0.1644489,
+              0.7619629
+            ],
+            [
+              0.210022,
+              0.1099854,
+              1.5700073
+            ]
+          ],
+          "nodes": [
+            {
+              "name": "Principled BSDF",
+              "type": "ShaderNodeBsdfPrincipled",
+              "image": null
+            },
+            {
+              "name": "Material Output",
+              "type": "ShaderNodeOutputMaterial",
+              "image": null
+            },
+            {
+              "name": "Image Texture",
+              "type": "ShaderNodeTexImage",
+              "image": "silver-base"
+            },
+            {
+              "name": "Separate Color",
+              "type": "ShaderNodeSeparateColor",
+              "image": null
+            },
+            {
+              "name": "Image Texture.001",
+              "type": "ShaderNodeTexImage",
+              "image": "silver-orm"
+            },
+            {
+              "name": "Normal Map",
+              "type": "ShaderNodeNormalMap",
+              "image": null
+            },
+            {
+              "name": "Image Texture.002",
+              "type": "ShaderNodeTexImage",
+              "image": "silver-normal"
+            },
+            {
+              "name": "Color Attribute",
+              "type": "ShaderNodeVertexColor",
+              "image": null
+            },
+            {
+              "name": "Mix (Legacy)",
+              "type": "ShaderNodeMixRGB",
+              "image": null
+            }
+          ]
+        },
+        {
+          "name": "soul",
+          "vertices": 46,
+          "bounds": [
+            [
+              -0.0140052,
+              -0.1833165,
+              1.2180176
+            ],
+            [
+              0.0140052,
+              -0.163297,
+              1.3940176
+            ]
+          ],
+          "nodes": [
+            {
+              "name": "Principled BSDF",
+              "type": "ShaderNodeBsdfPrincipled",
+              "image": null
+            },
+            {
+              "name": "Material Output",
+              "type": "ShaderNodeOutputMaterial",
+              "image": null
+            },
+            {
+              "name": "Color Attribute",
+              "type": "ShaderNodeVertexColor",
+              "image": null
+            },
+            {
+              "name": "Mix (Legacy)",
+              "type": "ShaderNodeMixRGB",
+              "image": null
+            }
+          ]
+        },
+        {
+          "name": "soulWhite",
+          "vertices": 54,
+          "bounds": [
+            [
+              -0.0200683,
+              -0.1797594,
+              1.2180176
+            ],
+            [
+              0.0200683,
+              -0.1684911,
+              1.3940176
+            ]
+          ],
+          "nodes": [
+            {
+              "name": "Principled BSDF",
+              "type": "ShaderNodeBsdfPrincipled",
+              "image": null
+            },
+            {
+              "name": "Material Output",
+              "type": "ShaderNodeOutputMaterial",
+              "image": null
+            },
+            {
+              "name": "Color Attribute",
+              "type": "ShaderNodeVertexColor",
+              "image": null
+            },
+            {
+              "name": "Mix (Legacy)",
+              "type": "ShaderNodeMixRGB",
+              "image": null
+            }
+          ]
+        }
+      ],
+      "vertexGroups": [
+        "root",
+        "pelvis",
+        "spine",
+        "chest",
+        "neck",
+        "head",
+        "clavicle.L",
+        "upper_arm.L",
+        "forearm.L",
+        "hand.L",
+        "weapon.L",
+        "index.01.L",
+        "index.02.L",
+        "index.03.L",
+        "middle.01.L",
+        "middle.02.L",
+        "middle.03.L",
+        "ring.01.L",
+        "ring.02.L",
+        "ring.03.L",
+        "little.01.L",
+        "little.02.L",
+        "little.03.L",
+        "thumb.01.L",
+        "thumb.02.L",
+        "thumb.03.L",
+        "clavicle.R",
+        "upper_arm.R",
+        "forearm.R",
+        "hand.R",
+        "weapon.R",
+        "index.01.R",
+        "index.02.R",
+        "index.03.R",
+        "middle.01.R",
+        "middle.02.R",
+        "middle.03.R",
+        "ring.01.R",
+        "ring.02.R",
+        "ring.03.R",
+        "little.01.R",
+        "little.02.R",
+        "little.03.R",
+        "thumb.01.R",
+        "thumb.02.R",
+        "thumb.03.R",
+        "cloak.01",
+        "cloak.02",
+        "cloak.03",
+        "cloth.cape.00.00",
+        "cloth.cape.00.01",
+        "cloth.cape.00.02",
+        "cloth.cape.00.03",
+        "cloth.cape.01.00",
+        "cloth.cape.01.01",
+        "cloth.cape.01.02",
+        "cloth.cape.01.03",
+        "cloth.cape.02.00",
+        "cloth.cape.02.01",
+        "cloth.cape.02.02",
+        "cloth.cape.02.03",
+        "cloth.cape.03.00",
+        "cloth.cape.03.01",
+        "cloth.cape.03.02",
+        "cloth.cape.03.03",
+        "cloth.cape.04.00",
+        "cloth.cape.04.01",
+        "cloth.cape.04.02",
+        "cloth.cape.04.03",
+        "cloth.cape.05.00",
+        "cloth.cape.05.01",
+        "cloth.cape.05.02",
+        "cloth.cape.05.03",
+        "cloth.streamL.00.00",
+        "cloth.streamL.00.01",
+        "cloth.streamL.01.00",
+        "cloth.streamL.01.01",
+        "cloth.streamL.02.00",
+        "cloth.streamL.02.01",
+        "cloth.streamL.03.00",
+        "cloth.streamL.03.01",
+        "cloth.streamR.00.00",
+        "cloth.streamR.00.01",
+        "cloth.streamR.01.00",
+        "cloth.streamR.01.01",
+        "cloth.streamR.02.00",
+        "cloth.streamR.02.01",
+        "cloth.streamR.03.00",
+        "cloth.streamR.03.01",
+        "thigh.L",
+        "shin.L",
+        "foot.L",
+        "thigh.R",
+        "shin.R",
+        "foot.R",
+        "cloth.frontL.00.00",
+        "cloth.frontL.00.01",
+        "cloth.frontL.01.00",
+        "cloth.frontL.01.01",
+        "cloth.frontL.02.00",
+        "cloth.frontL.02.01",
+        "cloth.frontL.03.00",
+        "cloth.frontL.03.01",
+        "cloth.frontL.04.00",
+        "cloth.frontL.04.01",
+        "cloth.sideL.00.00",
+        "cloth.sideL.00.01",
+        "cloth.sideL.01.00",
+        "cloth.sideL.01.01",
+        "cloth.sideL.02.00",
+        "cloth.sideL.02.01",
+        "cloth.sideL.03.00",
+        "cloth.sideL.03.01",
+        "cloth.sideL.04.00",
+        "cloth.sideL.04.01",
+        "cloth.frontR.00.00",
+        "cloth.frontR.00.01",
+        "cloth.frontR.01.00",
+        "cloth.frontR.01.01",
+        "cloth.frontR.02.00",
+        "cloth.frontR.02.01",
+        "cloth.frontR.03.00",
+        "cloth.frontR.03.01",
+        "cloth.frontR.04.00",
+        "cloth.frontR.04.01",
+        "cloth.sideR.00.00",
+        "cloth.sideR.00.01",
+        "cloth.sideR.01.00",
+        "cloth.sideR.01.01",
+        "cloth.sideR.02.00",
+        "cloth.sideR.02.01",
+        "cloth.sideR.03.00",
+        "cloth.sideR.03.01",
+        "cloth.sideR.04.00",
+        "cloth.sideR.04.01"
+      ]
+    },
+    {
+      "name": "REGENT__mask",
+      "slot": "mask",
+      "verts": 10004,
+      "polygons": 16770,
+      "bounds": [
+        [
+          -0.3281634,
+          -0.1051983,
+          1.5479736
+        ],
+        [
+          0.3314828,
+          0.1283569,
+          2.0289829
+        ]
+      ],
+      "materials": [
+        {
+          "name": "Regent \u2022 age-darkened porcelain",
+          "vertices": 3852,
+          "bounds": [
+            [
+              -0.0921021,
+              -0.1023374,
+              1.5479736
+            ],
+            [
+              0.0921021,
+              0.0983276,
+              1.8209839
+            ]
+          ],
+          "nodes": [
+            {
+              "name": "Principled BSDF",
+              "type": "ShaderNodeBsdfPrincipled",
+              "image": null
+            },
+            {
+              "name": "Material Output",
+              "type": "ShaderNodeOutputMaterial",
+              "image": null
+            },
+            {
+              "name": "Image Texture",
+              "type": "ShaderNodeTexImage",
+              "image": "mask_porcelain-base"
+            },
+            {
+              "name": "Separate Color",
+              "type": "ShaderNodeSeparateColor",
+              "image": null
+            },
+            {
+              "name": "Image Texture.001",
+              "type": "ShaderNodeTexImage",
+              "image": "mask_porcelain-orm"
+            },
+            {
+              "name": "Normal Map",
+              "type": "ShaderNodeNormalMap",
+              "image": null
+            },
+            {
+              "name": "Image Texture.002",
+              "type": "ShaderNodeTexImage",
+              "image": "mask_porcelain-normal"
+            },
+            {
+              "name": "Color Attribute",
+              "type": "ShaderNodeVertexColor",
+              "image": null
+            },
+            {
+              "name": "Mix (Legacy)",
+              "type": "ShaderNodeMixRGB",
+              "image": null
+            }
+          ]
+        },
+        {
+          "name": "Regent \u2022 dark gilt seal",
+          "vertices": 612,
+          "bounds": [
+            [
+              -0.0843501,
+              -0.0841777,
+              1.5791841
+            ],
+            [
+              0.0843492,
+              -0.024896,
+              1.7427979
+            ]
+          ],
+          "nodes": [
+            {
+              "name": "Principled BSDF",
+              "type": "ShaderNodeBsdfPrincipled",
+              "image": null
+            },
+            {
+              "name": "Material Output",
+              "type": "ShaderNodeOutputMaterial",
+              "image": null
+            },
+            {
+              "name": "Color Attribute",
+              "type": "ShaderNodeVertexColor",
+              "image": null
+            },
+            {
+              "name": "Mix (Legacy)",
+              "type": "ShaderNodeMixRGB",
+              "image": null
+            }
+          ]
+        },
+        {
+          "name": "Regent \u2022 blackened recessed cuts",
+          "vertices": 773,
+          "bounds": [
+            [
+              -0.0755753,
+              -0.0734,
+              1.6097769
+            ],
+            [
+              0.0755753,
+              -0.0287767,
+              1.7681274
+            ]
+          ],
+          "nodes": [
+            {
+              "name": "Principled BSDF",
+              "type": "ShaderNodeBsdfPrincipled",
+              "image": null
+            },
+            {
+              "name": "Material Output",
+              "type": "ShaderNodeOutputMaterial",
+              "image": null
+            },
+            {
+              "name": "Color Attribute",
+              "type": "ShaderNodeVertexColor",
+              "image": null
+            },
+            {
+              "name": "Mix (Legacy)",
+              "type": "ShaderNodeMixRGB",
+              "image": null
+            }
+          ]
+        },
+        {
+          "name": "Icecloth",
+          "vertices": 627,
+          "bounds": [
+            [
+              -0.1112061,
+              -0.034613,
+              1.5499878
+            ],
+            [
+              0.1112061,
+              0.1283569,
+              1.8759766
+            ]
+          ],
+          "nodes": [
+            {
+              "name": "Principled BSDF",
+              "type": "ShaderNodeBsdfPrincipled",
+              "image": null
+            },
+            {
+              "name": "Material Output",
+              "type": "ShaderNodeOutputMaterial",
+              "image": null
+            },
+            {
+              "name": "Image Texture",
+              "type": "ShaderNodeTexImage",
+              "image": "icecloth-base"
+            },
+            {
+              "name": "Separate Color",
+              "type": "ShaderNodeSeparateColor",
+              "image": null
+            },
+            {
+              "name": "Image Texture.001",
+              "type": "ShaderNodeTexImage",
+              "image": "icecloth-orm"
+            },
+            {
+              "name": "Normal Map",
+              "type": "ShaderNodeNormalMap",
+              "image": null
+            },
+            {
+              "name": "Image Texture.002",
+              "type": "ShaderNodeTexImage",
+              "image": "icecloth-normal"
+            },
+            {
+              "name": "Color Attribute",
+              "type": "ShaderNodeVertexColor",
+              "image": null
+            },
+            {
+              "name": "Mix (Legacy)",
+              "type": "ShaderNodeMixRGB",
+              "image": null
+            }
+          ]
+        },
+        {
+          "name": "Blackiron.001",
+          "vertices": 1807,
+          "bounds": [
+            [
+              -0.3281634,
+              -0.1051983,
+              1.5700279
+            ],
+            [
+              0.3314828,
+              0.1271116,
+              2.0289829
+            ]
+          ],
+          "nodes": [
+            {
+              "name": "Principled BSDF",
+              "type": "ShaderNodeBsdfPrincipled",
+              "image": null
+            },
+            {
+              "name": "Material Output",
+              "type": "ShaderNodeOutputMaterial",
+              "image": null
+            },
+            {
+              "name": "Image Texture",
+              "type": "ShaderNodeTexImage",
+              "image": "blackiron-base"
+            },
+            {
+              "name": "Separate Color",
+              "type": "ShaderNodeSeparateColor",
+              "image": null
+            },
+            {
+              "name": "Image Texture.001",
+              "type": "ShaderNodeTexImage",
+              "image": "blackiron-orm"
+            },
+            {
+              "name": "Normal Map",
+              "type": "ShaderNodeNormalMap",
+              "image": null
+            },
+            {
+              "name": "Image Texture.002",
+              "type": "ShaderNodeTexImage",
+              "image": "blackiron-normal"
+            },
+            {
+              "name": "Color Attribute",
+              "type": "ShaderNodeVertexColor",
+              "image": null
+            },
+            {
+              "name": "Mix (Legacy)",
+              "type": "ShaderNodeMixRGB",
+              "image": null
+            }
+          ]
+        },
+        {
+          "name": "Brass.001",
+          "vertices": 517,
+          "bounds": [
+            [
+              -0.1240234,
+              -0.0945353,
+              1.5699772
+            ],
+            [
+              0.1240234,
+              0.1240234,
+              1.8939819
+            ]
+          ],
+          "nodes": [
+            {
+              "name": "Principled BSDF",
+              "type": "ShaderNodeBsdfPrincipled",
+              "image": null
+            },
+            {
+              "name": "Material Output",
+              "type": "ShaderNodeOutputMaterial",
+              "image": null
+            },
+            {
+              "name": "Image Texture",
+              "type": "ShaderNodeTexImage",
+              "image": "brass-base"
+            },
+            {
+              "name": "Separate Color",
+              "type": "ShaderNodeSeparateColor",
+              "image": null
+            },
+            {
+              "name": "Image Texture.001",
+              "type": "ShaderNodeTexImage",
+              "image": "brass-orm"
+            },
+            {
+              "name": "Normal Map",
+              "type": "ShaderNodeNormalMap",
+              "image": null
+            },
+            {
+              "name": "Image Texture.002",
+              "type": "ShaderNodeTexImage",
+              "image": "brass-normal"
+            },
+            {
+              "name": "Color Attribute",
+              "type": "ShaderNodeVertexColor",
+              "image": null
+            },
+            {
+              "name": "Mix (Legacy)",
+              "type": "ShaderNodeMixRGB",
+              "image": null
+            }
+          ]
+        },
+        {
+          "name": "Silver.001",
+          "vertices": 1270,
+          "bounds": [
+            [
+              -0.3281634,
+              -0.058378,
+              1.7409668
+            ],
+            [
+              0.3314828,
+              0.1271116,
+              2.0289829
+            ]
+          ],
+          "nodes": [
+            {
+              "name": "Principled BSDF",
+              "type": "ShaderNodeBsdfPrincipled",
+              "image": null
+            },
+            {
+              "name": "Material Output",
+              "type": "ShaderNodeOutputMaterial",
+              "image": null
+            },
+            {
+              "name": "Image Texture",
+              "type": "ShaderNodeTexImage",
+              "image": "silver-base"
+            },
+            {
+              "name": "Separate Color",
+              "type": "ShaderNodeSeparateColor",
+              "image": null
+            },
+            {
+              "name": "Image Texture.001",
+              "type": "ShaderNodeTexImage",
+              "image": "silver-orm"
+            },
+            {
+              "name": "Normal Map",
+              "type": "ShaderNodeNormalMap",
+              "image": null
+            },
+            {
+              "name": "Image Texture.002",
+              "type": "ShaderNodeTexImage",
+              "image": "silver-normal"
+            },
+            {
+              "name": "Color Attribute",
+              "type": "ShaderNodeVertexColor",
+              "image": null
+            },
+            {
+              "name": "Mix (Legacy)",
+              "type": "ShaderNodeMixRGB",
+              "image": null
+            }
+          ]
+        },
+        {
+          "name": "soul",
+          "vertices": 546,
+          "bounds": [
+            [
+              -0.2412452,
+              -0.0651961,
+              1.6794088
+            ],
+            [
+              0.2455743,
+              0.0629069,
+              1.9524993
+            ]
+          ],
+          "nodes": [
+            {
+              "name": "Principled BSDF",
+              "type": "ShaderNodeBsdfPrincipled",
+              "image": null
+            },
+            {
+              "name": "Material Output",
+              "type": "ShaderNodeOutputMaterial",
+              "image": null
+            },
+            {
+              "name": "Color Attribute",
+              "type": "ShaderNodeVertexColor",
+              "image": null
+            },
+            {
+              "name": "Mix (Legacy)",
+              "type": "ShaderNodeMixRGB",
+              "image": null
+            }
+          ]
+        }
+      ],
+      "vertexGroups": [
+        "root",
+        "pelvis",
+        "spine",
+        "chest",
+        "neck",
+        "head",
+        "clavicle.L",
+        "upper_arm.L",
+        "forearm.L",
+        "hand.L",
+        "weapon.L",
+        "index.01.L",
+        "index.02.L",
+        "index.03.L",
+        "middle.01.L",
+        "middle.02.L",
+        "middle.03.L",
+        "ring.01.L",
+        "ring.02.L",
+        "ring.03.L",
+        "little.01.L",
+        "little.02.L",
+        "little.03.L",
+        "thumb.01.L",
+        "thumb.02.L",
+        "thumb.03.L",
+        "clavicle.R",
+        "upper_arm.R",
+        "forearm.R",
+        "hand.R",
+        "weapon.R",
+        "index.01.R",
+        "index.02.R",
+        "index.03.R",
+        "middle.01.R",
+        "middle.02.R",
+        "middle.03.R",
+        "ring.01.R",
+        "ring.02.R",
+        "ring.03.R",
+        "little.01.R",
+        "little.02.R",
+        "little.03.R",
+        "thumb.01.R",
+        "thumb.02.R",
+        "thumb.03.R",
+        "cloak.01",
+        "cloak.02",
+        "cloak.03",
+        "cloth.cape.00.00",
+        "cloth.cape.00.01",
+        "cloth.cape.00.02",
+        "cloth.cape.00.03",
+        "cloth.cape.01.00",
+        "cloth.cape.01.01",
+        "cloth.cape.01.02",
+        "cloth.cape.01.03",
+        "cloth.cape.02.00",
+        "cloth.cape.02.01",
+        "cloth.cape.02.02",
+        "cloth.cape.02.03",
+        "cloth.cape.03.00",
+        "cloth.cape.03.01",
+        "cloth.cape.03.02",
+        "cloth.cape.03.03",
+        "cloth.cape.04.00",
+        "cloth.cape.04.01",
+        "cloth.cape.04.02",
+        "cloth.cape.04.03",
+        "cloth.cape.05.00",
+        "cloth.cape.05.01",
+        "cloth.cape.05.02",
+        "cloth.cape.05.03",
+        "cloth.streamL.00.00",
+        "cloth.streamL.00.01",
+        "cloth.streamL.01.00",
+        "cloth.streamL.01.01",
+        "cloth.streamL.02.00",
+        "cloth.streamL.02.01",
+        "cloth.streamL.03.00",
+        "cloth.streamL.03.01",
+        "cloth.streamR.00.00",
+        "cloth.streamR.00.01",
+        "cloth.streamR.01.00",
+        "cloth.streamR.01.01",
+        "cloth.streamR.02.00",
+        "cloth.streamR.02.01",
+        "cloth.streamR.03.00",
+        "cloth.streamR.03.01",
+        "thigh.L",
+        "shin.L",
+        "foot.L",
+        "thigh.R",
+        "shin.R",
+        "foot.R",
+        "cloth.frontL.00.00",
+        "cloth.frontL.00.01",
+        "cloth.frontL.01.00",
+        "cloth.frontL.01.01",
+        "cloth.frontL.02.00",
+        "cloth.frontL.02.01",
+        "cloth.frontL.03.00",
+        "cloth.frontL.03.01",
+        "cloth.frontL.04.00",
+        "cloth.frontL.04.01",
+        "cloth.sideL.00.00",
+        "cloth.sideL.00.01",
+        "cloth.sideL.01.00",
+        "cloth.sideL.01.01",
+        "cloth.sideL.02.00",
+        "cloth.sideL.02.01",
+        "cloth.sideL.03.00",
+        "cloth.sideL.03.01",
+        "cloth.sideL.04.00",
+        "cloth.sideL.04.01",
+        "cloth.frontR.00.00",
+        "cloth.frontR.00.01",
+        "cloth.frontR.01.00",
+        "cloth.frontR.01.01",
+        "cloth.frontR.02.00",
+        "cloth.frontR.02.01",
+        "cloth.frontR.03.00",
+        "cloth.frontR.03.01",
+        "cloth.frontR.04.00",
+        "cloth.frontR.04.01",
+        "cloth.sideR.00.00",
+        "cloth.sideR.00.01",
+        "cloth.sideR.01.00",
+        "cloth.sideR.01.01",
+        "cloth.sideR.02.00",
+        "cloth.sideR.02.01",
+        "cloth.sideR.03.00",
+        "cloth.sideR.03.01",
+        "cloth.sideR.04.00",
+        "cloth.sideR.04.01"
+      ]
+    },
+    {
+      "name": "REGENT__weapon",
+      "slot": "weapon",
+      "verts": 1595,
+      "polygons": 2858,
+      "bounds": [
+        [
+          -0.5652904,
+          -0.0845397,
+          0.7649536
+        ],
+        [
+          -0.3058278,
+          -0.0245973,
+          2.0380251
+        ]
+      ],
+      "materials": [
+        {
+          "name": "Darkleather",
+          "vertices": 32,
+          "bounds": [
+            [
+              -0.4509889,
+              -0.0650025,
+              0.8140258
+            ],
+            [
+              -0.4210206,
+              -0.0349732,
+              1.0120239
+            ]
+          ],
+          "nodes": [
+            {
+              "name": "Principled BSDF",
+              "type": "ShaderNodeBsdfPrincipled",
+              "image": null
+            },
+            {
+              "name": "Material Output",
+              "type": "ShaderNodeOutputMaterial",
+              "image": null
+            },
+            {
+              "name": "Image Texture",
+              "type": "ShaderNodeTexImage",
+              "image": "darkleather-base"
+            },
+            {
+              "name": "Separate Color",
+              "type": "ShaderNodeSeparateColor",
+              "image": null
+            },
+            {
+              "name": "Image Texture.001",
+              "type": "ShaderNodeTexImage",
+              "image": "darkleather-orm"
+            },
+            {
+              "name": "Normal Map",
+              "type": "ShaderNodeNormalMap",
+              "image": null
+            },
+            {
+              "name": "Image Texture.002",
+              "type": "ShaderNodeTexImage",
+              "image": "darkleather-normal"
+            },
+            {
+              "name": "Color Attribute",
+              "type": "ShaderNodeVertexColor",
+              "image": null
+            },
+            {
+              "name": "Mix (Legacy)",
+              "type": "ShaderNodeMixRGB",
+              "image": null
+            }
+          ]
+        },
+        {
+          "name": "Leather",
+          "vertices": 760,
+          "bounds": [
+            [
+              -0.452881,
+              -0.0671387,
+              0.8210449
+            ],
+            [
+              -0.4187623,
+              -0.0328369,
+              1.010376
+            ]
+          ],
+          "nodes": [
+            {
+              "name": "Principled BSDF",
+              "type": "ShaderNodeBsdfPrincipled",
+              "image": null
+            },
+            {
+              "name": "Material Output",
+              "type": "ShaderNodeOutputMaterial",
+              "image": null
+            },
+            {
+              "name": "Image Texture",
+              "type": "ShaderNodeTexImage",
+              "image": "leather-base"
+            },
+            {
+              "name": "Separate Color",
+              "type": "ShaderNodeSeparateColor",
+              "image": null
+            },
+            {
+              "name": "Image Texture.001",
+              "type": "ShaderNodeTexImage",
+              "image": "leather-orm"
+            },
+            {
+              "name": "Normal Map",
+              "type": "ShaderNodeNormalMap",
+              "image": null
+            },
+            {
+              "name": "Image Texture.002",
+              "type": "ShaderNodeTexImage",
+              "image": "leather-normal"
+            },
+            {
+              "name": "Color Attribute",
+              "type": "ShaderNodeVertexColor",
+              "image": null
+            },
+            {
+              "name": "Mix (Legacy)",
+              "type": "ShaderNodeMixRGB",
+              "image": null
+            }
+          ]
+        },
+        {
+          "name": "Blackiron.001",
+          "vertices": 242,
+          "bounds": [
+            [
+              -0.4874498,
+              -0.0784235,
+              0.7649536
+            ],
+            [
+              -0.317871,
+              -0.0283203,
+              2.0380251
+            ]
+          ],
+          "nodes": [
+            {
+              "name": "Principled BSDF",
+              "type": "ShaderNodeBsdfPrincipled",
+              "image": null
+            },
+            {
+              "name": "Material Output",
+              "type": "ShaderNodeOutputMaterial",
+              "image": null
+            },
+            {
+              "name": "Image Texture",
+              "type": "ShaderNodeTexImage",
+              "image": "blackiron-base"
+            },
+            {
+              "name": "Separate Color",
+              "type": "ShaderNodeSeparateColor",
+              "image": null
+            },
+            {
+              "name": "Image Texture.001",
+              "type": "ShaderNodeTexImage",
+              "image": "blackiron-orm"
+            },
+            {
+              "name": "Normal Map",
+              "type": "ShaderNodeNormalMap",
+              "image": null
+            },
+            {
+              "name": "Image Texture.002",
+              "type": "ShaderNodeTexImage",
+              "image": "blackiron-normal"
+            },
+            {
+              "name": "Color Attribute",
+              "type": "ShaderNodeVertexColor",
+              "image": null
+            },
+            {
+              "name": "Mix (Legacy)",
+              "type": "ShaderNodeMixRGB",
+              "image": null
+            }
+          ]
+        },
+        {
+          "name": "Silver.001",
+          "vertices": 308,
+          "bounds": [
+            [
+              -0.5652904,
+              -0.066756,
+              0.9864502
+            ],
+            [
+              -0.3058278,
+              -0.0245973,
+              2.0380251
+            ]
+          ],
+          "nodes": [
+            {
+              "name": "Principled BSDF",
+              "type": "ShaderNodeBsdfPrincipled",
+              "image": null
+            },
+            {
+              "name": "Material Output",
+              "type": "ShaderNodeOutputMaterial",
+              "image": null
+            },
+            {
+              "name": "Image Texture",
+              "type": "ShaderNodeTexImage",
+              "image": "silver-base"
+            },
+            {
+              "name": "Separate Color",
+              "type": "ShaderNodeSeparateColor",
+              "image": null
+            },
+            {
+              "name": "Image Texture.001",
+              "type": "ShaderNodeTexImage",
+              "image": "silver-orm"
+            },
+            {
+              "name": "Normal Map",
+              "type": "ShaderNodeNormalMap",
+              "image": null
+            },
+            {
+              "name": "Image Texture.002",
+              "type": "ShaderNodeTexImage",
+              "image": "silver-normal"
+            },
+            {
+              "name": "Color Attribute",
+              "type": "ShaderNodeVertexColor",
+              "image": null
+            },
+            {
+              "name": "Mix (Legacy)",
+              "type": "ShaderNodeMixRGB",
+              "image": null
+            }
+          ]
+        },
+        {
+          "name": "soul",
+          "vertices": 55,
+          "bounds": [
+            [
+              -0.437597,
+              -0.0832836,
+              1.1229248
+            ],
+            [
+              -0.3583159,
+              -0.0632384,
+              1.9732668
+            ]
+          ],
+          "nodes": [
+            {
+              "name": "Principled BSDF",
+              "type": "ShaderNodeBsdfPrincipled",
+              "image": null
+            },
+            {
+              "name": "Material Output",
+              "type": "ShaderNodeOutputMaterial",
+              "image": null
+            },
+            {
+              "name": "Color Attribute",
+              "type": "ShaderNodeVertexColor",
+              "image": null
+            },
+            {
+              "name": "Mix (Legacy)",
+              "type": "ShaderNodeMixRGB",
+              "image": null
+            }
+          ]
+        },
+        {
+          "name": "soulWhite",
+          "vertices": 198,
+          "bounds": [
+            [
+              -0.457531,
+              -0.0845397,
+              1.1917725
+            ],
+            [
+              -0.3806264,
+              -0.0689374,
+              1.8115237
+            ]
+          ],
+          "nodes": [
+            {
+              "name": "Principled BSDF",
+              "type": "ShaderNodeBsdfPrincipled",
+              "image": null
+            },
+            {
+              "name": "Material Output",
+              "type": "ShaderNodeOutputMaterial",
+              "image": null
+            },
+            {
+              "name": "Color Attribute",
+              "type": "ShaderNodeVertexColor",
+              "image": null
+            },
+            {
+              "name": "Mix (Legacy)",
+              "type": "ShaderNodeMixRGB",
+              "image": null
+            }
+          ]
+        }
+      ],
+      "vertexGroups": [
+        "root",
+        "pelvis",
+        "spine",
+        "chest",
+        "neck",
+        "head",
+        "clavicle.L",
+        "upper_arm.L",
+        "forearm.L",
+        "hand.L",
+        "weapon.L",
+        "index.01.L",
+        "index.02.L",
+        "index.03.L",
+        "middle.01.L",
+        "middle.02.L",
+        "middle.03.L",
+        "ring.01.L",
+        "ring.02.L",
+        "ring.03.L",
+        "little.01.L",
+        "little.02.L",
+        "little.03.L",
+        "thumb.01.L",
+        "thumb.02.L",
+        "thumb.03.L",
+        "clavicle.R",
+        "upper_arm.R",
+        "forearm.R",
+        "hand.R",
+        "weapon.R",
+        "index.01.R",
+        "index.02.R",
+        "index.03.R",
+        "middle.01.R",
+        "middle.02.R",
+        "middle.03.R",
+        "ring.01.R",
+        "ring.02.R",
+        "ring.03.R",
+        "little.01.R",
+        "little.02.R",
+        "little.03.R",
+        "thumb.01.R",
+        "thumb.02.R",
+        "thumb.03.R",
+        "cloak.01",
+        "cloak.02",
+        "cloak.03",
+        "cloth.cape.00.00",
+        "cloth.cape.00.01",
+        "cloth.cape.00.02",
+        "cloth.cape.00.03",
+        "cloth.cape.01.00",
+        "cloth.cape.01.01",
+        "cloth.cape.01.02",
+        "cloth.cape.01.03",
+        "cloth.cape.02.00",
+        "cloth.cape.02.01",
+        "cloth.cape.02.02",
+        "cloth.cape.02.03",
+        "cloth.cape.03.00",
+        "cloth.cape.03.01",
+        "cloth.cape.03.02",
+        "cloth.cape.03.03",
+        "cloth.cape.04.00",
+        "cloth.cape.04.01",
+        "cloth.cape.04.02",
+        "cloth.cape.04.03",
+        "cloth.cape.05.00",
+        "cloth.cape.05.01",
+        "cloth.cape.05.02",
+        "cloth.cape.05.03",
+        "cloth.streamL.00.00",
+        "cloth.streamL.00.01",
+        "cloth.streamL.01.00",
+        "cloth.streamL.01.01",
+        "cloth.streamL.02.00",
+        "cloth.streamL.02.01",
+        "cloth.streamL.03.00",
+        "cloth.streamL.03.01",
+        "cloth.streamR.00.00",
+        "cloth.streamR.00.01",
+        "cloth.streamR.01.00",
+        "cloth.streamR.01.01",
+        "cloth.streamR.02.00",
+        "cloth.streamR.02.01",
+        "cloth.streamR.03.00",
+        "cloth.streamR.03.01",
+        "thigh.L",
+        "shin.L",
+        "foot.L",
+        "thigh.R",
+        "shin.R",
+        "foot.R",
+        "cloth.frontL.00.00",
+        "cloth.frontL.00.01",
+        "cloth.frontL.01.00",
+        "cloth.frontL.01.01",
+        "cloth.frontL.02.00",
+        "cloth.frontL.02.01",
+        "cloth.frontL.03.00",
+        "cloth.frontL.03.01",
+        "cloth.frontL.04.00",
+        "cloth.frontL.04.01",
+        "cloth.sideL.00.00",
+        "cloth.sideL.00.01",
+        "cloth.sideL.01.00",
+        "cloth.sideL.01.01",
+        "cloth.sideL.02.00",
+        "cloth.sideL.02.01",
+        "cloth.sideL.03.00",
+        "cloth.sideL.03.01",
+        "cloth.sideL.04.00",
+        "cloth.sideL.04.01",
+        "cloth.frontR.00.00",
+        "cloth.frontR.00.01",
+        "cloth.frontR.01.00",
+        "cloth.frontR.01.01",
+        "cloth.frontR.02.00",
+        "cloth.frontR.02.01",
+        "cloth.frontR.03.00",
+        "cloth.frontR.03.01",
+        "cloth.frontR.04.00",
+        "cloth.frontR.04.01",
+        "cloth.sideR.00.00",
+        "cloth.sideR.00.01",
+        "cloth.sideR.01.00",
+        "cloth.sideR.01.01",
+        "cloth.sideR.02.00",
+        "cloth.sideR.02.01",
+        "cloth.sideR.03.00",
+        "cloth.sideR.03.01",
+        "cloth.sideR.04.00",
+        "cloth.sideR.04.01"
+      ]
+    },
+    {
+      "name": "Weighted mantle border -1 0.14 0",
+      "slot": "body",
+      "verts": 119,
+      "polygons": 114,
+      "bounds": [
+        [
+          -0.094401,
+          0.2806406,
+          0.1548722
+        ],
+        [
+          -0.0828783,
+          0.3244198,
+          0.6175377
+        ]
+      ],
+      "materials": [
+        {
+          "name": "Sovereign \u2022 old silver-gold embroidery",
+          "vertices": 119,
+          "bounds": [
+            [
+              -0.094401,
+              0.2806406,
+              0.1548722
+            ],
+            [
+              -0.0828783,
+              0.3244198,
+              0.6175377
+            ]
+          ],
+          "nodes": [
+            {
+              "name": "Principled BSDF",
+              "type": "ShaderNodeBsdfPrincipled",
+              "image": null
+            },
+            {
+              "name": "Material Output",
+              "type": "ShaderNodeOutputMaterial",
+              "image": null
+            }
+          ]
+        }
+      ],
+      "vertexGroups": [
+        "cloth.cape.05.01",
+        "cloth.cape.04.01",
+        "cloth.cape.05.02",
+        "cloth.cape.04.02",
+        "cloth.cape.03.01",
+        "cloth.cape.03.02",
+        "cloth.cape.03.00",
+        "cloth.cape.04.00"
+      ]
+    },
+    {
+      "name": "Weighted mantle border -1 0.14 tail",
+      "slot": "body",
+      "verts": 70,
+      "polygons": 65,
+      "bounds": [
+        [
+          -0.0940771,
+          -0.1801425,
+          0.6458037
+        ],
+        [
+          -0.0782526,
+          -0.1566595,
+          0.9113554
+        ]
+      ],
+      "materials": [
+        {
+          "name": "Sovereign \u2022 old silver-gold embroidery",
+          "vertices": 70,
+          "bounds": [
+            [
+              -0.0940771,
+              -0.1801425,
+              0.6458037
+            ],
+            [
+              -0.0782526,
+              -0.1566595,
+              0.9113554
+            ]
+          ],
+          "nodes": [
+            {
+              "name": "Principled BSDF",
+              "type": "ShaderNodeBsdfPrincipled",
+              "image": null
+            },
+            {
+              "name": "Material Output",
+              "type": "ShaderNodeOutputMaterial",
+              "image": null
+            }
+          ]
+        }
+      ],
+      "vertexGroups": [
+        "cloth.frontR.02.00",
+        "cloth.frontR.01.00",
+        "cloth.frontR.02.01",
+        "cloth.frontR.01.01",
+        "cloth.frontR.00.00",
+        "cloth.frontR.00.01"
+      ]
+    },
+    {
+      "name": "Weighted mantle border -1 0.78 0",
+      "slot": "body",
+      "verts": 84,
+      "polygons": 79,
+      "bounds": [
+        [
+          -0.3460484,
+          -0.1345076,
+          0.1478117
+        ],
+        [
+          -0.3018472,
+          -0.0711917,
+          0.4718641
+        ]
+      ],
+      "materials": [
+        {
+          "name": "Sovereign \u2022 old silver-gold embroidery",
+          "vertices": 84,
+          "bounds": [
+            [
+              -0.3460484,
+              -0.1345076,
+              0.1478117
+            ],
+            [
+              -0.3018472,
+              -0.0711917,
+              0.4718641
+            ]
+          ],
+          "nodes": [
+            {
+              "name": "Principled BSDF",
+              "type": "ShaderNodeBsdfPrincipled",
+              "image": null
+            },
+            {
+              "name": "Material Output",
+              "type": "ShaderNodeOutputMaterial",
+              "image": null
+            }
+          ]
+        }
+      ],
+      "vertexGroups": [
+        "cloth.frontR.04.00",
+        "cloth.frontR.04.01",
+        "cloth.frontR.03.00",
+        "cloth.frontR.03.01",
+        "cloth.frontR.02.01",
+        "cloth.frontR.02.00"
+      ]
+    },
+    {
+      "name": "Weighted mantle border -1 0.78 1",
+      "slot": "body",
+      "verts": 49,
+      "polygons": 44,
+      "bounds": [
+        [
+          -0.3430297,
+          0.0531905,
+          0.4995666
+        ],
+        [
+          -0.3224079,
+          0.11452,
+          0.6758105
+        ]
+      ],
+      "materials": [
+        {
+          "name": "Sovereign \u2022 old silver-gold embroidery",
+          "vertices": 49,
+          "bounds": [
+            [
+              -0.3430297,
+              0.0531905,
+              0.4995666
+            ],
+            [
+              -0.3224079,
+              0.11452,
+              0.6758105
+            ]
+          ],
+          "nodes": [
+            {
+              "name": "Principled BSDF",
+              "type": "ShaderNodeBsdfPrincipled",
+              "image": null
+            },
+            {
+              "name": "Material Output",
+              "type": "ShaderNodeOutputMaterial",
+              "image": null
+            }
+          ]
+        }
+      ],
+      "vertexGroups": [
+        "cloth.sideR.02.01",
+        "cloth.sideR.03.01",
+        "cloth.sideR.02.00",
+        "cloth.sideR.03.00",
+        "cloth.sideR.01.01",
+        "cloth.sideR.01.00"
+      ]
+    },
+    {
+      "name": "Weighted mantle border -1 0.78 tail",
+      "slot": "body",
+      "verts": 56,
+      "polygons": 51,
+      "bounds": [
+        [
+          -0.3293132,
+          0.2062226,
+          0.7038837
+        ],
+        [
+          -0.28141,
+          0.2500311,
+          0.9096557
+        ]
+      ],
+      "materials": [
+        {
+          "name": "Sovereign \u2022 old silver-gold embroidery",
+          "vertices": 56,
+          "bounds": [
+            [
+              -0.3293132,
+              0.2062226,
+              0.7038837
+            ],
+            [
+              -0.28141,
+              0.2500311,
+              0.9096557
+            ]
+          ],
+          "nodes": [
+            {
+              "name": "Principled BSDF",
+              "type": "ShaderNodeBsdfPrincipled",
+              "image": null
+            },
+            {
+              "name": "Material Output",
+              "type": "ShaderNodeOutputMaterial",
+              "image": null
+            }
+          ]
+        }
+      ],
+      "vertexGroups": [
+        "cloth.streamR.02.00",
+        "cloth.streamR.02.01",
+        "cloth.streamR.03.00",
+        "cloth.streamR.03.01",
+        "cloth.streamR.01.00",
+        "cloth.streamR.01.01"
+      ]
+    },
+    {
+      "name": "Weighted mantle border 1 0.14 0",
+      "slot": "body",
+      "verts": 119,
+      "polygons": 114,
+      "bounds": [
+        [
+          0.0879503,
+          0.280443,
+          0.1554258
+        ],
+        [
+          0.0967555,
+          0.3055647,
+          0.6176369
+        ]
+      ],
+      "materials": [
+        {
+          "name": "Sovereign \u2022 old silver-gold embroidery",
+          "vertices": 119,
+          "bounds": [
+            [
+              0.0879503,
+              0.280443,
+              0.1554258
+            ],
+            [
+              0.0967555,
+              0.3055647,
+              0.6176369
+            ]
+          ],
+          "nodes": [
+            {
+              "name": "Principled BSDF",
+              "type": "ShaderNodeBsdfPrincipled",
+              "image": null
+            },
+            {
+              "name": "Material Output",
+              "type": "ShaderNodeOutputMaterial",
+              "image": null
+            }
+          ]
+        }
+      ],
+      "vertexGroups": [
+        "cloth.cape.05.02",
+        "cloth.cape.05.01",
+        "cloth.cape.04.02",
+        "cloth.cape.04.01",
+        "cloth.cape.03.02",
+        "cloth.cape.03.01",
+        "cloth.cape.02.02"
+      ]
+    },
+    {
+      "name": "Weighted mantle border 1 0.14 tail",
+      "slot": "body",
+      "verts": 70,
+      "polygons": 65,
+      "bounds": [
+        [
+          0.0809499,
+          -0.1827354,
+          0.6458197
+        ],
+        [
+          0.0963255,
+          -0.1565141,
+          0.9112822
+        ]
+      ],
+      "materials": [
+        {
+          "name": "Sovereign \u2022 old silver-gold embroidery",
+          "vertices": 70,
+          "bounds": [
+            [
+              0.0809499,
+              -0.1827354,
+              0.6458197
+            ],
+            [
+              0.0963255,
+              -0.1565141,
+              0.9112822
+            ]
+          ],
+          "nodes": [
+            {
+              "name": "Principled BSDF",
+              "type": "ShaderNodeBsdfPrincipled",
+              "image": null
+            },
+            {
+              "name": "Material Output",
+              "type": "ShaderNodeOutputMaterial",
+              "image": null
+            }
+          ]
+        }
+      ],
+      "vertexGroups": [
+        "cloth.frontL.02.00",
+        "cloth.frontL.01.00",
+        "cloth.frontL.02.01",
+        "cloth.frontL.01.01",
+        "cloth.frontL.00.00",
+        "cloth.frontL.00.01"
+      ]
+    },
+    {
+      "name": "Weighted mantle border 1 0.78 0",
+      "slot": "body",
+      "verts": 77,
+      "polygons": 72,
+      "bounds": [
+        [
+          0.3164827,
+          -0.1305229,
+          0.1334608
+        ],
+        [
+          0.3449533,
+          -0.0805027,
+          0.44226
+        ]
+      ],
+      "materials": [
+        {
+          "name": "Sovereign \u2022 old silver-gold embroidery",
+          "vertices": 77,
+          "bounds": [
+            [
+              0.3164827,
+              -0.1305229,
+              0.1334608
+            ],
+            [
+              0.3449533,
+              -0.0805027,
+              0.44226
+            ]
+          ],
+          "nodes": [
+            {
+              "name": "Principled BSDF",
+              "type": "ShaderNodeBsdfPrincipled",
+              "image": null
+            },
+            {
+              "name": "Material Output",
+              "type": "ShaderNodeOutputMaterial",
+              "image": null
+            }
+          ]
+        }
+      ],
+      "vertexGroups": [
+        "cloth.frontL.04.01",
+        "cloth.frontL.04.00",
+        "cloth.frontL.03.01",
+        "cloth.frontL.03.00",
+        "cloth.frontL.02.01",
+        "cloth.frontL.02.00"
+      ]
+    },
+    {
+      "name": "Weighted mantle border 1 0.78 1",
+      "slot": "body",
+      "verts": 56,
+      "polygons": 51,
+      "bounds": [
+        [
+          0.3239471,
+          0.0531036,
+          0.4701479
+        ],
+        [
+          0.3469599,
+          0.120594,
+          0.6757001
+        ]
+      ],
+      "materials": [
+        {
+          "name": "Sovereign \u2022 old silver-gold embroidery",
+          "vertices": 56,
+          "bounds": [
+            [
+              0.3239471,
+              0.0531036,
+              0.4701479
+            ],
+            [
+              0.3469599,
+              0.120594,
+              0.6757001
+            ]
+          ],
+          "nodes": [
+            {
+              "name": "Principled BSDF",
+              "type": "ShaderNodeBsdfPrincipled",
+              "image": null
+            },
+            {
+              "name": "Material Output",
+              "type": "ShaderNodeOutputMaterial",
+              "image": null
+            }
+          ]
+        }
+      ],
+      "vertexGroups": [
+        "cloth.sideL.03.01",
+        "cloth.sideL.02.01",
+        "cloth.sideL.03.00",
+        "cloth.sideL.02.00",
+        "cloth.sideL.01.01",
+        "cloth.sideL.01.00"
+      ]
+    },
+    {
+      "name": "Weighted mantle border 1 0.78 tail",
+      "slot": "body",
+      "verts": 56,
+      "polygons": 51,
+      "bounds": [
+        [
+          0.2921944,
+          0.1910506,
+          0.7036258
+        ],
+        [
+          0.3293606,
+          0.2492263,
+          0.909613
+        ]
+      ],
+      "materials": [
+        {
+          "name": "Sovereign \u2022 old silver-gold embroidery",
+          "vertices": 56,
+          "bounds": [
+            [
+              0.2921944,
+              0.1910506,
+              0.7036258
+            ],
+            [
+              0.3293606,
+              0.2492263,
+              0.909613
+            ]
+          ],
+          "nodes": [
+            {
+              "name": "Principled BSDF",
+              "type": "ShaderNodeBsdfPrincipled",
+              "image": null
+            },
+            {
+              "name": "Material Output",
+              "type": "ShaderNodeOutputMaterial",
+              "image": null
+            }
+          ]
+        }
+      ],
+      "vertexGroups": [
+        "cloth.streamL.02.01",
+        "cloth.streamL.02.00",
+        "cloth.streamL.03.01",
+        "cloth.streamL.03.00",
+        "cloth.streamL.01.01",
+        "cloth.streamL.01.00"
+      ]
+    },
+    {
+      "name": "Weighted woven oath motif -1 0 0",
+      "slot": "body",
+      "verts": 203,
+      "polygons": 198,
+      "bounds": [
+        [
+          -0.2654213,
+          -0.1348343,
+          0.291381
+        ],
+        [
+          -0.2074219,
+          -0.1076587,
+          0.3599983
+        ]
+      ],
+      "materials": [
+        {
+          "name": "Sovereign \u2022 old silver-gold embroidery",
+          "vertices": 203,
+          "bounds": [
+            [
+              -0.2654213,
+              -0.1348343,
+              0.291381
+            ],
+            [
+              -0.2074219,
+              -0.1076587,
+              0.3599983
+            ]
+          ],
+          "nodes": [
+            {
+              "name": "Principled BSDF",
+              "type": "ShaderNodeBsdfPrincipled",
+              "image": null
+            },
+            {
+              "name": "Material Output",
+              "type": "ShaderNodeOutputMaterial",
+              "image": null
+            }
+          ]
+        }
+      ],
+      "vertexGroups": [
+        "cloth.frontR.03.00",
+        "cloth.frontR.03.01",
+        "cloth.frontR.02.00",
+        "cloth.frontR.02.01",
+        "cloth.frontR.04.00",
+        "cloth.frontR.04.01"
+      ]
+    },
+    {
+      "name": "Weighted woven oath motif -1 1 0",
+      "slot": "body",
+      "verts": 203,
+      "polygons": 198,
+      "bounds": [
+        [
+          -0.254708,
+          -0.1722854,
+          0.5229859
+        ],
+        [
+          -0.2051472,
+          -0.1366378,
+          0.5941014
+        ]
+      ],
+      "materials": [
+        {
+          "name": "Sovereign \u2022 old silver-gold embroidery",
+          "vertices": 203,
+          "bounds": [
+            [
+              -0.254708,
+              -0.1722854,
+              0.5229859
+            ],
+            [
+              -0.2051472,
+              -0.1366378,
+              0.5941014
+            ]
+          ],
+          "nodes": [
+            {
+              "name": "Principled BSDF",
+              "type": "ShaderNodeBsdfPrincipled",
+              "image": null
+            },
+            {
+              "name": "Material Output",
+              "type": "ShaderNodeOutputMaterial",
+              "image": null
+            }
+          ]
+        }
+      ],
+      "vertexGroups": [
+        "cloth.frontR.02.01",
+        "cloth.frontR.02.00",
+        "cloth.frontR.03.01",
+        "cloth.frontR.03.00"
+      ]
+    },
+    {
+      "name": "Weighted woven oath motif -1 2 0",
+      "slot": "body",
+      "verts": 203,
+      "polygons": 198,
+      "bounds": [
+        [
+          -0.241761,
+          -0.1927763,
+          0.7269811
+        ],
+        [
+          -0.1903762,
+          -0.1689478,
+          0.7995806
+        ]
+      ],
+      "materials": [
+        {
+          "name": "Sovereign \u2022 old silver-gold embroidery",
+          "vertices": 203,
+          "bounds": [
+            [
+              -0.241761,
+              -0.1927763,
+              0.7269811
+            ],
+            [
+              -0.1903762,
+              -0.1689478,
+              0.7995806
+            ]
+          ],
+          "nodes": [
+            {
+              "name": "Principled BSDF",
+              "type": "ShaderNodeBsdfPrincipled",
+              "image": null
+            },
+            {
+              "name": "Material Output",
+              "type": "ShaderNodeOutputMaterial",
+              "image": null
+            }
+          ]
+        }
+      ],
+      "vertexGroups": [
+        "cloth.frontR.01.01",
+        "cloth.frontR.02.01",
+        "cloth.frontR.01.00",
+        "cloth.frontR.02.00"
+      ]
+    },
+    {
+      "name": "Weighted woven oath motif 1 0 0",
+      "slot": "body",
+      "verts": 203,
+      "polygons": 198,
+      "bounds": [
+        [
+          0.2081234,
+          -0.1329161,
+          0.2898287
+        ],
+        [
+          0.2636802,
+          -0.1065068,
+          0.359322
+        ]
+      ],
+      "materials": [
+        {
+          "name": "Sovereign \u2022 old silver-gold embroidery",
+          "vertices": 203,
+          "bounds": [
+            [
+              0.2081234,
+              -0.1329161,
+              0.2898287
+            ],
+            [
+              0.2636802,
+              -0.1065068,
+              0.359322
+            ]
+          ],
+          "nodes": [
+            {
+              "name": "Principled BSDF",
+              "type": "ShaderNodeBsdfPrincipled",
+              "image": null
+            },
+            {
+              "name": "Material Output",
+              "type": "ShaderNodeOutputMaterial",
+              "image": null
+            }
+          ]
+        }
+      ],
+      "vertexGroups": [
+        "cloth.frontL.03.00",
+        "cloth.frontL.03.01",
+        "cloth.frontL.02.00",
+        "cloth.frontL.02.01",
+        "cloth.frontL.04.00",
+        "cloth.frontL.04.01"
+      ]
+    },
+    {
+      "name": "Weighted woven oath motif 1 1 0",
+      "slot": "body",
+      "verts": 203,
+      "polygons": 198,
+      "bounds": [
+        [
+          0.2091285,
+          -0.1691695,
+          0.5229697
+        ],
+        [
+          0.2547874,
+          -0.1372983,
+          0.593198
+        ]
+      ],
+      "materials": [
+        {
+          "name": "Sovereign \u2022 old silver-gold embroidery",
+          "vertices": 203,
+          "bounds": [
+            [
+              0.2091285,
+              -0.1691695,
+              0.5229697
+            ],
+            [
+              0.2547874,
+              -0.1372983,
+              0.593198
+            ]
+          ],
+          "nodes": [
+            {
+              "name": "Principled BSDF",
+              "type": "ShaderNodeBsdfPrincipled",
+              "image": null
+            },
+            {
+              "name": "Material Output",
+              "type": "ShaderNodeOutputMaterial",
+              "image": null
+            }
+          ]
+        }
+      ],
+      "vertexGroups": [
+        "cloth.frontL.02.01",
+        "cloth.frontL.02.00",
+        "cloth.frontL.03.01",
+        "cloth.frontL.01.01",
+        "cloth.frontL.03.00"
+      ]
+    },
+    {
+      "name": "Weighted woven oath motif 1 2 0",
+      "slot": "body",
+      "verts": 49,
+      "polygons": 44,
+      "bounds": [
+        [
+          0.2167886,
+          -0.1900414,
+          0.7679076
+        ],
+        [
+          0.2413023,
+          -0.1734574,
+          0.7994336
+        ]
+      ],
+      "materials": [
+        {
+          "name": "Sovereign \u2022 old silver-gold embroidery",
+          "vertices": 49,
+          "bounds": [
+            [
+              0.2167886,
+              -0.1900414,
+              0.7679076
+            ],
+            [
+              0.2413023,
+              -0.1734574,
+              0.7994336
+            ]
+          ],
+          "nodes": [
+            {
+              "name": "Principled BSDF",
+              "type": "ShaderNodeBsdfPrincipled",
+              "image": null
+            },
+            {
+              "name": "Material Output",
+              "type": "ShaderNodeOutputMaterial",
+              "image": null
+            }
+          ]
+        }
+      ],
+      "vertexGroups": [
+        "cloth.frontL.01.01",
+        "cloth.frontL.02.01",
+        "cloth.frontL.01.00",
+        "cloth.frontL.02.00"
+      ]
+    },
+    {
+      "name": "Weighted woven oath motif 1 2 1",
+      "slot": "body",
+      "verts": 147,
+      "polygons": 142,
+      "bounds": [
+        [
+          0.1899712,
+          -0.1954443,
+          0.7271535
+        ],
+        [
+          0.2411432,
+          -0.1734194,
+          0.79956
+        ]
+      ],
+      "materials": [
+        {
+          "name": "Sovereign \u2022 old silver-gold embroidery",
+          "vertices": 147,
+          "bounds": [
+            [
+              0.1899712,
+              -0.1954443,
+              0.7271535
+            ],
+            [
+              0.2411432,
+              -0.1734194,
+              0.79956
+            ]
+          ],
+          "nodes": [
+            {
+              "name": "Principled BSDF",
+              "type": "ShaderNodeBsdfPrincipled",
+              "image": null
+            },
+            {
+              "name": "Material Output",
+              "type": "ShaderNodeOutputMaterial",
+              "image": null
+            }
+          ]
+        }
+      ],
+      "vertexGroups": [
+        "cloth.frontL.01.01",
+        "cloth.frontL.02.01",
+        "cloth.frontL.01.00",
+        "cloth.frontL.02.00"
+      ]
+    },
+    {
+      "name": "Winter court engraved sweep -1 0",
+      "slot": "chest",
+      "verts": 133,
+      "polygons": 128,
+      "bounds": [
+        [
+          -0.1424837,
+          -0.0970062,
+          1.4113756
+        ],
+        [
+          -0.044297,
+          -0.0779835,
+          1.4745814
+        ]
+      ],
+      "materials": [
+        {
+          "name": "Sovereign \u2022 age-gilt incised brass",
+          "vertices": 133,
+          "bounds": [
+            [
+              -0.1424837,
+              -0.0970062,
+              1.4113756
+            ],
+            [
+              -0.044297,
+              -0.0779835,
+              1.4745814
+            ]
+          ],
+          "nodes": [
+            {
+              "name": "Principled BSDF",
+              "type": "ShaderNodeBsdfPrincipled",
+              "image": null
+            },
+            {
+              "name": "Material Output",
+              "type": "ShaderNodeOutputMaterial",
+              "image": null
+            }
+          ]
+        }
+      ],
+      "vertexGroups": [
+        "chest"
+      ]
+    },
+    {
+      "name": "Winter court engraved sweep 1 0",
+      "slot": "chest",
+      "verts": 133,
+      "polygons": 128,
+      "bounds": [
+        [
+          0.0443355,
+          -0.0969304,
+          1.4113792
+        ],
+        [
+          0.1424033,
+          -0.0780826,
+          1.4745439
+        ]
+      ],
+      "materials": [
+        {
+          "name": "Sovereign \u2022 age-gilt incised brass",
+          "vertices": 133,
+          "bounds": [
+            [
+              0.0443355,
+              -0.0969304,
+              1.4113792
+            ],
+            [
+              0.1424033,
+              -0.0780826,
+              1.4745439
+            ]
+          ],
+          "nodes": [
+            {
+              "name": "Principled BSDF",
+              "type": "ShaderNodeBsdfPrincipled",
+              "image": null
+            },
+            {
+              "name": "Material Output",
+              "type": "ShaderNodeOutputMaterial",
+              "image": null
+            }
+          ]
+        }
+      ],
+      "vertexGroups": [
+        "chest"
+      ]
+    }
+  ],
+  "bones": [
+    {
+      "name": "root",
+      "head": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "tail": [
+        0.0,
+        0.0,
+        0.89
+      ],
+      "parent": null
+    },
+    {
+      "name": "pelvis",
+      "head": [
+        0.0,
+        0.0,
+        0.8899999
+      ],
+      "tail": [
+        0.0,
+        0.0,
+        0.9939586
+      ],
+      "parent": "root"
+    },
+    {
+      "name": "spine",
+      "head": [
+        0.0,
+        0.0,
+        1.0599998
+      ],
+      "tail": [
+        0.0,
+        0.0,
+        1.2699999
+      ],
+      "parent": "pelvis"
+    },
+    {
+      "name": "chest",
+      "head": [
+        0.0,
+        0.0,
+        1.2699999
+      ],
+      "tail": [
+        0.0,
+        0.0,
+        1.4511765
+      ],
+      "parent": "spine"
+    },
+    {
+      "name": "neck",
+      "head": [
+        0.0,
+        1e-07,
+        1.4899999
+      ],
+      "tail": [
+        0.0,
+        1e-07,
+        1.5799999
+      ],
+      "parent": "chest"
+    },
+    {
+      "name": "head",
+      "head": [
+        0.0,
+        1e-07,
+        1.5799999
+      ],
+      "tail": [
+        0.0,
+        1e-07,
+        1.67
+      ],
+      "parent": "neck"
+    },
+    {
+      "name": "clavicle.L",
+      "head": [
+        0.0,
+        0.0,
+        1.4599999
+      ],
+      "tail": [
+        0.1980001,
+        0.0,
+        1.4599999
+      ],
+      "parent": "chest"
+    },
+    {
+      "name": "upper_arm.L",
+      "head": [
+        0.1980001,
+        -1e-07,
+        1.4599997
+      ],
+      "tail": [
+        0.3270001,
+        -0.011,
+        1.1899998
+      ],
+      "parent": "clavicle.L"
+    },
+    {
+      "name": "forearm.L",
+      "head": [
+        0.327,
+        -0.0109999,
+        1.1899999
+      ],
+      "tail": [
+        0.407,
+        -0.0269999,
+        0.971
+      ],
+      "parent": "upper_arm.L"
+    },
+    {
+      "name": "hand.L",
+      "head": [
+        0.407,
+        -0.027,
+        0.9710001
+      ],
+      "tail": [
+        0.4234279,
+        -0.0358799,
+        0.9332604
+      ],
+      "parent": "forearm.L"
+    },
+    {
+      "name": "weapon.L",
+      "head": [
+        0.436,
+        -0.0499999,
+        0.913
+      ],
+      "tail": [
+        0.436,
+        -0.0499999,
+        0.9551072
+      ],
+      "parent": "hand.L"
+    },
+    {
+      "name": "index.01.L",
+      "head": [
+        0.4155923,
+        -0.0470503,
+        0.8944905
+      ],
+      "tail": [
+        0.4226238,
+        -0.0635576,
+        0.8739256
+      ],
+      "parent": "hand.L"
+    },
+    {
+      "name": "index.02.L",
+      "head": [
+        0.4226238,
+        -0.0635576,
+        0.8739256
+      ],
+      "tail": [
+        0.4283177,
+        -0.0784166,
+        0.8618565
+      ],
+      "parent": "index.01.L"
+    },
+    {
+      "name": "index.03.L",
+      "head": [
+        0.4283177,
+        -0.0784166,
+        0.8618565
+      ],
+      "tail": [
+        0.4298066,
+        -0.0980933,
+        0.8587762
+      ],
+      "parent": "index.02.L"
+    },
+    {
+      "name": "middle.01.L",
+      "head": [
+        0.4317608,
+        -0.0478103,
+        0.898878
+      ],
+      "tail": [
+        0.442235,
+        -0.0678898,
+        0.8747578
+      ],
+      "parent": "hand.L"
+    },
+    {
+      "name": "middle.02.L",
+      "head": [
+        0.442235,
+        -0.0678898,
+        0.8747578
+      ],
+      "tail": [
+        0.4491627,
+        -0.0859683,
+        0.8600737
+      ],
+      "parent": "middle.01.L"
+    },
+    {
+      "name": "middle.03.L",
+      "head": [
+        0.4491628,
+        -0.0859684,
+        0.8600738
+      ],
+      "tail": [
+        0.4509743,
+        -0.1099084,
+        0.8563261
+      ],
+      "parent": "middle.02.L"
+    },
+    {
+      "name": "ring.01.L",
+      "head": [
+        0.4466993,
+        -0.0477766,
+        0.9058846
+      ],
+      "tail": [
+        0.4575484,
+        -0.0659277,
+        0.884724
+      ],
+      "parent": "hand.L"
+    },
+    {
+      "name": "ring.02.L",
+      "head": [
+        0.4575483,
+        -0.0659277,
+        0.8847241
+      ],
+      "tail": [
+        0.4638117,
+        -0.0822727,
+        0.871448
+      ],
+      "parent": "ring.01.L"
+    },
+    {
+      "name": "ring.03.L",
+      "head": [
+        0.4638117,
+        -0.0822727,
+        0.8714481
+      ],
+      "tail": [
+        0.4654496,
+        -0.1039171,
+        0.8680598
+      ],
+      "parent": "ring.02.L"
+    },
+    {
+      "name": "little.01.L",
+      "head": [
+        0.4604078,
+        -0.0469496,
+        0.9155096
+      ],
+      "tail": [
+        0.4704043,
+        -0.0609718,
+        0.899915
+      ],
+      "parent": "hand.L"
+    },
+    {
+      "name": "little.02.L",
+      "head": [
+        0.4704043,
+        -0.0609717,
+        0.899915
+      ],
+      "tail": [
+        0.4752442,
+        -0.0736019,
+        0.8896562
+      ],
+      "parent": "little.01.L"
+    },
+    {
+      "name": "little.03.L",
+      "head": [
+        0.4752442,
+        -0.073602,
+        0.8896562
+      ],
+      "tail": [
+        0.4765098,
+        -0.0903272,
+        0.887038
+      ],
+      "parent": "little.02.L"
+    },
+    {
+      "name": "thumb.01.L",
+      "head": [
+        0.4005474,
+        -0.0440177,
+        0.9330294
+      ],
+      "tail": [
+        0.3943357,
+        -0.0606444,
+        0.9133835
+      ],
+      "parent": "hand.L"
+    },
+    {
+      "name": "thumb.02.L",
+      "head": [
+        0.3943357,
+        -0.0606444,
+        0.9133835
+      ],
+      "tail": [
+        0.4073577,
+        -0.0752997,
+        0.9021742
+      ],
+      "parent": "thumb.01.L"
+    },
+    {
+      "name": "thumb.03.L",
+      "head": [
+        0.4073577,
+        -0.0752997,
+        0.9021741
+      ],
+      "tail": [
+        0.4268813,
+        -0.0843434,
+        0.8953154
+      ],
+      "parent": "thumb.02.L"
+    },
+    {
+      "name": "clavicle.R",
+      "head": [
+        0.0,
+        0.0,
+        1.4599999
+      ],
+      "tail": [
+        -0.1980001,
+        0.0,
+        1.4599999
+      ],
+      "parent": "chest"
+    },
+    {
+      "name": "upper_arm.R",
+      "head": [
+        -0.1980001,
+        -1e-07,
+        1.4599997
+      ],
+      "tail": [
+        -0.3270001,
+        -0.011,
+        1.1899998
+      ],
+      "parent": "clavicle.R"
+    },
+    {
+      "name": "forearm.R",
+      "head": [
+        -0.327,
+        -0.0109999,
+        1.1899999
+      ],
+      "tail": [
+        -0.407,
+        -0.0269999,
+        0.971
+      ],
+      "parent": "upper_arm.R"
+    },
+    {
+      "name": "hand.R",
+      "head": [
+        -0.407,
+        -0.027,
+        0.9710001
+      ],
+      "tail": [
+        -0.4234279,
+        -0.0358799,
+        0.9332604
+      ],
+      "parent": "forearm.R"
+    },
+    {
+      "name": "weapon.R",
+      "head": [
+        -0.436,
+        -0.0499999,
+        0.913
+      ],
+      "tail": [
+        -0.436,
+        -0.0499999,
+        0.9551072
+      ],
+      "parent": "hand.R"
+    },
+    {
+      "name": "index.01.R",
+      "head": [
+        -0.4155923,
+        -0.0470503,
+        0.8944905
+      ],
+      "tail": [
+        -0.4226238,
+        -0.0635576,
+        0.8739256
+      ],
+      "parent": "hand.R"
+    },
+    {
+      "name": "index.02.R",
+      "head": [
+        -0.4226238,
+        -0.0635576,
+        0.8739256
+      ],
+      "tail": [
+        -0.4283177,
+        -0.0784166,
+        0.8618565
+      ],
+      "parent": "index.01.R"
+    },
+    {
+      "name": "index.03.R",
+      "head": [
+        -0.4283177,
+        -0.0784166,
+        0.8618565
+      ],
+      "tail": [
+        -0.4298066,
+        -0.0980933,
+        0.8587762
+      ],
+      "parent": "index.02.R"
+    },
+    {
+      "name": "middle.01.R",
+      "head": [
+        -0.4317608,
+        -0.0478103,
+        0.898878
+      ],
+      "tail": [
+        -0.442235,
+        -0.0678898,
+        0.8747578
+      ],
+      "parent": "hand.R"
+    },
+    {
+      "name": "middle.02.R",
+      "head": [
+        -0.442235,
+        -0.0678898,
+        0.8747578
+      ],
+      "tail": [
+        -0.4491627,
+        -0.0859683,
+        0.8600737
+      ],
+      "parent": "middle.01.R"
+    },
+    {
+      "name": "middle.03.R",
+      "head": [
+        -0.4491628,
+        -0.0859684,
+        0.8600738
+      ],
+      "tail": [
+        -0.4509743,
+        -0.1099084,
+        0.8563261
+      ],
+      "parent": "middle.02.R"
+    },
+    {
+      "name": "ring.01.R",
+      "head": [
+        -0.4466993,
+        -0.0477766,
+        0.9058846
+      ],
+      "tail": [
+        -0.4575484,
+        -0.0659277,
+        0.884724
+      ],
+      "parent": "hand.R"
+    },
+    {
+      "name": "ring.02.R",
+      "head": [
+        -0.4575483,
+        -0.0659277,
+        0.8847241
+      ],
+      "tail": [
+        -0.4638117,
+        -0.0822727,
+        0.871448
+      ],
+      "parent": "ring.01.R"
+    },
+    {
+      "name": "ring.03.R",
+      "head": [
+        -0.4638117,
+        -0.0822727,
+        0.8714481
+      ],
+      "tail": [
+        -0.4654496,
+        -0.1039171,
+        0.8680598
+      ],
+      "parent": "ring.02.R"
+    },
+    {
+      "name": "little.01.R",
+      "head": [
+        -0.4604078,
+        -0.0469496,
+        0.9155096
+      ],
+      "tail": [
+        -0.4704043,
+        -0.0609718,
+        0.899915
+      ],
+      "parent": "hand.R"
+    },
+    {
+      "name": "little.02.R",
+      "head": [
+        -0.4704043,
+        -0.0609717,
+        0.899915
+      ],
+      "tail": [
+        -0.4752442,
+        -0.0736019,
+        0.8896562
+      ],
+      "parent": "little.01.R"
+    },
+    {
+      "name": "little.03.R",
+      "head": [
+        -0.4752442,
+        -0.073602,
+        0.8896562
+      ],
+      "tail": [
+        -0.4765098,
+        -0.0903272,
+        0.887038
+      ],
+      "parent": "little.02.R"
+    },
+    {
+      "name": "thumb.01.R",
+      "head": [
+        -0.4005474,
+        -0.0440177,
+        0.9330294
+      ],
+      "tail": [
+        -0.3943357,
+        -0.0606444,
+        0.9133835
+      ],
+      "parent": "hand.R"
+    },
+    {
+      "name": "thumb.02.R",
+      "head": [
+        -0.3943357,
+        -0.0606444,
+        0.9133835
+      ],
+      "tail": [
+        -0.4073577,
+        -0.0752997,
+        0.9021742
+      ],
+      "parent": "thumb.01.R"
+    },
+    {
+      "name": "thumb.03.R",
+      "head": [
+        -0.4073577,
+        -0.0752997,
+        0.9021741
+      ],
+      "tail": [
+        -0.4268813,
+        -0.0843434,
+        0.8953154
+      ],
+      "parent": "thumb.02.R"
+    },
+    {
+      "name": "cloak.01",
+      "head": [
+        0.0,
+        0.085,
+        1.4299998
+      ],
+      "tail": [
+        0.0,
+        0.1499999,
+        1.0999999
+      ],
+      "parent": "chest"
+    },
+    {
+      "name": "cloak.02",
+      "head": [
+        0.0,
+        0.1499999,
+        1.1
+      ],
+      "tail": [
+        0.0,
+        0.1999998,
+        0.7500002
+      ],
+      "parent": "cloak.01"
+    },
+    {
+      "name": "cloak.03",
+      "head": [
+        0.0,
+        0.1999998,
+        0.7500002
+      ],
+      "tail": [
+        0.0,
+        0.2657223,
+        0.4026093
+      ],
+      "parent": "cloak.02"
+    },
+    {
+      "name": "cloth.cape.00.00",
+      "head": [
+        -0.165,
+        0.116,
+        1.4900001
+      ],
+      "tail": [
+        -0.1754511,
+        0.1387566,
+        1.3105624
+      ],
+      "parent": "chest"
+    },
+    {
+      "name": "cloth.cape.00.01",
+      "head": [
+        -0.055,
+        0.1160001,
+        1.4899999
+      ],
+      "tail": [
+        -0.0581396,
+        0.1532598,
+        1.3127238
+      ],
+      "parent": "chest"
+    },
+    {
+      "name": "cloth.cape.00.02",
+      "head": [
+        0.055,
+        0.116,
+        1.4899999
+      ],
+      "tail": [
+        0.0590445,
+        0.1532572,
+        1.3127415
+      ],
+      "parent": "chest"
+    },
+    {
+      "name": "cloth.cape.00.03",
+      "head": [
+        0.165,
+        0.116,
+        1.4899998
+      ],
+      "tail": [
+        0.1763635,
+        0.1387487,
+        1.3106165
+      ],
+      "parent": "chest"
+    },
+    {
+      "name": "cloth.cape.01.00",
+      "head": [
+        -0.1814229,
+        0.15176,
+        1.2080307
+      ],
+      "tail": [
+        -0.1994972,
+        0.1750775,
+        1.0292722
+      ],
+      "parent": "chest"
+    },
+    {
+      "name": "cloth.cape.01.01",
+      "head": [
+        -0.0599943,
+        0.1752714,
+        1.2079957
+      ],
+      "tail": [
+        -0.0653657,
+        0.2103813,
+        1.0303346
+      ],
+      "parent": "chest"
+    },
+    {
+      "name": "cloth.cape.01.02",
+      "head": [
+        0.0614343,
+        0.1752714,
+        1.208004
+      ],
+      "tail": [
+        0.0686203,
+        0.2103839,
+        1.0304077
+      ],
+      "parent": "chest"
+    },
+    {
+      "name": "cloth.cape.01.03",
+      "head": [
+        0.1828629,
+        0.15176,
+        1.2080176
+      ],
+      "tail": [
+        0.2027307,
+        0.175036,
+        1.0294441
+      ],
+      "parent": "chest"
+    },
+    {
+      "name": "cloth.cape.02.00",
+      "head": [
+        -0.2219268,
+        0.18944,
+        0.9269837
+      ],
+      "tail": [
+        -0.251183,
+        0.214031,
+        0.7498839
+      ],
+      "parent": "chest"
+    },
+    {
+      "name": "cloth.cape.02.01",
+      "head": [
+        -0.0720556,
+        0.2274824,
+        0.9258835
+      ],
+      "tail": [
+        -0.0805376,
+        0.256532,
+        0.7472521
+      ],
+      "parent": "chest"
+    },
+    {
+      "name": "cloth.cape.02.02",
+      "head": [
+        0.0778156,
+        0.2274823,
+        0.9261278
+      ],
+      "tail": [
+        0.0899607,
+        0.2565752,
+        0.7477151
+      ],
+      "parent": "chest"
+    },
+    {
+      "name": "cloth.cape.02.03",
+      "head": [
+        0.2276868,
+        0.18944,
+        0.9265646
+      ],
+      "tail": [
+        0.2603188,
+        0.2138142,
+        0.7500255
+      ],
+      "parent": "chest"
+    },
+    {
+      "name": "cloth.cape.03.00",
+      "head": [
+        -0.2733646,
+        0.22904,
+        0.6514719
+      ],
+      "tail": [
+        -0.3065881,
+        0.2558136,
+        0.4753914
+      ],
+      "parent": "chest"
+    },
+    {
+      "name": "cloth.cape.03.01",
+      "head": [
+        -0.0868015,
+        0.2670823,
+        0.6434337
+      ],
+      "tail": [
+        -0.0956631,
+        0.2883128,
+        0.4637236
+      ],
+      "parent": "chest"
+    },
+    {
+      "name": "cloth.cape.03.02",
+      "head": [
+        0.0997615,
+        0.2670823,
+        0.6449717
+      ],
+      "tail": [
+        0.1141954,
+        0.288406,
+        0.4656341
+      ],
+      "parent": "chest"
+    },
+    {
+      "name": "cloth.cape.03.03",
+      "head": [
+        0.2863246,
+        0.22904,
+        0.648289
+      ],
+      "tail": [
+        0.3241495,
+        0.2550558,
+        0.4730251
+      ],
+      "parent": "chest"
+    },
+    {
+      "name": "cloth.cape.04.00",
+      "head": [
+        -0.3225889,
+        0.27056,
+        0.3934867
+      ],
+      "tail": [
+        -0.35331,
+        0.301973,
+        0.2177186
+      ],
+      "parent": "chest"
+    },
+    {
+      "name": "cloth.cape.04.01",
+      "head": [
+        -0.0998496,
+        0.2940713,
+        0.3622258
+      ],
+      "tail": [
+        -0.1064197,
+        0.3094714,
+        0.1818244
+      ],
+      "parent": "chest"
+    },
+    {
+      "name": "cloth.cape.04.02",
+      "head": [
+        0.1228897,
+        0.2940713,
+        0.3660944
+      ],
+      "tail": [
+        0.1369164,
+        0.309356,
+        0.1861094
+      ],
+      "parent": "chest"
+    },
+    {
+      "name": "cloth.cape.04.03",
+      "head": [
+        0.3456289,
+        0.2705599,
+        0.3800735
+      ],
+      "tail": [
+        0.3818509,
+        0.2995572,
+        0.204939
+      ],
+      "parent": "chest"
+    },
+    {
+      "name": "cloth.cape.05.00",
+      "head": [
+        -0.3564527,
+        0.314,
+        0.1760899
+      ],
+      "tail": [
+        -0.3838101,
+        0.3490936,
+        0.0004624
+      ],
+      "parent": "chest"
+    },
+    {
+      "name": "cloth.cape.05.01",
+      "head": [
+        -0.1068176,
+        0.314,
+        0.0938305
+      ],
+      "tail": [
+        -0.1115067,
+        0.3274111,
+        -0.0867883
+      ],
+      "parent": "chest"
+    },
+    {
+      "name": "cloth.cape.05.02",
+      "head": [
+        0.1428176,
+        0.314,
+        0.0924953
+      ],
+      "tail": [
+        0.1559445,
+        0.327127,
+        -0.0877278
+      ],
+      "parent": "chest"
+    },
+    {
+      "name": "cloth.cape.05.03",
+      "head": [
+        0.3924527,
+        0.314,
+        0.1351563
+      ],
+      "tail": [
+        0.4259695,
+        0.3450945,
+        -0.040157
+      ],
+      "parent": "chest"
+    },
+    {
+      "name": "cloth.streamL.00.00",
+      "head": [
+        0.065,
+        0.09,
+        1.4299997
+      ],
+      "tail": [
+        0.1050533,
+        0.12755,
+        1.2573419
+      ],
+      "parent": "chest"
+    },
+    {
+      "name": "cloth.streamL.00.01",
+      "head": [
+        0.175,
+        0.0900001,
+        1.4299997
+      ],
+      "tail": [
+        0.2396367,
+        0.130398,
+        1.265637
+      ],
+      "parent": "chest"
+    },
+    {
+      "name": "cloth.streamL.01.00",
+      "head": [
+        0.129,
+        0.15,
+        1.1541151
+      ],
+      "tail": [
+        0.1679746,
+        0.1856629,
+        0.9808115
+      ],
+      "parent": "chest"
+    },
+    {
+      "name": "cloth.streamL.01.01",
+      "head": [
+        0.271,
+        0.15,
+        1.1858846
+      ],
+      "tail": [
+        0.3303429,
+        0.186599,
+        1.0186604
+      ],
+      "parent": "chest"
+    },
+    {
+      "name": "cloth.streamL.02.00",
+      "head": [
+        0.2179999,
+        0.23,
+        0.7496707
+      ],
+      "tail": [
+        0.260717,
+        0.2634649,
+        0.5768114
+      ],
+      "parent": "chest"
+    },
+    {
+      "name": "cloth.streamL.02.01",
+      "head": [
+        0.402,
+        0.2300001,
+        0.790329
+      ],
+      "tail": [
+        0.4350524,
+        0.264472,
+        0.61556
+      ],
+      "parent": "chest"
+    },
+    {
+      "name": "cloth.streamL.03.00",
+      "head": [
+        0.346,
+        0.3199999,
+        0.276
+      ],
+      "tail": [
+        0.3924884,
+        0.3526872,
+        0.1039669
+      ],
+      "parent": "chest"
+    },
+    {
+      "name": "cloth.streamL.03.01",
+      "head": [
+        0.434,
+        0.32,
+        0.324
+      ],
+      "tail": [
+        0.4461797,
+        0.3542552,
+        0.1465085
+      ],
+      "parent": "chest"
+    },
+    {
+      "name": "cloth.streamR.00.00",
+      "head": [
+        -0.175,
+        0.09,
+        1.4299999
+      ],
+      "tail": [
+        -0.2333248,
+        0.126453,
+        1.2623862
+      ],
+      "parent": "chest"
+    },
+    {
+      "name": "cloth.streamR.00.01",
+      "head": [
+        -0.065,
+        0.0900001,
+        1.4299998
+      ],
+      "tail": [
+        -0.1097006,
+        0.1319068,
+        1.2594986
+      ],
+      "parent": "chest"
+    },
+    {
+      "name": "cloth.streamR.01.00",
+      "head": [
+        -0.271,
+        0.15,
+        1.154115
+      ],
+      "tail": [
+        -0.3272817,
+        0.1847111,
+        0.9854363
+      ],
+      "parent": "chest"
+    },
+    {
+      "name": "cloth.streamR.01.01",
+      "head": [
+        -0.129,
+        0.15,
+        1.1858846
+      ],
+      "tail": [
+        -0.1702225,
+        0.18772,
+        1.0135393
+      ],
+      "parent": "chest"
+    },
+    {
+      "name": "cloth.streamR.02.00",
+      "head": [
+        -0.402,
+        0.2300001,
+        0.7496708
+      ],
+      "tail": [
+        -0.4344828,
+        0.263878,
+        0.574679
+      ],
+      "parent": "chest"
+    },
+    {
+      "name": "cloth.streamR.02.01",
+      "head": [
+        -0.218,
+        0.2300001,
+        0.7903291
+      ],
+      "tail": [
+        -0.2614473,
+        0.2640373,
+        0.6177638
+      ],
+      "parent": "chest"
+    },
+    {
+      "name": "cloth.streamR.03.00",
+      "head": [
+        -0.434,
+        0.3199999,
+        0.276
+      ],
+      "tail": [
+        -0.4459983,
+        0.353745,
+        0.0983984
+      ],
+      "parent": "chest"
+    },
+    {
+      "name": "cloth.streamR.03.01",
+      "head": [
+        -0.346,
+        0.3199999,
+        0.3240001
+      ],
+      "tail": [
+        -0.3931468,
+        0.3531499,
+        0.152235
+      ],
+      "parent": "chest"
+    },
+    {
+      "name": "thigh.L",
+      "head": [
+        0.096,
+        0.0,
+        0.9399999
+      ],
+      "tail": [
+        0.106,
+        -0.012,
+        0.4999998
+      ],
+      "parent": "pelvis"
+    },
+    {
+      "name": "shin.L",
+      "head": [
+        0.106,
+        -0.012,
+        0.4999997
+      ],
+      "tail": [
+        0.1,
+        0.014,
+        0.1119998
+      ],
+      "parent": "thigh.L"
+    },
+    {
+      "name": "foot.L",
+      "head": [
+        0.1,
+        0.014,
+        0.1119997
+      ],
+      "tail": [
+        0.1,
+        -0.3536147,
+        -0.0149464
+      ],
+      "parent": "shin.L"
+    },
+    {
+      "name": "thigh.R",
+      "head": [
+        -0.096,
+        0.0,
+        0.9399999
+      ],
+      "tail": [
+        -0.106,
+        -0.012,
+        0.4999998
+      ],
+      "parent": "pelvis"
+    },
+    {
+      "name": "shin.R",
+      "head": [
+        -0.106,
+        -0.012,
+        0.4999997
+      ],
+      "tail": [
+        -0.1,
+        0.014,
+        0.1119998
+      ],
+      "parent": "thigh.R"
+    },
+    {
+      "name": "foot.R",
+      "head": [
+        -0.1,
+        0.014,
+        0.1119997
+      ],
+      "tail": [
+        -0.1,
+        -0.3536147,
+        -0.0149464
+      ],
+      "parent": "shin.R"
+    },
+    {
+      "name": "cloth.frontL.00.00",
+      "head": [
+        0.027,
+        -0.11,
+        1.0899999
+      ],
+      "tail": [
+        0.0400574,
+        -0.1276033,
+        0.9883779
+      ],
+      "parent": "pelvis"
+    },
+    {
+      "name": "cloth.frontL.00.01",
+      "head": [
+        0.147,
+        -0.1099999,
+        1.0899999
+      ],
+      "tail": [
+        0.1763146,
+        -0.1270237,
+        0.9917236
+      ],
+      "parent": "pelvis"
+    },
+    {
+      "name": "cloth.frontL.01.00",
+      "head": [
+        0.0586406,
+        -0.1526562,
+        0.8437495
+      ],
+      "tail": [
+        0.0734451,
+        -0.1604035,
+        0.7411425
+      ],
+      "parent": "pelvis"
+    },
+    {
+      "name": "cloth.frontL.01.01",
+      "head": [
+        0.2204531,
+        -0.1526562,
+        0.8437508
+      ],
+      "tail": [
+        0.2514125,
+        -0.1601291,
+        0.7447909
+      ],
+      "parent": "pelvis"
+    },
+    {
+      "name": "cloth.frontL.02.00",
+      "head": [
+        0.0980625,
+        -0.1471875,
+        0.5974787
+      ],
+      "tail": [
+        0.118547,
+        -0.1371688,
+        0.4960518
+      ],
+      "parent": "pelvis"
+    },
+    {
+      "name": "cloth.frontL.02.01",
+      "head": [
+        0.3010625,
+        -0.1471875,
+        0.5975478
+      ],
+      "tail": [
+        0.3303481,
+        -0.1373668,
+        0.498284
+      ],
+      "parent": "pelvis"
+    },
+    {
+      "name": "cloth.frontL.03.00",
+      "head": [
+        0.1581562,
+        -0.1039843,
+        0.3510069
+      ],
+      "tail": [
+        0.1864216,
+        -0.0856262,
+        0.2526634
+      ],
+      "parent": "pelvis"
+    },
+    {
+      "name": "cloth.frontL.03.01",
+      "head": [
+        0.3655938,
+        -0.1039843,
+        0.3517933
+      ],
+      "tail": [
+        0.3858474,
+        -0.0851125,
+        0.2515883
+      ],
+      "parent": "pelvis"
+    },
+    {
+      "name": "cloth.frontL.04.00",
+      "head": [
+        0.24,
+        -0.055,
+        0.1036366
+      ],
+      "tail": [
+        0.2720922,
+        -0.0357925,
+        0.0066389
+      ],
+      "parent": "pelvis"
+    },
+    {
+      "name": "cloth.frontL.04.01",
+      "head": [
+        0.4,
+        -0.055,
+        0.1080527
+      ],
+      "tail": [
+        0.4142512,
+        -0.0347104,
+        0.0070942
+      ],
+      "parent": "pelvis"
+    },
+    {
+      "name": "cloth.sideL.00.00",
+      "head": [
+        0.079,
+        0.006,
+        1.0899999
+      ],
+      "tail": [
+        0.0838866,
+        0.0156432,
+        0.9866049
+      ],
+      "parent": "pelvis"
+    },
+    {
+      "name": "cloth.sideL.00.01",
+      "head": [
+        0.221,
+        0.006,
+        1.0899998
+      ],
+      "tail": [
+        0.2441255,
+        0.0154121,
+        0.9890839
+      ],
+      "parent": "pelvis"
+    },
+    {
+      "name": "cloth.sideL.01.00",
+      "head": [
+        0.0904609,
+        0.0286172,
+        0.8474995
+      ],
+      "tail": [
+        0.1017281,
+        0.0435215,
+        0.7452337
+      ],
+      "parent": "pelvis"
+    },
+    {
+      "name": "cloth.sideL.01.01",
+      "head": [
+        0.2765703,
+        0.0286172,
+        0.8475006
+      ],
+      "tail": [
+        0.3041196,
+        0.0430758,
+        0.748307
+      ],
+      "parent": "pelvis"
+    },
+    {
+      "name": "cloth.sideL.02.00",
+      "head": [
+        0.1324375,
+        0.0766875,
+        0.6049786
+      ],
+      "tail": [
+        0.1550229,
+        0.0982769,
+        0.5058262
+      ],
+      "parent": "pelvis"
+    },
+    {
+      "name": "cloth.sideL.02.01",
+      "head": [
+        0.3556875,
+        0.0766875,
+        0.6050476
+      ],
+      "tail": [
+        0.3842155,
+        0.097989,
+        0.5073757
+      ],
+      "parent": "pelvis"
+    },
+    {
+      "name": "cloth.sideL.03.00",
+      "head": [
+        0.2009922,
+        0.1342735,
+        0.3622569
+      ],
+      "tail": [
+        0.2300169,
+        0.1550161,
+        0.2646111
+      ],
+      "parent": "pelvis"
+    },
+    {
+      "name": "cloth.sideL.03.01",
+      "head": [
+        0.4180703,
+        0.1342735,
+        0.3630434
+      ],
+      "tail": [
+        0.4341781,
+        0.1557983,
+        0.2626212
+      ],
+      "parent": "pelvis"
+    },
+    {
+      "name": "cloth.sideL.04.00",
+      "head": [
+        0.277,
+        0.18,
+        0.1186365
+      ],
+      "tail": [
+        0.3074771,
+        0.1983351,
+        0.0209515
+      ],
+      "parent": "pelvis"
+    },
+    {
+      "name": "cloth.sideL.04.01",
+      "head": [
+        0.433,
+        0.18,
+        0.1230527
+      ],
+      "tail": [
+        0.439341,
+        0.1994215,
+        0.0211214
+      ],
+      "parent": "pelvis"
+    },
+    {
+      "name": "cloth.frontR.00.00",
+      "head": [
+        -0.027,
+        -0.11,
+        1.0899998
+      ],
+      "tail": [
+        -0.0400579,
+        -0.1276041,
+        0.988378
+      ],
+      "parent": "pelvis"
+    },
+    {
+      "name": "cloth.frontR.00.01",
+      "head": [
+        -0.147,
+        -0.11,
+        1.09
+      ],
+      "tail": [
+        -0.1763159,
+        -0.1270245,
+        0.9917242
+      ],
+      "parent": "pelvis"
+    },
+    {
+      "name": "cloth.frontR.01.00",
+      "head": [
+        -0.0586406,
+        -0.1526562,
+        0.8437614
+      ],
+      "tail": [
+        -0.0734672,
+        -0.1604151,
+        0.7411584
+      ],
+      "parent": "pelvis"
+    },
+    {
+      "name": "cloth.frontR.01.01",
+      "head": [
+        -0.2204531,
+        -0.1526562,
+        0.8437625
+      ],
+      "tail": [
+        -0.2514556,
+        -0.1601396,
+        0.7448168
+      ],
+      "parent": "pelvis"
+    },
+    {
+      "name": "cloth.frontR.02.00",
+      "head": [
+        -0.0980625,
+        -0.1471874,
+        0.5982335
+      ],
+      "tail": [
+        -0.1188923,
+        -0.1369998,
+        0.4968939
+      ],
+      "parent": "pelvis"
+    },
+    {
+      "name": "cloth.frontR.02.01",
+      "head": [
+        -0.3010625,
+        -0.1471875,
+        0.5983027
+      ],
+      "tail": [
+        -0.3308213,
+        -0.1372081,
+        0.4991955
+      ],
+      "parent": "pelvis"
+    },
+    {
+      "name": "cloth.frontR.03.00",
+      "head": [
+        -0.1581562,
+        -0.1039843,
+        0.3596057
+      ],
+      "tail": [
+        -0.189071,
+        -0.0839054,
+        0.2624022
+      ],
+      "parent": "pelvis"
+    },
+    {
+      "name": "cloth.frontR.03.01",
+      "head": [
+        -0.3655937,
+        -0.1039844,
+        0.3603927
+      ],
+      "tail": [
+        -0.3878488,
+        -0.0832477,
+        0.2609839
+      ],
+      "parent": "pelvis"
+    },
+    {
+      "name": "cloth.frontR.04.00",
+      "head": [
+        -0.24,
+        -0.055,
+        0.1519473
+      ],
+      "tail": [
+        -0.277233,
+        -0.0327157,
+        0.0574777
+      ],
+      "parent": "pelvis"
+    },
+    {
+      "name": "cloth.frontR.04.01",
+      "head": [
+        -0.4,
+        -0.055,
+        0.1563696
+      ],
+      "tail": [
+        -0.4168223,
+        -0.0310499,
+        0.0566159
+      ],
+      "parent": "pelvis"
+    },
+    {
+      "name": "cloth.sideR.00.00",
+      "head": [
+        -0.079,
+        0.006,
+        1.0899999
+      ],
+      "tail": [
+        -0.0838867,
+        0.0156439,
+        0.986605
+      ],
+      "parent": "pelvis"
+    },
+    {
+      "name": "cloth.sideR.00.01",
+      "head": [
+        -0.2209999,
+        0.006,
+        1.0900003
+      ],
+      "tail": [
+        -0.2441265,
+        0.0154126,
+        0.9890847
+      ],
+      "parent": "pelvis"
+    },
+    {
+      "name": "cloth.sideR.01.00",
+      "head": [
+        -0.0904609,
+        0.0286172,
+        0.8475114
+      ],
+      "tail": [
+        -0.101745,
+        0.0435441,
+        0.7452507
+      ],
+      "parent": "pelvis"
+    },
+    {
+      "name": "cloth.sideR.01.01",
+      "head": [
+        -0.2765703,
+        0.0286172,
+        0.8475124
+      ],
+      "tail": [
+        -0.3041588,
+        0.0430964,
+        0.7483326
+      ],
+      "parent": "pelvis"
+    },
+    {
+      "name": "cloth.sideR.02.00",
+      "head": [
+        -0.1324375,
+        0.0766875,
+        0.6057334
+      ],
+      "tail": [
+        -0.1553922,
+        0.0986298,
+        0.5067434
+      ],
+      "parent": "pelvis"
+    },
+    {
+      "name": "cloth.sideR.02.01",
+      "head": [
+        -0.3556875,
+        0.0766875,
+        0.6058026
+      ],
+      "tail": [
+        -0.3846684,
+        0.0983272,
+        0.5083386
+      ],
+      "parent": "pelvis"
+    },
+    {
+      "name": "cloth.sideR.03.00",
+      "head": [
+        -0.2009921,
+        0.1342734,
+        0.3708556
+      ],
+      "tail": [
+        -0.2327382,
+        0.156961,
+        0.2744976
+      ],
+      "parent": "pelvis"
+    },
+    {
+      "name": "cloth.sideR.03.01",
+      "head": [
+        -0.4180703,
+        0.1342734,
+        0.3716427
+      ],
+      "tail": [
+        -0.4358053,
+        0.1579725,
+        0.2719872
+      ],
+      "parent": "pelvis"
+    },
+    {
+      "name": "cloth.sideR.04.00",
+      "head": [
+        -0.277,
+        0.18,
+        0.1669473
+      ],
+      "tail": [
+        -0.3125345,
+        0.2013777,
+        0.0716179
+      ],
+      "parent": "pelvis"
+    },
+    {
+      "name": "cloth.sideR.04.01",
+      "head": [
+        -0.4329999,
+        0.18,
+        0.1713697
+      ],
+      "tail": [
+        -0.4405355,
+        0.2030795,
+        0.0702858
+      ],
+      "parent": "pelvis"
+    }
+  ],
+  "clips": [
+    {
+      "name": "Regent \u2022 float",
+      "range": [
+        1.0,
+        48.0
+      ]
+    },
+    {
+      "name": "Regent \u2022 invocation",
+      "range": [
+        1.0,
+        38.0
+      ]
+    },
+    {
+      "name": "Regent \u2022 oath cleave",
+      "range": [
+        1.0,
+        45.0
+      ]
+    }
+  ]
+}
