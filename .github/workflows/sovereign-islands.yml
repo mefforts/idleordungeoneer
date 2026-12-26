@@ -1,0 +1,25 @@
+name: Native Sovereign armor island reference
+on:
+  push:
+    branches: [studio-sovereign-sculpture]
+    paths: ['.github/workflows/sovereign-islands.yml']
+permissions:
+  contents: write
+jobs:
+  review:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with: {fetch-depth: 0}
+      - run: sudo apt-get -o Acquire::Retries=2 update -qq && sudo apt-get -o Acquire::Retries=2 install -y blender
+      - name: Inspect actual pre-refinement and reviewed boss meshes
+        run: |
+          git checkout b80b61b568b7c6bc439d86c32598210865167740 -- art/crypt/native/Pale-Sovereign.blend
+          blender -b art/crypt/native/Pale-Sovereign.blend -t 3 --python-exit-code 1 -P art/crypt/sovereign_components.py -- art/crypt/review-sovereign/islands.json
+          git restore --staged --worktree art/crypt/native/Pale-Sovereign.blend
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add art/crypt/review-sovereign/islands.json
+          git commit -m "Reviewed welded shoulder, blade and mask islands from the actual native master"
+          git push origin "HEAD:refs/heads/sovereign-islands-${{ github.run_number }}"
