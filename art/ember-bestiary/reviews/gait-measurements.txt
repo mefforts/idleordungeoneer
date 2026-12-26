@@ -1,0 +1,10 @@
+GROUNDED NATIVE GAIT emberling idle frames 65 stance span 0.13 actual ground 0.0024 max target error 0.0 max planted mesh error 0.003 penetration 0
+GROUNDED NATIVE GAIT emberling travel frames 31 stance span 0.13 actual ground 0.0024 max target error 0.0 max planted mesh error 0.003 penetration 0
+GROUNDED NATIVE GAIT ash_imp idle frames 65 stance span 0.24 actual ground 0.00261 max target error 0.0 max planted mesh error 0.00302 penetration 0
+GROUNDED NATIVE GAIT ash_imp travel frames 31 stance span 0.24 actual ground 0.00261 max target error 0.0 max planted mesh error 0.00381 penetration 0
+GROUNDED NATIVE GAIT slag_beetle idle frames 65 stance span 0.19 actual ground 0.00933 max target error 0.0 max planted mesh error 0.003 penetration 0
+GROUNDED NATIVE GAIT slag_beetle travel frames 31 stance span 0.19 actual ground 0.00933 max target error 0.0 max planted mesh error 0.003 penetration 0
+GROUNDED NATIVE GAIT furnace_hound idle frames 65 stance span 0.225 actual ground -0.02278 max target error 0.0 max planted mesh error 0.00333 penetration 0
+GROUNDED NATIVE GAIT furnace_hound travel frames 31 stance span 0.225 actual ground -0.02278 max target error 0.00117 max planted mesh error 0.00418 penetration 0
+GROUNDED NATIVE GAIT obsidian_crawler idle frames 65 stance span 0.19 actual ground 0.00765 max target error 0.0 max planted mesh error 0.003 penetration 0
+GROUNDED NATIVE GAIT obsidian_crawler travel frames 31 stance span 0.19 actual ground 0.00765 max target error 0.0 max planted mesh error 0.003 penetration 0

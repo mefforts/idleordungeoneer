@@ -11,8 +11,8 @@ function fixture(){window.__bestiaryTest={
  const html=fs.readFileSync(path.resolve(__dirname,'../index.html'),'utf8').replace('resize();resetRun();refreshUI();intro();requestAnimationFrame(frame);','('+fixture.toString()+')();resize();resetRun();refreshUI();intro();requestAnimationFrame(frame);');
  rt.serveHTML(html);const p=await rt.browser.newPage({viewport:{width:390,height:844},deviceScaleFactor:1,hasTouch:true});p.on('pageerror',e=>errors.push(e.message));p.on('console',m=>{if(m.type()==='error'&&/THREE|GL_INVALID|Shader Error|WebGLProgram/i.test(m.text()))errors.push(m.text());});
  await p.goto(rt.baseURL,{timeout:120000});await p.click('#introDelve');
- const catalog=await p.evaluate(()=>__bestiaryTest.setup());assert.equal(catalog.length,16,JSON.stringify(catalog));const encountered=await p.evaluate(()=>__bestiaryTest.encounter());console.log('Encounter discovery',JSON.stringify(encountered));assert.equal(encountered.known,true,JSON.stringify(encountered));assert.ok(encountered.expected>=24,JSON.stringify(encountered));assert.equal(encountered.entries,encountered.expected,JSON.stringify(encountered));
- const ids=[catalog.find(e=>e.catalog==='guardians'&&e.index===1),catalog.find(e=>e.catalog==='forest'&&e.index===3),catalog.find(e=>e.catalog==='cryptCreatures'&&e.index===2),catalog.find(e=>e.catalog==='regent')];assert.ok(ids.every(Boolean));
+ const catalog=await p.evaluate(()=>__bestiaryTest.setup());assert.equal(catalog.length,22,JSON.stringify(catalog));const encountered=await p.evaluate(()=>__bestiaryTest.encounter());console.log('Encounter discovery',JSON.stringify(encountered));assert.equal(encountered.known,true,JSON.stringify(encountered));assert.ok(encountered.expected>=24,JSON.stringify(encountered));assert.equal(encountered.entries,encountered.expected,JSON.stringify(encountered));
+ const ids=[catalog.find(e=>e.catalog==='guardians'&&e.index===1),catalog.find(e=>e.catalog==='forest'&&e.index===3),catalog.find(e=>e.catalog==='cryptCreatures'&&e.index===2),catalog.find(e=>e.catalog==='emberCreatures'&&e.index===4),catalog.find(e=>e.catalog==='regent')];assert.ok(ids.every(Boolean));
  assert.equal(await p.evaluate(id=>__bestiaryTest.open(id,false),ids[0].id),false,'undiscovered model leaked');
  for(const meta of ids){
   assert.equal(await p.evaluate(id=>__bestiaryTest.open(id,true),meta.id),true);
@@ -29,5 +29,5 @@ function fixture(){window.__bestiaryTest={
   await p.click('#bestiaryInspectZoom');await p.waitForTimeout(200);
   await p.click('#bestiaryInspectClose');await p.waitForFunction(()=>!__bestiaryTest.state().open&&!__bestiaryTest.state().live);
  }
- assert.equal(await p.evaluate(()=>__bestiaryTest.closeCodex()),true);assert.deepEqual(errors,[]);console.log('Discovered native model inspection passed for all 16 supported entries, including real orbit, clip poses, and context disposal',JSON.stringify(ids));
+ assert.equal(await p.evaluate(()=>__bestiaryTest.closeCodex()),true);assert.deepEqual(errors,[]);console.log('Discovered native model inspection passed for all 22 supported entries, including real orbit, clip poses, and context disposal',JSON.stringify(ids));
  }finally{await rt.close();}})().catch(e=>{console.error(e);process.exit(1)});

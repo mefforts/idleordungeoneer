@@ -18,7 +18,7 @@ const fixture=()=>{
   doctrine(n,key){data.cleared=n;data.autoBattleProfile=key;normalizeAutoBattle();return autoBattleProfile().name;},
   hazard(){game.enemies=[];game.player.x=game.player.y=0;game.player.invuln=0;game.player.dashCooldown=0;game.player.dashTime=0;game.player.hp=game.player.maxHp;game.autoDecision=null;game.hazards=[{shape:'circle',type:'ground',x:0,y:0,r:75,life:2,total:2,age:0,delay:.22,singleHit:true,damage:30}];},
   health(){return {hp:game.player.hp,max:game.player.maxHp,dash:game.player.dashCooldown,rad:Math.hypot(game.player.x,game.player.y)};},
-  projection(){if(!delve3D)return null;const d=delve3D,x=game.camX+73,y=game.camY-91,z=new THREE.Vector3(x,0,y*DELVE_3D_Z).project(d.camera);return {x:(z.x+1)*game.viewWidth/2-game.viewWidth/2,y:(1-z.y)*game.viewHeight/2-game.viewHeight/2};}
+  projection(){if(!delve3D)return null;render();const d=delve3D,x=game.camX+73,y=game.camY-91,z=new THREE.Vector3(x,0,y*DELVE_3D_Z).project(d.camera);return {x:(z.x+1)*game.viewWidth/2-game.viewWidth/2,y:(1-z.y)*game.viewHeight/2-game.viewHeight/2,zoom:delveCameraState?.zoom||1};}
  };
 };
 (async()=>{const rt=await createRuntime();try{
@@ -30,7 +30,7 @@ const fixture=()=>{
  let s=await state();assert.equal(s.clock,1);assert.equal(s.mode,false);
  assert.ok(await p.locator('#autoBattleControls').isVisible());
  // Coordinate alignment on supported WebGL devices.
- const projection=await p.evaluate(()=>__autoBattleTest.projection());if(projection){assert.ok(Math.abs(projection.x-73)<.01);assert.ok(Math.abs(projection.y+91)<.01);await p.screenshot({path:rt.resultsDir+'/auto-battle-3d-mobile.png'});}
+ const projection=await p.evaluate(()=>__autoBattleTest.projection());if(projection){assert.ok(Math.abs(projection.x-73*projection.zoom)<.01);assert.ok(Math.abs(projection.y+91*projection.zoom)<.01);await p.screenshot({path:rt.resultsDir+'/auto-battle-3d-mobile.png'});}
  // The classic mode stays available; run simulation probes there for speed.
  await p.click('#combatViewToggle');assert.equal(await p.locator('#combatViewToggle').innerText(),'2D');
  await p.evaluate(()=>{__autoBattleTest.quiet();__autoBattleTest.spawn()});

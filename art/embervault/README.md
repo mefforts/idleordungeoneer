@@ -20,3 +20,7 @@ blender -b art/embervault/native/Embervault-Native.blend -P art/embervault/expor
 ```
 
 Copy the eight `foundry-*.jpg` floor/normal files from the generated maps folder into `assets/sculpture/`, then run `npm run build` and `node tests/3d-sculpture.cjs`. The physical floor maps are separate from the landmark material images in the GLB. Original fixture dimensions, footprint collisions and encounter mechanics are unchanged. The master is a mobile-oriented stylized asset pass, not a claim of final production quality.
+
+## Ember and Iron relief finish
+
+The native architecture now contains the original cast ashbird and wing relief, carved anvil tablet, tapered cart ribs, and sculpted flame memorial. forge_relief_finish.py operates on the earlier native architecture source; review_architecture.py generates consistent before and after views. See review-reliefs/ for the exact native review. The normal runtime compositor updates only foundry_arch, foundry_wall, coal_cart and ember_monolith.

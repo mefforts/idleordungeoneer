@@ -10,7 +10,7 @@ const {mobileFixture}=require('./mobile-fixture.cjs');
   const context=await runtime.browser.newContext({viewport:{width:390,height:844},hasTouch:true,isMobile:true,permissions:['clipboard-read','clipboard-write']});
   const p=await context.newPage();p.on('pageerror',e=>errors.push(e.message));
   const html=fs.readFileSync(path.resolve(__dirname,'../index.html'),'utf8').replace('resize();resetRun();refreshUI();intro();requestAnimationFrame(frame);','('+mobileFixture.toString()+')();resize();resetRun();refreshUI();intro();requestAnimationFrame(frame);');
-  await p.route(runtime.baseURL+'/**',r=>r.fulfill({contentType:'text/html; charset=utf-8',body:html}));await p.goto(runtime.baseURL);
+  runtime.serveHTML(html);await p.goto(runtime.baseURL,{timeout:120000});
   const client=await context.newCDPSession(p),touch=(type,touchPoints)=>client.send('Input.dispatchTouchEvent',{type,touchPoints});
   const state=()=>p.evaluate(()=>__deepwell.getState());
   const mining=async()=>{await p.evaluate(()=>{__mobileTest.fresh();__deepwell.enterActivity('mine');});await p.locator('#skillHold').waitFor({state:'visible'});};

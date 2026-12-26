@@ -1,0 +1,44 @@
+{
+  "emberling": {
+    "bones": 7,
+    "gaitStride": 0.26,
+    "core": 11800,
+    "far": 4720,
+    "face": 2200
+  },
+  "ash_imp": {
+    "bones": 26,
+    "gaitStride": 0.48,
+    "core": 16500,
+    "far": 6600,
+    "face": 3200
+  },
+  "slag_beetle": {
+    "bones": 25,
+    "gaitStride": 0.38,
+    "core": 13900,
+    "far": 5560,
+    "face": 1900
+  },
+  "soot_wisp": {
+    "bones": 10,
+    "gaitStride": 0.45,
+    "core": 13000,
+    "far": 5199,
+    "face": 2400
+  },
+  "furnace_hound": {
+    "bones": 20,
+    "gaitStride": 0.45,
+    "core": 16500,
+    "far": 6600,
+    "face": 2300
+  },
+  "obsidian_crawler": {
+    "bones": 41,
+    "gaitStride": 0.38,
+    "core": 16400,
+    "far": 6560,
+    "face": 1800
+  }
+}

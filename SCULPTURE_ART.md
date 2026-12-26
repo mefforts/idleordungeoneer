@@ -112,3 +112,7 @@ The native armory's original 21 animation clips and primary weapon matrices are 
 ## Ash and Remembrance
 
 Native garment clearance is solved against the real evaluated closed anatomy and armor surfaces, with three successive vector corrections per native frame. All 21 clips, protected body and weapon pose matrices, pinned garment rows, actual embroidery weights and original UVs remain. Some extreme cape/greave intersections may remain; the sampled Wayfarer cape and Oathbound scarves cleared in the standalone review, and the release repeats the full contact audit on its exact armory. Grave markers retain original footprint and all unrelated runtime Crypt modules are independently checked byte-exact by the selective native compositor.
+
+## Ember and Iron
+
+The original six Embervault enemies (emberling, ash imp, slag beetle, soot wisp, furnace hound and obsidian crawler) receive distinct hand-shaped native anatomy, original material atlas, individually articulated rigs and three animations each. A measured distance-based grounded cycle is fitted to the real feet and claws of the five non-floating species. The two LODs are independent exported mesh variants within the same catalog. The four selected Foundry architecture modules are selectively merged, with every unrelated module restored byte-exact. Cinematic framing is visual-only and restores the base simulation viewport after rendering; existing fixed camera choices are retained.

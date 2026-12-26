@@ -7,6 +7,7 @@ function fixture(){window.__onlineTest={
  await new Promise((resolve,reject)=>{const start=performance.now();function check(){if(D3_SCULPTURE_FLOORS.groveState==='ready')return resolve();if(performance.now()-start>30000)return reject(Error('Grove textures failed'));setTimeout(check,25)}check()});render();
  return {ready:['heroCombat','grove','forest','understory'].map(k=>D3_SCULPTURE_ASSETS[k].state),floor:D3_SCULPTURE_FLOORS.groveState,renderer:!!delve3D?.renderer,sculpt:delve3D?.player?.userData.sculpture,failed:!!delve3D?.sculptureFailed};},
  async crypt(){await Promise.all(['cryptCreatures','landmarks'].map(k=>d3SculptureRequest(k)));return ['cryptCreatures','landmarks'].map(k=>D3_SCULPTURE_ASSETS[k].state);},
+ async ember(){await d3SculptureRequest('emberCreatures');return D3_SCULPTURE_ASSETS.emberCreatures.state;},
  async regent(){await d3SculptureRequest('regent');return {state:D3_SCULPTURE_ASSETS.regent.state,error:D3_SCULPTURE_ASSETS.regent.error};},
  save(){data.gold=246813;data.savedAt=Date.now();__deepwell.save();return JSON.parse(localStorage.getItem('deepwell-prototype-v1')).gold;}
 };}
@@ -31,7 +32,7 @@ const server=http.createServer((req,res)=>{
   const p=await browser.newPage({viewport:{width:390,height:844},deviceScaleFactor:1,hasTouch:true});p.on('pageerror',e=>errors.push(e.message));p.on('console',m=>{if(m.type()==='error'&&/THREE|GL_INVALID|Shader Error|WebGLProgram/i.test(m.text()))errors.push(m.text());});
   await p.goto(host+'/online.html',{timeout:120000});await p.click('#introDelve');
   const initial=await p.evaluate(()=>__onlineTest.setup());assert.deepEqual(initial.ready,['ready','ready','ready','ready']);assert.equal(initial.floor,'ready');assert.ok(initial.renderer&&initial.sculpt==='hero'&&!initial.failed,JSON.stringify(initial));
-  const first=hits.slice();assert.ok(first.some(x=>x.name==='heroCombat.glb.gz'));assert.ok(first.some(x=>x.name==='shared-images.bin'));assert.ok(!first.some(x=>x.kind==='sculpture'&&/^(crypt|foundry|rift|regent|landmarks|guardians)/.test(x.name)),JSON.stringify(first.filter(x=>x.kind==='sculpture')));
+  const first=hits.slice();assert.ok(first.some(x=>x.name==='heroCombat.glb.gz'));assert.ok(first.some(x=>x.name==='shared-images.bin'));assert.ok(!first.some(x=>x.kind==='sculpture'&&/^(crypt|ember|foundry|rift|regent|landmarks|guardians)/.test(x.name)),JSON.stringify(first.filter(x=>x.kind==='sculpture')));
   assert.ok(first.every(x=>/^[a-f0-9]{64}$/.test(x.sha)));
   await p.screenshot({path:path.join(root,'test-results/online-combat.png')});
   await p.evaluate(()=>__deepwell.enterActivity('mine'));await p.waitForFunction(()=>[...document.querySelectorAll('#app img')].filter(im=>im.getClientRects().length).every(im=>im.complete&&im.naturalWidth>0),null,{timeout:30000});
@@ -39,6 +40,7 @@ const server=http.createServer((req,res)=>{
   await p.click('#codexClose');
   assert.deepEqual(await p.evaluate(()=>__onlineTest.crypt()),['ready','ready']);
   assert.ok(hits.some(x=>x.name==='cryptCreatures.glb.gz'));assert.ok(hits.filter(x=>x.name==='shared-images.bin').length===1);
+  assert.ok(!hits.some(x=>x.name==='emberCreatures.glb.gz'));assert.equal(await p.evaluate(()=>__onlineTest.ember()),'ready');assert.equal(hits.filter(x=>x.name==='emberCreatures.glb.gz').length,1);assert.equal(hits.filter(x=>x.name==='shared-images.bin').length,1);
   faults.add('regent.glb.gz');const corrupted=await p.evaluate(()=>__onlineTest.regent());assert.equal(corrupted.state,'failed');assert.match(corrupted.error,/content mismatch/);
   assert.equal(hits.filter(x=>x.name==='regent.glb.gz').length,2);
   assert.equal(await p.evaluate(()=>__onlineTest.save()),246813);
