@@ -1,0 +1,112 @@
+name: Native Moss Beetle layered elytra, limb and chitin review
+on:
+  push:
+    branches: [studio-moss-beetle-chitin]
+    paths: ['.github/workflows/moss-beetle-chitin.yml']
+permissions:
+  contents: write
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 35
+    outputs:
+      sha: ${{ steps.publish.outputs.sha }}
+      html_sha: ${{ steps.publish.outputs.html_sha }}
+    steps:
+      - uses: actions/checkout@v4
+        with: {fetch-depth: 0}
+      - uses: actions/setup-node@v4
+        with: {node-version: '22'}
+      - uses: actions/setup-python@v5
+        with: {python-version: '3.12'}
+      - name: Install native editing and runtime tools
+        run: |
+          sudo apt-get -o Acquire::Retries=2 -o Acquire::http::Timeout=25 update -qq
+          sudo apt-get -o Acquire::Retries=2 -o Acquire::http::Timeout=25 install -y blender python3-numpy
+          python -m pip install numpy Pillow
+          npm ci
+      - name: Refine original native Moss Beetle carapace and articulated anatomy
+        run: |
+          git checkout --detach 15e78ed4ca2a30cbb83f31b7d541770be0d98792
+          git checkout "$GITHUB_SHA" -- art/overgrowth/{moss_beetle_chitin.py,review_moss_beetle_chitin.py}
+          mkdir -p art/overgrowth/review-moss-beetle-chitin/{before,after}
+          blender -b art/overgrowth/native/Overgrowth-Bestiary.blend -t 4 --python-exit-code 1 -P art/overgrowth/moss_beetle_chitin.py -- /tmp/Overgrowth-Bestiary.blend | tee /tmp/beetle.log
+          test -s /tmp/Overgrowth-Bestiary.blend
+          blender -b art/overgrowth/native/Overgrowth-Bestiary.blend -t 4 --python-exit-code 1 -P art/overgrowth/review_moss_beetle_chitin.py -- art/overgrowth/review-moss-beetle-chitin/before
+          cp /tmp/Overgrowth-Bestiary.blend art/overgrowth/native/Overgrowth-Bestiary.blend
+          blender -b art/overgrowth/native/Overgrowth-Bestiary.blend -t 4 --python-exit-code 1 -P art/overgrowth/review_moss_beetle_chitin.py -- art/overgrowth/review-moss-beetle-chitin/after
+          python - <<'PY'
+          from pathlib import Path
+          import json
+          a=json.loads(next(q.split('MOSS BEETLE CHITIN AUDIT ',1)[1] for q in Path('/tmp/beetle.log').read_text().splitlines() if 'MOSS BEETLE CHITIN AUDIT ' in q))
+          assert a['otherCreaturesExact']==5 and a['bones']==24 and a['originalWeightsUVTopologyExact'] and a['originalFloorExact'] and len(a['clips'])==3
+          assert a['sculptedElytronVertices']>650 and a['originalClosedElytra']==2 and a['originalScutes']==16 and a['sculptedLimbVertices']>120
+          assert len(list(Path('art/overgrowth/review-moss-beetle-chitin/before').glob('*.jpg')))==5
+          assert len(list(Path('art/overgrowth/review-moss-beetle-chitin/after').glob('*.jpg')))==5
+          Path('art/overgrowth/review-moss-beetle-chitin/audit.json').write_text(json.dumps(a,indent=2)+'\n')
+          PY
+      - name: Export the existing native rig and exact retained creature budgets
+        run: |
+          blender -b art/overgrowth/native/Overgrowth-Bestiary.blend -t 4 --python-exit-code 1 -P art/overgrowth/export_refined_bestiary.py -- /tmp/forest.glb
+          python scripts/pack-sculpture.py --add forest /tmp/forest.glb
+          python scripts/compact-sculpture.py forest
+          python scripts/pack-sculpture-streams.py forest
+          python scripts/share-sculpture-images.py
+          python - <<'PY'
+          import json,subprocess
+          from pathlib import Path
+          a=json.loads(subprocess.check_output(['git','show','15e78ed4ca2a30cbb83f31b7d541770be0d98792:assets/sculpture/manifest.json']))
+          b=json.loads(Path('assets/sculpture/manifest.json').read_text())
+          assert a.keys()==b.keys()
+          for k in a:
+              if k!='forest':assert a[k]['restoredSha256']==b[k]['restoredSha256'],k
+          assert b['forest']['triangles']<=a['forest']['triangles']*1.002
+          assert sorted(a['forest']['clips'])==sorted(b['forest']['clips'])
+          PY
+          npm run build
+          NODE_OPTIONS=--max-old-space-size=4096 node tests/3d-sculpture.cjs
+          NODE_OPTIONS=--max-old-space-size=4096 node tests/shared-sculpture-images.cjs
+          node tests/3d-render-budget.cjs
+      - name: Stage exact original Moss Beetle native review
+        id: publish
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add art/overgrowth/{moss_beetle_chitin.py,review_moss_beetle_chitin.py} art/overgrowth/native/Overgrowth-Bestiary.blend art/overgrowth/review-moss-beetle-chitin assets/sculpture index.html online.html
+          git diff --cached --check
+          git diff --cached --stat
+          git commit -m "Original Moss Beetle native carved elytra, articulated limbs and patinated chitin"
+          sha=$(git rev-parse HEAD)
+          git push origin "$sha:refs/heads/moss-beetle-chitin-review-${{ github.run_number }}"
+          echo "sha=$sha" >> "$GITHUB_OUTPUT"
+          echo "html_sha=$(sha256sum index.html | cut -d' ' -f1)" >> "$GITHUB_OUTPUT"
+  browser:
+    needs: build
+    strategy:
+      fail-fast: false
+      matrix:
+        test: [organic-motion,3d-sculpture-browser,bestiary-inspection,adaptive-framing,auto-battle,online-build]
+    runs-on: ubuntu-latest
+    timeout-minutes: 16
+    steps:
+      - uses: actions/checkout@v4
+        with: {ref: "${{ needs.build.outputs.sha }}"}
+      - uses: actions/setup-node@v4
+        with: {node-version: '22'}
+      - run: npm ci
+      - run: npx playwright install --with-deps chromium
+      - run: |
+          echo '${{ needs.build.outputs.html_sha }}  index.html' | sha256sum -c -
+          export CHROMIUM_PATH="$(node -p "require('playwright').chromium.executablePath()")"
+          NODE_OPTIONS=--max-old-space-size=4096 node tests/${{ matrix.test }}.cjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: moss-beetle-chitin-${{ matrix.test }}
+          path: test-results/
+          if-no-files-found: ignore
+  ready:
+    needs: [build,browser]
+    runs-on: ubuntu-latest
+    steps:
+      - run: echo "Exact original Moss Beetle review candidate ${{ needs.build.outputs.sha }}"
