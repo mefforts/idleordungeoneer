@@ -20,9 +20,9 @@ def riftling():
  skin=loft('continuous midnight star-bud body',[(.25,0,.01,.025,.025),(.32,0,0,.12,.10),(.46,0,.015,.235,.18),(.61,0,.005,.30,.245),(.77,0,.015,.315,.254),(.91,0,.04,.25,.205),(1.01,.01,.068,.13,.11),(1.04,.018,.08,.016,.022)],
   SKIN(),NIGHT,lambda p,t:mixbone('body','head',smooth((p[2]-.52)/.29)),n=52,m=62,sculpt=sc,relief=.017,paint=lambda p,a,t,g:shaded(p,a,t,g,'#202843','#5e7294'))
  face=[(-.224,-.160,.807),(-.181,-.206,.887),(-.10,-.239,.914),(0,-.248,.879),(.102,-.241,.914),(.185,-.206,.874),(.231,-.157,.799),(.208,-.191,.672),(.13,-.233,.586),(0,-.252,.566),(-.133,-.234,.598),(-.218,-.188,.677)]
- mask=fitted_mask('seated original moonstone star-bud mask',skin,face,'head',base='#7891aa',edge='#b8c9cf',depth=.020,mat=PORCELAIN())
+ mask=fitted_mask('seated original moonstone star-bud mask',skin,face,'head',base='#8a7289',edge='#c9b4b1',depth=.020,mat=PORCELAIN())
  for s,k in [(-1,'L'),(1,'R')]:
-  eye('bright star-bud '+k,(s*.108,-.265,.756),.068,.046,'head',s*.12,TEAL,skin=mask)
+  eye('bright star-bud '+k,(s*.108,-.265,.756),.068,.046,'head',s*.12,'#e4b58b',skin=mask,iris_width=.68)
   face_curve('quiet curved eyebrow '+k,mask,[(s*.049,-.265,.833),(s*.114,-.251,.850),(s*.172,-.231,.832)],.006,'head','#39475e',INK())
   a=(s*.215,.005,.57);b=(s*.31,-.035,.43);c=(s*.37,-.075,.39)
   path('bent small floating forearm '+k,[a,(s*.285,.015,.51),b,c],[.075,.064,.049,.022],[.060,.049,.043,.019],SKIN(),SLATE,'arm'+k,steps=28,n=17,relief=.035)
@@ -30,6 +30,8 @@ def riftling():
    path('tiny articulated finger '+k+str(j),[(s*(.34+j*.02),-.074,.41),(s*(.38+j*.015),-.11,.38),(s*(.393+j*.014),-.095,.35)],[.020,.017,.002],[.017,.013,.002],SKIN(),'#7083a6','arm'+k,steps=14,n=10)
   path('compact floating foot '+k,[(s*.105,.01,.33),(s*.14,-.012,.26),(s*.20,-.055,.22),(s*.225,-.078,.235)],[.055,.063,.057,.012],[.043,.046,.039,.008],SKIN(),SLATE,'foot'+k,steps=22,n=18)
   shard('small mineral foot tip '+k,(s*.178,-.035,.252),(s*.245,-.111,.214),.025,.021,'foot'+k,TEAL,seed=4+(s>0))
+ for s,k in [(-1,'L'),(1,'R')]:
+  face_curve('tiny star-fault cheek '+k,mask,[(s*.162,-.24,.706),(s*.147,-.26,.689),(s*.172,-.24,.67)],.0045,'head','#835c87',PORCELAIN(),raise_by=.004)
  mouth=[(-.065,-.261,.643),(-.038,-.279,.626),(0,-.282,.621),(.039,-.278,.628),(.064,-.260,.644)]
  face_curve('small curved dark mouth',mask,mouth,.008,'head','#17263b',INK())
  for i,(a,b,w,d,h) in enumerate(crest):
@@ -100,9 +102,13 @@ def jelly():
    strip('delicate weighted bell veil '+str(j),[q,r,s,tail],[.054,.046,.028,.003],funcs,base='#444870',highlight=TEAL,twist=[.2,-.5,.7,1.4])
  # An alert, gentle face is seated into the front of the real mantle.
  face=[(-.20,-.34,.935),(-.12,-.38,1.003),(0,-.397,1.019),(.12,-.38,1.003),(.20,-.34,.935),(.194,-.37,.79),(.10,-.41,.746),(0,-.418,.733),(-.10,-.41,.746),(-.194,-.37,.79)]
- mask=fitted_mask('seated soft bell facial membrane',skin,face,'bell',base='#7396af',edge='#9dbcc5',depth=.010,mat=MEMBRANE())
- for s,k in [(-1,'L'),(1,'R')]:eye('astral jelly '+k,(s*.105,-.416,.897),.066,.047,'bell',s*.06,'#91c6bd',skin=mask)
- face_curve('small jelly mouth',mask,[(-.045,-.433,.803),(0,-.442,.790),(.045,-.433,.803)],.007,'bell','#273453',INK())
+ mask=skin # Jelly has no porcelain face plate: optics and expression follow living mantle.
+ for s,k in [(-1,'L'),(1,'R')]:eye('astral jelly '+k,(s*.113,-.416,.897),.058,.043,'bell',s*.10,'#eac7a2',skin=mask,sclera_colors=('#a2c6c3','#648c9e'),iris_width=.66)
+ face_curve('small jelly mouth',mask,[(-.034,-.433,.803),(0,-.442,.795),(.034,-.433,.803)],.006,'bell','#273453',INK())
+ for s,k in [(-1,'L'),(1,'R')]:
+  for j in range(3):
+   x=s*(.165+.024*j);z=.835-.013*j
+   face_curve('small bioluminescent mantle freckle '+k+str(j),skin,[(x-.007,-.43,z),(x+.007,-.43,z+.006)],.0045,'bell','#a2d8c8',LUMEN(),raise_by=.005)
  def idle(i,t):
   a=t*2*pi;pose(rig,'body',(.024*sin(a),0,.034*cos(a)),location=(0,0,.038*sin(a)));pose(rig,'bell',(.026*cos(a),0,0),scale=(1+.025*sin(a),1+.025*sin(a),1-.028*sin(a)))
   for j in range(8):
@@ -125,9 +131,10 @@ def wisp():
  skin=loft('shaped wisplike obsidian lumen',[(.31,0,.03,.015,.016),(.39,0,.02,.11,.085),(.53,0,.025,.23,.176),(.72,0,.02,.28,.205),(.89,.01,.04,.247,.19),(1.02,.025,.055,.139,.11),(1.08,.04,.06,.02,.023)],
   SKIN(),NIGHT,'body',n=48,m=44,relief=.018,paint=lambda p,a,t,g:shaded(p,a,t,g,'#24263e','#4a6884'))
  face=[(-.204,-.15,.865),(-.13,-.192,.969),(0,-.21,.997),(.12,-.194,.978),(.203,-.15,.871),(.19,-.195,.705),(.11,-.22,.598),(0,-.233,.56),(-.11,-.22,.598),(-.19,-.195,.705)]
- mask=fitted_mask('seated fractured ivory compass mask',skin,face,'mask',base='#708da5',edge='#baccd1',depth=.019,mat=PORCELAIN())
+ mask=fitted_mask('seated fractured ivory compass mask',skin,face,'mask',base='#8a8589',edge='#b1bab5',depth=.027,mat=PORCELAIN())
+ face_curve('asymmetric fractured moonstone forehead',mask,[(-.065,-.25,.974),(-.024,-.25,.932),(-.058,-.25,.899),(.003,-.25,.864)],.005,'mask','#5b526e',CHITIN(),raise_by=.005)
  for s,k in [(-1,'L'),(1,'R')]:
-  eye('compass spirit '+k,(s*.095,-.239,.804),.063,.034,'mask',s*.23,VIO,skin=mask,predatory=True)
+  eye('compass spirit '+k,(s*.095,-.239,.804),.063,.034,'mask',s*.23,'#ac87d2',skin=mask,predatory=True,sclera_colors=('#a1a5b4','#656b9d'))
   face_curve('mask etched cheek '+k,mask,[(s*.15,-.222,.729),(s*.108,-.250,.701),(s*.137,-.220,.658)],.005,'mask',VIO,CHITIN())
  face_curve('tiny spirit mouth',mask,[(-.045,-.248,.660),(0,-.258,.660),(.045,-.248,.660)],.006,'mask','#182c3e',INK())
  strip('curled trailing star-silk ribbon',[(0,.01,.43),(-.035,.01,.34),(.08,.02,.21),(.19,.08,.10),(.27,.17,.18)],[.13,.115,.072,.038,.003],lambda p,t:mixbone('ribbonA','ribbonB',smooth((t-.35)/.43)),base='#232c50',highlight=VIO,twist=[.1,-.4,.7,1.6,2.1])
