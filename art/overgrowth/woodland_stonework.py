@@ -70,23 +70,31 @@ def relief(root,t,name,cx,cz,w,h,kind,up=False):
      nose=.56*g(u,.0,.16)*g(v,.02,.31)+.31*g(u,0,.22)*g(v,-.24,.10)
      mouth=.24*g(u,0,.34)*g(v,-.43,.06)
      crown=.22*abs(cos(a*5))**4*g(r,.75,.14)*g(v,.51,.52)
-     d=.012+.029*(1-r*r)+.024*(forehead+brow+cheek+nose+crown)-.020*lid-.017*mouth
-     dark=.33*lid+.25*mouth+.15*g(r,.92,.075);tint=mix('#9a9e82','#bdd0ae',.55*g(v,.39,.55)+.15*cheek)
+     d=.011+.037*(1-r*r)+.047*(forehead+brow+cheek+nose+crown)-.025*lid-.022*mouth
+     dark=.67*lid+.62*mouth+.35*g(r,.92,.075)+.18*g(u,.19,.09)*g(v,-.14,.23);tint=mix('#525e50','#899b77',.48*g(v,.39,.55)+.24*cheek+.18*nose)
     elif kind=='rosette':
      petal=abs(cos(a*4))**6;ridge=.60*petal*g(r,.62,.34)+.35*g(r,.25,.15)
      cut=g(r,.68,.12)*(1-petal)
-     d=.006+.030*(1-r*r)+.020*ridge-.017*cut
-     dark=.28*cut+.20*g(r,.92,.07);tint=mix('#999c84','#bfc3a0',.28+.32*petal)
+     d=.007+.035*(1-r*r)+.029*ridge-.021*cut
+     dark=.56*cut+.36*g(r,.92,.07);tint=mix('#586149','#9ba47c',.22+.48*petal)
     else:
      # Original broad opposing woodland leaf/pinion incisions, using
      # raised stem and wing veins that actually follow the stone.
      stem=g(u,.16*sin(v*2.5),.11)
      vein=g(abs(u),.33+.23*sin((v+.45)*4.2),.085)*g(v,.05,.72)
      central=g(u,0,.44)*g(v,.20,.65)
-     d=.006+.021*central+.018*stem+.010*vein-.009*g(r,.88,.09)
-     dark=.11*(1-central)+.23*g(r,.91,.065);tint=mix('#8c967d','#b3c09e',.31+.39*stem+.15*vein)
-    V.append(tuple(P+no*(-.005 if back else max(.001,d))))
-    color=grade(tint,(.65 if back else .91+.16*(1-r)-dark+.035*sin(a*5+r*12)))
+     d=.009+.031*central+.026*stem+.019*vein-.011*g(r,.88,.09)
+     dark=.28*(1-central)+.45*g(r,.91,.065);tint=mix('#505c49','#8e9e70',.18+.50*stem+.22*vein)
+    if not back:
+     # Average the coarse fractured stone field under the carving, while never
+     # placing the sculpted front behind the original surface. The solid back
+     # retains its own exact BVH seating.
+     delta=.024*(1-.55*r)
+     taps=[point(t,cx+w*u+dx,cz+h*v+dz,up) for dx,dz in ((delta,0),(-delta,0),(0,delta),(0,-delta))]
+     baseOffset=max(-.006,min(.012,sum((q-P).dot(no) for q in taps)*.25))*(1-r)**2
+     d+=baseOffset
+    V.append(tuple(P+no*(-.007 if back else max(.002,d))))
+    color=grade(tint,(.58 if back else max(.22,.79+.30*(1-r)-dark+.045*sin(a*5+r*12))))
     C.append(color);UV.append((.5+u*.48,.5+v*.48))
  S=(R+1)*N
  for back in (False,True):
@@ -121,7 +129,7 @@ def chisel(root,names,mode):
    # maintained by unaffected back and extreme side points.
    if mode=='plinth':v.co.z-=min(.009,h.z*.16)*top*edge*spall
    if layer:
-    old=v[layer];stain=.30*front*(crack+.48*branch)+.13*spall
+    old=v[layer];stain=.49*front*(crack+.52*branch)+.19*spall+.16*(.5+.5*sin(x*2.3+z*3.1+j))
     v[layer]=tuple(max(0,min(1,old[i]*(1-stain))) for i in range(3))+(old[3],)
   bmesh.ops.recalc_face_normals(bm,faces=list(bm.faces));bm.to_mesh(me);bm.free();me.update();count+=1
  return count
