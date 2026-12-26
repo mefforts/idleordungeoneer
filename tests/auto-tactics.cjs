@@ -16,7 +16,7 @@ function themedFields(e,age){return e.fields(age);}
 function themedProjectileShapes(e,age){return e.projectiles?.(age)||[];}
 `;
 vm.runInContext(prelude,env);
-for(const file of ['player-hitbox','auto-battle'])vm.runInContext(fs.readFileSync('src/'+file+'.js','utf8'),env);
+for(const file of ['player-hitbox','delve-vows','auto-battle'])vm.runInContext(fs.readFileSync('src/'+file+'.js','utf8'),env);
 const output=vm.runInContext(`
  const zero={x:0,y:0},empty=()=>Array.from({length:9},()=>[]),profile=AUTO_BATTLE_PROFILES.balanced,point=(x,y,range=3)=>({x,y,range,interaction:true});
  function plan(extra={}){return autoBattlePlan({start:zero,speed:175,goal:point(180,0),previous:null,fields:empty(),bodyRisk:()=>0,collide:()=>{},canDash:true,profile,...extra});}
