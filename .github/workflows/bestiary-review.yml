@@ -1,0 +1,32 @@
+name: Native bestiary gallery review
+on:
+  push:
+    branches: [experiment-bestiary-inspection]
+    paths: ['.github/workflows/bestiary-review.yml','src/combat-sculpture.js','src/codex.js','tests/bestiary-inspection.cjs']
+permissions:
+  contents: write
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    timeout-minutes: 22
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: {node-version: '22'}
+      - run: npm ci
+      - run: npm run build
+      - run: npx playwright install --with-deps chromium
+      - name: Render actual mobile bestiary models
+        run: |
+          export CHROMIUM_PATH="$(node -p "require('playwright').chromium.executablePath()")"
+          NODE_OPTIONS=--max-old-space-size=4096 node tests/bestiary-inspection.cjs
+      - name: Publish actual reviewed model shots
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          mkdir -p art/studio-bestiary-review
+          cp test-results/bestiary-*.png art/studio-bestiary-review/
+          git add art/studio-bestiary-review/*.png
+          git diff --cached --check
+          git commit -m "Actual native bestiary inspection review"
+          git push origin HEAD:refs/heads/bestiary-inspection-review-${{ github.run_number }}
