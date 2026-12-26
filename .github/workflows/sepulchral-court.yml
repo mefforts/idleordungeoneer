@@ -1,0 +1,60 @@
+name: Sepulchral Court release validation
+on:
+  push:
+    branches: [release-transport-12-11]
+    paths: [release-transport/READY]
+permissions:
+  contents: write
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+        with: {fetch-depth: 0}
+      - name: Restore reviewed source changes
+        run: |
+          cat release-transport/part-* > /tmp/reviewed.tar.zst
+          echo '72620250e3b2c9a696dbdb18fee0f0091d207ea49093ff12300096f3a19272bd  /tmp/reviewed.tar.zst' | sha256sum -c -
+          cp release-transport/commit.raw /tmp/commit.raw
+          cp release-transport/apply-index.py /tmp/apply-index.py
+          git checkout --detach 73bebf7023bf6243d70a2587333dba40c90bc7ab
+          zstd -q -d -c /tmp/reviewed.tar.zst | tar -xf -
+          python3 /tmp/apply-index.py
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm ci
+      - name: Rebuild byte-identical candidate and verify package
+        run: |
+          npm run build
+          python3 scripts/package-release.py
+          echo '1a74032f34180450cb0f53df170a2de6bdde3f2a5b02fb2f212c79267a3acae9  index.html' | sha256sum -c -
+          echo '20ee50cb1a45741fcb93ef8857eca3632145dacaec6e346801a80c3d51bbf10f  downloads/Idle_or_Dungeoneer_Latest.zip' | sha256sum -c -
+          unzip -t downloads/Idle_or_Dungeoneer_Latest.zip
+          git add -A
+          test "$(git write-tree)" = "e3804d86dacbfb5d4cb754dbc6ac3d36686eb9de"
+          test "$(git hash-object -t commit -w /tmp/commit.raw)" = "ad6afa751b982eeebc7f1a4ab59f8a4d031f6af9"
+          git checkout --detach ad6afa751b982eeebc7f1a4ab59f8a4d031f6af9
+          test "$(git rev-parse HEAD^)" = "73bebf7023bf6243d70a2587333dba40c90bc7ab"
+      - run: npx playwright install --with-deps chromium
+      - name: Validate exact asset and browser build
+        run: |
+          export CHROMIUM_PATH="$(node -p "require('playwright').chromium.executablePath()")"
+          node tests/3d-sculpture.cjs
+          node tests/3d-models.cjs
+          node tests/3d-render-budget.cjs
+          node tests/3d-terrain.cjs
+          npm run check:balance
+          node tests/3d-sculpture-browser.cjs
+          node tests/3d-wardrobe.cjs
+          node tests/auto-battle.cjs
+          node tests/environments.cjs
+      - name: Promote only a passing reviewed commit
+        run: git push origin "ad6afa751b982eeebc7f1a4ab59f8a4d031f6af9:refs/heads/release-ready-12-11"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: sepulchral-court-browser-review
+          path: test-results/blackglass-*.png
+          if-no-files-found: ignore
