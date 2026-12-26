@@ -1,0 +1,66 @@
+name: Real skinned weapon occlusion-aware equipment portrait review
+on:
+  push:
+    branches: [studio-inspection-orbit]
+    paths: ['.github/workflows/inspection-orbit.yml']
+permissions:
+  contents: write
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with: {fetch-depth: 0}
+      - uses: actions/setup-node@v4
+        with: {node-version: '22'}
+      - uses: actions/setup-python@v5
+        with: {python-version: '3.12'}
+      - run: |
+          git checkout --detach 161f59a39b0d2adaca1d97f3254645221796d730
+          cp index.html /tmp/before-orbit.html
+          git checkout "$GITHUB_SHA" -- src/combat-sculpture.js tests/inspection-orbit.cjs
+          npm ci
+          npm run build
+          npx playwright install --with-deps chromium
+          python -m pip install Pillow
+      - name: Compare real skinned weapon occlusion before and after
+        run: |
+          export CHROMIUM_PATH="$(node -p "require('playwright').chromium.executablePath()")"
+          export NODE_OPTIONS=--max-old-space-size=4096
+          mkdir -p test-results/orbit
+          ORBIT_REVIEW_HTML=/tmp/before-orbit.html ORBIT_REVIEW_VARIANT=before ORBIT_REVIEW_DIR=test-results/orbit node tests/inspection-orbit.cjs
+          ORBIT_REVIEW_VARIANT=after ORBIT_REVIEW_DIR=test-results/orbit node tests/inspection-orbit.cjs
+          python - <<'PY'
+          import json,re
+          from pathlib import Path
+          from PIL import Image
+          out=Path('art/review-mobile/inspection-orbit');out.mkdir(parents=True,exist_ok=True)
+          root=Path('test-results/orbit')
+          a=json.loads((root/'before-orbits.json').read_text());b=json.loads((root/'after-orbits.json').read_text())
+          for k in a:
+              assert a[k]['geometry']==b[k]['geometry'] and a[k]['kit']==b[k]['kit']
+              assert a[k]['mats']==b[k]['mats'],k
+              q=b[k]['orbit'];assert q['blocked']<=q['baseline'],k
+          assert any(q['orbit']['blocked']<q['orbit']['baseline'] for q in b.values())
+          for p in root.glob('*.png'):Image.open(p).convert('RGB').save(out/(p.stem+'.jpg'),quality=90,optimize=True)
+          for p in root.glob('*.json'):(out/p.name).write_bytes(p.read_bytes())
+          assert len(list(out.glob('*.jpg')))==12
+          PY
+      - name: Validate retained active combat wardrobe and actor shader
+        run: |
+          export CHROMIUM_PATH="$(node -p "require('playwright').chromium.executablePath()")"
+          export NODE_OPTIONS=--max-old-space-size=4096
+          node tests/3d-sculpture-browser.cjs
+          node tests/3d-wardrobe.cjs
+      - name: Stage reviewed actual source and mobile comparison
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add src/combat-sculpture.js tests/inspection-orbit.cjs art/review-mobile/inspection-orbit index.html online.html
+          git diff --cached --check
+          git commit -m "Actual posed weapon geometry selects a face-visible initial equipment bearing"
+          git push origin HEAD:refs/heads/inspection-orbit-review-${{ github.run_number }}
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: {name: inspection-orbit-comparison,path: test-results/}
