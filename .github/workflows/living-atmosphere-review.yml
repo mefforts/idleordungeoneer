@@ -1,0 +1,30 @@
+name: Living atmosphere renderer review
+on:
+  push:
+    branches: [experiment-living-atmosphere]
+    paths: ['.github/workflows/living-atmosphere-review.yml']
+permissions:
+  contents: read
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    timeout-minutes: 18
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: {node-version: '22'}
+      - run: npm ci
+      - run: npm run build
+      - run: node tests/living-atmosphere.cjs
+      - run: npm run check:balance
+      - run: npx playwright install --with-deps chromium
+      - name: Real WebGL rendering in every authored biome
+        run: |
+          export CHROMIUM_PATH="$(node -p "require('playwright').chromium.executablePath()")"
+          NODE_OPTIONS=--max-old-space-size=4096 node tests/3d-sculpture-browser.cjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: living-atmosphere-screens
+          path: test-results/*.png
+          if-no-files-found: ignore
