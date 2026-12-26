@@ -1,0 +1,37 @@
+name: Current actual combat visual audit
+on:
+  push:
+    branches: [studio-combat-visual-audit]
+    paths: ['.github/workflows/visual-audit.yml']
+permissions:
+  contents: write
+jobs:
+  review:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: {node-version: '22'}
+      - run: npm ci
+      - run: npx playwright install --with-deps chromium
+      - run: |
+          export CHROMIUM_PATH="$(node -p "require('playwright').chromium.executablePath()")"
+          NODE_OPTIONS=--max-old-space-size=4096 node tests/3d-sculpture-browser.cjs
+      - run: |
+          python -m pip install Pillow
+          mkdir -p art/studio-combat-audit
+          python - <<'PY'
+          from PIL import Image
+          from pathlib import Path
+          names=['blackglass-adventurer','blackglass-overgrowth','blackglass-guardians','blackglass-sepulchral-bestiary','blackglass-crypt','blackglass-embervault-depth-2','blackglass-firmament-depth-2','blackglass-approach-0-2','blackglass-approach-1-2','blackglass-approach-2-2','blackglass-approach-3-2','blackglass-inspection']
+          for n in names:
+              p=Path('test-results')/(n+'.png')
+              assert p.exists(),p
+              im=Image.open(p).convert('RGB');im.thumbnail((450,850));im.save(Path('art/studio-combat-audit')/(n+'.jpg'),quality=85)
+          PY
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add art/studio-combat-audit
+          git commit -m "Actual current mobile combat and visual inspection"
+          git push origin HEAD:refs/heads/combat-audit-review-1
