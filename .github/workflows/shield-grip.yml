@@ -1,7 +1,7 @@
-name: Native shield handle and weighted forearm brace review
+name: Native fitted shield wrist retention review
 on:
   push:
-    branches: [studio-shield-grip]
+    branches: [studio-shield-wrist]
     paths: ['.github/workflows/shield-grip.yml']
 permissions:
   contents: write
@@ -23,4 +23,4 @@ jobs:
           git add art/studio-shield-grip/*.jpg
           git diff --cached --check
           git commit -m "Native shield handle, actual fist contact and posed review"
-          git push origin HEAD:refs/heads/shield-grip-review-3
+          git push origin HEAD:refs/heads/shield-wrist-review-1
