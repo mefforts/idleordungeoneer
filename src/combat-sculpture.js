@@ -1,7 +1,7 @@
 /* Blackglass: original rigged, textured sculpture assets. This layer never writes
    simulation coordinates or stats. Classic models remain available while loading,
    for older devices, and for the full selection of classic appearance shapes. */
-const D3_SCULPTURE_ASSETS={hero:{state:'idle'},regent:{state:'idle'},landmarks:{state:'idle'},forest:{state:'idle'},grove:{state:'idle'},guardians:{state:'idle'},understory:{state:'idle'}};
+const D3_SCULPTURE_ASSETS={hero:{state:'idle'},heroCombat:{state:'idle'},regent:{state:'idle'},landmarks:{state:'idle'},forest:{state:'idle'},grove:{state:'idle'},guardians:{state:'idle'},understory:{state:'idle'}};
 const D3_SCULPTURE_WARDROBES=['wayfarer','oathbound','riftwarden'];
 const D3_SCULPTURE_LANDMARKS={0:{0:'ancient_oak',1:'weathered_shrine',2:'standing_stone',3:'moss_boulder',4:'twisted_oak',5:'hollow_stump',6:'fallen_log',7:'rooted_menhir',8:'woodland_ferns',9:'toadstool_colony',10:'root_tangle',11:'moss_plinth'},2:{1:'arch',2:'column',3:'ruin',4:'tomb',7:'tomb',9:'brazier',11:'brazier'},3:{7:'rime'}};
 let d3SculpturePayload=null;
@@ -52,16 +52,23 @@ function d3SculptureTint(material,chosen,base,strength=.75){
 }
 // A restrained stylized contour catches light on dark armor and creature silhouettes.
 // Retain painted vertex colours, PBR normals/metal and physical shadows beneath it.
-function d3SculptureActorLight(mat){
+function d3SculptureActorLight(mat,combat=true){
  if(!mat?.isMeshStandardMaterial||mat.userData.actorLighting)return;
- mat.userData.actorLighting=true;mat.envMapIntensity=1.35;
+ mat.userData.actorLighting=true;mat.envMapIntensity=combat?1.65:1.48;
  mat.onBeforeCompile=shader=>{
-  shader.fragmentShader=shader.fragmentShader.replace('#include <opaque_fragment>', '#include <opaque_fragment>\nvec3 contourN=normalize(normal);float contourEdge=pow(1.0-clamp(dot(contourN,normalize(vViewPosition)),0.0,1.0),2.25);float contourKey=smoothstep(-.65,.8,contourN.x+contourN.y*.75);gl_FragColor.rgb+=contourEdge*mix(vec3(.035,.069,.092),vec3(.13,.105,.060),contourKey);');
+  shader.fragmentShader=shader.fragmentShader.replace('#include <opaque_fragment>', `#include <opaque_fragment>
+vec3 contourN=normalize(normal);float contourEdge=pow(1.0-clamp(dot(contourN,normalize(vViewPosition)),0.0,1.0),2.05);
+float contourKey=smoothstep(-.65,.8,contourN.x+contourN.y*.75);
+float value=dot(gl_FragColor.rgb,vec3(.2126,.7152,.0722));
+float bounce=1.0-smoothstep(.018,.21,value);
+gl_FragColor.rgb+=diffuseColor.rgb*bounce*${combat?'.29':'.16'};
+gl_FragColor.rgb+=contourEdge*mix(vec3(.040,.074,.105),vec3(.14,.111,.067),contourKey)*${combat?'1.35':'0.82'};
+`);
  };
- mat.customProgramCacheKey=()=> 'blackglass-actor-contour-v1';mat.needsUpdate=true;
+ mat.customProgramCacheKey=()=> 'blackglass-actor-contour-v2:'+combat;mat.needsUpdate=true;
 }
-function d3SculptureHero(spec){
- const root=d3SculptureActor('hero'),u=root.userData,look=spec.look;
+function d3SculptureHero(spec,combat=false){
+ const root=d3SculptureActor(combat?'heroCombat':'hero'),u=root.userData,look=spec.look;
  const tier=Number(spec.kit.split('_')[1])||1,kit=D3_SCULPTURE_WARDROBES[tier-1],palette=D3_KITS[spec.kit];
  const discipline=spec.kit.split('_')[0],slotKit=slot=>{
   if(discipline==='melee'&&tier===1&&/^(chest|headgear|shoulders)/.test(slot))return 'oathbound';
@@ -96,7 +103,7 @@ function d3SculptureHero(spec){
      else if(leather)d3SculptureTint(mat,palette?palette[5]:look.bootsColor,'#93704f',.6);
      else if(metal&&palette)d3SculptureTint(mat,palette[0],'#819292',.58);
     }
-    d3SculptureActorLight(mat);mat.color.multiplyScalar(1.10);
+    d3SculptureActorLight(mat,combat);mat.color.multiplyScalar(combat?1.20:1.10);
     if(set==='weapons')mat.userData.sculptureRest=mat.color.toArray();
    }
    m.material=mat;
@@ -124,17 +131,17 @@ function d3CloneSculpture(source){
  return rig;
 }
 function d3SculptureActor(key){
- const a=D3_SCULPTURE_ASSETS[key],root=new THREE.Group(),hero=key==='hero';
+ const a=D3_SCULPTURE_ASSETS[key],root=new THREE.Group(),hero=key==='hero'||key==='heroCombat';
  d3Shadow(root,hero?58:90,hero?40:68);
  const body=d3Body(root),rig=d3CloneSculpture(a.gltf.scene);
  body.add(rig);rig.scale.setScalar(hero?42:43);
- if(hero)root.scale.setScalar(1.17);
+ if(hero)root.scale.set(1.17,key==='heroCombat'?1.29:1.17,1.17);
  const mixer=new THREE.AnimationMixer(rig),clips=new Map();
  for(const c of a.gltf.animations){const label=c.name.split(' • ')[1];if(label)clips.set(label,mixer.clipAction(c));}
  // Per-frame skinned bounding boxes are not needed: the simulation already
  // culls the actor group using world coordinates. Avoid clipping animated cloth.
  const shadowMeshes=[];rig.traverse(o=>{if(o.isSkinnedMesh)o.frustumCulled=false;if(o.isMesh){shadowMeshes.push(o);o.receiveShadow=true;if(!hero)d3SculptureActorLight(o.material);}});
- root.userData={sculpture:key,body,rig,mixer,clips,action:null,animation:'',height:hero?78:98,large:!hero,shadowMeshes};
+ root.userData={sculpture:hero?'hero':key,geometryTier:key==='heroCombat'?'combat':hero?'inspection':'native',body,rig,mixer,clips,action:null,animation:'',height:hero?78:98,large:!hero,shadowMeshes};
  return root;
 }
 function d3SculptureForest(e){
@@ -196,10 +203,39 @@ function d3SculptureEquip(root,weapon,tier=1){
 }
 function d3SculpturePose(root,name,phase,loop=true){
  const u=root.userData,action=u.clips.get(name)||u.clips.values().next().value;if(!action)return;
+ // Explicit pose sampling (tests, pause and reduced motion) always snaps to
+ // the requested deterministic frame and releases any visual transition.
+ if(u.motionWeights){for(const a of u.motionWeights.keys())if(a!==action)a.stop();u.motionWeights=null;u.motionBlend=null;}
  if(u.action!==action){u.action?.stop();u.action=action;u.animation=name;action.reset().play();action.paused=true;}
+ action.setEffectiveWeight(1);
  const duration=action.getClip().duration;
  action.time=loop?((phase%duration)+duration)%duration:Math.max(0,Math.min(.999,phase))*duration;
  u.mixer.update(0);
+}
+function d3SculptureMotion(root,name,phase,loop,t,transition=.14){
+ const u=root.userData,action=u.clips.get(name)||u.clips.values().next().value;if(!action)return;
+ // The simulation's clock drives pose selection; blending merely interpolates
+ // the actual skinned joints/cloth between sampled actions. Damage, contact
+ // time, projectiles and input never wait on this presentation transition.
+ if(!u.action||!Number.isFinite(t)||t<(u.motionTime??-Infinity)){
+  d3SculpturePose(root,name,phase,loop);u.motionTime=t;return;
+ }
+ if(!u.motionWeights)u.motionWeights=new Map([[u.action,1]]);
+ if(u.action!==action){
+  const weights=new Map(u.motionWeights);
+  if(!weights.has(action)){action.reset().play();action.paused=true;action.setEffectiveWeight(0);}
+  u.motionBlend={weights,start:t,duration:Math.max(.025,transition)};
+  u.action=action;u.animation=name;
+ }
+ const duration=action.getClip().duration;
+ action.time=loop?((phase%duration)+duration)%duration:Math.max(0,Math.min(.999,phase))*duration;
+ if(u.motionBlend){
+  const b=u.motionBlend,a=Math.max(0,Math.min(1,(t-b.start)/b.duration)),f=a*a*(3-2*a),weights=new Map();
+  for(const [old,w] of b.weights)if(old!==action){const x=w*(1-f);if(x>.0001){old.setEffectiveWeight(x);weights.set(old,x);}else old.stop();}
+  const next=(b.weights.get(action)||0)*(1-f)+f;action.setEffectiveWeight(next);weights.set(action,next);
+  u.motionWeights=weights;if(a===1)u.motionBlend=null;
+ }
+ u.motionTime=t;u.mixer.update(0);
 }
 const D3_HERO_WEAPON_CLIPS={
  bow:['bow stance','bow advance','bow draw'],staff:['staff stance','staff advance','staff cast'],
@@ -229,12 +265,16 @@ function d3SculpturePosition(g,e,isPlayer){
   d3SculptureEquip(g,data.weaponType,typeof weaponArtTier==='function'?weaponArtTier():1);
   const move=Math.hypot(e.vx||0,e.vy||0)>.08,aim=e.aimTarget?e.aimAngle:move?Math.atan2(e.vy,e.vx):e.facing<0?Math.PI:0;
   body.rotation.y=Math.atan2(Math.cos(aim),Math.sin(aim));
-  if(still)d3SculpturePose(g,d3HeroMotion(g,data.weaponType,0),0);
-  else if(e.hp<=0||game.status==='dead')d3SculpturePose(g,'collapse',.99,false);
-  else if(e.dashTime>0)d3SculpturePose(g,'sidestep',t*1.8);
-  else if(e.attackPose>0)d3SculpturePose(g,d3HeroMotion(g,data.weaponType,2),1-clamp(e.attackPose/.38,0,1),false);
-  else if(move)d3SculpturePose(g,d3HeroMotion(g,data.weaponType,1),t*1.25);
-  else d3SculpturePose(g,d3HeroMotion(g,data.weaponType,0),t);
+  const pose=(name,phase,loop=true,duration=.14)=>{
+   if(still||game.menuPaused||game.manualPaused||game.status!=='running')d3SculpturePose(g,name,phase,loop);
+   else d3SculptureMotion(g,name,phase,loop,t,duration);
+  };
+  if(still)pose(d3HeroMotion(g,data.weaponType,0),0);
+  else if(e.hp<=0||game.status==='dead')pose('collapse',.99,false,.08);
+  else if(e.dashTime>0)pose('sidestep',t*1.8,true,.075);
+  else if(e.attackPose>0)pose(d3HeroMotion(g,data.weaponType,2),1-clamp(e.attackPose/.38,0,1),false,.075);
+  else if(move)pose(d3HeroMotion(g,data.weaponType,1),t*1.25,true,.14);
+  else pose(d3HeroMotion(g,data.weaponType,0),t,true,.16);
   const effort=still?0:Math.max(e.attackPose>0?.85:0,e.dashTime>0?.55:0),wince=still?0:Math.min(.55,(e.invuln||0)*.9);
   d3FacePose(g,t,effort,wince,still,e.hp<=0||game.status==='dead');
   g.visible=!(e.invuln>0&&!still&&!game.menuPaused&&Math.sin(t*38)>0);
@@ -293,12 +333,13 @@ function d3SculptureScenery(kind,o){
  const shadowMeshes=[],near=[],far=[];detail.traverse(o=>{if(o.isMesh){o.receiveShadow=true;shadowMeshes.push(o);}const lod=o.userData.sculpture_lod;if(lod==='near')near.push(o);else if(lod==='far'){far.push(o);o.visible=false;}});root.add(detail);d3Shadow(root,91,63);root.userData={...meta,sculptureLandmark:name,shadowMeshes,near,far,lod:'near'};root.rotation.copy(legacy.rotation);root.scale.copy(legacy.scale);d3LandmarkPool(root,kind,o.index);return root;
 }
 const D3_UNDERSTORY=['fern_patch','fungal_patch','mossy_shards','exposed_roots','fallen_bark','ruined_fragment'];
-const D3_UNDERSTORY_SIZES=[[43,17,38],[26,15,22],[26,8,17],[41,8,29],[36,7,18],[30,8,22]];
+const D3_UNDERSTORY_SIZES=[[53,23,45],[30,19,26],[26,8,17],[41,8,29],[36,7,18],[30,8,22]];
 function d3SculptureUnderstory(variant){
  const name=D3_UNDERSTORY[variant],mod=D3_SCULPTURE_ASSETS.understory.modules?.get(name);if(!mod)return null;
  const root=new THREE.Group(),detail=mod.object.clone(true),[w,h,d]=D3_UNDERSTORY_SIZES[variant];
  const sx=w/Math.max(.001,mod.size.x),sy=h/Math.max(.001,mod.size.y),sz=d/Math.max(.001,mod.size.z);
  detail.scale.set(sx,sy,sz);detail.position.set(-(mod.box.min.x+mod.box.max.x)*.5*sx,-mod.box.min.y*sy,-(mod.box.min.z+mod.box.max.z)*.5*sz);
+ detail.traverse(m=>{if(m.isMesh&&m.material?.color){m.material=m.material.clone();m.material.color.multiplyScalar(1.24);m.material.envMapIntensity=.88;}});
  root.add(detail);root.userData={understory:name,height:h,width:w,depth:d};
  // A small soft contact patch is instanced along with the real geometry.
  d3Shadow(root,w*.94,d*.78);return root;
@@ -317,7 +358,7 @@ function d3SculptureRequestFloor(kind=2){
  const keys=kind===0?['grove-earth','grove-stone','grove-moss','grove-autumn','grove-earth-normal','grove-stone-normal','grove-moss-normal','grove-autumn-normal']:['crypt-stone','crypt-court','crypt-stone-normal','crypt-court-normal'];
  Promise.all(keys.map(async key=>{
   const tex=await new THREE.TextureLoader().loadAsync('data:image/jpeg;base64,'+d3SculpturePayload[key]);
-  tex.wrapS=tex.wrapT=THREE.MirroredRepeatWrapping;tex.colorSpace=key.endsWith('-normal')?THREE.NoColorSpace:THREE.SRGBColorSpace;tex.anisotropy=2;a.textures[key]=tex;delete d3SculpturePayload[key];
+  tex.wrapS=tex.wrapT=kind===0?THREE.RepeatWrapping:THREE.MirroredRepeatWrapping;tex.colorSpace=key.endsWith('-normal')?THREE.NoColorSpace:THREE.SRGBColorSpace;tex.anisotropy=2;a.textures[key]=tex;delete d3SculpturePayload[key];
  })).then(()=>a[property]='ready').catch(()=>a[property]='failed');
 }
 function d3SculptureGroveFloorName(stage){return 'grove-earth';}
@@ -359,9 +400,10 @@ let d3Inspect=null;
 function d3InspectPortrait(canvas,angle=.28,close=false,detailView=false){
  if(data.combatView3D===false||data.sculptureDetail===false||delve3DFailed||typeof THREE==='undefined'||delve3D?.sculptureFailed)return false;
  const d=initDelve3D();if(!d)return false;
- d3SculptureRequest('hero');if(!d3SculptureReady('hero'))return false;
  const rect=canvas.getBoundingClientRect();if(rect.width<8||rect.height<8)return false;
- const dpr=Math.min(1.6,window.devicePixelRatio||1,512/Math.max(rect.width,rect.height)),w=Math.max(1,Math.round(rect.width*dpr)),h=Math.max(1,Math.round(rect.height*dpr));
+ d3SculptureRequest('hero');if(!d3SculptureReady('hero'))return false;
+ // Static equipment views may use more pixels than the continuously rendered arena.
+ const cap=close?(d.gpuQuality===0?820:1100):560,dpr=Math.min(close?2.2:1.6,Math.max(close?1.65:1,window.devicePixelRatio||1),cap/Math.max(rect.width,rect.height)),w=Math.max(1,Math.round(rect.width*dpr)),h=Math.max(1,Math.round(rect.height*dpr));
  const spec=d3HeroSpec(data),tier=typeof weaponArtTier==='function'?weaponArtTier():1,gear=spec.key+':'+data.weaponType+':'+tier;
  const key=[gear,w,h,angle.toFixed(3),close,detailView].join(':');
  if(canvas.dataset.sculpturePortrait===key&&canvas.width===w&&canvas.height===h)return true;
@@ -369,7 +411,7 @@ function d3InspectPortrait(canvas,angle=.28,close=false,detailView=false){
   if(!d3Inspect||d3Inspect.context!==d){
    if(d3Inspect?.actor)d3SculptureDispose(d3Inspect.actor);d3Inspect?.target?.dispose();
    const scene=new THREE.Scene(),camera=new THREE.OrthographicCamera(-1,1,1,-1,.5,800);
-   const sky=new THREE.HemisphereLight(0xe8e7ea,0x5b5d69,1.32),sun=new THREE.DirectionalLight(0xffe7c9,2.2),fill=new THREE.DirectionalLight(0xd6edf7,.70),rim=new THREE.DirectionalLight(0x8bafdc,1.48);
+   const sky=new THREE.HemisphereLight(0xe8e7ea,0x746f77,1.54),sun=new THREE.DirectionalLight(0xffe7c9,2.45),fill=new THREE.DirectionalLight(0xd6edf7,.92),rim=new THREE.DirectionalLight(0x8bafdc,1.65);
    sun.position.set(-110,150,120);fill.position.set(120,60,70);rim.position.set(80,110,-140);scene.add(sky,sun,fill,rim);
    if(!d.sculptureLighting)d3SculptureLighting(d);scene.environment=d.sculptureLighting.texture;
    d3Inspect={context:d,scene,camera,actor:null,gear:'',target:null};
@@ -389,15 +431,21 @@ function d3InspectPortrait(canvas,angle=.28,close=false,detailView=false){
     const bounds=o.isSkinnedMesh?o.boundingBox:o.geometry.boundingBox;
     if(bounds&&!bounds.isEmpty())b.union(bounds.clone().applyMatrix4(o.matrixWorld));
    });
-   q.bounds=b;const size=b.getSize(new THREE.Vector3());q.orbitRadius=Math.max(65,Math.hypot(size.x,size.z)*.5+8);
+   q.bounds=b;
+   let head=null;q.actor.userData.rig.traverse(o=>{if(o.isBone&&o.name==='head')head=o;});
+   q.headHeight=head?head.getWorldPosition(new THREE.Vector3()).y:77;
   }
   const center=q.bounds.getCenter(new THREE.Vector3()),size=q.bounds.getSize(new THREE.Vector3()),aspect=w/h;
-  // A head-and-torso thumbnail, with a full body and weapon for the inspector.
-  const targetY=detailView?Math.max(66,size.y*.73):close?center.y:Math.max(52,size.y*.67);
-  const vh=detailView?Math.max(43,32/aspect):close?Math.max(size.y*1.12,q.orbitRadius*1.65/aspect,78):Math.max(49,54/aspect);
-  d3FacePose(q.actor,0,detailView?.60:0,0,true);
+  // Frame the actual posed weapon and selected gear, not the union of every
+  // invisible variant or an arbitrary orbit radius. The detail view centers
+  // the head and chest, whereas the full view uses the real posed bounds.
+  const focus=detailView||!close,projectedWidth=Math.abs(Math.cos(angle))*size.x+Math.abs(Math.sin(angle))*size.z;
+  const targetY=detailView?q.headHeight-7:close?center.y:q.headHeight-13;
+  const vh=detailView?Math.max(41,32/aspect):close?Math.max(size.y*1.13,projectedWidth*1.12/aspect,76):Math.max(48,50/aspect);
+  d3FacePose(q.actor,0,detailView?.22:0,0,true);
   const camera=q.camera;camera.left=-vh*aspect*.5;camera.right=-camera.left;camera.top=vh*.5;camera.bottom=-camera.top;camera.updateProjectionMatrix();
-  camera.position.set(Math.sin(angle)*190,targetY+(close?16:8),Math.cos(angle)*190);camera.lookAt(0,targetY,0);
+  const targetX=focus?0:center.x,targetZ=focus?0:center.z;
+  camera.position.set(targetX+Math.sin(angle)*190,targetY+(close?12:8),targetZ+Math.cos(angle)*190);camera.lookAt(targetX,targetY,targetZ);
   if(!q.target||q.target.width!==w||q.target.height!==h){q.target?.dispose();q.target=new THREE.WebGLRenderTarget(w,h,{format:THREE.RGBAFormat,type:THREE.UnsignedByteType,depthBuffer:true});q.target.texture.colorSpace=THREE.SRGBColorSpace;q.target.texture.generateMipmaps=false;}
   const renderer=d.renderer,previous=renderer.getRenderTarget(),clear=renderer.getClearColor(new THREE.Color()),alpha=renderer.getClearAlpha();
   const pixels=new Uint8Array(w*h*4);

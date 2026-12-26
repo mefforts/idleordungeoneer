@@ -48,3 +48,5 @@ All scenery is strictly visual; obstacle positions, sizes, hitboxes, enemy
 species/behavior, progression, and loot continue to come from the existing game.
 
 The Amberwood Path pass uses a new, original 2×2 brush-painted surface atlas (the earlier atlas remains in the reference folder), distinct terrain blending and actual low-height understory mesh instances. The understory exporter reduces each constituent shape from the landmark master without replacing its detailed authored contour.
+
+The 12.10 terrain pass reduces the scale of the surface tiles, removes mirrored seams with a periodic boundary solve, and uses the same gentler warped UVs for color and relief. Instanced ferns and mushrooms occupy slightly more of the banks while remaining under the low-height dressing budget.

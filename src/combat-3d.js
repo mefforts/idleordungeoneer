@@ -103,14 +103,14 @@ function renderDelve3D(w,h){
  const d=initDelve3D();if(!d)return false;
  try{
   const kind=biomeIndex(),stage=zoneVisualBand(),pal=D3_ENV_PALETTES[kind][stage-1],camera=d.camera,scene=d.scene;
-  const detail=d3SculptureEnabled();if(detail){d3SculptureRequest('hero');if(kind===2||kind===3)d3SculptureRequest('landmarks');if(kind===0){d3SculptureRequest('grove');d3SculptureRequest('understory');d3SculptureRequest('forest');d3SculptureRequestFloor(0);}if(kind===2)d3SculptureRequestFloor(2);if(game.enemies.some(e=>d3SculptureRegent(e,kind)))d3SculptureRequest('regent');if(game.enemies.some(e=>d3SculptureGuardianEligible(e,kind)))d3SculptureRequest('guardians');}
-  const sculptHero=detail&&d3SculptureReady('hero'),sculptLandmarks=detail&&d3SculptureReady('landmarks'),sculptRegent=detail&&d3SculptureReady('regent'),sculptForest=detail&&d3SculptureReady('forest'),sculptGrove=detail&&d3SculptureReady('grove'),sculptGuardians=detail&&d3SculptureReady('guardians'),sculptUnderstory=detail&&d3SculptureReady('understory');
+  const detail=d3SculptureEnabled();if(detail){d3SculptureRequest('heroCombat');if(D3_SCULPTURE_ASSETS.heroCombat.state==='failed')d3SculptureRequest('hero');if(kind===2||kind===3)d3SculptureRequest('landmarks');if(kind===0){d3SculptureRequest('grove');d3SculptureRequest('understory');d3SculptureRequest('forest');d3SculptureRequestFloor(0);}if(kind===2)d3SculptureRequestFloor(2);if(game.enemies.some(e=>d3SculptureRegent(e,kind)))d3SculptureRequest('regent');if(game.enemies.some(e=>d3SculptureGuardianEligible(e,kind)))d3SculptureRequest('guardians');}
+  const heroGeometry=detail?(d3SculptureReady('heroCombat')?'combat':d3SculptureReady('hero')?'inspection':''):'',sculptHero=!!heroGeometry,sculptLandmarks=detail&&d3SculptureReady('landmarks'),sculptRegent=detail&&d3SculptureReady('regent'),sculptForest=detail&&d3SculptureReady('forest'),sculptGrove=detail&&d3SculptureReady('grove'),sculptGuardians=detail&&d3SculptureReady('guardians'),sculptUnderstory=detail&&d3SculptureReady('understory');
   if((sculptHero||sculptLandmarks||sculptRegent||sculptForest||sculptGrove||sculptGuardians)&&!d.sculptureLighting)d3SculptureLighting(d);
   scene.environment=detail&&d.sculptureLighting?d.sculptureLighting.texture:null;
   const now=performance.now(),paused=game.menuPaused||game.manualPaused||game.customizing||game.status!=='running'||game.scene!=='combat'||!$('overlay').classList.contains('hidden');
   d3UpdateBudget(d,now,paused);
   const heroSpec=d3HeroSpec(data),floorArt=detail&&(kind===0||kind===2)?d3SculptureFloor(stage,kind):null;
-  const staticTag=paused?d3StaticRenderTag(d,kind,stage,w,h,[sculptHero,sculptLandmarks,sculptRegent,sculptForest,sculptGrove,sculptGuardians,sculptUnderstory,!!floorArt],heroSpec):'';
+  const staticTag=paused?d3StaticRenderTag(d,kind,stage,w,h,[heroGeometry,sculptLandmarks,sculptRegent,sculptForest,sculptGrove,sculptGuardians,sculptUnderstory,!!floorArt],heroSpec):'';
   // The intro, equipment drawers and paused game keep their already-rendered
   // backdrop. Asset readiness, camera, viewport, gear and pose changes invalidate
   // it immediately. No GPU work is needed until the paused scene changes.
@@ -140,14 +140,14 @@ function renderDelve3D(w,h){
   // World-locked pattern; compensating z-axis keeps pavers and arrows aligned.
   const span=Math.max(w,h*DELVE_3D_Z)+600,tex=d.floor.material.map;
   d.floor.scale.set(span,span,1);d.floor.position.set(game.camX,-.5,z);
-  const period=kind===0&&floorArt?285:D3_GROUND_PERIOD;tex.repeat.set(span/period,span/period);tex.offset.set((game.camX-span/2)/period,-(z+span/2)/period);
+  const period=kind===0&&floorArt?170:D3_GROUND_PERIOD;tex.repeat.set(span/period,span/period);tex.offset.set((game.camX-span/2)/period,-(z+span/2)/period);
   if(d.floor.material.normalMap){d.floor.material.normalMap.repeat.copy(tex.repeat);d.floor.material.normalMap.offset.copy(tex.offset);}
   d3WorldDressing(d,kind,stage,w,h,kind===0&&sculptUnderstory&&!!floorArt);d3UpdateAtmosphere(d,w,h);
   const visibleProps=worldScenery(kind,game.camX,game.camY,w,h).filter(o=>Math.abs(o.x-game.camX)<w/2+115&&Math.abs(o.y-game.camY)<h/2+160);
   const present=new Set();
   for(const o of visibleProps){const hd=(kind===0?sculptGrove:sculptLandmarks)&&!o.decal&&!!d3SculptureLandmarkName(kind,o.index),key=kind+':'+o.x+':'+o.y+':'+o.index+':'+!!o.decal+':'+hd;present.add(key);let model=d.propMap.get(key);if(!model){model=o.decal?d3CachedDecal(kind,o):hd?d3SculptureScenery(kind,o):d3CachedScenery(kind,o);d3SetPosition(model,o.x,o.y);d.propMap.set(key,model);d.props.add(model);}model.visible=true;d3SculptureSceneryLOD(model,o,d);d3FadeScenery(model,!o.decal&&d3SceneryOccludes(model,o,game.player,game.enemies));}
   for(const [key,m] of d.propMap)if(!present.has(key)){for(const q of m.userData.faded||[])q.fade.dispose();d.props.remove(m);d.propMap.delete(key);}
-  const heroTag=heroSpec.key+":"+sculptHero;if(!d.player||d.player.userData.renderTag!==heroTag){if(d.player){d3SculptureDispose(d.player);d.actors.remove(d.player);}d.player=sculptHero?d3SculptureHero(heroSpec):d3Hero(data);d.player.userData.renderTag=heroTag;d.actors.add(d.player);}d3ActorPosition(d.player,game.player,true);
+  const heroTag=heroSpec.key+":"+heroGeometry;if(!d.player||d.player.userData.renderTag!==heroTag){if(d.player){d3SculptureDispose(d.player);d.actors.remove(d.player);}d.player=sculptHero?d3SculptureHero(heroSpec,heroGeometry==='combat'):d3Hero(data);d.player.userData.renderTag=heroTag;d.actors.add(d.player);}d3ActorPosition(d.player,game.player,true);
   const live=new Set();
   for(const e of game.enemies){
    if(Math.abs(e.x-game.camX)>w/2+140||Math.abs(e.y-game.camY)>h/2+140)continue;

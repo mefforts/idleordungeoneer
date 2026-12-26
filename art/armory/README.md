@@ -17,3 +17,19 @@ python ../../scripts/pack-sculpture.py --add hero hero.glb
 The native master retains original sculpt density, textured materials and editable controls. The browser asset is draw-call batched by slot and material with lighter geometry; the game embeds that compressed GLB. The armory action review images use the earlier completed motion/cloth pass; the headwear and footwear review images use the final refined wardrobe geometry. They are actual Blender renders of authored poses, not generated concepts. They use a neutral stage rather than the gameplay camera.
 
 The expression pass adds eight independently weighted joints fitted to the actual orbital loops, brows and mouth corners; `face_rig.py` reproduces that incremental step on the 12.7 master. The four face review PNGs are neutral, blink, focused and asymmetric wince poses on the editable model. The browser uses the existing skin upload for timed blinking and combat expression; reduced motion holds the facial rig still.
+
+## Sculpted Visage (12.10)
+
+The existing connected facial skin is mapped and locally relaxed in bind space, with coherent fitted feature transfer. The original rig, eye sockets, mouth controls, costume joints and facial animations remain editable. The hair locks have refined sculpt cross-sections, fine longitudinal grooves and varied pigment, with a subdued undercut; the neck and helix contours are reworked. The same base torso, sleeves and trousers are subdivided at authoring resolution; irregular joint compression folds are modeled into the cloth. Original painted surface swatches replace the prior material maps without changing slot IDs. The revision can be reproduced starting from the **12.8/12.9 native master**, rather than rerunning on the already refined 12.10 file:
+
+```sh
+blender -b PREVIOUS-Oathbound-Armory.blend -P face_refine.py -- refined.blend
+python make_materials.py reference/armory-surface-source.png /tmp/armory-maps
+blender -b refined.blend -P material_refine.py -- /tmp/armory-maps tailored.blend
+blender -b tailored.blend -P finalize_native.py -- native/Oathbound-Armory.blend
+blender -b native/Oathbound-Armory.blend -P export_armory.py -- hero.glb
+blender -b native/Oathbound-Armory.blend -P export_armory.py -- heroCombat.glb --combat
+python ../../scripts/pack-sculpture.py --add hero hero.glb heroCombat heroCombat.glb
+```
+
+The combat export reduces each original constituent individually before batching; the high-resolution inspection export preserves additional cast surface detail. Both retain the 39 slots, same skinned rig, 21 clips, and eight weighted facial controls. Combat clip blending is visual and simulation-clock driven, with interrupted transitions retaining the current pose weights and pause/reduced motion using deterministic direct sampling. The illustration `reference/visage-direction.png` is an original concept target, not a game screenshot; the refined review PNGs are renders of the actual native model.

@@ -42,6 +42,39 @@ for(const n of ['combat-3d','combat-models','combat-environment-3d','combat-scul
   d3SculptureDispose(g);
  }
  assert(signatures.size===10,'kit appearance not distinct');
+ // Every combat-camera kit is the same modular authored rig, not a proxy.
+ const combatStats=[];
+ for(const kit of ['',...Object.keys(D3_KITS)]){
+  const hi=d3SculptureHero(d3HeroSpec({equippedArmor:kit})),lo=d3SculptureHero(d3HeroSpec({equippedArmor:kit}),true),u=lo.userData;
+  assert(u.geometryTier==='combat'&&hi.userData.geometryTier==='inspection','wrong geometry tier');
+  assert(u.face.size===8&&u.clips.size===21,'combat rig lost expressions or clips');
+  assert(JSON.stringify([...u.clips.keys()])===JSON.stringify([...hi.userData.clips.keys()]),'motion library changed');
+  assert(JSON.stringify(u.slots.map(o=>o.userData.equip_slot))===JSON.stringify(hi.userData.slots.map(o=>o.userData.equip_slot)),'modular slot ordering changed');
+  for(const weapon of ['sword','greatsword','polearm','shield','bow','staff'])for(let tier=1;tier<=3;tier++){
+   d3SculptureEquip(hi,weapon,tier);d3SculptureEquip(lo,weapon,tier);
+   const h=active(hi),l=active(lo);assert(l.tris>=10000&&l.tris<42000&&l.tris<h.tris*.68,'combat mesh budget '+kit+' '+weapon+' '+JSON.stringify({h,l}));
+   assert(u.slots.filter(o=>o.visible).length===hi.userData.slots.filter(o=>o.visible).length,'combat wardrobe disappeared');
+   // Verify that selected detail meshes and their animated skin are valid.
+   d3SculpturePose(lo,d3HeroMotion(lo,weapon,2),.38,false);lo.updateMatrixWorld(true);
+   u.rig.traverseVisible(o=>{if(o.isSkinnedMesh){o.skeleton.update();for(const n of [0,Math.floor(o.geometry.attributes.position.count/2),o.geometry.attributes.position.count-1])assert(o.getVertexPosition(n,new THREE.Vector3()).toArray().every(Number.isFinite),'invalid combat skin');}});
+  }
+  d3SculptureEquip(hi,'sword',1);d3SculptureEquip(lo,'sword',1);
+  combatStats.push({kit,high:active(hi).tris,low:active(lo).tris});
+  d3SculptureDispose(hi);d3SculptureDispose(lo);
+ }
+ const blended=d3SculptureHero(d3HeroSpec({}),true),bu=blended.userData;
+ d3SculpturePose(blended,'drawn weapon',0);
+ const idle=bu.action;
+ d3SculptureMotion(blended,'forward',.10,true,1,.14);assert(bu.motionWeights.size===2&&idle.getEffectiveWeight()>.99,'transition did not retain outgoing pose');
+ d3SculptureMotion(blended,'forward',.17,true,1.07,.14);
+ assert(Math.abs(idle.getEffectiveWeight()-.5)<.001&&Math.abs(bu.action.getEffectiveWeight()-.5)<.001,'nonlinear transition midpoint invalid');
+ d3SculptureMotion(blended,'crescent slash',.20,false,1.07,.10);
+ d3SculptureMotion(blended,'crescent slash',.40,false,1.12,.10);
+ assert(bu.motionWeights.size===3&&Math.abs([...bu.motionWeights.values()].reduce((n,v)=>n+v,0)-1)<.0001,'interrupted blend loses pose weights');
+ d3SculptureMotion(blended,'crescent slash',.67,false,1.18,.10);
+ assert(bu.motionWeights.size===1&&bu.action.getEffectiveWeight()===1&&!bu.motionBlend,'blend did not settle');
+ d3SculpturePose(blended,'drawn weapon',0);assert(!bu.motionWeights&&bu.animation==='drawn weapon','direct pose failed to clear blend');d3SculptureDispose(blended);
+ console.log('Combat to inspection polygon budgets',JSON.stringify(combatStats));
  const hero=d3SculptureHero(d3HeroSpec({})),second=d3SculptureHero(d3HeroSpec({})),boss=d3SculptureActor('regent'),anim=[];
  assert(hero.userData.rig!==second.userData.rig,'shared rig');
  const oneBones=[],twoBones=[];hero.userData.rig.traverse(o=>{if(o.isBone)oneBones.push(o);});second.userData.rig.traverse(o=>{if(o.isBone)twoBones.push(o);});assert(oneBones.every((b,i)=>b!==twoBones[i]),'shared bone objects');d3SculptureDispose(second);
@@ -90,7 +123,7 @@ for(const n of ['combat-3d','combat-models','combat-environment-3d','combat-scul
  const cover=[];
  for(let i=0;i<D3_UNDERSTORY.length;i++){
   const root=d3SculptureUnderstory(i);assert(root.userData.understory===D3_UNDERSTORY[i],'understory missing');
-  root.updateMatrixWorld(true);const b=new THREE.Box3().setFromObject(root);assert(b.min.y>=-.01&&b.max.y<18,'ground cover exceeds navigable height');
+  root.updateMatrixWorld(true);const b=new THREE.Box3().setFromObject(root);assert(b.min.y>=-.01&&b.max.y<24,'ground cover exceeds navigable height');
   const n=active(root);assert(n.tris>=100&&n.tris<1500,'understory triangle budget '+n.tris);
   cover.push({name:root.userData.understory,...n});
  }

@@ -67,6 +67,11 @@ vec4 woodlandWeights(){
  float paved=groveStage<1.5?.08*smoothstep(.28,1.0,sin(x*.016-y*.007)):groveStage<2.5?.65*smoothstep(-.65,.7,sin(y*.009+x*.006)+.5*sin(x*.021)):.88;
  return vec4(trail*(1.0-paved),trail*paved,(1.0-trail)*(1.0-leaves),(1.0-trail)*leaves);
 }
+// A gentle continuous bend breaks the regular tile cadence. The same
+// warped coordinates drive base color and surface relief.
+vec2 groveUV(vec2 uv){
+ vec2 p=vTerrainWorld;return uv+vec2(.061*sin(p.y*.021)+.029*sin(p.x*.037+p.y*.008),.054*sin(p.x*.018)+.037*sin(p.y*.027-p.x*.006));
+}
 vec3 terrainPaint(vec3 earth,vec2 q,vec4 weights){
  vec3 tint=earth*weights.x;
  if(weights.y>.001)tint+=texture2D(groveStone,q*.91+vec2(.27,.11)).rgb*weights.y;
@@ -83,16 +88,16 @@ vec3 terrainRelief(vec3 earth,vec2 q,vec4 weights){
 }
 float canopyLight(){vec2 q=vTerrainWorld*.004;return smoothstep(-.66,.88,sin(q.x*1.45+sin(q.y*.92))+sin(q.y*1.33-q.x*.43));}
 `+shader.fragmentShader;
-  shader.fragmentShader=shader.fragmentShader.replace('#include <map_fragment>',`#include <map_fragment>
-#ifdef USE_MAP
+  shader.fragmentShader=shader.fragmentShader.replace('#include <map_fragment>',`#ifdef USE_MAP
+vec2 amberwoodUV=groveStage>0.0?groveUV(vMapUv):vMapUv;
+vec4 sampledDiffuseColor=texture2D(map,amberwoodUV);
 if(groveStage>0.0){
- vec4 surface=woodlandWeights();vec3 earth=texture2D(map,vMapUv).rgb;
- diffuseColor.rgb=diffuse*terrainPaint(earth,vMapUv,surface);
- // Cool green shadow over planted banks; warmer, airy ground between canopies.
- float light=canopyLight();diffuseColor.rgb*=mix(vec3(.76,.86,.83),vec3(1.12,1.10,.95),light);
+ vec4 surface=woodlandWeights();sampledDiffuseColor.rgb=terrainPaint(sampledDiffuseColor.rgb,amberwoodUV,surface);
+ float light=canopyLight();sampledDiffuseColor.rgb*=mix(vec3(.76,.86,.83),vec3(1.12,1.10,.95),light);
 }
+diffuseColor*=sampledDiffuseColor;
 #endif`);
-  shader.fragmentShader=shader.fragmentShader.replace('#include <normal_fragment_maps>',THREE.ShaderChunk.normal_fragment_maps.replace('mapN.xy *= normalScale;','if(groveStage>0.0){mapN=terrainRelief(mapN,vNormalMapUv,woodlandWeights());}\nmapN.xy *= normalScale;'));
+  shader.fragmentShader=shader.fragmentShader.replace('#include <normal_fragment_maps>',THREE.ShaderChunk.normal_fragment_maps.replace('vec3 mapN = texture2D( normalMap, vNormalMapUv ).xyz * 2.0 - 1.0;','vec2 amberwoodNormalUV=groveStage>0.0?groveUV(vNormalMapUv):vNormalMapUv;vec3 mapN=texture2D(normalMap,amberwoodNormalUV).xyz*2.0-1.0;').replace('mapN.xy *= normalScale;','if(groveStage>0.0){mapN=terrainRelief(mapN,amberwoodNormalUV,woodlandWeights());}\nmapN.xy *= normalScale;'));
   shader.fragmentShader=shader.fragmentShader.replace('#include <tonemapping_fragment>',`vec2 groundPosition=gl_FragCoord.xy/groundViewport;float edgeShade=smoothstep(.24,.76,length((groundPosition-vec2(.5,.52))*vec2(.92,1.0)));gl_FragColor.rgb*=1.0-edgeShade*.16;
 #include <tonemapping_fragment>`);
  };

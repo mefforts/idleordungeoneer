@@ -2,7 +2,9 @@
 
 **[Play in your browser](https://mefforts.github.io/idleordungeoneer/)** · **[Download the latest ZIP](https://github.com/mefforts/idleordungeoneer/raw/refs/heads/main/downloads/Idle_or_Dungeoneer_Latest.zip)**
 
-**Current build: 12.9.0 Blackglass — The Amberwood Path.** A standalone fantasy RPG about delving, gathering and crafting. Extract the ZIP and open `index.html` in a modern browser. The game, artwork and environments are embedded; the download needs no installation or internet connection.
+**Current build: 12.10.0 Blackglass — The Sculpted Visage.** A standalone fantasy RPG about delving, gathering and crafting. Extract the ZIP and open `index.html` in a modern browser. The game, artwork and environments are embedded; the download needs no installation or internet connection.
+
+**The Sculpted Visage:** The existing adventurer has a refined connected facial sculpt, reshaped lips and nose, sculpted hair grooves, more organic ear and neck anatomy, and fitted eyelid margins. New authored material maps distinguish woven cloth, tempered steel, patinated brass and worn leather. Base garments have actual sculpted joint compression folds. The same rig and modular wardrobe now have separate combat-camera and equipment-inspection meshes, with continuous transitions between skeletal combat actions. Woodland textures have a smaller, seamless scale and fuller low-height vegetation.
 
 **The Amberwood Path:** The woodland now has authored painterly earth, ancient slate, moss/fern and autumn-leaf surface maps, with matching relief. Winding trails, open clearings and depth-dependent paving stay anchored to the world. Sculpted ferns, mushrooms, moss-covered shards, exposed roots, deadwood and ruin fragments populate the actual trail banks. These six compact instanced meshes come directly from the editable landmark sculptures; they are traversable visual detail, not new obstacles. A slightly lower, still orthographic camera preserves exact ground cue projection.
 

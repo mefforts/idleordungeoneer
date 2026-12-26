@@ -1,9 +1,9 @@
 {
   "hero": {
-    "sourceSha256": "45a7a95cb93dab9530777e4231ad87c940e4c03976122f2c08ba7b9d1df15f91",
-    "sha256": "47f5f5e36b4cf27f1cd039fc4f6167cb270f7dce02feccd6d1746335955cc2bd",
-    "bytes": 9007326,
-    "glbBytes": 17152832,
+    "sourceSha256": "8f135e023a23bc88dac2927015bfdd9de5c29ff358554d0b33052758cd662452",
+    "sha256": "b2cfe76f58a8003bed53bd3ffc112c162574df7580b7f9c1a69af26580feb1a1",
+    "bytes": 10726639,
+    "glbBytes": 19548948,
     "images": 33,
     "clips": [
       "Armory \u2022 bow advance",
@@ -28,7 +28,7 @@
       "Idle \u2022 drawn weapon",
       "Run \u2022 forward"
     ],
-    "triangles": 303830
+    "triangles": 342936
   },
   "regent": {
     "sourceSha256": "b7913f354109de6941775ec84b536bc71c42eb2e76713c62cd6bb6fc180999f8",
@@ -122,5 +122,36 @@
     "images": 10,
     "clips": [],
     "triangles": 3882
+  },
+  "heroCombat": {
+    "sourceSha256": "f81655bb43535a65499d88d41ce239a0f3b6a45aa4d42d01ed497f1da69c4b6d",
+    "sha256": "7590a19a2315b03f386ed49050b7e218d0af7f74170b1962b6f280d9d3c3e6ba",
+    "bytes": 3974715,
+    "glbBytes": 8022200,
+    "images": 33,
+    "clips": [
+      "Armory \u2022 bow advance",
+      "Armory \u2022 bow draw",
+      "Armory \u2022 bow stance",
+      "Armory \u2022 glaive advance",
+      "Armory \u2022 glaive stance",
+      "Armory \u2022 glaive thrust",
+      "Armory \u2022 greatsword advance",
+      "Armory \u2022 greatsword cleave",
+      "Armory \u2022 greatsword stance",
+      "Armory \u2022 shield advance",
+      "Armory \u2022 shield riposte",
+      "Armory \u2022 shield stance",
+      "Armory \u2022 staff advance",
+      "Armory \u2022 staff cast",
+      "Armory \u2022 staff stance",
+      "Attack \u2022 crescent slash",
+      "Defeat \u2022 collapse",
+      "Evade \u2022 sidestep",
+      "Guard \u2022 brace",
+      "Idle \u2022 drawn weapon",
+      "Run \u2022 forward"
+    ],
+    "triangles": 77008
   }
 }
