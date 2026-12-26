@@ -6,7 +6,7 @@ def export_gallery(roots,out):
  scene=bpy.context.scene
  # Export actual near and distance tiers from master gallery. Ground details
  # use compact single-tier geometry, as all are tiny instanced scenery.
- limits={'arch':11500,'column':12500,'ruin':7200,'tomb':6800,'brazier':5100,'rime':1300,'grave_marker':6400,'grave_cluster':7900,'mausoleum':14800,'dead_tree':14800,'bone_heap':7800,'votive_candles':5000,'fallen_effigy':9800}
+ limits={'arch':11500,'column':12500,'ruin':7200,'tomb':6800,'brazier':5100,'rime':1300,'grave_marker':6400,'grave_cluster':7800,'mausoleum':14800,'dead_tree':14800,'bone_heap':7800,'votive_candles':5000,'fallen_effigy':9800}
  render_roots=[]
  for key,root in roots.items():
   root.location=(0,0,0);original=list(root.children)
