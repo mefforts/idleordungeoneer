@@ -1,0 +1,100 @@
+name: Original native monumental scene hierarchy and visibility review
+on:
+  push:
+    branches: [studio-monumental-scene]
+    paths: ['.github/workflows/monumental-scene.yml']
+permissions:
+  contents: write
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 24
+    outputs:
+      sha: ${{ steps.publish.outputs.sha }}
+      html_sha: ${{ steps.publish.outputs.html_sha }}
+    steps:
+      - uses: actions/checkout@v4
+        with: {fetch-depth: 0}
+      - uses: actions/setup-node@v4
+        with: {node-version: '22'}
+      - run: |
+          git checkout --detach 3f9d1260404e1ede1b83211d15f69abdf5d13252
+          cp index.html /tmp/before-monumental.html
+          git checkout "$GITHUB_SHA" -- src/combat-environment-3d.js src/combat-sculpture.js
+          npm ci && npm run build
+          node tests/ground-site-frames.cjs
+          node tests/environment-composition.cjs
+          node tests/3d-render-budget.cjs
+      - name: Publish source and exact standalone build for review
+        id: publish
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add src/combat-environment-3d.js src/combat-sculpture.js index.html online.html
+          git diff --cached --check
+          git commit -m "Original monumental native landmark hierarchy and occlusion-aware shadows"
+          sha=$(git rev-parse HEAD)
+          git push origin "$sha:refs/heads/monumental-scene-review-${{ github.run_number }}"
+          echo "sha=$sha" >> "$GITHUB_OUTPUT"
+          echo "html_sha=$(sha256sum index.html | cut -d' ' -f1)" >> "$GITHUB_OUTPUT"
+  browser:
+    needs: build
+    strategy:
+      fail-fast: false
+      matrix:
+        test: [terrain-patina,adaptive-framing,3d-sculpture-browser,online-build,auto-battle]
+    runs-on: ubuntu-latest
+    timeout-minutes: 22
+    steps:
+      - uses: actions/checkout@v4
+        with: {ref: "${{ needs.build.outputs.sha }}",fetch-depth: 0}
+      - uses: actions/setup-node@v4
+        with: {node-version: '22'}
+      - run: npm ci
+      - run: npx playwright install --with-deps chromium
+      - run: |
+          echo '${{ needs.build.outputs.html_sha }}  index.html' | sha256sum -c -
+          export CHROMIUM_PATH="$(node -p "require('playwright').chromium.executablePath()")"
+          export NODE_OPTIONS=--max-old-space-size=4096
+          mkdir -p test-results
+          if [ '${{ matrix.test }}' = terrain-patina ]; then
+            git show 3f9d1260404e1ede1b83211d15f69abdf5d13252:index.html > /tmp/terrain-before.html
+            TERRAIN_REVIEW_HTML=/tmp/terrain-before.html TERRAIN_REVIEW_VARIANT=before node tests/terrain-patina.cjs
+            TERRAIN_REVIEW_VARIANT=after node tests/terrain-patina.cjs
+          else
+            node tests/${{ matrix.test }}.cjs
+          fi
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: monumental-scene-${{ matrix.test }}
+          path: test-results/
+          if-no-files-found: ignore
+  review:
+    needs: [build,browser]
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with: {ref: "${{ needs.build.outputs.sha }}"}
+      - uses: actions/download-artifact@v4
+        with: {name: monumental-scene-terrain-patina,path: /tmp/terrain}
+      - uses: actions/setup-python@v5
+        with: {python-version: '3.12'}
+      - run: python -m pip install Pillow
+      - run: |
+          mkdir -p art/review-mobile/monumental-scene
+          python - <<'PY'
+          from pathlib import Path
+          from PIL import Image
+          import shutil
+          out=Path('art/review-mobile/monumental-scene')
+          for p in Path('/tmp/terrain').rglob('*'):
+              if p.name.startswith(('before-','after-')) and p.suffix=='.png':Image.open(p).convert('RGB').save(out/(p.stem+'.jpg'),quality=88,optimize=True)
+              if p.name.endswith('-stats.json'):shutil.copyfile(p,out/p.name)
+          assert len(list(out.glob('*.jpg')))==16
+          PY
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add art/review-mobile/monumental-scene
+          git commit -m "Actual before-after 390 pixel mobile monumental sculpture hierarchy evidence"
+          git push origin HEAD:refs/heads/monumental-scene-view-${{ github.run_number }}
