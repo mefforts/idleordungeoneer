@@ -465,5 +465,50 @@
     },
     "restoredSha256": "94664c8f50e4eeb59119ade00f4ce5b5bcdcbe7aeb3c9cc45305537df9faaf8c",
     "streamPacking": "BGL2"
+  },
+  "riftCreatures": {
+    "sourceSha256": "6e64f8f569cda8b06e4e0cbca3bc467cb8f819e6caa8b16ca5a995545051c5d4",
+    "sha256": "a037c1ca32d706ce7e1290866f609979af1d11af78c9d3cedc3b797f2ce5d95c",
+    "bytes": 1978626,
+    "glbBytes": 6074504,
+    "images": 12,
+    "clips": [
+      "riftling \u2022 attack",
+      "riftling \u2022 idle",
+      "riftling \u2022 travel",
+      "shard_crawler \u2022 attack",
+      "shard_crawler \u2022 idle",
+      "shard_crawler \u2022 travel",
+      "astral_jelly \u2022 attack",
+      "astral_jelly \u2022 idle",
+      "astral_jelly \u2022 travel",
+      "star_moth \u2022 attack",
+      "star_moth \u2022 idle",
+      "star_moth \u2022 travel",
+      "void_hound \u2022 attack",
+      "void_hound \u2022 idle",
+      "void_hound \u2022 travel",
+      "rift_wisp \u2022 attack",
+      "rift_wisp \u2022 idle",
+      "rift_wisp \u2022 travel"
+    ],
+    "triangles": 120700,
+    "precision": {
+      "fixedGrid": {
+        "POSITION": 16384,
+        "NORMAL": 2048,
+        "TANGENT": 2048,
+        "TEXCOORD": 8192
+      },
+      "scalarCount": 602840,
+      "maxError": {
+        "POSITION": 3.0517578125e-05,
+        "NORMAL": 0.000244140625,
+        "TANGENT": 0.0,
+        "TEXCOORD": 6.103515625e-05
+      }
+    },
+    "restoredSha256": "f33c321f9248acd87a886cfaf988256cb568720c22026736249034161e5e3f54",
+    "streamPacking": "BGL2"
   }
 }
