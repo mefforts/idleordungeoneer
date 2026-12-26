@@ -2,10 +2,10 @@
    environment. At most one instanced draw, never part of the combat overlay. */
 const D3_HAZE_CAP=3;
 const D3_HAZE_STYLES=[
- {color:0xffe5a7,opacity:.20,top:.27,bottom:1},
- {color:0x9a6b4e,opacity:.17,top:1,bottom:.24},
- {color:0xc7dcff,opacity:.19,top:.24,bottom:1},
- {color:0x9acbf7,opacity:.17,top:.48,bottom:.78}
+ {color:0xffe5a7,opacity:.125,top:.34,bottom:1},
+ {color:0x9a6b4e,opacity:.15,top:1,bottom:.32},
+ {color:0xc7dcff,opacity:.115,top:.32,bottom:1},
+ {color:0x9acbf7,opacity:.12,top:.48,bottom:.78}
 ];
 function d3HazeMesh(d,kind){
  if(d.volumeHaze?.userData.kind===kind)return d.volumeHaze;
@@ -34,8 +34,8 @@ varying vec3 vHazeLocal,vHazeView,vHazeNormal,vHazeWorld;
 varying float vHazeOpacity;
 void main(){
  float along=clamp(vHazeLocal.y+.5,0.,1.);
- float chord=smoothstep(.03,.68,abs(dot(normalize(vHazeNormal),normalize(vHazeView))));
- float endFade=smoothstep(0.,.19,along)*(1.-smoothstep(.68,1.,along));
+ float chord=pow(smoothstep(.0,.88,abs(dot(normalize(vHazeNormal),normalize(vHazeView)))),1.65);
+ float endFade=smoothstep(0.,.30,along)*(1.-smoothstep(.57,1.,along));
  // The optical chord fades to zero along the volume silhouette. Uneven
  // density is anchored in world space, only the fine grain moves slowly.
  vec3 p=vHazeWorld*vec3(.042,.025,.034);
