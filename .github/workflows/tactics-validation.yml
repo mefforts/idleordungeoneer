@@ -15,7 +15,7 @@ jobs:
       - name: Restore reviewed source changes
         run: |
           cp release-transport/files.tar.zst /tmp/reviewed.tar.zst
-          echo '45631c6b1767c2dc693448cc232a6693a1ed93b6dd2ab3f41a7c32b943312cce  /tmp/reviewed.tar.zst' | sha256sum -c -
+          echo 'a690264191ee5e594d2209e831fd6f031f8581cb2820d70f9904a1cdc39bcc9f  /tmp/reviewed.tar.zst' | sha256sum -c -
           cp release-transport/commit.raw /tmp/commit.raw
           git checkout --detach 8a926ffd055f46a795f35dfe5b224a4196f04ef1
           zstd -q -d -c /tmp/reviewed.tar.zst | tar -xf -
@@ -30,14 +30,15 @@ jobs:
           echo 'd7fcc86c5ab0a7e5e65c1df9624240964260cc5a7787236af820b26db5d71c4d  downloads/Idle_or_Dungeoneer_Latest.zip' | sha256sum -c -
           unzip -t downloads/Idle_or_Dungeoneer_Latest.zip
           git add -A
-          test "$(git write-tree)" = "a6e3b67bbe63b12865c28ca5870b6926f82026ec"
-          test "$(git hash-object -t commit -w /tmp/commit.raw)" = "945dd60a80e8f81813a1c192d9b2eb556081173a"
-          git checkout --detach 945dd60a80e8f81813a1c192d9b2eb556081173a
+          test "$(git write-tree)" = "c4aec3e94007f7215f43362858eca688de279206"
+          test "$(git hash-object -t commit -w /tmp/commit.raw)" = "770f6486e5b3254c7d19e8e0a5ad062b3a99e7ec"
+          git checkout --detach 770f6486e5b3254c7d19e8e0a5ad062b3a99e7ec
           test "$(git rev-parse HEAD^)" = "8a926ffd055f46a795f35dfe5b224a4196f04ef1"
       - run: npx playwright install --with-deps chromium
       - name: Validate exact tactical and gameplay build
         run: |
           export CHROMIUM_PATH="$(node -p "require('playwright').chromium.executablePath()")"
+          node tests/combat.cjs
           node tests/auto-tactics.cjs
           npm run check:balance
           node tests/auto-battle.cjs
@@ -45,11 +46,10 @@ jobs:
           node tests/3d-wardrobe.cjs
           node tests/environment-composition.cjs
           node tests/environments.cjs
-          node tests/combat.cjs
           node tests/gestures.cjs
           node tests/zone-depths.cjs
       - name: Publish only a passing reviewed commit to review branch
-        run: git push origin "945dd60a80e8f81813a1c192d9b2eb556081173a:refs/heads/release-ready-12-16"
+        run: git push origin "770f6486e5b3254c7d19e8e0a5ad062b3a99e7ec:refs/heads/release-ready-12-16"
       - uses: actions/upload-artifact@v4
         if: always()
         with:

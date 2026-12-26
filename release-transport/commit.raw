@@ -1,6 +1,6 @@
-tree a6e3b67bbe63b12865c28ca5870b6926f82026ec
+tree c4aec3e94007f7215f43362858eca688de279206
 parent 8a926ffd055f46a795f35dfe5b224a4196f04ef1
-author Codex <codex@openai.com> 1798251830 -0600
-committer Codex <codex@openai.com> 1798251830 -0600
+author Codex <codex@openai.com> 1798252473 -0600
+committer Codex <codex@openai.com> 1798252473 -0600
 
-Blackglass 12.16: tactical auto-delving with forecast movement and earned doctrines
+Blackglass 12.16: forecast tactical combat, earned doctrines and reliable manual-input validation
