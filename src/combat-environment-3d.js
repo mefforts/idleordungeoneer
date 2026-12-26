@@ -81,8 +81,21 @@ function d3RiftTerrain(x,y,stage){
 }
 function d3GroveGroundUniforms(){
  return {groundViewport:{value:new THREE.Vector2(1,1)},groveStage:{value:0},cryptStage:{value:0},foundryStage:{value:0},riftStage:{value:0},
+  siteCount:{value:0},siteFrames:{value:Array.from({length:4},()=>new THREE.Vector4())},
   groveStone:{value:null},groveMoss:{value:null},groveLeaf:{value:null},
   groveStoneNormal:{value:null},groveMossNormal:{value:null},groveLeafNormal:{value:null}};
+}
+function d3UpdateGroundSites(d,kind,stage,w,h,enabled){
+ const u=d.groundUniforms;
+ if(!enabled){u.siteCount.value=0;d.groundSiteTag='';return;}
+ const x=game.camX,y=game.camY,zone=zoneNumber(),seed=zone*17+zoneStage()*41;
+ const tag=[kind,stage,seed,Math.floor(x/100),Math.floor(y/100),Math.ceil(w/100),Math.ceil(h/100)].join(':');
+ if(tag===d.groundSiteTag)return;d.groundSiteTag=tag;
+ const frames=environmentGroundFrames(kind,stage,seed,x,y,w,h);
+ u.siteCount.value=frames.length;
+ for(let i=0;i<frames.length;i++){
+  const f=frames[i];u.siteFrames.value[i].set(f.cx,f.cy,Math.cos(f.rot),Math.sin(f.rot));
+ }
 }
 function d3PaintGroveFloor(material,u){
  // Plane moves with camera, but the materials and the path masks never do.
@@ -93,8 +106,69 @@ function d3PaintGroveFloor(material,u){
   shader.fragmentShader=`varying vec2 vTerrainWorld;
 uniform vec2 groundViewport;
 uniform float groveStage,cryptStage,foundryStage,riftStage;
+uniform float siteCount;
+uniform vec4 siteFrames[4];
 uniform sampler2D groveStone,groveMoss,groveLeaf,groveStoneNormal,groveMossNormal,groveLeafNormal;
 float grooveDist(float x,float period){return abs(mod(x+period*.5,period)-period*.5);}
+// Site paving is material weathering, never a bright decal or combat cue.
+// Use exactly the same world-space frame as the surrounding landmark group.
+vec4 siteSurface(vec2 p,float kind,float stage,vec4 prior){
+ vec4 result=prior;
+ for(int i=0;i<4;i++){
+  if(float(i)>=siteCount)break;
+  vec4 f=siteFrames[i];vec2 d=p-f.xy;
+  if(abs(d.x)>340.0||abs(d.y)>340.0)continue;
+  vec2 q=vec2(dot(d,f.zw),dot(d,vec2(-f.w,f.z)));
+  float x=q.x,y=q.y;
+  float weather=smoothstep(-.7,.7,sin(x*.028+y*.011)+.43*sin(y*.068-x*.023));
+  float edge=max(abs(x)/225.0,abs(y)/274.0);
+  float area=1.0-smoothstep(.70,1.0,edge);
+  if(area<=.001)continue;
+  float a=0.0,b=0.0,c=0.0,blend=0.0;
+  if(kind<.5){
+   // Curving packed-earth processional approach and irregular old stone
+   // shoulders nearer the standing stones. Preserve natural side cover.
+   float lane=abs(x-14.0*sin(y*.025));
+   float path=1.0-smoothstep(67.0,108.0,lane+8.0*weather);
+   float clearing=1.0-smoothstep(62.0,123.0,length(q*vec2(.98,1.32)));
+   blend=area*max(path,clearing)*.85;
+   a=(stage<1.5?.15:stage<2.5?.56:.82)*(.52+.48*weather);
+   b=.045*(1.0-weather);
+  }else if(kind<1.5){
+   // The foundries sit on worked rectangular aprons: basalt aisle, worn
+   // firebrick bays and dark segmented drain tracks aligned to the forge.
+   float apron=1.0-smoothstep(.78,1.0,max(abs(x)/186.0,abs(y)/230.0));
+   float rail=(1.0-smoothstep(4.0,11.0,abs(abs(x)-61.0)))*(.52+.48*smoothstep(-.6,.2,sin(y*.076)));
+   float workBay=smoothstep(68.0,139.0,abs(x));
+   blend=area*apron*.87;
+   c=max(rail*.88,stage<1.5?.06:stage<2.5?.29:.52)*(1.0-.24*weather);
+   b=workBay*(.11+.28*weather)*(1.0-c);
+   a=(1.0-c-b)*workBay*(stage<1.5?.41:.73);
+  }else if(kind<2.5){
+   // Chapel nave, broad traversable stone and weathered bronze side strips.
+   float nave=1.0-smoothstep(93.0,129.0,abs(x));
+   float sides=(1.0-smoothstep(3.0,10.0,abs(abs(x)-107.0)))*(1.0-.26*weather);
+   blend=area*(.52+.42*nave);
+   c=sides*(stage<1.5?.40:.77);
+   b=(1.0-c)*(1.0-nave)*(.12+.34*weather);
+   a=(1.0-c-b)*nave*(stage<1.5?.36:.90);
+  }else{
+   // Diagonal observatory gallery with fractured parallel inlay. Never
+   // use a complete circular star sigil or target-shaped ornament.
+   float axis=x+y*.18;
+   float gallery=1.0-smoothstep(79.0,123.0,abs(axis));
+   float border=(1.0-smoothstep(4.0,11.0,abs(abs(axis)-103.0)));
+   float missing=smoothstep(-.35,.68,sin(y*.064+x*.014)+.50*sin(x*.11));
+   blend=area*(.45+.51*gallery);
+   c=border*missing*(stage<1.5?.30:.72);
+   b=(1.0-c)*(1.0-gallery)*(.15+.38*weather);
+   a=(1.0-c-b)*gallery*(stage<1.5?.37:.88);
+  }
+  vec4 target=vec4(max(0.0,1.0-a-b-c),a,b,c);
+  result=mix(result,target,clamp(blend,0.0,1.0));
+ }
+ return result;
+}
 vec4 woodlandWeights(){
  vec2 p=vTerrainWorld*vec2(1.0,${1/DELVE_3D_Z});float x=p.x,y=p.y;
  float lane=grooveDist(x-92.0*sin(y*.0053)-26.0*(sin(y*.013+1.2)-sin(1.2)),610.0);
@@ -105,7 +179,7 @@ vec4 woodlandWeights(){
  float trail=max(1.0-smoothstep(width-14.0,width+20.0,edge),clearing);
  float leaves=smoothstep(-.46,.64,sin(x*.012+y*.005)+.72*sin(y*.015-x*.008));
  float paved=groveStage<1.5?.08*smoothstep(.28,1.0,sin(x*.016-y*.007)):groveStage<2.5?.65*smoothstep(-.65,.7,sin(y*.009+x*.006)+.5*sin(x*.021)):.88;
- return vec4(trail*(1.0-paved),trail*paved,(1.0-trail)*(1.0-leaves),(1.0-trail)*leaves);
+ return siteSurface(p,0.0,groveStage,vec4(trail*(1.0-paved),trail*paved,(1.0-trail)*(1.0-leaves),(1.0-trail)*leaves));
 }
 // A gentle continuous bend breaks the regular tile cadence. The same
 // warped coordinates drive base color and surface relief.
@@ -136,7 +210,7 @@ vec4 cryptWeights(){
  float rubble=side*age*(cryptStage<1.5?.42:cryptStage<2.5?.27:.15);
  float alternate=cryptStage<1.5?center*.22*(1.0-age):cryptStage<2.5?center*.97:side*.94;
  float trim=(1.0-smoothstep(9.0,13.0,abs(lane-111.0)))*(cryptStage<1.5?.35:cryptStage<2.5?.82:.96)*(1.0-age*.24);
- return vec4((1.0-trim)*(1.0-rubble)*(1.0-alternate),(1.0-trim)*(1.0-rubble)*alternate,(1.0-trim)*rubble,trim);
+ return siteSurface(p,2.0,cryptStage,vec4((1.0-trim)*(1.0-rubble)*(1.0-alternate),(1.0-trim)*(1.0-rubble)*alternate,(1.0-trim)*rubble,trim));
 }
 vec2 cryptTrimUV(){
  vec2 p=vTerrainWorld*vec2(1.0,${1/DELVE_3D_Z});
@@ -165,7 +239,7 @@ vec4 foundryWeights(){
  float iron=aisle*(foundryStage<1.5?.12:foundryStage<2.5?.63:.89)*smoothstep(-.85,.63,sin(p.y*.005+p.x*.003)+.46);
  float slag=(1.0-aisle)*age*(foundryStage<1.5?.64:foundryStage<2.5?.49:.72);
  float brick=(1.0-aisle)*(1.0-age*.48)*(foundryStage<1.5?.48:foundryStage<2.5?.78:.39);
- return vec4((1.0-iron)*(1.0-slag)*(1.0-brick),(1.0-iron)*(1.0-slag)*brick,(1.0-iron)*slag,iron);
+ return siteSurface(p,1.0,foundryStage,vec4((1.0-iron)*(1.0-slag)*(1.0-brick),(1.0-iron)*(1.0-slag)*brick,(1.0-iron)*slag,iron));
 }
 vec4 riftWeights(){
  vec2 p=vTerrainWorld*vec2(1.,${1/DELVE_3D_Z});
@@ -175,7 +249,7 @@ vec4 riftWeights(){
  float inlay=(1.-smoothstep(6.,16.,abs(border-94.)))*(riftStage<1.5?.21:riftStage<2.5?.58:.84)*(1.-age*.39);
  float shards=(1.-gallery)*age*(riftStage<1.5?.64:riftStage<2.5?.47:.70);
  float paved=gallery*(riftStage<1.5?.31:riftStage<2.5?.82:.95)*(1.-age*.19);
- return vec4((1.-inlay)*(1.-shards)*(1.-paved),(1.-inlay)*(1.-shards)*paved,(1.-inlay)*shards,inlay);
+ return siteSurface(p,3.0,riftStage,vec4((1.-inlay)*(1.-shards)*(1.-paved),(1.-inlay)*(1.-shards)*paved,(1.-inlay)*shards,inlay));
 }
 float auroraLight(){vec2 p=vTerrainWorld*.0038;return smoothstep(-.9,.9,sin(p.x*1.33+p.y*.69)+.60*sin(p.y*1.61-p.x*.48));}
 float temperLight(){vec2 p=vTerrainWorld*.004;return smoothstep(-.9,.9,sin(p.x*1.24+p.y*.81)+.73*sin(p.y*1.49-p.x*.55));}
