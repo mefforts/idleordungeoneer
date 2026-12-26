@@ -18,7 +18,7 @@ for(const n of ['combat-3d','combat-models','combat-environment-3d','combat-scul
   const j=JSON.parse(bin.subarray(20,20+bin.readUInt32LE(12)));
   assert(j.images.every(im=>!im.uri&&Number.isInteger(im.bufferView)));assert(j.buffers.every(b=>!b.uri));
  }
- for(const name of ['crypt-stone','crypt-court','crypt-stone-normal','crypt-court-normal','grove-earth','grove-stone','grove-moss','grove-autumn','grove-earth-normal','grove-stone-normal','grove-moss-normal','grove-autumn-normal']){const bytes=Buffer.from(payload[name],'base64');assert.deepEqual(bytes,fs.readFileSync('assets/sculpture/'+name+'.jpg'));assert.equal(bytes.readUInt16BE(0),0xffd8);}
+ for(const name of ['crypt-stone','crypt-court','crypt-debris','crypt-trim','crypt-stone-normal','crypt-court-normal','crypt-debris-normal','crypt-trim-normal','grove-earth','grove-stone','grove-moss','grove-autumn','grove-earth-normal','grove-stone-normal','grove-moss-normal','grove-autumn-normal']){const bytes=Buffer.from(payload[name],'base64');assert.deepEqual(bytes,fs.readFileSync('assets/sculpture/'+name+'.jpg'));assert.equal(bytes.readUInt16BE(0),0xffd8);}
  for(const key of Object.keys(manifest)){await vm.runInContext('d3SculptureRequest('+JSON.stringify(key)+')',env);assert.equal(vm.runInContext('D3_SCULPTURE_ASSETS.'+key+'.state',env),'ready',vm.runInContext('D3_SCULPTURE_ASSETS.'+key+'.error',env));}
  const result=vm.runInContext(`
  delve3D={geo:d3Geometries(),mats:new Map(),models:new Map(),shadowMat:new THREE.MeshBasicMaterial()};
@@ -116,7 +116,7 @@ for(const n of ['combat-3d','combat-models','combat-environment-3d','combat-scul
   for(const k of ['height','width','depth'])assert(hd.userData[k]===classic.userData[k],'footprint changed');
   hd.updateMatrixWorld(true);const b=new THREE.Box3().setFromObject(hd);assert(b.min.toArray().concat(b.max.toArray()).every(Number.isFinite),'invalid landmark');
   const high=active(hd);
-  if(+kind===0){const mod=D3_SCULPTURE_ASSETS.grove.modules.get(indices[index]);assert(mod.object.position.length()<.001,'landmark accidentally exported in gallery coordinates '+indices[index]);const u=hd.userData;assert(u.near.length>0&&u.near.length===u.far.length,'missing landmark distance mesh');u.near.forEach(o=>o.visible=false);u.far.forEach(o=>o.visible=true);const low=active(hd);assert(low.tris<high.tris*.65,'invalid landmark LOD budget '+u.sculptureLandmark);landmarks.push({name:u.sculptureLandmark,high,low});}
+  if(+kind===0||+kind===2||+kind===3){const mod=D3_SCULPTURE_ASSETS[+kind===0?'grove':'landmarks'].modules.get(indices[index]);assert(mod.object.position.length()<.001,'landmark accidentally exported in gallery coordinates '+indices[index]);const u=hd.userData;assert(u.near.length>0&&u.near.length===u.far.length,'missing landmark distance mesh');u.near.forEach(o=>o.visible=false);u.far.forEach(o=>o.visible=true);const low=active(hd);assert(low.tris<high.tris*.65,'invalid landmark LOD budget '+u.sculptureLandmark);landmarks.push({name:u.sculptureLandmark,high,low});}
   else landmarks.push({name:hd.userData.sculptureLandmark,...high});
  }
 
@@ -126,6 +126,11 @@ for(const n of ['combat-3d','combat-models','combat-environment-3d','combat-scul
   root.updateMatrixWorld(true);const b=new THREE.Box3().setFromObject(root);assert(b.min.y>=-.01&&b.max.y<24,'ground cover exceeds navigable height');
   const n=active(root);assert(n.tris>=100&&n.tris<1500,'understory triangle budget '+n.tris);
   cover.push({name:root.userData.understory,...n});
+ }
+ for(let i=0;i<D3_CRYPT_COVER_SIZES.length;i++){
+  const m=d3SculptureCryptCover(i);assert(m.userData.cryptCover==='crypt_cover_'+i,'crypt cover missing');
+  m.updateMatrixWorld(true);const b=new THREE.Box3().setFromObject(m);assert(b.min.y>=-.01&&b.max.y<17,'crypt ground cover too tall');
+  const n=active(m);assert(n.tris>=50&&n.tris<850,'crypt cover triangles '+n.tris);cover.push({name:m.userData.cryptCover,...n});
  }
  const forest=[];
  for(let i=0;i<6;i++){

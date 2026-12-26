@@ -2,7 +2,9 @@
 
 **[Play in your browser](https://mefforts.github.io/idleordungeoneer/)** · **[Download the latest ZIP](https://github.com/mefforts/idleordungeoneer/raw/refs/heads/main/downloads/Idle_or_Dungeoneer_Latest.zip)**
 
-**Current build: 12.10.0 Blackglass — The Sculpted Visage.** A standalone fantasy RPG about delving, gathering and crafting. Extract the ZIP and open `index.html` in a modern browser. The game, artwork and environments are embedded; the download needs no installation or internet connection.
+**Current build: 12.11.0 Blackglass — Sepulchral Court.** A standalone fantasy RPG about delving, gathering and crafting. Extract the ZIP and open `index.html` in a modern browser. The game, artwork and environments are embedded; the download needs no installation or internet connection.
+
+**Sepulchral Court:** The Crypt’s twelve existing scenery types now use native landmark models with actual carved masonry, roof and gate geometry, painted deadwood, anatomical bone relics, molded candles and an effigy based on the adventurer sculpt. New four-material floor and relief blend separates the open nave, marble, side debris and old brass borders through its three depths. Six small, instanced rubble and relic variants follow that visual field. Bounded nearby candle and soul-urn lighting adds depth. Equipment inspection has a dedicated studio shadow map and revised lighting, with no second continuous rendering context. Gameplay coordinates, collisions and saves remain unchanged.
 
 **The Sculpted Visage:** The existing adventurer has a refined connected facial sculpt, reshaped lips and nose, sculpted hair grooves, more organic ear and neck anatomy, and fitted eyelid margins. New authored material maps distinguish woven cloth, tempered steel, patinated brass and worn leather. Base garments have actual sculpted joint compression folds. The same rig and modular wardrobe now have separate combat-camera and equipment-inspection meshes, with continuous transitions between skeletal combat actions. Woodland textures have a smaller, seamless scale and fuller low-height vegetation.
 

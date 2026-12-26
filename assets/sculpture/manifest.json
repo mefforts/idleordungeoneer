@@ -44,13 +44,13 @@
     "triangles": 73881
   },
   "landmarks": {
-    "sourceSha256": "6a8f83a476afa7c5123d2acbc9df7efc882c49bc158a55490d84c89ec9964f66",
-    "sha256": "5bf52aa9385af47ce373a6ae9655c3d6ee0bdf349c16f57dde38808dafae678b",
-    "bytes": 1296104,
-    "glbBytes": 1792656,
+    "sourceSha256": "0d20df09a576beae3a26fff7a0e82a365f3f514461b3bf40da04d99443dd99c0",
+    "sha256": "e753b8c360129382801fd2e016122e227b61d86f3f26fe03215d4c860d44c6b6",
+    "bytes": 3743182,
+    "glbBytes": 9039036,
     "images": 18,
     "clips": [],
-    "triangles": 26954
+    "triangles": 138202
   },
   "forest": {
     "sourceSha256": "7bbb198110aa6fac24f774b66779323cda42287270fd0a0a651cc1cd426bd3d8",

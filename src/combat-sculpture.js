@@ -3,7 +3,7 @@
    for older devices, and for the full selection of classic appearance shapes. */
 const D3_SCULPTURE_ASSETS={hero:{state:'idle'},heroCombat:{state:'idle'},regent:{state:'idle'},landmarks:{state:'idle'},forest:{state:'idle'},grove:{state:'idle'},guardians:{state:'idle'},understory:{state:'idle'}};
 const D3_SCULPTURE_WARDROBES=['wayfarer','oathbound','riftwarden'];
-const D3_SCULPTURE_LANDMARKS={0:{0:'ancient_oak',1:'weathered_shrine',2:'standing_stone',3:'moss_boulder',4:'twisted_oak',5:'hollow_stump',6:'fallen_log',7:'rooted_menhir',8:'woodland_ferns',9:'toadstool_colony',10:'root_tangle',11:'moss_plinth'},2:{1:'arch',2:'column',3:'ruin',4:'tomb',7:'tomb',9:'brazier',11:'brazier'},3:{7:'rime'}};
+const D3_SCULPTURE_LANDMARKS={0:{0:'ancient_oak',1:'weathered_shrine',2:'standing_stone',3:'moss_boulder',4:'twisted_oak',5:'hollow_stump',6:'fallen_log',7:'rooted_menhir',8:'woodland_ferns',9:'toadstool_colony',10:'root_tangle',11:'moss_plinth'},2:{0:'grave_marker',1:'arch',2:'column',3:'ruin',4:'tomb',5:'mausoleum',6:'dead_tree',7:'grave_cluster',8:'bone_heap',9:'votive_candles',10:'fallen_effigy',11:'brazier'},3:{7:'rime'}};
 let d3SculpturePayload=null;
 const D3_SCULPTURE_FLOORS={state:'idle',groveState:'idle',textures:{}};
 const D3_FOREST_SPECIES=['mossling','moss_beetle','walking_sapling','capling','bramble_hound','root_crawler'];
@@ -344,6 +344,14 @@ function d3SculptureUnderstory(variant){
  // A small soft contact patch is instanced along with the real geometry.
  d3Shadow(root,w*.94,d*.78);return root;
 }
+const D3_CRYPT_COVER_SIZES=[[32,16,24],[30,5,27],[34,6,25],[23,14,20],[29,9,21],[23,13,21]];
+function d3SculptureCryptCover(variant){
+ const name='crypt_cover_'+variant,mod=D3_SCULPTURE_ASSETS.landmarks.modules?.get(name);if(!mod)return null;
+ const root=new THREE.Group(),detail=mod.object.clone(true),[w,h,d]=D3_CRYPT_COVER_SIZES[variant];
+ const sx=w/Math.max(.001,mod.size.x),sy=h/Math.max(.001,mod.size.y),sz=d/Math.max(.001,mod.size.z);
+ detail.scale.set(sx,sy,sz);detail.position.set(-(mod.box.min.x+mod.box.max.x)*.5*sx,-mod.box.min.y*sy,-(mod.box.min.z+mod.box.max.z)*.5*sz);
+ root.add(detail);root.userData={cryptCover:name,height:h,width:w,depth:d};d3Shadow(root,w*.86,d*.78);return root;
+}
 function d3SculptureSceneryLOD(model,o,d){
  const u=model.userData;if(!u.far?.length)return;
  const distance=Math.hypot(o.x-game.player.x,o.y-game.player.y),limit=[120,190,290][d.gpuQuality??2],far=distance>limit+(u.lod==='near'?22:-22),lod=far?'far':'near';
@@ -355,10 +363,10 @@ function d3SculptureRequestFloor(kind=2){
  const a=D3_SCULPTURE_FLOORS,property=kind===0?'groveState':'state';if(a[property]!=='idle')return;
  a[property]='loading';
  if(!d3SculpturePayload)d3SculpturePayload=JSON.parse(document.getElementById('sculptureAssets').textContent);
- const keys=kind===0?['grove-earth','grove-stone','grove-moss','grove-autumn','grove-earth-normal','grove-stone-normal','grove-moss-normal','grove-autumn-normal']:['crypt-stone','crypt-court','crypt-stone-normal','crypt-court-normal'];
+ const keys=kind===0?['grove-earth','grove-stone','grove-moss','grove-autumn','grove-earth-normal','grove-stone-normal','grove-moss-normal','grove-autumn-normal']:['crypt-stone','crypt-court','crypt-debris','crypt-trim','crypt-stone-normal','crypt-court-normal','crypt-debris-normal','crypt-trim-normal'];
  Promise.all(keys.map(async key=>{
   const tex=await new THREE.TextureLoader().loadAsync('data:image/jpeg;base64,'+d3SculpturePayload[key]);
-  tex.wrapS=tex.wrapT=kind===0?THREE.RepeatWrapping:THREE.MirroredRepeatWrapping;tex.colorSpace=key.endsWith('-normal')?THREE.NoColorSpace:THREE.SRGBColorSpace;tex.anisotropy=2;a.textures[key]=tex;delete d3SculpturePayload[key];
+  tex.wrapS=tex.wrapT=THREE.RepeatWrapping;if(key.startsWith('crypt-trim'))tex.wrapT=THREE.ClampToEdgeWrapping;tex.colorSpace=key.endsWith('-normal')?THREE.NoColorSpace:THREE.SRGBColorSpace;tex.anisotropy=2;a.textures[key]=tex;delete d3SculpturePayload[key];
  })).then(()=>a[property]='ready').catch(()=>a[property]='failed');
 }
 function d3SculptureGroveFloorName(stage){return 'grove-earth';}
@@ -409,12 +417,15 @@ function d3InspectPortrait(canvas,angle=.28,close=false,detailView=false){
  if(canvas.dataset.sculpturePortrait===key&&canvas.width===w&&canvas.height===h)return true;
  try{
   if(!d3Inspect||d3Inspect.context!==d){
-   if(d3Inspect?.actor)d3SculptureDispose(d3Inspect.actor);d3Inspect?.target?.dispose();
+   if(d3Inspect?.actor)d3SculptureDispose(d3Inspect.actor);d3Inspect?.target?.dispose();d3Inspect?.sun?.shadow.dispose();
    const scene=new THREE.Scene(),camera=new THREE.OrthographicCamera(-1,1,1,-1,.5,800);
-   const sky=new THREE.HemisphereLight(0xe8e7ea,0x746f77,1.54),sun=new THREE.DirectionalLight(0xffe7c9,2.45),fill=new THREE.DirectionalLight(0xd6edf7,.92),rim=new THREE.DirectionalLight(0x8bafdc,1.65);
-   sun.position.set(-110,150,120);fill.position.set(120,60,70);rim.position.set(80,110,-140);scene.add(sky,sun,fill,rim);
+   const sky=new THREE.HemisphereLight(0xe2e9ed,0x5f5660,.83),sun=new THREE.DirectionalLight(0xffe0b5,3.15),fill=new THREE.DirectionalLight(0xbcd6f0,.56),rim=new THREE.DirectionalLight(0x92bcea,2.0);
+   sun.position.set(-90,140,110);sun.target.position.set(0,48,0);fill.position.set(115,72,85);rim.position.set(72,102,-106);
+   sun.castShadow=true;sun.shadow.mapSize.set(1024,1024);sun.shadow.bias=-.00012;sun.shadow.normalBias=.18;sun.shadow.radius=1.2;sun.shadow.autoUpdate=false;
+   const sc=sun.shadow.camera;sc.left=sc.bottom=-78;sc.right=sc.top=78;sc.near=12;sc.far=340;sc.updateProjectionMatrix();
+   scene.add(sky,sun,sun.target,fill,rim);scene.environmentIntensity=.75;
    if(!d.sculptureLighting)d3SculptureLighting(d);scene.environment=d.sculptureLighting.texture;
-   d3Inspect={context:d,scene,camera,actor:null,gear:'',target:null};
+   d3Inspect={context:d,scene,camera,sun,actor:null,gear:'',target:null,shadowDirty:true};
   }
   const q=d3Inspect;if(q.failed)return false;
   if(q.gear!==gear||!q.actor){
@@ -422,7 +433,7 @@ function d3InspectPortrait(canvas,angle=.28,close=false,detailView=false){
    q.actor=d3SculptureHero(spec);q.gear=gear;
    d3SculptureEquip(q.actor,data.weaponType,tier);
    d3SculpturePose(q.actor,d3HeroMotion(q.actor,data.weaponType,0),.48,false);
-   q.scene.add(q.actor);q.actor.updateMatrixWorld(true);
+   q.scene.add(q.actor);q.actor.updateMatrixWorld(true);q.actor.userData.rig.traverseVisible(o=>{if(o.isMesh){o.castShadow=true;o.receiveShadow=true;}});q.shadowDirty=true;
    // Compute exact visible posed bounds once per gear change. Invisible modular
    // variants must not affect the portrait framing; the actual weapon may.
    const b=new THREE.Box3();q.actor.userData.rig.traverseVisible(o=>{
@@ -448,9 +459,13 @@ function d3InspectPortrait(canvas,angle=.28,close=false,detailView=false){
   camera.position.set(targetX+Math.sin(angle)*190,targetY+(close?12:8),targetZ+Math.cos(angle)*190);camera.lookAt(targetX,targetY,targetZ);
   if(!q.target||q.target.width!==w||q.target.height!==h){q.target?.dispose();q.target=new THREE.WebGLRenderTarget(w,h,{format:THREE.RGBAFormat,type:THREE.UnsignedByteType,depthBuffer:true});q.target.texture.colorSpace=THREE.SRGBColorSpace;q.target.texture.generateMipmaps=false;}
   const renderer=d.renderer,previous=renderer.getRenderTarget(),clear=renderer.getClearColor(new THREE.Color()),alpha=renderer.getClearAlpha();
-  const pixels=new Uint8Array(w*h*4);
-  try{renderer.setRenderTarget(q.target);renderer.setClearColor(0x000000,0);renderer.clear(true,true,true);renderer.render(q.scene,camera);renderer.readRenderTargetPixels(q.target,0,0,w,h,pixels);}
-  finally{renderer.setRenderTarget(previous);renderer.setClearColor(clear,alpha);}
+  const pixels=new Uint8Array(w*h*4),shadows=renderer.shadowMap,shadowState={enabled:shadows.enabled,type:shadows.type,autoUpdate:shadows.autoUpdate,needsUpdate:shadows.needsUpdate};
+  // Static inspection has its own shadow map and does not alter the combat
+  // map's scheduling; re-bake only on a posed equipment/detail change.
+  if(q.detailView!==detailView){q.detailView=detailView;q.shadowDirty=true;}
+  try{shadows.enabled=true;shadows.type=THREE.PCFSoftShadowMap;shadows.autoUpdate=false;shadows.needsUpdate=q.shadowDirty;q.sun.shadow.needsUpdate=q.shadowDirty;
+   renderer.setRenderTarget(q.target);renderer.setClearColor(0x000000,0);renderer.clear(true,true,true);renderer.render(q.scene,camera);renderer.readRenderTargetPixels(q.target,0,0,w,h,pixels);q.shadowDirty=false;}
+  finally{Object.assign(shadows,shadowState);renderer.setRenderTarget(previous);renderer.setClearColor(clear,alpha);}
   // Empty frames (unsupported target/readback) gracefully retain original art.
   if(!pixels.some((v,i)=>i%4===3&&v>8)){q.failed=true;return false;}
   if(canvas.width!==w||canvas.height!==h){canvas.width=w;canvas.height=h;}

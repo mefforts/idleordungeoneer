@@ -22,7 +22,22 @@ const result=vm.runInContext(`
   for(let y=-100;y<=100;y+=20)for(let x=-40;x<=40;x+=10)if(d3GroveTerrain(x,y,stage).trail<.90)throw Error('spawn not open');
   totals.push({...count,types:[...count.types]});
  }
- ({totals,viewProjection:DELVE_3D_Z*Math.sin(DELVE_3D_ELEVATION)})
+ const crypt=[];
+ for(let stage=1;stage<=3;stage++){
+  const tally={base:0,alternate:0,trim:0,rubble:0,placements:0,nave:0,variants:new Set()};
+  for(let x=-20;x<=20;x++)for(let y=-20;y<=20;y++){
+   const f=d3CryptTerrain(x*13,y*31,stage),sum=f.base+f.alternate+f.rubble+f.trim;
+   if(Math.abs(sum-1)>1e-9||[f.base,f.alternate,f.rubble,f.trim].some(v=>v<0||v>1))throw Error('crypt material partition');
+   for(const key of ['base','alternate','trim','rubble'])tally[key]+=f[key];
+   const a=d3CryptCoverPatch(x,y,stage),b=d3CryptCoverPatch(x,y,stage);
+   if(JSON.stringify(a)!==JSON.stringify(b))throw Error('unstable crypt cover');
+   if(a){tally.placements++;tally.variants.add(a.variant);if(a.side<.35){tally.nave++;if(a.variant!==1&&a.variant!==2)throw Error('tall nave cover');}if(Math.hypot(a.wx,a.wy)<110)throw Error('blocked spawn');}
+  }
+  if(tally.variants.size!==6||tally.nave>tally.placements*.25)throw Error('crypt side-bay distribution');
+  crypt.push({...tally,variants:[...tally.variants]});
+ }
+ if(crypt[1].alternate<=crypt[0].alternate||crypt[2].rubble>=crypt[0].rubble)throw Error('crypt depth differentiation');
+ ({totals,crypt,viewProjection:DELVE_3D_Z*Math.sin(DELVE_3D_ELEVATION)})
 `,env);
 assert.ok(Math.abs(result.viewProjection-1)<1e-12);
 for(const s of result.totals){assert.ok(s.path>250&&s.bank>400);assert.ok(s.placement>450&&s.placement<1800);assert.ok(s.trailPlacement<s.placement*.12);assert.ok(s.fern>100&&s.types.length>=5);}
