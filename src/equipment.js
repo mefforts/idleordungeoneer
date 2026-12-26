@@ -89,7 +89,7 @@ function installEquipmentUI(){
   });
   DeepwellAvatar.setAssets(PLAYER_ART);const weaponImage=new Image();weaponImage.src=iconAsset('equipment-weapons-atlas');equipmentImages={weapons:weaponImage};
   window.DeepwellEquipmentArt={describe:describeEquipment,paintWeapon:paintEquipmentWeapon};
-  installWeaponFormsUI();installTierProgressionUI();refreshEquipmentUI();
+  installTierProgressionUI();refreshEquipmentUI();
 }
 
 function equipmentRegion(d,kind,type){
