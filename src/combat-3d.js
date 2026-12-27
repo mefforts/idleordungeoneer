@@ -330,6 +330,7 @@ function d3ReleaseInk(d){
 }
 function d3RenderPaint(d,active){
  d3UpdateWalkingHedge(d);
+ d3UpdateCoolingPlate(d);
  const r=d.renderer,cam=d.camera;
  // Stay inside the top quality resolution budget. Devices under load drop
  // back to the painted material with no offscreen scene allocation.
@@ -486,7 +487,7 @@ function renderDelve3D(w,h){
   d.renderer.domElement.classList.remove('hidden');canvas.classList.add('delve-3d-overlay');d3RenderPaint(d,authoredLighting&&sculptHero);d.lastRenderAt=performance.now();d.renderSerial++;return true;
  }catch(_){if(d3SculptureEnabled()){d.sculptureFailed=true;return renderDelve3D(w,h);}delve3DFailed=true;hideDelve3D();return false;}
 }
-function hideDelve3D(){if(delve3D){if(delve3D.walkingHedge)delve3D.walkingHedge.visible=false;d3ReleaseInk(delve3D);d3ClearBladeTrail(delve3D);d3ClearNativeImpacts(delve3D);delve3D.staticTag='';delve3D.lastFrameTime=0;delve3D.renderer.domElement.classList.add('hidden');}canvas.classList.remove('delve-3d-overlay');}
+function hideDelve3D(){if(delve3D){if(delve3D.walkingHedge)delve3D.walkingHedge.visible=false;if(delve3D.coolingPlate)delve3D.coolingPlate.visible=false;d3ReleaseInk(delve3D);d3ClearBladeTrail(delve3D);d3ClearNativeImpacts(delve3D);delve3D.staticTag='';delve3D.lastFrameTime=0;delve3D.renderer.domElement.classList.add('hidden');}canvas.classList.remove('delve-3d-overlay');}
 // Reserve the faces as well as the bars. Keep the same side while actors
 // move together. Re-evaluate when a cue would cover a face or another cue.
 function d3HealthLayout(actors,player,cache){

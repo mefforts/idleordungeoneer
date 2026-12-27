@@ -4,7 +4,7 @@
 const assert=require('node:assert/strict'),fs=require('node:fs'),path=require('node:path');
 const THREE=require('three'),vm=require('node:vm');
 const read=f=>fs.readFileSync(path.join(__dirname,'../src',f+'.js'),'utf8');
-const game={camX:0,camY:0,viewWidth:520,viewHeight:800,scene:'combat',themedEvents:[]};
+const game={camX:0,camY:0,viewWidth:520,viewHeight:800,scene:'combat',enemies:[],themedEvents:[]};
 let hidden=false;
 const classes={contains(){return hidden;},add(){hidden=true;},remove(){}};
 const d={zone:0,scene:new THREE.Scene(),renderer:{domElement:{classList:classes},shadowMap:{enabled:false},render(){}}};
@@ -13,7 +13,7 @@ const world=vm.createContext({
  d3SculptureEnvironmentLight(){},d3ClearBladeTrail(){},d3ClearNativeImpacts(){}
 });
 const api=vm.runInContext([read('combat-3d'),read('themed-encounters'),read('travelling-mechanics'),
- read('mechanic-presentation'),'delve3D=d;',
+ read('mechanic-presentation'),read('themed-encounter-art'),'delve3D=d;',
  '({update:()=>d3RenderPaint(d,false),hide:hideDelve3D,z:DELVE_3D_Z,angle:DELVE_3D_ELEVATION,rule:WALKING_HEDGE})'].join('\n'),world);
 assert.equal(api.rule.gap,100);assert.equal(api.rule.width,26);
 api.update();assert.equal(d.scene.children.length,0);

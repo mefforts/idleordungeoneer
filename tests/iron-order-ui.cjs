@@ -3,16 +3,22 @@ const assert=require('node:assert/strict'),fs=require('node:fs'),path=require('n
 const {createRuntime}=require('./runtime.cjs');
 function fixture(){
  const state=()=>({goal:data.craftGoal,order:data.ironOrder?.key||'',slot:idleRoster(),ore:data.ore,bars:data.bars,
-  rank:data.styles.melee.weapon,gold:data.gold,materials:data.zoneMaterials});
+  rank:data.styles[combatStyle()].weapon,gold:data.gold,materials:data.zoneMaterials});
  window.__ironUI={
   state,
-  prepare(jobs=[],ore=6,cleared=4){
+  prepare(jobs=[],ore=6,cleared=4,style='melee'){
    closeDrawer(false);hideOverlay();data=defaults();data.cleared=cleared;data.floor=cleared+1;
    normalizeProgression();normalizeZone();data.idleJobs=jobs;ensureJobs();
    data.gold=285;data.zoneMaterials=7;data.ore=ore;data.bars=0;
-   data.styles.melee.weapon=1;data.firstWeaponCrafted=true;data.idleNoticeSlots=idleSlotsUnlocked();
+   data.styles[style].weapon=1;
+   if(style!=='melee'){
+    data.weaponType=STYLE_DEFS[style].weapon;data.unlockedWeapons.push(data.weaponType);
+    const material=SKILLS[jobs[0]].resource;
+    data[material]=styleUpgradeCost(style,'weapon')[material]-skillYield(jobs[0]);
+   }
+   data.firstWeaponCrafted=true;data.idleNoticeSlots=idleSlotsUnlocked();
    projectCombatStyle();resetRun();game.lastJobsAt=Date.now();game.saveTimer=0;game.pendingIdleSkill='';
-   refreshUI();openWorkshop('blacksmithing','equipment');render();
+   refreshUI();openWorkshop(STYLE_DEFS[style].group,'equipment');render();
   },
   clearWithMiner(floor){
    closeDrawer(false);hideOverlay(true);resetArenaTouch(true);resetSkillHold();localStorage.removeItem(KEY);
@@ -25,7 +31,9 @@ function fixture(){
    for(let i=0;i<12;i++){game.activeClockMs+=5000;if(!activeSkill('mine',true))throw Error('hand mining');}
    if(!assignIdleSkill('mine'))throw Error('miner');
    setScene('combat',false);game.autoBattleDriving=true;clearFloor();if(game.autoInterlude)updateAutoBattleInterlude(8);
-   refreshUI();render();return state();
+   refreshUI();render();
+   // Capture the actual message before a slow screenshot can outlast it.
+   return {state:state(),notice:$('toastStack').innerText};
   },
   speed(){return buyTimeUpgrade('skilling')},
   elapse(ms){sessionStorage.clock=String(Date.now()+ms);settleIdleTime();refreshUI();render();return state();}
@@ -42,7 +50,7 @@ function fixture(){
   await p.addInitScript(()=>{sessionStorage.clock=String(Date.now());Date.now=()=>Number(sessionStorage.clock)});
   await p.goto(rt.baseURL,{timeout:120000});await p.tap('#introDelve');
   const call=(name,...args)=>p.evaluate(([name,...args])=>__ironUI[name](...args),[name,...args]);
-  const snap=tag=>p.screenshot({path:rt.resultsDir+'/iron-'+tag+'.png'});
+  const snap=tag=>p.screenshot({path:rt.resultsDir+'/iron-'+tag+'.png',timeout:45000});
   const plan=p.locator('.preparation-plan'),slot=p.locator('#idleManager'),choice=p.locator('.smith-plans [data-track-goal="upgrade:melee:weapon"]');
   const start=plan.locator('[data-iron-order="start"]'),stop=plan.locator('[data-iron-order="stop"]');
   const change=plan.locator('[data-iron-order="switch"]'),prompt=p.locator('#idleNudgeOpen');
@@ -78,7 +86,7 @@ function fixture(){
    if(width>800)await change.press('Enter');else await change.tap();
    assert.deepEqual(await call('state'),{...preview,order:'forge',slot:['forge']});await reachable(stop);
    const full=await call('elapse',179200);assert.deepEqual(full,{...preview,slot:[''],ore:50,bars:16});
-   const zone=await call('clearWithMiner',5);
+   const {state:zone}=await call('clearWithMiner',5);
    assert.deepEqual(zone.slot,['mine','']);await snap(width+'-second');
    assert.match(await p.locator('#idleUnlockNudge').innerText(),/Second idle slot/);assert.match(await prompt.innerText(),/Add another job/);
    await reachable(prompt);await reachable(p.locator('#idleNudgeDismiss'));
@@ -91,6 +99,26 @@ function fixture(){
    await slot.locator('[data-choose-idle]').tap();await reachable(oak);
    if(width>800)await oak.press('Enter');else await oak.tap();
    assert.deepEqual((await call('state')).slot,['mine','wood']);
+  }
+  for(const [style,key,name] of [['ranged','wood','Woodcutting'],['magic','ward','Warding']]){
+   for(const [width,height] of [[320,568],[1280,800]]){
+    await p.setViewportSize({width,height});await call('prepare',[key],6,1,style);
+    await p.locator('.recipe-actions [data-track-goal="upgrade:'+style+':weapon"]').tap();
+    assert.equal(await change.count(),0);
+    const before=await call('elapse',9600);assert.deepEqual(before.slot,[key]);
+    await change.scrollIntoViewIfNeeded();await reachable(change);
+    const detail=await plan.locator('#ironOrderDetail').innerText();
+    assert.ok(detail.includes('Replaces '+name+'.'));assert.match(detail,/32 Ore.*then stops.*No Gold spent/);
+    await snap(width+'-'+key+'-switch');
+    if(width>800)await change.press('Enter');else await change.tap();
+    assert.deepEqual(await call('state'),{...before,order:'forge',slot:['forge']});
+    const finished=await call('elapse',600000);
+    assert.deepEqual(finished,{...before,slot:[''],ore:0,bars:16});
+    await plan.locator('[data-preparation-next]').tap();
+    await p.locator('[data-style-upgrade="'+style+':weapon"]').tap();
+    const crafted=await call('state');
+    assert.deepEqual([crafted.rank,crafted.bars,crafted.gold,crafted.materials],[2,0,258,6]);
+   }
   }
   await p.setViewportSize({width:390,height:844});await call('prepare',['forge'],0);await choice.tap();
   await snap('blocked');assert.equal(await start.count(),0);assert.match(await plan.innerText(),/Stop Smithing/);
@@ -105,8 +133,8 @@ function fixture(){
   await call('prepare',['mine'],0,1);await choice.tap();await change.tap();
   assert.equal((await call('state')).order,'mine');assert.equal((await call('elapse',9600)).order,'forge');
   await stop.tap();assert.deepEqual((await call('state')).slot,['']);assert.equal((await call('elapse',900000)).ore,2);
-  const first=await call('clearWithMiner',1);assert.deepEqual(first.slot,['mine']);
-  await snap('first-promoted');assert.match(await p.locator('#toastStack').innerText(),/Track gear to order Iron bars/);
+  const first=await call('clearWithMiner',1);assert.deepEqual(first.state.slot,['mine']);
+  assert.match(first.notice,/Track gear to order Iron bars/);await snap('first-promoted');
   await p.locator('#quickSkills').tap();await p.locator('[data-workshop-view="equipment"]').tap();await choice.tap();
   await snap('first-clear');await reachable(change);await change.tap();assert.equal((await call('state')).order,'forge');
   await call('clearWithMiner',5);await p.locator('#idleNudgeDismiss').tap();await call('elapse',60000);

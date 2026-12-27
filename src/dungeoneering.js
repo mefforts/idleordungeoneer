@@ -146,6 +146,14 @@ function tickAttackClock(dt){
  game.attackTimer=left>1e-9?left:0;
  if(!game.attackTimer&&attack())game.attackTimer=Math.max(0,attackCooldown()+left);
 }
+function encounterMobCap(){
+ // The first three opponents give room to learn spacing and Parry. Open
+ // the fight to pairs and then trios as the player defeats the full wave.
+ if(data.floor===1&&data.cleared===0&&game.phase===0){
+  return game.phaseKills<3?1:game.phaseKills<8?2:3;
+ }
+ return activeMobCap();
+}
 function tickCombat(dt){if(eliteRewardOpen())return;const p=game.player,playerFrom=encounterFoot(p);let dashing=p.dashTime>0;game.frame+=dt;game.phaseTime+=dt;game.runSeconds+=dt;p.invuln=Math.max(0,p.invuln-dt);p.hitInvuln=Math.max(0,(p.hitInvuln||0)-dt);p.dashCooldown=Math.max(0,p.dashCooldown-dt);p.dashGuard=Math.max(0,(p.dashGuard||0)-dt);
  tickMechanicDirector();tickEliteBoon(dt);tickEliteLinks(dt);p.attackPose=Math.max(0,p.attackPose-dt);p.hitPose=Math.max(0,p.hitPose-dt);let dx=(game.keys.KeyD||game.keys.ArrowRight?1:0)-(game.keys.KeyA||game.keys.ArrowLeft?1:0),dy=(game.keys.KeyS||game.keys.ArrowDown?1:0)-(game.keys.KeyW||game.keys.ArrowUp?1:0);
  if(game.joystick.pointer!==null){dx=game.joystick.x;dy=game.joystick.y;}else if(game.mouseMove.active){dx=game.mouseMove.x;dy=game.mouseMove.y}
@@ -156,7 +164,7 @@ function tickCombat(dt){if(eliteRewardOpen())return;const p=game.player,playerFr
  tickAmmunition(dt);tickAttackClock(dt);
  if(game.phase%2===0&&game.phase<6){
   game.spawnTimer-=dt;
-  const cap=activeMobCap(),interval=spawnInterval();
+  const cap=encounterMobCap(),interval=spawnInterval();
   // Debt-based clock: at 60x multiple mobs can spawn in a single frame.
   // Every mob is still created and must be defeated for the encounter to clear.
   let spawned=0;

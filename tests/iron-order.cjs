@@ -18,6 +18,13 @@ function fixture(){
   if(away)data.awaySupplies={version:1,active:true,through:Date.now(),leftAt:0,trips:[{floor:1,elapsed:0}]};
   projectCombatStyle();return state();
  }
+ function gatherer(key,slots=[key]){
+  const id=key==='wood'?'ranged':'magic',material=SKILLS[key].resource,goal='upgrade:'+id+':weapon';
+  seed({cleared:slots.length===2?5:1,slots,goal});data.weaponType=STYLE_DEFS[id].weapon;
+  data.unlockedWeapons.push(data.weaponType);data.styles[id].weapon=1;projectCombatStyle();
+  const needed=goalDetails(goal).cost[material];data[material]=needed;
+  return {goal,id,material,needed};
+ }
  const start=()=>startIronOrder(data.craftGoal),run=(s,n=1)=>{advanceProduction(s,n);return state()};
  const switchMine=(offer=ironOrderPlan(true))=>!!offer&&startIronOrder(offer.goal,offer);
  const check=(ok,why)=>{if(!ok)throw Error(why+' '+JSON.stringify(state()))};
@@ -56,6 +63,31 @@ function fixture(){
   const discounted=ironOrderPlan(true);check(switchMine(discounted)&&run(500).ore===82-discounted.ore,'discount parity');
   seed({slots:['mine'],ore:0});tick(4800);check(switchMine()&&run(4.8).ore===2,'partial mining retained');
   check(setIdleJob(0,'')&&!data.ironOrder&&!run(600).bars&&data.ore===2&&!data.idleJobs[0],'switch stopped');
+  for(const key of ['wood','ward']){
+   const {goal,id,material,needed}=gatherer(key),offer=ironOrderPlan(true);
+   check(offer?.replacing===key&&!offer.reason&&!start()&&idleRoster()[0]===key,'gatherer preview');
+   data[material]--;
+   check(!ironOrderPlan(true)&&!startIronOrder(goal,offer)&&idleRoster()[0]===key,'material still needed');
+   data[material]=1e12+1;check(!ironOrderPlan(true),'invalid material stock');
+   data[material]=needed;data.idleJobs[0]='mine';
+   check(!startIronOrder(goal,offer)&&idleRoster()[0]==='mine','job changed before accepting');
+   data.idleJobs[0]=key;tick(14400);
+   check(startIronOrder(goal,offer)&&!startIronOrder(goal,offer)&&data[material]===needed+2,'gathering time settled');
+   const done=run(3600);
+   check(!done.order&&!done.slots[0]&&done.bars===16&&data[material]===needed+2&&data.styles[id].weapon===1&&done.gold===285&&done.zone===7,'finite gatherer switch');
+   check(setIdleJob(0,key)&&run(4.8).slots[0]===key&&data[material]===needed+4,'partial gather timer retained');
+   gatherer(key,[key,'']);check(!ironOrderPlan(true)&&start()&&data.ironOrder.slot===1&&idleRoster()[0]===key,'prefer empty seat');
+   gatherer(key,[key,'mine']);check(ironOrderPlan(true).replacing==='mine','miner takes precedence');
+   gatherer(key,[key,'forge']);check(!ironOrderPlan(true)&&!start(),'competing Smithing');
+   gatherer(key);data.awaySupplies.active=true;check(!startIronOrder(goal,ironOrderPlan(true))&&idleRoster()[0]===key,'expedition reserved');
+  }
+  gatherer('wood');data.stationLevels.woodworking=5;data.stationCredits.woodworking.logs=.9;data.logs=7;
+  check(ironOrderPlan(true)?.replacing==='wood','current station discount');
+  seed({slots:['wood']});data.logs=100;check(!ironOrderPlan(true)&&!start(),'unrelated to melee');
+  gatherer('wood',['ward','wood']);data.craftGoal='armor:ranged_1';data.cloth=data.logs=20;
+  check(!ironOrderPlan(true)&&!start(),'no arbitrary choice between workers');
+  data.cloth=0;const matched=ironOrderPlan(true);
+  check(matched?.slot===1&&matched.replacing==='wood'&&startIronOrder(data.craftGoal,matched)&&run(900).slots[0]==='ward'&&data.cloth>0,'keep needed worker');
   seed({ore:0});check(start()&&run(332.79).bars===15&&run(.01).bars===16,'empty stock');
   seed({bars:15});check(start()&&run(11.2).bars===16&&data.ore===4,'spare ore');
   seed({bars:16});check(!start(),'complete recipe');
@@ -100,11 +132,13 @@ function fixture(){
   tick(5200);settleIdleTime();check(data.bars===1,'clock catchup');
   seed();const setItem=Storage.prototype.setItem;
   try{Storage.prototype.setItem=function(){throw Error('storage full')};check(!start()&&!data.ironOrder,'storage failure');
-   data.idleJobs[0]='mine';check(!switchMine()&&!data.ironOrder&&data.idleJobs[0]==='mine'&&!data.idleFirstAssigned,'failed switch keeps miner');}
+   data.idleJobs[0]='mine';check(!switchMine()&&!data.ironOrder&&data.idleJobs[0]==='mine'&&!data.idleFirstAssigned,'failed switch keeps miner');
+   const {goal}=gatherer('wood');check(!startIronOrder(goal,ironOrderPlan(true))&&idleRoster()[0]==='wood'&&!data.ironOrder,'failed switch keeps gatherer');}
   finally{Storage.prototype.setItem=setItem;}
   return totals;
  }
  window.__iron={state,trials,start,switchMine,setupMiner(){seed({slots:['mine'],ore:82});return save()},seed,run,tick,save,offline(ms){sessionStorage.next=String(Date.now()+ms)},prepare(opts){seed(opts);check(start(),'prepare');return state();},
+  startGathererOrder(key){const {goal}=gatherer(key);return startIronOrder(goal,ironOrderPlan(true));},
   raw(){return JSON.parse(localStorage.getItem(KEY))},settle(){settleIdleTime();return state()},
   untrack(){trackGoal(data.craftGoal);return state()},
   away(ms){
@@ -144,6 +178,16 @@ function fixture(){
   await call('offline',5600);await p.reload({timeout:120000});assert.equal((await call('state')).bars,0);
   await call('tick',5600);assert.equal((await call('settle')).bars,1);
   await call('tick',900000);const done=await call('settle');assert.deepEqual([done.order,done.ore,done.bars,done.rank,done.gold],[null,50,16,1,285]);
+  for(const [key,style,item,amount] of [['wood','ranged','logs',8],['ward','magic','cloth',12]]){
+   assert.ok(await call('startGathererOrder',key));
+   await call('offline',11200);await p.reload({timeout:120000});
+   const partial=await call('raw');assert.equal(partial.bars,1);assert.deepEqual(partial.idleJobs,['']);
+   const finished=await call('away',28801e3);
+   assert.equal(finished.order,null);assert.equal(finished.bars,16);assert.deepEqual(finished.roster,['']);
+   const saved=await call('raw');assert.equal(saved[item],amount);assert.equal(saved.styles[style].weapon,1);assert.equal(saved.gold,285);
+   await call('offline',7200e3);await p.reload({timeout:120000});
+   const reloaded=await call('raw');assert.equal(reloaded.bars,16);assert.equal(reloaded[item],amount);assert.equal(reloaded.ironOrder,null);
+  }
   await call('prepare',{});const other=await ctx.newPage(),second=bind(other);await other.goto(rt.baseURL,{timeout:120000});
   await call('untrack');await other.waitForFunction(()=>__iron.state().stale);
   assert.equal(await second('save'),false);assert.equal((await call('raw')).ironOrder,null);

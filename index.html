@@ -34,7 +34,7 @@ html.game-loading #app{visibility:hidden!important}
   <meta name="theme-color" content="#0a1422" />
   <meta name="description" content="Idle or Dungeoneer: a survival dungeon and idle crafting RPG." />
   <title>Idle or Dungeoneer — Living Skills</title>
-<meta name="idle-dungeoneer-build" content="12.33.3">
+<meta name="idle-dungeoneer-build" content="12.33.4">
 </head>
 <body>
 <!-- BEGIN LOADING SCREEN -->
@@ -12140,6 +12140,15 @@ function tickAttackClock(dt){
  if(!game.attackTimer&&attack())game.attackTimer=Math.max(0,attackCooldown()+left);
 }
 
+function encounterMobCap(){
+ // The first three opponents give room to learn spacing and Parry. Open
+ // the fight to pairs and then trios as the player defeats the full wave.
+ if(data.floor===1&&data.cleared===0&&game.phase===0){
+  return game.phaseKills<3?1:game.phaseKills<8?2:3;
+ }
+ return activeMobCap();
+}
+
 function activeFrameSeconds(time,previous,work,visible,heldFrom){
  if(!previous||!visible||!(time>previous))return 0;
  const start=work&&Number.isFinite(heldFrom)?Math.max(previous,heldFrom):previous;
@@ -18300,6 +18309,198 @@ function themedProjectileShapes(e,age=e.age){
  return result;
 }
 
+function coolingPlate(e,f){
+ const a=f.arena,w=a.right-a.left,h=a.bottom-a.top;
+ if(!(w>0&&h>0))return null;
+ const key=e.points.reduce((bits,q,i)=>f.refuges.includes(q)?bits|(1<<i):bits,0);
+ let row=coolingPlate.last;
+ if(row?.points===e.points&&row.key===key&&row.arena===a)return row;
+ // The total area is bounded even on a high-DPI tablet.
+ const scale=Math.min(2.75,1480/Math.max(w,h),Math.sqrt(920000/(w*h)));
+ const sheet=row?.sheet||document.createElement('canvas');
+ sheet.width=Math.ceil(w*scale);sheet.height=Math.ceil(h*scale);
+ const c=sheet.getContext('2d');c.scale(sheet.width/w,sheet.height/h);
+ c.lineJoin='round';c.lineCap='round';
+ const tau=2*Math.PI;
+ function path(vertices){
+  c.beginPath();for(const [x,y]of vertices)c.lineTo(x,y);
+ }
+ function stroke(ink,weight){c.strokeStyle=ink;c.lineWidth=weight;c.stroke();}
+ function face(v,ink){path(v);c.closePath();c.fillStyle=ink;c.fill();}
+ function bloom(x,y,r,from,mid,to){
+  const rad=c.createRadialGradient(x,y,0,x,y,r);
+  rad.addColorStop(0,from);rad.addColorStop(.54,mid);rad.addColorStop(1,to);
+  c.beginPath();c.arc(x,y,r,0,tau);c.fillStyle=rad;c.fill();
+ }
+ // Draw a split crust. Each fault forks off a parent seam, with short
+ // basalt shards catching the reflected orange light on just one side.
+ let seed=489;
+ const roll=()=>((seed=(Math.imul(seed,1664525)+1013904223)>>>0)/4294967296);
+ c.fillStyle='#79201d47';c.fillRect(0,0,w,h);
+ function fault(x,y,heading,count,width,fork){
+  const seam=[[x,y]],bank=[];
+  let angle=heading;
+  for(let i=0;i<count;i++){
+   angle=heading+.46*(angle-heading)+1.34*(roll()-.5);
+   const length=(fork?7:12)+(fork?11:17)*roll();
+   const dx=Math.cos(angle),dy=Math.sin(angle),taper=Math.sin(Math.PI*(i+1)/(count+1));
+   const m=width*(.15+.83*taper)*(.7+roll()*.7);
+   const nx=x+dx*length,ny=y+dy*length;
+   bank.push([nx-dy*m,ny+dx*m]);
+   if(!fork&&i>1&&roll()<.31)fault(x,y,angle+(roll()<.5?-1:1)*(.7+roll()),3+Math.floor(roll()*6),width*.42,true);
+   if(!fork&&roll()>.48){
+    const s=roll()<.5?-1:1,chip=(2.5+roll()*5)*s;
+    const edge=[[x-dy*chip,y+dx*chip],[nx-dy*chip,ny+dx*chip],[nx-dx*length*.63-2.4*dy*chip,ny-dy*length*.63+2.4*dx*chip]];
+    face(edge,'#371f2ba8');path(edge.slice(0,2));stroke(s>0?'#ff894e99':'#d15b4570',.85);
+   }
+   x=nx;y=ny;seam.push([x,y]);
+  }
+  if(!fork){path(seam);stroke('#ff482820',width*6);stroke('#ff60272b',width*3);}
+  path(seam);stroke('#2c142bce',width*1.3+1.2);
+  face(seam.concat(bank.reverse()),fork?'#ff7830bb':'#fa4221df');
+  path(seam);stroke(fork?'#ff974fbc':'#ff833de0',width*.46);
+  if(!fork){
+   path(seam.slice(2,-2));stroke('#ffdb73ef',width*.28);
+   const p=seam[Math.floor(count*.45)];bloom(p[0],p[1],width*11,'#ff931696','#e9361425','#de3b0b00');
+  }
+ }
+ // Curl inwards from broken seams around the outside. Leave dark floor
+ // between them so the cast can still be located in the foundry.
+ for(let i=0;i<Math.ceil(h/102);i++){
+  const left=i%2===0;
+  fault(left?-4:w+4,28+i*102+roll()*39,(left?0:Math.PI)+(roll()-.5)*1.8,8+Math.floor(roll()*6),2.4+roll()*2.3,false);
+ }
+ for(let i=0;i<Math.ceil(w/155);i++){
+  fault(i*155+23+roll()*85,-2,1.23+roll()*.68,9,3.3,false);
+  fault(i*155+36+roll()*99,h+4,-1.99+roll()*.86,8,3.9,false);
+ }
+ for(let i=0;i<w*h/1350;i++){
+  const x=roll()*w,y=roll()*h,s=.44+roll();
+  face([[x,y-1.8*s],[x+.7*s,y],[x,y+1.2*s],[x-s,y]],roll()<.5?'#ffd684ac':'#ff613acb');
+ }
+ // These are the three molds of the guardian's gauntlet. The outer
+ // slabs are chipped basalt. Their diamond cores sit below the rim.
+ function island(q,i,cold){
+  const x=q.x-a.left,y=q.y-a.top;
+  c.save();c.translate(x,y);
+  if(cold){
+   c.save();c.globalCompositeOperation='destination-out';c.beginPath();c.arc(0,0,f.r,0,tau);c.fillStyle='#fff';c.fill();c.restore();
+   bloom(0,0,f.r,'#50ffedc9','#2698a5be','#2bc9c48b');
+  }else bloom(0,0,f.r,'#ff9126ae','#f5542076','#e91e2000');
+  const cool=['#102336','#193b4e','#265364','#30697a','#418c91'];
+  const hot=['#2a1829','#3a202d','#532a30','#702f2c','#ac5238'];
+  const tones=cold?cool:hot;
+  function ring(r,n,turn,irregular){
+   return Array.from({length:n},(_,k)=>{
+    const t=turn+tau*k/n,s=r*(1+irregular*Math.cos(17*k+1.5*i+1));
+    return [s*Math.cos(t),s*Math.sin(t)*.91];
+   });
+  }
+  const turn=i*1.7-.09,edge=ring(37,10,turn,.057),rim=ring(32,10,turn,.045);
+  face(edge.map(([u,v])=>[u,v+5]),'#100f23ce');
+  face(edge,'#171322');stroke('#201524',2.3);
+  for(let j=0;j<10;j++){
+   const k=(j+1)%10;
+   face([edge[j],edge[k],rim[k],rim[j]],tones[edge[j][1]<0?4:0]);
+   face([rim[j],rim[k],[0,0]],tones[1+(j*37+i)%3]);
+   if(j%3===1){path([rim[j],[rim[j][0]*.51+2,rim[j][1]*.51],rim[j].map(a=>a*.43)]);
+    stroke('#131a2e',2.2);stroke(cold?'#3bd6d4':'#fd7432',.82);}
+   if(edge[j][1]<-4){path([edge[j],edge[k]]);stroke(cold?'#baf9e7':'#ffad54',.85);}
+  }
+  for(let j=0;j<3;j++){
+   const theta=j*tau/3+turn;
+   c.beginPath();c.ellipse(0,0,24,21.6,0,theta,theta+1.72);stroke('#261620',3.8);stroke('#a77245',1.8);
+   c.beginPath();c.ellipse(0,0,23.3,21,0,theta+.34,theta+.98);stroke('#f3c379',.84);
+   c.save();c.scale(1,.91);c.rotate(theta-.16);
+   face([[19,0],[24,-4],[30,0],[24,4]],'#221525');stroke('#c38d52',1.1);
+   face([[20.5,0],[24,-2.9],[28.4,0],[24,2.9]],cold?'#8ce8d8':'#ed7742');
+   face([[20.5,0],[24,-2.9],[28.4,0]],cold?'#d1fff4':'#ffdc82');c.restore();
+  }
+  const gem=[[0,-16],[12,-1],[0,15],[-12,-1]];
+  face(gem,'#240f24');stroke('#100f22',6);stroke('#e5a250',2.3);
+  for(let k=0;k<4;k++)face([gem[k],gem[(k+1)%4],[2,-3]],(cold?['#baffff','#1bacae','#2394a9','#79f3eb']:['#ffa644','#b43220','#df3a17','#ff7626'])[k]);
+  face([[-3,-9],[0,-12.5],[7,-2],[2,-4]],cold?'#f6fff8':'#ffe898');
+  face([[2,-3],[6,1],[-.4,11.3]],cold?'#6bebe6':'#ff9f37');
+  bloom(0,0,21,cold?'#d5ffff47':'#ffca4654',cold?'#4afbf017':'#ff611b34','#ff961300');
+  c.restore();
+ }
+ for(const cold of [false,true])e.points.forEach((q,i)=>{if(f.refuges.includes(q)===cold)island(q,i,cold);});
+ return coolingPlate.last={sheet,arena:a,points:e.points,w,h,key};
+}
+
+function d3UpdateCoolingPlate(d){
+ let m=d.coolingPlate;
+ if(m)m.visible=false;
+ if(game.scene!=='combat'||d.renderer.domElement.classList.contains('hidden'))return;
+ let e=game.themedEvents?.find(q=>q.type==='coolingIslands'&&!q.done&&q.age<=q.total);
+ if(!e){
+  const cast=game.enemies.find(q=>q.cast?.themed?.type==='coolingIslands')?.cast;
+  if(cast)e={...cast.themed,age:-cast.windup,warningTotal:cast.total};
+ }
+ if(!e)return;
+ const f=themedFields(e,Math.max(0,e.age))[0],plate=coolingPlate(e,f);
+ if(!plate)return;
+ if(!m){
+  const map=new THREE.CanvasTexture(plate.sheet);map.colorSpace=THREE.SRGBColorSpace;
+  map.generateMipmaps=false;map.minFilter=THREE.LinearFilter;
+  const material=new THREE.MeshBasicMaterial({map,transparent:true,depthWrite:false,toneMapped:false});
+  m=d.coolingPlate=new THREE.Mesh(new THREE.PlaneGeometry(1,1),material);
+  m.rotation.x=-Math.PI/2;m.name='Quenching floor';m.renderOrder=-2;d.scene.add(m);
+ }
+ if(m.userData.plate!==plate){
+  const {arena:a,w,h}=plate;
+  if(m.userData.px!==plate.sheet.width||m.userData.py!==plate.sheet.height){
+   if(m.userData.plate)m.material.map.dispose();
+   m.userData.px=plate.sheet.width;m.userData.py=plate.sheet.height;
+  }
+  m.userData.plate=plate;
+  m.position.set((a.left+a.right)*.5,.14,(a.top+a.bottom)*.5*DELVE_3D_Z);
+  m.scale.set(w,h*DELVE_3D_Z,1);m.material.map.needsUpdate=true;
+ }
+ m.material.opacity=themedFieldCue(e,f,e.age<0).alpha;m.visible=true;
+}
+
+function paintCoolingIslands(e,f){
+ const plate=coolingPlate(e,f),a=f.arena,m=typeof delve3D!=='undefined'&&delve3D?.coolingPlate;
+ if(!plate)return;
+ const ground=m?.visible&&m.userData.plate===plate&&canvas.classList.contains('delve-3d-overlay');
+ if(!ground&&plate)ctx.drawImage(plate.sheet,a.left,a.top,plate.w,plate.h);
+ const cold=combatTheme('safe'),hot=combatTheme('danger');
+ const t=Math.max(0,e.age),turn=t%2.1;
+ // Hot stamps are broken. Never draw a red warning through the refuge,
+ // even where placement squeezed the three stones together.
+ ctx.save();
+ for(const q of f.refuges){
+  ctx.beginPath();ctx.rect(a.left-64,a.top-64,plate.w+128,plate.h+128);
+  ctx.moveTo(q.x+f.r+4,q.y);ctx.arc(q.x,q.y,f.r+4,0,2*Math.PI);ctx.clip('evenodd');
+ }
+ for(const q of e.points)if(!f.refuges.includes(q)){
+  ctx.setLineDash([7,5]);themedArc(q.x,q.y,f.r,1,'#301421c9',4);
+  themedArc(q.x,q.y,f.r,1,hot.color,1.9);
+ }
+ ctx.restore();
+ for(const [i,q] of f.refuges.entries()){
+  const left=Math.max(0,Math.min(e.total-t,(i+1)*2.1-turn));
+  const progress=clamp(left/2.1,0,1);
+  themedArc(q.x,q.y,f.r,1,'#071a2a',5);
+  themedArc(q.x,q.y,f.r,1,cold.color,3.25);
+  // Closing arc marks the foot-center limit (the hero has 9 units of
+  // clearance). The incoming stone keeps a full arc during the overlap.
+  themedArc(q.x,q.y,f.r-9,1,'#072b37bb',2.7);
+  themedArc(q.x,q.y,f.r-9,progress,cold.hot,2.4);
+  const angle=-Math.PI/2+2*Math.PI*progress;
+  disc(q.x+Math.cos(angle)*(f.r-9),q.y+Math.sin(angle)*(f.r-9),2.25,'#fffbd5');
+ }
+ if(f.refuges.length===2){
+  const [p,q]=f.refuges,angle=Math.atan2(q.y-p.y,q.x-p.x);
+  const dist=Math.hypot(q.x-p.x,q.y-p.y);
+  if(dist>=f.r*1.35){
+   const x=(q.x+p.x)/2,y=(q.y+p.y)/2;
+   themedArrow(x,y,angle,'#082334',9);themedArrow(x,y,angle,'#fffee5',6);
+  }
+ }
+}
+
 function paintThemedField(e,f,warning=false){
  if(e.type==='walkingHedge')return paintWalkingHedge(e,f,warning);
  const active=!warning&&e.age>=f.start&&e.age<=f.end;if(!active&&e.age>f.end||f.reveal!==undefined&&e.age<f.reveal)return;
@@ -18339,9 +18540,7 @@ function paintThemedField(e,f,warning=false){
   for(const q of f.points){themedSprite('star',e.kind,q.x,q.y+14,48,active?time*.3:0);themedArc(q.x,q.y,23,progress,theme.hot);}
   if(active)for(let i=0;i<8;i++){const u=(i%4+.5)/4,v=(Math.floor(i/4)+.5)/3;if(u+v<1)themedSprite('star',e.kind,a.x+(b.x-a.x)*u+(c.x-a.x)*v,a.y+(b.y-a.y)*u+(c.y-a.y)*v,18,time*.2);}
  }else if(f.shape==='flood'){
-  ctx.save();for(const q of f.refuges){ctx.beginPath();ctx.rect(f.arena.left,f.arena.top,f.arena.right-f.arena.left,f.arena.bottom-f.arena.top);ctx.moveTo(q.x+f.r,q.y);ctx.arc(q.x,q.y,f.r,0,Math.PI*2);ctx.clip('evenodd');}ctx.fillStyle='#b94c2525';ctx.fillRect(f.arena.left,f.arena.top,f.arena.right-f.arena.left,f.arena.bottom-f.arena.top);ctx.restore();
-  for(let row=0,y=f.arena.top+20;y<f.arena.bottom;y+=47,row++)for(let col=0,x=f.arena.left+20;x<f.arena.right;x+=45,col++){const jitter=Math.sin(row*13+col*17)*8,px=x+jitter,py=y+Math.cos(col*7+row)*7;if(f.refuges.some(q=>Math.hypot(px-q.x,py-q.y)<f.r+20))continue;line(px-18,py+8,px-4,py-3,3,'#412d2c');line(px-4,py-3,px+15,py+3,3,'#412d2c');line(px-18,py+8,px-4,py-3,1.2,'#ef8c4c99');line(px-4,py-3,px+15,py+3,1.2,'#ffc27666');if((row+col*2)%4===0)paintEmberFlame(px,py,13+(row%3)*4,col+row);}
-  for(let i=0;i<e.points.length;i++){const q=e.points[i],cold=f.refuges.includes(q);themedSprite('stone',e.kind,q.x,q.y+24,88);themedArc(q.x,q.y,f.r,1,cold?combatTheme('safe').color:color,3);if(cold)themedArc(q.x,q.y,f.r+4,1-(Math.max(0,e.age)%2.1)/2.1,combatTheme('safe').hot,2);}
+  paintCoolingIslands(e,f);
  }
  if(f.order){const q=f.shape==='circle'?f:f.a;for(let i=0;i<f.order;i++)disc(q.x+(i-(f.order-1)/2)*8,q.y+18,2.3,theme.hot);}
  ctx.restore();
@@ -20830,18 +21029,32 @@ function ironOrderOre(left){
  return stationCost({ore:batches*SKILLS.forge.cost.ore},disciplineFor('forge')).ore;
 }
 
-function ironOrderPlan(replaceMine=false){
+function ironOrderSwitchSlot(jobs,goal){
+ const miner=jobs.indexOf('mine');
+ if(miner>=0)return miner;
+ // Prefer an empty slot. Only offer to stop a gatherer whose material
+ // is already covered, and never pick between two matching workers.
+ if(jobs.some(key=>!key||ironJobConflict(key)))return -1;
+ const cost=goalDetails(goal)?.cost;
+ const ready=jobs.filter(key=>{
+  if(key!=='wood'&&key!=='ward')return false;
+  const material=SKILLS[key].resource,needed=cost?.[material],held=data[material];
+  return Number.isSafeInteger(needed)&&needed>0&&apprenticeStock(held)&&held>=needed;
+ });
+ return ready.length===1?jobs.indexOf(ready[0]):-1;
+}
+
+function ironOrderPlan(replace=false){
  const recipe=ironOrderRecipe();if(!recipe||data.bars>=recipe.target)return null;
- // A switch previews only the ordinary miner's seat. The live roster
- // keeps working until the player explicitly accepts this exact order.
- const jobs=data.idleJobs.slice(),slot=replaceMine?jobs.indexOf('mine'):jobs.findIndex(k=>!k);
- if(replaceMine){
+ const jobs=data.idleJobs.slice(),slot=replace?ironOrderSwitchSlot(jobs,recipe.goal):jobs.findIndex(k=>!k);
+ const replacing=replace?jobs[slot]:'';
+ if(replace){
   if(slot<0||data.ironOrder)return null;
   jobs[slot]='';
  }
  const left=recipe.target-data.bars,ore=ironOrderOre(left);
  const mine=Math.max(0,ore-Math.max(0,data.ore-recipe.reserve));
- return {...recipe,slot,left,ore,mine,reason:ironJobAccess(slot,jobs)};
+ return {...recipe,slot,replacing,left,ore,mine,reason:ironJobAccess(slot,jobs)};
 }
 
 function syncIronOrder(){
@@ -20886,7 +21099,7 @@ function startIronOrder(goal,switchOffer=null){
  if(switchOffer){
   // A stale button cannot change seats, replace another job or enlarge
   // the approved bar and ore amounts. Credit recent hand work first.
-  if(switchOffer.reason||switchOffer.goal!==goal||switchOffer.slot!==slot||switchOffer.tier!==tier||
+  if(switchOffer.reason||switchOffer.replacing!==plan.replacing||switchOffer.goal!==goal||switchOffer.slot!==slot||switchOffer.tier!==tier||
      switchOffer.rank!==rank||!(left<=switchOffer.left&&plan.ore<=switchOffer.ore&&plan.mine<=switchOffer.mine))return false;
   data.idleJobs[slot]='';
  }
@@ -20897,7 +21110,7 @@ function startIronOrder(goal,switchOffer=null){
   if(save())return true;
  }
  data.ironOrder=null;data.idleFirstAssigned=first;data.idleNoticeSlots=notice;
- if(switchOffer)data.idleJobs[slot]='mine';
+ if(switchOffer)data.idleJobs[slot]=plan.replacing;
  return false;
 }
 
@@ -20913,7 +21126,7 @@ function ironOrderHtml(){
  let action=order?'stop':'start',label=order?'Stop order':'Start order';
  if(replace&&!reason){
   action='switch';label='Switch to order';
-  detail='Replaces Mining. '+(mine?'Mines as needed and smelts ':'Smelts ')+ore+' Ore, then stops. No Gold spent. You craft the gear.';
+  detail='Replaces '+SKILLS[plan.replacing].name+'. '+(mine?'Mines as needed and smelts ':'Smelts ')+ore+' Ore, then stops. No Gold spent. You craft the gear.';
  }
  if(reason){
   const conflict=data.idleJobs.find(key=>key!=='mine'&&ironJobConflict(key));
@@ -21499,6 +21712,7 @@ function d3ReleaseInk(d){
 
 function d3RenderPaint(d,active){
  d3UpdateWalkingHedge(d);
+ d3UpdateCoolingPlate(d);
  const r=d.renderer,cam=d.camera;
  // Stay inside the top quality resolution budget. Devices under load drop
  // back to the painted material with no offscreen scene allocation.
@@ -21655,7 +21869,7 @@ function renderDelve3D(w,h){
  }catch(_){if(d3SculptureEnabled()){d.sculptureFailed=true;return renderDelve3D(w,h);}delve3DFailed=true;hideDelve3D();return false;}
 }
 
-function hideDelve3D(){if(delve3D){if(delve3D.walkingHedge)delve3D.walkingHedge.visible=false;d3ReleaseInk(delve3D);d3ClearBladeTrail(delve3D);d3ClearNativeImpacts(delve3D);delve3D.staticTag='';delve3D.lastFrameTime=0;delve3D.renderer.domElement.classList.add('hidden');}canvas.classList.remove('delve-3d-overlay');}
+function hideDelve3D(){if(delve3D){if(delve3D.walkingHedge)delve3D.walkingHedge.visible=false;if(delve3D.coolingPlate)delve3D.coolingPlate.visible=false;d3ReleaseInk(delve3D);d3ClearBladeTrail(delve3D);d3ClearNativeImpacts(delve3D);delve3D.staticTag='';delve3D.lastFrameTime=0;delve3D.renderer.domElement.classList.add('hidden');}canvas.classList.remove('delve-3d-overlay');}
 
 function d3HealthLayout(actors,player,cache){
  const occupied=[],faces=[player],layout=new Map(),pending=[];
@@ -26840,7 +27054,7 @@ function tickCombat(dt){if(eliteRewardOpen())return;const p=game.player,playerFr
  tickAmmunition(dt);tickAttackClock(dt);
  if(game.phase%2===0&&game.phase<6){
   game.spawnTimer-=dt;
-  const cap=activeMobCap(),interval=spawnInterval();
+  const cap=encounterMobCap(),interval=spawnInterval();
   // Debt-based clock: at 60x multiple mobs can spawn in a single frame.
   // Every mob is still created and must be defeated for the encounter to clear.
   let spawned=0;
