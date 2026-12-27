@@ -196,7 +196,8 @@ vec3 bgPaintSurface(vec3 base,vec3 direct,vec3 n,vec3 sun,vec3 field,vec3 spill,
  float edge=smoothstep(.085,.205,face)*(1.-smoothstep(.245,.43,face));
  float warmth=smoothstep(-.03,.39,cosine);
  vec3 cut=mix(vec3(.029,.085,.152),vec3(.72,.351,.134),warmth);
- color+=edge*cut*(.11+.44*actor+.54*metal+.24*hero);
+ // Avoid stacking two bright contours on the same upturned surface.
+ color+=edge*cut*(.11+.44*actor+.54*metal+.24*hero)*(1.-hero*(.23+.31*warmth));
  float ink=(1.-smoothstep(.085,.238,face))*(.71+.24*actor-.12*hero);
  ink*=1.-min(.40,grain*1.65);
  color=mix(color,vec3(.0012,.0026,.0075),ink);
@@ -213,7 +214,7 @@ vec3 bgPaintSurface(vec3 base,vec3 direct,vec3 n,vec3 sun,vec3 field,vec3 spill,
  float tilt=smoothstep(-.46,.51,n.y);
  color+=hero*(.26+.74*tilt)*(sky*(.62+.68*face)+base*.35);
  float rim=smoothstep(.14,.25,face)*(1.-smoothstep(.30,.60,face));
- color+=hero*rim*mix(vec3(.033,.09,.16),vec3(.36,.145,.036),warmth);
+ color+=hero*rim*(.62-.14*warmth)*(1.-edge)*mix(vec3(.033,.09,.16),vec3(.36,.145,.036),warmth);
  color+=base*heat;
  return color/(1.+.26*bgLuma(color));
 }
@@ -1638,8 +1639,224 @@ function d3RiftCourt(d,active,stage){
  model.visible=model.count>0;
 }
 
+// The hot dies of the Magma Heart. The full casting line is mounted flush
+// with the deep foundry floor, between the chimney and the crucibles.
+// The blue return rack ends in a broken tool. No moving or flashing lights.
+function d3CastingLine(map){
+ const pos=[],ink=[],heat=[],uv=[],idx=[],colors=new Map();
+ const iron=0x4c4553,steel=0x89839a,soot=0x231d2b,black=0x161622;
+ const brass=0xc18459,bronze=0x93553c,gold=0xe8b271,blue=0x475a73,red=0x993b30;
+ function v(x,y,z,t,k=1,h=0){
+  let color=colors.get(t);
+  if(!color){color=new THREE.Color(t);colors.set(t,color);}
+  const i=heat.length;
+  k*=.87+.15*Math.cos(x*.15+y*.065)+.09*Math.sin(y*.118-x*.06);
+  pos.push(x,z,y*DELVE_3D_Z);
+  ink.push(k*color.r,k*color.g,k*color.b);
+  heat.push(h);uv.push(.0121*x+.17,.0086*y+.52);
+  return i;
+ }
+ function face(a,b,c){
+  const u=(pos[b*3+2]-pos[a*3+2])*(pos[c*3]-pos[a*3])-(pos[c*3+2]-pos[a*3+2])*(pos[b*3]-pos[a*3]);
+  if(Math.abs(u)<.00001)return;
+  if(u>0)idx.push(a,b,c);else idx.push(c,b,a);
+ }
+ function join(a,b,wrap=false){
+  for(let j=0;j<a.length-(wrap?0:1);j++){
+   const k=(j+1)%a.length;
+   face(a[j],a[k],b[k]);face(a[j],b[k],b[j]);
+  }
+ }
+ const flat=(x,y,tilt=0)=>{
+  const c=Math.cos(tilt),s=Math.sin(tilt);
+  return (u,w)=>[x+c*u-s*w,y+s*u+c*w];
+ };
+ // A stock sheet with one cropped corner, a rolled edge and a scar.
+ const plate=[[-.95,-.68],[-.62,-1],[.66,-1],[1,-.82],[.97,.66],[.72,.91],[-.78,1],[-1,.68]];
+ const lozenge=[[0,-1],[1,0],[-.06,1],[-1,0]];
+ function die(frame,x,y,w,h,z,shape,base,tint,k=1,hot=0,ratio=.77){
+  const outside=[],inside=[];
+  for(const [u,p] of shape){
+   const f=1.02-.41*u-.29*p;
+   outside.push(v(...frame(x+w*u,y+h*p),z,base,.27*k,hot*.03));
+   inside.push(v(...frame(x+w*u*ratio,y+h*p*ratio),z+.037,tint,k*f,hot*.47));
+  }
+  join(outside,inside,true);
+  const top=v(...frame(x-.17*w,y-.22*h),z+.054,tint,k*1.29,hot);
+  for(let j=0;j<inside.length;j++)face(inside[j],top,inside[(j+1)%inside.length]);
+ }
+ function bar(frame,start,end,profile,n=1){
+  let last;
+  for(let j=0;j<=n;j++){
+   const t=j/n,y=start+(end-start)*t;
+   const section=typeof profile==='function'?profile(t,y):profile;
+   const row=section.map(([x,z,tone,k,h])=>v(...frame(x,y),z,tone,k,h));
+   if(last)join(last,row);
+   last=row;
+  }
+ }
+ function stud(frame,x,y,r,z=-.014,tint=brass){
+  die(frame,x,y,r,r*.93,z,plate,soot,tint,1.08,0,.61);
+ }
+ // A frame at each station of the mould bank. Lateral dimensions are
+ // perpendicular to the local centre line, including on the bends.
+ function bank(x){
+  return (w,y)=>{
+   const slope=(x(y+.25)-x(y-.25))*2,r=w/Math.hypot(1,slope);
+   return [x(y)+r,y-r*slope];
+  };
+ }
+ function rail(side,deck,start,end,w,tone=bronze,n=10){
+  const r=side*w,edge=tone===blue?steel:brass;
+  bar(deck,start,end,[[-5,-.502,black,.96],[-3.26,-.38,soot,1.1],[-2.92,-.319,edge,1.1],
+   [-2.08,-.307,tone,1.03],[1.85,-.309,tone,.58],[3.1,-.383,soot,.64],[4.35,-.52,black,.89]]
+   .map(([x,...a])=>[r+x,...a]),n);
+ }
+
+ // The clay retaining wall opens towards the shadow cast by the flue.
+ // An uneven line of iron fishplates carries the weight of the stock.
+ function footing(frame,a,b,s,w,n){
+  for(let i=0;i<n;i++){
+   const t=i/n,y=a+(b-a)*(t+.5/n),j=1+d3Hash(i,s)*2;
+   const x=w*s,dy=(b-a)/n*.55,blueShade=i%4===2;
+   const edge=blueShade?blue:iron;
+   die(frame,x,y,j+5.6,dy,-.631,plate,black,soot,.79,0,.72);
+   die(frame,x-s,y-.5,4.9,dy*.88,-.55,plate,black,edge,.64,0,.70);
+   if(i%2===0)stud(frame,x-s,y-1,1.59,-.441,bronze);
+  }
+ }
+ function nib(frame,x,y,w,h,z,theme){
+  const broken=[[-1,-.27],[-.21,-1],[1,-.44],[.64,.23],[-.44,1],[-.95,.31]];
+  die(frame,x,y,w,h,z,broken,black,theme,.71);
+ }
+ // The finished shape is the asymmetric shoe under the guardian's fist.
+ // A split refractory lining holds it while the metal inside the three
+ // cutouts changes from liquid gold to clinker and finally cold iron.
+ const shoe=[[-.88,-.52],[-.45,-1],[.57,-.88],[1,-.21],[.83,.69],[.32,.94],[-.42,.93],[-.93,.53]];
+ function billet(frame,y,h,broken=false){
+  const recess=broken?blue:bronze,rim=broken?steel:brass;
+  die(frame,0,y,22.4,21,-.278,plate,black,iron,.58,0,.83);
+  die(frame,0,y,20.2,19.2,-.21,shoe,soot,rim,.87,.19*h,.88);
+  die(frame,0,y,17.5,16,-.144,shoe,black,broken?blue:h>.48?red:iron,.62,.15*h,.85);
+  for(const side of [-1,1]){
+   const s=side*22.4;
+   die(frame,s,y-2,5.96,9.55,-.135,plate,black,recess,.88,0,.68);
+   stud(frame,s,y-2,2.57,-.045,rim);
+  }
+  for(let i=-1;i<=1;i++){
+   if(broken&&i===1)continue;
+   die(frame,i*8.97,y,4.85,10.90-Math.abs(i)*2.26,-.067,lozenge,soot,h>.07?bronze:blue,.66,h*.43,.67);
+   die(frame,i*8.97,y,2.96,7.53-Math.abs(i)*1.68,.021,lozenge,black,h>.05?gold:steel,.57,h*(1-.20*Math.abs(i)));
+  }
+ }
+ const run=bank(y=>-90-.00014*(y-379)*(y-379)+9*Math.cos(.021*(y-383))-24*Math.exp(-.00052*(y-197)*(y-197)));
+ for(const side of [-1,1])footing(run,208,515,side,23,11);
+ bar(run,204,521,[[-23,-.55,black,.73],[0,-.55,soot,.83],[23,-.55,black,.74]],25);
+ bar(run,212,519,(t,y)=>{
+  const h=.89*(1-t)*(1-t)*(t>.82?0:1),p=Math.sin(y*.133)*1.5;
+  return [[-17,-.487,soot,.55],[-11,-.466,iron,.59,h*.26],[-6+p,-.44,red,.46,h*.55],
+    [1+p,-.42,bronze,.82,h],[7+p,-.46,red,.40,h*.47],[17,-.495,iron,.33]];
+ },31);
+ for(const side of [-1,1]){
+  rail(side,run,202,354,21,bronze,14);
+  rail(side,run,358,side>0?508:519,21,blue,14);
+ }
+ for(const y of [218,244,279,329,352,373,397,427,452,474,498,518]){
+  const cross=(w,t)=>run(t,w+y);
+  bar(cross,-17,17,[[-4,-.39,black,.85],[-2.3,-.326,steel,.79],[1,-.306,iron,.94],[4,-.392,black,.7]]);
+ }
+ billet(run,229,.93);
+ billet(run,300,.77);
+ billet(run,371,.294);
+ billet(run,440,.082);
+ const broken=flat(-100,502,-.201);
+ billet(broken,0,0,true);
+ // The return rack has lost its last tooth.
+ for(const [x,y,w,h,t] of [[-104,487,3.7,9.9,.41],[-78,527,5.7,8.4,-.7],[-117,517,3.8,5.61,1.2],[-115,509,1.8,3,.57]]){
+  die(flat(x,y,t),0,0,w,h,-.086,lozenge,black,blue,.92);
+ }
+ for(const side of [-1,1]){
+  const f=(x,y)=>run(x*side,y);
+  die(f,16,201,13,13,-.32,shoe,black,iron,.87);
+  die(f,11,205,17,5,-.205,plate,black,bronze,.86);
+  die(f,21,202,4.1,5.5,-.11,lozenge,soot,brass,.71);
+  die(f,12,523,14,9,-.291,shoe,black,iron,.85);
+  die(f,18,519,6,4,-.181,plate,black,bronze,.85);
+ }
+ for(const [x,y,w,h] of [[-107,538,12,8],[-102,529,4,5],[-123,540,1.7,4.6],[-85,550,4,2.5],[-72,544,15,6],
+    [-59,538,5,6],[-62,552,3.1,3.7],[-68,562,1.75,2.2],[-76,567,4.67,2.6],[-126,551,3.3,2.6]])
+  nib(flat(x,y,.42),0,0,w,h,-.29,iron);
+ // Under the eastern brick stack the banks narrow into one covered
+ // runner. The ceramic teeth have sheared, revealing the pour below.
+ const tongue=bank(y=>101+.00209*(y-417)*(y-417)-9*Math.cos(.022*(y-363)));
+ bar(tongue,259,533,t=>{
+  const h=Math.max(.033,1.15-2.25*Math.abs(t-.392))**1.61;
+  return [[-26,-.556,black,.75],[-19,-.48,soot,.8],[-14,-.409,red,.67,h*.20],
+    [-8,-.405,bronze,.64,h*.71],[0,-.39,red,.68,h*.37],[10,-.441,bronze,.64,h*.55],
+    [15,-.445,red,.55,h*.15],[22,-.52,black,.77]];
+ },31);
+ for(const side of [-1,1]){
+  footing(tongue,272,534,side,21,8);
+  rail(side,tongue,268,532,20,bronze,24);
+ }
+ for(const [y,w,tilt] of [[285,9,.17],[309,7,-.14],[329,7,-.06],[363,6,-.28],[386,6,-.2],
+    [427,11,.15],[458,8,.1],[486,7,.33],[509,9,.29]]){
+  const cross=(u,m)=>tongue(m,y+u+m*tilt);
+  bar(cross,-22,22,[[-w,-.289,black,.95],[-w+.96,-.23,brass,.93],[-w*.53,-.215,iron,.87],[w*.65,-.23,iron,.52],[w,-.30,soot,.73]],3);
+  for(const side of [-1,1])stud(cross,-.93,side*19,2.78,-.152);
+ }
+ // Obsidian cooled first at the walls. The narrow seams in the middle
+ // are warmer. Nothing here uses the circular outlines of vent warnings.
+ for(const [x,y,w,h] of [[-12,341,9,5.4],[12,350,8,5.6],[-7,372,3,3.6],[-11,396,7,13],
+   [12,404,8,9],[9,414,11,7],[-4,408,5,5],[13,445,12,13],[5,467,8,3.1],[-13,471,12,7]]){
+  nib(tongue,x,y,w,h,-.366,red);
+ }
+ for(const [x,y,w,h] of [[-6,354,2.6,6],[2,350,3.1,5],[5,344,1.5,2.8],[0,399,1.6,5.8],[3,411,1.7,2.7]])
+  die(tongue,x,y,w,h,-.35,lozenge,bronze,brass,.71,.86);
+ die(tongue,0,526,26,11,-.327,shoe,black,iron,.69);
+ die(tongue,0,526,19,5.1,-.208,shoe,black,bronze,.79);
+ for(const s of [-1,1])stud(tongue,17*s,524,3.6,-.08);
+ const g=new THREE.BufferGeometry();
+ g.setAttribute('position',new THREE.Float32BufferAttribute(pos,3));
+ g.setAttribute('color',new THREE.Float32BufferAttribute(ink,3));
+ g.setAttribute('uv',new THREE.Float32BufferAttribute(uv,2));
+ g.setAttribute('kilnHeat',new THREE.Float32BufferAttribute(heat,1));
+ g.setIndex(idx);g.computeVertexNormals();g.computeBoundingSphere();
+ const material=new THREE.MeshStandardMaterial({map,vertexColors:true,roughness:.79,metalness:.21});
+ d3SculptureEnvironmentLight(material);
+ const stagePaint=material.onBeforeCompile;
+ material.customProgramCacheKey=()=> 'foundry-casting-line-1';
+ material.onBeforeCompile=shader=>{
+  stagePaint(shader);
+  shader.vertexShader='attribute float kilnHeat;\nvarying float vHeat;\n'+shader.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\n vHeat=kilnHeat;');
+  shader.fragmentShader='varying float vHeat;\n'+shader.fragmentShader.replace('#include <map_fragment>',`
+   vec3 scale=texture2D(map,vMapUv).rgb;
+   diffuseColor.rgb*=vec3(.72,.71,.75)+scale*vec3(1.09,1.07,.86);`);
+  if(shader.uniforms.foundryStage){
+   d3GroundCast(shader,delve3D.groundUniforms);
+   shader.fragmentShader=shader.fragmentShader.replace('#include <tonemapping_fragment>',`
+    float fire=vHeat*(.85+.35*scale.r);
+    gl_FragColor.rgb*=.73*bgCastColor(bgShade,bgSun);
+    gl_FragColor.rgb+=vec3(.82,.095+.31*fire,.011+fire*.027)*fire;
+    #include <tonemapping_fragment>`);
+  }
+ };
+ const model=new THREE.Mesh(g,material);
+ model.name='The Magma Heart casting line';model.receiveShadow=true;
+ return model;
+}
+function d3FoundryRun(d,active,stage,w,h){
+ const visible=active&&stage===3&&Math.abs(game.camX)<w*.5+185&&game.camY>-h*.5+164&&game.camY<h*.5+585;
+ if(visible&&!d.foundryLine){
+  d.foundryLine=d3CastingLine(d.groundUniforms.groveLeaf.value);
+  d.scene.add(d.foundryLine);
+ }
+ if(d.foundryLine)d.foundryLine.visible=visible;
+}
+
 function d3WorldDressing(d,k,stage,w,h,understory=false,cryptCover=false,foundryCover=false,riftCover=false){
  d3RiftCourt(d,k===3&&riftCover,stage);
+ d3FoundryRun(d,k===1&&foundryCover,stage,w,h);
  const approach=understory&&k===0&&stage===1&&Math.abs(game.camX)<w*.5+151&&game.camY>-h*.5-185&&game.camY<h*.5+338;
  if(approach&&!d.grovePath){d.grovePath=d3GroveApproach(d.groundUniforms.groveStone.value);d.scene.add(d.grovePath);}
  if(d.grovePath)d.grovePath.visible=approach;
