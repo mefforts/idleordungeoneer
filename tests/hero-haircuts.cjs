@@ -37,7 +37,14 @@ function fixture(){
      chosen.computeBoundingBox();
      const b=chosen.boundingBox,span=b.getSize(new THREE.Vector3());
      if(!(span.x>.14&&span.x<.37&&span.y>.16&&span.y<.38&&span.z>.14&&span.z<.35))throw Error('Unexpected posed contour '+span.toArray());
-     records.push({low,style,dye,geometry:geo.uuid,triangles:geo.index.count/3,color:chosen.material.color.toArray()});
+     // Custom pigment is applied after vertex paint in both lighting
+     // programs. The material's shared base color stays unchanged.
+     const shader={...THREE.ShaderLib.standard,uniforms:{...THREE.ShaderLib.standard.uniforms}};
+     chosen.material.onBeforeCompile(shader);
+     const tone=shader.uniforms.dyedTone?.value;
+     if(!tone?.isColor||tone.getHexString()!==dye.slice(1)||!shader.fragmentShader.includes('dyedTone*body'))
+      throw Error('Missing custom hair pigment on '+style+' / '+(low?'combat':'inspection'));
+     records.push({low,style,dye,geometry:geo.uuid,triangles:geo.index.count/3,color:tone.toArray()});
      d3SculptureDispose(root);
     }
    }
