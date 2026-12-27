@@ -288,7 +288,10 @@ function setIdleJob(slot,key){
   if(slot===0&&data.apprentice?.shift)return key?false:stopApprentice();
   ensureJobs();if(!Number.isInteger(slot)||slot<0||slot>=idleSlotsUnlocked()||key&&(!SKILLS[key]||!canUseSkill(key)))return false;
   if(key&&idleRoster().some((v,i)=>i!==slot&&v===key))return false;
-  if(data.ironOrder)settleIdleTime();
+  if(game.restoringSave||game.idleSuspended)return false;
+  // Charge the outgoing roster before replacing or filling this slot, even
+  // if the first animation frame after returning has not run yet.
+  settleIdleTime();
   const order=syncIronOrder(),previous=idleRoster()[slot];
   if(order&&slot!==order.slot&&key&&(ironJobConflict(key)||data.awaySupplies?.active)){
     toast('Iron order in progress','Stop the order before assigning this job.');return false;

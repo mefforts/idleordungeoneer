@@ -12,7 +12,7 @@ function delveCameraMode(){
 // footing and the HUD separately when composing a nearby encounter.
 function delveBossFrame(w,h){
  const e=game.boss,p=game.player;
- if(!e?.boss||e.hp<=0||!p||!data.combatView3D||delve3DFailed||
+ if(!e?.boss||e.hp<=0||!p||data.combatView3D===false||delve3DFailed||
     Math.hypot(e.x-p.x,e.y-p.y)>325)return null;
  const model=delve3D?.actorMap?.get(e);
  const k=e.bossIndex||0;

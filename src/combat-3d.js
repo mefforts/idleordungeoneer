@@ -290,7 +290,11 @@ void main(){
  float bend=max(abs(gaps.x+gaps.y),abs(gaps.z+gaps.w));
  float width=max(.78,viewScale.y);
  float line=smoothstep(2.5*width,8.*width,jump)*smoothstep(2.*width,5.*width,bend);
- color=mix(color,vec3(.0023,.0034,.010),line*.82);
+ // Keep outer silhouettes dark, but use a lighter enamel contour on
+ // very thin internal details where opposing depth jumps compete.
+ float split=min(min(gaps.x,gaps.y),min(gaps.z,gaps.w));
+ float internal=smoothstep(1.5*width,7.*width,-split);
+ color=mix(color,vec3(.0025,.0047,.011),line*(.79-.31*internal));
  gl_FragColor=vec4(color,1.);
  #include <colorspace_fragment>
 }`
@@ -303,6 +307,7 @@ function d3ReleaseInk(d){
  d.ink.target.dispose();d.ink.geo.dispose();d.ink.mat.dispose();d.ink=null;
 }
 function d3RenderPaint(d,active){
+ d3UpdateWalkingHedge(d);
  const r=d.renderer,cam=d.camera;
  // Stay inside the top quality resolution budget. Devices under load drop
  // back to the painted material with no offscreen scene allocation.
@@ -458,7 +463,7 @@ function renderDelve3D(w,h){
   d.renderer.domElement.classList.remove('hidden');canvas.classList.add('delve-3d-overlay');d3RenderPaint(d,authoredLighting&&sculptHero);d.lastRenderAt=performance.now();d.renderSerial++;return true;
  }catch(_){if(d3SculptureEnabled()){d.sculptureFailed=true;return renderDelve3D(w,h);}delve3DFailed=true;hideDelve3D();return false;}
 }
-function hideDelve3D(){if(delve3D){d3ReleaseInk(delve3D);d3ClearBladeTrail(delve3D);d3ClearNativeImpacts(delve3D);delve3D.staticTag='';delve3D.lastFrameTime=0;delve3D.renderer.domElement.classList.add('hidden');}canvas.classList.remove('delve-3d-overlay');}
+function hideDelve3D(){if(delve3D){if(delve3D.walkingHedge)delve3D.walkingHedge.visible=false;d3ReleaseInk(delve3D);d3ClearBladeTrail(delve3D);d3ClearNativeImpacts(delve3D);delve3D.staticTag='';delve3D.lastFrameTime=0;delve3D.renderer.domElement.classList.add('hidden');}canvas.classList.remove('delve-3d-overlay');}
 // Reserve the faces as well as the bars. Keep the same side while actors
 // move together. Re-evaluate when a cue would cover a face or another cue.
 function d3HealthLayout(actors,player,cache){
@@ -514,6 +519,7 @@ function d3PrepareHealth(){
   point.lerp((d.otherEye??=new THREE.Vector3()).setFromMatrixPosition(r.matrixWorld),.5);
   d.facePosition={x:point.x,y:point.z/DELVE_3D_Z-point.y*projection,r:16};
  }else d.facePosition={x:game.player.x,y:game.player.y-.8*height,r:15};
+ d.actorFaces=actors;
  d.healthLayout=d3HealthLayout(actors,d.facePosition,d.healthCache??=new WeakMap());
 }
 function paint3DCombatLabels(e){
@@ -533,45 +539,93 @@ function paint3DCombatLabels(e){
 
 // Preserve damage figures in lightweight and native 3D without writing
 // positions back into the simulation or carrying a slain enemy reference.
-function d3MarkDamage(receipt,enemy,critical){
+function d3MarkDamage(receipt,enemy,critical,returned=false){
  const model=typeof delve3D!=='undefined'&&delve3D?.actorMap?.get(enemy);
  const h=(model?.userData?.height||Math.max(44,(enemy.rad||13)*3))*(model?.scale?.y||1)*Math.cos(DELVE_3D_ELEVATION);
- receipt.impact={critical,head:Math.max(40,h*.8+clamp(h*.29,10,23)+(enemy.elite?35:23))};
+ receipt.impact={critical,returned,head:Math.max(40,h*.8+clamp(h*.29,10,23)+(enemy.elite?35:23))};
 }
-function d3DamagePlaces(){
- if(!game.floaters.some(o=>o.impact))return null;
+function d3DamagePlaces(cue){
+ if(!cue&&!game.floaters.some(o=>o.impact))return null;
  const reserved=[];
+ const p=delve3D.facePosition,feet=game.player;
+ // Reserve the moving head, chest and scarf, including a lunging pose.
+ if(p)reserved.push({x:(p.x+feet.x)*.5,y:(p.y+feet.y)*.5,
+  half:16+Math.abs(p.x-feet.x)*.5,h:14+Math.abs(feet.y-p.y)*.5,weight:150});
  for(const q of delve3D.healthLayout.values()){
-  reserved.push({x:q.x,y:q.y-q.tag*.5,half:q.half+3,h:5+q.tag*.5});
+  reserved.push({x:q.x,y:q.y-q.tag*.5,half:q.half+3,h:5+q.tag*.5,weight:40});
  }
- const p=delve3D.facePosition;
- if(p)reserved.push({x:p.x,y:p.y,half:17,h:19});
- return reserved;
+ for(const a of delve3D.actorFaces){
+  reserved.push({x:a.x,y:a.y,half:a.r,h:a.r,weight:18});
+ }
+ const unit=clamp(game.viewWidth/Math.max(1,canvas.clientWidth),.56,1.26);
+ // Protect the touch controls without measuring the DOM on every strike.
+ const edge=data.hudLayout?.side==='left'?-1:1;
+ reserved.push({x:game.camX+edge*(game.viewWidth*.5-27*unit),y:game.camY,
+  half:30*unit,h:Math.min(game.viewHeight*.5,225*unit),weight:120});
+ return {reserved,unit,left:game.camX-game.viewWidth*.5,right:game.camX+game.viewWidth*.5,
+  top:game.camY-game.viewHeight*.5,bottom:game.camY+game.viewHeight*.5};
 }
-function d3DrawDamage(reserved,o){
- const hit=o.impact,age=.8-o.life,crit=hit.critical,still=reducedMotion();
- const kick=still?0:Math.max(0,1-age/.155)**2;
- const size=(crit?19:15)+(crit?6:3)*kick;
- ctx.save();ctx.font='800 '+size.toFixed(1)+'px Georgia,serif';
- const half=ctx.measureText(o.text).width*.5+2,h=size*.58;
- // Choose a lane the first time the number appears. Later motion of
- // nearby enemies must never pull a number sideways to a new target.
- const start=o.y+15-hit.head+(still?age*32:0);
- if(hit.lane===undefined){
-  let lane=0,cost=Infinity;
-  for(let i=0;i<5;i++){
-   const y=start-18*i;
-   let penalty=i;
-   for(const b of reserved)if(Math.abs(o.x-b.x)<half+b.half&&Math.abs(y-b.y)<h+b.h)penalty+=10;
-   if(penalty<cost){lane=i;cost=penalty;}
-   if(!penalty)break;
-  }
-  hit.lane=lane;
+// Place the shield outside the attacker's silhouette. The tip must point
+// back at that enemy or missile even when the clearest side is oblique.
+function d3ShieldPlace(field,cue,x,y,bearing,lift){
+ const {unit,reserved,left,right,top,bottom}=field;
+ const face=delve3D.actorFaces.find(a=>a.enemy===cue.source);
+ const radius=face?Math.max(lift,face.r+21*unit):lift;
+ let best=Infinity,spot=null;
+ for(let i=0;i<12;i++){
+  const turn=Math.ceil(i/2),angle=bearing+(i%2?-1:1)*turn*Math.PI/6;
+  const px=x+radius*Math.cos(angle),py=y+radius*Math.sin(angle);
+  let cost=turn*4;
+  if(px<left+18*unit||px>right-18*unit||py<top+49*unit||py>bottom-75*unit)cost+=200;
+  for(const b of reserved)if(Math.abs(b.x-px)<b.half+14*unit&&Math.abs(b.y-py)<b.h+14*unit)cost+=b.weight;
+  if(cost<best){best=cost;spot={x:px,y:py,angle};}
+  if(!cost)break;
  }
- const y=start-hit.lane*18;
- reserved.push({x:o.x,y,half,h});
+ reserved.push({x:spot.x,y:spot.y,half:17*unit,h:17*unit,weight:240});
+ return spot;
+}
+function d3DamageLane(field,x,y,half,h,incoming,still){
+ const {reserved,unit,left,right,top,bottom}=field;
+ const outside=x<game.player.x?-1:1;
+ let best=Infinity,at=null;
+ // Try the attacker's side first for outgoing hits, the free shoulder
+ // for a lost heart. Reserve the short remaining rise as well.
+ const rise=still?0:7*unit;
+ for(let i=0;i<25;i++){
+  const row=Math.floor(i/5),column=i%5,side=!column?0:column%2?outside:-outside;
+  const offset=(incoming?24:11)+half+(column>2?22*unit:0);
+  const px=x+side*offset,py=y-row*17*unit;
+  let cost=row*2+(side?1:0)+(incoming&&!side?6:0)+(column>2?5:0);
+  if(px-half<left+5*unit||px+half>right-5*unit||py-h-rise<top+30*unit||py+h>bottom-53*unit)cost+=85;
+  for(const b of reserved){
+   if(Math.abs(px-b.x)<half+b.half&&Math.abs(py-rise*.5-b.y)<h+b.h+rise*.5)cost+=b.weight;
+  }
+  if(cost<best){best=cost;at={x:px,y:py};}
+  if(cost===0)break;
+ }
+ return at;
+}
+function d3DrawDamage(field,o){
+ const hit=o.impact,age=clamp(.8-o.life,0,.8),crit=hit.critical,still=reducedMotion(),loss=hit.incoming;
+ const kick=still?0:Math.max(0,1-age/.15)**2;
+ const size=(crit?19:hit.parry?14:loss?15:16)*field.unit*(1+kick*(crit?.27:.15));
+ const text=loss?'−'+String(o.text).slice(1):String(o.text);
+ ctx.save();ctx.font='800 '+size.toFixed(1)+'px system-ui';
+ const half=ctx.measureText(text).width*.5+field.unit*2,h=size*.58;
+ if(!hit.position){
+  // Recover the original contact even when several combat steps passed
+  // before this draw. The text never follows the target after contact.
+  const ground=o.y+age*32+(hit.parry?90:loss?31:15);
+  hit.position=d3DamageLane(field,o.x,ground-hit.head,half,h,loss,still);
+  hit.unit=field.unit;
+ }
+ const x=hit.position.x,y=hit.position.y-(still?0:age*25*hit.unit);
+ field.reserved.push({x,y,half,h,weight:70});
  ctx.globalAlpha=clamp(o.life/.29,0,1);ctx.textAlign='center';ctx.textBaseline='middle';ctx.lineJoin='round';
- ctx.strokeStyle=crit?'#471b1a':'#171525';ctx.lineWidth=crit?3.7:3;
- ctx.strokeText(o.text,o.x,y);ctx.fillStyle=crit?'#ffce55':'#ffefd2';ctx.fillText(o.text,o.x,y);
+ ctx.strokeStyle=loss?'#341221':crit?'#451f0c':'#0c1424';
+ ctx.lineWidth=field.unit*(crit?4.5:3.6);
+ ctx.strokeText(text,x,y);
+ ctx.fillStyle=loss?'#ff9079':hit.parry||hit.returned?'#96fff1':crit?'#ffce55':'#fff4d7';
+ ctx.fillText(text,x,y);
  ctx.restore();
 }

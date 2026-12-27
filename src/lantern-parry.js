@@ -1,10 +1,14 @@
 // A hand-timed response to one connecting attack. All timestamps use the
 // simulation clock, including the earned follow-up. No progress under menus.
-const LANTERN_PARRY=Object.freeze({window:.30,recovery:3.6,success:1.8,returnTime:2.2,bonus:.6});
-function readyParry(){
+const LANTERN_PARRY=Object.freeze({window:.30,preview:.15,overlap:.18,recovery:3.6,success:1.8,returnTime:2.2,bonus:.6});
+function readyParry(preview=false){
  const p=game.player;
+ // Body contact repeats after .60s, just .13s after normal hit recovery.
+ // A deliberate press can overlap the tail of that recovery. Its .30s starts
+ // on press, and hurt() still ignores every protected hit before parryImpact.
+ const overlap=p.hitInvuln>0&&p.invuln<=p.hitInvuln+1e-8&&(preview||p.invuln<=LANTERN_PARRY.overlap+1e-8);
  return movementDashAllowed()&&!game.autoInterlude&&!document.hidden&&p.hp>0&&
-  !(p.dashTime>0||p.dashGuard>0||p.invuln>0||p.parry?.readyAt>game.frame);
+  !(p.dashTime>0||p.dashGuard>0||p.invuln>0&&!overlap||p.parry?.readyAt>game.frame);
 }
 function pressParry(){
  if(!readyParry())return false;
@@ -14,13 +18,15 @@ function pressParry(){
   Math.atan2(-threat.vy,-threat.vx):threat?Math.atan2(threat.y-at.y,threat.x-at.x):null;
  game.player.parry={bearing,opened:t,until:t+LANTERN_PARRY.window,readyAt:t+LANTERN_PARRY.recovery,
   caught:-1,chargedUntil:-1,spent:-1};
- refreshParry();return true;
+ refreshAutoBattleUI();return true;
 }
 function parryImpact(kind){
  const p=game.player,w=p.parry,t=game.frame;
  if(!w||w.caught>=0||t<w.opened||t>w.until+1e-9||!['body','shot','charge','cleave'].includes(kind))return false;
  w.caught=t;w.readyAt=t+LANTERN_PARRY.success;w.chargedUntil=t+LANTERN_PARRY.returnTime;
  floater(p.x,p.y-90,'Parried','#bdfff3');
+ const note=game.floaters.at(-1);
+ if(data.combatView3D!==false&&note)note.impact={parry:true,head:95};
  return true;
 }
 function parryReturn(){
@@ -28,28 +34,106 @@ function parryReturn(){
  if(!w||w.caught<0||w.spent>=0||t<w.caught||t>w.chargedUntil)return 1;
  w.spent=t;return 1+LANTERN_PARRY.bonus;
 }
-// This predicts an opportunity, not a hit. Decoration, persistent hazards
-// and encounter objectives are never candidates. Real contact decides it.
-function parryWarning(){
- const p=game.player,lead=LANTERN_PARRY.window;
- for(const shot of game.hostileShots){
-  const dt=Math.min(lead,shot.life);
-  const end={x:shot.x+shot.vx*dt,y:shot.y+shot.vy*dt};
-  if(dt>0&&Number.isFinite(end.x+end.y)&&playerProjectileContains(shot,end,shot.rad))return shot;
+// Project the actual lower-body capsule in relative motion. This is an
+// opportunity, not a promise: stepping away can still avoid the attack.
+function parryForecast(lead){
+ const p=game.player,pace=playerMoveSpeed(),vx=(p.vx||0)*pace,vy=(p.vy||0)*pace;
+ const stride=Math.hypot(vx,vy);
+ const playerAt=t=>({x:p.x+vx*t,y:p.y+vy*t});
+ let next=null;
+ function offer(source,kind,at){
+  if(at>lead+1e-8||next&&at>=next.at||at+LANTERN_PARRY.overlap<p.invuln-1e-8)return;
+  // hurtEncounter gives each elite attack its own hit timer.
+  const owner=kind==='shot'?source.owner:source;
+  if(owner&&!owner.uncommon&&(owner.boss||owner.elite||owner.bossElite||owner.champion)){
+   const effect=kind==='shot'?source.attack||source.enemyHits||source:kind==='cleave'?source.cast:kind==='charge'?source.charge:source;
+   if(effect.playerHurtUntil>game.frame+at)return;
+  }else if(at<p.invuln-1e-8)return;
+  next={source,kind,at};
  }
- const speed=enemyMovementFactor();
+ // Use the normal swept hit check, including a moving defender and the
+ // remaining lifetime of a projectile or a committed charge.
+ function crossing(source,kind,sx,sy,duration,r){
+  let end=Math.min(duration,next?.at??lead);if(!(end>0)||!Number.isFinite(sx+sy))return;
+  const dx=source.x-p.x,dy=source.y-p.y;
+  if(Math.abs(dx)>PLAYER_HURTBOX.radius+r+Math.abs(sx-vx)*end||
+     Math.abs(dy)>-PLAYER_HURTBOX.top+r+Math.abs(sy-vy)*end)return;
+  const hits=t=>playerProjectileContains(source,{x:source.x+sx*t,y:source.y+sy*t},r,p,playerAt(t));
+  if(!hits(end))return;
+  if(end>LANTERN_PARRY.window&&hits(LANTERN_PARRY.window))end=LANTERN_PARRY.window;
+  let from=0;
+  for(let i=0;i<6;i++){const mid=(from+end)/2;if(hits(mid))end=mid;else from=mid;}
+  offer(source,kind,end);
+ }
+ for(const s of game.hostileShots)crossing(s,'shot',s.vx,s.vy,s.life,s.rad);
+ const factor=enemyMovementFactor();
  for(const e of game.enemies){
   if(!(e.hp>0)||e.stagger>lead)continue;
   if(e.charge&&!e.charge.hitPlayer){
-   const a=e.charge.angle,d=Math.min(e.charge.remaining,lead*460*speed);
-   if(playerProjectileContains(e,{x:e.x+Math.cos(a)*d,y:e.y+Math.sin(a)*d},enemyChargeHalfWidth(e)))return e;
+   const speed=460*factor,a=e.charge.angle;
+   crossing(e,'charge',Math.cos(a)*speed,Math.sin(a)*speed,e.charge.remaining/speed,enemyChargeHalfWidth(e));
   }
-  if(e.cast?.type==='cleave'&&e.cast.windup<=lead&&cleaveContains(p,e.cast))return e;
-  if(e.contact>lead)continue;
-  const distance=e.cast||e.charge?0:Math.max(0,e.speed||0)*speed*Math.max(0,lead-Math.max(0,e.stagger||0));
-  if(playerCircleContains(e.x,e.y,e.rad+5+distance,p))return e;
+  const cast=e.cast;
+  if(cast?.type==='cleave'&&cast.windup<=lead&&playerSectorContains(cast.origin,0,cast.reach,cast.angle,cast.halfAngle,playerAt(cast.windup)))offer(e,'cleave',cast.windup);
+  const start=Math.max(0,e.contact||0,e.stagger||0),until=next?.at??lead;
+  if(start>until)continue;
+  const dx=e.x-p.x,dy=e.y-p.y,d=Math.hypot(dx,dy)||1;
+  const walk=cast&&!isReflectCast(cast)||e.charge?0:e.uncommon&&d<175?-.5:e.uncommon&&d<280?0:
+   e.boss&&game.totems?.some(t=>t.owner===e)?.2:1;
+  const speed=(e.speed||0)*factor*walk*(e.frozen>0?1-(.05+(e.frostRank||1)*.02):1);
+  if(d>e.rad+5-PLAYER_HURTBOX.top+until*(stride+Math.abs(speed)))continue;
+  // Respect the source's own recovery. A collision occurring while protected
+  // is spent, so do not move its prediction to the end of invulnerability.
+  for(let at=start;;){
+   const left=Math.max(0,1-speed*Math.max(0,at-(e.stagger||0))/d);
+   if(playerCircleContains(p.x+dx*left,p.y+dy*left,e.rad+5,playerAt(at))){offer(e,'body',at);break;}
+   if(at>=until||!speed&&!vx&&!vy)break;
+   at=Math.min(until,at+.03,at<LANTERN_PARRY.window?LANTERN_PARRY.window:Infinity);
+  }
  }
- return false;
+ return next;
+}
+function parryWarning(){return parryForecast(LANTERN_PARRY.window)?.source||false;}
+
+// Poll just the imminent threat on each drawn combat frame. The ordinary HUD
+// refresh is slower than a parry, so update on entering or leaving its cue.
+function parryFrame(){
+ const button=$('parryButton');
+ if(!button||button.classList.contains('hidden')||autoBattleEngaged())return null;
+ const w=game.player.parry;
+ if(!readyParry(true)){
+  if(button.dataset.signal==='timing'||button.dataset.signal==='raised'&&w&&(w.caught>=0||game.frame>w.until))refreshAutoBattleUI();
+  return null;
+ }
+ const warning=parryForecast(LANTERN_PARRY.window+Math.min(.18,LANTERN_PARRY.preview*delvingTimeMultiplier()));
+ const timing=!!warning&&warning.at<=LANTERN_PARRY.window+1e-8&&readyParry();
+ if((button.dataset.signal==='timing')!==timing)refreshAutoBattleUI();
+ if(!warning)return null;
+ return {...warning,timing};
+}
+function drawParryCue(p,cue,field){
+ const e=cue.source,shot=cue.kind==='shot',unit=game.viewWidth/Math.max(1,canvas.clientWidth);
+ const body=shot?null:enemyBody(e),x=e.x,y=shot?e.y:e.boss||e.elite?(body.top+body.bottom)/2:e.y-e.rad*1.9;
+ const dx=x-p.x,dy=y-p.y+27,d=Math.hypot(dx,dy),a=d?Math.atan2(dy,dx):-Math.PI/2;
+ const lift=Math.max((shot?20:30)*unit,46*unit-d);
+ const bright=cue.timing,edge=bright?'#8bffdf':'#ffedd0';
+ const spot=field?d3ShieldPlace(field,cue,x,y,a,lift):{x:x+Math.cos(a)*lift,y:y+Math.sin(a)*lift,angle:a};
+ ctx.save();ctx.translate(spot.x,spot.y);ctx.scale(unit,unit);
+ ctx.lineJoin='round';ctx.lineCap='round';
+ // The pointer identifies the source of the impending strike. Only the
+ // earliest impact gets a shield, even in a crowd. No pulse or screen flash.
+ ctx.save();ctx.rotate(spot.angle);ctx.beginPath();ctx.moveTo(-9,-5);ctx.lineTo(-19,0);ctx.lineTo(-9,5);
+ ctx.fillStyle=edge;ctx.strokeStyle='#07111c';ctx.lineWidth=4;ctx.stroke();ctx.fill();ctx.restore();
+ ctx.beginPath();ctx.moveTo(0,-11);ctx.lineTo(10,-7);ctx.lineTo(9,2);ctx.quadraticCurveTo(8,8,0,12);
+ ctx.quadraticCurveTo(-8,8,-9,2);ctx.lineTo(-10,-7);ctx.closePath();
+ ctx.strokeStyle='#07111c';ctx.lineWidth=5;ctx.stroke();
+ ctx.fillStyle=bright?'#136464':'#171e28ed';ctx.fill();
+ ctx.strokeStyle=edge;ctx.lineWidth=bright?2.5:1.5;ctx.stroke();
+ if(bright){
+  ctx.fillStyle='#effffb';ctx.beginPath();ctx.moveTo(1,-7);ctx.lineTo(-5,1);
+  ctx.lineTo(-1,1);ctx.lineTo(-2,7);ctx.lineTo(5,-1);ctx.lineTo(1,-1);ctx.closePath();ctx.fill();
+ }
+ ctx.restore();
 }
 function installParry(){
  if($('parryButton'))return;
@@ -85,10 +169,10 @@ function refreshParry(show){
  }
  const label=button.lastElementChild;
  if(label.textContent!==text)label.textContent=text;
- if((armed||signal==='timing')&&!activeDelveVow()&&!game.manualPaused&&!game.menuPaused&&!autoBattleEngaged()){
+ if((armed||raised||signal==='timing')&&!activeDelveVow()&&!game.manualPaused&&!game.menuPaused&&!autoBattleEngaged()){
   const status=$('autoBattleStatus');
   if(!status.querySelector('svg')&&status.textContent!=='Counter'){
-   status.textContent=armed?'Riposte':navigator.maxTouchPoints?'Parry now':'Parry · F';
+   status.textContent=armed?'Riposte':raised?'Guard up':navigator.maxTouchPoints?'Parry now':'Parry · F';
    $('autoBattleNext').textContent=armed?'Next hit +60%':'Block one hit';
   }
  }
@@ -96,7 +180,8 @@ function refreshParry(show){
 // Two overlapping leaves open above the cheek line. Their tips close
 // under the boots, leaving the face, incoming strike and ground legible.
 let parryPaths;
-function drawParry(p){
+function drawParry(p,cue=parryFrame(),field=null){
+ if(cue)drawParryCue(p,cue,field);
  const w=p.parry;if(!w)return;
  const t=game.frame,still=reducedMotion();
  const age=w.caught>=0?t-w.caught:Infinity,raised=w.caught<0&&t<=w.until;

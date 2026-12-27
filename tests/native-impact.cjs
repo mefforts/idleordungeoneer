@@ -2,7 +2,7 @@ const assert=require('node:assert/strict'),fs=require('node:fs'),path=require('n
 function fixture(){
  const realRender=render;
  window.__nativeImpact={
-  setup(){render=realRender;closeDrawer();hideOverlay();data=defaults();data.combatView3D=true;data.sculptureDetail=true;data.reducedMotion=false;data.combatFraming='detail';data.onboardingDone=data.tutorialSeen=data.masteryIntroSeen=true;normalizeProgression();
+  setup(){render=realRender;closeDrawer();hideOverlay();data=defaults();delete data.combatView3D;data.sculptureDetail=true;data.reducedMotion=false;data.combatFraming='detail';data.onboardingDone=data.tutorialSeen=data.masteryIntroSeen=true;normalizeProgression();
    data.floor=floorAtZone(1,sampleFloorStage(1,2));data.cleared=data.floor-1;normalizeZone();resetRun();game.scene='combat';game.status='running';game.menuPaused=game.manualPaused=true;game.enemies=[];game.camX=game.camY=0;game.player.x=0;game.player.y=56;game.frame=5;
    const e=spawnEnemy();Object.assign(e,{biome:1,boss:false,elite:false,champion:false,bossElite:false,visualType:1,rad:13,x:0,y:-16,hp:10000,maxHp:10000,cast:null,contact:0,stagger:0,wobble:.2});setScene('combat',false);$('toastStack').replaceChildren();refreshUI();render();},
   ready(){return D3_SCULPTURE_ASSETS.emberCreatures.state==='ready'&&D3_SCULPTURE_ASSETS.heroCombat.state==='ready'&&delve3D?.actorMap.get(game.enemies[0])?.userData.sculpture==='emberCreature'&&delve3D?.player?.userData.geometryTier==='combat'&&!delve3DFailed&&!delve3D.sculptureFailed;},
@@ -11,7 +11,9 @@ function fixture(){
    render=()=>{};const d=delve3D,e=game.enemies[0];d.gpuQuality=quality;d3ClearNativeImpacts(d);game.frame=5;
    const old=Math.random,origHp=e.hp,before=JSON.stringify(data);let count=0;
    const attack=()=>{count=0;Math.random=()=>{count++;return critical?0:.99};try{dealDamage(e,8,game.player.x,game.player.y,style);}finally{Math.random=old;}return {damage:origHp-e.hp,randomCalls:count};};
-   data.combatView3D=false;const classic=attack();data.combatView3D=true;e.hp=origHp;const native=attack();
+   data.combatView3D=false;const classic=attack();const plain=game.floaters.at(-1);
+   delete data.combatView3D;e.hp=origHp;const native=attack();
+   if(plain.impact||!game.floaters.at(-1).impact)throw Error('A fresh save must report native hits without a prior view toggle');
    d3UpdateNativeImpacts(d,false);d.renderer.render(d.scene,d.camera);
    return {...this.report(),classic,native,unchanged:before===JSON.stringify(data),nativeActor:d.actorMap.get(e).userData.species};
   },

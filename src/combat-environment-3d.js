@@ -167,8 +167,11 @@ vec3 bgPaintSurface(vec3 base,vec3 direct,vec3 n,vec3 sun,vec3 field,vec3 spill,
  // All lines of sight in the orthographic arena are parallel.
  float face=clamp(n.z,0.,1.);
  float cosine=dot(n,sun);
- float penumbra=smoothstep(.005,.104,cosine);
- float lit=smoothstep(.46,.56,cosine);
+ // Average transitions narrower than a fragment on distant hair,
+ // bark and armor. Keep the larger planes crisp at inspection scale.
+ float grain=min(.22,fwidth(cosine)*.24);
+ float penumbra=smoothstep(.005-grain,.104+grain,cosine);
+ float lit=smoothstep(.46-grain,.56+grain,cosine);
  float glow=clamp(bgLuma(field)*1.32-.38,0.,1.);
  vec3 pigment=mix(base,y*shade,.29-.15*glow);
  vec3 dark=pigment*vec3(.163,.216,.397)+shade*y*.061;
@@ -190,7 +193,8 @@ vec3 bgPaintSurface(vec3 base,vec3 direct,vec3 n,vec3 sun,vec3 field,vec3 spill,
  float warmth=smoothstep(-.03,.39,cosine);
  vec3 cut=mix(vec3(.029,.085,.152),vec3(.72,.351,.134),warmth);
  color+=edge*cut*(.11+.44*actor+.54*metal+.24*hero);
- float ink=(1.-smoothstep(.085,.238,face))*(.71+.27*actor);
+ float ink=(1.-smoothstep(.085,.238,face))*(.71+.24*actor-.12*hero);
+ ink*=1.-min(.40,grain*1.65);
  color=mix(color,vec3(.0012,.0026,.0075),ink);
  // Keep the silhouette bright enough to track at thumb scale. Local
  // light-emitting organs retain the artist's painted hue, even in shadow.
@@ -199,6 +203,13 @@ vec3 bgPaintSurface(vec3 base,vec3 direct,vec3 n,vec3 sun,vec3 field,vec3 spill,
  color*=.77+.54*actor+.72*hero;
  color+=actor*(1.-penumbra)*vec3(.032,.091,.175)*(base+.09)*face;
  color=max(vec3(0.),mix(vec3(bgLuma(color)),color,1.07+.10*actor));
+ // A cool sky reflects across the scarf and shoulders while the feet
+ // remain grounded in the color of the local floor.
+ vec3 sky=vec3(.023,.035,.067);
+ float tilt=smoothstep(-.46,.51,n.y);
+ color+=hero*(.26+.74*tilt)*(sky*(.62+.68*face)+base*.35);
+ float rim=smoothstep(.14,.25,face)*(1.-smoothstep(.30,.60,face));
+ color+=hero*rim*mix(vec3(.033,.09,.16),vec3(.36,.145,.036),warmth);
  color+=base*heat;
  return color/(1.+.26*bgLuma(color));
 }

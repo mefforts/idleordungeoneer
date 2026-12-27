@@ -16,7 +16,11 @@ function installZoneShopPin(){
  if(shopUiInstalled)return;shopUiInstalled=true;
  const button=document.createElement('button');button.type='button';button.id='quickShop';button.className='hud-icon';button.setAttribute('aria-label','Dungeon Shop');button.dataset.tooltip='Dungeon Shop';button.innerHTML=artHTML('zone-shop')+'<span class="nav-label">Dungeon Shop</span>';document.querySelector('.hud-actions').append(button);button.onclick=()=>drawerKind==='shop'?closeDrawer():openZoneShop();
  const view=document.createElement('section');view.id='zoneShopView';view.className='drawer-custom zone-shop-view hidden';$('gameDrawer').append(view);
- const currency=document.createElement('button');currency.id='zoneCurrencyHud';currency.className='hud-chip zone-currency-chip hidden';currency.type='button';currency.onclick=()=>openZoneShop();$('stageWrap').append(currency);
+ const currency=document.createElement('button');currency.id='zoneCurrencyHud';currency.className='hud-chip zone-currency-chip hidden';currency.type='button';currency.onclick=()=>{
+  const lesson=currency.dataset.lesson;
+  if(lesson)dungeonShopView='abilities';
+  if(openZoneShop()&&lesson)$('gameDrawer').scrollTop=0;
+ };$('stageWrap').append(currency);
  document.addEventListener('keydown',e=>{if(e.key.toLowerCase()==='b'&&!e.ctrlKey&&!e.metaKey&&!e.altKey&&!drawerKind&&$('overlay').classList.contains('hidden')&&!e.target.matches('input,textarea,select,[contenteditable="true"]')){e.preventDefault();openZoneShop();}});
  installZoneAbilityCodex();for(const entry of CODEX_ITEMS)if(entry.cat==='Powers')entry.cat='Dungeon Abilities';
  const adaptation=CODEX_ITEMS.find(e=>e.id==='permanent_talent_adaptation');if(adaptation){adaptation.name='Discovery';adaptation.desc='Mastery · more rare finds while delving.';}
@@ -51,7 +55,13 @@ function renderZoneShop(){
  const preview=!!host.querySelector('.time-preview[open]');
  const firstPoint=!progress.level&&!masteryFor().points&&!timeRank('delve')&&!timeRank('skilling');
  const pageScroll=drawerPageScroll(drawerPageKey('shop')),perks=zoneAbilities(shopZone),available=perks.filter(p=>dungeonPerkUnlocked(p,shopZone)),locked=perks.filter(p=>!dungeonPerkUnlocked(p,shopZone));
- host.innerHTML='<nav class="dungeon-shop-tabs" aria-label="Dungeon Shop section">'+[['abilities','Abilities'],['blessings','Long blessings']].map(([id,name])=>'<button type="button" data-dungeon-shop-view="'+id+'" aria-pressed="'+(dungeonShopView===id)+'">'+name+'</button>').join('')+'</nav>'+ (dungeonShopView==='blessings'?blessingShopHtml():'<header class="zone-shop-heading"><div><h3>'+escapeHTML(dungeon.name)+'</h3><small>All Zones</small></div>'+codexLink('zone_shop','Dungeon Shop guide')+'</header>'+(firstPoint?'<details class="time-preview"'+(preview?' open':'')+'><summary>'+uiIcon('idle')+'<b>Game time</b><span>Reach Zone 2</span>'+uiIcon('chevron')+'</summary>'+gameTimeShopHtml()+'</details>':gameTimeShopHtml())+'<div class="zone-wallet" aria-label="'+escapeHTML(formatDungeonCurrency(b.currency)+' Dungeon Sigils')+'">'+artHTML(zoneCurrency().art)+'<strong>'+formatDungeonCurrency(b.currency)+'</strong><span>Dungeon Sigils</span></div><div class="dungeon-style-notice"><b>'+style+' equipped</b><span>Some perks change their effect when you switch between Melee, Mage and Ranged. Purchased ranks stay with you.</span></div><div class="zone-upgrade-list">'+available.map(shopCard).join('')+'</div>'+(locked.length?'<h4 class="dungeon-unlocks-title">More abilities in later Zones</h4><div class="zone-upgrade-list dungeon-locked-list">'+locked.map(shopCard).join('')+'</div>':''));
+ const wallet='<div class="zone-wallet" aria-label="'+escapeHTML(formatDungeonCurrency(b.currency)+' Dungeon Sigils')+'">'+artHTML(zoneCurrency().art)+'<strong>'+formatDungeonCurrency(b.currency)+'</strong><span>Dungeon Sigils</span></div>';
+ const heading='<header class="lesson-shop-heading"><h3>'+escapeHTML(dungeon.name)+'</h3>'+codexLink('zone_shop','Dungeon Shop guide')+wallet+'</header>';
+ const styleNote='<div class="dungeon-style-notice"><b>'+style+' equipped</b> · Ranks stay across Zones. Some effects change between Melee, Mage and Ranged.</div>';
+ host.innerHTML='<nav class="dungeon-shop-tabs" aria-label="Dungeon Shop section">'+[['abilities','Abilities'],['blessings','Long blessings']].map(([id,name])=>'<button type="button" data-dungeon-shop-view="'+id+'" aria-pressed="'+(dungeonShopView===id)+'">'+name+'</button>').join('')+'</nav>'+ (dungeonShopView==='blessings'?blessingShopHtml():
+  heading+guardianLessonHtml()+(firstPoint?'<details class="time-preview"'+(preview?' open':'')+'><summary>'+uiIcon('idle')+'<b>Game time</b><span>Reach Zone 2</span>'+uiIcon('chevron')+'</summary>'+gameTimeShopHtml()+'</details>':gameTimeShopHtml())+styleNote+
+  '<div class="zone-upgrade-list">'+available.map(shopCard).join('')+'</div>'+(locked.length?'<h4 class="dungeon-unlocks-title">More abilities in later Zones</h4><div class="zone-upgrade-list dungeon-locked-list">'+locked.map(shopCard).join('')+'</div>':''));
+ bindGuardianLesson(host);
  host.querySelectorAll('[data-dungeon-shop-view]').forEach(b=>b.onclick=()=>{dungeonShopView=b.dataset.dungeonShopView;renderZoneShop();});host.querySelectorAll('[data-buy-blessing]').forEach(b=>b.onclick=()=>buyLongBlessing(b.dataset.buyBlessing));
  host.querySelector('[data-refund-time]')?.addEventListener('click',refundTimeRanks);
  host.querySelectorAll('[data-buy-time]').forEach(button=>button.onclick=()=>buyTimeUpgrade(button.dataset.buyTime));
@@ -59,10 +69,10 @@ function renderZoneShop(){
  if(focus){const next=host.querySelector('[data-focus-key="'+focus+'"]'),target=next?.disabled?next.closest('article'):next;if(target){if(target!==next)target.tabIndex=-1;target.focus({preventScroll:true});}}
  $('gameDrawer').scrollTop=pageScroll;shopSignature=zoneShopSignature();
 }
-function zoneShopSignature(){return JSON.stringify([dungeonShopView,data.zoneMaterials,(data.eliteBoons||[]).length,shopZone,dungeonShopFor(shopZone),dungeonProgress().level,data.weaponType,masteryFor(),data.timeRates]);}
+function zoneShopSignature(){return JSON.stringify([dungeonShopView,data.zoneMaterials,(data.eliteBoons||[]).length,shopZone,dungeonShopFor(shopZone),dungeonProgress().level,data.weaponType,masteryFor(),data.timeRates,data.guardianLesson,currentGuardianPractice()]);}
 function refreshProgressionHud(){
  if(!shopUiInstalled)return;const b=dungeonShopFor(),node=$('zoneCurrencyHud'),html=artHTML(zoneCurrency().art)+'<b>'+formatDungeonCurrency(b.currency)+'</b>';
- node.classList.toggle('hidden',game.scene!=='combat');if(node.dataset.html!==html){node.innerHTML=html;node.dataset.html=html;}node.setAttribute('aria-label',formatDungeonCurrency(b.currency)+' Dungeon Sigils · Dungeon Shop');node.dataset.hint=dungeonForZone().name+' · shared across all its Zones';$('quickShop').classList.toggle('active',drawerKind==='shop');
+ node.classList.toggle('hidden',game.scene!=='combat');if(node.dataset.html!==html){node.innerHTML=html;node.dataset.html=html;}node.setAttribute('aria-label',formatDungeonCurrency(b.currency)+' Dungeon Sigils · Dungeon Shop');node.dataset.hint=dungeonForZone().name+' · shared across all its Zones';$('quickShop').classList.toggle('active',drawerKind==='shop');guardianLessonCue(node);
  for(const label of [...document.querySelectorAll('.meter-label span')].filter(el=>/ZONE LV\.|DUNGEONEERING|Dungeoneering/.test(el.textContent))){const text=artHTML('dungeoneering-level')+'<span>'+dungeonProgress().level+'</span>';if(label.innerHTML!==text)label.innerHTML=text;label.classList.add('dungeon-level');label.setAttribute('aria-label','Dungeoneering level '+dungeonProgress().level);label.dataset.hint='Dungeoneering '+dungeonProgress().level+' · Next point: '+dungeoneeringJourney().nextLabel;}
  if(drawerKind==='shop'&&shopSignature!==zoneShopSignature())renderZoneShop();
 }

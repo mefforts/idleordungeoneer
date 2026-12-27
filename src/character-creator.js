@@ -43,7 +43,10 @@ function build(){
  function rotate(delta){angle+=delta;canvas.dataset.angle=angle.toFixed(3);}
  $('fittingLeft').onclick=()=>rotate(-Math.PI/6);
  $('fittingRight').onclick=()=>rotate(Math.PI/6);
- $('fittingFace').onclick=()=>{face=!face;$('fittingFace').textContent=face?'Full':'Face';$('fittingFace').setAttribute('aria-pressed',String(face));};
+ function setFace(on){
+  face=on;$('fittingFace').textContent=face?'Full':'Face';$('fittingFace').setAttribute('aria-pressed',String(face));
+ }
+ $('fittingFace').onclick=()=>setFace(!face);
  $('fittingClassic').onclick=()=>{
   classic=!classic;
   if(!classic&&['wood','scavenge','ward'].includes(pose))document.querySelector('[data-pose="idle"]').click();
@@ -66,7 +69,11 @@ function build(){
  document.querySelectorAll('#wardrobe button[data-pose]').forEach(b=>b.onclick=()=>{pose=b.dataset.pose;document.querySelectorAll('#wardrobe button[data-pose]').forEach(x=>x.classList.toggle('active',x===b))});
  $('wardrobeRandom').onclick=()=>{const c={};for(const [k,v] of Object.entries(A.STYLE_COUNTS))c[k]=Math.floor(Math.random()*v);for(const [k,v] of Object.entries(A.COLOR_SETS))c[k]=v[Math.floor(Math.random()*v.length)];change(c);};
  $('wardrobeReset').onclick=()=>change({...A.BASE});
- const tabs=$('wardrobeTabs');for(const id of LOOK_KEYS){const b=mk('button','wardrobe-tab',DEFINITIONS[id].name);b.dataset.category=id;b.type='button';b.setAttribute('role','tab');b.onclick=()=>{active=id;updateControls()};tabs.append(b)}
+ const tabs=$('wardrobeTabs');for(const id of LOOK_KEYS){const b=mk('button','wardrobe-tab',DEFINITIONS[id].name);b.dataset.category=id;b.type='button';b.setAttribute('role','tab');b.onclick=()=>{
+  active=id;
+  if(face&&['chest','legs','boots'].includes(id))setFace(false);
+  updateControls();
+ };tabs.append(b)}
  const presets=$('wardrobePresets');for(const [i,p] of PRESETS.entries()){const b=mk('button','wardrobe-preset');b.type='button';b.dataset.preset=i;b.innerHTML=`<span class="preset-thumbnail"><canvas width="62" height="72" aria-hidden="true"></canvas></span><span class="preset-name"></span>`;b.querySelector('.preset-name').textContent=p.name;b.setAttribute('aria-label',p.name+' preset — '+p.desc);b.onclick=()=>change({...A.BASE,...p.custom});presets.append(b)}
  updateControls();
 }

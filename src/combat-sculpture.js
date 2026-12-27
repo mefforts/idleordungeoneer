@@ -162,7 +162,10 @@ function d3SculptureDye(shader,dye){
 function d3TravelDye(mat,name,slot,look){
  const region=slot.split('.')[0];
  if(name==='leather'||name.includes('welt leather')||name==='cloth'){
-  const field=region==='chest'||region==='shoulders'?'chestColor':region==='legs'?'legsColor':region==='boots'?'bootsColor':'';
+  // Thigh lames follow the hip joint. Only the plates use leather in
+  // that slot, while belt, pouch and edging use the dark leather.
+  const leg=region==='legs'||slot==='waist'&&name==='leather';
+  const field=region==='chest'||region==='shoulders'?'chestColor':leg?'legsColor':region==='boots'?'bootsColor':'';
   if(field&&look[field]!==D3_BASE_LOOK[field])mat.userData.dye={kind:'leather',hue:look[field]};
  }
  // The red pilgrim scarf and its dyed bindings remain the hero's signature.

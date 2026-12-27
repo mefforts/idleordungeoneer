@@ -42,8 +42,9 @@ function advanceAwaySupplies(bank,inventory,free,from,now){
 function stampAwaySave(now){
  // Retain the last visible timestamp across clock changes and abrupt closes.
  const bank=data.awaySupplies;
- const order=data.ironOrder||data.apprentice?.shift;
- if(order)now=Math.max(order.through,document.hidden?Math.min(now,game.lastJobsAt):now);
+ // Save the last processed instant, including on delayed or repeated pagehide.
+ // A later wall-clock stamp would discard work still owed to the saved roster.
+ if(hasIdleWork())now=game.lastJobsAt;
  if(!bank?.active)return now;
  // A second pagehide can occur long after the app went into the background.
  // Do not discard unprocessed time in the other slot by redating the save.
@@ -54,7 +55,9 @@ function stampAwaySave(now){
 function settleAwaySupplies(opening){
  const bank=data.awaySupplies,stock=data.biomeLoot;
  if(!bank.active||game.restoringSave)return;
- const result=advanceAwaySupplies(bank,stock,expeditionSlotFree(),bank.leftAt||data.savedAt,Date.now());
+ // An order ending while away cannot also free a slot for that same trip.
+ const free=opening&&offlineEarned?offlineEarned.free:expeditionSlotFree();
+ const result=advanceAwaySupplies(bank,stock,free,bank.leftAt||data.savedAt,Date.now());
  // The regular jobs have already settled during startup, never charge that
  // interval again. On a live resume they must settle before save moves savedAt.
  if(!opening)settleIdleTime();
@@ -81,21 +84,31 @@ function settleAwaySupplies(opening){
  }
 }
 function installAwaySupplies(){
- let departed=false,newerSave=false;
+ let newerSave=false;
  const leave=()=>{
-  if(departed||game.restoringSave)return;
-  departed=true;
-  if(data.ironOrder||data.apprentice?.shift)settleIdleTime();
+  if(game.idleSuspended||game.restoringSave)return;
+  settleIdleTime();
+  game.idleSuspended=true;
   const bank=data.awaySupplies;
   if(bank.active){bank.leftAt=expeditionStamp(Date.now());bank.through=Math.max(bank.through,bank.leftAt);}
  };
  const resume=()=>{
-  if(!departed||document.hidden)return;
-  departed=false;
+  if(!game.idleSuspended||document.hidden)return;
+  // Consume the event pair before a stale expedition requests a reload.
+  game.idleSuspended=false;
   if(newerSave){location.reload();return;}
-  if(!game.restoringSave)settleAwaySupplies(false);
+  if(game.restoringSave)return;
+  // The storage event can be delayed until after pageshow on a frozen tab.
+  try{if(newerWaveSave(localStorage.getItem(KEY)))return;}catch{}
+  if(data.awaySupplies.active)settleAwaySupplies(false);
+  else if(settleIdleTime())save();
  };
- settleAwaySupplies(true);
+ if(offlineEarned)game.lastJobsAt=offlineEarned.now;
+ else if(hasIdleWork())game.lastJobsAt=Math.max(game.lastJobsAt,expeditionStamp(Number(data.savedAt)));
+ // Active trips already save both rewards together. Otherwise persist a
+ // completed offline batch before the title can be reloaded or another tab opens.
+ if(data.awaySupplies.active)settleAwaySupplies(true);
+ else if(offlineEarned?.resources.length)save();
  if(document.hidden)leave();
  document.addEventListener('visibilitychange',()=>document.hidden?leave():resume());
  window.addEventListener('pagehide',leave);
@@ -104,7 +117,7 @@ function installAwaySupplies(){
  // instance must not save over that receipt when it is closed or restored.
  window.addEventListener('storage',event=>{
   const bank=data.awaySupplies;
-  if(!departed||!bank.active||event.key!==KEY||!event.newValue)return;
+  if(!game.idleSuspended||!bank.active||event.key!==KEY||!event.newValue)return;
   try{
    const next=JSON.parse(event.newValue).awaySupplies;
    if(expeditionStamp(next?.through)>bank.through){newerSave=true;game.restoringSave=true;}

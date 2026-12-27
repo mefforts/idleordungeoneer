@@ -63,7 +63,10 @@ function masteryNewDraft(){return {biome:-1,...masteryFor()};}
 
 function rareDropChance(){return Math.min(.30,.015*(1+.25*masteryFor().adaptation)+trinketBonus('find'));}
 
-function waveRank(id,source){return effectiveDungeonRank(id,combatStyle(),source||dungeonShopFor().ranks);}
+function waveRank(id,source){
+ const rank=effectiveDungeonRank(id,combatStyle(),source||dungeonShopFor().ranks);
+ return !source&&!rank&&game.guardianTrial&&currentGuardianPractice()===id?1:rank;
+}
 function waveDamageFactor(){return 1;}
 function waveHasteFactor(){return 1+.015*waveRank('haste');}
 function waveReachFactor(){return 1+.12*(combatStyle()==='melee'?dungeonRank('technique'):0);}
@@ -103,10 +106,10 @@ function grantZoneCurrency(amount,index=zoneNumber()){
 }
 function buyZoneUpgrade(id,index=shopZone){
  const p=dungeonPerk(id,index),b=dungeonShopFor(index),cost=dungeonPerkCost(id,b.ranks[id]||0,index);if(!p||!dungeonPerkUnlocked(p,index)||cost===null||b.currency<cost)return false;
- const previous=b.ranks[id]||0;b.currency-=cost;b.ranks[id]=previous+1;if(id==='fire'&&previous&&dungeonForZone(index).id===dungeonForZone().id)for(const enemy of game.enemies)if(enemy.burn>0){enemy.burnDps*=b.ranks[id]/previous;enemy.burn+=.1;}codexDiscover('dungeon_perk_'+id);game.upgrades={...dungeonShopFor().ranks};shopSignature='';save();refreshUI();return true;
+ const previous=b.ranks[id]||0;b.currency-=cost;b.ranks[id]=previous+1;finishLessonPurchase(id,index);if(id==='fire'&&previous&&dungeonForZone(index).id===dungeonForZone().id)for(const enemy of game.enemies)if(enemy.burn>0){enemy.burnDps*=b.ranks[id]/previous;enemy.burn+=.1;}codexDiscover('dungeon_perk_'+id);game.upgrades={...dungeonShopFor().ranks};shopSignature='';save();refreshUI();return true;
 }
 function zoneSnapshot(){const p=dungeonProgress();return {index:zoneNumber(),upgrades:{...zoneShopFor().ranks},level:p.level,xp:p.xp,required:p.required,pending:0};}
-function normalizeZone(){normalizeZoneShopProgression();data.zone=zoneSnapshot();}
+function normalizeZone(){normalizeZoneShopProgression();normalizeGuardianLesson();data.zone=zoneSnapshot();}
 function syncZone(){data.zone=zoneSnapshot();game.upgrades={...zoneShopFor().ranks};const p=dungeonProgress();game.runLevel=p.level;game.runXp=p.xp;game.requiredXp=p.required;game.pendingLevels=0;checkpointGroundXp();}
 function gainXp(amount){if(!Number.isFinite(amount)||amount<=0)return;data.dungeoneeringXp+=amount;syncZone();}
 

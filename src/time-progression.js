@@ -31,12 +31,39 @@ function earnedTimeRate(kind){return timeRateForRank(kind,timeRank(kind));}
 function timeRateChoices(kind){return [...(kind==='delve'?[.25,.5,.75]:[]),...Array.from({length:timeRank(kind)+1},(_,rank)=>timeRateForRank(kind,rank))];}
 function selectedTimeRate(kind){const value=Number(data.timeRates?.[kind]);return timeRateChoices(kind).includes(value)?value:earnedTimeRate(kind);}
 function delvingTimeMultiplier(){return selectedTimeRate('delve')*(data.devSpeedUnlocked?(game.devSpeed||1):1)*autoBattleClock();}
+function hasIdleWork(){return !!(data.ironOrder||data.apprentice?.shift||data.idleJobs?.some(Boolean));}
+function elapsedJobSeconds(from,now){
+ return Math.min(BALANCE_CONFIG.production.offlineHours*3600,Math.max(0,(now-from)/1000));
+}
+// This runs before game is constructed. Even a short reconnect can finish a
+// partially worked batch. Count each output once when tiers share a resource.
+function settleOpeningJobs(){
+ const from=expeditionStamp(Number(data.savedAt)),now=Date.now();
+ if(!from||now<=from||!hasIdleWork())return;
+ const seconds=elapsedJobSeconds(from,now),free=expeditionSlotFree();
+ const items=new Map(SKILL_KEYS.map(k=>[SKILLS[k].resource,SKILLS[k].item]));
+ for(const key of idleRoster())if(key)items.set(SKILLS[key].resource,SKILLS[key].item);
+ items.set('gold','Gold');
+ const before=new Map([...items.keys()].map(k=>[k,data[k]||0]));
+ advanceProduction(seconds);
+ const resources=[];
+ for(const [key,name] of items){
+  const quantity=data[key]-before.get(key);
+  if(quantity>0)resources.push({name,quantity});
+ }
+ offlineEarned={seconds,resources,free,now};
+}
 function settleIdleTime(speed=skillingTimeMultiplier()){
+ if(game.restoringSave||game.idleSuspended)return false;
  const order=data.ironOrder||data.apprentice?.shift;
  const now=Date.now(),start=Math.max(game.lastJobsAt,order?.through||0);
- const seconds=Math.max(0,(now-start)/1000);game.lastJobsAt=order?Math.max(start,now):now;
+ const seconds=elapsedJobSeconds(start,now);
+ // A device clock correction must not replay work already accounted for.
+ game.lastJobsAt=Math.max(start,now);
  if(order)order.through=game.lastJobsAt;
- if(seconds)advanceProduction(seconds,speed);
+ if(!seconds||!hasIdleWork())return false;
+ advanceProduction(seconds,speed);
+ return true;
 }
 function buyTimeUpgrade(kind){
  if(!['delve','skilling'].includes(kind)||masteryFor().points<1)return false;
