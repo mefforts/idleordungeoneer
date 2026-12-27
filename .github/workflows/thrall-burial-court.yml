@@ -1,4 +1,4 @@
-name: Bone Thrall Burial Court shoulder binding and full native cloth review
+name: Bone Thrall Burial Court shoulder binding and paired native cloth review
 on:
   push:
     branches: [studio-thrall-shroud-sculpt]
