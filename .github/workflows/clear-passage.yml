@@ -1,4 +1,4 @@
-name: Blackglass 12.33.3 Clear Passage staged release
+name: Blackglass 12.33.3 Clear Passage staged release 2
 on:
   push:
     branches: [release-clear-passage]
@@ -28,7 +28,7 @@ jobs:
           git checkout --detach 110f88d4ca273b34261d7cb77ed7c8f82bc022b7
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git checkout "$GITHUB_SHA" -- README.md art/review-mobile/clear-passage/README.md art/review-mobile/clear-passage/islands-after.jpg art/review-mobile/clear-passage/islands-before.jpg art/review-mobile/clear-passage/vents-after.jpg art/review-mobile/clear-passage/vents-before.jpg package-lock.json package.json src/auto-battle.js src/codex.js src/field-controls.css src/released-attacks.js tests/auto-tactics.cjs tests/combat-body-positioning-fixture.cjs tests/combat-body-positioning.cjs tests/field-aperture.cjs
+          git checkout "$GITHUB_SHA" -- README.md art/review-mobile/clear-passage/README.md art/review-mobile/clear-passage/islands-after.jpg art/review-mobile/clear-passage/islands-before.jpg art/review-mobile/clear-passage/vents-after.jpg art/review-mobile/clear-passage/vents-before.jpg package-lock.json package.json src/auto-battle.js src/codex.js src/field-controls.css src/released-attacks.js tests/auto-tactics.cjs tests/combat-body-positioning-fixture.cjs tests/combat-body-positioning.cjs tests/encounter-pressure.cjs tests/field-aperture.cjs tests/mechanic-bible.cjs tests/zone-pressure.cjs
 
           npm ci
       - name: Rebuild exact standalone and online editions and verify the archive
@@ -89,10 +89,10 @@ jobs:
           from pathlib import Path
           import subprocess,hashlib,zipfile,re
           def git(*args):return subprocess.check_output(["git",*args])
-          approved=["README.md","art/review-mobile/clear-passage/README.md","art/review-mobile/clear-passage/islands-after.jpg","art/review-mobile/clear-passage/islands-before.jpg","art/review-mobile/clear-passage/vents-after.jpg","art/review-mobile/clear-passage/vents-before.jpg","package-lock.json","package.json","src/auto-battle.js","src/codex.js","src/field-controls.css","src/released-attacks.js","tests/auto-tactics.cjs","tests/combat-body-positioning-fixture.cjs","tests/combat-body-positioning.cjs","tests/field-aperture.cjs","index.html","online.html","downloads/Idle_or_Dungeoneer_Latest.zip"]
+          approved=["README.md","art/review-mobile/clear-passage/README.md","art/review-mobile/clear-passage/islands-after.jpg","art/review-mobile/clear-passage/islands-before.jpg","art/review-mobile/clear-passage/vents-after.jpg","art/review-mobile/clear-passage/vents-before.jpg","package-lock.json","package.json","src/auto-battle.js","src/codex.js","src/field-controls.css","src/released-attacks.js","tests/auto-tactics.cjs","tests/combat-body-positioning-fixture.cjs","tests/combat-body-positioning.cjs","tests/encounter-pressure.cjs","tests/field-aperture.cjs","tests/mechanic-bible.cjs","tests/zone-pressure.cjs","index.html","online.html","downloads/Idle_or_Dungeoneer_Latest.zip"]
           names=[n for n in git("diff","--cached","--name-only","-z").decode().split("\0") if n]
           assert sorted(names)==sorted(approved),names
-          for name in ["README.md","art/review-mobile/clear-passage/README.md","art/review-mobile/clear-passage/islands-after.jpg","art/review-mobile/clear-passage/islands-before.jpg","art/review-mobile/clear-passage/vents-after.jpg","art/review-mobile/clear-passage/vents-before.jpg","package-lock.json","package.json","src/auto-battle.js","src/codex.js","src/field-controls.css","src/released-attacks.js","tests/auto-tactics.cjs","tests/combat-body-positioning-fixture.cjs","tests/combat-body-positioning.cjs","tests/field-aperture.cjs"]:
+          for name in ["README.md","art/review-mobile/clear-passage/README.md","art/review-mobile/clear-passage/islands-after.jpg","art/review-mobile/clear-passage/islands-before.jpg","art/review-mobile/clear-passage/vents-after.jpg","art/review-mobile/clear-passage/vents-before.jpg","package-lock.json","package.json","src/auto-battle.js","src/codex.js","src/field-controls.css","src/released-attacks.js","tests/auto-tactics.cjs","tests/combat-body-positioning-fixture.cjs","tests/combat-body-positioning.cjs","tests/encounter-pressure.cjs","tests/field-aperture.cjs","tests/mechanic-bible.cjs","tests/zone-pressure.cjs"]:
               assert git("rev-parse",":"+name)==git("rev-parse",__import__("os").environ["GITHUB_SHA"]+":"+name)
           old=lambda n:git("show","HEAD:"+n)
           new=lambda n:Path(n).read_bytes()
