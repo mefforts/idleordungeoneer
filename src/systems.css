@@ -31,3 +31,22 @@
 @media(max-height:600px){.skills-nudge{top:auto;bottom:calc(108px + env(safe-area-inset-bottom,0px));padding:10px 12px;align-items:center}.skills-nudge .nudge-icon{display:none}.skills-nudge>div{display:flex;align-items:center;justify-content:space-between;gap:10px}.skills-nudge p{display:none}.skills-nudge strong{font-size:16px}.skills-nudge #skillsNudgeOpen,.skills-nudge #idleNudgeOpen{font-size:10px;padding:9px;white-space:nowrap}}
 @media(max-width:760px){.idle-unlock-warning{font-size:10px}}
 @media(max-height:600px){.stage-wrap:not([data-scene="combat"]) #stageMessage{display:none}}
+
+/* Timed Blacksmithing pickups. The 49–54px button and hit region stay put. */
+.skill-bonus[data-timing=aim]::before,.skill-bonus[data-timing=strike]::before{
+ content:"";position:absolute;inset:var(--strike-inset,-3px);border:2px solid #f7d491;
+ border-radius:50%;box-shadow:0 0 0 1px #351907c9,inset 0 0 0 1px #351907c9;pointer-events:none
+}
+.skill-bonus[data-timing=aim]::after{
+ content:"";position:absolute;left:50%;top:-3px;width:8px;height:8px;pointer-events:none;
+ background:#fff1b4;border:1px solid #774825;transform:translate(-50%,-50%) rotate(45deg)
+}
+.skill-bonus[data-timing=strike]::before{inset:-3px;border-color:#ffe996;box-shadow:0 0 0 2px #69351b,0 0 13px 4px #ffd465a6}
+.skill-bonus[data-timing=strike]::after{
+ content:"Strike";position:absolute;left:50%;top:44%;transform:translate(-50%,-50%);
+ background:#ffe6a3;color:#29160a;border:1px solid #8f5024;border-radius:4px;padding:2px 5px;
+ font:800 12px/1.1 system-ui;letter-spacing:.01em;box-shadow:0 1px 4px #120e0b;pointer-events:none
+}
+#skillBonusLayer .skill-bonus-pop.timed{box-sizing:border-box;width:174px;padding:5px 7px;flex-wrap:nowrap;gap:5px}
+#skillBonusLayer .skill-bonus-pop.timed small{display:block;color:#ffe29b;font:700 11px/1.35 system-ui}
+#skillBonusLayer [data-still]{animation:none;transition:none}

@@ -88,7 +88,7 @@ function activeSkill(key,batch=false){
   const now=game.activeClockMs;if(!game.lastActiveAt)game.lastActiveAt={};
   if(game.lastActiveAt[key]!==undefined&&now-game.lastActiveAt[key]<skillInterval(key)*1000-1e-6)return false;
   const result=produce(key,true);if(!result)return false;
-  game.lastActiveAt[key]=now;game.workAction=.48;game.workPulse=(game.workPulse||0)+1;game.activeHits=(game.activeHits||0)+1;game.lastActiveSkill=key;
+  game.lastActiveAt[key]=activeCycleStart(key,now);game.workAction=.48;game.workPulse=(game.workPulse||0)+1;game.activeHits=(game.activeHits||0)+1;game.lastActiveSkill=key;
   if(!batch){refreshUI();if(game.activeHits%9===1)save();}return result;
 }
 function advanceProduction(seconds,multiplier=selectedTimeRate('skilling')){
@@ -109,7 +109,7 @@ function noteSkillEngagement(key){
   if(s.scene!==key){clearSkillBonuses();s.scene=key;}if(s.clock-s.lastInput>6)s.next=s.clock+1.2;s.lastInput=s.clock;
 }
 function clearSkillBonuses(){
-  const s=bonusState();s.nodes=[];s.lastInput=-100;s.pointers.clear();$('skillBonusLayer')?.replaceChildren();
+  const s=bonusState();s.primed='';s.nodes=[];s.lastInput=-100;s.pointers.clear();$('skillBonusLayer')?.replaceChildren();
 }
 function resetSkillHold(){
   game.holdSkill=null;game.workPointerId=null;$('skillHold')?.classList.remove('is-holding');
@@ -123,7 +123,7 @@ function spawnSkillBonus(){
   let p=null;for(let attempt=0;attempt<16;attempt++){const candidate=bonusPosition();if(candidate&&s.nodes.every(n=>Math.hypot(n.x-candidate.x,n.y-candidate.y)>=62)){p=candidate;break;}}
   if(!p)return false;
   const id=++s.serial,el=document.createElement('button');el.type='button';el.className='skill-bonus '+(craft?'craft-bonus':'gather-bonus');el.dataset.skillBonus=id;
-  el.dataset.rarity=rarity.id;el.style.setProperty('--skill-rarity',rarity.color);
+  el.dataset.rarity=rarity.id;el.toggleAttribute('data-still',reducedMotion());el.style.setProperty('--skill-rarity',rarity.color);
   el.style.left=p.x+'px';el.style.top=p.y+'px';el.innerHTML=artHTML(def.art)+'<span></span>';
   el.onclick=e=>{if(claimSkillBonus(id)&&e.detail===0)$('skillHold').focus({preventScroll:true});};
   const node={id,key,craft,amount,windfall:1+Math.floor(Math.random()*5),rarity:rarity.id,...p,left:6,el};s.nodes.push(node);$('skillBonusLayer').append(el);refreshSkillBonusOffer(node);return id;
@@ -131,7 +131,9 @@ function spawnSkillBonus(){
 function claimSkillBonus(id){
   const s=bonusState(),node=s.nodes.find(n=>n.id===Number(id));if(!node||node.left<=0||node.key!==game.scene||!bonusEligible())return false;
   const key=node.key,result=skillBonusReward(node),{rarity,instant}=result;let amount=result.amount;if(!canUseSkill(key)||!instant&&!hasIngredients(skillCost(key)))return false;
+  const strike=strikeWindow(node,result)==='strike';
   s.nodes=s.nodes.filter(n=>n!==node);node.el.remove();
+  if(strike)s.primed=key;
   if(instant&&node.craft)amount=instantlyRefineSkill(key,result.batches);
   if(!instant)grantSkillBuff(key,rarity);if(!instant||amount>0)beginSkillBonusReaction(key,rarity,node);
   let reward=instant?'+'+amount+' '+SKILLS[key].item+' instantly':'+'+Math.round(rarity.speed*100)+'% work speed for '+rarity.seconds+'s';
@@ -144,7 +146,12 @@ function claimSkillBonus(id){
   game.workAction=.48;game.lastActiveSkill=key;
   const feedback=instant?(amount?'+'+amount+' '+SKILLS[key].item:'Need ingredients'):'+'+Math.round(rarity.speed*100)+'% speed · '+rarity.seconds+'s';
   const pop=document.createElement('span');pop.className='skill-bonus-pop';pop.style.left=node.x+'px';pop.style.top=node.y+'px';pop.style.setProperty('--skill-rarity',rarity.color);pop.setAttribute('aria-hidden','true');pop.innerHTML=(instant?artHTML(RESOURCE_ART[SKILLS[key].resource]):uiIcon('speed'))+'<strong>'+feedback+'</strong>';$('skillBonusLayer').append(pop);setTimeout(()=>pop.remove(),1350);
-  $('skillBonusStatus').textContent=rarity.name+' '+BONUS_DEFS[key].name+' collected. '+(instant&&node.craft?(amount?reward+' · ingredients consumed':'No craft completed: ingredients needed.'):reward);refreshUI();save();return true;
+  if(strike){
+   pop.classList.add('timed');
+   const line=document.createElement('small');line.textContent='Strike · 25% head start';pop.querySelector('strong').append(line);placeStrikeReceipt(pop,node);
+  }
+  pop.toggleAttribute('data-still',reducedMotion());
+  $('skillBonusStatus').textContent=(strike?'Strike! Next cycle starts 25% ahead. ':'')+rarity.name+' '+BONUS_DEFS[key].name+' collected. '+(instant&&node.craft?(amount?reward+' · ingredients consumed':'No craft completed: ingredients needed.'):reward);refreshUI();save();return true;
 }
 function tickSkillBonuses(dt){
   const s=bonusState();s.clock+=dt;
