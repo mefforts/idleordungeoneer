@@ -15,6 +15,8 @@ bpy.context.view_layer.update()
 # name -> source root, predicate for original constituent sculpt, triangle cap
 def fern(n):
     if 'woodland fern stand 1 ' not in n:return 0
+    # Keep five full fronds. Avoid repeating copper tips across the path.
+    if 'open frond' in n:return 208 if int(n.rsplit(' ',1)[1]) in (0,1,2,4,6) else 0
     frond=re.search(r'(?:stem|leaflet) (\d)',n)
     if not frond or int(frond[1]) in (3,6):return 0
     return 10 if 'leaflet' in n else 34
@@ -85,6 +87,7 @@ for name,source,predicate in specs:
     ob.data.validate(verbose=False);ob.data.update();ob.data.calc_loop_triangles()
     print('UNDERSTORY',name,len(parts),'parts',len(ob.data.loop_triangles),'triangles',flush=True)
     assert len(ob.data.loop_triangles)<=1400
+    if name=='fern_patch':assert len(ob.data.loop_triangles)<=1070
     modules.append((root,ob))
 # Same packed painted texture and pigment as the full landmark geometry.
 for m in bpy.data.materials:
