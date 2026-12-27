@@ -1,0 +1,43 @@
+{
+  "comparisonSource": "9567e5dde4738eaed022097dae2b4c1118202e4c",
+  "before": {
+    "eligibleSamples": 436000,
+    "deepSamples": 17343,
+    "deepByPanel": {
+      "bone_thrall \u2022 Split hip shroud": 6326,
+      "bone_thrall \u2022 Over-the-shoulder funeral mantle": 10982,
+      "bone_thrall \u2022 Long front burial apron": 35
+    },
+    "maxDepth": 0.11111898720264435,
+    "threshold": 0.004,
+    "fullPoseCount": 125,
+    "threadSamples": 0,
+    "maxThreadGap": 0.0
+  },
+  "eligibleSamples": 436000,
+  "deepSamples": 0,
+  "deepByPanel": {},
+  "maxDepth": 0.0,
+  "threshold": 0.004,
+  "fullPoseCount": 125,
+  "threadSamples": 39250,
+  "maxThreadGap": 0.002128835069015622,
+  "frontAndReverseThicknessError": 1.0779889868077486e-07,
+  "otherMeshesExact": 883,
+  "otherCreaturesExact": 5,
+  "retainedClips": 18,
+  "bones": 44,
+  "originalTopologyUVExact": true,
+  "existingPositiveWeightsExact": true,
+  "orphanLeadingRowBoundToChest": 40,
+  "refittedFastenings": 4,
+  "threadMeshes": 12,
+  "threePanelVertices": 3872,
+  "maxDisplacement": {
+    "bone_thrall \u2022 Long front burial apron": 0.07195208406239033,
+    "bone_thrall \u2022 Split hip shroud": 0.08424117411725486,
+    "bone_thrall \u2022 Over-the-shoulder funeral mantle": 0.22546585817392523
+  },
+  "anchorSamples": 37,
+  "maxAnchorSurfaceDistance": 0.004830066114664078
+}
