@@ -85,3 +85,4 @@
 @media(max-width:379px){
  #stageWrap #noticeColumn:has(#firstRefinementHint:not(.hidden)){max-width:calc(100vw - 112px)}
 }
+.player-ui #consolidatedSkills :is(.recipe-actions,.armor-set-actions)>button:disabled{white-space:normal;overflow-wrap:anywhere;letter-spacing:normal}
