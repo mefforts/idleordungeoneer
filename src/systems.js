@@ -42,7 +42,7 @@ function normalizeProgression(){
   if(!Array.isArray(data.idleJobs))data.idleJobs=[];
   data.idleNoticeSlots=Math.min(2,finiteRank(data.idleNoticeSlots));data.idleFirstAssigned=!!data.idleFirstAssigned||data.idleJobs?.some(Boolean)||false;
   if(data.idleJobs?.filter(Boolean).length>=idleSlotsUnlocked()&&idleSlotsUnlocked()>0)data.idleNoticeSlots=idleSlotsUnlocked();
-  data.progressionVersion=5;normalizeArtisanProgression();normalizeSkillXpCurve();normalizeWorkshopPaths();normalizeSkillingBuffs();normalizeArenaData();normalizeMonsterLoot();normalizeEquipment();normalizeWeaponForms();normalizeTierProgression();normalizePreparationEconomy();normalizeDungeoneering();normalizeZoneShopProgression();normalizeFirstWeaponHint();normalizeAmmunition();normalizeMasteryMilestones();normalizeRareEliteProgression();normalizeAutoBattle();projectCombatStyle();normalizeIronOrder();
+  data.progressionVersion=5;normalizeArtisanProgression();normalizeSkillXpCurve();normalizeWorkshopPaths();normalizeSkillingBuffs();normalizeArenaData();normalizeMonsterLoot();normalizeEquipment();normalizeWeaponForms();normalizeTierProgression();normalizePreparationEconomy();normalizeDungeoneering();normalizeZoneShopProgression();normalizeFirstWeaponHint();normalizeAmmunition();normalizeMasteryMilestones();normalizeRareEliteProgression();normalizeAutoBattle();projectCombatStyle();normalizeIronOrder();normalizeApprentice();
 }
 
 function stationRank(group){return data.stationLevels?.[group]||0;}
@@ -88,18 +88,25 @@ function activeSkill(key,batch=false){
   if(!SKILLS[key]||!canUseSkill(key))return false;noteSkillEngagement(key);
   const now=game.activeClockMs;if(!game.lastActiveAt)game.lastActiveAt={};
   if(game.lastActiveAt[key]!==undefined&&now-game.lastActiveAt[key]<skillInterval(key)*1000-1e-6)return false;
-  const result=produce(key,true);if(!result)return false;
+  const result=produce(key,true);if(!result)return false;teachApprentice(key);
   game.lastActiveAt[key]=activeCycleStart(key,now);game.workAction=.48;game.workPulse=(game.workPulse||0)+1;game.activeHits=(game.activeHits||0)+1;game.lastActiveSkill=key;
   if(!batch){refreshUI();if(game.activeHits%9===1)save();}return result;
 }
 function advanceProduction(seconds,multiplier=selectedTimeRate('skilling')){
-  ensureJobs();let order=syncIronOrder(),jobs=idleRoster().filter(Boolean);if(!jobs.length)return {mined:0,smelted:0};
+  ensureJobs();let order=syncIronOrder(),shift=syncApprentice(),jobs=idleRoster().filter(Boolean);if(!jobs.length)return {mined:0,smelted:0};
   const beforeOre=data.ore,beforeBars=data.bars;let left=Math.min(BALANCE_CONFIG.production.offlineHours*3600,Math.max(0,seconds))*Math.max(1,multiplier);
   while(left>.00001&&jobs.length){
     const step=Math.min(left,...jobs.map(k=>Math.max(.00001,skillInterval(k,false)-(data.jobTimers[k]||0))));
     jobs.forEach(k=>data.jobTimers[k]=(data.jobTimers[k]||0)+step);left-=step;
     for(const key of [...jobs.filter(k=>!SKILLS[k].cost),...jobs.filter(k=>SKILLS[k].cost)])if(data.jobTimers[key]>=skillInterval(key,false)-.00001){
-      data.jobTimers[key]=0;const amount=produce(key);
+      data.jobTimers[key]=0;
+      const working=shift&&key===shift.key,spent=working&&skillCost(key);
+      const amount=produce(key);
+      if(working){
+        if(amount){shift.left--;for(const [k,n] of Object.entries(spent))shift.cost[k]-=n;}
+        else data.apprentice.shift=null;
+        shift=syncApprentice();jobs=idleRoster().filter(Boolean);
+      }
       if(order&&key===order.key){
         if(!amount)data.ironOrder=null;
         else if(key==='forge')order.left-=amount;
@@ -220,8 +227,7 @@ function makeTrinket(id,voucher){
 function refreshSystemsUI(){
   if(!data.styles)return;document.body.classList.toggle('reduce-motion',reducedMotion());
   const locked=idleSlotsUnlocked()===0;$('stageWrap').classList.toggle('idle-locked',locked);
-  $('idleWarning').classList.toggle('hidden',!locked);const warning='Idle jobs unlock at Zone 1 · Floor 2';if($('idleWarning').textContent!==warning)$('idleWarning').textContent=warning;
-  $('idleWarning').title='Clear Floor 1 to assign a skill job. Auto delve is already available during combat.';
+  refreshIdleControl();
   const style=combatStyle(),stats=styleStats();$('weaponEffect').textContent=Math.round(attackDamage())+' '+STYLE_DEFS[style].name+' damage · '+Math.round(attackReach())+' reach';
   $('armorName').textContent=STYLE_DEFS[style].armor+' +'+data.armor;$('armorEffect').textContent=maxHp()+' health · '+style+' armor';$('avatarArmorText').textContent=data.armor?STYLE_DEFS[style].armor+' +'+data.armor:'Your chosen tunic';
   $('fireStat').textContent=(1/attackCooldown()).toFixed(2)+'/s';$('speedStat').textContent=Math.round((1+trinketBonus('speed'))*(1+stats.movePercent/100)*waveSwiftFactor()*100)+'%';
@@ -242,7 +248,6 @@ function refreshSystemsUI(){
   const idleNotice=idleSlotsUnlocked()>data.idleNoticeSlots&&idleRoster().filter(Boolean).length<idleSlotsUnlocked();
   const idleNudge=$('idleUnlockNudge'),noticeVisible=idleNotice&&game.scene==='combat'&&!drawerKind&&$('overlay').classList.contains('hidden')&&tourIndex<0&&!game.boss&&!game.manualPaused;
   idleNudge?.classList.toggle('hidden',!noticeVisible);
-  const idleBar=$('activeIdleButton');if(idleBar&&SKILLS[game.scene]){const assigned=idleRoster().includes(game.scene),html=uiIcon(assigned?'stop':'idle')+'<span>Idle</span>';if(idleBar.innerHTML!==html)idleBar.innerHTML=html;idleBar.disabled=!idleSlotsUnlocked()||!assigned&&!canUseSkill(game.scene);idleBar.setAttribute('aria-pressed',String(assigned));idleBar.setAttribute('aria-label',!idleSlotsUnlocked()?'Idle jobs unlock at Zone 1 · Floor 2':data.ironOrder?.key===game.scene?'Stop Iron order':(assigned?'Stop idling: ':'Idle: ')+SKILLS[game.scene].name);}
   const nudge=$('skillsNudge'),show=!idleNotice&&!data.skillsNudgeSeen&&data.goldHighWater>=150&&!drawerKind&&game.scene==='combat'&&$('overlay').classList.contains('hidden')&&tourIndex<0&&!game.boss&&!game.manualPaused;
   if(nudge)nudge.classList.toggle('hidden',!show);$('quickSkills').classList.toggle('skills-suggested',show);refreshArenaUI();refreshProgressionGuide();
 }
@@ -267,7 +272,10 @@ function installSystemsUI(){inspectedStyle=combatStyle();styleBench=combatStyle(
 
 function assignIdleSkill(key){
   if(!SKILLS[key]||!canUseSkill(key)&&!data.idleJobs?.includes(key))return false;
-  const limit=idleSlotsUnlocked();if(!limit){toast('Idle jobs unlock at Zone 1 · Floor 2','Clear Floor 1. You can always gather and craft actively.');return false;}
+  const limit=idleSlotsUnlocked(),shift=data.apprentice?.shift;
+  if(shift?.key===key)return stopApprentice();
+  if(!limit)return assignApprentice(key);
+  if(shift&&limit===1)return false;
   ensureJobs();const jobs=idleRoster(),existing=jobs.indexOf(key);if(existing>=0){setIdleJob(existing,'');renderDisciplineDrawer();return true;}
   if(data.ironOrder&&(limit===1||ironJobConflict(key))){
     toast('Iron order in progress','Stop the order before assigning this job.');return false;
@@ -277,8 +285,9 @@ function assignIdleSkill(key){
   game.pendingIdleSkill=key;openWorkshop(disciplineFor(key),SKILLS[key].cost?'refine':'gather');renderDisciplineDrawer();$('consolidatedSkills').querySelector('[data-replace-idle]')?.focus({preventScroll:true});return false;
 }
 function setIdleJob(slot,key){
+  if(slot===0&&data.apprentice?.shift)return key?false:stopApprentice();
   ensureJobs();if(!Number.isInteger(slot)||slot<0||slot>=idleSlotsUnlocked()||key&&(!SKILLS[key]||!canUseSkill(key)))return false;
-  if(key&&data.idleJobs.some((v,i)=>i!==slot&&v===key))return false;
+  if(key&&idleRoster().some((v,i)=>i!==slot&&v===key))return false;
   if(data.ironOrder)settleIdleTime();
   const order=syncIronOrder(),previous=idleRoster()[slot];
   if(order&&slot!==order.slot&&key&&(ironJobConflict(key)||data.awaySupplies?.active)){

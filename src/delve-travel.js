@@ -6,6 +6,12 @@ function installDelveTravelUI(){
  $('delveNav').onclick=()=>{
   if(drawerKind==='delve'){closeDrawer();return;}
   if(game.scene==='combat'&&!drawerKind&&game.status==='running'&&$('overlay').classList.contains('hidden')){openDelveTravel();return;}
+  // Entering through Skills parks the first wave, including a resumed one.
+  // Only an explicit Delve tap releases that pause. Preserve a player's
+  // deliberate pause on later visits and never reset the wave here.
+  if(game.campEntryPause&&SKILLS[game.scene]&&game.status==='running'&&!game.restoringSave&&!eliteRewardOpen()){
+   game.manualPaused=game.menuPaused=false;
+  }
   closeDrawer(false);setScene('combat',true);
  };
 }

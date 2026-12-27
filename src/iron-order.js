@@ -22,6 +22,7 @@ function ironJobConflict(key){
  return key==='mine'||key==='forge'||!!(SKILLS[key]?.cost?.ore||SKILLS[key]?.cost?.bars);
 }
 function ironJobAccess(slot){
+ if(data.apprentice?.shift)return 'Finish or stop apprentice work first';
  const conflict=data.idleJobs.find(ironJobConflict);
  if(conflict)return 'Stop '+SKILLS[conflict].name+' first';
  if(!idleSlotsUnlocked())return 'Clear Floor 1 first';
@@ -68,6 +69,7 @@ function normalizeIronOrder(){
  order.through=expeditionStamp(data.savedAt)||Date.now();
 }
 function idleRoster(){
+ if(data.apprentice?.shift){const jobs=data.idleJobs.slice();jobs[0]=data.apprentice.shift.key;return jobs;}
  const order=data.ironOrder;
  if(!order)return data.idleJobs;
  const jobs=data.idleJobs.slice();jobs[order.slot]=order.key;return jobs;

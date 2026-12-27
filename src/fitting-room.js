@@ -42,6 +42,7 @@ function d3FittingPose(actor,weapon,t,pose,still){
  const focus=pose==='attack'?1:pose==='idle'?0:.35;
  d3FacePose(actor,t,focus*.38,0,still);
  d3VigilMood(actor,focus?'focus':'idle',focus||1);
+ d3TravelWind(actor,t,false,still);
  actor.updateMatrixWorld(true);
 }
 function d3FittingCapture(q,actor,canvas,w,h,angle,near,mini=false){
