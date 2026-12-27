@@ -1,4 +1,5 @@
 // Project four views of the same creature at the actual first-floor zoom.
+// The beetle uses an extra right approach to catch jaw or pincer occlusion.
 // First capture the unmodified game. Then draw a temporary 3x depth mask
 // of each skinned character in isolation, preserving camera and pose.
 // Red = optical surface. Green = catchlights. Blue = lower limb weights,
@@ -10,7 +11,7 @@ function fixture(){
  let seed=111;Math.random=()=>((seed=(Math.imul(1664525,seed)+1013904223)>>>0)/4294967296);
  d3UpdateBudget=()=>{};
  const draw=render,slots=[[0,-105],[-74,-61],[82,0],[-57,92]];
- const labels=['front','quarter','side','rear'];
+ const labels=['front','quarter','side','rear','otherQuarter'];
  function probe(g,far=false){
   const d=delve3D,u=g.userData,r=d.renderer,camera=d.camera,prior=r.getRenderTarget();
   const near=u.near.map(o=>o.visible),lo=u.far.map(o=>o.visible);
@@ -62,7 +63,8 @@ function fixture(){
   open(){draw();return game.status;},
   frame(i){
    game.enemies=[];game.frame=2.14;game.shake=0;delveCameraState=null;
-   for(const [x,y] of slots){
+   const positions=D3_FOREST_SPECIES[i]==='moss_beetle'?[...slots,[74,-61]]:slots;
+   for(const [x,y] of positions){
     const e=spawnEnemy();
     Object.assign(e,{biome:0,boss:false,elite:false,champion:false,bossElite:false,visualType:i,rad:13,x,y,hp:100,maxHp:100,
       cast:null,contact:0,stagger:0,wobble:.05,hitPose:0});
@@ -93,11 +95,17 @@ function fixture(){
    const q=await p.evaluate(i=>__sight.frame(i),i);console.log(q.name,q.zoom,q.actorTypes.join(','));
    await p.evaluate(()=>new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(()=>resolve()))));
    await p.screenshot({path:path.join(out,q.name+'.jpg'),type:'jpeg',quality:97});
-   assert.equal(q.actorTypes.length,4);assert(q.actorTypes.every(s=>s===q.name));
+   assert.equal(q.actorTypes.length,q.name==='moss_beetle'?5:4);assert(q.actorTypes.every(s=>s===q.name));
    const a=await p.evaluate(()=>__sight.metrics());q.metrics=a;
    for(const tier of ['near','far']){
-    const [front,quarter,side,rear]=a.map(s=>s[tier]);
-    for(const v of [front,quarter,side,rear])assert(v.body>250&&v.leg>10,q.name+' '+tier+' missing limb silhouette');
+    const angles=a.map(s=>s[tier]);
+    const [front,quarter,side,,otherQuarter]=angles;
+    for(const v of angles)assert(v.body>250&&v.leg>10,q.name+' '+tier+' missing limb silhouette');
+    if(variant==='after'&&q.name==='moss_beetle'){
+     assert(front.eye>140&&front.glint>5&&front.leg>450);
+     for(const approach of [quarter,otherQuarter])assert(approach.eye>107&&approach.glint>4);
+     assert(side.eye>65&&side.glint>2);
+    }
     if(variant==='after'&&q.name==='walking_sapling'){
      assert(front.eye>70&&front.glint>4&&front.toe>100);
      assert(quarter.eye>50&&quarter.glint>3);

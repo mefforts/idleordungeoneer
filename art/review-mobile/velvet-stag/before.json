@@ -1,0 +1,387 @@
+{
+  "q": {
+    "id": "moss_beetle",
+    "clips": [
+      "attack",
+      "idle",
+      "travel"
+    ],
+    "bones": 24,
+    "near": 8000,
+    "far": 3344,
+    "face": 3320,
+    "calls": 124,
+    "webgl": true,
+    "painted": 0,
+    "skin": "combat",
+    "collision": [
+      -49,
+      -101,
+      14
+    ]
+  },
+  "poses": [
+    {
+      "color": 1493350604,
+      "opaque": 34769,
+      "fraction": 0.11988648902129538,
+      "name": "idle",
+      "t": 0.21,
+      "angle": -0.4,
+      "species": "moss_beetle"
+    },
+    {
+      "color": 3712894823,
+      "opaque": 124355,
+      "fraction": 0.42878668763102723,
+      "name": "idle",
+      "t": 0.38,
+      "angle": 0.06,
+      "species": "moss_beetle"
+    },
+    {
+      "color": 3286575458,
+      "opaque": 32997,
+      "fraction": 0.11377648129758358,
+      "name": "attack",
+      "t": 0.54,
+      "angle": -0.48,
+      "species": "moss_beetle"
+    },
+    {
+      "color": 724938077,
+      "opaque": 28749,
+      "fraction": 0.09912901357166501,
+      "name": "travel",
+      "t": 0.25,
+      "angle": 0.73,
+      "species": "moss_beetle"
+    }
+  ],
+  "motion": [
+    {
+      "color": 3247467837,
+      "opaque": 33013,
+      "fraction": 0.11383165066754938,
+      "name": "idle",
+      "t": 0,
+      "angle": -0.45,
+      "species": "moss_beetle"
+    },
+    {
+      "color": 2865523143,
+      "opaque": 35095,
+      "fraction": 0.12101056493434845,
+      "name": "idle",
+      "t": 0.08333333333333333,
+      "angle": -0.3812283598882362,
+      "species": "moss_beetle"
+    },
+    {
+      "color": 407720442,
+      "opaque": 38044,
+      "fraction": 0.13117896943616905,
+      "name": "idle",
+      "t": 0.16666666666666666,
+      "angle": -0.3145048319018835,
+      "species": "moss_beetle"
+    },
+    {
+      "color": 1099864250,
+      "opaque": 40610,
+      "fraction": 0.1400267571444334,
+      "name": "idle",
+      "t": 0.25,
+      "angle": -0.25181653262703696,
+      "species": "moss_beetle"
+    },
+    {
+      "color": 432952040,
+      "opaque": 43230,
+      "fraction": 0.14906074147633233,
+      "name": "idle",
+      "t": 0.3333333333333333,
+      "angle": -0.19503040410052414,
+      "species": "moss_beetle"
+    },
+    {
+      "color": 3087602003,
+      "opaque": 46156,
+      "fraction": 0.1591498400088271,
+      "name": "idle",
+      "t": 0.4166666666666667,
+      "angle": -0.14583761375998755,
+      "species": "moss_beetle"
+    },
+    {
+      "color": 2449858614,
+      "opaque": 48675,
+      "fraction": 0.16783556769281696,
+      "name": "idle",
+      "t": 0.5,
+      "angle": -0.10570318919842253,
+      "species": "moss_beetle"
+    },
+    {
+      "color": 1987786175,
+      "opaque": 50524,
+      "fraction": 0.17421107800948912,
+      "name": "idle",
+      "t": 0.5833333333333334,
+      "angle": -0.0758223876680531,
+      "species": "moss_beetle"
+    },
+    {
+      "color": 337354188,
+      "opaque": 51861,
+      "fraction": 0.17882116848725588,
+      "name": "idle",
+      "t": 0.6666666666666666,
+      "angle": -0.057085099708524545,
+      "species": "moss_beetle"
+    },
+    {
+      "color": 549569572,
+      "opaque": 52396,
+      "fraction": 0.18066589429548716,
+      "name": "idle",
+      "t": 0.75,
+      "angle": -0.050049347007335765,
+      "species": "moss_beetle"
+    },
+    {
+      "color": 951405312,
+      "opaque": 52239,
+      "fraction": 0.18012454485269777,
+      "name": "idle",
+      "t": 0.8333333333333334,
+      "angle": -0.054924663761944936,
+      "species": "moss_beetle"
+    },
+    {
+      "color": 436078656,
+      "opaque": 51256,
+      "fraction": 0.17673507668542426,
+      "name": "idle",
+      "t": 0.9166666666666666,
+      "angle": -0.07156585646898184,
+      "species": "moss_beetle"
+    },
+    {
+      "color": 2520386162,
+      "opaque": 49510,
+      "fraction": 0.17071471918790687,
+      "name": "travel",
+      "t": 0,
+      "angle": -0.09947732798245462,
+      "species": "moss_beetle"
+    },
+    {
+      "color": 2576795927,
+      "opaque": 48990,
+      "fraction": 0.16892171466401854,
+      "name": "travel",
+      "t": 0.08333333333333333,
+      "angle": -0.137827837064668,
+      "species": "moss_beetle"
+    },
+    {
+      "color": 3204557724,
+      "opaque": 43995,
+      "fraction": 0.1516985269778219,
+      "name": "travel",
+      "t": 0.16666666666666666,
+      "angle": -0.18547525387053926,
+      "species": "moss_beetle"
+    },
+    {
+      "color": 3255436007,
+      "opaque": 40464,
+      "fraction": 0.13952333664349553,
+      "name": "travel",
+      "t": 0.25,
+      "angle": -0.24100057411362044,
+      "species": "moss_beetle"
+    },
+    {
+      "color": 3520717421,
+      "opaque": 37260,
+      "fraction": 0.1284756703078451,
+      "name": "travel",
+      "t": 0.3333333333333333,
+      "angle": -0.30275017892612877,
+      "species": "moss_beetle"
+    },
+    {
+      "color": 613259713,
+      "opaque": 34358,
+      "fraction": 0.11846932583029902,
+      "name": "travel",
+      "t": 0.4166666666666667,
+      "angle": -0.3688850818573951,
+      "species": "moss_beetle"
+    },
+    {
+      "color": 692527582,
+      "opaque": 33055,
+      "fraction": 0.11397647026370959,
+      "name": "travel",
+      "t": 0.5,
+      "angle": -0.43743569636874874,
+      "species": "moss_beetle"
+    },
+    {
+      "color": 967378894,
+      "opaque": 30979,
+      "fraction": 0.10681824451064768,
+      "name": "travel",
+      "t": 0.5833333333333334,
+      "angle": -0.5063604927750333,
+      "species": "moss_beetle"
+    },
+    {
+      "color": 2118417029,
+      "opaque": 30350,
+      "fraction": 0.10464939865386737,
+      "name": "travel",
+      "t": 0.6666666666666666,
+      "angle": -0.5736067977499788,
+      "species": "moss_beetle"
+    },
+    {
+      "color": 892049041,
+      "opaque": 29693,
+      "fraction": 0.10238400639964691,
+      "name": "travel",
+      "t": 0.75,
+      "angle": -0.6371719257042294,
+      "species": "moss_beetle"
+    },
+    {
+      "color": 3996855871,
+      "opaque": 29117,
+      "fraction": 0.1003979090808783,
+      "name": "travel",
+      "t": 0.8333333333333334,
+      "angle": -0.6951628214611908,
+      "species": "moss_beetle"
+    },
+    {
+      "color": 2199947825,
+      "opaque": 28984,
+      "fraction": 0.09993931369303763,
+      "name": "travel",
+      "t": 0.9166666666666666,
+      "angle": -0.7458524379914437,
+      "species": "moss_beetle"
+    },
+    {
+      "color": 742696779,
+      "opaque": 28445,
+      "fraction": 0.09808079554231491,
+      "name": "attack",
+      "t": 0,
+      "angle": -0.7877311702008061,
+      "species": "moss_beetle"
+    },
+    {
+      "color": 2840285727,
+      "opaque": 28559,
+      "fraction": 0.0984738773033212,
+      "name": "attack",
+      "t": 0.08333333333333333,
+      "angle": -0.8195518130045147,
+      "species": "moss_beetle"
+    },
+    {
+      "color": 1711033118,
+      "opaque": 29104,
+      "fraction": 0.10035308396778109,
+      "name": "attack",
+      "t": 0.16666666666666666,
+      "angle": -0.8403667047754989,
+      "species": "moss_beetle"
+    },
+    {
+      "color": 2963883628,
+      "opaque": 29521,
+      "fraction": 0.10179093567251463,
+      "name": "attack",
+      "t": 0.25,
+      "angle": -0.849555949984788,
+      "species": "moss_beetle"
+    },
+    {
+      "color": 4010272531,
+      "opaque": 29739,
+      "fraction": 0.10254261833829857,
+      "name": "attack",
+      "t": 0.3333333333333333,
+      "angle": -0.8468458805257912,
+      "species": "moss_beetle"
+    },
+    {
+      "color": 2215536090,
+      "opaque": 29736,
+      "fraction": 0.10253227408143,
+      "name": "attack",
+      "t": 0.4166666666666667,
+      "angle": -0.832317205919332,
+      "species": "moss_beetle"
+    },
+    {
+      "color": 2297040230,
+      "opaque": 29448,
+      "fraction": 0.10153922542204569,
+      "name": "attack",
+      "t": 0.5,
+      "angle": -0.8064026096753472,
+      "species": "moss_beetle"
+    },
+    {
+      "color": 122678817,
+      "opaque": 29216,
+      "fraction": 0.10073926955754166,
+      "name": "attack",
+      "t": 0.5833333333333334,
+      "angle": -0.7698738633948363,
+      "species": "moss_beetle"
+    },
+    {
+      "color": 670313604,
+      "opaque": 29288,
+      "fraction": 0.10098753172238772,
+      "name": "attack",
+      "t": 0.6666666666666666,
+      "angle": -0.7238188423714755,
+      "species": "moss_beetle"
+    },
+    {
+      "color": 3736680539,
+      "opaque": 29620,
+      "fraction": 0.10213229614917797,
+      "name": "attack",
+      "t": 0.75,
+      "angle": -0.6696091271992528,
+      "species": "moss_beetle"
+    },
+    {
+      "color": 4281142615,
+      "opaque": 30250,
+      "fraction": 0.10430459009158115,
+      "name": "attack",
+      "t": 0.8333333333333334,
+      "angle": -0.6088591562539122,
+      "species": "moss_beetle"
+    },
+    {
+      "color": 3335387617,
+      "opaque": 31064,
+      "fraction": 0.10711133178859097,
+      "name": "attack",
+      "t": 0.9166666666666666,
+      "angle": -0.5433781455423621,
+      "species": "moss_beetle"
+    }
+  ]
+}
