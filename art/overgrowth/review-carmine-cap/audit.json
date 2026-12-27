@@ -1,0 +1,25 @@
+{
+  "creature": "capling",
+  "preservedMeshes": 86,
+  "newClosedParts": 79,
+  "newTriangles": 24012,
+  "newFaceTriangles": 3890,
+  "detailReserve": 4392,
+  "maxBoundsDrift": 0.0,
+  "originalFloorExact": true,
+  "originalSkeletonExact": true,
+  "armatureBones": 12,
+  "originalActions": [
+    "capling \u2022 attack",
+    "capling \u2022 idle",
+    "capling \u2022 travel"
+  ],
+  "untouchedSpecies": 5,
+  "restOfBestiaryMeshes": 840,
+  "eyes": 2,
+  "sorrel": 4,
+  "gills": 20,
+  "down": 6,
+  "veil": 15,
+  "sleeve": 2
+}

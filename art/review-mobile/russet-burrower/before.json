@@ -1,0 +1,387 @@
+{
+  "q": {
+    "id": "root_crawler",
+    "clips": [
+      "attack",
+      "idle",
+      "travel"
+    ],
+    "bones": 40,
+    "near": 9764,
+    "far": 4116,
+    "face": 5144,
+    "calls": 125,
+    "webgl": true,
+    "painted": 0,
+    "skin": "combat",
+    "collision": [
+      -49,
+      -101,
+      14
+    ]
+  },
+  "poses": [
+    {
+      "color": 2874219219,
+      "opaque": 27785,
+      "fraction": 0.09580505903122587,
+      "name": "idle",
+      "t": 0.21,
+      "angle": -0.4,
+      "species": "root_crawler"
+    },
+    {
+      "color": 3225998426,
+      "opaque": 121919,
+      "fraction": 0.420387151053735,
+      "name": "idle",
+      "t": 0.38,
+      "angle": 0.06,
+      "species": "root_crawler"
+    },
+    {
+      "color": 1142609861,
+      "opaque": 24715,
+      "fraction": 0.08521943616903895,
+      "name": "attack",
+      "t": 0.54,
+      "angle": -0.48,
+      "species": "root_crawler"
+    },
+    {
+      "color": 3221758836,
+      "opaque": 20615,
+      "fraction": 0.07108228511530398,
+      "name": "travel",
+      "t": 0.25,
+      "angle": 0.73,
+      "species": "root_crawler"
+    }
+  ],
+  "motion": [
+    {
+      "color": 2545779303,
+      "opaque": 23462,
+      "fraction": 0.08089898488359262,
+      "name": "idle",
+      "t": 0,
+      "angle": -0.45,
+      "species": "root_crawler"
+    },
+    {
+      "color": 1899086174,
+      "opaque": 26204,
+      "fraction": 0.09035363566148075,
+      "name": "idle",
+      "t": 0.08333333333333333,
+      "angle": -0.3812283598882362,
+      "species": "root_crawler"
+    },
+    {
+      "color": 2562262043,
+      "opaque": 30597,
+      "fraction": 0.10550107580271434,
+      "name": "idle",
+      "t": 0.16666666666666666,
+      "angle": -0.3145048319018835,
+      "species": "root_crawler"
+    },
+    {
+      "color": 2598746617,
+      "opaque": 35476,
+      "fraction": 0.12232428555665895,
+      "name": "idle",
+      "t": 0.25,
+      "angle": -0.25181653262703696,
+      "species": "root_crawler"
+    },
+    {
+      "color": 131389446,
+      "opaque": 39822,
+      "fraction": 0.13730966567361802,
+      "name": "idle",
+      "t": 0.3333333333333333,
+      "angle": -0.19503040410052414,
+      "species": "root_crawler"
+    },
+    {
+      "color": 2716536091,
+      "opaque": 43824,
+      "fraction": 0.15110890433631247,
+      "name": "idle",
+      "t": 0.4166666666666667,
+      "angle": -0.14583761375998755,
+      "species": "root_crawler"
+    },
+    {
+      "color": 4052003187,
+      "opaque": 47507,
+      "fraction": 0.1638082036853139,
+      "name": "idle",
+      "t": 0.5,
+      "angle": -0.10570318919842253,
+      "species": "root_crawler"
+    },
+    {
+      "color": 1972747548,
+      "opaque": 48528,
+      "fraction": 0.1673286991062562,
+      "name": "idle",
+      "t": 0.5833333333333334,
+      "angle": -0.0758223876680531,
+      "species": "root_crawler"
+    },
+    {
+      "color": 4033612632,
+      "opaque": 47445,
+      "fraction": 0.16359442237669647,
+      "name": "idle",
+      "t": 0.6666666666666666,
+      "angle": -0.057085099708524545,
+      "species": "root_crawler"
+    },
+    {
+      "color": 1230125323,
+      "opaque": 47032,
+      "fraction": 0.16217036301445437,
+      "name": "idle",
+      "t": 0.75,
+      "angle": -0.050049347007335765,
+      "species": "root_crawler"
+    },
+    {
+      "color": 2299385702,
+      "opaque": 46583,
+      "fraction": 0.16062217256978925,
+      "name": "idle",
+      "t": 0.8333333333333334,
+      "angle": -0.054924663761944936,
+      "species": "root_crawler"
+    },
+    {
+      "color": 2143672386,
+      "opaque": 45002,
+      "fraction": 0.15517074920004414,
+      "name": "idle",
+      "t": 0.9166666666666666,
+      "angle": -0.07156585646898184,
+      "species": "root_crawler"
+    },
+    {
+      "color": 4198283301,
+      "opaque": 38190,
+      "fraction": 0.13168238993710693,
+      "name": "travel",
+      "t": 0,
+      "angle": -0.09947732798245462,
+      "species": "root_crawler"
+    },
+    {
+      "color": 2736427085,
+      "opaque": 39504,
+      "fraction": 0.13621317444554784,
+      "name": "travel",
+      "t": 0.08333333333333333,
+      "angle": -0.137827837064668,
+      "species": "root_crawler"
+    },
+    {
+      "color": 1364581775,
+      "opaque": 40205,
+      "fraction": 0.13863028246717424,
+      "name": "travel",
+      "t": 0.16666666666666666,
+      "angle": -0.18547525387053926,
+      "species": "root_crawler"
+    },
+    {
+      "color": 58282942,
+      "opaque": 36531,
+      "fraction": 0.12596201588877856,
+      "name": "travel",
+      "t": 0.25,
+      "angle": -0.24100057411362044,
+      "species": "root_crawler"
+    },
+    {
+      "color": 1029496396,
+      "opaque": 32579,
+      "fraction": 0.11233518150722718,
+      "name": "travel",
+      "t": 0.3333333333333333,
+      "angle": -0.30275017892612877,
+      "species": "root_crawler"
+    },
+    {
+      "color": 782254907,
+      "opaque": 28752,
+      "fraction": 0.0991393578285336,
+      "name": "travel",
+      "t": 0.4166666666666667,
+      "angle": -0.3688850818573951,
+      "species": "root_crawler"
+    },
+    {
+      "color": 1210585521,
+      "opaque": 25758,
+      "fraction": 0.08881578947368421,
+      "name": "travel",
+      "t": 0.5,
+      "angle": -0.43743569636874874,
+      "species": "root_crawler"
+    },
+    {
+      "color": 80557739,
+      "opaque": 24986,
+      "fraction": 0.0861538673728346,
+      "name": "travel",
+      "t": 0.5833333333333334,
+      "angle": -0.5063604927750333,
+      "species": "root_crawler"
+    },
+    {
+      "color": 3308150804,
+      "opaque": 23174,
+      "fraction": 0.07990593622420832,
+      "name": "travel",
+      "t": 0.6666666666666666,
+      "angle": -0.5736067977499788,
+      "species": "root_crawler"
+    },
+    {
+      "color": 1415101201,
+      "opaque": 20814,
+      "fraction": 0.07176845415425356,
+      "name": "travel",
+      "t": 0.75,
+      "angle": -0.6371719257042294,
+      "species": "root_crawler"
+    },
+    {
+      "color": 2895091462,
+      "opaque": 19312,
+      "fraction": 0.06658942954871455,
+      "name": "travel",
+      "t": 0.8333333333333334,
+      "angle": -0.6951628214611908,
+      "species": "root_crawler"
+    },
+    {
+      "color": 3920235118,
+      "opaque": 18676,
+      "fraction": 0.06439644709257421,
+      "name": "travel",
+      "t": 0.9166666666666666,
+      "angle": -0.7458524379914437,
+      "species": "root_crawler"
+    },
+    {
+      "color": 1369790407,
+      "opaque": 19929,
+      "fraction": 0.06871689837802052,
+      "name": "attack",
+      "t": 0,
+      "angle": -0.7877311702008061,
+      "species": "root_crawler"
+    },
+    {
+      "color": 3006470628,
+      "opaque": 19877,
+      "fraction": 0.06853759792563169,
+      "name": "attack",
+      "t": 0.08333333333333333,
+      "angle": -0.8195518130045147,
+      "species": "root_crawler"
+    },
+    {
+      "color": 419872916,
+      "opaque": 20476,
+      "fraction": 0.07060300121372613,
+      "name": "attack",
+      "t": 0.16666666666666666,
+      "angle": -0.8403667047754989,
+      "species": "root_crawler"
+    },
+    {
+      "color": 3700742273,
+      "opaque": 20669,
+      "fraction": 0.07126848173893854,
+      "name": "attack",
+      "t": 0.25,
+      "angle": -0.849555949984788,
+      "species": "root_crawler"
+    },
+    {
+      "color": 3079890778,
+      "opaque": 20894,
+      "fraction": 0.07204430100408253,
+      "name": "attack",
+      "t": 0.3333333333333333,
+      "angle": -0.8468458805257912,
+      "species": "root_crawler"
+    },
+    {
+      "color": 796694700,
+      "opaque": 21168,
+      "fraction": 0.07298907646474677,
+      "name": "attack",
+      "t": 0.4166666666666667,
+      "angle": -0.832317205919332,
+      "species": "root_crawler"
+    },
+    {
+      "color": 1705222906,
+      "opaque": 21117,
+      "fraction": 0.0728132240979808,
+      "name": "attack",
+      "t": 0.5,
+      "angle": -0.8064026096753472,
+      "species": "root_crawler"
+    },
+    {
+      "color": 2620587046,
+      "opaque": 20998,
+      "fraction": 0.0724029019088602,
+      "name": "attack",
+      "t": 0.5833333333333334,
+      "angle": -0.7698738633948363,
+      "species": "root_crawler"
+    },
+    {
+      "color": 3778145579,
+      "opaque": 21001,
+      "fraction": 0.07241324616572879,
+      "name": "attack",
+      "t": 0.6666666666666666,
+      "angle": -0.7238188423714755,
+      "species": "root_crawler"
+    },
+    {
+      "color": 2473813875,
+      "opaque": 21283,
+      "fraction": 0.07338560631137592,
+      "name": "attack",
+      "t": 0.75,
+      "angle": -0.6696091271992528,
+      "species": "root_crawler"
+    },
+    {
+      "color": 3939720166,
+      "opaque": 21689,
+      "fraction": 0.07478552907425798,
+      "name": "attack",
+      "t": 0.8333333333333334,
+      "angle": -0.6088591562539122,
+      "species": "root_crawler"
+    },
+    {
+      "color": 4162673595,
+      "opaque": 22545,
+      "fraction": 0.077737090367428,
+      "name": "attack",
+      "t": 0.9166666666666666,
+      "angle": -0.5433781455423621,
+      "species": "root_crawler"
+    }
+  ]
+}

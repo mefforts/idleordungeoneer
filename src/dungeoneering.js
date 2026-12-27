@@ -183,6 +183,8 @@ function drawCombat(w,h){const b=biome(),view3D=renderDelve3D(w,h);if(!view3D)dr
  for(const item of entries){if(item.player){paintEliteBoonAura(game.player);if(!view3D)drawPlayer(game.player);}else if(item.totem)paintTotem(item.totem);else if(item.scenery){if(!view3D)scenerySprite(item.scenery,kind);}else if(view3D)paint3DCombatLabels(item.enemy);else if(item.enemy.boss||item.enemy.elite)drawBoss(item.enemy,b);else drawMob(item.enemy,b)}
  paintThreatTelegraphs();paintThemedAir();paintEncounterLinks();paintRetreatHealing();paintEliteLinks();for(const enemy of game.enemies)paintBurningEnemy(enemy);
  for(const sw of game.swings){
+  // A real blade and its depth-tested trail already describe this cut.
+  if(view3D&&sw.style==='sword'&&delve3D.player?.userData.swordCut&&game.player.swordStrike&&!reducedMotion())continue;
   ctx.save();const fade=sw.life/sw.max;ctx.translate(sw.x,sw.y);ctx.rotate(sw.angle);
   ctx.globalAlpha=fade*.85;ctx.strokeStyle=sw.style==='greatsword'?'#ffaf63':sw.style==='polearm'?'#d7f9ed':'#ffe3a5';
   ctx.lineWidth=sw.style==='greatsword'?12:6;ctx.shadowColor=ctx.strokeStyle;ctx.shadowBlur=17;
@@ -208,12 +210,15 @@ function drawCombat(w,h){const b=biome(),view3D=renderDelve3D(w,h);if(!view3D)dr
  for(let layer=0;layer<2;layer++){ctx.beginPath();ctx.moveTo(x0,y0);for(let j=1;j<n;j++){const u=j/n;const nx=x0+(x1-x0)*u+Math.sin(j*13+game.frame*53)*8,ny=y0+(y1-y0)*u+Math.cos(j*19+game.frame*42)*8;ctx.lineTo(nx,ny)}ctx.lineTo(x1,y1);ctx.strokeStyle=layer?'#f0ffff':arc.color||'#64b5f2';ctx.lineWidth=layer?1.7:6;ctx.stroke()}ctx.restore();
  }
  for(const shot of game.hostileShots)paintDungeonProjectile(shot);
- for(const o of game.particles){ctx.globalAlpha=clamp(o.life/o.max,0,1);disc(o.x,o.y,o.rad,o.color)}ctx.globalAlpha=1;
+ for(const o of game.particles){if(view3D&&o.swordDust&&delve3D.player?.userData.swordCut&&!reducedMotion())continue;ctx.globalAlpha=clamp(o.life/o.max,0,1);disc(o.x,o.y,o.rad,o.color)}ctx.globalAlpha=1;
  // Ambient spores / cinders / soul motes drift through all biomes.
  ctx.save();const motecolor=['#d4f5a7','#ffae75','#d4c9ff','#b2f8ff'][kind];
  for(let i=0;i<(reducedMotion()?0:15);i++){const ox=rng(i,31,kind)*w,oy=rng(i,56,kind)*h,px=(ox+Math.sin(game.frame*.6+i)*19),py=((oy-game.frame*(8+i%5*3))%h+h)%h;
    ctx.globalAlpha=.22+Math.sin(game.frame+i)*.16;disc(px+game.camX-w/2,py+game.camY-h/2,1+i%3*.5,motecolor)}ctx.restore();
- for(const o of game.floaters){ctx.globalAlpha=clamp(o.life/.8,0,1);ctx.shadowColor='#060b15';ctx.shadowBlur=5;textAt(o.text,o.x,o.y,'bold 17px Georgia',o.color);ctx.shadowBlur=0}ctx.globalAlpha=1;ctx.restore();paintOffscreenThreats(w,h);}
+ const receipts=view3D&&typeof d3DamagePlaces==="function"?d3DamagePlaces():null;
+ for(const o of game.floaters){
+  if(receipts&&o.impact){d3DrawDamage(receipts,o);continue;}
+  ctx.globalAlpha=clamp(o.life/.8,0,1);ctx.shadowColor='#060b15';ctx.shadowBlur=5;textAt(o.text,o.x,o.y,'bold 17px Georgia',o.color);ctx.shadowBlur=0}ctx.globalAlpha=1;ctx.restore();paintOffscreenThreats(w,h);}
 
 function dealDamage(enemy,base,fromX,fromY,sourceStyle=combatStyle()){
  if(enemy.totem){damageTotem(enemy,base);return;}if(!game.enemies.includes(enemy))return;
@@ -222,7 +227,12 @@ function dealDamage(enemy,base,fromX,fromY,sourceStyle=combatStyle()){
  if(damage>0&&typeof d3RecordNativeImpact==='function')d3RecordNativeImpact(enemy,fromX,fromY,sourceStyle,critical);
  noteEliteTaskHit(enemy,damage);
  if(trinketBonus('leech')>0)game.player.hp=Math.min(game.player.maxHp,game.player.hp+Math.min(damage,healthBefore)*trinketBonus('leech'));
- if(game.floaters.length<75)floater(enemy.x,enemy.y-15,Math.round(damage),critical?'#ffe68e':'#e8f5de');if(game.enemies.length<110)burst(enemy.x,enemy.y,3,'#ffdfad');
+ if(game.floaters.length<75){
+  floater(enemy.x,enemy.y-15,Math.round(damage),critical?'#ffe68e':'#e8f5de');
+  const receipt=game.floaters.at(-1);
+  if(receipt&&data.combatView3D&&typeof d3MarkDamage==='function')d3MarkDamage(receipt,enemy,critical);
+ }
+ if(game.enemies.length<110)burst(enemy.x,enemy.y,3,'#ffdfad');
  if(enemy.hp>0){
   if(waveRank('fire')){enemy.burn=2.5+waveRank('fire')*.1;enemy.burnDps=rawDamage*.02*waveRank('fire');enemy.burnStyle=sourceStyle;}
   if(waveRank('frost')){enemy.frozen=Math.max(enemy.frozen||0,1+waveRank('frost')*.1);enemy.frostRank=waveRank('frost');}

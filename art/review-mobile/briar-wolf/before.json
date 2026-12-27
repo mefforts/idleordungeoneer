@@ -1,0 +1,387 @@
+{
+  "q": {
+    "id": "bramble_hound",
+    "clips": [
+      "attack",
+      "idle",
+      "travel"
+    ],
+    "bones": 19,
+    "near": 10500,
+    "far": 4410,
+    "face": 5368,
+    "calls": 124,
+    "webgl": true,
+    "painted": 0,
+    "skin": "combat",
+    "collision": [
+      -49,
+      -101,
+      14
+    ]
+  },
+  "poses": [
+    {
+      "color": 1264788519,
+      "opaque": 63785,
+      "fraction": 0.2199361414542646,
+      "name": "idle",
+      "t": 0.21,
+      "angle": -0.4,
+      "species": "bramble_hound"
+    },
+    {
+      "color": 418953389,
+      "opaque": 198178,
+      "fraction": 0.6833347125675825,
+      "name": "idle",
+      "t": 0.38,
+      "angle": 0.06,
+      "species": "bramble_hound"
+    },
+    {
+      "color": 2276717313,
+      "opaque": 59621,
+      "fraction": 0.20557831292066645,
+      "name": "attack",
+      "t": 0.54,
+      "angle": -0.48,
+      "species": "bramble_hound"
+    },
+    {
+      "color": 2651569112,
+      "opaque": 44656,
+      "fraction": 0.15397771157453383,
+      "name": "travel",
+      "t": 0.25,
+      "angle": 0.73,
+      "species": "bramble_hound"
+    }
+  ],
+  "motion": [
+    {
+      "color": 2698247005,
+      "opaque": 59222,
+      "fraction": 0.20420252675714443,
+      "name": "idle",
+      "t": 0,
+      "angle": -0.45,
+      "species": "bramble_hound"
+    },
+    {
+      "color": 553735610,
+      "opaque": 66853,
+      "fraction": 0.23051486814520578,
+      "name": "idle",
+      "t": 0.08333333333333333,
+      "angle": -0.3812283598882362,
+      "species": "bramble_hound"
+    },
+    {
+      "color": 1914264063,
+      "opaque": 76773,
+      "fraction": 0.26471987752399867,
+      "name": "idle",
+      "t": 0.16666666666666666,
+      "angle": -0.3145048319018835,
+      "species": "bramble_hound"
+    },
+    {
+      "color": 1287566914,
+      "opaque": 89331,
+      "fraction": 0.30802093677590203,
+      "name": "idle",
+      "t": 0.25,
+      "angle": -0.25181653262703696,
+      "species": "bramble_hound"
+    },
+    {
+      "color": 3692624491,
+      "opaque": 105488,
+      "fraction": 0.3637316561844864,
+      "name": "idle",
+      "t": 0.3333333333333333,
+      "angle": -0.19503040410052414,
+      "species": "bramble_hound"
+    },
+    {
+      "color": 368968118,
+      "opaque": 124451,
+      "fraction": 0.42911770385082204,
+      "name": "idle",
+      "t": 0.4166666666666667,
+      "angle": -0.14583761375998755,
+      "species": "bramble_hound"
+    },
+    {
+      "color": 3331959449,
+      "opaque": 125233,
+      "fraction": 0.4318141068079003,
+      "name": "idle",
+      "t": 0.5,
+      "angle": -0.10570318919842253,
+      "species": "bramble_hound"
+    },
+    {
+      "color": 2953052600,
+      "opaque": 120413,
+      "fraction": 0.4151943341057045,
+      "name": "idle",
+      "t": 0.5833333333333334,
+      "angle": -0.0758223876680531,
+      "species": "bramble_hound"
+    },
+    {
+      "color": 1070434787,
+      "opaque": 115130,
+      "fraction": 0.3969780977601236,
+      "name": "idle",
+      "t": 0.6666666666666666,
+      "angle": -0.057085099708524545,
+      "species": "bramble_hound"
+    },
+    {
+      "color": 928987487,
+      "opaque": 113578,
+      "fraction": 0.39162666887344144,
+      "name": "idle",
+      "t": 0.75,
+      "angle": -0.050049347007335765,
+      "species": "bramble_hound"
+    },
+    {
+      "color": 3881769975,
+      "opaque": 114615,
+      "fraction": 0.39520233366434954,
+      "name": "idle",
+      "t": 0.8333333333333334,
+      "angle": -0.054924663761944936,
+      "species": "bramble_hound"
+    },
+    {
+      "color": 2548198352,
+      "opaque": 118308,
+      "fraction": 0.4079361138695796,
+      "name": "idle",
+      "t": 0.9166666666666666,
+      "angle": -0.07156585646898184,
+      "species": "bramble_hound"
+    },
+    {
+      "color": 612074801,
+      "opaque": 123041,
+      "fraction": 0.4242559031225863,
+      "name": "travel",
+      "t": 0,
+      "angle": -0.09947732798245462,
+      "species": "bramble_hound"
+    },
+    {
+      "color": 1115053836,
+      "opaque": 124149,
+      "fraction": 0.42807638199271764,
+      "name": "travel",
+      "t": 0.08333333333333333,
+      "angle": -0.137827837064668,
+      "species": "bramble_hound"
+    },
+    {
+      "color": 2952644300,
+      "opaque": 102348,
+      "fraction": 0.35290466732869913,
+      "name": "travel",
+      "t": 0.16666666666666666,
+      "angle": -0.18547525387053926,
+      "species": "bramble_hound"
+    },
+    {
+      "color": 4219649861,
+      "opaque": 87961,
+      "fraction": 0.30329705947258084,
+      "name": "travel",
+      "t": 0.25,
+      "angle": -0.24100057411362044,
+      "species": "bramble_hound"
+    },
+    {
+      "color": 3054279441,
+      "opaque": 75885,
+      "fraction": 0.26165797749089703,
+      "name": "travel",
+      "t": 0.3333333333333333,
+      "angle": -0.30275017892612877,
+      "species": "bramble_hound"
+    },
+    {
+      "color": 1807845617,
+      "opaque": 68977,
+      "fraction": 0.23783860200816506,
+      "name": "travel",
+      "t": 0.4166666666666667,
+      "angle": -0.3688850818573951,
+      "species": "bramble_hound"
+    },
+    {
+      "color": 4151275279,
+      "opaque": 60517,
+      "fraction": 0.20866779763875096,
+      "name": "travel",
+      "t": 0.5,
+      "angle": -0.43743569636874874,
+      "species": "bramble_hound"
+    },
+    {
+      "color": 388909680,
+      "opaque": 54429,
+      "fraction": 0.18767585236676598,
+      "name": "travel",
+      "t": 0.5833333333333334,
+      "angle": -0.5063604927750333,
+      "species": "bramble_hound"
+    },
+    {
+      "color": 622770726,
+      "opaque": 48022,
+      "fraction": 0.16558396778108794,
+      "name": "travel",
+      "t": 0.6666666666666666,
+      "angle": -0.5736067977499788,
+      "species": "bramble_hound"
+    },
+    {
+      "color": 2178168251,
+      "opaque": 44220,
+      "fraction": 0.1524743462429659,
+      "name": "travel",
+      "t": 0.75,
+      "angle": -0.6371719257042294,
+      "species": "bramble_hound"
+    },
+    {
+      "color": 4201718890,
+      "opaque": 41751,
+      "fraction": 0.14396102284011916,
+      "name": "travel",
+      "t": 0.8333333333333334,
+      "angle": -0.6951628214611908,
+      "species": "bramble_hound"
+    },
+    {
+      "color": 244030068,
+      "opaque": 42139,
+      "fraction": 0.1452988800617897,
+      "name": "travel",
+      "t": 0.9166666666666666,
+      "angle": -0.7458524379914437,
+      "species": "bramble_hound"
+    },
+    {
+      "color": 2103623507,
+      "opaque": 41950,
+      "fraction": 0.14464719187906874,
+      "name": "attack",
+      "t": 0,
+      "angle": -0.7877311702008061,
+      "species": "bramble_hound"
+    },
+    {
+      "color": 2056990683,
+      "opaque": 41557,
+      "fraction": 0.1432920942292839,
+      "name": "attack",
+      "t": 0.08333333333333333,
+      "angle": -0.8195518130045147,
+      "species": "bramble_hound"
+    },
+    {
+      "color": 3603012766,
+      "opaque": 42124,
+      "fraction": 0.14524715877744676,
+      "name": "attack",
+      "t": 0.16666666666666666,
+      "angle": -0.8403667047754989,
+      "species": "bramble_hound"
+    },
+    {
+      "color": 3824497775,
+      "opaque": 42813,
+      "fraction": 0.14762288977159882,
+      "name": "attack",
+      "t": 0.25,
+      "angle": -0.849555949984788,
+      "species": "bramble_hound"
+    },
+    {
+      "color": 1970863487,
+      "opaque": 43172,
+      "fraction": 0.14886075251020633,
+      "name": "attack",
+      "t": 0.3333333333333333,
+      "angle": -0.8468458805257912,
+      "species": "bramble_hound"
+    },
+    {
+      "color": 294409754,
+      "opaque": 43366,
+      "fraction": 0.1495296811210416,
+      "name": "attack",
+      "t": 0.4166666666666667,
+      "angle": -0.832317205919332,
+      "species": "bramble_hound"
+    },
+    {
+      "color": 1837717679,
+      "opaque": 44095,
+      "fraction": 0.15204333554010813,
+      "name": "attack",
+      "t": 0.5,
+      "angle": -0.8064026096753472,
+      "species": "bramble_hound"
+    },
+    {
+      "color": 930540396,
+      "opaque": 45322,
+      "fraction": 0.15627413659936004,
+      "name": "attack",
+      "t": 0.5833333333333334,
+      "angle": -0.7698738633948363,
+      "species": "bramble_hound"
+    },
+    {
+      "color": 794478378,
+      "opaque": 46729,
+      "fraction": 0.16112559307072713,
+      "name": "attack",
+      "t": 0.6666666666666666,
+      "angle": -0.7238188423714755,
+      "species": "bramble_hound"
+    },
+    {
+      "color": 933415279,
+      "opaque": 48574,
+      "fraction": 0.16748731104490786,
+      "name": "attack",
+      "t": 0.75,
+      "angle": -0.6696091271992528,
+      "species": "bramble_hound"
+    },
+    {
+      "color": 2907996777,
+      "opaque": 50670,
+      "fraction": 0.174714498510427,
+      "name": "attack",
+      "t": 0.8333333333333334,
+      "angle": -0.6088591562539122,
+      "species": "bramble_hound"
+    },
+    {
+      "color": 3738750259,
+      "opaque": 52728,
+      "fraction": 0.1818106587222774,
+      "name": "attack",
+      "t": 0.9166666666666666,
+      "angle": -0.5433781455423621,
+      "species": "bramble_hound"
+    }
+  ]
+}

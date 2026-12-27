@@ -1,0 +1,23 @@
+{
+  "creature": "bramble_hound",
+  "preservedMeshes": 49,
+  "newClosedParts": 172,
+  "newTriangles": 49600,
+  "newFaceTriangles": 3216,
+  "detailReserve": 1704,
+  "maxBoundsDrift": 0.0,
+  "originalFloorExact": true,
+  "originalSkeletonExact": true,
+  "armatureBones": 19,
+  "originalActions": [
+    "bramble_hound \u2022 attack",
+    "bramble_hound \u2022 idle",
+    "bramble_hound \u2022 travel"
+  ],
+  "untouchedSpecies": 5,
+  "restOfBestiaryMeshes": 764,
+  "eyes": 2,
+  "cheekRuff": 8,
+  "briar": 12,
+  "claws": 12
+}

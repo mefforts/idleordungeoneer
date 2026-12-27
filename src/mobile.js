@@ -74,10 +74,15 @@ function installMobileUI(){
  if(mobileInstalled)return;mobileInstalled=true;
  installGameplaySelectionGuard();
  $('stageWrap').insertAdjacentHTML('beforeend','<div id="arenaTouchGuide" class="arena-touch-guide hidden" aria-hidden="true"><i></i></div>');
- $('idleWarning').insertAdjacentHTML('afterend','<button type="button" id="firstWeaponHint" class="first-weapon-hint hidden">Craft and refine in <span>Skills ›</span></button>');
+ $('idleWarning').insertAdjacentHTML('afterend','<div id="firstRefinementHint" class="hidden"><button type="button" id="firstWeaponHint" class="first-weapon-hint"></button><button type="button" id="dismissFirstRefinement" aria-label="Dismiss the first weapon tip">×</button></div>');
  installTrackedPreparation();
  $('hudEssence').onclick=()=>openZoneShop();
- $('firstWeaponHint').onclick=()=>{const style=combatStyle();openWorkshop(STYLE_DEFS[style].group,'equipment');document.querySelector('[data-style-upgrade="'+style+':weapon"]')?.closest('article')?.scrollIntoView({block:'center'});};
+ $('dismissFirstRefinement').onclick=()=>{data.firstRefinementDismissed=true;save();refreshFirstRefinement();};
+ $('firstWeaponHint').onclick=()=>{
+  const style=combatStyle();openWorkshop(STYLE_DEFS[style].group,'equipment');
+  const row=document.querySelector('[data-style-upgrade="'+style+':weapon"]')?.closest('article');
+  row?.scrollIntoView({block:'center'});row?.querySelector('.first-refinement-route,.craft-tile-action:enabled')?.focus({preventScroll:true});
+ };
  canvas.setAttribute('aria-label','Game arena. Drag anywhere to move; release to stop. Use WASD or arrow keys with a keyboard.');
  canvas.addEventListener('pointerdown',e=>{
   if(game.scene!=='combat'||e.pointerType==='mouse')return;
@@ -106,7 +111,7 @@ function installMobileUI(){
  },true);
  navigationIcon('delveNav','nav-delve','Delve');navigationIcon('quickGear','nav-inventory','Inventory');navigationIcon('quickShop','zone-shop','Dungeon Shop');
  navigationIcon('speedToggle','nav-speed');$('speedToggle').querySelector('svg')?.remove();
- for(const id of ['firstWeaponHint','delveNav','quickGear','quickSkills','quickShop','quickCodex','quickSettings','quickPause','speedToggle','dashButton','drawerClose','activeIdleButton'])bindTouchNavigation($(id));
+ for(const id of ['firstWeaponHint','dismissFirstRefinement','delveNav','quickGear','quickSkills','quickShop','quickCodex','quickSettings','quickPause','speedToggle','dashButton','drawerClose','activeIdleButton'])bindTouchNavigation($(id));
  $('speedOptions').querySelectorAll('button').forEach(bindTouchNavigation);
  refreshMobileUI();
 }
@@ -115,7 +120,7 @@ function refreshMobileUI(){
  refreshNavigationArcs();
  if(arenaTouch&&!movementDashAllowed())resetArenaTouch();
  if(drawerKind==='gear')$('drawerTitle').textContent='Inventory';
- normalizeFirstWeaponHint();$('firstWeaponHint').classList.toggle('hidden',game.scene!=='combat'||data.firstWeaponCrafted);$('skillsNudge')?.classList.add('hidden');
+ normalizeFirstWeaponHint();refreshFirstRefinement();$('skillsNudge')?.classList.add('hidden');
  $('combatWeaponSelector')?.querySelectorAll('button').forEach(bindTouchNavigation);$('armorEquipment')?.querySelectorAll('button').forEach(bindTouchNavigation);
  renderMaterialInventory();
 }

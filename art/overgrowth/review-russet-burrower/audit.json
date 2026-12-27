@@ -1,0 +1,28 @@
+{
+  "creature": "root_crawler",
+  "preservedMeshes": 37,
+  "newClosedParts": 96,
+  "newTriangles": 35352,
+  "newFaceTriangles": 3224,
+  "detailReserve": 2060,
+  "maxBoundsDrift": 0.0,
+  "originalFloorExact": true,
+  "originalSkeletonExact": true,
+  "armatureBones": 40,
+  "originalActions": [
+    "root_crawler \u2022 attack",
+    "root_crawler \u2022 idle",
+    "root_crawler \u2022 travel"
+  ],
+  "untouchedSpecies": 5,
+  "restOfBestiaryMeshes": 843,
+  "eyes": 2,
+  "shells": 6,
+  "jade": 12,
+  "legs": 10,
+  "fangs": 4,
+  "fungi": 5,
+  "barbels": 2,
+  "knots": 3,
+  "palps": 2
+}

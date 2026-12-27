@@ -222,6 +222,7 @@ function d3SculptureHero(spec,combat=false){
  u.bowFixture={userData:{weapons:u.bow,offhand:new THREE.Group(),weapon:''}};
  u.face=new Map();u.rig.traverse(o=>{if(!o.isBone)return;const n=o.name.replace(/[^a-zA-Z0-9]/g,'');if(n.startsWith('face'))u.face.set(n,{bone:o,rest:o.position.clone(),scale:o.scale.clone()});});
  if(typeof d3SwordWatch==='function')d3SwordWatch(root);
+ if(typeof d3SwordCut==='function')d3SwordCut(root);
  return root;
 }
 // A GLTF clone gives each mesh its own Skeleton object even when the skin
@@ -463,15 +464,18 @@ function d3SculpturePosition(g,e,isPlayer){
   // Resting adventurers present their face and kit at a slight three-quarter angle.
   // Real movement, dash and target/strike bearing always supersede presentation.
   const move=Math.hypot(e.vx||0,e.vy||0)>.08,attack=e.attackPose>0,dash=e.dashTime>0,dead=e.hp<=0||game.status==='dead';
-  const aimed=attack&&Number.isFinite(e.attackAimAngle)?e.attackAimAngle:e.aimTarget||attack?e.aimAngle:move?Math.atan2(e.vy,e.vx):e.facing<0?Math.PI:0;
+  const cut=u.swordCut&&data.weaponType==='sword'&&typeof d3SwordCue==='function';
+  const cue=cut?d3SwordCue(e):null;
+  const committed=cut&&e.swordStrike&&attack;
+  const aimed=cue?cue.angle:attack&&Number.isFinite(e.attackAimAngle)?e.attackAimAngle:e.aimTarget||attack?e.aimAngle:move?Math.atan2(e.vy,e.vx):e.facing<0?Math.PI:0;
   const aim=dash&&Math.hypot(e.dashDX||0,e.dashDY||0)>.001?Math.atan2(e.dashDY,e.dashDX):aimed;
-  const rest=!e.aimTarget&&!attack&&!dash&&!move&&!dead;
+  const rest=!cue&&!e.aimTarget&&!attack&&!dash&&!move&&!dead;
   // The high guard already turns the wrist forward. Keep its edge clear
   // of the chest at the opening camera without steering a live attack.
   const bearing=u.swordWatch&&data.weaponType==='sword'?(e.facing<0?-.28:-.15):(e.facing<0?-.90:.90);
   body.rotation.y=rest?bearing:Math.atan2(Math.cos(aim),Math.sin(aim)*DELVE_3D_Z);
   const paused=game.menuPaused||game.manualPaused||game.status!=='running',walk=d3HeroMotion(g,data.weaponType,1);
-  const gait=d3HeroGroundedGait(g,e,t,still||paused||dead||dash||attack,body.rotation.y,walk);
+  const gait=d3HeroGroundedGait(g,e,t,still||paused||dead||dash||(attack&&!committed&&!cue),body.rotation.y,walk);
   const pose=(name,phase,loop=true,duration=.14)=>{
    if(still||game.menuPaused||game.manualPaused||game.status!=='running')d3SculpturePose(g,name,phase,loop);
    else d3SculptureMotion(g,name,phase,loop,t,duration);
@@ -479,11 +483,13 @@ function d3SculpturePosition(g,e,isPlayer){
   if(still)pose(d3HeroMotion(g,data.weaponType,0),0);
   else if(e.hp<=0||game.status==='dead')pose('collapse',.99,false,.08);
   else if(e.dashTime>0)pose('sidestep',t*1.8,true,.075);
-  else if(e.attackPose>0)pose(d3HeroMotion(g,data.weaponType,2),1-clamp(e.attackPose/.38,0,1),false,.075);
+  else if(e.attackPose>0&&!committed&&!cue)pose(d3HeroMotion(g,data.weaponType,2),1-clamp(e.attackPose/.38,0,1),false,.075);
   else if(paused&&move)pose(walk,gait.phase,true,.14);
   else if(gait.moving)pose(walk,gait.phase,true,.12);
   else pose(d3HeroMotion(g,data.weaponType,0),t,true,.16);
-  const effort=still?0:Math.max(e.attackPose>0?.85:0,e.dashTime>0?.55:0),wince=still?0:Math.min(.55,(e.hitPose||0)*2.2);
+  const struck=u.swordCut&&typeof d3ApplySwordCue==='function'&&d3ApplySwordCue(g,cue,e,gait.moving||paused&&move);
+  u.swordCue=struck?cue:null;
+  const effort=still?0:Math.max((e.attackPose>0||cue?.seconds<.08)?.85:0,e.dashTime>0?.55:0),wince=still?0:Math.min(.55,(e.hitPose||0)*2.2);
   d3FacePose(g,t,effort,wince,still,e.hp<=0||game.status==='dead');
   // Never blink the whole actor away during a hit, dodge or guard.
   // The damage and evasion envelopes come from different simulation timers.
