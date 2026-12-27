@@ -62,7 +62,7 @@ function fixture(){
  console.log('POSED MESH CONTACT',result);
  fs.writeFileSync(rt.resultsDir+'/burial-court-contacts.json',JSON.stringify(result,null,2)+'\n');
  for(const [lod,r] of Object.entries(result)){
-  assert.equal(r.bones,45,lod+' skeleton + armature root');
+  assert.equal(r.bones,44,lod+' should contain only the 44 named bones after orphan binding');
   assert.equal(r.samples,r.clothVertices*52);
   assert.ok(r.samples>=5000 && r.faces>=450,lod+' contact sweep lacks samples');
   assert.ok(r.hits/r.samples<.001 && r.deepest<.015,lod+' contact depth or incidence regressed');
