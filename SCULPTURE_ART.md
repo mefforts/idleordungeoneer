@@ -1,6 +1,27 @@
-# Blackglass Sculpture — integration notes (12.29.0)
+# Blackglass Sculpture — integration notes (12.30.0)
 
 The detailed renderer uses the same game state as the classic renderer. Its asset set is self-contained, originally authored for Idle or Dungeoneer, and sourced from the separate editable Blender art masters. There are no runtime asset servers or external scripts; the pinned Three.js loader and skeleton utilities retain their MIT license.
+
+## The Twelve Guardians
+
+The [Embervault](art/ember-guardians/README.md), [Hollow Crypt](art/guardians/BLACKGLASS.md) and [Astral Rift](art/rift-bestiary/code/constellation.py) bring eight more guardians into the detailed renderer. All eight have a shared face layer, a near and far body on the same rig, and five skeletal actions each. The Pale Sovereign retains its own skeleton and action set. These actors also appear in the discovered Bestiary.
+
+| Gallery | Editable pieces | Joints | New actions | Packed images |
+| --- | ---: | ---: | ---: | ---: |
+| [Embervault Guardians](art/ember-guardians/native/Embervault-Guardians.blend) | 577 | 78 | 15 | 6 |
+| [Blackglass Sentries](art/guardians/native/Blackglass-Sentries.blend) | 398 | 47 | 10 | 0 |
+| [Broken Hours](art/rift-bestiary/native/Broken-Hours.blend) | 459 | 46 | 15 | 10 |
+
+The [regional exporter](art/guardians/guardian_export.py) keeps the editable master separate from its joined game geometry. [The packer](art/guardians/pack_guardians.py) takes a GLB and emits one compact BGL2 stream with its manifest entry. For example, run the following from the project root with Blender 5.1.2 and the Python build dependencies.
+
+```sh
+blender -b art/rift-bestiary/native/Broken-Hours.blend --python-exit-code 1 -P art/rift-bestiary/code/review_hours.py -- build/hours/riftGuardians.glb
+python art/guardians/pack_guardians.py build/hours/riftGuardians.glb build/hours/packed
+```
+
+The online game requests the regional guardian catalog on a pack kill or when an eligible boss enters play. Opening an unlocked Bestiary entry can also request that catalog. The ZIP embeds the same data. The camera reserves crown height, including the celestial rigs' elevation. A sweep uses the bearing of the committed fan in projected ground space. The attack clip reaches its authored strike pose at the end of the warning. The follow-through stays on the actor and never adds a hit to game state.
+
+Run `npm run test:guardians` to check decoded geometry, both detail levels, pose selection, screen coverage and the Bestiary controls. The portrait tests are synthetic encounters in a browser. Device performance still needs testing on physical phones.
 
 ## The First Lesson
 

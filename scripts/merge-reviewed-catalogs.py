@@ -19,6 +19,7 @@ def show(commit,path):
 def digest(raw):return hashlib.sha256(raw).hexdigest()
 def main(args):
     original=json.loads(manifest_path.read_text())
+    additions={'emberGuardians','cryptGuardians','riftGuardians'}
     reviewed={}
     prior=(OUT/'shared-images.bin').read_bytes()
     for key,record in original.items():
@@ -30,7 +31,7 @@ def main(args):
     staged={}
     for arg in args:
         key,commit=arg.split('=',1)
-        assert key in records and key not in reviewed,key
+        assert (key in records or key in additions) and key not in reviewed,key
         source=json.loads(show(commit,'manifest.json'))[key]
         payload=show(commit,key+'.glb.gz')
         assert digest(payload)==source['sha256'] and len(payload)==source['bytes'],key
@@ -38,7 +39,7 @@ def main(args):
         inner=SHARE['restore_inner'](gzip.decompress(payload),dictionary)
         raw=SHARE['unpack_streams'](inner)
         assert digest(raw)==source['restoredSha256'] and len(raw)==source['glbBytes'],key
-        assert source['restoredSha256']!=original[key]['restoredSha256'],f'catalog {key} did not actually change'
+        assert key not in original or source['restoredSha256']!=original[key]['restoredSha256'],f'catalog {key} did not actually change'
         packed=SHARE['gz'](inner)
         record=dict(source)
         record.update(bytes=len(packed),sha256=digest(packed))
@@ -55,9 +56,9 @@ def main(args):
     manifest_path.write_text(json.dumps(records,indent=2)+'\n')
     SHARE['main']()
     final=json.loads(manifest_path.read_text())
-    assert final.keys()==original.keys()
+    assert final.keys()==records.keys()
     for key,record in final.items():
-        expected=reviewed.get(key,original[key]['restoredSha256'])
+        expected=reviewed[key] if key in reviewed else original[key]['restoredSha256']
         assert record['restoredSha256']==expected,key
         print(('VERIFIED REVIEW' if key in reviewed else 'PRESERVED EXACTLY'),key,expected,flush=True)
 if __name__=='__main__':main(sys.argv[1:])

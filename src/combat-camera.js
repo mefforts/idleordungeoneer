@@ -15,9 +15,10 @@ function delveBossFrame(w,h){
  if(!e?.boss||e.hp<=0||!p||data.combatView3D===false||delve3DFailed||
     Math.hypot(e.x-p.x,e.y-p.y)>325)return null;
  const model=delve3D?.actorMap?.get(e);
- const k=e.bossIndex||0;
- const height=model?.userData?.height*model?.scale.y||
-  (biomeIndex()===0?D3_GUARDIAN_HEIGHTS[k]||100:100)*(1.18+k*.20);
+ const k=e.bossIndex||0,row=D3_WARDENS[e.biome??biomeIndex()];
+ const height=model?.userData?.height
+  ? (model.userData.height+(model.userData.clearance||0))*model.scale.y
+  : ((row?.heights[k]||100)+(row?.hover||0))*(1.18+k*.20);
  const portrait=h>w*1.18,screenH=canvas.clientHeight||h;
  const crown=height*Math.cos(DELVE_3D_ELEVATION)+8;
  const top=portrait?114:screenH<=600?88:180,bottom=portrait?170:screenH<=600?78:106;

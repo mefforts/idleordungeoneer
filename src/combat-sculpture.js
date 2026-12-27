@@ -1,7 +1,7 @@
 /* Blackglass: original rigged, textured sculpture assets. This layer never writes
    simulation coordinates or stats. Classic models remain available while loading,
    for older devices, and for the full selection of classic appearance shapes. */
-const D3_SCULPTURE_ASSETS={hero:{state:'idle'},heroCombat:{state:'idle'},regent:{state:'idle'},landmarks:{state:'idle'},foundry:{state:'idle'},rift:{state:'idle'},forest:{state:'idle'},cryptCreatures:{state:'idle'},emberCreatures:{state:'idle'},riftCreatures:{state:'idle'},grove:{state:'idle'},guardians:{state:'idle'},understory:{state:'idle'}};
+const D3_SCULPTURE_ASSETS={hero:{state:'idle'},heroCombat:{state:'idle'},regent:{state:'idle'},landmarks:{state:'idle'},foundry:{state:'idle'},rift:{state:'idle'},forest:{state:'idle'},cryptCreatures:{state:'idle'},emberCreatures:{state:'idle'},riftCreatures:{state:'idle'},grove:{state:'idle'},guardians:{state:'idle'},emberGuardians:{state:'idle'},cryptGuardians:{state:'idle'},riftGuardians:{state:'idle'},understory:{state:'idle'}};
 const D3_SCULPTURE_WARDROBES=['wayfarer','oathbound','riftwarden'];
 const D3_SCULPTURE_LANDMARKS={0:{0:'ancient_oak',1:'weathered_shrine',2:'standing_stone',3:'moss_boulder',4:'twisted_oak',5:'hollow_stump',6:'fallen_log',7:'rooted_menhir',8:'woodland_ferns',9:'toadstool_colony',10:'root_tangle',11:'moss_plinth'},1:{0:'iron_furnace',1:'foundry_arch',2:'obsidian_pillar',3:'coal_boulder',4:'smelting_furnace',5:'coal_cart',6:'pipework',7:'basalt_columns',8:'slag_heap',9:'chimney',10:'foundry_wall',11:'ember_monolith'},2:{0:'grave_marker',1:'arch',2:'column',3:'ruin',4:'tomb',5:'mausoleum',6:'dead_tree',7:'grave_cluster',8:'bone_heap',9:'votive_candles',10:'fallen_effigy',11:'brazier'},3:{0:'crystal_pinnacle',1:'astral_gateway',2:'split_spire',3:'shard_boulder',4:'crystal_arch',5:'armillary',6:'astral_obelisk',7:'shard_cluster',8:'star_dais',9:'broken_bridge',10:'split_column',11:'moon_marker'}};
 // Each catalog has its own inert DOM payload. Read and release only the
@@ -100,6 +100,18 @@ const D3_RIFT_SPECIES=['riftling','shard_crawler','astral_jelly','star_moth','vo
 const D3_RIFT_SCALES=[34,36,34,28,31,34],D3_RIFT_HOVER=[6,0,7,8,0,8];
 const D3_GUARDIANS=['root_sentinel','bramble_warden','elder_grove'];
 const D3_GUARDIAN_HEIGHTS=[100,98,148];
+// In portrait framing the slender Sovereign occupies a smaller area than
+// his retainers at their old uniform scale. Reserve his actual crown height.
+const D3_REGENT_HEIGHT=137;
+// Indexed by native biome and by wave. The Pale Sovereign keeps its
+// separate rig. An unknown index must never substitute a different actor.
+const D3_WARDENS=[
+ {catalog:'guardians',species:D3_GUARDIANS,heights:D3_GUARDIAN_HEIGHTS,strike:[.64,.64,.64]},
+ {catalog:'emberGuardians',species:['cinder_guard','ash_knight','magma_heart'],heights:[115,126,131],strike:[.786,.771,.773]},
+ {catalog:'cryptGuardians',species:['crypt_keeper','spectral_knight'],heights:[124,124,D3_REGENT_HEIGHT],strike:[.80,.80]},
+ {catalog:'riftGuardians',species:['rift_watcher','star_eater','unmade'],heights:[113,107,131],hover:10,strike:[.39,.39,.39]}
+];
+function d3GuardianCatalog(key){return D3_WARDENS.some(row=>row.catalog===key);}
 function d3SculptureEnabled(){return data.sculptureDetail!==false&&!delve3D?.sculptureFailed;}
 function d3SculptureRequest(key){
  const a=D3_SCULPTURE_ASSETS[key];if(a.state!=='idle')return a.promise;
@@ -109,10 +121,18 @@ function d3SculptureRequest(key){
   const bytes=d3SculptureDecode(key);
   const stream=new Blob([bytes]).stream().pipeThrough(new DecompressionStream('gzip'));
   const gltf=await new THREE.SculptureLoader().parseAsync(d3SculptureRestore(await new Response(stream).arrayBuffer()),'');
-  if(key==='landmarks'||key==='foundry'||key==='rift'||key==='grove'||key==='forest'||key==='cryptCreatures'||key==='emberCreatures'||key==='riftCreatures'||key==='guardians'||key==='understory'){
+  if(key==='landmarks'||key==='foundry'||key==='rift'||key==='grove'||key==='forest'||key==='cryptCreatures'||key==='emberCreatures'||key==='riftCreatures'||d3GuardianCatalog(key)||key==='understory'){
    a.modules=new Map();gltf.scene.updateMatrixWorld(true);
-   gltf.scene.traverse(o=>{const id=(key==='forest'||key==='cryptCreatures'||key==='emberCreatures'||key==='riftCreatures'||key==='guardians')?o.userData.creature:o.userData.landmark;if(id){const box=new THREE.Box3().setFromObject(o),size=box.getSize(new THREE.Vector3());a.modules.set(id,{object:o,box,size});}});
+   gltf.scene.traverse(o=>{const id=(key==='forest'||key==='cryptCreatures'||key==='emberCreatures'||key==='riftCreatures'||d3GuardianCatalog(key))?o.userData.creature:o.userData.landmark;if(id){const box=new THREE.Box3().setFromObject(o),size=box.getSize(new THREE.Vector3());a.modules.set(id,{object:o,box,size});}});
    if(!a.modules.size)throw Error('Sculpture catalog empty: '+key);
+  }
+  if(d3GuardianCatalog(key)){
+   const row=D3_WARDENS.find(r=>r.catalog===key);
+   for(const species of row.species){
+    if(!a.modules.has(species))throw Error('Missing guardian '+species);
+    for(const action of ['idle','travel','attack','invocation','stagger'])
+     if(!gltf.animations.some(c=>c.name===species+' • '+action))throw Error('Missing guardian clip '+species+' '+action);
+   }
   }
   if(typeof d3RegaliaPrepare==='function'&&(key==='hero'||key==='heroCombat'))await d3RegaliaPrepare(key);
   a.gltf=gltf;a.state='ready';d3SculptureRelease(key);return gltf;
@@ -282,14 +302,14 @@ function d3SculptureActor(key){
  const a=D3_SCULPTURE_ASSETS[key],root=new THREE.Group(),hero=key==='hero'||key==='heroCombat';
  d3Shadow(root,hero?58:90,hero?40:68);
  const body=d3Body(root),rig=d3CloneSculpture(a.gltf.scene);
- body.add(rig);rig.scale.setScalar(hero?42:43);
+ body.add(rig);rig.scale.setScalar(hero?42:43*D3_REGENT_HEIGHT/98);
  if(hero)root.scale.set(key==='heroCombat'?1.29:1.17,key==='heroCombat'?1.54:1.17,key==='heroCombat'?1.29:1.17);
  const mixer=new THREE.AnimationMixer(rig),clips=new Map();
  for(const c of a.gltf.animations){const label=c.name.split(' • ')[1];if(label)clips.set(label,mixer.clipAction(c));}
  // Per-frame skinned bounding boxes are not needed: the simulation already
  // culls the actor group using world coordinates. Avoid clipping animated cloth.
  const shadowMeshes=[];rig.traverse(o=>{if(o.isSkinnedMesh)o.frustumCulled=false;if(o.isMesh){shadowMeshes.push(o);o.receiveShadow=true;if(!hero)d3SculptureActorLight(o.material);}});
- root.userData={sculpture:hero?'hero':key,geometryTier:key==='heroCombat'?'combat':hero?'inspection':'native',body,rig,mixer,clips,action:null,animation:'',height:hero?78:98,large:!hero,shadowMeshes};
+ root.userData={sculpture:hero?'hero':key,strike:hero?undefined:.62,geometryTier:key==='heroCombat'?'combat':hero?'inspection':'native',body,rig,mixer,clips,action:null,animation:'',height:hero?78:D3_REGENT_HEIGHT,large:!hero,shadowMeshes};
  return root;
 }
 function d3SculptureForest(e){return d3SculptureCreature(e,'forest');}
@@ -315,22 +335,27 @@ function d3SculptureCreature(e,catalog){
  return root;
 }
 function d3SculptureGuardianEligible(e,kind){
- return (e.biome??kind)===0&&!!(e.boss||e.bossElite||e.elite&&!e.champion)&&Number.isInteger(e.bossIndex??0)&&(e.bossIndex??0)>=0&&(e.bossIndex??0)<D3_GUARDIANS.length;
+ const v=e.bossIndex??0;
+ return (e.biome??kind)===kind&&!!(e.boss||e.bossElite||e.elite&&!e.champion)&&
+  Number.isInteger(v)&&v>=0&&v<(D3_WARDENS[kind]?.species.length||0);
 }
-function d3SculptureGuardian(e){
- const v=e.bossIndex||0,id=D3_GUARDIANS[v],a=D3_SCULPTURE_ASSETS.guardians,mod=a.modules.get(id);
+function d3SculptureGuardian(e,kind=0){
+ const v=e.bossIndex||0,row=D3_WARDENS[e.biome??kind],id=row.species[v];
+ const a=D3_SCULPTURE_ASSETS[row.catalog],mod=a.modules.get(id),height=row.heights[v];
  const root=new THREE.Group(),body=d3Body(root),rig=d3CloneSculpture(mod.object);
- // Match the original height/readability; retain broad quadrupedal and rooted stances.
- const scale=D3_GUARDIAN_HEIGHTS[v]/Math.max(.001,mod.size.y);
+ // Keep the hanging train above the floor throughout the Keeper's swing.
+ // Float the celestial rigs clear of their contact shadows.
+ const clearance=id==='crypt_keeper'?Math.max(0,mod.box.min.y*height/Math.max(.001,mod.size.y)):row.hover||0;
+ const scale=height/Math.max(.001,mod.size.y);
  d3Shadow(root,Math.max(65,mod.size.x*scale*1.12),Math.max(50,mod.size.z*scale*.90));
- body.add(rig);rig.scale.setScalar(scale);rig.position.y=-mod.box.min.y*scale;
+ body.add(rig);rig.scale.setScalar(scale);rig.position.y=clearance-mod.box.min.y*scale;
  const mixer=new THREE.AnimationMixer(rig),clips=new Map(),near=[],far=[],shadowMeshes=[];
  for(const c of a.gltf.animations){const [species,label]=c.name.split(' • ');if(species===id&&label)clips.set(label,mixer.clipAction(c));}
  rig.traverse(o=>{const lod=o.userData.sculpture_lod;if(lod==='near')near.push(o);else if(lod==='far')far.push(o);
   if(o.isSkinnedMesh)o.frustumCulled=false;if(o.isMesh){shadowMeshes.push(o);o.receiveShadow=true;d3SculptureActorLight(o.material);}
  });
  const distant=!e.boss;near.forEach(o=>o.visible=!distant);far.forEach(o=>o.visible=distant);
- root.userData={sculpture:'guardian',species:id,body,rig,mixer,clips,action:null,animation:'',height:D3_GUARDIAN_HEIGHTS[v],large:true,near,far,lod:distant?'far':'near',shadowMeshes};
+ root.userData={sculpture:'guardian',species:id,body,rig,mixer,clips,strike:row.strike[v],clearance,action:null,animation:'',height,large:true,near,far,lod:distant?'far':'near',shadowMeshes};
  return root;
 }
 function d3SculptureForestEligible(e,kind){
@@ -491,6 +516,23 @@ function d3CreaturePose(root,name,phase,loop,t,immediate,transition=.105){
  if(immediate)d3SculpturePose(root,name,phase,loop);
  else d3SculptureMotion(root,name,phase,loop,t,transition);
 }
+// A sweep commits to its warning on the ground. Convert the cast bearing
+// to world space once per pose, including the camera's depth compensation.
+// The crest is the authored impact frame, measured separately for each rig.
+// Keep the short follow-through on the model only. A cancelled warning,
+// a stagger or a replacement cast must not manufacture another stroke.
+function d3GuardianSweep(u,e,t,still){
+ const cast=e.cast,bearing=d3SweepBearing(cast);
+ if(still||e.stagger>0||!Number.isFinite(t)){u.sweep=null;return null;}
+ if(bearing!==null){
+  const left=Math.max(0,cast.windup),duration=Math.max(.01,cast.total);
+  u.sweep={cast,at:t+left,face:bearing};
+  return {face:u.sweep.face,phase:u.strike*clamp(1-left/duration,0,1)};
+ }
+ const last=u.sweep,release=.33;
+ if(cast||!last?.cast.resolved||t<last.at-.002||t-last.at>=release){u.sweep=null;return null;}
+ return {face:last.face,phase:u.strike+(1-u.strike)*Math.max(0,(t-last.at)/release)};
+}
 function d3CreatureImpact(u,e,t,still){
  // A short, bounded bodily response after the actual hit. Large guardians
  // have more mass, and all retain unchanged foot positions and strike zones.
@@ -603,9 +645,12 @@ function d3SculpturePosition(g,e,isPlayer){
  }else if(u.sculpture==='guardian'){
   const cast=e.cast,progress=cast?1-clamp((cast.windup||0)/Math.max(.01,cast.total||1),0,1):0,phase=t+(e.wobble||0)*.18,paused=game.menuPaused||game.manualPaused||game.status!=='running';
   const gait=d3CreatureGait(u,e,t,still||paused,92),immediate=still||paused||!e.boss&&(delve3D?.gpuQuality??2)<2;
-  d3CreatureFacing(u,Math.atan2(game.player.x-e.x,game.player.y-e.y),t,immediate||!!cast||e.charge?.remaining>0);
+  const sweep=d3GuardianSweep(u,e,t,still);
+  const face=sweep?.face??d3SweepBearing(cast)??Math.atan2(game.player.x-e.x,(game.player.y-e.y)*DELVE_3D_Z);
+  d3CreatureFacing(u,face,t,immediate||!!sweep||!!cast||e.charge?.remaining>0);
   const pose=(name,frame,loop=true,snap=false,speed=.13)=>d3CreaturePose(g,name,frame,loop,t,immediate||snap,speed);
   if(still)pose('idle',0);
+  else if(sweep)pose('attack',sweep.phase,false,sweep.phase>=u.strike*.9,.10);
   else if(cast)pose('invocation',progress,false,progress>.84,.09);
   else if(e.charge?.remaining>0)pose('attack',phase*1.2,true,false,.09);
   else if(e.stagger>0)pose('stagger',clamp(1-e.stagger/.65,0,.99),false,false,.075);
@@ -617,8 +662,11 @@ function d3SculpturePosition(g,e,isPlayer){
  }else{
   const cast=e.cast,progress=cast?1-clamp((cast.windup||0)/Math.max(.01,cast.total||1),0,1):0,paused=game.menuPaused||game.manualPaused||game.status!=='running';
   const immediate=still||paused;
-  d3CreatureFacing(u,Math.atan2(game.player.x-e.x,game.player.y-e.y),t,immediate||!!cast||e.charge?.remaining>0);
+  const sweep=d3GuardianSweep(u,e,t,still);
+  const face=sweep?.face??d3SweepBearing(cast)??Math.atan2(game.player.x-e.x,(game.player.y-e.y)*DELVE_3D_Z);
+  d3CreatureFacing(u,face,t,immediate||!!sweep||!!cast||e.charge?.remaining>0);
   if(still)d3CreaturePose(g,'float',0,true,t,true);
+  else if(sweep)d3CreaturePose(g,'oath cleave',sweep.phase,false,t,immediate||sweep.phase>=u.strike*.9,.10);
   else if(cast)d3CreaturePose(g,'invocation',progress,false,t,immediate||progress>.84,.09);
   else if(e.charge?.remaining>0||e.hitPose>0)d3CreaturePose(g,'oath cleave',t*1.4,true,t,immediate,.085);
   else d3CreaturePose(g,'float',t,true,t,immediate,.16);
@@ -967,7 +1015,7 @@ function d3InstallInspector(){
 function d3BestiarySpec(entry){
  if(!entry||entry.cat!=='Enemies')return null;
  const b=/^boss_(\d+)_(\d+)$/.exec(entry.id);
- if(b){const biome=Number(b[1]),index=Number(b[2]);if(biome===0&&index>=0&&index<3)return {catalog:'guardians',biome,index,boss:true};if(biome===2&&index===2)return {catalog:'regent',biome,index,boss:true};return null;}
+ if(b){const biome=Number(b[1]),index=Number(b[2]);if(D3_WARDENS[biome]?.species[index])return {catalog:D3_WARDENS[biome].catalog,biome,index,boss:true};if(biome===2&&index===2)return {catalog:'regent',biome,index,boss:true};return null;}
  const creature=/^creature_(\d+)_(\d+)$/.exec(entry.id);
  if(creature){const biome=Number(creature[1]),index=Number(creature[2]);if([0,1,2,3].includes(biome)&&index>=0&&index<6)return {catalog:biome===0?'forest':biome===1?'emberCreatures':biome===2?'cryptCreatures':'riftCreatures',biome,index,boss:false};}
  return null;
@@ -981,7 +1029,7 @@ function d3DisposeBestiary(){
 }
 function d3BestiaryActor(spec){
  const sample={biome:spec.biome,visualType:spec.index,bossIndex:spec.index,boss:spec.boss,elite:false,champion:false};
- const actor=spec.catalog==='guardians'?d3SculptureGuardian(sample):spec.catalog==='regent'?d3SculptureActor('regent'):d3SculptureCreature(sample,spec.catalog);
+ const actor=d3GuardianCatalog(spec.catalog)?d3SculptureGuardian(sample):spec.catalog==='regent'?d3SculptureActor('regent'):d3SculptureCreature(sample,spec.catalog);
  const u=actor.userData,materials=new Map();
  // Studio lighting must never mutate the shared combat materials. Retain
  // the authored maps and vertex colors, but give this clone its own shader.
