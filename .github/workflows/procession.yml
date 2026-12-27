@@ -1,0 +1,32 @@
+name: Blackglass Procession studio pass 1
+on:
+  push:
+    branches: [review-procession]
+    paths: ['.github/workflows/procession.yml']
+permissions:
+  contents: read
+jobs:
+  sculpt:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+        with: {persist-credentials: false}
+      - uses: actions/setup-node@v4
+        with: {node-version: '22'}
+      - uses: actions/setup-python@v5
+        with: {python-version: '3.13'}
+      - run: npm ci
+      - run: python -m pip install --disable-pip-version-check bpy==5.1.2 Pillow numpy zstandard==0.25.0
+      - name: Prepare the native source and verify the packed game meshes
+        run: |
+          python art/crypt/cortege.py sculpt build/cortege/raw.blend
+          python scripts/portable-gallery.py build/cortege/raw.blend build/cortege/Blackglass-Architecture.blend
+          python art/crypt/cortege.py export build/cortege/Blackglass-Architecture.blend build/cortege/pair.glb
+          python scripts/merge-static-sculpture.py landmarks build/cortege/pair.glb fallen_effigy votive_candles
+          python scripts/pack-sculpture-streams.py landmarks
+          python scripts/retain-shared-images.py landmarks
+          git diff --exit-code -- assets/sculpture/shared-images.bin
+          git diff --stat -- assets/sculpture
+          node tests/requiem.cjs
+          node tests/shared-sculpture-images.cjs
