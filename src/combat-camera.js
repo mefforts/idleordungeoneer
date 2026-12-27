@@ -7,7 +7,32 @@ function delveCameraMode(){
  if(value===undefined||value===null||value==='')return DELVE_CAMERA_MODES.cinematic;
  return Object.hasOwn(DELVE_CAMERA_MODES,value)?DELVE_CAMERA_MODES[value]:DELVE_CAMERA_MODES.wide;
 }
-function delveCameraTarget(w,h){
+// The simulation follows the feet. A guardian can project almost two
+// hundred world units above them. Reserve the actual crown, the player's
+// footing and the HUD separately when composing a nearby encounter.
+function delveBossFrame(w,h){
+ const e=game.boss,p=game.player;
+ if(!e?.boss||e.hp<=0||!p||!data.combatView3D||delve3DFailed||
+    Math.hypot(e.x-p.x,e.y-p.y)>325)return null;
+ const model=delve3D?.actorMap?.get(e);
+ const k=e.bossIndex||0;
+ const height=model?.userData?.height*model?.scale.y||
+  (biomeIndex()===0?D3_GUARDIAN_HEIGHTS[k]||100:100)*(1.18+k*.20);
+ const portrait=h>w*1.18,screenH=canvas.clientHeight||h;
+ const crown=height*Math.cos(DELVE_3D_ELEVATION)+8;
+ const top=portrait?114:screenH<=600?88:180,bottom=portrait?170:screenH<=600?78:106;
+ const span=Math.max(118,Math.max(p.y,e.y)+21-Math.min(e.y-crown,p.y-78));
+ const room=Math.max(screenH*.45,screenH-top-bottom);
+ return {fit:room*h/(screenH*span),top:top/screenH,bottom:bottom/screenH,
+  above:game.camY-e.y+crown,below:Math.max(p.y,e.y)+21-game.camY};
+}
+function delveBossLift(frame,h,zoom){
+ if(!frame)return 0;
+ // Never raise the camera so far that the hero is behind the controls.
+ const surplus=(.5-frame.bottom)*h/zoom-frame.below;
+ return Math.max(0,Math.min(surplus,frame.above-(.5-frame.top)*h/zoom,h*.21/zoom));
+}
+function delveCameraTarget(w,h,frame=null){
  const mode=delveCameraMode();if(!mode.dynamic)return mode.zoom;
  const portrait=h>w*1.18;let limit=portrait?1.80:1.42;
  // Reduced-motion players receive a stable closer view: no dynamic zoom.
@@ -41,19 +66,23 @@ function delveCameraTarget(w,h){
  // Widen proactively for large nearby crowds or broad boss windups.
  const crowd=count>14?1.12:count>9?1.28:count>4?(portrait?1.54:1.34):limit;
  const fit=Math.min(w*.5/Math.max(1,neededX),h*.5/Math.max(1,neededY),limit,crowd);
- return Math.max(1,fit);
+ return frame?Math.max(.84,Math.min(fit,frame.fit)):Math.max(1,fit);
 }
 function delveCameraZoom(w,h,now=performance.now()){
- const mode=delveCameraMode(),target=delveCameraTarget(w,h),paused=game.menuPaused||game.manualPaused||game.status!=='running'||reducedMotion();
+ const mode=delveCameraMode(),frame=mode.dynamic&&!reducedMotion()?delveBossFrame(w,h):null;
+ const target=delveCameraTarget(w,h,frame),paused=game.menuPaused||game.manualPaused||game.status!=='running'||reducedMotion();
  const prev=delveCameraState,dt=prev?(now-prev.time)/1000:0;
  // Initial scene and stable paused frames use an exact target. Playing
  // encounters open quickly when a threat approaches an edge, close slowly.
- let zoom=target;
+ let zoom=target,lift=delveBossLift(frame,h,target);
  if(mode.dynamic&&!paused&&prev&&prev.mode===mode&&prev.w===w&&prev.h===h&&dt>=0&&dt<.40){
   const ease=1-Math.exp(-dt*(target<prev.zoom?13:3.8));
   zoom=prev.zoom+(target-prev.zoom)*ease;if(Math.abs(zoom-target)<.0015)zoom=target;
+  const y=prev.lift||0;
+  lift=y+(lift-y)*(1-Math.exp(-dt*(lift>y?10:5)));
+  if(Math.abs(lift)<.03)lift=0;
  }
- delveCameraState={mode,w,h,time:now,zoom,target};return zoom;
+ delveCameraState={mode,w,h,time:now,zoom,target,lift};return zoom;
 }
 function renderCombatCameraSettings(root){
  const group=document.createElement('section');group.className='settings-group combat-framing-settings';
@@ -74,8 +103,10 @@ function render(){
  if(combat){
   // Presentation helpers that anchor threats and labels to viewport bounds
   // need the actual visible rectangle. Restore the unchanged simulation.
+  const followY=game.camY;
+  game.camY-=delveCameraState.lift;
   game.viewWidth=w;game.viewHeight=h;
-  try{drawCombat(w,h);}finally{game.viewWidth=baseW;game.viewHeight=baseH;}
+  try{drawCombat(w,h);}finally{game.camY=followY;game.viewWidth=baseW;game.viewHeight=baseH;}
  }else{hideDelve3D();drawWorkstationScene(w,h,game.scene);}
  const g=ctx.createRadialGradient(w*.5,h*.45,Math.min(w,h)*.3,w*.5,h*.5,Math.max(w,h)*.8);g.addColorStop(0,'#07191e00');g.addColorStop(1,combat?'#071c2c40':'#071c2c66');quad(0,0,w,h,g);
  if(drawerKind==='gear')drawAvatarPreview();

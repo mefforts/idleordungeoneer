@@ -26,7 +26,7 @@ function noteMovementTap(x,y,source,time=performance.now()){
 }
 function installDungeoneeringUI(){
   dungeoneeringInstalled=true;installThemedEncounters();installCombatFxArt();installSupportArt();
-  $('bossHud').insertAdjacentHTML('beforeend','<small id="bossMechanicHint"></small>');
+  $('bossHud').insertAdjacentHTML('beforeend','<div id="bossCast" class="hidden"><span></span><i></i></div><small id="bossMechanicHint"></small>');
   $('dashButton').setAttribute('aria-label','Dash: double tap while moving on touch, Space, or this button');$('dashButton').title='Double tap while moving on touch · Space to dash';
   document.addEventListener('keydown',e=>{
     if(e.repeat||e.ctrlKey||e.metaKey||e.altKey||e.target.closest('input,textarea,select,[contenteditable="true"]'))return;
@@ -58,6 +58,25 @@ function tickDungeonHazards(dt,playerFrom=game.player){
 function paintWarningCircle(x,y,r,progress,theme,active=false){
  paintAbilityFootprint({shape:'circle',x,y,r},theme,progress,active);
 }
+// A major cast belongs with its persistent health bar. Keep the name
+// visible for the entire windup, even when the caster is off screen.
+const BOSS_OPENING_MOVES={cleave:'Move outside the fan',ground:'Leave the circles',
+  beam:'Step out of the lane',volley:'Slip between shots',charge:'Sidestep the charge'};
+function refreshBossCall(){
+ const e=game.boss,cast=e?.cast;
+ const hint=$('bossMechanicHint'),call=$('bossCast');
+ if(!hint||!call)return;
+ const line=bossMechanicHint(),label=cast&&(cast.label||cast.type);
+ const color=cast?combatTheme(castLanguage(cast.type)).hot:DUNGEON_THEMES[biomeIndex()].hot;
+ if(call.firstElementChild.textContent!==(label||''))call.firstElementChild.textContent=label||'';
+ call.classList.toggle('hidden',!label);
+ call.style.color=color;
+ const text=cast&&(!line||line===label)?BOSS_OPENING_MOVES[cast.type]||'':line;
+ if(text!==hint.textContent)hint.textContent=text;
+ hint.style.opacity=String(!e||cast?1:combatTipAlpha(e,text,'boss'));
+ hint.classList.toggle('boss-tip-fade',!cast);
+ hint.style.color=color;
+}
 function paintThreatTelegraphs(){
  paintCombatBanks();
  for(const e of game.enemies){const cast=e.cast;if(!cast)continue;const theme=combatTheme(castLanguage(cast.type)),progress=clamp(1-cast.windup/cast.total,0,1);
@@ -72,7 +91,11 @@ function paintThreatTelegraphs(){
    paintWarningCircle(cast.origin.x,cast.origin.y,e.rad+27,progress,theme);const count=e.bossIndex===2?18:10,offset=(e.mechanicIndex||0)*.39;for(let i=0;i<count;i++){if(i%5===0)continue;const a=i*Math.PI*2/count+offset;line(cast.origin.x+Math.cos(a)*40,cast.origin.y+Math.sin(a)*40,cast.origin.x+Math.cos(a)*135,cast.origin.y+Math.sin(a)*135,1.2,theme.color+'88');}
   }
   if(cast.type==='mend'||cast.type==='fury'){const point=cast.point;paintWarningCircle(point.x,point.y,25,progress,theme);encounterLabel(cast.type==='mend'?'+':'ϟ',point.x,point.y+5,theme.hot,20);}
-  encounterLabel(cast.label||cast.type,e.x,e.y-e.rad-15,theme.hot,10);
+  if(e===game.boss&&!$('bossHud').classList.contains('hidden')){
+   const call=$('bossCast');
+   if(call&&call.firstElementChild.textContent!==(cast.label||cast.type))refreshBossCall();
+   if(call)call.lastElementChild.style.transform='scaleX('+progress.toFixed(3)+')';
+  }else encounterLabel(cast.label||cast.type,e.x,e.y-e.rad-15,theme.hot,10);
  }
  for(const h of game.hazards||[]){const theme=combatTheme(h.language||'friendly');
   if(h.type==='expanded'){paintExpandedShape(h,theme,h.delay>0?.3:h.life/h.total,h.delay<=0);continue;}

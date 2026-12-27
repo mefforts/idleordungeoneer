@@ -1,9 +1,9 @@
 {
   "hero": {
-    "sourceSha256": "2c3ec409e1f8f0d0372bbfccd0eeb867f35bacd1c6d26b73ec3a68da828355df",
-    "sha256": "395aa9ac833bb1333cfafc22bbc65a543889c8055de7bc81b553ed329a87b20c",
-    "bytes": 7750328,
-    "glbBytes": 22338040,
+    "sourceSha256": "fbeb5bb94b1a7aae9a5b041d589083b0709f0bc251fac6c4a644a54070c4d49a",
+    "sha256": "a36e6531300608ad602ee047d009e5c29898b42b96da07d62e96beb624185d2b",
+    "bytes": 7770083,
+    "glbBytes": 22360992,
     "images": 33,
     "clips": [
       "Armory \u2022 bow advance",
@@ -28,7 +28,7 @@
       "Idle \u2022 drawn weapon",
       "Run \u2022 forward"
     ],
-    "triangles": 417443,
+    "triangles": 417777,
     "precision": {
       "fixedGrid": {
         "POSITION": 16384,
@@ -36,7 +36,7 @@
         "TANGENT": 2048,
         "TEXCOORD": 8192
       },
-      "scalarCount": 1819080,
+      "scalarCount": 1822136,
       "maxError": {
         "POSITION": 3.0517578125e-05,
         "NORMAL": 0.000244140625,
@@ -44,7 +44,7 @@
         "TEXCOORD": 6.103515625e-05
       }
     },
-    "restoredSha256": "9e5d496664a704d650d0b9228827bf039fc5cd7b5cba4f3c9a74dd06b900bb59",
+    "restoredSha256": "36e5693aa90a02ba88843f1bd9b4547f3595f217e920e39488851a06de7cdb79",
     "streamPacking": "BGL3",
     "sharedImageCount": 6
   },
@@ -194,10 +194,10 @@
     "sharedImageCount": 10
   },
   "guardians": {
-    "sourceSha256": "68410be36c142b827898e8147cb2085f7f8807b94285f4746687aefc1ee9b66c",
-    "sha256": "70ee9dfec6a2bd4ba80a31a0fd11413a52b7b29114b324f31f221c4a0fdd5bb0",
-    "bytes": 2360209,
-    "glbBytes": 9383636,
+    "sourceSha256": "c1414b6aa4bc7e3d803fe5029646342ff75f65a7c3decbc232ff6cd835676f3f",
+    "sha256": "ca222527ebbbab764c8a3e5ea19838b396397c88b0900109116542353e778b19",
+    "bytes": 2216884,
+    "glbBytes": 9017384,
     "images": 10,
     "clips": [
       "root_sentinel \u2022 attack",
@@ -216,7 +216,7 @@
       "elder_grove \u2022 stagger",
       "elder_grove \u2022 travel"
     ],
-    "triangles": 154100,
+    "triangles": 149377,
     "precision": {
       "fixedGrid": {
         "POSITION": 16384,
@@ -224,7 +224,7 @@
         "TANGENT": 2048,
         "TEXCOORD": 8192
       },
-      "scalarCount": 875880,
+      "scalarCount": 826368,
       "maxError": {
         "POSITION": 3.0517578125e-05,
         "NORMAL": 0.000244140625,
@@ -232,7 +232,7 @@
         "TEXCOORD": 6.103515625e-05
       }
     },
-    "restoredSha256": "20f36a37f479d3c22e619a0859f48be7a2144b2df4fc736c89672ee90317ef5e",
+    "restoredSha256": "e9d20e562950ad221b262acbc962f02500fe306683e5626873b99bdd47ef31b0",
     "streamPacking": "BGL3",
     "sharedImageCount": 10
   },
@@ -263,10 +263,10 @@
     "streamPacking": "BGL2"
   },
   "heroCombat": {
-    "sourceSha256": "05caed2218f5dc958702f8b19a596489cae4e5f3105cfd814714b00d78f75b8a",
-    "sha256": "b710f947bd351d0d5384a7e27c176ac5d4f2622ba6428b87c39f1f728f1879d5",
-    "bytes": 3107298,
-    "glbBytes": 8245344,
+    "sourceSha256": "e9bae961840f64569bc5d6a331688976d88ae3fc41eed22055dd7e4e0842be83",
+    "sha256": "de59f56dba360ea055cd4e4426209a3d865eb3eaadccd4e0265394561827d991",
+    "bytes": 3106992,
+    "glbBytes": 8244072,
     "images": 33,
     "clips": [
       "Armory \u2022 bow advance",
@@ -291,7 +291,7 @@
       "Idle \u2022 drawn weapon",
       "Run \u2022 forward"
     ],
-    "triangles": 77298,
+    "triangles": 77175,
     "precision": {
       "fixedGrid": {
         "POSITION": 16384,
@@ -299,7 +299,7 @@
         "TANGENT": 2048,
         "TEXCOORD": 8192
       },
-      "scalarCount": 392048,
+      "scalarCount": 391872,
       "maxError": {
         "POSITION": 3.0517578125e-05,
         "NORMAL": 0.000244140625,
@@ -307,7 +307,7 @@
         "TEXCOORD": 6.103515625e-05
       }
     },
-    "restoredSha256": "41daf15953314f09b26c28991396d57d36862aa1ead7fd07981771cd3fbf1c7e",
+    "restoredSha256": "83f017766cab82fd42c98eb15f46a6ff5cdd7be33021a99f592bf9ec6a69a610",
     "streamPacking": "BGL3",
     "sharedImageCount": 6
   },

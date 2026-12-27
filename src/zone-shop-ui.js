@@ -69,7 +69,7 @@ function refreshProgressionHud(){
 function refreshDungeoneeringUI(){
  if(!dungeoneeringInstalled)return;const points=masteryFor().points,button=$('hudEssence');$('quickEssence').textContent=formatCompact(points);button.setAttribute('aria-label',format(points)+' Dungeoneering points');button.dataset.hint='Dungeoneering points · '+format(points);button.removeAttribute('title');
  const image=button.querySelector('img'),uri=iconAsset('mastery-points');if(image.getAttribute('src')!==uri)image.src=uri;
- const hint=$('bossMechanicHint');if(hint){hint.textContent=bossMechanicHint();hint.style.opacity=String(game.boss?combatTipAlpha(game.boss,hint.textContent,'boss'):1);hint.classList.add('boss-tip-fade');hint.style.color=game.boss?.cast?combatTheme(castLanguage(game.boss.cast.type)).hot:DUNGEON_THEMES[biomeIndex()].hot;}
+ refreshBossCall();
  $('speedControl').classList.toggle('hidden',!speedControlVisible());refreshProgressionHud();
 }
 

@@ -42,7 +42,8 @@ function advanceAwaySupplies(bank,inventory,free,from,now){
 function stampAwaySave(now){
  // Retain the last visible timestamp across clock changes and abrupt closes.
  const bank=data.awaySupplies;
- if(data.ironOrder)now=Math.max(data.ironOrder.through,document.hidden?Math.min(now,game.lastJobsAt):now);
+ const order=data.ironOrder||data.apprentice?.shift;
+ if(order)now=Math.max(order.through,document.hidden?Math.min(now,game.lastJobsAt):now);
  if(!bank?.active)return now;
  // A second pagehide can occur long after the app went into the background.
  // Do not discard unprocessed time in the other slot by redating the save.
@@ -84,7 +85,7 @@ function installAwaySupplies(){
  const leave=()=>{
   if(departed||game.restoringSave)return;
   departed=true;
-  if(data.ironOrder)settleIdleTime();
+  if(data.ironOrder||data.apprentice?.shift)settleIdleTime();
   const bank=data.awaySupplies;
   if(bank.active){bank.leftAt=expeditionStamp(Date.now());bank.through=Math.max(bank.through,bank.leftAt);}
  };

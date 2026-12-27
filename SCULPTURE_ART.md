@@ -1,6 +1,20 @@
-# Blackglass Sculpture — integration notes (12.27.0)
+# Blackglass Sculpture — integration notes (12.28.0)
 
 The detailed renderer uses the same game state as the classic renderer. Its asset set is self-contained, originally authored for Idle or Dungeoneer, and sourced from the separate editable Blender art masters. There are no runtime asset servers or external scripts; the pinned Three.js loader and skeleton utilities retain their MIT license.
+
+## The Heartwood Watch
+
+The three [Overgrowth guardians](art/overgrowth/guardians/) share their original skeletons and attack clips. The gallery includes both the full boss and smaller Echo meshes. The Cinematic camera accounts for projected height and temporarily raises the view during combat rendering. It restores the simulation camera before the next tick. The name and windup of the primary boss appear beside its health bar.
+
+The [travel kit](art/armory/lantern_vow.py) keeps the sword arm free beneath a diagonal scarf. A [motion layer](src/travel-wind.js) applies offsets to the free ends of the scarf after the mixer. It clears its previous contribution before the next sample and disengages for attack and work poses. The measured offsets are checked against the editable Blender master.
+
+The [blade trail](src/combat-blade-trail.js) uses available vertices between measured contact poses. It follows the moving grip and preserves blade length within the existing three mesh budgets. The hit test reads the original samples.
+
+Run `npm run test:heartwood` after building. The rig and camera tests need WebGL. After the motion test writes its samples, replay them with the command below.
+
+```sh
+blender -b art/armory/native/Oathbound-Armory.blend --python-exit-code 1 -P art/armory/lantern_wind_fit.py -- test-results/travel-wind
+```
 
 ## The Lantern Crossing
 

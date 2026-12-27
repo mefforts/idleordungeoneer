@@ -105,7 +105,7 @@ function installArenaUI(){installZoneShopPin();installAwaySupplies();
   window.addEventListener('resize',positionSpeedChoices);
 }
 function resetRun(){
- game.expeditionClear=0;
+ game.expeditionClear=0;game.campEntryPause=false;
  game.autoDecision=null;game.autoInterlude=null;game.autoBattleDriving=false;clearAutoBattleLesson();
  checkpointGroundLoot();
  game.healthDrops=[];game.lootDrops=[];game.rareEliteSpawned=false;game.rareEliteCount=0;game.workBonusReaction=null;

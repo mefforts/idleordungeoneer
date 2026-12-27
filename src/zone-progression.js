@@ -150,7 +150,8 @@ function defaults(){return {oathRecords:{},autoBattle:false,autoBattleProfile:"b
 
 function setScene(scene,force=true){if(eliteRewardOpen())return false;resetArenaTouch(true);clearSkillBonuses();if(!$('skillQuickPicker').classList.contains('hidden'))closeSkillPicker();
  if(scene==='codex'){showCodex();return}if(!['combat',...SKILL_KEYS].includes(scene))return;if(SKILLS[scene]&&!canUseSkill(scene)){toast('Activity locked',skillLockReason(scene));return;}
- game.holdSkill=null;closeResourcePicker();game.scene=scene;if(SKILLS[scene])codexDiscover('skill_'+scene);
+ game.holdSkill=null;closeResourcePicker();game.scene=scene;
+ if(scene==='combat')game.campEntryPause=false;if(SKILLS[scene])codexDiscover('skill_'+scene);
  document.querySelectorAll('.tab').forEach(t=>t.classList.toggle('active',t.dataset.tab===scene));
  for(const key of ['combat',...SKILL_KEYS])$(key+'Panel').classList.toggle('panel-active',!drawerKind&&key===scene||drawerKind==='gear'&&key==='combat');
  $('stageWrap').dataset.scene=scene;$('campStrip').classList.toggle('hidden',scene!=='combat');$('announcement').classList.toggle('hidden',scene!=='combat'||game.announcementTime<=0);$('combatTopHUD').classList.toggle('hidden',scene!=='combat');$('bossHud').classList.toggle('hidden',scene!=='combat'||!game.boss);$('joystickZone').classList.toggle('hidden',scene!=='combat');$('dashButton').classList.toggle('hidden',scene!=='combat');

@@ -12,26 +12,35 @@ function d3BladeTrailMesh(d){
  if(d.bladeTrail)return d.bladeTrail;
  const n=(D3_BLADE_TRAIL_CAP-1)*6,g=new THREE.BufferGeometry();
  g.setAttribute('position',new THREE.BufferAttribute(new Float32Array(n*3),3).setUsage(THREE.DynamicDrawUsage));
- g.setAttribute('trailUV',new THREE.BufferAttribute(new Float32Array(n*2),2).setUsage(THREE.DynamicDrawUsage));
+ g.setAttribute('trailUV',new THREE.BufferAttribute(new Float32Array(n*3),3).setUsage(THREE.DynamicDrawUsage));
  g.setDrawRange(0,0);
  const m=new THREE.ShaderMaterial({
   uniforms:{bodyColor:{value:new THREE.Color()},edgeColor:{value:new THREE.Color()}},
   vertexShader:`
- attribute vec2 trailUV;varying vec2 vTrail;
+ attribute vec3 trailUV;varying vec3 vTrail;
  void main(){vTrail=trailUV;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}
 `,
   fragmentShader:`
- uniform vec3 bodyColor,edgeColor;varying vec2 vTrail;
+ uniform vec3 bodyColor,edgeColor;varying vec3 vTrail;
  void main(){
   float u=clamp(vTrail.x,0.,1.),age=clamp(vTrail.y,0.,1.);
-  // Narrow ivory blade edge, a colored middle and a dissolving inner edge.
-  float head=1.-smoothstep(.12,1.,age);
-  float body=smoothstep(.02,.34,u)*(1.-smoothstep(.87,1.,u));
-  float outer=smoothstep(.73,.93,u)*(1.-smoothstep(.97,1.,u));
-  float secondary=exp(-pow((u-.57)/.055,2.))*.11;
-  float alpha=clamp((body*.46+outer*.67+secondary)*head,0.,.79);
-  if(alpha<.006)discard;
-  gl_FragColor=vec4(mix(bodyColor,edgeColor,outer*.88+secondary),alpha);
+  // A dry inner brush and an unbroken cutting edge. Width comes from
+  // actual screen derivatives so the thin accent survives phone scaling.
+  float rear=clamp(vTrail.z,0.,1.);
+  float fade=(1.-smoothstep(.10,1.,age))*(1.-smoothstep(.74,1.,rear));
+  float aa=clamp(fwidth(u)*.6,.012,.12);
+  float spine=.88+.06*rear;
+  float edge=1.-smoothstep(.044,.064+aa,abs(u-spine));
+  float body=smoothstep(.05+.40*rear,.56+.20*rear,u)*(1.-smoothstep(.77,.97,u));
+  float nick=abs(u-(.64+.21*rear));
+  float second=(1.-smoothstep(.006,.029+aa,nick))*(1.-smoothstep(.34,.84,rear));
+  float curl=abs(u-(.12+.55*rear*rear));
+  float hair=(1.-smoothstep(.003,.022+aa,curl))*smoothstep(.02,.20,rear)*(1.-smoothstep(.52,.82,rear));
+  float alpha=clamp(.57*body+.87*edge+.41*second+.38*hair,0.,.94)*fade;
+  if(alpha<.007)discard;
+  vec3 base=bodyColor*vec3(1.,.77,.63);
+  vec3 fire=mix(base,edgeColor,clamp(edge+.75*second+.52*hair,0.,1.));
+  gl_FragColor=vec4(fire,alpha);
   #include <colorspace_fragment>
  }
 `,
@@ -71,7 +80,54 @@ function d3BladeSample(root,tip,style,time){
  root.updateMatrixWorld(true);
  const point=tip.mesh.getVertexPosition(tip.index,new THREE.Vector3());tip.mesh.localToWorld(point);
  const grip=tip.bone.getWorldPosition(new THREE.Vector3()),base=grip.clone().lerp(point,D3_BLADE_TRAIL_STYLE[style].base);
- return {base,point,time};
+ return {base,point,grip,time};
+}
+// The hand continues through each sampled pose. Interpolate its path and
+// the tip together, then restore blade length about the moving grip.
+// This is visual history only. Collision always reads the measured poses.
+function d3BladeArc(samples,i,t,baseFraction){
+ const a=samples[i],b=samples[i+1],prev=samples[i-1],next=samples[i+2];
+ const dt=b.time-a.time,t2=t*t,t3=t2*t;
+ function at(key){
+  const v=a[key].clone().lerp(b[key],t2*(3-2*t));
+  const left=prev||a,right=next||b;
+  const u=(t3-2*t2+t)*dt/(b.time-left.time);
+  const w=(t3-t2)*dt/(right.time-a.time);
+  return v.addScaledVector(b[key],u).addScaledVector(left[key],-u)
+    .addScaledVector(right[key],w).addScaledVector(a[key],-w);
+ }
+ const grip=at('grip'),point=at('point').sub(grip);
+ const radius=a.point.distanceTo(a.grip)*(1-t)+b.point.distanceTo(b.grip)*t;
+ if(point.lengthSq()<radius*radius*.05)return null;
+ point.setLength(radius).add(grip);
+ return {grip,point,base:grip.clone().lerp(point,baseFraction),time:a.time+t*dt};
+}
+// Give sparse, fast arcs the unused vertices in the current render tier.
+// Keep all measured poses at high frame rates and the same one draw call.
+function d3BladeCurve(samples,cap,baseFraction){
+ if(samples.length<2||samples.length>=cap)return samples;
+ const lengths=[],parts=[];
+ for(let i=0;i<samples.length-1;i++){
+  lengths.push(samples[i].point.distanceTo(samples[i+1].point));parts.push(1);
+ }
+ for(let spare=cap-samples.length;spare>0;spare--){
+  let best=-1,longest=8;
+  for(let i=0;i<parts.length;i++){
+   const size=lengths[i]/parts[i];
+   if(size>longest){best=i;longest=size;}
+  }
+  if(best<0)break;
+  parts[best]++;
+ }
+ const curve=[samples[0]];
+ for(let i=0;i<parts.length;i++){
+  for(let j=1;j<parts[i];j++){
+   const v=d3BladeArc(samples,i,j/parts[i],baseFraction);
+   if(v)curve.push(v);
+  }
+  curve.push(samples[i+1]);
+ }
+ return curve;
 }
 function d3UpdateBladeTrail(d,paused){
  const root=d.player,p=game.player,style=data.weaponType,config=D3_BLADE_TRAIL_STYLE[style],t=game.frame;
@@ -98,14 +154,18 @@ function d3UpdateBladeTrail(d,paused){
  const cap=d.gpuQuality===0?6:d.gpuQuality===1?8:D3_BLADE_TRAIL_CAP;
  q.samples=q.samples.filter(s=>t-s.time<D3_BLADE_TRAIL_LIFE).slice(-cap);
  const g=q.mesh.geometry,pos=g.attributes.position,uv=g.attributes.trailUV;let n=0;
+ const curve=d3BladeCurve(q.samples,cap,config.base);
+ const latest=curve.at(-1)?.time??t;
+ const span=Math.max(.001,latest-(curve[0]?.time??t));
  const put=(s,outer)=>{
   const age=Math.max(0,Math.min(1,(t-s.time)/D3_BLADE_TRAIL_LIFE));
   // The older strip narrows around the actual blade tip; no ground stamp.
-  const v=outer?s.point:s.base.clone().lerp(s.point,age*.57);
-  pos.setXYZ(n,v.x,v.y,v.z);uv.setXY(n,outer?1:0,age);n++;
+  const rear=Math.min(1,(latest-s.time)/span);
+  const v=outer?s.point:s.base.clone().lerp(s.point,.25*age+.65*rear*rear);
+  pos.setXYZ(n,v.x,v.y,v.z);uv.setXYZ(n,outer?1:0,age,rear);n++;
  };
- for(let i=1;i<q.samples.length;i++){
-  const a=q.samples[i-1],b=q.samples[i];
+ for(let i=1;i<curve.length;i++){
+  const a=curve[i-1],b=curve[i];
   if(a.point.distanceToSquared(b.point)<.04)continue;
   put(a,false);put(a,true);put(b,true);put(a,false);put(b,true);put(b,false);
  }

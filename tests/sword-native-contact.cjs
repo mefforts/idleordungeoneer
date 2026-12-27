@@ -11,7 +11,7 @@ function fixture(){
     d3SculpturePose(root,moving?'forward':'drawn weapon',time,true);
   };
   window.__cutLayer={
-    setup(){
+    async setup(){
       closeDrawer(false);hideOverlay(true);data=defaults();
       Object.assign(data,{combatView3D:true,sculptureDetail:true,weaponType:'sword',equippedArmor:'',ownedArmor:[],
         tutorialSeen:true,onboardingDone:true,masteryIntroSeen:true,skillsNudgeSeen:true});
@@ -19,7 +19,12 @@ function fixture(){
       Object.assign(game,{camX:0,camY:0,scene:'combat',status:'running',manualPaused:true,menuPaused:true,
         phase:0,frame:2,attackTimer:1,enemies:[],shake:0});
       Object.assign(game.player,{vx:0,vy:0,x:0,y:30,facing:1});
-      setScene('combat',false);render();d3SculptureRequest('forest');
+      setScene('combat',false);
+      // This fixture stops the ordinary frame loop. Draw after both native
+      // catalogs load, independently of the title artwork's decode event.
+      const loaded=await Promise.all(['heroCombat','forest'].map(d3SculptureRequest));
+      if(!loaded.every(Boolean))throw Error('Native sword fixture failed to load its catalogs');
+      render();
     },
     ready(){return d3SculptureReady('heroCombat')&&d3SculptureReady('forest')&&delve3D?.player?.userData.geometryTier==='combat';},
     begin(){
