@@ -1,0 +1,43 @@
+{
+  "mine": {
+    "vertices": 1534,
+    "triangles": 2404,
+    "draws": 2,
+    "authoredFrames": 65,
+    "poseChecks": 65,
+    "impact": 0.625,
+    "contactYUp": [
+      -0.019084207713603973,
+      0.48659268021583557,
+      0.7984004020690918
+    ],
+    "top": 2.2296230792999268,
+    "lowestSteel": 0.48529863357543945,
+    "bootDrift": 3.0719530773294425e-07,
+    "secondHandAxis": 1.7699373454706612e-07,
+    "tracks": 175
+  },
+  "forge": {
+    "vertices": 1188,
+    "triangles": 1748,
+    "draws": 2,
+    "authoredFrames": 65,
+    "poseChecks": 65,
+    "impact": 0.625,
+    "contactYUp": [
+      -0.12841305136680603,
+      0.7949999570846558,
+      0.744022011756897
+    ],
+    "top": 1.9401904344558716,
+    "lowestSteel": 0.7950000166893005,
+    "bootDrift": 2.4856369670647795e-07,
+    "secondHandAxis": 0,
+    "tracks": 158
+  },
+  "sourceSha256": "f13da0fedfc580630357fa57d1d4c603073f576122645767b7f8aa0602735635",
+  "sourceActions": 21,
+  "sourceFilesWritten": 0,
+  "bones": 213,
+  "catalogBytes": 120248
+}

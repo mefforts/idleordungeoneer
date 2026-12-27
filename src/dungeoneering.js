@@ -135,6 +135,7 @@ function tickCombat(dt){if(eliteRewardOpen())return;const p=game.player,playerFr
   if(game.enemies.length>=cap)game.spawnTimer=Math.max(game.spawnTimer,-.5);
   if(game.phaseSpawned>=game.phaseTarget)game.spawnTimer=999;
  }
+ const packGrid=packApproachGrid();
  for(const e of [...game.enemies]){
    if(!game.enemies.includes(e))continue;
    if(tickBurn(e,dt))continue;
@@ -143,7 +144,7 @@ function tickCombat(dt){if(eliteRewardOpen())return;const p=game.player,playerFr
    const vx=p.x-e.x,vy=p.y-e.y,dist=Math.hypot(vx,vy)||1;
    if((e.boss||e.elite||e.uncommon)&&!e.healingRetreat)tickBossSpecial(e,dt,playerFrom,dashing);
    if(!game.enemies.includes(e)||game.status!=='running')continue;
-   const walk=e.cast&&!isReflectCast(e.cast)||e.charge||e.stagger>0?0:e.healingRetreat?1:e.uncommon&&dist<175?-.5:e.uncommon&&dist<280?0:e.boss&&(game.totems||[]).some(t=>t.owner===e)?.20:1,step=e.speed*dt*walk*enemyMovementFactor()*(e.frozen>0?1-(.05+(e.frostRank||1)*.02):1),intent=eliteBehaviorStep(e,vx/dist*step,vy/dist*step,step),move=themedLinkStep(e,intent.x,intent.y);e.x+=move.x;e.y+=move.y;
+   const walk=e.cast&&!isReflectCast(e.cast)||e.charge||e.stagger>0?0:e.healingRetreat?1:e.uncommon&&dist<175?-.5:e.uncommon&&dist<280?0:e.boss&&(game.totems||[]).some(t=>t.owner===e)?.20:1,step=e.speed*dt*walk*enemyMovementFactor()*(e.frozen>0?1-(.05+(e.frostRank||1)*.02):1),intent=packPursuer(e)?packApproachStep(e,vx/dist*step,vy/dist*step,step,packGrid):eliteBehaviorStep(e,vx/dist*step,vy/dist*step,step),move=themedLinkStep(e,intent.x,intent.y);e.x+=move.x;e.y+=move.y;
    if(!(e.stagger>0)&&playerCircleContains(e.x,e.y,e.rad+5)&&e.contact<=0){hurtEncounter(e,e, e.boss||e.elite?hostileDamage(e,ENCOUNTER_DAMAGE.contact):(10+combatDepth()*1.5)*(e.furyLinked?1.12:1));e.contact=e.boss?.7:.60}
  }
  tickDungeonHazards(dt,{x:playerFrom.x,y:playerFrom.y-13});tickHealthDrops(dt);tickGroundLoot(dt);
@@ -178,6 +179,7 @@ function drawCombat(w,h){const b=biome(),view3D=renderDelve3D(w,h);if(!view3D)dr
  for(const t of game.totems||[])entries.push({y:t.y+18,totem:t});
  for(const o of worldObjects)if(!o.decal)entries.push({y:o.y,scenery:o});
  entries.sort((a,b)=>a.y-b.y);
+ if(view3D)d3PrepareHealth();
  for(const item of entries){if(item.player){paintEliteBoonAura(game.player);if(!view3D)drawPlayer(game.player);}else if(item.totem)paintTotem(item.totem);else if(item.scenery){if(!view3D)scenerySprite(item.scenery,kind);}else if(view3D)paint3DCombatLabels(item.enemy);else if(item.enemy.boss||item.enemy.elite)drawBoss(item.enemy,b);else drawMob(item.enemy,b)}
  paintThreatTelegraphs();paintThemedAir();paintEncounterLinks();paintRetreatHealing();paintEliteLinks();for(const enemy of game.enemies)paintBurningEnemy(enemy);
  for(const sw of game.swings){

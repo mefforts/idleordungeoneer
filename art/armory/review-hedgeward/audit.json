@@ -1,0 +1,23 @@
+{
+  "originalMeshes": 1684,
+  "oldTopologyUVExact": true,
+  "restBones": 213,
+  "unchangedMeshes": 1600,
+  "clips": 21,
+  "actionDigest": "3433bf6af47bffa48d373d48c2807de82d0c309409697f71b38ad4e7823205d1",
+  "refittedMeshes": 84,
+  "added": [
+    {
+      "name": "Hedgeward \u2022 oak clasp and split knot",
+      "vertices": 632
+    },
+    {
+      "name": "Hedgeward \u2022 fitted strap welts and riveted gussets",
+      "vertices": 544
+    },
+    {
+      "name": "Hedgeward \u2022 beaten oak shoulder sprig",
+      "vertices": 480
+    }
+  ]
+}

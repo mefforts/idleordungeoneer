@@ -32,15 +32,16 @@ function fixture(){
   mesh(index){
    const m=d3SculptureScenery(0,{index,x:0,y:0,s:1,composition:true,angle:0}),u=m.userData;
    const stats=nodes=>{
-    let tris=0,metal=0,amber=0;
+    let tris=0,metal=0,amber=0,leaves=0;
     for(const n of nodes)n.traverse(o=>{
      if(!o.isMesh)return;
      const g=o.geometry,t=(g.index?.count??g.attributes.position.count)/3;
      tris+=t;
+     if(/autumn and jade oak/i.test(o.material.name))leaves+=t;
      if(/vitreous/i.test(o.material.name))metal+=t;
      if(o.material.emissive?.getHex()&&o.material.emissiveIntensity>.08)amber+=t;
     });
-    return {tris,metal,amber};
+    return {tris,metal,amber,leaves};
    };
    return {name:u.sculptureLandmark,near:stats(u.near),far:stats(u.far),emitter:u.emitter?.toArray()||null,
            contact:m.children.some(n=>n.userData.nativeContact),size:[u.visualWidth,u.visualHeight,u.visualDepth]};
@@ -83,6 +84,10 @@ function fixture(){
   for(const i of [1,0,4]){
    const m=await call('mesh',i);meshes.push(m);console.log(variant,m);
    assert(m.size.every(v=>v>0)&&m.near.tris>m.far.tris&&m.far.tris>0);
+   if(i!==1&&variant==='after'){
+    const groups=i===0?30:25;
+    assert.equal(m.near.leaves,660*groups);assert.equal(m.far.leaves,312*groups);
+   }
    if(i===1&&variant==='after'){
     assert(m.near.tris<=11050&&m.far.tris<4600);
     assert(m.near.metal>1000&&m.far.metal>100&&m.near.amber>20&&m.far.amber>4);
@@ -95,6 +100,16 @@ function fixture(){
    if(view==='encounter')assert.equal(q.beasts,3);
    if(process.env.GROVE_REVIEW==='1')
     await p.screenshot({path:path.join(rt.resultsDir,variant+'-'+view+'.jpg'),type:'jpeg',quality:95});
+  }
+  // Inspect crown parallax and the fade as the hero walks under a bough.
+  if(process.env.GROVE_PAN==='1'){
+   const frames=path.join(rt.resultsDir,variant+'-pan');fs.mkdirSync(frames,{recursive:true});
+   for(const [j,index] of [0,4].entries())for(let i=0;i<18;i++){
+    const t=i/17,x=(j?-1:1)*(133-103*t),y=52-99*t;
+    const q=await call('look',index,x,y,false);
+    assert(q.landmark&&q.webgl&&q.visible&&q.calls<1100);
+    await p.screenshot({path:path.join(frames,String(j*18+i).padStart(3,'0')+'.jpg'),type:'jpeg',quality:95});
+   }
   }
   assert.deepEqual(errors,[]);
   fs.writeFileSync(path.join(rt.resultsDir,variant+'-lantern.json'),JSON.stringify({meshes,views},null,2)+'\n');

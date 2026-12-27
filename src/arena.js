@@ -12,6 +12,7 @@ const ZONE_BALANCE_CACHE = new Map();
 let arenaInstalled=false, noticeSequence=0, pinDrag=null;
 
 function normalizeArenaData(){
+  data.awaySupplies=normalizeAwaySupplies(data.awaySupplies,data.cleared);
   const layout=data.hudLayout&&typeof data.hudLayout==='object'?data.hudLayout:{};
   const order=Array.isArray(layout.order)?layout.order.filter(id=>ARENA_PINS.some(p=>p.id===id)):[];
   if(!order.includes('shop')&&order.length)order.splice(Math.max(0,order.indexOf('skills')+1),0,'shop');
@@ -83,7 +84,7 @@ function positionSpeedChoices(){
  host.style.left=(left-parent.left)+'px';host.style.right='auto';host.style.top=(top-parent.top)+'px';host.style.bottom='auto';
 }
 
-function installArenaUI(){installZoneShopPin();
+function installArenaUI(){installZoneShopPin();installAwaySupplies();
   $('quickCodex').classList.add('hidden');$('quickCodex').setAttribute('aria-hidden','true');$('quickCodex').tabIndex=-1;
   const nav=document.querySelector('.hud-actions');nav.classList.add('icon-rail');document.querySelector('.hud-center').append($('phaseBadge'));
   $('quickPause').classList.add('hud-icon');$('quickPause').removeAttribute('title');
@@ -102,6 +103,7 @@ function installArenaUI(){installZoneShopPin();
   window.addEventListener('resize',positionSpeedChoices);
 }
 function resetRun(){
+ game.expeditionClear=0;
  game.autoDecision=null;game.autoInterlude=null;game.autoBattleDriving=false;clearAutoBattleLesson();
  checkpointGroundLoot();
  game.healthDrops=[];game.lootDrops=[];game.rareEliteSpawned=false;game.rareEliteCount=0;game.workBonusReaction=null;
@@ -118,14 +120,14 @@ function resetRun(){
  game.camX=game.camY=0;game.boss=null;loadFloorLoot();
 }
 
-function save(){if(game.restoringSave)return;checkpointGroundXp();checkpointGroundLoot();try{data.goldHighWater=Math.max(data.goldHighWater||0,data.gold);data.savedAt=Date.now();localStorage.setItem(KEY,JSON.stringify(data))}catch(err){if(!saveWarningShown&&$('toastStack')){saveWarningShown=true;toast('Progress could not be saved','Allow browser storage, or back up your save in Settings.')}}}
+function save(){if(game.restoringSave)return false;checkpointGroundXp();checkpointGroundLoot();try{if(!guardWaveSave())return false;data.goldHighWater=Math.max(data.goldHighWater||0,data.gold);data.savedAt=stampAwaySave(Date.now());localStorage.setItem(KEY,JSON.stringify(data));game.waveRevision=waveRevision(data);return true}catch(err){if(!saveWarningShown&&$('toastStack')){saveWarningShown=true;toast('Progress could not be saved','Allow browser storage, or back up your save in Settings.')}return false}}
 
 function finishPhase(){if(remainingSummonThreats()||remainingReleasedThreats()){if(!game.phaseCleanupPending&&remainingSummonThreats())announce('BREAK THE SPIRES · CLEAR THEIR SUMMONS',2);game.phaseCleanupPending=true;game.transition=0;game.spawnTimer=999;return false;}const support=(game.totems||[]).filter(t=>!t.destructible);clearEncounterState();game.totems=support;game.hazards=[];game.transition=.72;game.spawnTimer=999;const banked=game.gems.splice(0);for(const gem of banked){gainXp(gem.value)}checkpointGroundXp();for(const e of game.enemies)if(!e.boss)burst(e.x,e.y,5,'#bedfa2');game.enemies=[];game.hostileShots=[];announce(game.phase===5?'THE FLOOR IS YOURS':'ENCOUNTER CLEARED',1.2);}
 
 function nextPhase(){
   const support=game.phase<5?(game.totems||[]).filter(t=>!t.destructible):[];clearEncounterState();game.totems=support;game.phase++;game.enemies=[];game.shots=[];game.hostileShots=[];game.boss=null;game.phaseKills=0;game.phaseSpawned=0;game.phaseTime=0;game.spawnTimer=.25;game.transition=0;
   if(game.phase>=6){clearFloor();return;}
-  game.phaseTarget=zoneBalance().targets[game.phase];prepareEliteWave();game.hazards=[];
+  game.phaseTarget=zoneBalance().targets[game.phase];prepareEliteWave();beginWaveCredits();game.hazards=[];
   const phase=game.phase;
   if(phase%2===1){const b=biome();const bossIndex=Math.floor(phase/2);let hp=zoneEnemyHp(true,bossIndex);const enemy=spawnEnemy(true,bossIndex);enemy.hp=enemy.maxHp=hp;enemy.name=b.boss[bossIndex];game.boss=enemy;if(bossIndex<2)spawnInterludePack(enemy);data.seenElites[biomeIndex()][bossIndex]=true;codexDiscover('boss_'+biomeIndex()+'_'+bossIndex);announce(bossIndex===2?'OVERLORD APPROACHES':b.boss[bossIndex],2.1)}
   else announce(PHASES[phase],1.7);
@@ -154,6 +156,6 @@ function renderLegacySettingsDrawer(){
  $('settingsReset').onclick=()=>$('resetButton').click();
  $('settingsExport').onclick=()=>{save();const blob=new Blob([JSON.stringify({game:'IDLE OR DUNGEONEER',version:16,data},null,2)],{type:'application/json'});const url=URL.createObjectURL(blob);const a=document.createElement('a');a.href=url;a.download='Idle_or_Dungeoneer_Save.json';a.click();setTimeout(()=>URL.revokeObjectURL(url),5000)};
  $('settingsImport').onclick=()=>$('settingsImportFile').click();
- $('settingsImportFile').onchange=async(e)=>{const file=e.target.files?.[0];if(!file)return;try{const obj=JSON.parse(await file.text());const saved=(['DEEPWELL','DUNGEONEER','IDLE OR DUNGEONEER'].includes(obj.game))?obj.data:obj;if(!saved||!Number.isFinite(Number(saved.floor))||!Array.isArray(saved.unlockedWeapons))throw Error('Invalid backup');localStorage.setItem(KEY,JSON.stringify({...saved,savedAt:Date.now()}));game.restoringSave=true;location.reload()}catch(err){toast('Save not imported','Invalid or incompatible backup')}};
+ $('settingsImportFile').onchange=async(e)=>{const file=e.target.files?.[0];if(!file)return;try{const obj=JSON.parse(await file.text());const saved=(['DEEPWELL','DUNGEONEER','IDLE OR DUNGEONEER'].includes(obj.game))?obj.data:obj;if(!saved||!Number.isFinite(Number(saved.floor))||!Array.isArray(saved.unlockedWeapons))throw Error('Invalid backup');localStorage.setItem(KEY,JSON.stringify({...saved,awaySupplies:{...saved.awaySupplies,leftAt:0},savedAt:Date.now()}));game.restoringSave=true;location.reload()}catch(err){toast('Save not imported','Invalid or incompatible backup')}};
 }
 

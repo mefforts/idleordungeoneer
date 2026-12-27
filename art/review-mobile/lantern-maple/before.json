@@ -1,0 +1,387 @@
+{
+  "q": {
+    "id": "walking_sapling",
+    "clips": [
+      "attack",
+      "idle",
+      "travel"
+    ],
+    "bones": 16,
+    "near": 9682,
+    "far": 4074,
+    "face": 3776,
+    "calls": 124,
+    "webgl": true,
+    "painted": 0,
+    "skin": "combat",
+    "collision": [
+      -49,
+      -101,
+      14
+    ]
+  },
+  "poses": [
+    {
+      "color": 714406762,
+      "opaque": 59471,
+      "fraction": 0.20506110007723713,
+      "name": "idle",
+      "t": 0.21,
+      "angle": -0.4,
+      "species": "walking_sapling"
+    },
+    {
+      "color": 2609758444,
+      "opaque": 105224,
+      "fraction": 0.36282136158005074,
+      "name": "idle",
+      "t": 0.38,
+      "angle": 0.06,
+      "species": "walking_sapling"
+    },
+    {
+      "color": 2857478013,
+      "opaque": 60652,
+      "fraction": 0.20913328919783736,
+      "name": "attack",
+      "t": 0.54,
+      "angle": -0.48,
+      "species": "walking_sapling"
+    },
+    {
+      "color": 3545660403,
+      "opaque": 54433,
+      "fraction": 0.18768964470925742,
+      "name": "travel",
+      "t": 0.25,
+      "angle": 0.73,
+      "species": "walking_sapling"
+    }
+  ],
+  "motion": [
+    {
+      "color": 3621728664,
+      "opaque": 59378,
+      "fraction": 0.20474042811431092,
+      "name": "idle",
+      "t": 0,
+      "angle": -0.45,
+      "species": "walking_sapling"
+    },
+    {
+      "color": 2441755327,
+      "opaque": 59943,
+      "fraction": 0.20668859649122806,
+      "name": "idle",
+      "t": 0.08333333333333333,
+      "angle": -0.3812283598882362,
+      "species": "walking_sapling"
+    },
+    {
+      "color": 1051475014,
+      "opaque": 60065,
+      "fraction": 0.20710926293721726,
+      "name": "idle",
+      "t": 0.16666666666666666,
+      "angle": -0.3145048319018835,
+      "species": "walking_sapling"
+    },
+    {
+      "color": 2934637263,
+      "opaque": 60735,
+      "fraction": 0.20941948030453492,
+      "name": "idle",
+      "t": 0.25,
+      "angle": -0.25181653262703696,
+      "species": "walking_sapling"
+    },
+    {
+      "color": 1278544206,
+      "opaque": 61488,
+      "fraction": 0.21201588877855015,
+      "name": "idle",
+      "t": 0.3333333333333333,
+      "angle": -0.19503040410052414,
+      "species": "walking_sapling"
+    },
+    {
+      "color": 1255555078,
+      "opaque": 61841,
+      "fraction": 0.21323306300342051,
+      "name": "idle",
+      "t": 0.4166666666666667,
+      "angle": -0.14583761375998755,
+      "species": "walking_sapling"
+    },
+    {
+      "color": 3045259307,
+      "opaque": 62124,
+      "fraction": 0.2142088712346905,
+      "name": "idle",
+      "t": 0.5,
+      "angle": -0.10570318919842253,
+      "species": "walking_sapling"
+    },
+    {
+      "color": 3528007880,
+      "opaque": 62513,
+      "fraction": 0.21555017654198388,
+      "name": "idle",
+      "t": 0.5833333333333334,
+      "angle": -0.0758223876680531,
+      "species": "walking_sapling"
+    },
+    {
+      "color": 1970326766,
+      "opaque": 62608,
+      "fraction": 0.2158777446761558,
+      "name": "idle",
+      "t": 0.6666666666666666,
+      "angle": -0.057085099708524545,
+      "species": "walking_sapling"
+    },
+    {
+      "color": 2581192357,
+      "opaque": 61869,
+      "fraction": 0.21332960940086065,
+      "name": "idle",
+      "t": 0.75,
+      "angle": -0.050049347007335765,
+      "species": "walking_sapling"
+    },
+    {
+      "color": 1088152609,
+      "opaque": 61709,
+      "fraction": 0.2127779157012027,
+      "name": "idle",
+      "t": 0.8333333333333334,
+      "angle": -0.054924663761944936,
+      "species": "walking_sapling"
+    },
+    {
+      "color": 3845208508,
+      "opaque": 61626,
+      "fraction": 0.21249172459450513,
+      "name": "idle",
+      "t": 0.9166666666666666,
+      "angle": -0.07156585646898184,
+      "species": "walking_sapling"
+    },
+    {
+      "color": 2850526388,
+      "opaque": 61672,
+      "fraction": 0.2126503365331568,
+      "name": "travel",
+      "t": 0,
+      "angle": -0.09947732798245462,
+      "species": "walking_sapling"
+    },
+    {
+      "color": 1379597015,
+      "opaque": 60259,
+      "fraction": 0.20777819154805252,
+      "name": "travel",
+      "t": 0.08333333333333333,
+      "angle": -0.137827837064668,
+      "species": "walking_sapling"
+    },
+    {
+      "color": 396547391,
+      "opaque": 58453,
+      "fraction": 0.2015509489131634,
+      "name": "travel",
+      "t": 0.16666666666666666,
+      "angle": -0.18547525387053926,
+      "species": "walking_sapling"
+    },
+    {
+      "color": 4053211630,
+      "opaque": 58057,
+      "fraction": 0.20018550700651,
+      "name": "travel",
+      "t": 0.25,
+      "angle": -0.24100057411362044,
+      "species": "walking_sapling"
+    },
+    {
+      "color": 4075756601,
+      "opaque": 57534,
+      "fraction": 0.19838215822575306,
+      "name": "travel",
+      "t": 0.3333333333333333,
+      "angle": -0.30275017892612877,
+      "species": "walking_sapling"
+    },
+    {
+      "color": 2206340123,
+      "opaque": 57801,
+      "fraction": 0.19930279708705725,
+      "name": "travel",
+      "t": 0.4166666666666667,
+      "angle": -0.3688850818573951,
+      "species": "walking_sapling"
+    },
+    {
+      "color": 2288386455,
+      "opaque": 59483,
+      "fraction": 0.20510247710471147,
+      "name": "travel",
+      "t": 0.5,
+      "angle": -0.43743569636874874,
+      "species": "walking_sapling"
+    },
+    {
+      "color": 2554309541,
+      "opaque": 57120,
+      "fraction": 0.19695465077788812,
+      "name": "travel",
+      "t": 0.5833333333333334,
+      "angle": -0.5063604927750333,
+      "species": "walking_sapling"
+    },
+    {
+      "color": 2661769648,
+      "opaque": 56190,
+      "fraction": 0.1937479311486263,
+      "name": "travel",
+      "t": 0.6666666666666666,
+      "angle": -0.5736067977499788,
+      "species": "walking_sapling"
+    },
+    {
+      "color": 3689294186,
+      "opaque": 55033,
+      "fraction": 0.18975849608297474,
+      "name": "travel",
+      "t": 0.75,
+      "angle": -0.6371719257042294,
+      "species": "walking_sapling"
+    },
+    {
+      "color": 3370546159,
+      "opaque": 53236,
+      "fraction": 0.1835622862186914,
+      "name": "travel",
+      "t": 0.8333333333333334,
+      "angle": -0.6951628214611908,
+      "species": "walking_sapling"
+    },
+    {
+      "color": 882941355,
+      "opaque": 53982,
+      "fraction": 0.18613455809334659,
+      "name": "travel",
+      "t": 0.9166666666666666,
+      "angle": -0.7458524379914437,
+      "species": "walking_sapling"
+    },
+    {
+      "color": 1446964958,
+      "opaque": 55709,
+      "fraction": 0.19208940196402957,
+      "name": "attack",
+      "t": 0,
+      "angle": -0.7877311702008061,
+      "species": "walking_sapling"
+    },
+    {
+      "color": 1473591375,
+      "opaque": 55580,
+      "fraction": 0.19164459891868035,
+      "name": "attack",
+      "t": 0.08333333333333333,
+      "angle": -0.8195518130045147,
+      "species": "walking_sapling"
+    },
+    {
+      "color": 2373397891,
+      "opaque": 54224,
+      "fraction": 0.18696899481407922,
+      "name": "attack",
+      "t": 0.16666666666666666,
+      "angle": -0.8403667047754989,
+      "species": "walking_sapling"
+    },
+    {
+      "color": 3011899584,
+      "opaque": 51550,
+      "fraction": 0.17774881385854574,
+      "name": "attack",
+      "t": 0.25,
+      "angle": -0.849555949984788,
+      "species": "walking_sapling"
+    },
+    {
+      "color": 3405094013,
+      "opaque": 52425,
+      "fraction": 0.18076588877855015,
+      "name": "attack",
+      "t": 0.3333333333333333,
+      "angle": -0.8468458805257912,
+      "species": "walking_sapling"
+    },
+    {
+      "color": 1478827642,
+      "opaque": 55239,
+      "fraction": 0.19046880172128433,
+      "name": "attack",
+      "t": 0.4166666666666667,
+      "angle": -0.832317205919332,
+      "species": "walking_sapling"
+    },
+    {
+      "color": 3408949681,
+      "opaque": 56301,
+      "fraction": 0.194130668652764,
+      "name": "attack",
+      "t": 0.5,
+      "angle": -0.8064026096753472,
+      "species": "walking_sapling"
+    },
+    {
+      "color": 808151314,
+      "opaque": 57652,
+      "fraction": 0.1987890323292508,
+      "name": "attack",
+      "t": 0.5833333333333334,
+      "angle": -0.7698738633948363,
+      "species": "walking_sapling"
+    },
+    {
+      "color": 897836118,
+      "opaque": 57686,
+      "fraction": 0.19890626724042812,
+      "name": "attack",
+      "t": 0.6666666666666666,
+      "angle": -0.7238188423714755,
+      "species": "walking_sapling"
+    },
+    {
+      "color": 1294455480,
+      "opaque": 57498,
+      "fraction": 0.19825802714333002,
+      "name": "attack",
+      "t": 0.75,
+      "angle": -0.6696091271992528,
+      "species": "walking_sapling"
+    },
+    {
+      "color": 2191663590,
+      "opaque": 58331,
+      "fraction": 0.20113028246717424,
+      "name": "attack",
+      "t": 0.8333333333333334,
+      "angle": -0.6088591562539122,
+      "species": "walking_sapling"
+    },
+    {
+      "color": 195186475,
+      "opaque": 58809,
+      "fraction": 0.20277846739490235,
+      "name": "attack",
+      "t": 0.9166666666666666,
+      "angle": -0.5433781455423621,
+      "species": "walking_sapling"
+    }
+  ]
+}

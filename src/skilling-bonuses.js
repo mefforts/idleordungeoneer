@@ -19,11 +19,49 @@ function skillBonusReward(node){
  const rarity=SKILL_BONUS_RARITIES.find(r=>r.id===node.rarity)||SKILL_BONUS_RARITIES[0],strongest=skillBuffs(node.key)[0]?.definition.speed||0,instant=strongest>rarity.speed;
  return {rarity,instant,batches:node.windfall,amount:instant?node.windfall*(node.craft?skillYield(node.key):1):node.amount};
 }
+// One timing window per outcrop or spark. Node lifetime advances in visible
+// seconds, independent of earned work speed and the current animation.
+function strikeWindow(node,reward){
+ if(reward.instant||!DISCIPLINES.blacksmithing.actions.includes(node.key)||bonusState().primed===node.key)return '';
+ const age=6-node.left;
+ return age<.8?'aim':age<1.9?'strike':'';
+}
+function showStrikeCue(node,reward){
+ const stage=strikeWindow(node,reward),el=node.el;
+ if(el.dataset.timing!==stage)el.dataset.timing=stage;
+ if(stage==='aim'){
+  const inset=reducedMotion()?3:3+3*Math.max(0,1-(6-node.left)/.8);
+  el.style.setProperty('--strike-inset',-inset.toFixed(1)+'px');
+ }
+ return stage;
+}
+function placeStrikeReceipt(pop,node){
+ const layer=$('skillBonusLayer'),half=pop.offsetWidth/2+4;
+ const x=clamp(node.x,half,Math.max(half,layer.clientWidth-half));
+ pop.style.left=x+'px';
+ // A clamped edge receipt can swing in front of the smith. Use the existing
+ // labor camera bounds when present; the sprite scene needs no adjustment.
+ const stage=typeof delve3D==='undefined'?null:delve3D?.labor,q=stage?.layout;
+ if(!q||stage.key!==node.key||!q.w||!q.h)return;
+ const scale=canvas.clientWidth/q.w,unit=q.unit*scale,top=(q.feet-1.95*q.unit)*scale;
+ if(Math.abs(x-q.heroX*scale)>half+.26*unit||node.y<top||node.y>top+.65*unit+pop.offsetHeight*2.3)return;
+ pop.style.top=(top>165?top:top+.65*unit+pop.offsetHeight*2.3+4)+'px';
+}
+function activeCycleStart(key,now){
+ const state=bonusState();
+ if(state.primed!==key)return now;
+ // Only activeSkill can spend this, after a successful, ingredient-paid hit.
+ // Backdate this one cooldown, never advance the shared clock or idle timers.
+ state.primed='';
+ return now-skillInterval(key)*250;
+}
 function refreshSkillBonusOffer(node){
  const reward=skillBonusReward(node),rarity=reward.rarity,skill=SKILLS[node.key],effect=reward.instant?(node.craft?'Instantly craft up to ':'+')+reward.amount+' '+skill.item+(node.craft?' using available ingredients':' instantly'):'+'+Math.round(rarity.speed*100)+'% '+(node.craft?'crafting':'gathering')+' speed for '+rarity.seconds+' seconds of active work',signature=(reward.instant?'resource:':'speed:')+effect;
- if(node.el.dataset.effect===signature)return;
+ const stage=showStrikeCue(node,reward),timing=stage==='strike'?' · Strike now for a 25% head start on the next cycle':stage==='aim'?' · Wait for Strike to start the next cycle 25% ahead':'';
+ if(node.el.dataset.effect===signature&&node.el.dataset.prompt===stage)return;
+ node.el.dataset.prompt=stage;
  node.el.dataset.effect=signature;node.el.dataset.reward=reward.instant?'resource':'speed';const badge=node.el.querySelector(':scope > span');if(reward.instant)badge.innerHTML=artHTML(RESOURCE_ART[skill.resource])+(node.craft?'≤':'+')+reward.amount;else badge.textContent='+'+Math.round(rarity.speed*100)+'% · '+rarity.seconds+'s';
- node.el.setAttribute('aria-label',rarity.name+' '+BONUS_DEFS[node.key].name+': '+effect+(reward.instant?' · stronger speed bonus already active':node.craft?'':', plus '+node.amount+' '+skill.item));node.el.title=effect+' · tap or drag across';
+ node.el.setAttribute('aria-label',rarity.name+' '+BONUS_DEFS[node.key].name+': '+effect+(reward.instant?' · stronger speed bonus already active':node.craft?'':', plus '+node.amount+' '+skill.item)+timing);node.el.title=effect+' · tap or drag across'+timing;
 }
 function instantlyRefineSkill(key,batches){
  let amount=0;for(let i=0;i<Math.min(5,Math.max(0,Math.floor(batches)));i++){const made=produce(key,true);if(!made)break;amount+=made;}return amount;
@@ -60,9 +98,9 @@ function refreshSkillBuffUI(){
  const rarity=buff.definition,working=game.holdSkill===key&&activeSkillCanAdvance(key);
  host.style.setProperty('--skill-rarity',rarity.color);host.dataset.rarity=rarity.id;
  host.querySelector('b').textContent='+'+Math.round(rarity.speed*100)+'% '+(SKILLS[key].cost||key==='ward'?'crafting':'gathering')+' speed';
- host.querySelector('small').textContent=buff.left.toFixed(1)+'s remaining'+(working?'':' · paused');
+ host.querySelector('small').textContent=buff.left.toFixed(1)+'s'+(bonusState().primed===key?(working?'':' paused')+' · Strike ready':' remaining'+(working?'':' · paused'));
  host.querySelector('i').style.width=Math.min(100,buff.left/rarity.seconds*100)+'%';
- host.setAttribute('aria-label',skillBuffLabel(buff)+(working?'':'. Paused until you work.'));
+ host.setAttribute('aria-label',skillBuffLabel(buff)+(working?'':'. Paused until you work.')+(bonusState().primed===key?' Your next active action starts a cycle 25% ahead.':''));
 }
 function showSkillBuffDetails(){
  const key=game.scene,buffs=skillBuffs(key);if(!buffs.length)return;

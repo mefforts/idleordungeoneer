@@ -1,0 +1,21 @@
+{
+  "preservedTrunkAndRoots": 56,
+  "newClosedParts": 111,
+  "newTriangles": 44792,
+  "permanentFaceTriangles": 3164,
+  "maxBoundsDrift": 0.0,
+  "originalFloorExact": true,
+  "originalSkeletonExact": true,
+  "armatureBones": 16,
+  "originalActions": [
+    "walking_sapling \u2022 attack",
+    "walking_sapling \u2022 idle",
+    "walking_sapling \u2022 travel"
+  ],
+  "untouchedSpecies": 5,
+  "restOfBestiaryMeshes": 717,
+  "mapleLeaves": 26,
+  "endGrain": 6,
+  "toeShields": 8,
+  "fireEyes": 2
+}

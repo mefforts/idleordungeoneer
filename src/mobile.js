@@ -19,7 +19,7 @@ function bindTouchNavigation(button){
  button.addEventListener('pointerup',e=>{
   const p=press;press=null;if(!p||p.pointer!==e.pointerId||p.moved||button.disabled||!button.isConnected)return;
   const r=button.getBoundingClientRect();if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)return;
-  e.preventDefault();touchNavigationClick={x:e.clientX,y:e.clientY,time:performance.now()};button.focus({preventScroll:true});button.click();
+  e.preventDefault();touchNavigationClick={x:e.clientX,y:e.clientY};button.focus({preventScroll:true});button.click();
  });
 }
 function resetArenaTouch(clearTaps=false){
@@ -93,7 +93,17 @@ function installMobileUI(){
  document.addEventListener('pointerdown',e=>{touchNavigationClick=null;if(arenaTouch&&e.target!==canvas&&!e.target.closest('#dashButton'))resetArenaTouch();},true);
  // A compatibility click can be retargeted into a newly opened menu. Consume it
  // before it reaches that menu; new physical presses and keyboard clicks still work.
- document.addEventListener('click',e=>{const previous=touchNavigationClick;if(previous&&e.isTrusted&&e.detail>0&&performance.now()-previous.time<650&&Math.hypot(e.clientX-previous.x,e.clientY-previous.y)<12){touchNavigationClick=null;e.preventDefault();e.stopImmediatePropagation();}},true);
+ // Do not use a time limit. Loading a large panel can take longer than a
+ // tap timeout. A real second tap always begins with another pointerdown.
+ function fromTouchNavigation(e){
+  const prev=touchNavigationClick;
+  return prev&&e.isTrusted&&e.detail>0&&Math.hypot(e.clientX-prev.x,e.clientY-prev.y)<12;
+ }
+ document.addEventListener('mousedown',e=>{if(fromTouchNavigation(e))e.preventDefault();},true);
+ document.addEventListener('click',e=>{
+  if(!fromTouchNavigation(e))return;
+  touchNavigationClick=null;e.preventDefault();e.stopImmediatePropagation();
+ },true);
  navigationIcon('delveNav','nav-delve','Delve');navigationIcon('quickGear','nav-inventory','Inventory');navigationIcon('quickShop','zone-shop','Dungeon Shop');
  navigationIcon('speedToggle','nav-speed');$('speedToggle').querySelector('svg')?.remove();
  for(const id of ['firstWeaponHint','delveNav','quickGear','quickSkills','quickShop','quickCodex','quickSettings','quickPause','speedToggle','dashButton','drawerClose','activeIdleButton'])bindTouchNavigation($(id));

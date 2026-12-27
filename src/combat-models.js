@@ -61,7 +61,7 @@ const D3_KITS={
  ranged_1:['#886447','#b69a65','#513f31','#c3ac78','#65774f','#745238'],ranged_2:['#536c4e','#91a174','#304b3b','#b5a276','#3f5e46','#634b36'],ranged_3:['#49759d','#9abbcf','#283f61','#c6b98b','#385a82','#604a36'],
  magic_1:['#c5bca3','#eee5c9','#897e66','#a89c7f','#c5bca3','#75583c'],magic_2:['#526f9b','#9bb2cf','#2c4367','#b5c2c9','#526f9b','#68513c'],magic_3:['#537f61','#a5c7a3','#2c503d','#d0c393','#537f61','#645039']};
 function d3Shade(c,f){return '#'+c.slice(1).match(/../g).map(x=>Math.max(0,Math.min(255,Math.round(parseInt(x,16)*f))).toString(16).padStart(2,'0')).join('');}
-function d3HeroSpec(d={}){const look=typeof DeepwellAvatar!=='undefined'?DeepwellAvatar.normalizeCustom(d.custom):{...D3_BASE_LOOK,...d.custom};const kit=Object.hasOwn(D3_KITS,d.equippedArmor)?d.equippedArmor:'';return {look,kit,key:JSON.stringify([kit,look])};}
+function d3HeroSpec(d={}){const look=typeof DeepwellAvatar!=='undefined'?DeepwellAvatar.normalizeCustom(d.custom):{...D3_BASE_LOOK,...d.custom};const kit=Object.hasOwn(D3_KITS,d.equippedArmor)?d.equippedArmor:'';const helmet=!!kit&&d.hideDelveHelmet!==true;return {look,kit,helmet,key:JSON.stringify([kit,look,helmet])};}
 function d3Hero(data={}){
  const root=new THREE.Group();d3Shadow(root,58,40);root.scale.setScalar(1.17);const body=d3Body(root),arms=[],legs=[];
  const spec=d3HeroSpec(data),look=spec.look,kit=spec.kit,style=kit.split('_')[0]||'travel',tier=Number(kit.split('_')[1])||0;
@@ -97,14 +97,14 @@ function d3Hero(data={}){
  for(const s of [-1,1]){d3O(head,skin,s*11.1,-1,0,2.5,3.8,2.8);d3O(head,skinShadow,s*11.2,-1,2,1.25,2.1,.9);const eh=[3.5,2.7,4.2,2.8][look.eyes]||3.5;d3Eye(head,s*4.5,.5,8.8,2.85,eh,'#fff4dd',look.eyeColor,s*(look.eyes===1?.24:-.05));d3O(head,hair,s*4.6,4.8,9,3.3,.8,1.1,s*(look.eyes===3?.25:-.08));d3O(head,skinShadow,s*7.3,-3.9,8.4,2.1,.9,.6);}
  d3O(head,skinShadow,0,-3.5,10.1,1.65,1.6,1.5);d3O(head,'#70484a',0,-6.4,9,2.3,.67,.8);
  d3O(head,hair,0,5,-2.2,11.2,6,9.3);
- if(kit){for(const s of [-1,1])d3L(head,hair,s*8.7,1.4,5,2.8,5.3,s*-.12);d3L(head,hairHi,-2.8,4.1,8.7,3.3,3.9,-.53);}
+ if(spec.helmet){for(const s of [-1,1])d3L(head,hair,s*8.7,1.4,5,2.8,5.3,s*-.12);d3L(head,hairHi,-2.8,4.1,8.7,3.3,3.9,-.53);}
  else if(look.hair===4){for(let i=0;i<9;i++){let t=i*2.399;d3O(head,i%3===0?hairHi:hair,Math.cos(t)*7.6,7.3+i%3*1.5,Math.sin(t)*6.8,5,5.4,4.7);}}
  else if(look.hair===2){d3O(head,hair,0,7,-.9,11.3,4.4,10);}
  else if(look.hair===5){d3O(head,hair,0,10,-5.4,6,7,6);d3O(head,trim,0,8.3,-5.2,5.9,1.3,5.9);for(const s of [-1,1])d3L(head,hair,s*7,3,4,4,6,s*.45);}
  else{const sweep=look.hair===1?1:look.hair===3?-1:0;for(let i=0;i<5;i++)d3P(head,'curl',i===1||i===3?hairHi:hair,(i-2)*3.9,7+(i%2)*1.5,4+(i%3),3.7,7.2,4,(i-2)*.18+sweep*.48);d3L(head,hair,-8,1,4,3.5,7,.36);d3L(head,hair,8,1,4,3.5,7,-.36);}
- if(metal){d3P(head,'cap',dark,0,5,-1.6,13,11,12);d3P(head,'cap',mid,0,6,-2,12.4,11.2,11.7);d3P(head,'bevel',light,0,4,-2,12.8,2.8,11.9);for(const s of [-1,1]){d3P(head,'plate',mid,s*10,-2,3,4.2,8.4,5,s*.13);d3P(head,'plate',trim,s*10.3,-2,7.2,2.8,5.6,1,s*.13);}d3P(head,'gem',trim,0,9,10.3,2.9,4,1.8);if(tier>=2){d3P(head,'curl',clothAccent,0,13,-5,5.2,12,4.3,-.18);d3P(head,'curl',light,0,11,-6,2.1,10,3,-.2);}if(tier===3){for(const s of [-1,1])d3P(head,'plate',light,s*12,8,-2,3.5,7,5,s*-.5);}}
- else if(ranger){d3P(head,'cap',dark,0,6,-2,13,10,11);d3P(head,'bevel',mid,0,5,-1,15,2.8,12.2,-.13);d3P(head,'plate',light,0,7,9,6.5,2,2,-.13);d3P(head,'curl',tier===3?'#b5dcdf':'#d2c592',10,12,-3,4.2,12,3,-.56);d3P(head,'gem',trim,10,6,4,2.8,3.3,2);}
- else if(mage){d3P(head,'bevel',dark,0,8,-1,17,3.5,14,.10);d3P(head,'bevel',trim,0,9.4,-1,15.4,1.6,13,.10);d3P(head,'curl',mid,0,17,-3,11,13,10,.14);d3P(head,'bevel',dark,0,10,-1,12,2.5,11,.1);d3P(head,'gem',tier===3?'#d7eebc':'#d8caae',0,11,10.4,3.3,4.5,2,0,tier>1);}
+ if(spec.helmet&&metal){d3P(head,'cap',dark,0,5,-1.6,13,11,12);d3P(head,'cap',mid,0,6,-2,12.4,11.2,11.7);d3P(head,'bevel',light,0,4,-2,12.8,2.8,11.9);for(const s of [-1,1]){d3P(head,'plate',mid,s*10,-2,3,4.2,8.4,5,s*.13);d3P(head,'plate',trim,s*10.3,-2,7.2,2.8,5.6,1,s*.13);}d3P(head,'gem',trim,0,9,10.3,2.9,4,1.8);if(tier>=2){d3P(head,'curl',clothAccent,0,13,-5,5.2,12,4.3,-.18);d3P(head,'curl',light,0,11,-6,2.1,10,3,-.2);}if(tier===3){for(const s of [-1,1])d3P(head,'plate',light,s*12,8,-2,3.5,7,5,s*-.5);}}
+ else if(spec.helmet&&ranger){d3P(head,'cap',dark,0,6,-2,13,10,11);d3P(head,'bevel',mid,0,5,-1,15,2.8,12.2,-.13);d3P(head,'plate',light,0,7,9,6.5,2,2,-.13);d3P(head,'curl',tier===3?'#b5dcdf':'#d2c592',10,12,-3,4.2,12,3,-.56);d3P(head,'gem',trim,10,6,4,2.8,3.3,2);}
+ else if(spec.helmet&&mage){d3P(head,'bevel',dark,0,8,-1,17,3.5,14,.10);d3P(head,'bevel',trim,0,9.4,-1,15.4,1.6,13,.10);d3P(head,'curl',mid,0,17,-3,11,13,10,.14);d3P(head,'bevel',dark,0,10,-1,12,2.5,11,.1);d3P(head,'gem',tier===3?'#d7eebc':'#d8caae',0,11,10.4,3.3,4.5,2,0,tier>1);}
  const weapons=d3Body(arms[1]);weapons.position.set(0,-23,0);const offhand=d3Body(arms[0]);offhand.position.set(0,-18,4);
  root.userData={body,head,legs,arms,weapons,offhand,weapon:'',cloak,lookKey:spec.key,kit};return root;
 }

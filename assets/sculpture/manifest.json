@@ -1,9 +1,9 @@
 {
   "hero": {
-    "sourceSha256": "bbfd7dae14ed87487e8868977386e19a587f73e2ef4210a86819846653d74bb3",
-    "sha256": "a57385fbbe36f09a390744ce8fa7240cdda4ea3f220968e8f6fe3ccc0e13c30e",
-    "bytes": 7603724,
-    "glbBytes": 22027584,
+    "sourceSha256": "68fb03ed5ecf6fb4ebe1ce3588bee7ae54880b247cc7a29bae5e5989a80e14dc",
+    "sha256": "b468e7ad6a1a4126eb2f0531972f8395897427793909458b47b067abee415723",
+    "bytes": 7721916,
+    "glbBytes": 22271040,
     "images": 33,
     "clips": [
       "Armory \u2022 bow advance",
@@ -28,7 +28,7 @@
       "Idle \u2022 drawn weapon",
       "Run \u2022 forward"
     ],
-    "triangles": 408597,
+    "triangles": 416058,
     "precision": {
       "fixedGrid": {
         "POSITION": 16384,
@@ -36,7 +36,7 @@
         "TANGENT": 2048,
         "TEXCOORD": 8192
       },
-      "scalarCount": 1783032,
+      "scalarCount": 1811792,
       "maxError": {
         "POSITION": 3.0517578125e-05,
         "NORMAL": 0.000244140625,
@@ -44,7 +44,7 @@
         "TEXCOORD": 6.103515625e-05
       }
     },
-    "restoredSha256": "8efdf9e89bedba29dcb6840d3641cec750af0227bc78758b788e12af584de394",
+    "restoredSha256": "3e21fa3fcf7c5116e8a09dc00877fbbd2f4985e143791522c828cad90e6d7c6c",
     "streamPacking": "BGL3",
     "sharedImageCount": 6
   },
@@ -107,10 +107,10 @@
     "sharedImageCount": 8
   },
   "forest": {
-    "sourceSha256": "2714a759df367511ee0f4925a9afdc29e48290e490780adc94f0ec23065f428a",
-    "sha256": "eacc0f40165b57892f2e410917043812db534aa69e745aa92776793fca75a407",
-    "bytes": 1347676,
-    "glbBytes": 5833188,
+    "sourceSha256": "a3d95855468f3c78a8bc17d73b4f7b0b84d26c07351095ec8b732d835b764402",
+    "sha256": "4840746e6644690545f7efe9a850086ccb0a87aab3bff0ffaa38f12b95607a5c",
+    "bytes": 1436484,
+    "glbBytes": 5853392,
     "images": 8,
     "clips": [
       "mossling \u2022 attack",
@@ -132,7 +132,7 @@
       "root_crawler \u2022 idle",
       "root_crawler \u2022 travel"
     ],
-    "triangles": 102684,
+    "triangles": 101533,
     "precision": {
       "fixedGrid": {
         "POSITION": 16384,
@@ -140,7 +140,7 @@
         "TANGENT": 2048,
         "TEXCOORD": 8192
       },
-      "scalarCount": 512616,
+      "scalarCount": 505112,
       "maxError": {
         "POSITION": 3.0517578125e-05,
         "NORMAL": 0.000244140625,
@@ -148,18 +148,18 @@
         "TEXCOORD": 6.103515625e-05
       }
     },
-    "restoredSha256": "745d339d19ff9bbf008c81904eeb35187bfaacf6db06f257e5a38adcf2ac2e08",
+    "restoredSha256": "674e8870017357ec6d636d2ec8a078b47a8ff6900b86d676321728ab2d971d21",
     "streamPacking": "BGL3",
     "sharedImageCount": 8
   },
   "grove": {
-    "sourceSha256": "7ce1c98de0024e2cc41c068398c2c849f40c7da579e243d16f8454263594a55f",
-    "sha256": "0548261442e8f5a3251b2485d039162603ed8cd8eee1e252f8285cfdb19b1eb3",
-    "bytes": 3460712,
-    "glbBytes": 9911924,
-    "images": 12,
+    "sourceSha256": "63e450230d3d2f549302f4b6c35dffa054d4ad3d8fa3036c099365f3d10a6a25",
+    "sha256": "9ce6080e3d761fe21637663207ea0164e0bdd5ea38b0d30076c46f03273f1137",
+    "bytes": 3360663,
+    "glbBytes": 9687036,
+    "images": 10,
     "clips": [],
-    "triangles": 204850,
+    "triangles": 202040,
     "precision": {
       "fixedGrid": {
         "POSITION": 16384,
@@ -167,7 +167,7 @@
         "TANGENT": 2048,
         "TEXCOORD": 8192
       },
-      "scalarCount": 1466880,
+      "scalarCount": 1386704,
       "maxError": {
         "POSITION": 3.0517578125e-05,
         "NORMAL": 0.000244140625,
@@ -175,7 +175,7 @@
         "TEXCOORD": 6.103515625e-05
       }
     },
-    "restoredSha256": "bd4c81fd14db43b9c8920991fcc6a953594c63ed11f67b1ecded2cb0b8c84cc1",
+    "restoredSha256": "5955cc711c9c3584b6784b68c0efd2e5950447986ed0afb7b00c17f28668b52e",
     "streamPacking": "BGL3",
     "sharedImageCount": 10
   },
@@ -223,13 +223,13 @@
     "sharedImageCount": 10
   },
   "understory": {
-    "sourceSha256": "4142c47aa6106d5ff9a0dc316532950b3b1cc27bab09769112960f63612336fc",
-    "sha256": "05ee572a0bae9158aa69f3b52648dd9ad690b50c5fae5275529409b90b1d8287",
-    "bytes": 411960,
-    "glbBytes": 506096,
+    "sourceSha256": "84cdee723b831278160a1a2dc8b4f5b023505fe0ab0f94e8d8f19c49803ac0ed",
+    "sha256": "98f5530f5ac69e315260f54844113847673631de6ab7da74eb910814cdf78200",
+    "bytes": 410451,
+    "glbBytes": 508576,
     "images": 10,
     "clips": [],
-    "triangles": 3882,
+    "triangles": 3852,
     "precision": {
       "fixedGrid": {
         "POSITION": 16384,
@@ -237,7 +237,7 @@
         "TANGENT": 2048,
         "TEXCOORD": 8192
       },
-      "scalarCount": 24856,
+      "scalarCount": 24568,
       "maxError": {
         "POSITION": 3.0517578125e-05,
         "NORMAL": 0.000244140625,
@@ -245,14 +245,14 @@
         "TEXCOORD": 6.103515625e-05
       }
     },
-    "restoredSha256": "6daaa08d30528dd8ba17e4d908189e7c5321779a3da74484f2549c474981c630",
+    "restoredSha256": "de770dc5afcdf03191a5c6ab768a167e594fac66109d656490ba1b633631afe5",
     "streamPacking": "BGL2"
   },
   "heroCombat": {
-    "sourceSha256": "75953de87777bccbd1d27beebb558c733a03bba5817c1d5cdddcbb222865a6ce",
-    "sha256": "d80010154a8b41d8ceb5eb467f950bf92fe52781f5ebec7b244c2ec2a49eb7e1",
-    "bytes": 3085439,
-    "glbBytes": 8231404,
+    "sourceSha256": "169cbefdf2e7395a663946883c2b5081bf43ab5c0777877069210a9b3f5034d0",
+    "sha256": "5a5fbf214a51cca4141a1b8a9b8a113d15b0393d17603cd771de33c63e4f6f6b",
+    "bytes": 3104213,
+    "glbBytes": 8236936,
     "images": 33,
     "clips": [
       "Armory \u2022 bow advance",
@@ -277,7 +277,7 @@
       "Idle \u2022 drawn weapon",
       "Run \u2022 forward"
     ],
-    "triangles": 77285,
+    "triangles": 77303,
     "precision": {
       "fixedGrid": {
         "POSITION": 16384,
@@ -285,7 +285,7 @@
         "TANGENT": 2048,
         "TEXCOORD": 8192
       },
-      "scalarCount": 391056,
+      "scalarCount": 391008,
       "maxError": {
         "POSITION": 3.0517578125e-05,
         "NORMAL": 0.000244140625,
@@ -293,7 +293,7 @@
         "TEXCOORD": 6.103515625e-05
       }
     },
-    "restoredSha256": "63b261a3e64ef9aa4bb505e952ac7617bc0d5052de2788127bac366bb7c1f719",
+    "restoredSha256": "4391b19626185f4141d356d129f412129bba4f25e179677fed19dc03a83e72d2",
     "streamPacking": "BGL3",
     "sharedImageCount": 6
   },

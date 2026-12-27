@@ -137,10 +137,10 @@ function renderEquipmentTab(){
 function intro(){
  game.status='ready';
  const away=offlineEarned?.resources?.length?'<details class="offline-summary"><summary>'+uiIcon('bag')+'While away</summary><div class="intro-yields">'+offlineEarned.resources.map(v=>'<span>+'+format(v.quantity)+' '+escapeNotice(v.name)+'</span>').join('')+'</div></details>':'';
- const floor='Zone '+(zoneNumber()+1)+' · Floor '+zoneStage()+'/'+zoneFloorCount();
+ const floor='Zone '+(zoneNumber()+1)+' · Floor '+zoneStage()+'/'+zoneFloorCount(),resume=autoWaveLabel();
  showOverlay('<h2 class="intro-name"><span>Idle or Dungeoneer</span></h2>'+
   '<div class="intro-actions">'+away+'<div class="grove-start-choices">'+
-   '<button type="button" class="grove-start" id="introDelve" aria-label="Delve: begin floor '+data.floor+'"><span class="grove-icon">'+artHTML('nav-delve')+'</span><strong>Delve</strong><small>'+floor+'</small></button>'+
+   '<button type="button" class="grove-start" id="introDelve" aria-label="Delve · '+(resume?resume+' · '+floor:'begin floor '+data.floor)+'"><span class="grove-icon">'+artHTML('nav-delve')+'</span><strong>Delve</strong><small>'+(resume||floor)+'</small></button>'+
    '<button type="button" class="grove-start" id="introSkills" aria-label="Skills: gather and craft"><span class="grove-icon">'+artHTML('skills-menu')+'</span><strong>Skills</strong><small>Gather &amp; craft</small></button>'+
   '</div><div class="intro-options">'+
    '<button type="button" id="introCustomize" aria-label="Customize appearance">'+artHTML('settings-menu')+'<span>Appearance</span></button>'+
@@ -149,7 +149,7 @@ function intro(){
  $('introDelve').onclick=()=>beginFromIntro('delve');$('introSkills').onclick=()=>beginFromIntro('skills');$('introCustomize').onclick=()=>creator.open();$('introCodex').onclick=()=>showCodex();
 }
 function beginFromIntro(mode='delve'){
- const first=!data.onboardingDone;data.tutorialSeen=true;data.onboardingDone=true;save();startFloor();
+ const first=!data.onboardingDone;data.tutorialSeen=true;data.onboardingDone=true;save();resumeAutoWave();
  if(mode==='skills'){game.manualPaused=true;game.menuPaused=true;setScene(data.lastSkill&&SKILLS[data.lastSkill]?data.lastSkill:'mine',false);updatePauseHud();}
  else if(first)toast('Move to dodge',navigator.maxTouchPoints?'Double tap while moving to dash':'Press Space to dash');
 }
@@ -192,10 +192,11 @@ function showMasteryDecision(kind){
 }
 
 function showDeathAgain(){
- showOverlay('<div class="floor-result"><div class="overlay-sigil"></div><h2>Defeated</h2><p>Equipment, loot and training kept.</p><button type="button" class="primary-cta" id="repeatFloor">Retry Floor '+zoneStage()+uiIcon('arrow')+'</button><button type="button" class="secondary-cta" id="deathSkills">'+uiIcon('craft')+'Go skilling</button></div>');$('repeatFloor').onclick=startFloor;$('deathSkills').onclick=skillAfterDefeat;$('overlayCard').querySelectorAll('button').forEach(bindTouchNavigation);
+ const resume=autoWaveLabel();
+ showOverlay('<div class="floor-result"><div class="overlay-sigil"></div><h2>Defeated</h2><p>Equipment, loot and training kept.</p>'+(resume?'<button type="button" class="primary-cta" id="resumeDefeat">'+resume+uiIcon('arrow')+'</button>':'')+'<button type="button" class="'+(resume?'secondary':'primary')+'-cta" id="repeatFloor">Retry Floor '+zoneStage()+uiIcon('arrow')+'</button><button type="button" class="secondary-cta" id="deathSkills">'+uiIcon('craft')+'Go skilling</button></div>');if(resume)$('resumeDefeat').onclick=resumeAutoWave;$('repeatFloor').onclick=startFloor;$('deathSkills').onclick=skillAfterDefeat;$('overlayCard').querySelectorAll('button').forEach(bindTouchNavigation);
 }
 function die(){
- const auto=game.autoBattleDriving&&data.autoBattle===true,phase=autoBattleRetryPhase();game.status='dead';clearEncounterState();syncZone();save();if(auto){scheduleAutoInterlude('retry',phase);refreshUI();return;}clearAutoBattleLesson();showDeathAgain();$('repeatFloor').id='retryFloor';refreshUI();
+ const auto=game.autoBattleDriving&&data.autoBattle===true,phase=autoBattleRetryPhase();game.status='dead';clearEncounterState();syncZone();save();if(auto){scheduleAutoInterlude('retry',phase);refreshUI();return;}clearAutoBattleLesson();showDeathAgain();$('repeatFloor').id='retryFloor';offerAutoDefeatRetry();refreshUI();
 }
 function showClearAgain(){
  const floor=game.lastClearedFloor??Math.max(1,data.floor-1),zone=zoneForFloor(floor),stage=floorStage(floor);
@@ -219,7 +220,7 @@ function polishNotice(title,description=''){
 }
 function rememberNotice(title,description=''){
  ({title,description}=polishNotice(title,description));if(!title)return;const now=Date.now(),history=data.noticeHistory||(data.noticeHistory=[]),last=history.at(-1);if(last&&last.title===title&&last.description===description&&now-last.time<1500)return;
- history.push({title:title.slice(0,160),description:description.slice(0,350),time:now});if(history.length>40)history.shift();const stack=$('toastStack');if(!stack)return;const item=document.createElement('div');item.className='toast';item.dataset.notice=String(++noticeSequence);item.innerHTML='<strong>'+escapeNotice(title)+'</strong>'+(description?'<small>'+escapeNotice(description)+'</small>':'');
+ history.push({title:title.slice(0,160),description:description.slice(0,350),time:now});if(history.length>40)history.shift();const stack=$('toastStack');if(!stack)return;const item=document.createElement('div');item.className='toast';if(title==='Move to dodge')item.dataset.sceneTip='combat';item.dataset.notice=String(++noticeSequence);item.innerHTML='<strong>'+escapeNotice(title)+'</strong>'+(description?'<small>'+escapeNotice(description)+'</small>':'');
  if(/IDLE UNLOCKED|SECOND IDLE SLOT|Idle unlocked/.test(title)){const action=document.createElement('button');action.className='idle-toast-action';action.textContent='Select idle task '+String.fromCharCode(8250);action.onclick=()=>{openIdleHub();item.remove();};item.append(action);}
  while(stack.children.length>=2)stack.firstElementChild.remove();stack.append(item);$('noticeHistoryButton')?.classList.remove('hidden');setTimeout(()=>item.remove(),/unlocked/i.test(title)?8000:5000);
 }
@@ -233,7 +234,7 @@ function refreshCompact(){
  $('quickDamage').textContent=Math.round(weaponDps(data.weaponType,{run:true}));$('quickGold').textContent=uiCompact(data.gold);$('quickGold').parentElement.title=format(data.gold)+' gold';
  $('hpFill').parentElement.setAttribute('aria-valuenow',Math.ceil(game.player.hp));$('hpFill').parentElement.setAttribute('aria-valuemin','0');$('hpFill').parentElement.setAttribute('aria-valuemax',game.player.maxHp);$('xpFill').parentElement.title='Dungeoneering '+dungeonProgress().level+' · next point: '+dungeoneeringJourney().nextLabel;
  $('activeSkillName').textContent=sk.name;$('activeSkillLevel').textContent=disc.name+' · '+level.lvl;
- const stockHtml=(sk.cost?Object.entries(skillCost(key)).filter(([,n])=>n>0).map(([k,n])=>'<button type="button" class="activity-stock '+((data[k]||0)>=n?'':'is-short')+'" data-activity-source="'+k+'" aria-label="'+RESOURCE_LABEL[k]+': '+format(data[k]||0)+' / '+n+'" data-hint="'+RESOURCE_LABEL[k]+' · '+format(data[k]||0)+' / '+n+'">'+artHTML(RESOURCE_ART[k])+'<span>'+uiCompact(data[k])+'<i>/'+n+'</i></span></button>').join('')+'<span class="stock-arrow">'+uiIcon('arrow')+'</span>':'')+'<span class="activity-stock stock-output" aria-label="'+format(data[sk.resource]||0)+' '+RESOURCE_LABEL[sk.resource]+'" data-hint="'+RESOURCE_LABEL[sk.resource]+' · '+format(data[sk.resource]||0)+'">'+artHTML(RESOURCE_ART[sk.resource])+'<b>'+uiCompact(data[sk.resource])+'</b></span>'+(sk.goldGain?'<span class="activity-stock stock-gold" aria-label="'+workGoldLabel(key)+' Gold per search">'+artHTML('coins')+'<b>'+uiCompact(data.gold)+'</b><small>+'+workGoldLabel(key)+'</small></span>':'');
+ const stockHtml=(sk.cost?Object.entries(skillCost(key)).filter(([,n])=>n>0).map(([k,n])=>'<button type="button" class="activity-stock '+((data[k]||0)>=n?'':'is-short')+'" data-activity-source="'+k+'" aria-label="'+RESOURCE_LABEL[k]+': '+format(data[k]||0)+' / '+n+'" data-hint="'+RESOURCE_LABEL[k]+' · '+format(data[k]||0)+' / '+n+'">'+artHTML(RESOURCE_ART[k])+'<span>'+uiCompact(data[k])+'<i>/'+n+'</i></span></button>').join('')+'<span class="stock-arrow">'+uiIcon('arrow')+'</span>':'')+'<span class="activity-stock stock-output" data-material="'+escapeHTML(RESOURCE_LABEL[sk.resource])+'" aria-label="'+format(data[sk.resource]||0)+' '+RESOURCE_LABEL[sk.resource]+'" data-hint="'+RESOURCE_LABEL[sk.resource]+' · '+format(data[sk.resource]||0)+'">'+artHTML(RESOURCE_ART[sk.resource])+'<b>'+uiCompact(data[sk.resource])+'</b></span>'+(sk.goldGain?'<span class="activity-stock stock-gold" aria-label="'+workGoldLabel(key)+' Gold per search">'+artHTML('coins')+'<b>'+uiCompact(data.gold)+'</b><small>+'+workGoldLabel(key)+'</small></span>':'');
  if($('activeStock').dataset.signature!==stockHtml){$('activeStock').innerHTML=stockHtml;$('activeStock').dataset.signature=stockHtml;}
  $('skillHoldText').textContent=locked?'Locked':missing.length?'Need materials':game.holdSkill===key?'Working':'Hold';$('skillHold').disabled=locked||!!missing.length;$('skillHold').setAttribute('aria-label',locked?skillLockReason(key):missing.length?'Missing '+missing.map(([k])=>RESOURCE_LABEL[k]).join(', '):'Hold to '+sk.verb.toLowerCase()+'. Space also works.');$('skillHold').dataset.hint=locked?skillLockReason(key):'Hold to '+sk.verb.toLowerCase()+' · Space';
  const last=game.lastActiveAt?.[key],interval=skillInterval(key)*1000,pct=last===undefined?0:clamp((game.activeClockMs-last)/interval*100,0,100);$('activeProgress').style.width=(game.holdSkill===key?pct:0)+'%';$('skillHold').classList.toggle('is-holding',game.holdSkill===key);
@@ -262,7 +263,7 @@ function refreshPresentationUI(){
  const nudge=$('skillsNudge');if(nudge){nudge.querySelector('strong').textContent='Forge a weapon';nudge.querySelector('p').textContent='';$('skillsNudgeOpen').textContent='Skills '+String.fromCharCode(8250);}
  const idleNudge=$('idleUnlockNudge');if(idleNudge){idleNudge.querySelector('strong').textContent='Idle unlocked';idleNudge.querySelector('p').textContent='';$('idleNudgeOpen').textContent='Select idle task '+String.fromCharCode(8250);}
  $('hudWeapon').title=weaponDps(data.weaponType,{run:true}).toFixed(1)+' DPS';$('hudWeapon').dataset.hint='Equipment · '+weaponDps(data.weaponType,{run:true}).toFixed(1)+' DPS';
- if(combat){const phase=game.phase,html=phase>=0&&phase<6?Array.from({length:6},(_,i)=>'<i class="'+(i<phase?'complete':i===phase?'current':'')+'">'+uiIcon(i%2?'shield':'sword')+'</i>').join('')+(phase%2===0?'<span>'+game.phaseKills+' / '+game.phaseTarget+'</span>':''):'';if($('phaseBadge').innerHTML!==html)$('phaseBadge').innerHTML=html;$('phaseBadge').setAttribute('aria-label',phase>=0&&phase<6?'Encounter '+(phase+1)+' of 6'+(phase%2===0?' · '+game.phaseKills+' of '+game.phaseTarget+' defeated':''):'Ready');}
+ if(combat){const phase=game.phase,html=phase>=0&&phase<6?'<b>Wave '+(phase+1)+'</b>'+Array.from({length:6},(_,i)=>'<i class="'+(i<phase?'complete':i===phase?'current':'')+'">'+uiIcon(i%2?'shield':'sword')+'</i>').join('')+(phase%2===0?'<span>'+game.phaseKills+' / '+game.phaseTarget+'</span>':''):'';if($('phaseBadge').innerHTML!==html)$('phaseBadge').innerHTML=html;$('phaseBadge').setAttribute('aria-label',phase>=0&&phase<6?'Encounter '+(phase+1)+' of 6'+(phase%2===0?' · '+game.phaseKills+' of '+game.phaseTarget+' defeated':''):'Ready');}
  const idleBar=$('activeIdleButton');if(idleBar&&sk){const active=data.idleJobs.includes(game.scene),html=uiIcon(active?'stop':'idle')+'<span>Idle</span>';if(idleBar.innerHTML!==html)idleBar.innerHTML=html;idleBar.dataset.hint=active?'Stop idling':'Idle '+sk.name;}
  refreshWorkNavigation();refreshProgressionHud();refreshProgressionGuide();
 }

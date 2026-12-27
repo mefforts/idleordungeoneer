@@ -1,0 +1,21 @@
+{
+  "repaintedOriginalMeshes": 34,
+  "newClosedParts": 106,
+  "newTriangles": 33016,
+  "permanentFaceTriangles": 2464,
+  "maxBoundsDrift": 0.0,
+  "originalFloorExact": true,
+  "originalSkeletonExact": true,
+  "armatureBones": 24,
+  "originalActions": [
+    "moss_beetle \u2022 attack",
+    "moss_beetle \u2022 idle",
+    "moss_beetle \u2022 travel"
+  ],
+  "untouchedSpecies": 5,
+  "restOfBestiaryMeshes": 751,
+  "fernBlades": 42,
+  "amberFreckles": 18,
+  "eyepieces": 2,
+  "antennae": 2
+}

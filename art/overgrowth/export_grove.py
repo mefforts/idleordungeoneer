@@ -25,6 +25,10 @@ else:
 budget={'ancient_oak':32000,'twisted_oak':30000,'weathered_shrine':11000,'standing_stone':7500,'moss_boulder':8000,'hollow_stump':9000,'fallen_log':10000,'rooted_menhir':9000,'woodland_ferns':8500,'toadstool_colony':10000,'root_tangle':7500,'moss_plinth':9000}
 for root,parts in modules:
     name=root['landmark'];canopy=[p for p in parts if 'densely sculpted leaf canopy' in p.name];other=[p for p in parts if p not in canopy]
+    if name=='woodland_ferns' and root.get('moon_bracken'):
+        from bracken_lod import prepare_bracken
+        prepare_bracken(root,parts)
+        continue
     for label,meshparts in [('contours',other),('canopy',canopy)]:
         if not meshparts:continue
         # Allocate a share of the existing gate budget to its chased
@@ -57,7 +61,7 @@ for root,parts in modules:
         # Preserve canopy density and the folded blade silhouette. Rebuild
         # each 10-triangle native leaf as 6 triangles, retaining its shaped
         # boundary, raised center, UV and individual pigment. No billboard.
-        if label=='canopy':
+        if label=='canopy' and not ob.get('spray_groups'):
             old=ob.data;verts=[];faces=[];colors=[];uv=[]
             pigment=old.color_attributes['Pigment'];uvs=old.uv_layers.active
             uvby=[(0,0)]*len(old.vertices)
@@ -79,7 +83,10 @@ for root,parts in modules:
         # every sculpted canopy layer represented, using a deterministic
         # spatially interleaved leaf sample rather than any flat billboard.
         lo=ob.copy();lo.data=ob.data.copy();ob.users_collection[0].objects.link(lo);lo.name=ob.name+' • distance';lo['sculpture_lod']='far'
-        if label=='canopy':
+        if label=='canopy' and ob.get('spray_groups'):
+            from crown_lod import lower_crown
+            lo.data=lower_crown(ob.data,ob['spray_groups'],name)
+        elif label=='canopy':
             me=ob.data;verts=[];faces=[];colors=[];uv=[]
             pigment=me.color_attributes['Pigment'];uvs=me.uv_layers.active
             uvby=[(0,0)]*len(me.vertices)

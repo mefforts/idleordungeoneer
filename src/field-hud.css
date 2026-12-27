@@ -1,0 +1,148 @@
+/* A common horizon for the field and the workshop. The deep fade ends
+   above the fighting area. Meters stay readable in front of fire or snow. */
+#stageWrap:before{
+ content:"";position:fixed;inset:0 0 auto;pointer-events:none;
+ height:calc(134px + env(safe-area-inset-top,0px));
+ background:linear-gradient(180deg,#06101ef5,#071323b3 36%,#09122164 65%,transparent);
+ z-index:3
+}
+#stageWrap .hud-center{
+ --rule:clamp(22px,8vw,62px);
+ gap:2px;pointer-events:none;top:calc(13px + env(safe-area-inset-top,0px))
+}
+#stageWrap .hud-center .hud-brand{
+ display:flex;align-items:center;justify-content:center;
+ font:600 clamp(18px,1.8vw,23px)/1.12 Georgia,serif!important;letter-spacing:.02em!important;
+ color:#fff1d0;text-shadow:0 2px 2px #0a0a15,0 1px 6px #070a17
+}
+#stageWrap .hud-brand:before,#stageWrap .hud-brand:after{
+ content:"";display:inline-block;height:7px;width:var(--rule);flex-shrink:0;margin:0 9px;
+ background:radial-gradient(closest-side,#ffedc0,#dca44e 82%,transparent) right center/6px 6px no-repeat,
+ linear-gradient(to right,transparent,#deb064) left center/calc(100% - 4px) 1px no-repeat
+}
+#stageWrap .hud-brand:after{transform:rotate(180deg)}
+#stageWrap .hud-location{font:600 11px/1.32 system-ui;letter-spacing:.035em;color:#f4dfbb}
+#stageWrap #phaseBadge{
+ margin-top:0;gap:4px;font:600 10px/1 system-ui;letter-spacing:.015em
+}
+#stageWrap #phaseBadge>b{color:#f7d69a;margin-right:4px;font:inherit}
+#stageWrap #phaseBadge i{color:#b4b8c4;opacity:.75}
+#stageWrap #phaseBadge i.current{color:#ffdc94;opacity:1;filter:drop-shadow(0 0 3px #f69019ad)}
+#stageWrap #phaseBadge i.complete{color:#82e3ca;opacity:1}
+#stageWrap #phaseBadge>span{font:600 10px/1 system-ui;color:#fff1da;font-variant-numeric:tabular-nums}
+#stageWrap .hud-resources{align-items:center;gap:6px}
+#stageWrap .hud-resources .hud-chip,#stageWrap #zoneCurrencyHud{
+ font-variant-numeric:tabular-nums;min-height:42px;justify-content:center;box-sizing:border-box;
+ padding:0 3px;color:#fff0cd;text-shadow:0 1px 2px #020409,0 0 5px #08111e
+}
+#stageWrap .hud-resources button.hud-chip,#stageWrap #zoneCurrencyHud{min-width:43px}
+#stageWrap .meter-label{color:#fff2d5;font-size:11px;font-variant-numeric:tabular-nums}
+#stageWrap .hp-track,#stageWrap .xp-track{
+ border-radius:2px;box-shadow:0 1px 3px #040810e0,0 0 0 1px #101222;
+ border-color:#cfaf78
+}
+#stageWrap .xp-track{height:5px;border-color:#8f8268}
+#stageWrap .hp-track{height:9px}
+#stageWrap .notice-column .idle-unlock-warning,
+#stageWrap .notice-column .toast,#stageWrap #firstWeaponHint{
+ color:#fff0ce;text-shadow:0 1px 1px #07111e,0 0 3px #07111e;
+ background:linear-gradient(95deg,#0b1726dd,#0b142645 87%,transparent)!important;
+ border-radius:0
+}
+#stageWrap #firstWeaponHint{min-height:40px;font-size:11px;padding:4px 5px 4px 6px;margin-top:4px}
+#stageWrap #firstWeaponHint span{color:#ffe0a6}
+#stageWrap:not([data-scene="combat"]) .toast[data-scene-tip="combat"]{display:none}
+#stageWrap .notice-column .idle-unlock-warning{font-size:10px}
+@media(max-width:760px){
+ #stageWrap:before{
+  height:calc(152px + env(safe-area-inset-top,0px));
+  /* Leave the path beneath the wave track open to the acorn lamp. */
+  mask-image:radial-gradient(ellipse 21% 43px at 50% calc(101px + env(safe-area-inset-top,0px)),transparent 22%,#000 100%)
+ }
+ #stageWrap[data-scene="combat"] #idleWarning{width:fit-content;max-width:min(156px,35vw);text-wrap:balance}
+ #stageWrap[data-scene="combat"] #firstWeaponHint{max-width:min(143px,35vw);text-wrap:balance}
+ #stageWrap #firstWeaponHint span{white-space:nowrap}
+ #stageWrap .hud-center{top:calc(10px + env(safe-area-inset-top,0px))}
+ #stageWrap .hud-brand{max-width:100%}
+ #stageWrap .hud-resources{gap:1px;top:calc(63px + env(safe-area-inset-top,0px));right:8px}
+ #stageWrap .top-float{top:calc(69px + env(safe-area-inset-top,0px))}
+ #stageWrap .hud-resources .hud-chip{padding:0 2px;font-size:11px}
+ #stageWrap .notice-column{top:calc(113px + env(safe-area-inset-top,0px))}
+ #stageWrap #resourceHud{top:calc(106px + env(safe-area-inset-top,0px));right:10px}
+}
+@media(max-width:365px){
+ #stageWrap .hud-resources .hud-chip{font-size:10px;padding:0;gap:2px}
+ #stageWrap .meter-label{font-size:10px}
+ #stageWrap .hud-resources .hud-chip img{width:18px;height:18px}
+ #stageWrap .top-float .meters{width:109px}
+ #stageWrap .notice-column .idle-unlock-warning{font-size:9px}
+ #stageWrap #firstWeaponHint{font-size:10px}
+ #stageWrap #firstWeaponHint span{white-space:nowrap}
+}
+@media(max-height:857px){
+ #stageWrap[data-hud-side="left"] #noticeColumn{left:calc(67px + env(safe-area-inset-left,0px))}
+}
+@media(max-height:760px){
+ #stageWrap[data-hud-side="right"] #resourceHud{right:calc(64px + env(safe-area-inset-right,0px))}
+ #stageWrap #noticeColumn{max-width:min(216px,calc(100vw - 168px))}
+ #stageWrap #resourceHud{gap:4px;flex-wrap:wrap;justify-content:flex-end;max-width:calc(100vw - 230px)}
+}
+@media(orientation:landscape) and (max-height:600px){
+ #stageWrap:before{height:106px}
+ #stageWrap .hud-center{top:calc(8px + env(safe-area-inset-top,0px));gap:1px;--rule:16px}
+ #stageWrap .hud-brand:before,#stageWrap .hud-brand:after{margin:0 6px}
+ #stageWrap .top-float{top:calc(12px + env(safe-area-inset-top,0px));left:12px}
+ #stageWrap .hud-resources{top:calc(8px + env(safe-area-inset-top,0px));right:10px}
+ #stageWrap #resourceHud{top:calc(54px + env(safe-area-inset-top,0px))}
+ #stageWrap #noticeColumn{top:calc(60px + env(safe-area-inset-top,0px));width:193px}
+ #stageWrap[data-hud-side="left"] .top-float{left:calc(63px + env(safe-area-inset-left,0px))}
+ #stageWrap[data-hud-side="right"] .hud-resources{right:calc(64px + env(safe-area-inset-right,0px))}
+ #stageWrap .hud-actions.icon-rail{gap:12px}
+}
+@media(orientation:landscape) and (max-width:690px) and (max-height:600px){
+ #stageWrap .hud-center{width:145px;max-width:145px;min-width:0}
+ #stageWrap .hud-center .hud-brand{font-size:14px!important;white-space:normal;text-align:center}
+ #stageWrap .hud-brand:before,#stageWrap .hud-brand:after{display:none}
+ #stageWrap #phaseBadge{gap:2px}
+ #stageWrap .hud-resources{gap:1px}
+ #stageWrap .hud-resources .hud-chip{padding:0;gap:2px;font-size:10px}
+ #stageWrap .hud-resources .hud-chip img{width:18px;height:18px}
+ #stageWrap .top-float .meters{width:110px}
+ #stageWrap[data-hud-side="right"] .hud-center{margin-left:-25px}
+ #stageWrap[data-hud-side="left"] .hud-center{margin-left:12px}
+}
+@media(max-height:405px){
+ #stageWrap .hud-actions.icon-rail{gap:1px;top:50%;min-width:43px;width:43px;max-width:43px;transform:translateY(-50%);height:auto}
+ #stageWrap .icon-rail :is(.hud-icon,#speedToggle),#stageWrap .icon-rail #speedControl{
+  display:flex;align-items:center;justify-content:center;
+  width:43px;min-width:43px;height:min(44px,13.25dvh);min-height:0;padding:0
+ }
+ #stageWrap .hud-actions.icon-rail :is(.hud-icon,#speedToggle) img{
+  width:100%;height:100%
+ }
+ #stageWrap .icon-rail .nav-arc{display:none}
+}
+
+@media(max-height:598px) and (orientation:portrait){
+ #stageWrap .hud-actions.icon-rail{top:calc(50% + 10px);gap:11px}
+ #stageWrap .icon-rail .nav-arc{display:none}
+}
+@media(orientation:portrait) and (max-height:542px){
+ #stageWrap .hud-actions.icon-rail{gap:2px;top:calc(50% + 17px)}
+}
+@media(max-height:405px) and (orientation:landscape){
+ #stageWrap .hud-actions.icon-rail{top:50%}
+}
+/* Short phones turn the same seven pins into a full-height strip. End
+   the combat controls inside that strip's inner edge, in either hand. */
+@media(orientation:landscape) and (max-width:599px){
+ #stageWrap{--dash-size:54px;--belt-inset:max(8px,env(safe-area-inset-bottom,0px))}
+ #stageWrap[data-hud-side=right] #dashButton{right:calc(var(--belt-right) + 50px)}
+ #stageWrap[data-hud-side=right] #autoBattleControls{right:calc(var(--belt-right) + var(--dash-size) + 60px)}
+ #stageWrap[data-hud-side=left] #autoBattleControls{left:calc(var(--belt-left) + 50px)}
+ #stageWrap .auto-battle-controls{padding:4px;min-height:54px}
+ #stageWrap #phaseBadge{gap:1px;white-space:nowrap}
+ #stageWrap #phaseBadge>b{margin-right:2px}
+ #stageWrap #phaseBadge>span{margin-left:3px}
+ #stageWrap #phaseBadge .ui-glyph{width:10px;height:10px}
+}

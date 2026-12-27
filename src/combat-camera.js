@@ -9,11 +9,22 @@ function delveCameraMode(){
 }
 function delveCameraTarget(w,h){
  const mode=delveCameraMode();if(!mode.dynamic)return mode.zoom;
- const portrait=h>w*1.18,limit=portrait?1.80:1.42;
+ const portrait=h>w*1.18;let limit=portrait?1.80:1.42;
  // Reduced-motion players receive a stable closer view: no dynamic zoom.
  if(reducedMotion())return portrait?1.23:1.12;
  const p=game.player,cx=game.camX,cy=game.camY;
  if(!p||![cx,cy,p.x,p.y].every(Number.isFinite))return limit;
+ // The arch emitter projects 225 units above the entry stone. On shorter
+ // portrait screens, leave room for the wave and health lines. Ease back
+ // to the standard combat fit once the player moves off the entry stone.
+ if(portrait&&game.phase<=0&&biomeIndex()===0){
+  const offset=Math.hypot(cx,cy),height=canvas.clientHeight||h;
+  if(offset<112){
+   const initial=clamp((.5-96/height)*h/225,1.25,limit);
+   const blend=clamp((offset-14)/98,0,1);
+   limit=initial+(limit-initial)*blend*blend*(3-2*blend);
+  }
+ }
  let neededX=Math.abs(p.x-cx)+45,neededY=Math.abs(p.y-cy)+78;
  let count=0;
  // Keep the active engagement framed, not every remote incoming enemy.
@@ -50,6 +61,7 @@ function renderCombatCameraSettings(root){
  root.append(group);$('combatFraming').onchange=()=>{const key=$('combatFraming').value;if(!Object.hasOwn(DELVE_CAMERA_MODES,key))return;data.combatFraming=key;delveCameraState=null;save();render();};
 }
 function render(){
+ if(delve3D?.labor&&(game.scene!==delve3D.labor.key||data.combatView3D===false||!d3SculptureEnabled()))disposeLaborStage(delve3D);
  const baseW=game.viewWidth,baseH=game.viewHeight;if(!baseW||!baseH)return;
  const combat=game.scene==='combat';if(!combat)delveCameraState=null;
  const zoom=combat?delveCameraZoom(baseW,baseH):1,w=baseW/zoom,h=baseH/zoom;

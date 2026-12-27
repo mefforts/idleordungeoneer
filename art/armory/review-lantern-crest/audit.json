@@ -1,0 +1,41 @@
+{
+  "retainedLocks": 48,
+  "reshapedVertices": 36440,
+  "restBones": 213,
+  "otherMeshesExact": 1620,
+  "oldTopologyUVWeightsExact": true,
+  "clips": 21,
+  "actionDigest": "3433bf6af47bffa48d373d48c2807de82d0c309409697f71b38ad4e7823205d1",
+  "hairBounds": [
+    [
+      -0.14655274152755737,
+      0.1532668024301529
+    ],
+    [
+      -0.1243639588356018,
+      0.14775335788726807
+    ],
+    [
+      1.6155760288238525,
+      1.8853330612182617
+    ]
+  ],
+  "faceMeshes": 12,
+  "addedTailoring": [
+    {
+      "name": "Wayfarer \u2022 stormfold mantle",
+      "slot": "neck",
+      "vertices": 2200
+    },
+    {
+      "name": "Wayfarer scarf L \u2022 double-sided tailored textile",
+      "slot": "cloak",
+      "vertices": 1564
+    },
+    {
+      "name": "Wayfarer scarf R \u2022 double-sided tailored textile",
+      "slot": "cloak",
+      "vertices": 1564
+    }
+  ]
+}

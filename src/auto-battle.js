@@ -76,6 +76,94 @@ function autoBattleEngaged(){
 function autoBattleOutOfAmmo(){const key=ammunitionResource();return !!key&&ammunitionCharge(key)<=0&&(data[key]||0)<1;}
 function autoBattleClock(){return autoBattleEngaged()?autoBattleRate():1;}
 function autoBattleInput(){game.autoManualUntil=performance.now()+450;game.autoDecision=null;game.autoDamageTrace=null;}
+/* Auto checkpoints describe one reached wave. Inventory, ground loot, boons,
+   experience and job timers always belong to the normal save, never a snapshot. */
+function reachedAutoWave(){
+ const c=data.autoWave;
+ if(data.autoBattle!==true||c?.version!==1||c.floor!==data.floor||c.floor>data.cleared+1||
+  c.zone!==zoneNumber()||c.stage!==zoneStage()||c.dungeon!==balanceDungeon().id||
+  !Number.isInteger(c.index)||c.index<0||c.index>5)return null;
+ if(![c.rare,c.promoted,c.paid?.boss,c.paid?.elite,c.paid?.champion].every(n=>Number.isInteger(n)&&n>=0&&n<=4096)||
+  c.paid.boss>1||c.paid.boss&&!(c.index%2)||c.promoted>c.rare||c.rare>rareEliteQuota()+elitePromotionCap())return null;
+ return c;
+}
+function beginWaveCredits(){
+ game.waveCredits={floor:data.floor,index:game.phase,paid:{boss:0,elite:0,champion:0},repeat:{}};
+}
+function restoreWaveCredits(c){
+ const wave=game.waveCredits;
+ if(!wave||!c||c.index!==game.phase||c.floor!==data.floor)return;
+ // prepareEliteWave resets these counters. Restore only after spawning the wave.
+ game.rareEliteCount=c.rare;game.rareEliteSpawned=c.rare>=rareEliteQuota();game.elitePromotionCount=c.promoted;
+ wave.paid={...c.paid};wave.repeat={...c.paid};
+}
+function creditWaveDefeat(enemy){
+ const wave=game.waveCredits;
+ if(!wave||wave.floor!==data.floor||wave.index!==game.phase||(!enemy.boss&&!enemy.elite))return true;
+ const key=enemy.boss?'boss':enemy.champion?'champion':'elite';
+ // A restarted guardian and its escorts must be fought again, including their
+ // cleanup. Only the previously unpaid special defeats can issue more loot.
+ if(wave.repeat[key]>0){wave.repeat[key]--;return false;}
+ wave.paid[key]++;return true;
+}
+function writeWaveCheckpoint(){
+ const prior=reachedAutoWave(),wave=game.waveCredits;
+ if(!data.autoBattle||game.delveVow||game.status==='clear'){delete data.autoWave;return;}
+ // Intro, Codex and the character creator never start or consume a wave.
+ if(game.status==='ready'){if(!prior)delete data.autoWave;return;}
+ if(!wave||wave.floor!==data.floor||wave.index!==game.phase||game.phase<0||game.phase>5){delete data.autoWave;return;}
+ // A finished encounter has a short transition. Pending summons and delayed
+ // attacks must still be cleared, and only clearFloor may advance the floor.
+ const complete=game.phase<5&&game.transition>0&&game.phaseKills>=game.phaseTarget&&!game.phaseCleanupPending&&!remainingSummonThreats()&&!remainingReleasedThreats();
+ const index=game.phase+(complete?1:0),rare=complete?0:game.rareEliteCount||0,promoted=complete?0:game.elitePromotionCount||0;
+ if(!index&&!rare&&!wave.paid.elite){delete data.autoWave;return;}
+ const paid=complete?{boss:0,elite:0,champion:0}:{...wave.paid};
+ data.autoWave={version:1,floor:data.floor,zone:zoneNumber(),stage:zoneStage(),dungeon:balanceDungeon().id,index,rare,promoted,paid};
+}
+function resumeAutoWave(){return startFloor({resumeWave:true});}
+function autoWaveLabel(){
+ const wave=reachedAutoWave();
+ return wave?'Resume wave '+(wave.index+1):'';
+}
+
+// A hidden game may have missed a storage notification. Check the persisted
+// sequence again before writing so an old pagehide cannot restore spent items.
+function waveRevision(row){
+ const n=row?.autoWaveRevision;
+ return Number.isSafeInteger(n)&&n>0&&n<Number.MAX_SAFE_INTEGER?n:0;
+}
+function newerWaveSave(raw){
+ if(!raw)return false;
+ let latest;try{latest=JSON.parse(raw);}catch{return false;}
+ if(waveRevision(latest)<=(game.waveRevision??waveRevision(data)))return false;
+ game.restoringSave=true;game.menuPaused=true;game.manualPaused=true;
+ if(!$('newerDelveSave')){
+  const dialog=document.createElement('dialog');dialog.id='newerDelveSave';
+  dialog.innerHTML='<h2>Newer save in another tab</h2><p>This tab is paused to protect your progress.</p><button type="button" class="primary-cta">Load latest save</button>';
+  dialog.oncancel=e=>e.preventDefault();dialog.querySelector('button').onclick=()=>location.reload();
+  document.body.append(dialog);if(dialog.showModal)dialog.showModal();else dialog.setAttribute('open','');
+ }
+ return true;
+}
+function guardWaveSave(){
+ const prior=game.waveRevision??=waveRevision(data);
+ const raw=localStorage.getItem(KEY);
+ if(raw?.includes('"autoWaveRevision"')&&newerWaveSave(raw))return false;
+ if(!data.autoBattle&&!prior&&!data.autoWave)return true;
+ // A second tab sitting on the title should not claim the running tab's
+ // checkpoint merely because the periodic save timer elapsed.
+ if(game.status==='ready'&&game.saveTimer>=4&&!game.customizing)return false;
+ writeWaveCheckpoint();
+ data.autoWaveRevision=prior+1;
+ return true;
+}
+function watchWaveSaves(){
+ game.waveRevision??=waveRevision(data);
+ window.addEventListener('storage',event=>{
+  if(!game.restoringSave&&event.key===KEY&&event.newValue)newerWaveSave(event.newValue);
+ });
+}
+
 function autoBattleRetryPhase(){
  // Only a fully finished encounter counts. Required surviving summons and
  // released attacks must be faced again if they defeated the player.
@@ -92,9 +180,63 @@ function cancelAutoInterlude(){
  if(!pending)return;
  if(game.status==='dead')showDeathAgain();else if(game.status==='clear')showClearAgain();
 }
+// A manual defeat keeps all its ordinary choices. Only a fresh defeat can arm
+// this countdown. Returning from Crafting, the title or a Vow never arms it.
+function offerAutoDefeatRetry(){
+ if(data.autoBattle!==true||game.delveVow||game.status!=='dead'||game.scene!=='combat'||game.restoringSave)return;
+ const pending=game.autoInterlude={kind:'manual',floor:data.floor,phase:reachedAutoWave()?.index??0,left:AUTO_BATTLE_RETRY};
+ const row=document.createElement('div');row.className='auto-defeat-offer';
+ row.innerHTML='<span role="timer" id="autoDefeatStatus"></span><button type="button" id="stayDefeated" aria-label="Stay here and cancel this Auto retry">Stay here</button>';
+ $('overlayCard').querySelector('.floor-result p').after(row);
+ const stay=$('stayDefeated');
+ function cancel(){
+  if(game.autoInterlude===pending)game.autoInterlude=null;
+  row.remove();
+ }
+ stay.onclick=()=>{cancel();$('overlayCard').focus({preventScroll:true});};
+ bindTouchNavigation(stay);
+ $('deathSkills').addEventListener('click',cancel,{capture:true,once:true});
+ showAutoDefeatTime(pending);
+}
+function showAutoDefeatTime(a){
+ const label=$('autoDefeatStatus');if(!label)return;
+ const text=autoBattleOutOfAmmo()?'Auto waits for ammo':'Auto · wave '+(a.phase+1)+' in '+Math.ceil(a.left)+'s';
+ if(label.textContent!==text)label.textContent=text;
+}
+// showOverlay clears the movement model. Keep physical presses until release,
+// including a finger or key that was still down when the last hit landed.
+const autoRetryPresses=new Set();
+function watchAutoDefeatInput(){
+ function change(e){
+  const key=e.code||e.pointerId;
+  if(e.type==='blur'&&e.target!==window)return;
+  if(e.type==='blur'||e.type==='visibilitychange')autoRetryPresses.clear();
+  else if(e.type==='keydown'||e.type==='pointerdown')autoRetryPresses.add(key);
+  else if(e.type==='keyup'||e.type==='pointerup'||e.type==='pointercancel')autoRetryPresses.delete(key);
+  const a=game.autoInterlude;
+  if(a?.kind==='manual'){a.left=AUTO_BATTLE_RETRY;showAutoDefeatTime(a);}
+ }
+ for(const type of ['keydown','keyup','pointerdown','pointerup','pointercancel','wheel','focusin','blur','visibilitychange'])
+  window.addEventListener(type,change,{capture:true,passive:true});
+}
+function updateAutoDefeatRetry(a,dt){
+ if(game.status!=='dead'||game.delveVow||game.restoringSave||a.floor!==data.floor||game.scene!=='combat'){
+  game.autoInterlude=null;return;
+ }
+ if(drawerKind||game.customizing||tourIndex>=0||game.manualPaused||game.menuPaused||document.hidden||!document.hasFocus()||autoRetryPresses.size||autoBattleOutOfAmmo()){
+  a.left=AUTO_BATTLE_RETRY;showAutoDefeatTime(a);return;
+ }
+ if($('overlay').classList.contains('hidden')||!$('autoDefeatStatus')){
+  game.autoInterlude=null;if($('overlay').classList.contains('hidden'))showDeathAgain();return;
+ }
+ a.left=Math.max(0,a.left-dt);
+ if(a.left>0){showAutoDefeatTime(a);return;}
+ game.autoManualUntil=0;resumeAutoWave();game.autoBattleDriving=autoBattleEngaged();
+}
 function updateAutoBattleInterlude(dt){
  const a=game.autoInterlude;if(!a)return;
  if(!data.autoBattle){cancelAutoInterlude();return;}
+ if(a.kind==='manual'){updateAutoDefeatRetry(a,dt);return;}
  if(game.scene!=='combat'||drawerKind||game.manualPaused||game.customizing||document.hidden||!$('overlay').classList.contains('hidden'))return;
  if(a.floor!==data.floor){game.autoInterlude=null;return;}
  a.left=Math.max(0,a.left-dt);
@@ -102,8 +244,11 @@ function updateAutoBattleInterlude(dt){
  game.autoInterlude=null;
  if(a.kind==='advance'){clearAutoBattleLesson();startFloor();return;}
  // Bank earned items in their original floor cache; retain the rare quota.
- resetRun();game.rareEliteCount=a.rareCount;game.rareEliteSpawned=a.rareCount>=rareEliteQuota();
- game.status='running';game.phase=a.phase-1;game.autoBattleDriving=true;nextPhase();game.autoRetryLesson=a.lesson||null;game.autoDamageTrace=null;save();refreshUI();
+ const restart=reachedAutoWave();resetRun();
+ game.status='running';game.phase=a.phase-1;game.autoBattleDriving=true;nextPhase();
+ if(restart?.index===a.phase)restoreWaveCredits(restart);
+ else if(a.rareCount&&a.phase<6){game.rareEliteCount=a.rareCount;game.rareEliteSpawned=a.rareCount>=rareEliteQuota();}
+ game.autoRetryLesson=a.lesson||null;game.autoDamageTrace=null;save();refreshUI();
 }
 // Evaluate the geometry at the intended movement time, rather than treating
 // every windup, active effect and moving projectile as a permanent wall.
@@ -495,7 +640,7 @@ function autoBattleChooseBoon(drop){
  if(openEliteReward(drop.id)){chooseEliteBoon(id);return true;}return false;
 }
 function installAutoBattleUI(){
- const stage=$('stageWrap');if($('autoBattleControls'))return;
+ const stage=$('stageWrap');if($('autoBattleControls'))return;watchWaveSaves();watchAutoDefeatInput();
  stage.insertAdjacentHTML('beforeend','<div id="autoBattleControls" class="auto-battle-controls hidden"><button type="button" id="autoBattleToggle" aria-pressed="false"><span class="auto-orbit" aria-hidden="true">◉</span><span><b id="autoBattleModeLabel">Auto delve</b><small id="autoBattleRate">0.5×</small></span></button><div class="auto-battle-info"><b id="autoBattleStatus">Manual</b><small id="autoBattleNext"></small></div><button type="button" id="combatViewToggle" aria-label="Toggle 3D combat view" aria-pressed="true">3D</button><button type="button" id="sculptureViewToggle" aria-label="Toggle detailed 3D character models" aria-pressed="true">HD</button></div>');
  $('autoBattleToggle').onclick=()=>{data.autoBattle=data.autoBattle!==true;game.autoDecision=null;if(!data.autoBattle){clearAutoBattleLesson();cancelAutoInterlude();}else{game.autoManualUntil=0;toast('Auto delve enabled','Move or dash to take over. Idle combat uses '+autoBattleRate()+'× speed.');}save();refreshAutoBattleUI();};
  $('combatViewToggle').onclick=()=>{data.combatView3D=data.combatView3D===false;save();refreshAutoBattleUI();};

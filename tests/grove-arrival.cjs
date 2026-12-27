@@ -34,7 +34,7 @@ function fixture(){
    const screen=v=>{const p=v.clone().project(d.camera);return [(1+p.x)*.5,(1-p.y)*.5];};
    const emitter=model.userData.emitter,point=emitter?screen(model.localToWorld(emitter.clone())):null;
    const player=game.player,enemy=game.enemies[0];
-   return {names:site.map(q=>D3_SCULPTURE_LANDMARKS[0][q.index]),positions:site.map(q=>[q.x,q.y,q.s]),
+   return {phase:game.phase,zoom:delveCameraState.zoom,names:site.map(q=>D3_SCULPTURE_LANDMARKS[0][q.index]),positions:site.map(q=>[q.x,q.y,q.s]),
     foot:screen(model.position),lamp:point,occluded:!!model.userData.occluding,
     actor:d.actorMap.get(enemy)?.userData.sculpture,hero:d.player.userData.geometryTier,spawn:[player.x,player.y],
     webgl:!d.renderer.domElement.classList.contains('hidden'),quality:d.gpuQuality,calls:d.renderer.info.render.calls};
@@ -56,7 +56,7 @@ function fixture(){
   await p.waitForFunction(()=>window.__arrival&&!document.documentElement.classList.contains('game-loading'),null,{timeout:120000});
   await p.evaluate(()=>__arrival.open());await p.waitForFunction(()=>__arrival.ready(),null,{timeout:120000});
   const shots=[];
-  for(const [width,height,quality] of [[390,844,2],[320,640,0],[430,932,2],[1100,710,1]]){
+  for(const [width,height,quality] of [[390,844,2],[320,568,0],[320,640,0],[375,667,1],[430,932,2],[1100,710,1]]){
    await p.setViewportSize({width,height});
    const q=await p.evaluate(quality=>__arrival.inspect(quality),quality);
    console.log(variant,width,q);shots.push({width,height,...q});
@@ -67,9 +67,10 @@ function fixture(){
    if(variant==='after'){
     assert(q.positions.every(([x,y])=>Math.hypot(x,y)>=165));
     assert(!q.occluded&&Math.abs(q.foot[0]-.5)<.05&&q.foot[1]>.12&&q.foot[1]<.36);
+    if(q.lamp&&height>width)assert(q.lamp[1]*height>80,'Acorn lamp obscured by wave label');
     if(q.lamp)assert(Math.abs(q.lamp[0]-.5)<.05&&q.lamp[1]>.055&&q.lamp[1]<q.foot[1]);
    }
-   await p.screenshot({path:path.join(out,variant+'-'+width+'.jpg'),type:'jpeg',quality:94});
+   await p.screenshot({path:path.join(out,variant+'-'+width+'x'+height+'.jpg'),type:'jpeg',quality:94});
   }
   assert.deepEqual(errors,[]);fs.writeFileSync(path.join(out,variant+'.json'),JSON.stringify(shots,null,2)+'\n');
  }finally{await rt.close();}

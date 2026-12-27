@@ -188,9 +188,9 @@ function d3SculptureHero(spec,combat=false){
  u.rig.traverse(o=>{
   const {asset_set:set,equip_slot:slot}=o.userData;if(!set||!slot)return;
   u.slots.push(o);
-  if(set==='base')o.visible=slot!=='hair'||!spec.kit;
+  if(set==='base')o.visible=slot!=='hair'||!spec.helmet;
   else if(set==='weapons')o.visible=false;
-  else o.visible=set===slotKit(slot)&&(slot!=='headgear'||!!spec.kit);
+  else o.visible=set===slotKit(slot)&&(slot!=='headgear'||spec.helmet);
   if(!o.visible&&set!=='weapons')return;
   o.traverse(m=>{
    if(!m.isMesh||!m.material?.color)return;
@@ -221,6 +221,7 @@ function d3SculptureHero(spec,combat=false){
  if(socket){socket.add(u.bow);u.bow.position.x=-.26;}
  u.bowFixture={userData:{weapons:u.bow,offhand:new THREE.Group(),weapon:''}};
  u.face=new Map();u.rig.traverse(o=>{if(!o.isBone)return;const n=o.name.replace(/[^a-zA-Z0-9]/g,'');if(n.startsWith('face'))u.face.set(n,{bone:o,rest:o.position.clone(),scale:o.scale.clone()});});
+ if(typeof d3SwordWatch==='function')d3SwordWatch(root);
  return root;
 }
 // A GLTF clone gives each mesh its own Skeleton object even when the skin
@@ -465,7 +466,10 @@ function d3SculpturePosition(g,e,isPlayer){
   const aimed=attack&&Number.isFinite(e.attackAimAngle)?e.attackAimAngle:e.aimTarget||attack?e.aimAngle:move?Math.atan2(e.vy,e.vx):e.facing<0?Math.PI:0;
   const aim=dash&&Math.hypot(e.dashDX||0,e.dashDY||0)>.001?Math.atan2(e.dashDY,e.dashDX):aimed;
   const rest=!e.aimTarget&&!attack&&!dash&&!move&&!dead;
-  body.rotation.y=rest?(e.facing<0?-.90:.90):Math.atan2(Math.cos(aim),Math.sin(aim)*DELVE_3D_Z);
+  // The high guard already turns the wrist forward. Keep its edge clear
+  // of the chest at the opening camera without steering a live attack.
+  const bearing=u.swordWatch&&data.weaponType==='sword'?(e.facing<0?-.28:-.15):(e.facing<0?-.90:.90);
+  body.rotation.y=rest?bearing:Math.atan2(Math.cos(aim),Math.sin(aim)*DELVE_3D_Z);
   const paused=game.menuPaused||game.manualPaused||game.status!=='running',walk=d3HeroMotion(g,data.weaponType,1);
   const gait=d3HeroGroundedGait(g,e,t,still||paused||dead||dash||attack,body.rotation.y,walk);
   const pose=(name,phase,loop=true,duration=.14)=>{
@@ -847,6 +851,8 @@ let d3InspectAngle=.28,d3InspectDrag=null,d3InspectDetail=false;
 function d3InspectFrame(){
  const dlg=$('gearInspect');if(!dlg?.open)return;
  const c=$('gearInspectCanvas'),ok=d3InspectPortrait(c,d3InspectAngle,true,d3InspectDetail);
+ const toggle=$('gearInspectHelmet');toggle.parentElement.hidden=!d3HeroSpec(data).kit;
+ toggle.disabled=!ok;toggle.checked=data.hideDelveHelmet!==true;
  const status=$('gearInspectStatus'),message=ok?'Drag or use the arrows to rotate.':D3_SCULPTURE_ASSETS.hero.state==='failed'||d3Inspect?.failed?'Detailed model unavailable on this device.':'Preparing equipped model…';if(status.textContent!==message)status.textContent=message;
  $('gearInspectLeft').disabled=$('gearInspectRight').disabled=$('gearInspectZoom').disabled=!ok;
  $('gearInspectZoom').textContent=d3InspectDetail?'Full view':'Detail view';$('gearInspectZoom').setAttribute('aria-pressed',String(d3InspectDetail));
@@ -856,9 +862,13 @@ function d3InstallInspector(){
  if($('gearInspect'))return;
  const button=document.createElement('button');button.id='gearInspectOpen';button.className='gear-inspect-open';button.type='button';button.textContent='Inspect';button.hidden=true;$('loadoutAvatar').append(button);
  const dlg=document.createElement('dialog');dlg.id='gearInspect';dlg.className='gear-inspection';dlg.setAttribute('aria-labelledby','gearInspectTitle');
- dlg.innerHTML='<header><h2 id="gearInspectTitle">Equipment inspection</h2><button type="button" id="gearInspectClose" aria-label="Close equipment inspection">×</button></header><canvas id="gearInspectCanvas" aria-label="Your equipped adventurer, rotatable three-dimensional model"></canvas><div class="gear-inspection-controls"><button id="gearInspectLeft" type="button" aria-label="Rotate left">←</button><button id="gearInspectZoom" type="button" aria-pressed="false">Detail view</button><button id="gearInspectRight" type="button" aria-label="Rotate right">→</button></div><p id="gearInspectStatus" role="status">Preparing equipped model…</p>';
+ dlg.innerHTML='<header><h2 id="gearInspectTitle">Equipment inspection</h2><button type="button" id="gearInspectClose" aria-label="Close equipment inspection">×</button></header><canvas id="gearInspectCanvas" aria-label="Your equipped adventurer, rotatable three-dimensional model"></canvas><div class="gear-inspection-controls"><button id="gearInspectLeft" type="button" aria-label="Rotate left">←</button><button id="gearInspectZoom" type="button" aria-pressed="false">Detail view</button><button id="gearInspectRight" type="button" aria-label="Rotate right">→</button></div><div class="gear-inspection-caption"><p id="gearInspectStatus" role="status">Preparing equipped model…</p><label hidden><input type="checkbox" id="gearInspectHelmet">Show helmet</label></div>';
  document.body.append(dlg);const c=$('gearInspectCanvas');
  button.onclick=()=>{if(!button.hidden&&!dlg.open){d3InspectAngle=.28;d3InspectDetail=false;dlg.showModal();d3InspectFrame();$('gearInspectClose').focus();}};
+ $('gearInspectHelmet').onchange=event=>{
+  data.hideDelveHelmet=!event.target.checked;
+  save();d3InspectFrame();render();
+ };
  $('gearInspectClose').onclick=()=>dlg.close();$('gearInspectZoom').onclick=()=>{d3InspectDetail=!d3InspectDetail;d3InspectFrame();};
  $('gearInspectLeft').onclick=()=>{d3InspectAngle-=Math.PI/6;d3InspectFrame();};$('gearInspectRight').onclick=()=>{d3InspectAngle+=Math.PI/6;d3InspectFrame();};
  dlg.addEventListener('close',()=>{d3InspectDrag=null;if(button.isConnected)button.focus({preventScroll:true});});
