@@ -512,5 +512,48 @@
     },
     "restoredSha256": "dc9b0d6cc0cf3a6e19e9f11fcff3f07003721ab7254d832d28d830ac34eb1c61",
     "streamPacking": "BGL2"
+  },
+  "emberGuardians": {
+    "sourceSha256": "6d0dfe954d65f1660bcfb195de279cf5352b43e752cfaf07361a70498f1a8ec3",
+    "sha256": "b01a7daa59e0c713b4a74d227572412f8ca860135f4667a1ad9be96846746293",
+    "bytes": 1197948,
+    "glbBytes": 5697716,
+    "images": 6,
+    "clips": [
+      "cinder_guard \u2022 idle",
+      "cinder_guard \u2022 travel",
+      "cinder_guard \u2022 attack",
+      "cinder_guard \u2022 invocation",
+      "cinder_guard \u2022 stagger",
+      "ash_knight \u2022 idle",
+      "ash_knight \u2022 travel",
+      "ash_knight \u2022 attack",
+      "ash_knight \u2022 invocation",
+      "ash_knight \u2022 stagger",
+      "magma_heart \u2022 idle",
+      "magma_heart \u2022 travel",
+      "magma_heart \u2022 attack",
+      "magma_heart \u2022 invocation",
+      "magma_heart \u2022 stagger"
+    ],
+    "triangles": 126602,
+    "precision": {
+      "fixedGrid": {
+        "POSITION": 16384,
+        "NORMAL": 2048,
+        "TANGENT": 2048,
+        "TEXCOORD": 8192
+      },
+      "scalarCount": 579624,
+      "maxError": {
+        "POSITION": 3.0517578125e-05,
+        "NORMAL": 0.000244140625,
+        "TANGENT": 0.0,
+        "TEXCOORD": 6.103515625e-05
+      }
+    },
+    "restoredSha256": "325199b15058d73d8e44108de2c0b25d58f4eb08c056893cdd64159af84da1b4",
+    "streamPacking": "BGL2",
+    "sharedImageCount": 0
   }
 }
