@@ -30,6 +30,8 @@ function fixture(){
    }
   };
   for(const [w,h] of [[390,844],[1366,768],[320,568],[430,932],[844,390],[768,1024],[1024,768],[568,320]])await check(w,h,'fresh');
+  await p.evaluate(()=>{document.querySelector('#introDelve small').textContent='Zone 104 · Floor 100/100';});
+  for(const [w,h] of [[320,568],[390,844],[568,320]])await check(w,h,'deep');
   await p.setViewportSize({width:390,height:844});await p.evaluate(()=>__lanternEntry(true));await p.tap('.offline-summary summary');
   await check(390,844,'earned');assert.match(await p.locator('.intro-yields').innerText(),/Iron ore/);
   await p.tap('#introCodex');await p.waitForSelector('#codexEntries');await p.tap('#codexClose');await p.waitForSelector('#introDelve');
