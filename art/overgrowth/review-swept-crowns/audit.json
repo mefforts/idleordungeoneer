@@ -1,0 +1,18 @@
+{
+  "ancient_oak": {
+    "groups": 30,
+    "sprays": 240,
+    "leaves": 1500,
+    "near": 19800,
+    "far": 9360
+  },
+  "twisted_oak": {
+    "groups": 25,
+    "sprays": 200,
+    "leaves": 1250,
+    "near": 16500,
+    "far": 7800
+  },
+  "untouched": 4486,
+  "maxBoundsDrift": 0.0
+}

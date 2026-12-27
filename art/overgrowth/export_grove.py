@@ -57,7 +57,7 @@ for root,parts in modules:
         # Preserve canopy density and the folded blade silhouette. Rebuild
         # each 10-triangle native leaf as 6 triangles, retaining its shaped
         # boundary, raised center, UV and individual pigment. No billboard.
-        if label=='canopy':
+        if label=='canopy' and not ob.get('spray_groups'):
             old=ob.data;verts=[];faces=[];colors=[];uv=[]
             pigment=old.color_attributes['Pigment'];uvs=old.uv_layers.active
             uvby=[(0,0)]*len(old.vertices)
@@ -79,7 +79,10 @@ for root,parts in modules:
         # every sculpted canopy layer represented, using a deterministic
         # spatially interleaved leaf sample rather than any flat billboard.
         lo=ob.copy();lo.data=ob.data.copy();ob.users_collection[0].objects.link(lo);lo.name=ob.name+' • distance';lo['sculpture_lod']='far'
-        if label=='canopy':
+        if label=='canopy' and ob.get('spray_groups'):
+            from crown_lod import lower_crown
+            lo.data=lower_crown(ob.data,ob['spray_groups'],name)
+        elif label=='canopy':
             me=ob.data;verts=[];faces=[];colors=[];uv=[]
             pigment=me.color_attributes['Pigment'];uvs=me.uv_layers.active
             uvby=[(0,0)]*len(me.vertices)
