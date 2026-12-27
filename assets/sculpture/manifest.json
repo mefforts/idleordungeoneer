@@ -512,5 +512,48 @@
     },
     "restoredSha256": "dc9b0d6cc0cf3a6e19e9f11fcff3f07003721ab7254d832d28d830ac34eb1c61",
     "streamPacking": "BGL2"
+  },
+  "riftGuardians": {
+    "sourceSha256": "dfb7d33a58d64efcdf3f0a0cc1ec9a3fd6a735357647e6f46b255cbe07782378",
+    "sha256": "08b3bd6e7064756271c51179fa9fed1036d83c4fcc40c4692c17e99d1508068a",
+    "bytes": 1145603,
+    "glbBytes": 6497012,
+    "images": 10,
+    "clips": [
+      "rift_watcher \u2022 idle",
+      "rift_watcher \u2022 travel",
+      "rift_watcher \u2022 attack",
+      "rift_watcher \u2022 invocation",
+      "rift_watcher \u2022 stagger",
+      "star_eater \u2022 idle",
+      "star_eater \u2022 travel",
+      "star_eater \u2022 attack",
+      "star_eater \u2022 invocation",
+      "star_eater \u2022 stagger",
+      "unmade \u2022 idle",
+      "unmade \u2022 travel",
+      "unmade \u2022 attack",
+      "unmade \u2022 invocation",
+      "unmade \u2022 stagger"
+    ],
+    "triangles": 109660,
+    "precision": {
+      "fixedGrid": {
+        "POSITION": 16384,
+        "NORMAL": 2048,
+        "TANGENT": 2048,
+        "TEXCOORD": 8192
+      },
+      "scalarCount": 719304,
+      "maxError": {
+        "POSITION": 3.0517578125e-05,
+        "NORMAL": 0.000244140625,
+        "TANGENT": 0.0,
+        "TEXCOORD": 6.103515625e-05
+      }
+    },
+    "restoredSha256": "8c98d6f494e73eaed0699677e3ece4a1e2d585fcc3b827b42d9013c98eb936e4",
+    "streamPacking": "BGL2",
+    "sharedImageCount": 0
   }
 }
