@@ -32,9 +32,10 @@ function timeRateChoices(kind){return [...(kind==='delve'?[.25,.5,.75]:[]),...Ar
 function selectedTimeRate(kind){const value=Number(data.timeRates?.[kind]);return timeRateChoices(kind).includes(value)?value:earnedTimeRate(kind);}
 function delvingTimeMultiplier(){return selectedTimeRate('delve')*(data.devSpeedUnlocked?(game.devSpeed||1):1)*autoBattleClock();}
 function settleIdleTime(speed=skillingTimeMultiplier()){
- const now=Date.now(),start=Math.max(game.lastJobsAt,data.ironOrder?.through||0);
- const seconds=Math.max(0,(now-start)/1000);game.lastJobsAt=data.ironOrder?Math.max(start,now):now;
- if(data.ironOrder)data.ironOrder.through=game.lastJobsAt;
+ const order=data.ironOrder||data.apprentice?.shift;
+ const now=Date.now(),start=Math.max(game.lastJobsAt,order?.through||0);
+ const seconds=Math.max(0,(now-start)/1000);game.lastJobsAt=order?Math.max(start,now):now;
+ if(order)order.through=game.lastJobsAt;
  if(seconds)advanceProduction(seconds,speed);
 }
 function buyTimeUpgrade(kind){

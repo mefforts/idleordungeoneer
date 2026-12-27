@@ -79,3 +79,20 @@
 .player-ui .idle-task-card.needs-stock small{color:#fac394}
 .player-ui .idle-task-card>[data-stop-idle]{min-width:44px;min-height:44px}
 .player-ui .preparation-plan .iron-order button:focus-visible{color:#fff2ce!important;text-shadow:0 1px 2px #0a1e1f}
+
+/* The workshop can sit over bright ore or a furnace. Keep the finite job
+   count and its costs readable without enlarging the combat HUD. */
+#stageWrap:not([data-scene="combat"]) #noticeColumn #idleWarning{
+ box-sizing:border-box;width:fit-content;max-width:100%;padding:4px 7px;
+ color:#e6fff7;font:600 12px/1.35 system-ui;font-variant-numeric:tabular-nums;
+ letter-spacing:0;white-space:pre-line;text-wrap:balance;
+ background:linear-gradient(95deg,#142836f5,#0d2035d9)!important;
+ border-left:2px solid #83d9c2!important
+}
+#stageWrap #skillActionBar #activeIdleButton span{font:650 12px/1.2 system-ui;white-space:nowrap}
+@media(max-height:600px) and (min-width:460px){
+ #stageWrap #skillActionBar #activeIdleButton span{font-size:11px}
+}
+#stageWrap:not([data-scene="combat"]) #noticeColumn:has(#trackedRecipe:not(.hidden)) #idleWarning{
+ width:max-content;max-width:min(310px,calc(100vw - 94px))
+}

@@ -354,6 +354,7 @@ function d3SculptureEquip(root,weapon,tier=1){
  if(u.bow.visible)d3EquipHero(u.bowFixture,'bow',tier);
 }
 function d3SculpturePose(root,name,phase,loop=true){
+ d3TravelWindClear(root);
  const u=root.userData,action=u.clips.get(name)||u.clips.values().next().value;if(!action)return;
  // Explicit pose sampling (tests, pause and reduced motion) always snaps to
  // the requested deterministic frame and releases any visual transition.
@@ -365,6 +366,7 @@ function d3SculpturePose(root,name,phase,loop=true){
  u.mixer.update(0);
 }
 function d3SculptureMotion(root,name,phase,loop,t,transition=.14){
+ d3TravelWindClear(root);
  const u=root.userData,action=u.clips.get(name)||u.clips.values().next().value;if(!action)return;
  // The simulation's clock drives pose selection; blending merely interpolates
  // the actual skinned joints/cloth between sampled actions. Damage, contact
@@ -562,6 +564,7 @@ function d3SculpturePosition(g,e,isPlayer){
   // A flinch retains its own asymmetric eye closure, even during a cut.
   d3FacePose(g,t,effort*.48,wince,still,fallen);
   d3VigilMood(g,fallen?'defeated':won?'victory':effort>0?'focus':'idle',fallen||won?1:effort||1);
+  d3TravelWind(g,t,paused,still||fallen);
   // Never blink the whole actor away during a hit, dodge or guard.
   // The damage and evasion envelopes come from different simulation timers.
   u.response?.value.set(still||dead?0:clamp((e.hitPose||0)/.26,0,1),

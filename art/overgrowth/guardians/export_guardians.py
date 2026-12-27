@@ -44,16 +44,37 @@ def reduce(ob,target):
     focus(ob);dec=ob.modifiers.new('Game surface reduction','DECIMATE');dec.ratio=target/tris(ob);dec.use_collapse_triangulate=True
     bpy.ops.object.modifier_move_up(modifier=dec.name);bpy.ops.object.modifier_apply(modifier=dec.name)
     ob.data.validate(verbose=False);ob.data.update()
+def settle_warden(near,far):
+    # Skin reduction can clip a paw pad, nose or extreme leaf by a fraction
+    # of a millimetre. Feather the outermost contour back onto the old merged
+    # rest bounds which set the body and contact shadow scale in the renderer.
+    verts=list(near.data.vertices)+list(far.data.vertices)
+    rest=[(-.724853515625,.71551513671875),(-1.61407470703125,1.7830810546875),
+          (-.0069580078125,2.16064453125)]
+    for axis,(bottom,top) in enumerate(rest):
+        lo=min(v.co[axis] for v in verts);hi=max(v.co[axis] for v in verts)
+        assert max(abs(lo-bottom),abs(hi-top))<.007,(axis,lo,hi)
+        for v in verts:
+            x=v.co[axis]
+            v.co[axis]=x+(bottom-lo)*smooth((lo+.026-x)/.026)+(top-hi)*smooth((x-hi+.026)/.026)
+    near.data.update();far.data.update()
+
 def canopy(ob,step=1):
     old=ob.data;verts=[];faces=[];colors=[];uv=[]
     pigment=old.color_attributes['Pigment'];uvs=old.uv_layers.active
     uvby=[(0,0)]*len(old.vertices)
     for loop in old.loops:uvby[loop.vertex_index]=tuple(uvs.data[loop.index].uv)
-    for blade in range(0,len(old.vertices)//9,step):
-        i=blade*9;b=len(verts)
-        for j in [0,1,4,7,6,3,5]:
+    size=ob.get('folded_blade_size',9)
+    assert size in (9,13) and len(old.vertices)%size==0
+    order=range(13) if size==13 else [0,1,4,7,6,3,5]
+    for blade in range(0,len(old.vertices)//size,step):
+        i=blade*size;b=len(verts)
+        for j in order:
             verts.append(tuple(old.vertices[i+j].co));colors.append(tuple(pigment.data[i+j].color));uv.append(uvby[i+j])
-        for j in range(6):faces.append((b+j,b+(j+1)%6,b+6))
+        if size==13:
+            for j in range(12):faces.append((b+12,b+(j+1)%12,b+j))
+        else:
+            for j in range(6):faces.append((b+j,b+(j+1)%6,b+6))
     me=bpy.data.meshes.new('Elder Grove detailed folded leaf blades');me.from_pydata(verts,[],faces);me.update();me.materials.append(MOSS())
     pv=me.color_attributes.new(name='Pigment',type='FLOAT_COLOR',domain='POINT');me.color_attributes.active_color=pv
     for i,c in enumerate(colors):pv.data[i].color=c
@@ -87,6 +108,17 @@ for rig,parts in rigs:
             assert tris(ob)<=target+100,(name,tris(ob),target)
             ob['sculpture_lod']='near'
             low=ob.copy();low.data=ob.data.copy();ob.users_collection[0].objects.link(low);low.name=name+' distance core';low['sculpture_lod']='far';reduce(low,int(target*.43))
+            if rig.get('briar_mane'):settle_warden(ob,low)
+            if rig.get('spring_watch'):
+                # The runtime uses the merged bounds of both tiers to measure
+                # each guardian's height. Re-seat the toe after simplification.
+                sole=.025634765625
+                toe=min(low.data.vertices,key=lambda v:v.co.z)
+                assert abs(toe.co.z-sole)<.003
+                toe.co.z=sole
+                for v in low.data.vertices:
+                    if v.co.z<sole:v.co.z=sole
+                low.data.update()
             print('DISTANCE',name,group,tris(low),flush=True)
         elif group=='canopy':
             low=ob.copy();low.data=ob.data.copy();ob.users_collection[0].objects.link(low);low.name=name+' distance leaf blades';low['sculpture_lod']='far';ob['sculpture_lod']='near'

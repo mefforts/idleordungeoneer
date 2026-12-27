@@ -126,3 +126,27 @@
  }
  #stageWrap .auto-battle-info small{text-align:left;margin:2px 0 0}
 }
+
+/* The boss health and cast clock stay together, clear of the actor. */
+#bossHud #bossCast{
+ position:relative;margin:4px auto 0;padding:1px 6px 4px;
+ font:700 13px/1.2 system-ui;letter-spacing:.02em;text-transform:none;
+ background:linear-gradient(90deg,transparent,#111321d9 17% 83%,transparent)
+}
+#bossCast i,#bossCast:before{
+ position:absolute;content:"";height:2px;bottom:0;left:12%;width:76%;
+ background:currentColor;transform-origin:left
+}
+#bossCast:before{opacity:.25}
+#bossHud #bossMechanicHint:empty{display:none}
+#bossHud #bossCast:not(.hidden)+#bossMechanicHint{text-transform:none;margin-top:3px}
+@media(orientation:landscape) and (max-height:600px){
+ #stageWrap:has(#bossHud:not(.hidden)) .hud-center{visibility:hidden}
+ #stageWrap #bossHud{
+  top:calc(env(safe-area-inset-top,0px) + 8px)!important;
+  width:min(300px,38%);font-size:11px
+ }
+ #stageWrap #bossHud .boss-track{height:5px;margin-top:2px}
+ #stageWrap #bossCast{margin-top:2px;font-size:12px}
+ #stageWrap #bossMechanicHint{font-size:10px;line-height:1.13}
+}
