@@ -10,6 +10,12 @@ GEAR={}
 for o in bpy.data.objects:
     if o.type=='MESH' and o.get('asset_set') in ('base','weapons','oathbound','riftwarden','wayfarer','regent'):
         GEAR.setdefault((o['asset_set'],o['equip_slot']),[]).append(o)
+portrait=None
+if rig.get("vigil_portrait_v2") and ('base','head') in GEAR:
+    import runpy
+    from pathlib import Path
+    portrait=runpy.run_path(str(Path(__file__).resolve().with_name("vigil_finish.py")))
+    portrait["prepare"](GEAR[('base','head')])
 # Distinct, actual sculpt meshes for the play camera. The full inspection
 # export remains much denser and has identical slot names, materials, weights,
 # facial/cloth/hand bones and authored motion. Budget each constituent shape
@@ -94,6 +100,7 @@ for k,obs in GEAR.items():
         while list(ob.modifiers).index(dec)>0:bpy.ops.object.modifier_move_up(modifier=dec.name)
         bpy.ops.object.modifier_apply(modifier=dec.name)
     if 'Pigment' in ob.data.color_attributes:ob.data.color_attributes.active_color=ob.data.color_attributes['Pigment']
+    if portrait and k==('base','head'):portrait["finish"](ob,combat)
     ob.data.calc_loop_triangles();stats[ob.name]={'triangles':len(ob.data.loop_triangles),'vertices':len(ob.data.vertices)}
     print('Batched', 'combat' if combat else 'inspection', ob.name,stats[ob.name],flush=True)
 bpy.ops.object.select_all(action='DESELECT');rig.hide_set(False);rig.select_set(True);bpy.context.view_layer.objects.active=rig

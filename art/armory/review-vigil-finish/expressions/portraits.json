@@ -1,0 +1,162 @@
+[
+  {
+    "name": "portrait",
+    "style": 0,
+    "yaw": -0.04,
+    "expression": "idle",
+    "combat": false,
+    "tris": 29765,
+    "mats": 10,
+    "painted": 236366
+  },
+  {
+    "name": "quarter",
+    "style": 0,
+    "yaw": 0.66,
+    "expression": "idle",
+    "combat": false,
+    "tris": 29765,
+    "mats": 10,
+    "painted": 186607
+  },
+  {
+    "name": "profile",
+    "style": 0,
+    "yaw": -1.25,
+    "expression": "idle",
+    "combat": false,
+    "tris": 29765,
+    "mats": 10,
+    "painted": 197878
+  },
+  {
+    "name": "blink",
+    "style": 0,
+    "yaw": -0.08,
+    "expression": "blink",
+    "combat": false,
+    "tris": 29765,
+    "mats": 10,
+    "painted": 235940
+  },
+  {
+    "name": "focus",
+    "style": 0,
+    "yaw": -0.04,
+    "expression": "focus",
+    "combat": false,
+    "tris": 29765,
+    "mats": 10,
+    "painted": 236366
+  },
+  {
+    "name": "victory",
+    "style": 0,
+    "yaw": -0.04,
+    "expression": "victory",
+    "combat": false,
+    "tris": 29765,
+    "mats": 10,
+    "painted": 236366
+  },
+  {
+    "name": "defeated",
+    "style": 0,
+    "yaw": -0.04,
+    "expression": "defeated",
+    "combat": false,
+    "tris": 29765,
+    "mats": 10,
+    "painted": 236366
+  },
+  {
+    "name": "combat",
+    "style": 0,
+    "yaw": 0.34,
+    "expression": "idle",
+    "combat": true,
+    "tris": 4685,
+    "mats": 10,
+    "painted": 228646
+  },
+  {
+    "name": "combat-focus",
+    "style": 0,
+    "yaw": 0.5,
+    "expression": "focus",
+    "combat": true,
+    "tris": 4685,
+    "mats": 10,
+    "painted": 211736
+  },
+  {
+    "name": "combat-defeated",
+    "style": 0,
+    "yaw": -0.34,
+    "expression": "defeated",
+    "combat": true,
+    "tris": 4685,
+    "mats": 10,
+    "painted": 252474
+  },
+  {
+    "name": "joy",
+    "style": 0,
+    "yaw": 0.45,
+    "expression": "victory",
+    "combat": false,
+    "tris": 29765,
+    "mats": 10,
+    "painted": 203212
+  },
+  {
+    "name": "resolve",
+    "style": 0,
+    "yaw": -0.52,
+    "expression": "focus",
+    "combat": false,
+    "tris": 29765,
+    "mats": 10,
+    "painted": 229234
+  },
+  {
+    "name": "defeat",
+    "style": 0,
+    "yaw": 0.45,
+    "expression": "defeated",
+    "combat": false,
+    "tris": 29765,
+    "mats": 10,
+    "painted": 203186
+  },
+  {
+    "name": "crop",
+    "style": 2,
+    "yaw": 0.4,
+    "expression": "idle",
+    "combat": false,
+    "tris": 29765,
+    "mats": 10,
+    "painted": 191633
+  },
+  {
+    "name": "swept",
+    "style": 3,
+    "yaw": -0.21,
+    "expression": "focus",
+    "combat": false,
+    "tris": 29765,
+    "mats": 10,
+    "painted": 231535
+  },
+  {
+    "name": "knot",
+    "style": 5,
+    "yaw": -0.16,
+    "expression": "victory",
+    "combat": false,
+    "tris": 29765,
+    "mats": 10,
+    "painted": 228337
+  }
+]
