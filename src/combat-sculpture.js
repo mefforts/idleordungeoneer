@@ -1268,10 +1268,19 @@ function d3InstallBestiaryInspector(){
   if(q.playing)q.phase=0;
   d3BestiarySchedule();
  };
- $('bestiaryInspectPhase').oninput=e=>{
+ // Stop on contact, even if the thumb is already over the requested
+ // frame. A native range emits no input event on Home at zero or End
+ // at one hundred, and playback can otherwise run past that frame.
+ const track=$('bestiaryInspectPhase');
+ const scrub=()=>{
   const q=d3Bestiary;if(!q?.actor)return;
   if(q.playing)d3BestiaryPlayback(q,false);
-  q.phase=Number(e.target.value)/100;d3BestiarySchedule();
+  q.phase=Number(track.value)/100;d3BestiarySchedule();
+ };
+ track.oninput=scrub;
+ track.onpointerdown=e=>{if(e.isPrimary&&e.button===0)scrub();};
+ track.onkeydown=e=>{
+  if(['Home','End','ArrowLeft','ArrowRight','ArrowUp','ArrowDown','PageUp','PageDown'].includes(e.key))scrub();
  };
  document.addEventListener('visibilitychange',()=>{
   if(!dlg.open)return;

@@ -15,7 +15,7 @@
 
 The Magma Heart's gauntlets have a history. Follow the casting line south of the furnace. Three bright openings in a fresh cast echo the knuckles of the guardian. Further down, the mold stands empty and the last casting has cracked.
 
-All four regions now share deeper blue shadows on skin, cloth, creatures and scenery. Small highlights are quieter in motion. The portrait next to your health stays in the same light when you change rooms. [See the four regions and the casting line on a phone-sized screen](art/review-mobile/tempered-steel/).
+All four regions now share deeper blue shadows on skin, cloth, creatures and scenery. Small highlights are quieter in motion. The portrait next to your health stays in the same light when you change rooms. Bestiary playback pauses as soon as you touch the timeline or step through frames with a keyboard. [See the four regions and the casting line on a phone-sized screen](art/review-mobile/tempered-steel/).
 
 ## The Living Bestiary
 

@@ -1,4 +1,4 @@
-name: Blackglass 12.33.2 Tempered Steel staged release
+name: Blackglass 12.33.2 Tempered Steel staged release 2
 on:
   push:
     branches: [release-tempered-steel]
@@ -28,7 +28,7 @@ jobs:
           git checkout --detach 06a5e497163c66865df223ddc3b9dc1ee5ca42e7
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git checkout "$GITHUB_SHA" -- README.md art/review-mobile/tempered-steel/README.md art/review-mobile/tempered-steel/approach-after.jpg art/review-mobile/tempered-steel/approach-before.jpg art/review-mobile/tempered-steel/crypt.jpg art/review-mobile/tempered-steel/embervault.jpg art/review-mobile/tempered-steel/grove.jpg art/review-mobile/tempered-steel/iron-after.jpg art/review-mobile/tempered-steel/iron-before.jpg art/review-mobile/tempered-steel/rift.jpg package-lock.json package.json src/combat-3d.js src/combat-environment-3d.js src/fitting-room.js tests/casting-line.cjs tests/field-portrait-light.cjs
+          git checkout "$GITHUB_SHA" -- README.md art/review-mobile/tempered-steel/README.md art/review-mobile/tempered-steel/approach-after.jpg art/review-mobile/tempered-steel/approach-before.jpg art/review-mobile/tempered-steel/crypt.jpg art/review-mobile/tempered-steel/embervault.jpg art/review-mobile/tempered-steel/grove.jpg art/review-mobile/tempered-steel/iron-after.jpg art/review-mobile/tempered-steel/iron-before.jpg art/review-mobile/tempered-steel/rift.jpg package-lock.json package.json src/combat-3d.js src/combat-environment-3d.js src/combat-sculpture.js src/fitting-room.js tests/bestiary-playback.cjs tests/casting-line.cjs tests/field-portrait-light.cjs tests/regional-guardians.cjs
 
           npm ci
       - name: Rebuild exact standalone and online editions and verify the archive
@@ -89,10 +89,10 @@ jobs:
           from pathlib import Path
           import subprocess,hashlib,zipfile,re
           def git(*args):return subprocess.check_output(["git",*args])
-          approved=["README.md","art/review-mobile/tempered-steel/README.md","art/review-mobile/tempered-steel/approach-after.jpg","art/review-mobile/tempered-steel/approach-before.jpg","art/review-mobile/tempered-steel/crypt.jpg","art/review-mobile/tempered-steel/embervault.jpg","art/review-mobile/tempered-steel/grove.jpg","art/review-mobile/tempered-steel/iron-after.jpg","art/review-mobile/tempered-steel/iron-before.jpg","art/review-mobile/tempered-steel/rift.jpg","package-lock.json","package.json","src/combat-3d.js","src/combat-environment-3d.js","src/fitting-room.js","tests/casting-line.cjs","tests/field-portrait-light.cjs","index.html","online.html","downloads/Idle_or_Dungeoneer_Latest.zip"]
+          approved=["README.md","art/review-mobile/tempered-steel/README.md","art/review-mobile/tempered-steel/approach-after.jpg","art/review-mobile/tempered-steel/approach-before.jpg","art/review-mobile/tempered-steel/crypt.jpg","art/review-mobile/tempered-steel/embervault.jpg","art/review-mobile/tempered-steel/grove.jpg","art/review-mobile/tempered-steel/iron-after.jpg","art/review-mobile/tempered-steel/iron-before.jpg","art/review-mobile/tempered-steel/rift.jpg","package-lock.json","package.json","src/combat-3d.js","src/combat-environment-3d.js","src/combat-sculpture.js","src/fitting-room.js","tests/bestiary-playback.cjs","tests/casting-line.cjs","tests/field-portrait-light.cjs","tests/regional-guardians.cjs","index.html","online.html","downloads/Idle_or_Dungeoneer_Latest.zip"]
           names=[n for n in git("diff","--cached","--name-only","-z").decode().split("\0") if n]
           assert sorted(names)==sorted(approved),names
-          for name in ["README.md","art/review-mobile/tempered-steel/README.md","art/review-mobile/tempered-steel/approach-after.jpg","art/review-mobile/tempered-steel/approach-before.jpg","art/review-mobile/tempered-steel/crypt.jpg","art/review-mobile/tempered-steel/embervault.jpg","art/review-mobile/tempered-steel/grove.jpg","art/review-mobile/tempered-steel/iron-after.jpg","art/review-mobile/tempered-steel/iron-before.jpg","art/review-mobile/tempered-steel/rift.jpg","package-lock.json","package.json","src/combat-3d.js","src/combat-environment-3d.js","src/fitting-room.js","tests/casting-line.cjs","tests/field-portrait-light.cjs"]:
+          for name in ["README.md","art/review-mobile/tempered-steel/README.md","art/review-mobile/tempered-steel/approach-after.jpg","art/review-mobile/tempered-steel/approach-before.jpg","art/review-mobile/tempered-steel/crypt.jpg","art/review-mobile/tempered-steel/embervault.jpg","art/review-mobile/tempered-steel/grove.jpg","art/review-mobile/tempered-steel/iron-after.jpg","art/review-mobile/tempered-steel/iron-before.jpg","art/review-mobile/tempered-steel/rift.jpg","package-lock.json","package.json","src/combat-3d.js","src/combat-environment-3d.js","src/combat-sculpture.js","src/fitting-room.js","tests/bestiary-playback.cjs","tests/casting-line.cjs","tests/field-portrait-light.cjs","tests/regional-guardians.cjs"]:
               assert git("rev-parse",":"+name)==git("rev-parse",__import__("os").environ["GITHUB_SHA"]+":"+name)
           old=lambda n:git("show","HEAD:"+n)
           new=lambda n:Path(n).read_bytes()
@@ -108,7 +108,7 @@ jobs:
           def functions(code):return json.loads(subprocess.check_output(['node','-e',extract],input=code))
           edits=[]
           newHelpers={"d3WorldDressing":["d3CastingLine","d3FoundryRun"]}
-          for path in ["src/combat-environment-3d.js","src/combat-3d.js","src/fitting-room.js"]:
+          for path in ["src/combat-environment-3d.js","src/combat-3d.js","src/fitting-room.js","src/combat-sculpture.js"]:
               a=functions(old(path))
               b=functions(new(path))
               assert set(a)<=set(b),path
