@@ -101,6 +101,10 @@ function fixture(){
     const angles=a.map(s=>s[tier]);
     const [front,quarter,side,,otherQuarter]=angles;
     for(const v of angles)assert(v.body>250&&v.leg>10,q.name+' '+tier+' missing limb silhouette');
+    if(variant==='after'&&q.name==='root_crawler'){
+     assert(front.eye>67&&front.glint>4&&front.leg>563);
+     assert(quarter.eye>49&&quarter.glint>3&&side.eye>26&&side.glint>1);
+    }
     if(variant==='after'&&q.name==='capling'){
      assert(front.eye>113&&front.glint>6&&front.toe>77);
      assert(quarter.eye>77&&quarter.glint>4&&side.eye>19);
