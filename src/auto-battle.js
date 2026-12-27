@@ -542,11 +542,13 @@ function autoBattleTerrainRoute(start,goal,obstacles,previous=null){
  const [corner,next]=path;
  if(near&&corner.x===previous.point.x&&corner.y===previous.point.y){
   const exit=autoUnit(next.x-corner.x,next.y-corner.y),approach=autoUnit(corner.x-start.x,corner.y-start.y);
-  for(const bias of [0,.25,.5,1,2,3]){
+  // Between close obstacles a full 25px lead can cut both exits.
+  // Try a shorter step only after every normal direction has failed.
+  for(const span of [25,17,12])for(const bias of [0,.25,.5,1,2,3]){
    const dir=autoUnit(exit.x+approach.x*bias,exit.y+approach.y*bias);
-   const lead={x:corner.x+dir.x*25,y:corner.y+dir.y*25};
-   if(Math.hypot(lead.x-start.x,lead.y-start.y)<=handoff||!autoBattleRouteSegment(start,lead,obstacles)||!autoBattleRouteSegment(lead,next,obstacles))continue;
-   path[0]=lead;break;
+   const lead={x:corner.x+dir.x*span,y:corner.y+dir.y*span};
+   if(Math.hypot(lead.x-start.x,lead.y-start.y)<=Math.min(handoff,span)||!autoBattleRouteSegment(start,lead,obstacles)||!autoBattleRouteSegment(lead,next,obstacles))continue;
+   path[0]=lead;return {point:lead,end,path};
   }
  }
  return {point:path[0],end,path};

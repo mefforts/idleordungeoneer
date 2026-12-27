@@ -60,7 +60,8 @@ const output=vm.runInContext(`
  // tangent was 4.96 units away, within the planner's hold radius.
  const cornerStart={x:-111.98,y:-6351.31},pursued={x:-448.88,y:-4061.63,range:68.88,label:'Engage'};
  const rocks=[{x:-134.8667,y:-6348.4883,rx:22.6594,ry:15.627},{x:-166.2421,y:-6121.6927,rx:24.5309,ry:15.1352}];
- const avoid=q=>{for(const o of rocks){const x=q.x-o.x,y=q.y-o.y,d=Math.hypot(x/o.rx,y/o.ry);if(d<1){q.x=o.x+x/d;q.y=o.y+y/d;}}};
+ const avoidRocks=rocks=>q=>{for(const o of rocks){const x=q.x-o.x,y=q.y-o.y,d=Math.hypot(x/o.rx,y/o.ry);if(d<1){q.x=o.x+x/d;q.y=o.y+y/d;}}};
+ const avoid=avoidRocks(rocks);
  for(const speed of [145,175,220])for(const ranged of [false,true]){
   const goal=ranged?{...pursued,range:194,label:'Keep range'}:pursued;
   let pos=cornerStart,prev=null,route=null;
@@ -78,6 +79,23 @@ const output=vm.runInContext(`
    prev=step.dir;pos=autoBattleMove(pos,prev,speed*.12,avoid).q;
   }
   check(pos.y-cornerStart.y>100,'stopped at a reachable corner '+JSON.stringify({speed,ranged,pos}));
+ }
+ // Seed 42, Floor 1 wave 5 with a Staff. A 5.66px tangent here
+ // admits a shorter lead but no full 25px exit clears both rocks.
+ const pinch=[{x:1818,y:3650.4258,rx:28.3066,ry:16.0097},{x:1731,y:3629.914,rx:41.4031,ry:17.0295}];
+ const through=avoidRocks(pinch),echo={x:-12.6086,y:-215.0267,range:238.8,label:'Keep range'};
+ for(const speed of [145,175,220])for(const elapsed of [.12,.125,.14]){
+  let p={x:1799.8011,y:3664.5577},prev=null,route=null;
+  for(let i=0;i<10;i++){
+   route=autoBattleTerrainRoute(p,echo,pinch,route);
+   const path=[p,...(route?.path||[])];
+   for(let j=1;j<path.length;j++)check(autoBattleRouteSegment(path[j-1],path[j],pinch),'tight exit cuts a collider');
+   const goal=route?{...echo,...route.point,routePoint:route.point}:echo;
+   const step=plan({start:p,speed,goal,previous:prev,collide:through});
+   check(!step.dash,'tight exit spent dash');
+   prev=step.dir;p=autoBattleMove(p,prev,speed*elapsed,through).q;
+  }
+  check(p.y<3550,'staff held at tight corner '+JSON.stringify({speed,elapsed,p}));
  }
  const counter=plan({goal:{...point(68,10),dashPoint:{x:68,y:10},dashRadius:25}});
  check(counter.dash&&counter.counter&&counter.dir.x>.8,'counter dash did not cross visible point');
