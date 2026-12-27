@@ -294,7 +294,7 @@ function drawLaborStage(w,h,key){
  d3SculptureRequest('heroCombat');if(!d3SculptureReady('heroCombat'))return false;
  try{
   const q=laborActorStage(d,key,kind),active=game.holdSkill===key&&!$('skillHold').disabled;
-  const working=active||(data.idleJobs.includes(key)&&hasIngredients(skillCost(key))),frame=workshopAnimation(key,active,working);
+  const working=active||(idleRoster().includes(key)&&hasIngredients(skillCost(key))),frame=workshopAnimation(key,active,working);
   const ratio=w/Math.max(1,canvas.clientWidth),left=(data.hudLayout.side==='left'?62:8)*ratio,right=(data.hudLayout.side==='right'?62:8)*ratio;
   const stop=clamp(game.workAreaBottom??h*.72,h*.4,h*.88),top=90*ratio,sw=art.naturalWidth,sh=art.naturalHeight/2;
   const free=Math.max(96*ratio,stop-top);

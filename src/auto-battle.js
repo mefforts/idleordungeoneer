@@ -149,7 +149,8 @@ function guardWaveSave(){
  const prior=game.waveRevision??=waveRevision(data);
  const raw=localStorage.getItem(KEY);
  if(raw?.includes('"autoWaveRevision"')&&newerWaveSave(raw))return false;
- if(!data.autoBattle&&!prior&&!data.autoWave)return true;
+ if(!data.autoBattle&&!prior&&!data.autoWave&&!data.ironOrder)return true;
+ if(data.ironOrder)syncIronOrder();
  // A second tab sitting on the title should not claim the running tab's
  // checkpoint merely because the periodic save timer elapsed.
  if(game.status==='ready'&&game.saveTimer>=4&&!game.customizing)return false;

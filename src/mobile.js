@@ -77,8 +77,9 @@ function installMobileUI(){
  $('idleWarning').insertAdjacentHTML('afterend','<div id="firstRefinementHint" class="hidden"><button type="button" id="firstWeaponHint" class="first-weapon-hint"></button><button type="button" id="dismissFirstRefinement" aria-label="Dismiss the first weapon tip">×</button></div>');
  installTrackedPreparation();
  $('hudEssence').onclick=()=>openZoneShop();
- $('dismissFirstRefinement').onclick=()=>{data.firstRefinementDismissed=true;save();refreshFirstRefinement();};
+ $('dismissFirstRefinement').onclick=()=>{if(handleTrackedReview(true))return;data.firstRefinementDismissed=true;save();refreshFirstRefinement();};
  $('firstWeaponHint').onclick=()=>{
+  if(handleTrackedReview())return;
   const style=combatStyle();openWorkshop(STYLE_DEFS[style].group,'equipment');
   const row=document.querySelector('[data-style-upgrade="'+style+':weapon"]')?.closest('article');
   row?.scrollIntoView({block:'center'});row?.querySelector('.first-refinement-route,.craft-tile-action:enabled')?.focus({preventScroll:true});

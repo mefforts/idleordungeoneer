@@ -146,3 +146,80 @@
  #stageWrap #phaseBadge>span{margin-left:3px}
  #stageWrap #phaseBadge .ui-glyph{width:10px;height:10px}
 }
+
+/* The hero and both gauges form one fixed-size silhouette. The portrait
+   collapses completely while in the classic renderer. */
+#stageWrap .meters{
+ --seal:53px;--ledge:53px;--rim:#eed298;--glow:#304e69;
+ box-sizing:border-box;position:relative;isolation:isolate;
+ filter:drop-shadow(0 1px 2px #02071488)
+}
+#stageWrap #fieldCameo{display:none}
+#stageWrap:has(#delveWorld3D:not(.hidden)) .meters:has(#fieldPortrait[data-render-mode="sculpture"]){
+ padding-left:var(--ledge);
+}
+#stageWrap:has(#delveWorld3D:not(.hidden)) #fieldCameo:has(#fieldPortrait[data-render-mode="sculpture"]){
+ display:block;position:absolute;top:50%;left:-2px;width:var(--seal);height:var(--seal);border-radius:50%;
+ transform:translateY(-50%);pointer-events:none;z-index:2;
+ background:linear-gradient(146deg,#8e6a42 4%,#fff2c7 26%,#c5985f 46%,#765138 60%,var(--rim) 89%);
+ box-shadow:0 0 0 1px #131625,0 1px 4px #000e
+}
+#stageWrap #fieldCameo:before{
+ content:"";position:absolute;inset:2px;border-radius:50%;
+ background:radial-gradient(ellipse 68% 65% at 68% 76%,#a8e2da,var(--glow) 58%,#0b1a2b 96%);
+ box-shadow:inset 0 0 0 1px #261d1b,inset 0 0 0 2px #eabf7d99
+}
+#stageWrap #fieldCameo:after{
+ content:"";position:absolute;bottom:-3px;left:50%;transform:translateX(-50%) rotate(45deg);
+ width:6px;height:6px;background:linear-gradient(100deg,#c9fff5 15%,#3ab5ad 45%,#15475c);
+ border:1px solid var(--rim);box-shadow:0 0 0 1px #292031
+}
+#stageWrap #fieldCameo canvas{position:absolute;inset:3px;width:calc(100% - 6px);height:calc(100% - 6px);border-radius:50%;pointer-events:none}
+#stageWrap .meter-label{height:15px;margin-bottom:2px;line-height:1;white-space:nowrap;font-variant-numeric:tabular-nums}
+#stageWrap .meter-label>span:first-child{font-size:0}
+#stageWrap #hpLabel{font-size:12px;font-weight:700;color:#fff5de;letter-spacing:-.02em}
+#stageWrap .meters :is(.hp-track,.xp-track){
+ border:1px solid #090f1f;box-shadow:0 0 0 1px #c19b65,0 2px 2px #0009;border-radius:1px 7px 7px 1px;
+ margin-left:-3px;background:#2c1823;overflow:hidden
+}
+#stageWrap .meters .hp-track{height:10px}
+#stageWrap .meters .hp-track>div{
+ background:linear-gradient(#ffcf94,#fe8966 15%,#ce3d42 54%,#ab303c 58%,#e55a48 95%)!important;
+ box-shadow:inset -1px 0 #ffdaab
+}
+#stageWrap .meters .xp-track{height:4px;width:91%;margin-top:5px;background:#122032;box-shadow:0 0 0 1px #a9926c}
+#stageWrap .meters .xp-track>div{background:linear-gradient(#cef1e5,#64c5c3 40%,#317795)!important}
+#stageWrap .wounded .meters{--rim:#ffb488;--glow:#b83448}
+#stageWrap .wounded #hpLabel{color:#ffad98}
+#stageWrap .wounded .hp-track{box-shadow:0 0 0 1px #ffa072,0 0 8px #ff5728}
+@media(max-width:760px),(max-height:600px){
+ #stageWrap .meters{--seal:43px;--ledge:44px}
+ #stageWrap #hpLabel{font-size:11px}
+ #stageWrap .top-float .meters{width:min(42vw,166px)}
+}
+@media(max-width:365px),(orientation:landscape) and (max-width:690px) and (max-height:600px){
+ #stageWrap .meters{--seal:36px;--ledge:36px}
+ #stageWrap .top-float .meters{width:132px}
+ #stageWrap #hpLabel{font-size:10px}
+}
+/* Keep instructional controls to the left of the entry lantern. Close
+   retains the full touch target even with the ink aligned inwards. */
+@media(max-width:760px) and (orientation:portrait){
+ #stageWrap[data-scene="combat"] #firstRefinementHint{
+  width:153px;max-width:100%;margin-top:1px;
+  background:linear-gradient(95deg,#081321f2,#0a1a2bce 52%,transparent 95%);
+  box-shadow:inset 2px 0 #91cfbf;
+ }
+ #stageWrap[data-scene="combat"] #firstRefinementHint #firstWeaponHint{
+  padding:3px 0 3px 6px;letter-spacing:-.022em;text-wrap:pretty;
+ }
+ #stageWrap[data-scene="combat"] #firstRefinementHint #firstWeaponHint:not([data-review]) b{
+  font-size:10.5px;
+ }
+ #stageWrap[data-scene="combat"] #firstWeaponHint span{font-size:10.5px;letter-spacing:-.025em;color:#9df2dd;text-decoration:none}
+ #stageWrap[data-scene="combat"] #dismissFirstRefinement{
+  color:#fff1ce;font:600 16px system-ui;text-shadow:0 1px 2px #152336,0 1px 5px #050816;
+  text-align:left;text-indent:6px;
+ }
+ #stageWrap[data-scene="combat"] #idleWarning{margin-top:5px}
+}

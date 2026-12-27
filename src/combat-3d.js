@@ -360,7 +360,11 @@ function renderDelve3D(w,h){
   const present=new Set();
   for(const o of visibleProps){const hd=(kind===0?sculptGrove:kind===1?sculptFoundry:kind===3?sculptRift:sculptLandmarks)&&!o.decal&&!!d3SculptureLandmarkName(kind,o.index),key=kind+':'+o.x+':'+o.y+':'+o.index+':'+!!o.decal+':'+hd;present.add(key);let model=d.propMap.get(key);if(!model){model=o.decal?d3CachedDecal(kind,o):hd?d3SculptureScenery(kind,o):d3CachedScenery(kind,o);d3SetPosition(model,o.x,o.y);d.propMap.set(key,model);d.props.add(model);}model.visible=true;d3SculptureSceneryLOD(model,o,d);d3FadeScenery(model,!o.decal&&d3SceneryOccludes(model,o,game.player,game.enemies));}
   for(const [key,m] of d.propMap)if(!present.has(key)){for(const q of m.userData.faded||[])q.fade.dispose();d.props.remove(m);d.propMap.delete(key);}
-  const heroTag=heroSpec.key+":"+heroGeometry;if(!d.player||d.player.userData.renderTag!==heroTag){if(d.player){d3SculptureDispose(d.player);d.actors.remove(d.player);}d.player=sculptHero?d3SculptureHero(heroSpec,heroGeometry==='combat'):d3Hero(data);d.player.userData.renderTag=heroTag;d.actors.add(d.player);}d3ActorPosition(d.player,game.player,true);
+  const heroTag=heroSpec.key+":"+heroGeometry;if(!d.player||d.player.userData.renderTag!==heroTag){if(d.player){d3SculptureDispose(d.player);d.actors.remove(d.player);}d.player=sculptHero?d3SculptureHero(heroSpec,heroGeometry==='combat'):d3Hero(data);d.player.userData.renderTag=heroTag;
+   // Sample the new face before its first live pose and before the arena
+   // is painted. No simulation state, second actor or WebGL context.
+   d3FieldCameo(d,d.player,sculptHero);
+   d.actors.add(d.player);}d3ActorPosition(d.player,game.player,true);
   const live=new Set();
   for(const e of game.enemies){
    if(Math.abs(e.x-game.camX)>w/2+140||Math.abs(e.y-game.camY)>h/2+140)continue;

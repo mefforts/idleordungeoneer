@@ -173,7 +173,7 @@ function drawProceduralWorkstation(w,h,key){
   roomSceneCache.set(cacheKey,surface);if(roomSceneCache.size>16)roomSceneCache.delete(roomSceneCache.keys().next().value);
  }else ctx.drawImage(surface,0,0,w,h);
  ctx.save();ctx.translate(x,y);ctx.scale(scale,scale);ctx.translate(-500,-280);
- const active=game.holdSkill===key&&!$('skillHold').disabled,working=active||(data.idleJobs.includes(key)&&hasIngredients(skillCost(key)));
+ const active=game.holdSkill===key&&!$('skillHold').disabled,working=active||(idleRoster().includes(key)&&hasIngredients(skillCost(key)));
  if(base==='forge'||base==='silverSmelt'){
   glow(279,351,130,'#e0a15f20');for(let i=0;i<7;i++){const x=241+i*13,y=401,fl=23+Math.sin(t*3+i)*8;ctx.beginPath();ctx.moveTo(x-10,y);ctx.bezierCurveTo(x-18,y-fl,x+7,y-fl-22,x+4,y-fl-38);ctx.bezierCurveTo(x+18,y-fl+4,x+20,y-4,x+9,y);ctx.closePath();ctx.fillStyle=i%2?'#ecb478':'#d98f56';ctx.fill();}
  }
@@ -194,7 +194,7 @@ function drawWorkstationScene(w,h,key){
  const focus={wood:.665,mine:.625,silverMine:.625,forge:.68,silverSmelt:.68,fletch:.675,ward:.65,rune:.65,polish:.66,scavenge:.695}[base]||.62;
  const dw=Math.max(w,h*sw/sh),dh=dw*sh/sw,dx=portrait?w*.5-dw*focus:(w-dw)/2,dy=(h-dh)/2;
  ctx.drawImage(im,sx,sy,sw,sh,dx,dy,dw,dh);
- const activeWorking=game.holdSkill===key&&!$('skillHold').disabled,working=activeWorking||(data.idleJobs.includes(key)&&hasIngredients(skillCost(key)));
+ const activeWorking=game.holdSkill===key&&!$('skillHold').disabled,working=activeWorking||(idleRoster().includes(key)&&hasIngredients(skillCost(key)));
  const heroPosition={wood:.60,mine:.53,silverMine:.53,forge:.61,silverSmelt:.61,fletch:.60,ward:.57,rune:.57,polish:.57,scavenge:.59};
  const heroFraction=useAdvanced?(base==='wood'?.64:.62):heroPosition[base];
  const feet=Math.min(dy+dh*.81,game.workAreaBottom??h-(innerWidth<=760?304:230)),bounds=workshopBounds(key),leftMargin=16+(data.hudLayout.side==='left'?52:0),rightMargin=16+(data.hudLayout.side==='right'?52:0);

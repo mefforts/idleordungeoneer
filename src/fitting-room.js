@@ -9,7 +9,7 @@ function d3FittingClose(){
  if(q.d.labor)q.d.labor.size='';
  q.scene.clear();d3Fitting=null;
 }
-function d3FittingStart(d){
+function d3FittingLightRig(d){
  const scene=new THREE.Scene(),camera=new THREE.OrthographicCamera(-1,1,1,-1,.1,800);
  const sky=new THREE.HemisphereLight(0xe4effa,0x7d4b50,.91);
  const key=new THREE.DirectionalLight(0xffd29a,3.4),rim=new THREE.DirectionalLight(0x9ad5ff,2.62);
@@ -20,6 +20,10 @@ function d3FittingStart(d){
  if(!d.sculptureLighting)d3SculptureLighting(d);
  scene.environment=d.sculptureLighting.texture;scene.environmentIntensity=.72;
  scene.add(sky);
+ return {d,scene,camera};
+}
+function d3FittingStart(d){
+ const {scene,camera}=d3FittingLightRig(d);
  const visibility=d.renderer.domElement.style.visibility;
  d.renderer.domElement.style.visibility='hidden';
  return {d,visibility,scene,camera,actor:null,last:-1e4,t:0,model:'',pose:'',key:'',preset:0};
@@ -42,13 +46,13 @@ function d3FittingCapture(q,actor,canvas,w,h,angle,near,mini=false){
  const camera=q.camera,aspect=w/h;
  // Keep the standing soles on the slate. A wider vertical fit accommodates
  // lifted tools. The face view tracks the head on all moving clips.
- const vh=near?Math.max(mini?32:38,31/aspect):Math.max(q.pose==='attack'||q.pose==='mine'||q.pose==='smith'?150:126,103/aspect);
+ const vh=near?(q.cameo?25:Math.max(mini?32:38,31/aspect)):Math.max(q.pose==='attack'||q.pose==='mine'||q.pose==='smith'?150:126,103/aspect);
  const p=new THREE.Vector3(0,vh*.34,0);
  if(near){
   const eyes=actor.userData.face,left=eyes?.get('faceeyeL')?.bone,right=eyes?.get('faceeyeR')?.bone;
   if(left&&right){
    p.setFromMatrixPosition(left.matrixWorld).lerp(new THREE.Vector3().setFromMatrixPosition(right.matrixWorld),.5);
-   p.y-=mini?1.75:2;
+   p.y-=q.cameo?.65:mini?1.75:2;
   }else p.set(0,78,0);
  }
  camera.left=-vh*aspect*.5;camera.right=-camera.left;camera.top=vh*.5;camera.bottom=-camera.top;
@@ -137,3 +141,24 @@ function d3FittingDraw(canvas,opts){
  }
 }
 if(typeof window!=='undefined')window.DeepwellFitting=Object.freeze({draw:d3FittingDraw,close:d3FittingClose,get hair(){return typeof d3HairFit==='function';}});
+
+// Capture just once per visible appearance, even while the camera, weapon
+// and pose change. The same actor goes on to join the battlefield.
+function d3FieldCameo(d,actor,detail){
+ const c=$('fieldPortrait');if(!c)return;
+ if(!detail){delete c.dataset.renderMode;return;}
+ const key=actor.userData.renderTag;
+ if(d.fieldLook===key&&c.dataset.renderMode==='sculpture')return;
+ const q=d.fieldStudio??={...d3FittingLightRig(d),cameo:true};
+ try{
+  if(d.renderer.domElement.width<122||d.renderer.domElement.height<122){
+   delete c.dataset.renderMode;return;
+  }
+  q.scene.add(actor);actor.updateMatrixWorld(true);
+  d3FittingCapture(q,actor,c,122,122,-.23,true,true);
+  d.fieldLook=key;
+ }catch(error){
+  delete c.dataset.renderMode;
+  console.warn('Battle portrait unavailable',error);
+ }finally{q.scene.remove(actor);}
+}

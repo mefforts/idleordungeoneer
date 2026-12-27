@@ -1,0 +1,140 @@
+name: Blackglass 12.25.0 The Iron Commission staged release
+on:
+  push:
+    branches: [release-iron-commission]
+    paths: ['.github/workflows/iron-commission.yml']
+permissions:
+  contents: write
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 35
+    outputs:
+      sha: ${{ steps.publish.outputs.sha }}
+      html_sha: ${{ steps.publish.outputs.html_sha }}
+      zip_sha: ${{ steps.publish.outputs.zip_sha }}
+      online_sha: ${{ steps.publish.outputs.online_sha }}
+    steps:
+      - uses: actions/checkout@v4
+        with: {fetch-depth: 1}
+      - uses: actions/setup-node@v4
+        with: {node-version: '22'}
+      - uses: actions/setup-python@v5
+        with: {python-version: '3.12'}
+      - run: python -m pip install numpy Pillow
+      - name: Assemble reviewed sources and verify decoded sculpt catalogs
+        run: |
+          git fetch --quiet --depth=1 --no-tags origin 417a79f4d066e40528c1b9c92915ebbefab358c5 097f15ff77f294c7d46f1dd0b25d39273bfb5035 3af2f471a44d34309571a0113e8fb153bcd26dd9 d77c93e7dc99ceea6d09bbf299b84154ac64494b fea71df635b8f0f4affedb4fddf1eb7d02216164 1f16102d653415d26bb34e8141ae423ce0f3019c
+          git checkout --detach 417a79f4d066e40528c1b9c92915ebbefab358c5
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git checkout "$GITHUB_SHA" -- src/arena.js src/auto-battle.js src/away-supplies.js src/combat-3d.js src/delve-travel.js src/dungeoneering.js src/equipment.js src/field-hud.css src/fitting-room.js src/iron-order.js src/labor-stage.js src/mobile.js src/preparation.css src/preparation.js src/presentation.js src/systems.js src/time-progression.js src/workshop.js src/zone-progression.js tests/field-cameo.cjs tests/iron-order-ui.cjs tests/iron-order.cjs tests/upgrade-review.cjs scripts/sync-systems.cjs README.md SCULPTURE_ART.md package.json package-lock.json
+          git checkout 097f15ff77f294c7d46f1dd0b25d39273bfb5035 -- art/armory/ranger.py art/armory/ranger_review.py art/armory/ranger-audit.json src/ranger-catalog.js
+          git checkout 3af2f471a44d34309571a0113e8fb153bcd26dd9 -- art/firmament/README.md art/firmament/export_firmament.py art/firmament/last_astronomer.py art/firmament/native/Fractured-Firmament.blend tests/sidereal-relic.cjs
+          git checkout d77c93e7dc99ceea6d09bbf299b84154ac64494b -- art/armory/knight.py art/armory/knight_review.py art/armory/knight-audit.json src/knight-catalog.js src/regalia-fit.js tests/hero-regalia.cjs
+          git checkout fea71df635b8f0f4affedb4fddf1eb7d02216164 -- art/embervault/README.md art/embervault/export_foundry.py art/embervault/fired_iron.py art/embervault/native/Embervault-Native.blend tests/crucible.cjs
+          git checkout 1f16102d653415d26bb34e8141ae423ce0f3019c -- art/armory/regalia_fringe.py art/armory/fringe-audit.json src/regalia-fringe.js src/regalia-fit.js tests/hero-regalia.cjs
+          python scripts/merge-reviewed-catalogs.py rift=3af2f471a44d34309571a0113e8fb153bcd26dd9 foundry=fea71df635b8f0f4affedb4fddf1eb7d02216164
+          npm ci
+      - name: Rebuild exact standalone and online editions and verify the archive
+        run: |
+          npm run build
+          python scripts/package-release.py
+          unzip -t downloads/Idle_or_Dungeoneer_Latest.zip
+          python - <<'PY'
+          from pathlib import Path
+          import zipfile
+          with zipfile.ZipFile('downloads/Idle_or_Dungeoneer_Latest.zip') as z:
+              assert z.read('Idle_or_Dungeoneer/index.html')==Path('index.html').read_bytes()
+          PY
+          NODE_OPTIONS=--max-old-space-size=4096 node tests/shared-sculpture-images.cjs
+          NODE_OPTIONS=--max-old-space-size=4096 node tests/3d-sculpture.cjs
+          node tests/3d-render-budget.cjs
+          node tests/living-atmosphere.cjs
+          node tests/ground-site-frames.cjs
+          node tests/environment-composition.cjs
+          node tests/auto-tactics.cjs
+          node tests/coherent-lighting.cjs
+          node tests/pack-approach.cjs
+          node tests/work-clock.cjs
+          node tests/attack-clock.cjs
+          node tests/enemy-route-cache.cjs
+          node tests/depth-routes.cjs
+          node tests/enemy-rejoin.cjs
+          node tests/3d-terrain.cjs
+          npm run check:balance
+      - name: Verify staged release against the reviewed source set
+        id: publish
+        run: |
+          git add index.html online.html downloads/Idle_or_Dungeoneer_Latest.zip assets/sculpture/manifest.json assets/sculpture/rift.glb.gz assets/sculpture/foundry.glb.gz
+          git diff --cached --check
+          git diff --cached --stat
+          python - <<'PY'
+          import os,subprocess
+          paths=subprocess.check_output(['git','diff','--cached','--name-only','-z']).decode().split('\0')
+          for p in filter(None,paths):
+              assert os.path.isfile(p) and os.path.getsize(p)<100_000_000,p
+              assert not any(x in p.lower() for x in ['.env','credential','secret','private','save-export','diagnostic']),p
+          PY
+          git diff --exit-code -- assets/sculpture
+          git commit -m "Blackglass 12.25.0 The Iron Commission"
+          sha=$(git rev-parse HEAD)
+          git push origin "$sha:refs/heads/iron-commission-release-candidate-${{ github.run_number }}"
+          echo "sha=$sha" >> "$GITHUB_OUTPUT"
+          echo "html_sha=$(sha256sum index.html | cut -d' ' -f1)" >> "$GITHUB_OUTPUT"
+          echo "zip_sha=$(sha256sum downloads/Idle_or_Dungeoneer_Latest.zip | cut -d' ' -f1)" >> "$GITHUB_OUTPUT"
+          echo "online_sha=$(sha256sum online.html | cut -d' ' -f1)" >> "$GITHUB_OUTPUT"
+  browser:
+    needs: build
+    strategy:
+      fail-fast: false
+      max-parallel: 10
+      matrix:
+        test: [iron-order,iron-order-ui,upgrade-review,field-cameo,field-hud,first-smith-plans,first-refinement,tracked-route,away-supplies,auto-wave-checkpoint,auto-battle,auto-retry-learning,auto-last-target,manual-auto-retry,opening-auto,blessing-store,specific-vouchers,spire-persistence,mobile,work-controls,combat-belt,skilling-bonuses,workshop-paths,workshop-update,skill-tier-progression,equipment-edge-cases,work-strike,gestures,native-gestures,labor-stage,labor-sculpture,hero-regalia,ranger-regalia,hero-haircuts,wardrobe-room,native-parry,helmet-visibility,3d-sculpture-browser,online-build,scene-direction,adaptive-framing,lantern-entry,sidereal-relic,depth-materials,knight-regalia,crucible]
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+        with: {ref: "${{ needs.build.outputs.sha }}"}
+      - uses: actions/setup-node@v4
+        with: {node-version: '22'}
+      - run: npm ci
+      - run: npx playwright install --with-deps chromium
+      - run: |
+          echo '${{ needs.build.outputs.html_sha }}  index.html' | sha256sum -c -
+          echo '${{ needs.build.outputs.online_sha }}  online.html' | sha256sum -c -
+          echo '${{ needs.build.outputs.zip_sha }}  downloads/Idle_or_Dungeoneer_Latest.zip' | sha256sum -c -
+          export CHROMIUM_PATH="$(node -p "require('playwright').chromium.executablePath()")"
+          # Keep time-sensitive real pointer tests on the classic renderer.
+          # The HD and fallback suites below use the normal browser binary.
+          case "${{ matrix.test }}" in
+            dash-counters|elite-intentions|opening-auto|mobile|field-hud|work-controls|auto-wave-checkpoint|work-strike|zone-challenge|workshop-update|blessing-store|specific-vouchers|spire-persistence|away-supplies|tracked-route)
+              export BROWSER_BIN="$CHROMIUM_PATH"
+              export CHROMIUM_PATH="$RUNNER_TEMP/classic-renderer"
+              printf '%s\n' '#!/bin/sh' 'exec "$BROWSER_BIN" --disable-webgl "$@"' > "$CHROMIUM_PATH"
+              chmod +x "$CHROMIUM_PATH" ;;
+          esac
+          mkdir -p test-results
+          suite=("tests/${{ matrix.test }}.cjs")
+          case "${{ matrix.test }}" in
+            ranger-regalia) suite=(tests/hero-regalia.cjs ranged) ;;
+            knight-regalia) suite=(tests/hero-regalia.cjs melee) ;;
+          esac
+          SCENE_FAST=1 SCENE_QUALITY=2 ENTRY_REVIEW=1 ACTOR_REVIEW_DIR=test-results ACTOR_REVIEW_VARIANT=after NODE_OPTIONS=--max-old-space-size=4096 node "${suite[@]}"
+      - uses: actions/upload-artifact@v4
+        if: always() && (matrix.test == 'scene-direction' || matrix.test == 'lantern-entry' || matrix.test == 'adaptive-framing' || matrix.test == 'ember-bestiary' || matrix.test == '3d-sculpture-browser')
+        with:
+          name: iron-commission-release-${{ matrix.test }}
+          path: test-results/
+          if-no-files-found: ignore
+  ready:
+    needs: [build,browser]
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - run: |
+          echo "The native build, archive equality check and all 46 independently hash-verified browser groups passed."
+          echo "Candidate: ${{ needs.build.outputs.sha }}"
+          echo "Standalone SHA-256: ${{ needs.build.outputs.html_sha }}"
+          echo "Online SHA-256: ${{ needs.build.outputs.online_sha }}"
+          echo "Archive SHA-256: ${{ needs.build.outputs.zip_sha }}"
