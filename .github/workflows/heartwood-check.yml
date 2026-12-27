@@ -1,0 +1,49 @@
+name: Heartwood native master verification
+on:
+  push:
+    branches: [studio-grove-heartwood-authoring]
+    paths: ['.github/workflows/heartwood-check.yml']
+permissions:
+  contents: write
+jobs:
+  master:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    env:
+      BASE: 6dc80479f1bcdefe1db7a3025dc610b7bb68d660
+      REVIEWED_TREE: 9de39811af6a894b5ad4b0cbc15b0df568a1f0ce
+      MASTER: art/overgrowth/native/Overgrowth-Guardians.blend
+      DELTA: art/overgrowth/review-crown/crown
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 2
+      - name: Restore the checked Blender master
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD^)" = "$BASE"
+          test "$(git hash-object "$MASTER")" = "$(git rev-parse "$BASE:$MASTER")"
+          echo "b6e148cb2d267cc0618915729801d2ac305d507735318df2f1a6233f212c7dd9  $MASTER" | sha256sum -c -
+          cat "$DELTA.0" "$DELTA.1" "$DELTA.2" >"$RUNNER_TEMP/crown.zst"
+          echo "14d8f9adf8f70ed0d54cabb50c525e086a9a3099aaf1c481e3ccdd4283522845  $RUNNER_TEMP/crown.zst" | sha256sum -c -
+          zstd -d --long=26 --patch-from="$MASTER" -c "$RUNNER_TEMP/crown.zst" >"$RUNNER_TEMP/checked.blend"
+          echo "0eca87530f0d06c9ab60d44f0a95b3260100f6e816cc17bc4bb73ad3dad99772  $RUNNER_TEMP/checked.blend" | sha256sum -c -
+          mv "$RUNNER_TEMP/checked.blend" "$MASTER"
+      - name: Check both foliage tiers, eye sightlines, skin weights and actions
+        run: node tests/heartwood.cjs
+      - name: Publish only the eight reviewed paths to the isolated art branch
+        shell: bash
+        run: |
+          set -euo pipefail
+          git rm -- "$DELTA.0" "$DELTA.1" "$DELTA.2" .github/workflows/heartwood-check.yml
+          git add -- "$MASTER"
+          git diff --cached --check "$BASE"
+          git diff --cached --stat "$BASE"
+          test "$(git diff --cached --name-only "$BASE" | wc -l)" -eq 8
+          test "$(git write-tree)" = "$REVIEWED_TREE"
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          commit=$(git commit-tree "$REVIEWED_TREE" -p "$BASE" -m 'Heartwood | Carve the Elder around a brass acorn and a crown of sunset maples')
+          git push origin "$commit:refs/heads/studio-grove-heartwood"
+          echo "Art commit $commit" >> "$GITHUB_STEP_SUMMARY"
