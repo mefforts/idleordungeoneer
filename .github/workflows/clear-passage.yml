@@ -1,0 +1,204 @@
+name: Blackglass 12.33.3 Clear Passage staged release
+on:
+  push:
+    branches: [release-clear-passage]
+    paths: ['.github/workflows/clear-passage.yml']
+permissions:
+  contents: write
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 35
+    outputs:
+      sha: ${{ steps.publish.outputs.sha }}
+      html_sha: ${{ steps.publish.outputs.html_sha }}
+      zip_sha: ${{ steps.publish.outputs.zip_sha }}
+      online_sha: ${{ steps.publish.outputs.online_sha }}
+    steps:
+      - uses: actions/checkout@v4
+        with: {fetch-depth: 1}
+      - uses: actions/setup-node@v4
+        with: {node-version: '22'}
+      - uses: actions/setup-python@v5
+        with: {python-version: '3.12'}
+      - run: python -m pip install numpy Pillow
+      - name: Assemble reviewed sources and verify decoded sculpt catalogs
+        run: |
+          git fetch --quiet --depth=1 --no-tags origin 110f88d4ca273b34261d7cb77ed7c8f82bc022b7
+          git checkout --detach 110f88d4ca273b34261d7cb77ed7c8f82bc022b7
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git checkout "$GITHUB_SHA" -- README.md art/review-mobile/clear-passage/README.md art/review-mobile/clear-passage/islands-after.jpg art/review-mobile/clear-passage/islands-before.jpg art/review-mobile/clear-passage/vents-after.jpg art/review-mobile/clear-passage/vents-before.jpg package-lock.json package.json src/auto-battle.js src/codex.js src/field-controls.css src/released-attacks.js tests/auto-tactics.cjs tests/combat-body-positioning-fixture.cjs tests/combat-body-positioning.cjs tests/field-aperture.cjs
+
+          npm ci
+      - name: Rebuild exact standalone and online editions and verify the archive
+        run: |
+          npm run build
+          python scripts/package-release.py
+          unzip -t downloads/Idle_or_Dungeoneer_Latest.zip
+          python - <<'PY'
+          from pathlib import Path
+          import zipfile
+          with zipfile.ZipFile('downloads/Idle_or_Dungeoneer_Latest.zip') as z:
+              assert z.read('Idle_or_Dungeoneer/index.html')==Path('index.html').read_bytes()
+          PY
+          NODE_OPTIONS=--max-old-space-size=4096 node tests/shared-sculpture-images.cjs
+          NODE_OPTIONS=--max-old-space-size=4096 node tests/3d-sculpture.cjs
+          node tests/3d-render-budget.cjs
+          node tests/living-atmosphere.cjs
+          node tests/ground-site-frames.cjs
+          node tests/environment-composition.cjs
+          node tests/auto-tactics.cjs
+          node tests/coherent-lighting.cjs
+          node tests/pack-approach.cjs
+          node tests/work-clock.cjs
+          node tests/attack-clock.cjs
+          node tests/enemy-route-cache.cjs
+          node tests/depth-routes.cjs
+          node tests/enemy-rejoin.cjs
+          node tests/3d-terrain.cjs
+          node tests/auto-hedge.cjs
+          node tests/requiem.cjs
+          node tests/scarlet-vow.cjs
+          node tests/blade-curve.cjs
+          node tests/heartwood.cjs
+          node tests/combat-readout.cjs
+          node tests/hedge-art.cjs
+          node tests/ember-guardians.cjs
+          node tests/guardian-sweep.cjs
+          node tests/rift-instrument.cjs
+          node art/armory/warding/warding_check.cjs heroCombat
+          node art/armory/warding/warding_check.cjs hero
+          node art/armory/timber/timber_check.cjs heroCombat
+          node art/armory/timber/timber_check.cjs hero
+          npm run check:balance
+      - name: Verify staged release against the reviewed source set
+        id: publish
+        run: |
+          git add index.html online.html downloads/Idle_or_Dungeoneer_Latest.zip assets/sculpture/manifest.json
+          git diff --cached --check
+          git diff --cached --stat
+          python - <<'PY'
+          import os,subprocess
+          paths=subprocess.check_output(['git','diff','--cached','--name-only','-z']).decode().split('\0')
+          for p in filter(None,paths):
+              assert os.path.isfile(p) and os.path.getsize(p)<100_000_000,p
+              assert not any(x in p.lower() for x in ['.env','credential','secret','private','save-export','diagnostic']),p
+          PY
+          python - <<'PY'
+          from pathlib import Path
+          import subprocess,hashlib,zipfile,re
+          def git(*args):return subprocess.check_output(["git",*args])
+          approved=["README.md","art/review-mobile/clear-passage/README.md","art/review-mobile/clear-passage/islands-after.jpg","art/review-mobile/clear-passage/islands-before.jpg","art/review-mobile/clear-passage/vents-after.jpg","art/review-mobile/clear-passage/vents-before.jpg","package-lock.json","package.json","src/auto-battle.js","src/codex.js","src/field-controls.css","src/released-attacks.js","tests/auto-tactics.cjs","tests/combat-body-positioning-fixture.cjs","tests/combat-body-positioning.cjs","tests/field-aperture.cjs","index.html","online.html","downloads/Idle_or_Dungeoneer_Latest.zip"]
+          names=[n for n in git("diff","--cached","--name-only","-z").decode().split("\0") if n]
+          assert sorted(names)==sorted(approved),names
+          for name in ["README.md","art/review-mobile/clear-passage/README.md","art/review-mobile/clear-passage/islands-after.jpg","art/review-mobile/clear-passage/islands-before.jpg","art/review-mobile/clear-passage/vents-after.jpg","art/review-mobile/clear-passage/vents-before.jpg","package-lock.json","package.json","src/auto-battle.js","src/codex.js","src/field-controls.css","src/released-attacks.js","tests/auto-tactics.cjs","tests/combat-body-positioning-fixture.cjs","tests/combat-body-positioning.cjs","tests/field-aperture.cjs"]:
+              assert git("rev-parse",":"+name)==git("rev-parse",__import__("os").environ["GITHUB_SHA"]+":"+name)
+          old=lambda n:git("show","HEAD:"+n)
+          new=lambda n:Path(n).read_bytes()
+          with zipfile.ZipFile("downloads/Idle_or_Dungeoneer_Latest.zip") as z:
+              assert z.namelist()==["Idle_or_Dungeoneer/index.html","Idle_or_Dungeoneer/START_HERE.txt"]
+              assert z.testzip() is None and z.read(z.namelist()[0])==new("index.html")
+          import json,os
+          extract=r'''
+          const acorn=require('acorn'),s=require('fs').readFileSync(0,'utf8'),out={};
+          for(const n of acorn.parse(s,{ecmaVersion:'latest'}).body)if(n.type==='FunctionDeclaration')out[n.id.name]=s.slice(n.start,n.end);
+          console.log(JSON.stringify(out));
+          '''
+          def functions(code):return json.loads(subprocess.check_output(['node','-e',extract],input=code))
+          edits=[]
+          newHelpers={}
+          for path in ["src/released-attacks.js","src/codex.js","src/auto-battle.js"]:
+              a=functions(old(path))
+              b=functions(new(path))
+              assert set(a)<=set(b),path
+              for name in b:
+                  if name not in a:
+                      assert any(name in group for group in newHelpers.values()), name
+              for name,initial in a.items():
+                  parts=[b[helper] for helper in newHelpers.get(name,[])]+[b[name]]
+                  final='\n\n'.join(parts)
+                  if initial!=final:edits.append((name,initial.encode(),final.encode()))
+          for path in []:
+              edits.append((path,old(path).rstrip(),new(path).rstrip()))
+          path='src/field-controls.css'
+          before=old(path)
+          assert new(path).startswith(before)
+          anchor=before[-480:].rstrip()
+          edits.append((path,anchor,before[-480:]+new(path)[len(before):].rstrip()))
+          anchor=next(l for l in old('src/released-attacks.js').splitlines() if l.startswith(b'const CASTER_BOUND_MECHANICS'))
+          edits.append(('Mending range',anchor,anchor+b'\n\nconst MEND_TRANSFER_RADIUS=440;'))
+          version=b'<meta name="idle-dungeoneer-build" content="12.33.2">'
+          upgrade=b'<meta name="idle-dungeoneer-build" content="12.33.3">'
+          edits.append(('release',version,upgrade))
+          for page in ('index.html','online.html'):
+              expected=old(page)
+              for name,initial,final in edits:
+                  assert expected.count(initial)==1,(page,name)
+                  expected=expected.replace(initial,final,1)
+              assert expected==new(page),page
+          print('Exact changes in both pages', [e[0] for e in edits])
+          print("Verified the reviewed source set, generated payloads and exact archive")
+          print("Tree",git("write-tree").decode().strip())
+          PY
+          git diff --exit-code -- assets/sculpture
+          git commit -m "Blackglass 12.33.3 Clear Passage"
+          sha=$(git rev-parse HEAD)
+          git push origin "$sha:refs/heads/clear-passage-release-candidate-${{ github.run_number }}"
+          git fetch --quiet --depth=1 --no-tags origin refs/heads/clear-passage-release-candidate-${{ github.run_number }}
+          test "$(git rev-parse FETCH_HEAD)" = "$sha"
+          git show FETCH_HEAD:downloads/Idle_or_Dungeoneer_Latest.zip | cmp - downloads/Idle_or_Dungeoneer_Latest.zip
+          echo "Remote archive matches the tested build byte for byte"
+          echo "sha=$sha" >> "$GITHUB_OUTPUT"
+          echo "html_sha=$(sha256sum index.html | cut -d' ' -f1)" >> "$GITHUB_OUTPUT"
+          echo "zip_sha=$(sha256sum downloads/Idle_or_Dungeoneer_Latest.zip | cut -d' ' -f1)" >> "$GITHUB_OUTPUT"
+          echo "online_sha=$(sha256sum online.html | cut -d' ' -f1)" >> "$GITHUB_OUTPUT"
+  browser:
+    needs: build
+    strategy:
+      fail-fast: false
+      max-parallel: 10
+      matrix:
+        test: [auto-ranged-journey,auto-last-target,auto-battle,auto-wave-checkpoint,auto-retry-learning,manual-auto-retry,manual-hedge,opening-auto,basic-shots,equipment-edge-cases,animation-balance,elite-intentions,dash-counters,guardian-lesson,travelling-mechanics,speed-controls,field-hud,progression-update,current-experience,ammunition,journey,mobile,combat-belt,online-build,field-aperture,combat-body-positioning,first-refinement,cast-plates,adaptive-framing,scene-direction,casting-line,mechanic-bible,field-cameo,native-parry,zone-pressure,encounter-pressure]
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+        with: {ref: "${{ needs.build.outputs.sha }}"}
+      - uses: actions/setup-node@v4
+        with: {node-version: '22'}
+      - run: npm ci
+      - run: npx playwright install --with-deps chromium
+      - run: |
+          echo '${{ needs.build.outputs.html_sha }}  index.html' | sha256sum -c -
+          echo '${{ needs.build.outputs.online_sha }}  online.html' | sha256sum -c -
+          echo '${{ needs.build.outputs.zip_sha }}  downloads/Idle_or_Dungeoneer_Latest.zip' | sha256sum -c -
+          export CHROMIUM_PATH="$(node -p "require('playwright').chromium.executablePath()")"
+          # Keep time-sensitive real pointer tests on the classic renderer.
+          # The HD and fallback suites below use the normal browser binary.
+          case "${{ matrix.test }}" in
+            camp-departure|idle-clock|parry-timing|guardian-lesson|travelling-mechanics|presentation|dash-counters|elite-intentions|opening-auto|mobile|field-hud|manual-hedge|speed-controls|journey|dungeoneering|zone-shop|work-controls|mastery-cue|apprentice-ui|iron-order-ui|auto-wave-checkpoint|work-strike|zone-challenge|workshop|progression-update|workshop-update|blessing-store|specific-vouchers|spire-persistence|away-supplies|tracked-route)
+              export BROWSER_BIN="$CHROMIUM_PATH"
+              export CHROMIUM_PATH="$RUNNER_TEMP/classic-renderer"
+              printf '%s\n' '#!/bin/sh' 'exec "$BROWSER_BIN" --disable-webgl "$@"' > "$CHROMIUM_PATH"
+              chmod +x "$CHROMIUM_PATH" ;;
+          esac
+          mkdir -p test-results
+          SCENE_FAST=1 SCENE_QUALITY=2 ENTRY_REVIEW=1 ACTOR_REVIEW_DIR=test-results ACTOR_REVIEW_VARIANT=after NODE_OPTIONS=--max-old-space-size=4096 node tests/${{ matrix.test }}.cjs
+      - uses: actions/upload-artifact@v4
+        if: always() && (matrix.test == 'mastery-cue' || matrix.test == 'warding-stage' || matrix.test == 'basic-shots' || matrix.test == 'timber-stage' || matrix.test == 'labor-stage' || matrix.test == 'ongoing-gathering' || matrix.test == 'regional-guardians' || matrix.test == 'bestiary-playback' || matrix.test == 'bestiary-inspection' || matrix.test == 'cast-plates' || matrix.test == 'travel-wind' || matrix.test == 'lantern-vow' || matrix.test == 'scene-direction' || matrix.test == 'lantern-entry' || matrix.test == 'adaptive-framing' || matrix.test == 'ember-bestiary' || matrix.test == '3d-sculpture-browser')
+        with:
+          name: clear-passage-release-${{ matrix.test }}
+          path: test-results/
+          if-no-files-found: ignore
+  ready:
+    needs: [build,browser]
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - run: |
+          echo "The native build, archive equality check and all 36 independently hash-verified browser groups passed."
+          echo "Candidate: ${{ needs.build.outputs.sha }}"
+          echo "Standalone SHA-256: ${{ needs.build.outputs.html_sha }}"
+          echo "Online SHA-256: ${{ needs.build.outputs.online_sha }}"
+          echo "Archive SHA-256: ${{ needs.build.outputs.zip_sha }}"

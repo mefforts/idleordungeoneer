@@ -22,6 +22,29 @@ function combatBodyPositioningFixture(){
   releasedDamage(){fresh();const owner=actor({elite:true},-120,-100);game.hostileShots=[{x:-50,y:-35,vx:500,vy:0,rad:4,life:1,owner,attack:{},damage:1,biome:0,language:'danger'}];owner.hp=0;onKill(owner);tickCombat(.2);return 1000-game.player.hp;},
   releasedFriendly(){fresh();const owner=actor({elite:true},-100,-100),target=actor({},0,-35),shape={enemyHits:new Set()};owner.hp=0;onKill(owner);damageMonstersInAttack(owner,shape,e=>e===target);return {lost:10000-target.hp,hits:shape.enemyHits.size};},
   releasedPhase(){fresh();const owner=actor({elite:true},-200,-200);owner.hp=0;game.hazards=[{owner,type:'ground',language:'danger',x:500,y:500,r:40,life:.4,total:.4,age:0,damage:1}];game.phaseTarget=1;onKill(owner);const held=game.phaseCleanupPending&&game.transition===0&&game.hazards.length===1;run(.3);const still=game.phaseCleanupPending&&game.hazards.length===1;run(.2);return {held,still,pending:game.phaseCleanupPending,transition:game.transition,phase:game.phase};},
+  mendTransfer(zone){
+   fresh(zone);
+   const p=game.player,owner=actor({elite:true}),ally=actor({elite:true});
+   const point={x:-700,y:120},totem={totem:true,type:'mend',owner,x:point.x,y:point.y-18,rad:16,age:0,healReserve:150};
+   const place=(actor,d)=>{actor.x=point.x+d;actor.y=point.y-(actor===p?13:actor.rad*.65);};
+   game.totems=[totem];owner.hp=ally.hp=5000;p.hp=500;
+   // Even with an ally near the totem, a distant living caster keeps the stream.
+   place(owner,11000);place(ally,100);place(p,12000);tickEncounterObjects(1);
+   const living=[owner.hp,ally.hp,supportTotemRecipient(totem)===owner];
+   owner.hp=0;onKill(owner);place(ally,441);place(p,60);
+   const read=()=>{tickEncounterObjects(1);return [ally.hp,p.hp,totem.healReserve,totem.dormant,totem.blocked];};
+   const dormant=read();
+   place(ally,440);place(p,460);const boundary=read();
+   place(p,220);const intercepted=read();
+   place(ally,441);const left=read();
+   place(ally,180);const returned=read();
+   // The generic recipient helper also serves Fury and Soul Lantern.
+   place(ally,11000);place(p,12000);
+   const fury={...totem,type:'fury'};game.totems.push(fury);tickEncounterObjects(1);
+   const distant=[supportTotemRecipient(totem)===null,ally.furyLinked,supportTotemRecipient({owner,...point})===ally];
+   const guide=bossCodexHtml({id:'boss_'+zone+'_1',desc:''}).includes('440 units');
+   return {living,dormant,boundary,intercepted,left,returned,distant,guide};
+  },
   orphanTotem(){fresh();const owner=actor({elite:true},-100,-100),ally=actor({elite:true},60,70),t={totem:true,biome:0,type:'mend',owner,x:60,y:90,rad:16,age:0,blocked:false};ally.speed=0;ally.hp=5000;game.totems=[t];owner.hp=0;onKill(owner);tickEncounterObjects(1);const kept=game.totems.includes(t),healed=ally.hp>5000,recipient=supportTotemRecipient(t)===ally;game.player.x=0;game.player.y=77;const from=encounterFoot(game.player);game.player.x=120;const destroyed=dashSupportTotem(t,from,true);return {kept,healed,recipient,destroyed,remaining:game.totems.length};},
   cleanupState(){fresh();const e=actor({elite:true});initializeEnemyPosition(e);e.healingRetreat={totem:{},until:99};e.retreatReadyAt=99;clearEncounterState();return {position:e.enemyPosition,retreat:e.healingRetreat,ready:e.retreatReadyAt,serial:game.enemyPositionSerial};},
   clutter(){fresh();const e=actor({elite:true},-70,-90);actor({elite:true},70,-90);let footArcs=0,centerRings=0;const arc=themedArc,native=ctx.arc;themedArc=(...args)=>{footArcs++;return arc(...args);};ctx.arc=function(x,y,r,...rest){if(x===0&&y===0&&r===15)centerRings++;return native.call(this,x,y,r,...rest);};try{paintEnemyResolve(e);paintAbilityStream({totem:true,type:'mend',blocked:true,disabled:false},{x:80,y:70},{x:0,y:0},{x:-70,y:-90});return {footArcs,centerRings,resolve:enemyResolveReduction(e)};}finally{themedArc=arc;ctx.arc=native;}},
