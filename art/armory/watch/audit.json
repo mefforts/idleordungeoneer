@@ -1,0 +1,18 @@
+{
+  "sourceSha256": "8b30158d5c4a5c365321a7ac086bd47892670633062337563512bdea9c60509b",
+  "originalClips": 21,
+  "bones": 213,
+  "frames": 65,
+  "channels": 173,
+  "bytes": 42082,
+  "maxReachError": 0.0,
+  "bootDrift": 3.427267074584961e-07,
+  "maxWristAngle": 19.43566869839188,
+  "elbowAngles": [
+    66.81454287627636,
+    92.03740012256878
+  ],
+  "socketDrift": 3.420427176053129e-07,
+  "tipExcursion": 0.12983638876689593,
+  "loopError": 0.0
+}
