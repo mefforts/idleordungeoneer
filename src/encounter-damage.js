@@ -20,9 +20,9 @@ function paintEnemyResolve(enemy){
  textAt(Math.round(reduction*100)+'%',x,y+19,'700 10px system-ui',theme.hot);ctx.restore();
 }
 function hostileDamage(owner,fraction){const boost=(owner?.furyLinked?1.12:1)*themedRallyMultiplier(owner)*(owner?.ascendance>0?ELITE_TASKS.ascend.damage:1);return game.player.maxHp*Math.min(.5,fraction*boost)/incomingDamageScale();}
-function hurtEncounter(owner,attack,amount){
+function hurtEncounter(owner,attack,amount,parryKind){
  const special=owner&&!owner.uncommon&&(owner.boss||owner.elite||owner.bossElite||owner.champion);
- return hurt(special?Math.max(amount,game.player.maxHp*ENCOUNTER_DAMAGE.minimum/incomingDamageScale()):amount,special?{eliteHit:attack||owner,autoKind:attack===owner?'contact':'hazard'}:{autoKind:attack===owner?'contact':'hazard'});
+ return hurt(special?Math.max(amount,game.player.maxHp*ENCOUNTER_DAMAGE.minimum/incomingDamageScale()):amount,{eliteHit:special?(attack||owner):undefined,autoKind:attack===owner?'contact':'hazard',parryKind});
 }
 function bossAttackDamage(owner,type=owner.cast?.type){
  if(owner.uncommon)return hostileDamage(owner,type==='ground'?.08:type==='charge'||owner.charge?.10:.06);

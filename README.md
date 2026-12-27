@@ -2,7 +2,15 @@
 
 **[Play in your browser](https://mefforts.github.io/idleordungeoneer/)** · **[Download the latest ZIP](https://github.com/mefforts/idleordungeoneer/raw/refs/heads/main/downloads/Idle_or_Dungeoneer_Latest.zip)**
 
-**Current build · 12.23.0 Blackglass — The Lantern Mirror.** A standalone fantasy RPG about delving, gathering and crafting. Extract the ZIP and open `index.html` in a modern browser. The game, artwork and environments are embedded. You can play the downloaded game offline.
+**Current build · 12.24.0 Blackglass — The Lantern Guard.** A standalone fantasy RPG about delving, gathering and crafting. Extract the ZIP and open `index.html` in a modern browser. The game, artwork and environments are embedded. You can play the downloaded game offline.
+
+### The Lantern Guard
+
+**Parry** with the shield button beside Dash or press **F**. The signal brightens as a blow approaches. Catch one contact hit, shot, charge or cleave in 0.30 seconds. The next direct hit within 2.2 seconds deals 60% more damage. A catch recovers in 1.8 seconds and a miss in 3.6 seconds. Keep moving out of ground hazards. Parrying during Auto gives you manual control.
+
+**After your first sword upgrade**, open Skills → Blacksmithing → Equipment to compare attack speed, a shield and the next refinement. Tracking a plan shows the costs and the next step. You still make the purchase yourself.
+
+**Dungeon graphics** now lives in Settings. Try the three new mage outfits in Customize with your own equipment. The Embervault, Hollow Crypt and Astral Rift each have three new architectural layouts and floor treatments. The menu illustrations carry the oak and lantern motif from the Overgrowth.
 
 ### The Lantern Mirror
 

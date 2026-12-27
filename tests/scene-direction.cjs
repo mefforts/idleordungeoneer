@@ -32,7 +32,7 @@ function fixture(){
    if(quality!==null)d.gpuQuality=quality;
    d.staticTag='';render();
    const boxes={};
-   for(const name of ['#autoBattleControls','#autoBattleToggle','#sculptureViewToggle','#combatViewToggle','#dashButton','#autoBattleNext','#autoBattleStatus','.hud-actions','#quickSettings','#quickGear','#quickPause','#hpLabel','#phaseBadge']){
+   for(const name of ['#autoBattleControls','#autoBattleToggle','#parryButton','#dashButton','#autoBattleNext','#autoBattleStatus','.hud-actions','#quickSettings','#quickGear','#quickPause','#hpLabel','#phaseBadge']){
     const n=document.querySelector(name);if(!n)continue;const {x,y,width,height}=n.getBoundingClientRect();boxes[name]={x,y,width,height,scroll:n.scrollWidth,client:n.clientWidth,text:n.textContent.slice(0,100)};
    }
    return {kind,ink:!!d.ink,inkFailed:!!d.inkFailed,quality:d.gpuQuality,mode:d.player.userData.geometryTier,count:game.enemies.length,backing:[d.renderer.domElement.width,d.renderer.domElement.height],calls:d.renderer.info.render.calls,triangles:d.renderer.info.render.triangles,actors:[...d.actorMap.values()].map(m=>m.userData.species),stage:[...d.propMap.values()].map(m=>m.userData.sculptureLandmark).filter(Boolean),lights:d.groundUniforms.fixtureCount.value,boxes};

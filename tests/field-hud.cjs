@@ -12,7 +12,7 @@ function fixture(){
   data.weaponType=advanced?'bow':'sword';
   $('toastStack').replaceChildren();refreshUI();render();
   const rows=[],issues=[];
-  for(const el of document.querySelectorAll('.hud-actions.icon-rail button:not(#speedOptions *),#hudWeapon,#hudEssence,#firstWeaponHint,#zoneCurrencyHud,#dashButton,#autoBattleToggle,#combatViewToggle,#sculptureViewToggle,#skillHold,#skillCraft,#skillGather,#activeIdleButton')){
+  for(const el of document.querySelectorAll('.hud-actions.icon-rail button:not(#speedOptions *),#hudWeapon,#hudEssence,#firstWeaponHint,#zoneCurrencyHud,#dashButton,#parryButton,#autoBattleToggle,#combatViewToggle,#sculptureViewToggle,#skillHold,#skillCraft,#skillGather,#activeIdleButton')){
    if(!el.getClientRects().length)continue;
    const r=el.getBoundingClientRect();
    const hit=document.elementFromPoint(r.x+r.width*.5,r.y+r.height*.5);
@@ -31,6 +31,15 @@ function fixture(){
    const e=document.querySelector(sel);
    if(e.scrollWidth>e.clientWidth+1)issues.push(sel+' text clipped');
   }
+  if(key==='combat'){
+   const bar=document.querySelector('.auto-battle-info');
+   const label=bar.getBoundingClientRect();
+   for(const [id,r] of rows){
+    if(!$(id)?.closest('.hud-actions'))continue;
+    if(Math.min(r.right,label.right)-Math.max(r.left,label.left)>1&&
+       Math.min(r.bottom,label.bottom)-Math.max(r.top,label.top)>1)issues.push('Auto readout over '+id);
+   }
+  }
   if(count<9)issues.push('controls missing');
   return {count,issues};
  };
@@ -45,10 +54,10 @@ function fixture(){
   p.on('pageerror',e=>errors.push(e.message));
   await p.goto(r.baseURL,{timeout:120000});await p.waitForSelector('#introDelve',{timeout:120000});
   const problems=[];let counts=0,layouts=0;
-  for(const [width,height] of [[320,568],[360,640],[375,667],[390,844],[430,932],[480,320],[568,320],[599,371],[640,360],[667,375],[844,390],[932,430],[768,1024],[1280,800]]){
+  for(const [width,height] of [[320,480],[320,568],[320,640],[360,640],[375,667],[390,844],[430,932],[480,320],[568,320],[599,371],[640,360],[667,375],[844,390],[932,430],[768,1024],[1280,800]]){
    await p.setViewportSize({width,height});
    for(const side of ['right','left'])for(const [key,advanced] of [['combat',false],['combat',true],['mine',false]]){
-    const tag=[width,key,side,+advanced].join('-'),q=await p.evaluate(opts=>__fieldLayout(opts),{key,side,advanced});
+    const tag=[width,height,key,side,+advanced].join('-'),q=await p.evaluate(opts=>__fieldLayout(opts),{key,side,advanced});
     layouts++;counts+=q.count;
     if(q.issues.length)problems.push([tag,...q.issues]);
     if(q.issues.length||process.env.REVIEW_FIELD&&[320,390,568,844,1280].includes(width))await p.screenshot({path:path.join(r.resultsDir,'hud-'+tag+'.jpg'),quality:92});

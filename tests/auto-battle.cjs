@@ -32,7 +32,10 @@ const fixture=()=>{
  // Coordinate alignment on supported WebGL devices.
  const projection=await p.evaluate(()=>__autoBattleTest.projection());if(projection){assert.ok(Math.abs(projection.x-73*projection.zoom)<.01);assert.ok(Math.abs(projection.y+91*projection.zoom)<.01);await p.screenshot({path:rt.resultsDir+'/auto-battle-3d-mobile.png'});}
  // The classic mode stays available; run simulation probes there for speed.
+ await p.click('#quickSettings');
  await p.click('#combatViewToggle');assert.equal(await p.locator('#combatViewToggle').innerText(),'2D');
+ assert.ok(await p.locator('#sculptureViewToggle').isHidden());
+ await p.click('#drawerClose');
  await p.evaluate(()=>{__autoBattleTest.quiet();__autoBattleTest.spawn()});
  await p.click('#autoBattleToggle');
  assert.equal((await state()).clock,.5);await p.evaluate(()=>__autoBattleTest.autoStep(10));s=await state();

@@ -5,6 +5,23 @@ const D3_SWORD_CUT=/*BAKED_CUT*/null;
 function d3SwordCut(root){
   const u=root?.userData,previous=u?.clips?.get('crescent slash');
   if(!previous||u.sculpture!=='hero'||u.labor||u.action||u.swordCut||!D3_SWORD_CUT)return false;
+  const action=d3HandKeyedAction(u,previous,D3_SWORD_CUT,'Ash Fall • crescent slash',.38);
+  if(!action)return false;
+  u.clips.set('crescent slash',action);u.swordCut=true;
+  return true;
+}
+// Only the adventurer actually raising a sword needs another action.
+// Avoid binding 173 tracks to each portrait, fitting, labor and preview rig.
+function d3SwordWard(root){
+  const u=root?.userData;
+  if(!u?.swordCut||u.labor||typeof D3_LANTERN_MOTION==='undefined')return false;
+  if(u.clips.has('sword ward'))return true;
+  const ward=d3HandKeyedAction(u,u.clips.get('crescent slash'),D3_LANTERN_MOTION,'Lantern • sword ward',.44);
+  if(!ward)return false;
+  u.clips.set('sword ward',ward);
+  return true;
+}
+function d3HandKeyedAction(u,previous,source,label,duration){
   const map=new Map();
   const normalized=name=>name.replace(/[^a-zA-Z0-9_]/g,'');
   u.rig.traverse(o=>{if(o.isBone)map.set(normalized(o.name),o);});
@@ -15,12 +32,11 @@ function d3SwordCut(root){
     const name=track.name.slice(0,track.name.lastIndexOf('.'));
     jointNames.set(normalized(name),name);
   }
-  const bytes=Uint8Array.from(atob(D3_SWORD_CUT.curves),c=>c.charCodeAt(0));
+  const bytes=Uint8Array.from(atob(source.curves),c=>c.charCodeAt(0));
   const words=new DataView(bytes.buffer);
   const tracks=[];
-  const duration=.38;
   let offset=0;
-  for(const [joint,field,count] of D3_SWORD_CUT.bones){
+  for(const [joint,field,count] of source.bones){
     const key=normalized(joint),bone=map.get(key);
     if(!bone)return false;
     const name=jointNames.get(key)||bone.name;
@@ -36,8 +52,5 @@ function d3SwordCut(root){
     }else tracks.push(new THREE.VectorKeyframeTrack(name+'.position',times,values));
   }
   if(offset!==bytes.length)return false;
-  const clip=new THREE.AnimationClip('Ash Fall • crescent slash',duration,tracks);
-  const action=u.mixer.clipAction(clip);
-  u.clips.set('crescent slash',action);u.swordCut=true;
-  return true;
+  return u.mixer.clipAction(new THREE.AnimationClip(label,duration,tracks));
 }

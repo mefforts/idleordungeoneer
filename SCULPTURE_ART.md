@@ -1,6 +1,14 @@
-# Blackglass Sculpture — integration notes (12.23.0)
+# Blackglass Sculpture — integration notes (12.24.0)
 
 The detailed renderer uses the same game state as the classic renderer. Its asset set is self-contained, originally authored for Idle or Dungeoneer, and sourced from the separate editable Blender art masters. There are no runtime asset servers or external scripts; the pinned Three.js loader and skeleton utilities retain their MIT license.
+
+## The Lantern Guard
+
+The [Lantern Parry](art/armory/parry/) uses the adventurer’s native shoulder, wrist, glove, foot and cloth controls. A separate lighting response and two open leaves signal the block without covering the hero’s face.
+
+[Meridian](art/armory/astronomer.py) adds three grades of tailored robes, an optical hood and an astrolabe on the back. The [garment loader](src/regalia-fit.js) reuses the existing skeleton and corrects the hem against the ground during collapse. [The equipment test](tests/hero-regalia.cjs) checks both rig densities, helmet visibility, blade and staff poses, and workshop tools.
+
+The [terrain sources](art/terrain/) supply three new sets of painted stone, metal and crystal. The material tests check transitions and the route test checks straight approaches on each of the 55 later floors. [The control atlas](assets/ui/lantern-icons.webp) shares the acorn lantern, saddle leather and brass inlays.
 
 ## The Lantern Mirror
 
