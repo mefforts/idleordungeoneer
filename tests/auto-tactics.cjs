@@ -21,6 +21,13 @@ const output=vm.runInContext(`
  const zero={x:0,y:0},empty=()=>Array.from({length:9},()=>[]),profile=AUTO_BATTLE_PROFILES.balanced,point=(x,y,range=3)=>({x,y,range,interaction:true});
  function plan(extra={}){return autoBattlePlan({start:zero,speed:175,goal:point(180,0),previous:null,fields:empty(),bodyRisk:()=>0,collide:()=>{},canDash:true,profile,...extra});}
  function check(ok,label){if(!ok)throw Error(label);}
+ const atRest={...zero,hp:120,maxHp:120},learnt={margin:0,risk:1};
+ const forecast=(extra={},at=zero,t=.2)=>autoBattleContactForecast(atRest,[{x:0,y:-58,rad:12,speed:0,contact:0,stagger:0,...extra}],false,learnt)(at,t);
+ check(playerCircleContains(0,-58,17,atRest)&&forecast()>42,'contact at upper edge should be recognized');
+ check(!playerCircleContains(0,-60,17,atRest)&&forecast({y:-60})<42,'near miss should have a lower cost');
+ check(forecast({x:50,y:0})===0&&forecast({y:50})===0,'lateral and lower clearance');
+ check(forecast({contact:.6})===0&&forecast({stagger:.4})===0,'inactive contact cooldown');
+ check(forecast({y:-80,speed:120},zero,.25)>42&&forecast({y:-80,speed:120,cast:{}},zero,.25)===0,'chase prediction');
  const pursuit=plan();check(pursuit.dir.x>.96&&!pursuit.dash,'routine pursuit should not spend dash');
  const circle={f:{shape:'circle',x:0,y:0,r:75},weight:112},fields=Array.from({length:9},()=>[circle]);
  const flee=plan({fields,goal:point(0,0)});check(flee.dash&&flee.peak<75,'imminent circular hazard should warrant a dash: '+JSON.stringify(flee));

@@ -135,8 +135,17 @@ function renderEquipmentTab(){
 }
 
 function intro(){
- game.status='ready';const away=offlineEarned?.resources?.length?'<details class="offline-summary"><summary>'+uiIcon('bag')+'While away</summary>'+offlineEarned.resources.map(v=>'<span>+'+format(v.quantity)+' '+v.name+'</span>').join('')+'</details>':'';
- showOverlay('<h2 class="intro-name">Idle <em>or</em> Dungeoneer</h2><div class="intro-entry-choices"><button type="button" class="intro-entry" id="introDelve" aria-label="Delve: begin floor '+data.floor+'"><span class="intro-icon">'+artHTML('nav-delve')+'</span><strong>Delve</strong><small>Zone '+(zoneNumber()+1)+' · Floor '+zoneStage()+'/'+zoneFloorCount()+'</small>'+uiIcon('arrow')+'</button><button type="button" class="intro-entry" id="introSkills" aria-label="Skills: gather and craft"><span class="intro-icon">'+artHTML('skills-menu')+'</span><strong>Skills</strong><small>Gather & craft</small>'+uiIcon('arrow')+'</button></div>'+away+'<div class="intro-options"><button type="button" id="introCustomize" aria-label="Customize appearance">'+artHTML('settings-menu')+'<span>Appearance</span></button><button type="button" id="introCodex" aria-label="Codex">'+artHTML('codex-menu')+'<span>Codex</span></button>'+'</div>','intro-overlay');
+ game.status='ready';
+ const away=offlineEarned?.resources?.length?'<details class="offline-summary"><summary>'+uiIcon('bag')+'While away</summary><div class="intro-yields">'+offlineEarned.resources.map(v=>'<span>+'+format(v.quantity)+' '+escapeNotice(v.name)+'</span>').join('')+'</div></details>':'';
+ const floor='Zone '+(zoneNumber()+1)+' · Floor '+zoneStage()+'/'+zoneFloorCount();
+ showOverlay('<h2 class="intro-name"><span>Idle or Dungeoneer</span></h2>'+
+  '<div class="intro-actions">'+away+'<div class="grove-start-choices">'+
+   '<button type="button" class="grove-start" id="introDelve" aria-label="Delve: begin floor '+data.floor+'"><span class="grove-icon">'+artHTML('nav-delve')+'</span><strong>Delve</strong><small>'+floor+'</small></button>'+
+   '<button type="button" class="grove-start" id="introSkills" aria-label="Skills: gather and craft"><span class="grove-icon">'+artHTML('skills-menu')+'</span><strong>Skills</strong><small>Gather &amp; craft</small></button>'+
+  '</div><div class="intro-options">'+
+   '<button type="button" id="introCustomize" aria-label="Customize appearance">'+artHTML('settings-menu')+'<span>Appearance</span></button>'+
+   '<button type="button" id="introCodex" aria-label="Codex">'+artHTML('codex-menu')+'<span>Codex</span></button>'+
+  '</div></div>','intro-overlay');
  $('introDelve').onclick=()=>beginFromIntro('delve');$('introSkills').onclick=()=>beginFromIntro('skills');$('introCustomize').onclick=()=>creator.open();$('introCodex').onclick=()=>showCodex();
 }
 function beginFromIntro(mode='delve'){
@@ -235,7 +244,7 @@ function refreshPolishUI(){
  if(sk&&!$('skillActionBar').classList.contains('hidden')){const bar=$('skillActionBar').getBoundingClientRect(),arena=canvas.getBoundingClientRect();game.workAreaBottom=(bar.top-arena.top-16)*game.viewHeight/Math.max(1,arena.height);}
  if($('activityDetails')&&sk){const idle=data.idleJobs.includes(key)&&!game.holdSkill,missing=Object.entries(skillCost(key)).find(([k,n])=>(data[k]||0)<n),text=missing?'Need '+RESOURCE_LABEL[missing[0]]:idle?'Idling':game.holdSkill===key?'Working':'';const html=text?'<span class="work-status"><i class="work-dot '+(idle||game.holdSkill?'working':'')+'"></i>'+text+'</span>':'';if($('activityDetails').dataset.html!==html){$('activityDetails').innerHTML=html;$('activityDetails').dataset.html=html;}}
  let goal=goalDetails(data.craftGoal);if(goal?.done){data.craftGoal='';goal=null;}const el=$('trackedRecipe');if(el){el.classList.toggle('hidden',!goal||combat);if(goal){const missing=Object.entries(goal.cost).filter(([k,n])=>(data[k]||0)<n),requirement=goalRequirement(data.craftGoal),html=uiIcon('track')+artHTML(goal.art)+'<span><b>'+goal.name+'</b><small>'+(requirement?uiIcon('lock')+requirement:missing.length?missing.map(([k,n])=>artHTML(RESOURCE_ART[k])+' '+uiCompact(data[k])+'/'+n).join(' '):uiIcon('check')+'Ready')+'</small></span>'+uiIcon('chevron');if(el.dataset.html!==html){el.innerHTML=html;el.dataset.html=html;}el.onclick=()=>openWorkshop(goal.group,goal.view||'equipment');}}
- const nextButton=$('trackedNextStep');if(nextButton){const next=goal?preparationNext(preparationPlan()):null;nextButton.classList.toggle('hidden',!next||combat||!!drawerKind);if(next){nextButton.textContent='Next: '+next.label;nextButton.onclick=()=>openPreparationStep();}}
+ refreshTrackedStep(goal,combat);
  $('quickGear').classList.toggle('active',drawerKind==='gear');$('quickSkills').classList.toggle('active',drawerKind==='skills'||!combat);$('quickCodex').classList.toggle('active',!!codexSession);$('quickSettings').classList.toggle('active',drawerKind==='settings');$('delveNav')?.classList.toggle('active',combat&&!drawerKind||drawerKind==='delve');
  const buffHost=$('activeBuffs');if(buffHost){const entries=zoneAbilities().filter(u=>waveRank(u.id)),boon=eliteBoonHud(),html=entries.length||boon?'<div class="buff-icon-strip">'+entries.map(u=>'<button type="button" class="buff-icon" data-codex-entry="'+u.codex+'" aria-label="'+u.name+', rank '+waveRank(u.id)+'" data-hint="'+u.name+' · '+powerCompact(u.id,waveRank(u.id))+'">'+artHTML(u.art)+'<b>'+waveRank(u.id)+'</b></button>').join('')+boon+'</div>':'';if(buffHost.dataset.html!==html){buffHost.innerHTML=html;buffHost.dataset.html=html;}}
  renderAmmunitionHud();refreshRareEliteUI();
@@ -253,7 +262,6 @@ function refreshPresentationUI(){
  const nudge=$('skillsNudge');if(nudge){nudge.querySelector('strong').textContent='Forge a weapon';nudge.querySelector('p').textContent='';$('skillsNudgeOpen').textContent='Skills '+String.fromCharCode(8250);}
  const idleNudge=$('idleUnlockNudge');if(idleNudge){idleNudge.querySelector('strong').textContent='Idle unlocked';idleNudge.querySelector('p').textContent='';$('idleNudgeOpen').textContent='Select idle task '+String.fromCharCode(8250);}
  $('hudWeapon').title=weaponDps(data.weaponType,{run:true}).toFixed(1)+' DPS';$('hudWeapon').dataset.hint='Equipment · '+weaponDps(data.weaponType,{run:true}).toFixed(1)+' DPS';
- $('idleWarning').textContent='Idle unlocks · Zone 1 · Floor 2';
  if(combat){const phase=game.phase,html=phase>=0&&phase<6?Array.from({length:6},(_,i)=>'<i class="'+(i<phase?'complete':i===phase?'current':'')+'">'+uiIcon(i%2?'shield':'sword')+'</i>').join('')+(phase%2===0?'<span>'+game.phaseKills+' / '+game.phaseTarget+'</span>':''):'';if($('phaseBadge').innerHTML!==html)$('phaseBadge').innerHTML=html;$('phaseBadge').setAttribute('aria-label',phase>=0&&phase<6?'Encounter '+(phase+1)+' of 6'+(phase%2===0?' · '+game.phaseKills+' of '+game.phaseTarget+' defeated':''):'Ready');}
  const idleBar=$('activeIdleButton');if(idleBar&&sk){const active=data.idleJobs.includes(game.scene),html=uiIcon(active?'stop':'idle')+'<span>Idle</span>';if(idleBar.innerHTML!==html)idleBar.innerHTML=html;idleBar.dataset.hint=active?'Stop idling':'Idle '+sk.name;}
  refreshWorkNavigation();refreshProgressionHud();refreshProgressionGuide();

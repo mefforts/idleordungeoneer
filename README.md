@@ -2,7 +2,15 @@
 
 **[Play in your browser](https://mefforts.github.io/idleordungeoneer/)** · **[Download the latest ZIP](https://github.com/mefforts/idleordungeoneer/raw/refs/heads/main/downloads/Idle_or_Dungeoneer_Latest.zip)**
 
-**Current build: 12.19.6 Blackglass — Ashen Recurve.** A standalone fantasy RPG about delving, gathering and crafting. Extract the ZIP and open `index.html` in a modern browser. The game, artwork and environments are embedded; the download needs no installation or internet connection.
+**Current build · 12.20.0 Blackglass — The Lantern Grove.** A standalone fantasy RPG about delving, gathering and crafting. Extract the ZIP and open `index.html` in a modern browser. The game, artwork and environments are embedded; the download needs no installation or internet connection.
+
+### The Lantern Grove
+
+At the start of the Overgrowth, look for the acorn lamp between the brass antlers. The same warm light reaches the road, the trees and the adventurer. Look for the Mossling’s sprout and its little beard of folded leaves. [See the creature in motion](art/review-mobile/mossling-warden/idle-travel-attack.mp4). All four regions now use shared lighting and painted materials in detailed 3D. On supported devices, the highest quality setting adds a fine ink contour. A hit changes the light on the hero without hiding their next move.
+
+**Delve** starts a fight. Turn on **Auto delve** to let your adventurer take over between inputs at half speed. The adventurer anticipates body contact and can interrupt a rush or a spell when the dash has a clear landing. Touch controls take priority. The first clear improves auto speed and opens the first idle job slot.
+
+**Skills** lets you craft before your first fight. In Equipment, track a weapon refinement to see the next ingredient, how many batches you need and when you can return to the recipe.
 
 **Ashen Recurve:** Existing bow limbs have been widened and hand-shaped on their original weighted native geometry, with eight fitted silver and brass details and 200 actual surface seat samples. Its 2,202 original tip vertices, grip, string, 213-bone rig and 21 animation clips remain exact. No new asset families, changes to combat statistics or idle speed.
 

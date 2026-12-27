@@ -146,7 +146,7 @@ function d3ForgedPaletteColor(chosen,neutral=.35){
 }
 // A restrained stylized contour catches light on dark armor and creature silhouettes.
 // Retain painted vertex colours, PBR normals/metal and physical shadows beneath it.
-function d3SculptureActorLight(mat,combat=true,subject=false){
+function d3SculptureActorLight(mat,combat=true,subject=false,response=null){
  if(!mat?.isMeshStandardMaterial||mat.userData.actorLighting)return;
  mat.userData.actorLighting=true;mat.userData.actorSubject=!!(combat&&subject);
  const ember=mat.name.includes('Embervault bestiary'),rift=mat.name.includes('Firmament bestiary'),heat=ember?mat.name.includes('white-hot ember')?.86:mat.name.includes('glowing furnace core')?.62:mat.name.includes('molten glass optic')?.46:0:rift?mat.name.includes('cyan inner lumen')?.49:mat.name.includes('violet inner lumen')?.40:mat.name.includes('eye catchlight')?.075:0:0;
@@ -154,84 +154,24 @@ function d3SculptureActorLight(mat,combat=true,subject=false){
  // Suppress the generic GLTF constant emission and radiate the pigment in
  // the same surface shader, preserving the hand-painted warm hue.
  if(heat&&mat.emissive)mat.emissive.setRGB(0,0,0);
- mat.envMapIntensity=combat?(subject?1.24:1.65):1.48;
+ mat.envMapIntensity=combat?(subject?1.17:1.20):1.48;
  mat.onBeforeCompile=shader=>{
-  const field=combat&&d3AttachStageField(shader,delve3D?.groundUniforms);
+  if(combat){d3PaintStageMaterial(shader,true,subject,heat,response);return;}
+  // Inspection is an independent three-point studio with its own exposure.
   shader.fragmentShader=shader.fragmentShader.replace('#include <opaque_fragment>', `#include <opaque_fragment>
 vec3 contourN=normalize(normal);float facing=clamp(dot(contourN,normalize(vViewPosition)),0.0,1.0);
 float contourEdge=pow(1.0-facing,2.05);
 float contourKey=smoothstep(-.65,.8,contourN.x+contourN.y*.75);
 float value=dot(gl_FragColor.rgb,vec3(.2126,.7152,.0722));
 float bounce=1.0-smoothstep(.018,.21,value);
-${combat&&subject?`
-/* The adventurer is the visual anchor, not another piece of scenery.
-   A separate key/fill grade keeps native leather, cloth and metal colors
-   readable at phone scale, while using the actual textured/skinned surface. */
-vec3 actorAlbedo=max(vec3(0.),diffuseColor.rgb);
-vec3 actorDirect=max(vec3(0.),gl_FragColor.rgb);
-float actorKey=dot(contourN,normalize(vec3(-.52,.53,.67)));
-float actorBand=smoothstep(-.24,.20,actorKey);
-float actorBright=smoothstep(.46,.78,actorKey);
-vec3 actorShadow=actorAlbedo*vec3(.37,.42,.56);
-vec3 actorLight=actorAlbedo*vec3(1.66,1.56,1.39);
-vec3 actorPaint=mix(actorShadow,actorLight,actorBand)+actorAlbedo*.20*actorBright;
-/* Retain lighting/normal-map detail, but anchor metal and fabric in a
-   distinct painted value structure. The low-value bounce uses pigment,
-   not a blanket blue emissive layer. */
-vec3 actorColor=mix(actorDirect,actorPaint,.57);
-actorColor+=actorAlbedo*bounce*.23;
-float actorLum=dot(actorColor,vec3(.2126,.7152,.0722));
-actorColor=max(vec3(0.),mix(vec3(actorLum),actorColor,1.13));
-${field?'actorColor*=mix(vec3(1.),bgWorldLight(vCinematicWorld,groveStage,foundryStage,cryptStage,riftStage),.09);actorColor+=actorAlbedo*bgFixtureBounce(vCinematicWorld)*.33;':''}
-float actorMetal=clamp(metalnessFactor,0.,1.);
-float actorSpec=pow(max(0.,dot(contourN,normalize(vec3(-.67,.48,.56)))),28.);
-actorColor+=actorSpec*mix(vec3(.008,.011,.015),vec3(.22,.19,.13),actorMetal);
-float rim=smoothstep(.045,.12,facing)*(1.-smoothstep(.15,.33,facing));
-actorColor+=rim*mix(vec3(.026,.065,.102),vec3(.19,.145,.083),contourKey)*(.38+.47*actorMetal);
-float subjectInk=(1.-smoothstep(.025,.16,facing))*.85;
-actorColor=mix(actorColor,actorColor*.12+vec3(.003,.004,.008),subjectInk);
-float heroValue=dot(max(vec3(0.),actorColor),vec3(.2126,.7152,.0722));
-/* Use luminance-based highlight compression rather than desaturating
-   each RGB channel independently. Fine metallic edges stay distinct. */
-gl_FragColor.rgb=max(vec3(0.),actorColor)*(1.12/(1.+.22*heroValue));
-`:combat?`
-/* Creature surfaces have dark anatomical planes, locally painted
-   materials, and narrow contour highlights. Warm luminous cracks remain
-   brighter than non-emitting armor or hide. */
-vec3 inkAlbedo=max(vec3(0.),diffuseColor.rgb);
-vec3 directRGB=max(vec3(0.),gl_FragColor.rgb);
-${ember?'directRGB=directRGB/(1.+.50*dot(directRGB,vec3(.2126,.7152,.0722)));':''}
-${heat?`directRGB+=inkAlbedo*${heat.toFixed(3)};`:''}
-float keyDot=dot(contourN,normalize(vec3(-.47,.72,.51)));
-float celLight=smoothstep(-.18,.095,keyDot);
-float celHigh=smoothstep(.51,.80,keyDot);
-vec3 paintShadow=inkAlbedo*${ember?'vec3(.40,.33,.35)':rift?'vec3(.40,.49,.63)':'vec3(.43,.49,.61)'};
-vec3 paintLight=inkAlbedo*${ember?'vec3(1.76,1.49,1.13)':rift?'vec3(1.68,1.64,1.74)':'vec3(1.49,1.37,1.18)'};
-vec3 paintValue=mix(paintShadow,paintLight,celLight)+inkAlbedo*.15*celHigh;
-vec3 painted=mix(directRGB,paintValue,${ember?'.73':rift?'.62':'.53'});
-painted+=inkAlbedo*bounce*.18;
-float rich=dot(painted,vec3(.2126,.7152,.0722));
-painted=max(vec3(0.),mix(vec3(rich),painted,${ember?'1.22':'1.12'}));
-${field?'painted*=mix(vec3(1.),bgWorldLight(vCinematicWorld,groveStage,foundryStage,cryptStage,riftStage),.15);painted+=inkAlbedo*bgFixtureBounce(vCinematicWorld)*.47;':''}
-float rimBand=smoothstep(.055,.12,facing)*(1.-smoothstep(.16,.32,facing));
-float creatureMetal=clamp(metalnessFactor,0.,1.);
-painted+=rimBand*mix(vec3(.020,.043,.068),vec3(.17,.109,.042),contourKey)*(.40+.38*creatureMetal);
-float ink=(1.-smoothstep(.024,.145,facing))*.78;
-vec3 inkColor=painted*.11+vec3(.005,.007,.011);
-painted=mix(painted,inkColor,ink);
-${heat?`painted+=inkAlbedo*${(heat*.37).toFixed(3)};`:''}
-float creatureValue=dot(max(vec3(0.),painted),vec3(.2126,.7152,.0722));
-gl_FragColor.rgb=max(vec3(0.),painted)*(1.20/(1.+.18*creatureValue));
-`:`
 gl_FragColor.rgb+=diffuseColor.rgb*bounce*.16;
 ${heat?`gl_FragColor.rgb+=diffuseColor.rgb*${heat.toFixed(3)};`:''}
 gl_FragColor.rgb+=contourEdge*mix(vec3(.044,.083,.129),vec3(.16,.121,.074),contourKey)*.82;
 vec3 portraitLinear=max(vec3(0.0),gl_FragColor.rgb)*.90;
 gl_FragColor.rgb=clamp((portraitLinear*(2.51*portraitLinear+.03))/(portraitLinear*(2.43*portraitLinear+.59)+.14),0.0,1.0);
-`}
 `);
  };
- mat.customProgramCacheKey=()=> 'blackglass-actor-contour-v8:'+combat+':'+subject+':'+ember+':'+rift+':'+heat;mat.needsUpdate=true;
+ mat.customProgramCacheKey=()=> 'blackglass-painted-actor-v1:'+combat+':'+subject+':'+heat;mat.needsUpdate=true;
 }
 function d3SculptureHero(spec,combat=false){
  const root=d3SculptureActor(combat?'heroCombat':'hero'),u=root.userData,look=spec.look;
@@ -243,7 +183,7 @@ function d3SculptureHero(spec,combat=false){
   if(discipline==='magic'&&tier===1&&/^(neck|cloak)/.test(slot))return 'oathbound';
   return kit;
  };
- u.lookKey=spec.key;u.kit=spec.kit;u.wardrobe=kit;u.slots=[];u.ownedMaterials=new Set();
+ u.response={value:new THREE.Vector2()};u.lookKey=spec.key;u.kit=spec.kit;u.wardrobe=kit;u.slots=[];u.ownedMaterials=new Set();
  const materials=new Map();
  u.rig.traverse(o=>{
   const {asset_set:set,equip_slot:slot}=o.userData;if(!set||!slot)return;
@@ -270,7 +210,7 @@ function d3SculptureHero(spec,combat=false){
      else if(metal&&palette){d3SculptureTint(mat,d3ForgedPaletteColor(palette[0],.46),'#819292',.43);mat.roughness=THREE.MathUtils.clamp(mat.roughness,.27,.66);mat.color.multiplyScalar(.90);}
      else if(palette&&/brass|gold/.test(n)){mat.color.multiplyScalar(.82);mat.roughness=THREE.MathUtils.clamp(mat.roughness+.035,.30,.65);}
     }
-    d3SculptureActorLight(mat,combat,true);mat.color.multiplyScalar(set==='base'||set==='weapons'||!palette||/hair|complexion|iris/.test(n)?(combat?1.20:1.10):(combat?1.13:1.04));
+    d3SculptureActorLight(mat,combat,true,u.response);mat.color.multiplyScalar(set==='base'||set==='weapons'||!palette||/hair|complexion|iris/.test(n)?(combat?1.20:1.10):(combat?1.13:1.04));
     if(set==='weapons')mat.userData.sculptureRest=mat.color.toArray();
    }
    m.material=mat;
@@ -539,9 +479,13 @@ function d3SculpturePosition(g,e,isPlayer){
   else if(paused&&move)pose(walk,gait.phase,true,.14);
   else if(gait.moving)pose(walk,gait.phase,true,.12);
   else pose(d3HeroMotion(g,data.weaponType,0),t,true,.16);
-  const effort=still?0:Math.max(e.attackPose>0?.85:0,e.dashTime>0?.55:0),wince=still?0:Math.min(.55,(e.invuln||0)*.9);
+  const effort=still?0:Math.max(e.attackPose>0?.85:0,e.dashTime>0?.55:0),wince=still?0:Math.min(.55,(e.hitPose||0)*2.2);
   d3FacePose(g,t,effort,wince,still,e.hp<=0||game.status==='dead');
-  g.visible=!(e.invuln>0&&!still&&!game.menuPaused&&Math.sin(t*38)>0);
+  // Never blink the whole actor away during a hit, dodge or guard.
+  // The damage and evasion envelopes come from different simulation timers.
+  u.response?.value.set(still||dead?0:clamp((e.hitPose||0)/.26,0,1),
+   still||dead?0:clamp((e.dashTime||0)/.22,0,1));
+  g.visible=true;
  }else if(u.sculpture==='forest'||u.sculpture==='cryptCreature'||u.sculpture==='emberCreature'||u.sculpture==='riftCreature'){
   const cast=e.cast,progress=cast?1-clamp((cast.windup||0)/Math.max(.01,cast.total||1),0,1):0;
   const phase=t+(e.wobble||0)*.18,lod=d3SculptureForestLOD(g,e),paused=game.menuPaused||game.manualPaused||game.status!=='running';

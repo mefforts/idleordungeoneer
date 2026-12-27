@@ -1,0 +1,130 @@
+name: Blackglass 12.20.0 The Lantern Grove staged release
+on:
+  push:
+    branches: [release-studio-12-20-0]
+    paths: ['.github/workflows/lantern-grove-release.yml']
+permissions:
+  contents: write
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 35
+    outputs:
+      sha: ${{ steps.publish.outputs.sha }}
+      html_sha: ${{ steps.publish.outputs.html_sha }}
+      zip_sha: ${{ steps.publish.outputs.zip_sha }}
+      online_sha: ${{ steps.publish.outputs.online_sha }}
+    steps:
+      - uses: actions/checkout@v4
+        with: {fetch-depth: 1}
+      - uses: actions/setup-node@v4
+        with: {node-version: '22'}
+      - uses: actions/setup-python@v5
+        with: {python-version: '3.12'}
+      - run: python -m pip install numpy Pillow
+      - name: Assemble reviewed sources and verify decoded sculpt catalogs
+        run: |
+          git fetch --quiet --depth=1 --no-tags origin d471718b0afa41e978a14f41dbeffc460fe17bdb 8c2987df12b7832626fbdbce9f76ce343a3a7635 c19963f64fdad066f984839266444f8c0025d6e7 7d0ba753602955f72c42b9f0e23efd3e4b23fe4a 7db72e3a009066ea7f6781b547b331d2c022df48 94826a70e7acadd05ec212b8bb7963c966fd97b2 ab7410b079197c167c38cc8bc36feb5c52bce83f 2a8b0e821c7322e81388876f5e66664adda672bf
+          git checkout --detach d471718b0afa41e978a14f41dbeffc460fe17bdb
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git checkout "$GITHUB_SHA" -- scripts/sync-systems.cjs src/auto-battle.css src/auto-battle.js src/combat-3d.js src/combat-sculpture.js src/combat-environment-3d.js src/lantern-entry.css src/systems.js src/zone-progression.js src/presentation.js assets/ui/lantern-grove.webp assets/ui/lantern-wordmark.svg tests/coherent-lighting.cjs tests/native-fixture-light.cjs tests/combat-belt.cjs tests/lantern-entry.cjs tests/scene-direction.cjs tests/auto-tactics.cjs tests/opening-auto.cjs README.md SCULPTURE_ART.md package.json package-lock.json
+          git checkout 8c2987df12b7832626fbdbce9f76ce343a3a7635 -- art/overgrowth/{lantern_arch.py,review_lantern_arch.py,export_grove.py,native/Overgrowth-Landmarks.blend,review-lantern-arch} art/review-mobile/lantern-arch tests/lantern-arch.cjs
+          git checkout c19963f64fdad066f984839266444f8c0025d6e7 -- art/crypt-bestiary/{native/Sepulchral-Bestiary.blend,review-thrall-hip-clearance,review-thrall-mortuary,review-thrall-soulgaze,review-burial-court} tests/burial-review.cjs 'art/crypt-bestiary/code/thrall_*.py'
+          git checkout 7d0ba753602955f72c42b9f0e23efd3e4b23fe4a -- art/overgrowth/{pack_lantern_floor.cjs,reference/lantern-floor-source.png} art/review-mobile/grove-materials 'assets/sculpture/grove-*.jpg' tests/lantern-floor.cjs
+          git checkout 7db72e3a009066ea7f6781b547b331d2c022df48 -- src/environment-composition.js tests/grove-arrival.cjs art/review-mobile/grove-arrival
+          git checkout 94826a70e7acadd05ec212b8bb7963c966fd97b2 -- tests/interrupt-windows.cjs tests/dash-counters.cjs tests/elite-intentions.cjs
+          git checkout ab7410b079197c167c38cc8bc36feb5c52bce83f -- src/mobile.js src/preparation.js src/preparation.css tests/tracked-route.cjs
+          git checkout 2a8b0e821c7322e81388876f5e66664adda672bf -- art/overgrowth/{mossling_warden.py,review_mossling.py,native/Overgrowth-Bestiary.blend,review-mossling-warden} art/review-mobile/mossling-warden tests/mossling-warden.cjs
+          python scripts/merge-reviewed-catalogs.py grove=8c2987df12b7832626fbdbce9f76ce343a3a7635 cryptCreatures=c19963f64fdad066f984839266444f8c0025d6e7 forest=2a8b0e821c7322e81388876f5e66664adda672bf
+          npm ci
+      - name: Rebuild exact standalone and online editions and verify the archive
+        run: |
+          npm run build
+          python scripts/package-release.py
+          unzip -t downloads/Idle_or_Dungeoneer_Latest.zip
+          python - <<'PY'
+          from pathlib import Path
+          import zipfile
+          with zipfile.ZipFile('downloads/Idle_or_Dungeoneer_Latest.zip') as z:
+              assert z.read('Idle_or_Dungeoneer/index.html')==Path('index.html').read_bytes()
+          PY
+          NODE_OPTIONS=--max-old-space-size=4096 node tests/shared-sculpture-images.cjs
+          NODE_OPTIONS=--max-old-space-size=4096 node tests/3d-sculpture.cjs
+          node tests/3d-render-budget.cjs
+          node tests/living-atmosphere.cjs
+          node tests/ground-site-frames.cjs
+          node tests/environment-composition.cjs
+          node tests/auto-tactics.cjs
+          node tests/coherent-lighting.cjs
+          npm run check:balance
+      - name: Verify staged release against the reviewed source set
+        id: publish
+        run: |
+          git add index.html online.html downloads/Idle_or_Dungeoneer_Latest.zip assets/sculpture/manifest.json assets/sculpture/grove.glb.gz assets/sculpture/cryptCreatures.glb.gz assets/sculpture/forest.glb.gz
+          git diff --cached --check
+          git diff --cached --stat
+          python - <<'PY'
+          import os,subprocess
+          paths=subprocess.check_output(['git','diff','--cached','--name-only','-z']).decode().split('\0')
+          for p in filter(None,paths):
+              assert os.path.isfile(p) and os.path.getsize(p)<100_000_000,p
+              assert not any(x in p.lower() for x in ['.env','credential','secret','private','save-export','diagnostic']),p
+          PY
+          git diff --exit-code -- assets/sculpture
+          git commit -m "Blackglass 12.20.0 The Lantern Grove"
+          sha=$(git rev-parse HEAD)
+          git push origin "$sha:refs/heads/lantern-grove-release-candidate-${{ github.run_number }}"
+          echo "sha=$sha" >> "$GITHUB_OUTPUT"
+          echo "html_sha=$(sha256sum index.html | cut -d' ' -f1)" >> "$GITHUB_OUTPUT"
+          echo "zip_sha=$(sha256sum downloads/Idle_or_Dungeoneer_Latest.zip | cut -d' ' -f1)" >> "$GITHUB_OUTPUT"
+          echo "online_sha=$(sha256sum online.html | cut -d' ' -f1)" >> "$GITHUB_OUTPUT"
+  browser:
+    needs: build
+    strategy:
+      fail-fast: false
+      max-parallel: 10
+      matrix:
+        test: [3d-sculpture-browser,3d-wardrobe,bestiary-inspection,online-build,atmospheric-volumes,combat-camera,workshop-paths,auto-battle,delve-vows,delve-travel,zone-depths,gestures,presentation,current-experience,offscreen-threats,blade-motion-trails,adventurer-cel,weapon-forms,terrain-patina,hero-grounded-gait,auto-retry-learning,ember-bestiary,adaptive-framing,organic-motion,native-gestures,rift-bestiary,forged-material,inspection-orbit,native-proportions,native-impact,native-architecture,native-fixture-light,native-contact,lantern-entry,lantern-arch,lantern-floor,grove-arrival,burial-review,interrupt-windows,combat-belt,opening-auto,scene-direction,tracked-route,dash-counters,elite-intentions,mossling-warden]
+    runs-on: ubuntu-latest
+    timeout-minutes: 16
+    steps:
+      - uses: actions/checkout@v4
+        with: {ref: "${{ needs.build.outputs.sha }}"}
+      - uses: actions/setup-node@v4
+        with: {node-version: '22'}
+      - run: npm ci
+      - run: npx playwright install --with-deps chromium
+      - run: |
+          echo '${{ needs.build.outputs.html_sha }}  index.html' | sha256sum -c -
+          echo '${{ needs.build.outputs.online_sha }}  online.html' | sha256sum -c -
+          echo '${{ needs.build.outputs.zip_sha }}  downloads/Idle_or_Dungeoneer_Latest.zip' | sha256sum -c -
+          export CHROMIUM_PATH="$(node -p "require('playwright').chromium.executablePath()")"
+          # Keep time-sensitive real pointer tests on the classic renderer.
+          # The HD and fallback suites below use the normal browser binary.
+          case "${{ matrix.test }}" in
+            dash-counters|elite-intentions|opening-auto)
+              export BROWSER_BIN="$CHROMIUM_PATH"
+              export CHROMIUM_PATH="$RUNNER_TEMP/classic-renderer"
+              printf '%s\n' '#!/bin/sh' 'exec "$BROWSER_BIN" --disable-webgl "$@"' > "$CHROMIUM_PATH"
+              chmod +x "$CHROMIUM_PATH" ;;
+          esac
+          mkdir -p test-results
+          SCENE_FAST=1 SCENE_QUALITY=2 ENTRY_REVIEW=1 ACTOR_REVIEW_DIR=test-results ACTOR_REVIEW_VARIANT=after NODE_OPTIONS=--max-old-space-size=4096 node tests/${{ matrix.test }}.cjs
+      - uses: actions/upload-artifact@v4
+        if: always() && (matrix.test == 'scene-direction' || matrix.test == 'lantern-entry' || matrix.test == 'adaptive-framing' || matrix.test == 'ember-bestiary' || matrix.test == '3d-sculpture-browser')
+        with:
+          name: lantern-grove-release-${{ matrix.test }}
+          path: test-results/
+          if-no-files-found: ignore
+  ready:
+    needs: [build,browser]
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - run: |
+          echo "The native build, archive equality check and all 46 independently hash-verified browser groups passed."
+          echo "Candidate: ${{ needs.build.outputs.sha }}"
+          echo "Standalone SHA-256: ${{ needs.build.outputs.html_sha }}"
+          echo "Online SHA-256: ${{ needs.build.outputs.online_sha }}"
+          echo "Archive SHA-256: ${{ needs.build.outputs.zip_sha }}"

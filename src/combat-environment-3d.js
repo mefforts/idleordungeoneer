@@ -131,24 +131,69 @@ vec3 bgWorldLight(vec2 wp,float g,float f,float c,float r){
   float window=smoothstep(-.30,.48,cloud+.12*sin(q.x*.038+q.y*.029));
   float leaves=smoothstep(-.42,.55,sin(q.x*.067+sin(q.y*.045))*sin(q.y*.066-q.x*.023));
   float shaft=window*(.78+.22*leaves);
-  return mix(vec3(.40,.56,.66),vec3(1.34,1.18,.91),shaft);
+  return mix(vec3(.14,.40,.64),vec3(1.06,1.16,.93),shaft);
  }
  if(f>0.){
   float wash=smoothstep(-.65,.78,sin(p.x*.009-p.y*.0035)+.44*sin(p.y*.016));
-  return mix(vec3(.41,.51,.71),vec3(1.40,1.10,.82),wash);
+  return mix(vec3(.28,.44,.84),vec3(1.26,.99,.84),wash);
  }
  if(c>0.){
   // Cool nave shade with long pale light between imagined upper bays.
   float slant=p.y*.014+p.x*.0055+.13*sin(p.x*.022);
   float bay=smoothstep(.0,.86,cos(slant));
   float nave=1.-smoothstep(42.,150.,abs(mod(p.x+240.,480.)-240.));
-  return mix(vec3(.39,.49,.67),vec3(1.37,1.22,1.04),bay*(.52+.48*nave));
+  return mix(vec3(.28,.41,.70),vec3(1.36,1.32,1.15),bay*(.52+.48*nave));
  }
  if(r>0.){
   float arc=smoothstep(-.44,.83,sin(p.x*.008+p.y*.011+.45*sin(p.x*.024-p.y*.010)));
-  return mix(vec3(.38,.49,.72),vec3(1.28,1.14,1.37),arc);
+  return mix(vec3(.32,.40,.74),vec3(1.11,1.27,1.38),arc);
  }
  return vec3(1.);
+}
+// Every combat surface uses the same shadow pigment and lit planes.
+// Inputs are linear RGB. The actual key, normal maps and physical shadows
+// remain in the lighting calculation, including during scenery fades.
+float bgLuma(vec3 c){return dot(c,vec3(.2126,.7152,.0722));}
+vec3 bgShadeTint(float g,float f,float c,float r){
+ if(g>0.)return vec3(.28,.79,1.06);
+ if(f>0.)return vec3(.65,.61,1.12);
+ if(c>0.)return vec3(.45,.67,1.14);
+ if(r>0.)return vec3(.51,.68,1.19);
+ return vec3(1.);
+}
+vec3 bgPaintSurface(vec3 base,vec3 direct,vec3 n,vec3 sun,vec3 field,vec3 spill,
+                    vec3 shade,float metal,float actor,float hero,float heat){
+ float y=bgLuma(base);
+ // All lines of sight in the orthographic arena are parallel.
+ float face=clamp(n.z,0.,1.);
+ float cosine=dot(n,sun);
+ float penumbra=smoothstep(-.035,.145,cosine);
+ float lit=smoothstep(.48,.64,cosine);
+ float glow=clamp(bgLuma(field)*1.32-.38,0.,1.);
+ vec3 pigment=mix(base,y*shade,.29-.15*glow);
+ vec3 dark=pigment*vec3(.23,.275,.44)+shade*y*.064;
+ vec3 halfTone=base*vec3(1.04,1.05,1.20);
+ vec3 key=base*vec3(2.20,1.95,1.52);
+ vec3 planes=mix(dark,mix(halfTone,key,lit),penumbra);
+ vec3 reflected=mix(vec3(1.),field,.74-.35*actor);
+ vec3 color=mix(direct,planes,.42+.21*actor-.19*metal)*reflected;
+ color+=spill*(base+.075*shade*y)*(.74-.16*actor);
+ // A narrow cut of silver along enamel and steel. Rough cloth, skin
+ // and bark keep their own painted planes instead of a plastic gloss.
+ vec3 halfVector=normalize(sun+vec3(0.,0.,1.));
+ float glint=smoothstep(.944,.971,dot(n,halfVector));
+ color+=metal*glint*vec3(.39,.39,.42)*(.55+.45*glow);
+ float rim=smoothstep(.055,.15,face)*(1.-smoothstep(.175,.335,face));
+ vec3 thread=mix(vec3(.045,.135,.205),vec3(.26,.19,.10),smoothstep(-.28,.4,cosine));
+ color+=rim*thread*(.18+.37*actor+.46*metal+.17*hero);
+ float ink=(1.-smoothstep(.015,.172,face))*(.56+.33*actor);
+ color=mix(color,vec3(.0021,.003,.008),ink);
+ // Keep the silhouette bright enough to track at thumb scale. Local
+ // light-emitting organs retain the artist's painted hue, even in shadow.
+ color*=.86+.45*actor+.38*hero;
+ color=max(vec3(0.),mix(vec3(bgLuma(color)),color,1.07+.10*actor));
+ color+=base*heat;
+ return color/(1.+.26*bgLuma(color));
 }
 `;}
 function d3AttachStageField(shader,u){
@@ -165,6 +210,34 @@ function d3AttachStageField(shader,u){
  vCinematicWorld=(modelMatrix*styledWorld).xz;`);
  shader.fragmentShader='varying vec2 vCinematicWorld;\nuniform float groveStage,foundryStage,cryptStage,riftStage;\n'+d3CoherentLightGLSL()+shader.fragmentShader;
  return true;
+}
+
+// Combat materials all share this call site. Directional light zero is
+// the shadow-casting sun. Keep the PBR result when the field is unavailable.
+function d3PaintStageMaterial(shader,actor=false,hero=false,heat=0,response=null){
+ if(!d3AttachStageField(shader,delve3D?.groundUniforms))return;
+ if(hero){
+  shader.uniforms.heroResponse=response||{value:new THREE.Vector2()};
+  shader.fragmentShader='uniform vec2 heroResponse;\n'+shader.fragmentShader;
+ }
+ shader.fragmentShader=shader.fragmentShader.replace('#include <opaque_fragment>',`#include <opaque_fragment>
+ vec3 bgKey=normalize(vec3(-.59,.32,.74));
+ #if NUM_DIR_LIGHTS > 0
+ bgKey=directionalLights[0].direction;
+ #endif
+ vec3 bgLit=bgWorldLight(vCinematicWorld,groveStage,foundryStage,cryptStage,riftStage);
+ vec3 bgShade=bgShadeTint(groveStage,foundryStage,cryptStage,riftStage);
+ gl_FragColor.rgb=bgPaintSurface(max(vec3(0.),diffuseColor.rgb),max(vec3(0.),gl_FragColor.rgb),
+  normalize(normal),bgKey,bgLit,bgFixtureBounce(vCinematicWorld),bgShade,
+  clamp(metalnessFactor,0.,1.),${actor?'1.':'0.'},${hero?'1.':'0.'},${heat.toFixed(3)});
+ ${hero?`
+ float edgeInk=1.-smoothstep(.16,.64,abs(normal.z));
+ float wound=heroResponse.x*heroResponse.x;
+ float evade=heroResponse.y*(2.-heroResponse.y);
+ gl_FragColor.rgb+=wound*(.10+.40*edgeInk)*vec3(1.,.195,.095)
+                  +evade*edgeInk*vec3(.046,.36,.30);
+ `:''}
+`);
 }
 
 function d3PaintGroveFloor(material,u){
@@ -409,30 +482,29 @@ if(groveStage+foundryStage+cryptStage+riftStage>0.)sampledDiffuseColor.rgb*=bgTe
 diffuseColor*=sampledDiffuseColor;
 #endif`);
   shader.fragmentShader=shader.fragmentShader.replace('#include <normal_fragment_maps>',THREE.ShaderChunk.normal_fragment_maps.replace('vec3 mapN = texture2D( normalMap, vNormalMapUv ).xyz * 2.0 - 1.0;','vec2 amberwoodNormalUV=groveStage>0.0?groveUV(vNormalMapUv):vNormalMapUv;vec3 mapN=texture2D(normalMap,amberwoodNormalUV).xyz*2.0-1.0;').replace('mapN.xy *= normalScale;','if(groveStage>0.0){mapN=terrainRelief(mapN,amberwoodNormalUV,woodlandWeights());}else if(cryptStage>0.0){mapN=cryptRelief(mapN,amberwoodNormalUV,cryptWeights());}else if(foundryStage>0.0){mapN=terrainRelief(mapN,amberwoodNormalUV,foundryWeights());}else if(riftStage>0.0){mapN=terrainRelief(mapN,amberwoodNormalUV,riftWeights());}\nmapN.xy *= normalScale;'));
-  shader.fragmentShader=shader.fragmentShader.replace('#include <tonemapping_fragment>',`vec3 mineralSpill=bgFixtureBounce(vTerrainWorld);\n gl_FragColor.rgb+=diffuseColor.rgb*mineralSpill*.88;\n vec2 groundPosition=gl_FragCoord.xy/groundViewport;float edgeShade=smoothstep(.24,.79,length((groundPosition-vec2(.5,.52))*vec2(.91,1.0)));gl_FragColor.rgb*=1.0-edgeShade*.22;\nvec3 floorLinear=max(vec3(0.),gl_FragColor.rgb);\ngl_FragColor.rgb=floorLinear/(1.+.13*floorLinear);
-#include <tonemapping_fragment>`);
+  shader.fragmentShader=shader.fragmentShader.replace('#include <tonemapping_fragment>',`vec3 floorLinear=max(vec3(0.),gl_FragColor.rgb);
+ if(groveStage+foundryStage+cryptStage+riftStage>0.){
+  // Cooler halftones recede behind the cast. Carry the same bounced
+  // pigment through the earth and the small objects resting on it.
+  vec3 groundShade=bgShadeTint(groveStage,foundryStage,cryptStage,riftStage);
+  float groundY=bgLuma(floorLinear);
+  float sunPatch=smoothstep(.036,.245,groundY);
+  vec3 soil=mix(floorLinear,groundY*groundShade,.47-.28*sunPatch);
+  float exposure=groveStage>0.?.76:foundryStage>0.?1.03:.92;
+  floorLinear=soil*exposure+diffuseColor.rgb*bgFixtureBounce(vTerrainWorld)*.94;
+ }
+ vec2 groundPosition=gl_FragCoord.xy/groundViewport;
+ float edgeShade=smoothstep(.20,.74,length((groundPosition-vec2(.5,.52))*vec2(.92,1.0)));
+ floorLinear*=1.0-edgeShade*.33;
+ gl_FragColor.rgb=floorLinear/(1.+.16*bgLuma(floorLinear));
+ #include <tonemapping_fragment>`);
  };
 }
-// Cinematic environmental shading is independent of the player stats and
-// the 2D telegraph canvas. The shared model material only adds a quiet
-// reflected edge and a filmic highlight shoulder.
 function d3SculptureEnvironmentLight(material){
  if(!material?.isMeshStandardMaterial||material.userData.environmentLight)return;
  material.userData.environmentLight=true;material.envMapIntensity=.82;
- material.onBeforeCompile=shader=>{
-  const field=d3AttachStageField(shader,delve3D?.groundUniforms);
-  shader.fragmentShader=shader.fragmentShader.replace('#include <opaque_fragment>', `#include <opaque_fragment>
-float surfaceValue=dot(gl_FragColor.rgb,vec3(.2126,.7152,.0722));
-float edge=pow(1.-clamp(dot(normalize(normal),normalize(vViewPosition)),0.,1.),2.6);
-float lightSide=smoothstep(-.4,.85,normalize(normal).x+normalize(normal).y*.8);
-gl_FragColor.rgb+=diffuseColor.rgb*.10*(1.-smoothstep(.028,.20,surfaceValue));
-${field?'gl_FragColor.rgb*=mix(vec3(1.),bgWorldLight(vCinematicWorld,groveStage,foundryStage,cryptStage,riftStage),.62);gl_FragColor.rgb+=diffuseColor.rgb*bgFixtureBounce(vCinematicWorld)*.65;':''}
-gl_FragColor.rgb+=edge*mix(vec3(.021,.038,.060),vec3(.070,.051,.027),lightSide);
-vec3 shoulder=max(vec3(0.),gl_FragColor.rgb);
-gl_FragColor.rgb=shoulder/(1.+.19*shoulder);
-`);
- };
- material.customProgramCacheKey=()=> 'blackglass-environment-film-v3';material.needsUpdate=true;
+ material.onBeforeCompile=shader=>d3PaintStageMaterial(shader);
+ material.customProgramCacheKey=()=> 'blackglass-painted-stage-v1';material.needsUpdate=true;
 }
 function d3EnvGeo(){
  const d=delve3D;if(d.geo.masonry)return;
@@ -747,7 +819,7 @@ function d3RebuildDressingInstances(d){
  for(const m of [...d.dressing.children]){d.dressing.remove(m);if(m.isInstancedMesh)m.dispose();}
  const buckets=new Map();
  for(const model of d.dressingMap.values()){model.updateMatrixWorld(true);model.traverse(o=>{if(!o.isMesh)return;const key=o.geometry.uuid+':'+o.material.uuid;let b=buckets.get(key);if(!b){b={geo:o.geometry,mat:o.material,matrices:[]};buckets.set(key,b);}b.matrices.push(o.matrixWorld.clone());});}
- for(const b of buckets.values()){const m=new THREE.InstancedMesh(b.geo,b.mat,b.matrices.length);b.matrices.forEach((matrix,i)=>m.setMatrixAt(i,matrix));m.instanceMatrix.needsUpdate=true;m.computeBoundingSphere();m.receiveShadow=b.mat!==d.shadowMat&&(d.dressingStyle?.endsWith(':grove')||d.dressingStyle?.endsWith(':crypt')||d.dressingStyle?.endsWith(':foundry')||d.dressingStyle?.endsWith(':rift'));d.dressing.add(m);}
+ for(const b of buckets.values()){const m=new THREE.InstancedMesh(b.geo,b.mat,b.matrices.length);b.matrices.forEach((matrix,i)=>m.setMatrixAt(i,matrix));m.instanceMatrix.needsUpdate=true;m.computeBoundingSphere();m.receiveShadow=b.mat!==d.shadowMat&&(d.dressingStyle?.endsWith(':grove')||d.dressingStyle?.endsWith(':crypt')||d.dressingStyle?.endsWith(':foundry')||d.dressingStyle?.endsWith(':rift'));if(m.receiveShadow)d3SculptureEnvironmentLight(b.mat);d.dressing.add(m);}
 }
 // Cover patches are persistent deterministic world locations. Clusters follow
 // the painted banks: mostly open paths, dense ferns/fungi in moss, warm leaves
