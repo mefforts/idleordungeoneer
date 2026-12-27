@@ -16,6 +16,7 @@ def export_gallery(roots,out):
    for src in original:
     if src.type!='MESH':continue
     if lod=='far' and src.get('relief_far_skip'):continue
+    if lod=='far' and src.get('sidereal_detail'):continue
     if lod=='far' and key=='astral_obelisk' and 'Carved small astronomical crescent' in src.name:
      # The distant spire keeps the central lunette, not all three tiny
      # cratered appliques. Its main silhouette remains exactly the same.
@@ -55,7 +56,10 @@ def export_gallery(roots,out):
    limit=limits.get(key,{'rift_cover_0':300,'rift_cover_1':310,'rift_cover_2':240,'rift_cover_3':290,'rift_cover_4':300,'rift_cover_5':300}.get(key,500))
    target=limit if lod=='near' else max(90,int(limit*.34))
    ratio=min(1 if lod=='near' else .43,target/max(1,n))
-   if ratio<.99:
+   # The hand already sheds near-only fittings. Retain dial edges and
+   # knuckle gaps in the remaining triangle budget.
+   if root.get('sidereal'):ratio=min(1,(target-32)/max(1,n))
+   if ratio<.99 or (root.get('sidereal') and n>target):
     m=ob.modifiers.new('Preserve carved silhouette','DECIMATE');m.ratio=ratio
     bpy.ops.object.modifier_apply(modifier=m.name)
    ob.data.validate(verbose=False,clean_customdata=False);ob.data.update();ob.data.calc_loop_triangles();print(key,lod,len(ob.data.loop_triangles),flush=True);render_roots.append(ob)
