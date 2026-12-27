@@ -1,0 +1,48 @@
+name: Coalwing native master verification
+on:
+  push:
+    branches: [studio-grove-crucible-authoring]
+    paths: ['.github/workflows/coalwing-check.yml']
+permissions:
+  contents: write
+jobs:
+  master:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    env:
+      BASE: 6dc80479f1bcdefe1db7a3025dc610b7bb68d660
+      REVIEWED_TREE: 226c24644ce5de0b07a5068130470c975b67c447
+      MASTER: art/embervault/native/Embervault-Native.blend
+      DELTA: art/embervault/review-reliefs/coalwing.zst
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 2
+      - name: Restore the checked Blender master
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD^)" = "$BASE"
+          test "$(git hash-object "$MASTER")" = "$(git rev-parse "$BASE:$MASTER")"
+          echo "686e0459a1c4f3a00821243626dbacaf57e6920f42447c5ab144434c8363465d  $MASTER" | sha256sum -c -
+          echo "c6165c6cb64eb23d894b45c20a481a2cec2253415cc5fe305dc2a46834258e9e  $DELTA" | sha256sum -c -
+          zstd -d --long=26 --patch-from="$MASTER" -c "$DELTA" >"$RUNNER_TEMP/checked.blend"
+          echo "38f7081ea89ea13c05b98c1263d0901834453cfcdff7cf6f7017c073adcae6f1  $RUNNER_TEMP/checked.blend" | sha256sum -c -
+          mv "$RUNNER_TEMP/checked.blend" "$MASTER"
+      - name: Verify both native modules at both distances
+        run: node tests/crucible.cjs
+      - name: Publish only the seven reviewed paths to the isolated art branch
+        shell: bash
+        run: |
+          set -euo pipefail
+          git rm -- "$DELTA" .github/workflows/coalwing-check.yml
+          git add -- "$MASTER"
+          git diff --cached --check "$BASE"
+          git diff --cached --stat "$BASE"
+          test "$(git diff --cached --name-only "$BASE" | wc -l)" -eq 7
+          test "$(git write-tree)" = "$REVIEWED_TREE"
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          commit=$(git commit-tree "$REVIEWED_TREE" -p "$BASE" -m 'Coalwing | Forge the Embervault hearth and tipping ladle on the original footprints')
+          git push origin "$commit:refs/heads/studio-grove-crucible"
+          echo "Art commit $commit" >> "$GITHUB_STEP_SUMMARY"
