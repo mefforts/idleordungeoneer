@@ -34,7 +34,7 @@ html.game-loading #app{visibility:hidden!important}
   <meta name="theme-color" content="#0a1422" />
   <meta name="description" content="Idle or Dungeoneer: a survival dungeon and idle crafting RPG." />
   <title>Idle or Dungeoneer — Living Skills</title>
-<meta name="idle-dungeoneer-build" content="12.32.0">
+<meta name="idle-dungeoneer-build" content="12.33.0">
 <meta name="idle-dungeoneer-edition" content="online-on-demand">
 </head>
 <body>
@@ -1370,6 +1370,96 @@ body.codex-modal-open .stage-wrap,body.mastery-modal-open .stage-wrap{z-index:20
  #gearInspectCanvas{height:clamp(122px,calc(92dvh - 186px),465px)}
  #gearInspect .gear-inspection-controls{margin-top:6px}
  #gearInspect header{margin-bottom:4px}
+}
+/* Give the two choices separate touch targets, including narrow screens. */
+#stageWrap #idleUnlockNudge:not(.hidden){
+ display:grid;grid-template-columns:minmax(0,1fr) 44px;align-items:center;gap:2px;max-width:min(216px,calc(50vw - 36px));
+ padding:2px 4px 5px 7px;background:linear-gradient(90deg,#0a141bd9,#0a141b8c)!important;
+}
+#stageWrap #idleUnlockNudge>div{display:contents}
+#stageWrap #idleUnlockNudge strong{grid-area:1/1;font:500 15px/1.18 Georgia}
+#stageWrap #idleUnlockNudge #idleNudgeDismiss{grid-area:1/2;width:44px;height:44px;min-width:44px;color:#ffebbf;font-size:20px!important}
+#stageWrap #idleUnlockNudge #idleNudgeOpen{grid-area:2/1/3/3;min-height:44px;white-space:normal;padding-inline:4px!important;font-size:11px!important}
+@media(orientation:landscape) and (max-height:380px){
+ #stageWrap #idleUnlockNudge:not(.hidden){margin-top:2px;padding-block:0}
+}
+
+/* Matching frames around the four encounter galleries. The color image
+   sits behind the live, transparent 3D surface, never in its readback. */
+#bestiaryInspect{
+ --ink:#0e141f;--gilt:#e8c17b;--light:#f8e7bd;--accent:#8adac7;
+ --line:#936739;--floor-x:0%;--floor-y:0%;
+ box-sizing:border-box;width:min(94vw,420px,calc(76dvh - 150px));
+ min-width:min(94vw,266px);max-width:96vw;max-height:96dvh;
+ background:linear-gradient(149deg,#2d3141 0,#101b28 21%,#101621 70%,#211d24);
+ border:1px solid #b78a50;box-shadow:inset 0 0 0 3px #15141bad,inset 0 0 0 4px #b68d5066,0 16px 60px #000c;
+ border-radius:13px;padding:13px;color:var(--light);overflow:auto;
+}
+#bestiaryInspect[open]{display:grid;grid-template-areas:"name" "stage" "actor" "motion" "help";grid-template-columns:minmax(0,1fr);gap:8px;align-items:center}
+#bestiaryInspect::backdrop{background:#050912db;backdrop-filter:blur(5px)}
+#bestiaryInspect[data-region="1"]{--floor-x:100%;--accent:#f5ad75}
+#bestiaryInspect[data-region="2"]{--floor-y:100%;--accent:#a1d6c7}
+#bestiaryInspect[data-region="3"]{--floor-x:100%;--floor-y:100%;--accent:#c2bafc}
+#bestiaryInspect header{grid-area:name;margin:0 0 0 5px;gap:7px;min-width:0}
+#bestiaryInspect header small{display:block;color:var(--accent);text-transform:uppercase;letter-spacing:.12em;font:650 10px/1.35 system-ui}
+#bestiaryInspect h2{font:500 clamp(17px,5vw,23px)/1.1 Georgia,serif;letter-spacing:.01em;color:#ffefd0;margin:3px 0 0;text-wrap:balance;overflow-wrap:anywhere}
+#bestiaryInspect .folio-stage{
+ grid-area:stage;position:relative;isolation:isolate;width:100%;aspect-ratio:4/5;
+ background:#121b24 url("assets/ui/bestiary-chambers.webp?sha=46e1f6ccaa60712539698b23f27d0fc5cd753e2f7472a49715312e7e13210f76") var(--floor-x) var(--floor-y)/200% 200% no-repeat;
+ box-shadow:0 0 0 1px #9a7b4c94;border-radius:6px;overflow:hidden;min-width:0;
+}
+#bestiaryInspect .folio-stage::before{
+ content:"";position:absolute;pointer-events:none;inset:80.4% 16% 11.5%;
+ background:radial-gradient(ellipse closest-side,#040716ae 0%,#08091c86 40%,transparent 100%)
+}
+#bestiaryInspect .folio-stage::after{
+ content:"";position:absolute;pointer-events:none;inset:0;
+ box-shadow:inset 0 0 13px #070912c9;z-index:1
+}
+#bestiaryInspect .folio-stage:has(+div #bestiaryInspectZoom[aria-pressed="true"])::before{opacity:0}
+#bestiaryInspectCanvas{position:absolute;inset:0;display:block;width:100%;height:100%;cursor:grab;touch-action:none;filter:drop-shadow(0 3px 4px #06081266)}
+#bestiaryInspectCanvas:active{cursor:grabbing}
+#bestiaryInspect .gear-inspection-controls{grid-area:actor;display:grid;grid-template-columns:48px minmax(0,1fr) 48px;margin:0;gap:8px}
+#bestiaryInspect :is(button,select){
+ box-sizing:border-box;appearance:none;display:flex;align-items:center;justify-content:center;
+ min-height:44px;height:44px;min-width:44px;margin:0;gap:6px;cursor:pointer;
+ background:linear-gradient(#333746,#1d232e);border:1px solid #8d7656;border-radius:6px;
+ box-shadow:inset 0 1px 0 #ffe3bc21,0 2px 3px #0809147a;
+ color:var(--light);text-shadow:0 1px 2px #05090d;
+ font:600 14px/1.2 system-ui;touch-action:manipulation
+}
+#bestiaryInspect :is(button,select):hover{border-color:#f3d59a}
+#bestiaryInspect :is(button,select):active{background:#353135;box-shadow:inset 0 2px 5px #090e16c9}
+#bestiaryInspect :is(button,select):disabled{cursor:wait;opacity:.5}
+#bestiaryInspect :is(button,select,input,canvas):focus-visible{outline:2px solid var(--accent);outline-offset:-3px}
+#bestiaryInspect button svg{width:21px;height:21px;flex:none}
+#bestiaryInspect #bestiaryInspectClose{border-radius:50%;color:var(--gilt);border-color:#aa7e475c;flex:0 0 44px;background:#151823}
+#bestiaryInspect #bestiaryInspectZoom{color:#ffe9c2;font:500 17px/1 Georgia,serif}
+#bestiaryInspect #bestiaryInspectZoom[aria-pressed="true"]{border-color:var(--accent);color:var(--accent)}
+#bestiaryInspect .folio-motion{display:grid;grid-area:motion;grid-template-columns:minmax(0,1.15fr) 44px minmax(66px,1fr);gap:7px;align-items:center}
+#bestiaryInspect .folio-pose{display:block;position:relative;min-width:0}
+#bestiaryInspect .folio-pose::after{content:"";position:absolute;pointer-events:none;right:12px;top:16px;width:6px;height:6px;transform:rotate(45deg);border-right:2px solid var(--gilt);border-bottom:2px solid var(--gilt)}
+#bestiaryInspectPose{position:relative;width:100%;padding:0 24px 0 9px;background:#17212e;white-space:nowrap;text-overflow:ellipsis}
+#bestiaryInspectPose option{color:#ffe8bc;background:#141d2b}
+#bestiaryInspect #bestiaryInspectPlay{color:#ffdc90;background:linear-gradient(#683d32,#3e2925);border-color:var(--line);padding:0}
+#bestiaryInspect #bestiaryInspectPlay[aria-pressed="true"]{color:var(--accent);border-color:var(--accent);background:#102530}
+#bestiaryInspectPhase{display:block;height:44px;cursor:ew-resize;min-width:0;width:100%;margin:0;accent-color:var(--gilt);touch-action:none}
+#bestiaryInspectStatus{grid-area:help;min-height:15px;font:500 12px/1.3 system-ui;text-align:center;color:#d9ccaf;margin:0}
+@media(max-height:650px),(max-width:355px){
+ #bestiaryInspect[open]{row-gap:5px;padding-block:10px}
+ #bestiaryInspect .folio-motion{grid-template-columns:minmax(108px,1.5fr) 44px minmax(64px,1fr)}
+ #bestiaryInspect #bestiaryInspectPose{font-size:12px;padding-inline:7px 21px}
+ #bestiaryInspect .folio-pose::after{right:9px}
+}
+@media(orientation:landscape) and (max-height:610px){
+ #bestiaryInspect[open]{
+  grid-template-columns:minmax(130px,calc(74dvh - 20px)) minmax(207px,294px);
+  grid-template-areas:"stage name" "stage actor" "stage motion" "stage help";
+  width:fit-content;max-width:98vw;gap:7px 12px;align-content:center;padding:10px;
+ }
+ #bestiaryInspect header{align-self:end}
+ #bestiaryInspect .folio-stage{max-height:calc(94dvh - 20px)}
+ #bestiaryInspectStatus{align-self:start}
 }
 
 .zone-shop-tabs{display:flex;gap:7px;overflow-x:auto;padding:0 0 9px;margin-bottom:17px;scrollbar-width:thin}.zone-shop-tabs>button{display:flex;align-items:center;justify-content:center;gap:7px;min-width:91px;min-height:45px;padding:9px;font:11px system-ui;flex:1;white-space:nowrap}.zone-shop-tabs img{width:26px;height:26px}.zone-shop-tabs .ui-glyph{width:17px;flex-basis:17px}.zone-shop-heading{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:13px}.zone-shop-heading h3{font:500 25px Georgia;margin:0}.zone-shop-heading small{display:block;margin-top:5px;font:10px system-ui;color:#b5a182}.zone-wallet{display:flex;align-items:center;gap:9px;padding:10px 0 17px}.zone-wallet img{width:40px;height:40px}.zone-wallet strong{font:500 30px Georgia}.zone-wallet>span{font:11px system-ui;color:#b9a687}.shop-categories{display:flex;gap:7px;margin:0 0 14px}.shop-categories button{flex:1;min-height:40px;padding:10px;font:600 11px system-ui}.zone-upgrade{display:grid;grid-template-columns:44px minmax(0,1fr) 77px;gap:11px;align-items:center;padding:16px 0;border-bottom:1px solid #84704d65}.zone-upgrade-art,.zone-upgrade-art img{width:43px;height:43px;object-fit:contain}.zone-upgrade-copy{min-width:0}.zone-upgrade h4{font:500 20px Georgia;margin:0}.shop-rank{font:10px system-ui;color:#c6aa73;display:block;margin:5px 0}.shop-effect{font:12px/1.6 system-ui;color:#cab998;display:grid;gap:2px}.shop-effect>span,.shop-effect>small{display:flex;align-items:center;gap:5px;flex-wrap:wrap}.shop-effect>small{font-size:11px;color:#a99b82}.shop-effect .ui-glyph{width:12px;height:12px;flex-basis:12px}.shop-buy{display:flex;align-items:center;justify-content:center;gap:5px;min-height:44px;padding:9px 6px;font:600 11px system-ui}.shop-buy img{width:23px;height:23px}.shop-buy .ui-glyph{width:12px;height:12px;flex-basis:12px}.zone-currency-chip{position:absolute;top:72px;right:20px;z-index:13;display:flex;align-items:center;gap:6px;padding:0;border:0;background:none;color:#f0dfb7;font:600 12px system-ui;text-shadow:0 1px 3px #000;min-height:30px}.zone-currency-chip img{width:28px;height:28px}.player-ui .ammo-notice{top:110px}.dungeon-level{display:inline-flex;align-items:center;gap:4px}.dungeon-level img{width:15px;height:15px}.floor-result .secondary-cta>img{width:25px;height:25px}.currency-gain{animation:currency-gain .6s ease-out}@keyframes currency-gain{0%{filter:brightness(1.8);transform:scale(1.12)}100%{filter:brightness(1);transform:scale(1)}}
@@ -11464,8 +11554,17 @@ function assignIdleSkill(key){
 }
 
 function openIdleHub(){
-  data.idleNoticeSlots=idleSlotsUnlocked();save();openWorkshop('blacksmithing','gather');
-  $('consolidatedSkills').querySelector('[data-idle-skill]:not(:disabled)')?.focus({preventScroll:true});
+  const jobs=idleRoster(),second=idleSlotsUnlocked()>1&&jobs.includes('')&&jobs.some(Boolean);
+  // The second-slot shortcut must offer a new job, never focus the first
+  // job's Stop control. An Iron order may be between mining and smithing.
+  const group=second&&(jobs.includes('mine')||data.ironOrder)?'woodworking':'blacksmithing';
+  data.idleNoticeSlots=idleSlotsUnlocked();save();openWorkshop(group,'gather');
+  const button=$('consolidatedSkills').querySelector('[data-idle-skill][aria-pressed="false"]:not(:disabled)');
+  if(second&&button){
+    $('gameDrawer').scrollTop=0;
+    if(button.getBoundingClientRect().bottom>innerHeight-12)button.closest('.work-card')?.scrollIntoView({block:'center'});
+  }
+  button?.focus({preventScroll:true});
 }
 
 function normalizeArenaData(){
@@ -12222,6 +12321,8 @@ function polishNotice(title,description=''){
  if(/crafted & equipped/.test(title))description='';
  if(/proficiency \d+$/.test(title))description='';
  if(title==='Zone 2 skilling unlocked'){title='Tier 2 unlocked';description='Steel · willow · ancient salvage · garnets';}
+ if(title==='Zone 2'&&description.startsWith('Replay cleared floors with Delve.'))description='Replay cleared floors with Delve.';
+ if(title==='Full idle speed'&&description.startsWith(SKILLS.mine.name+' continues'))description='Mining · Track gear to order Iron bars.';
  if(title==='Testing Delve speed unlocked'){title='Delve speed unlocked';description='';}
  if(title==='Sandbox filled'){title='Resources added';description='';}
  if(title==='Mastery applied')description=description.includes('Floor restarted')?'Floor restarted · paused':'';
@@ -12251,7 +12352,15 @@ function refreshPresentationUI(){
  if($('loadoutWeaponName')){$('loadoutWeaponName').textContent=weaponDisplayName();$('loadoutArmorName').textContent=armorLoadout()?.name||'Travel clothes';}
  refreshMobileUI();refreshBossCall();
  const nudge=$('skillsNudge');if(nudge){nudge.querySelector('strong').textContent='Forge a weapon';nudge.querySelector('p').textContent='';$('skillsNudgeOpen').textContent='Skills '+String.fromCharCode(8250);}
- const idleNudge=$('idleUnlockNudge');if(idleNudge){idleNudge.querySelector('strong').textContent='Idle unlocked';idleNudge.querySelector('p').textContent='';$('idleNudgeOpen').textContent='Select idle task '+String.fromCharCode(8250);}
+ const idleNudge=$('idleUnlockNudge');
+ if(idleNudge){
+  const second=idleSlotsUnlocked()>1;
+  idleNudge.querySelector('strong').textContent=second?'Second idle slot':'Idle unlocked';
+  idleNudge.querySelector('p').textContent='';
+  $('idleNudgeOpen').textContent=second?(idleRoster().some(Boolean)?'Add another job ›':'Choose jobs ›'):'Select idle task ›';
+  if(second)$('idleNudgeOpen').setAttribute('aria-label','Choose idle jobs. Two can run together.');
+  else $('idleNudgeOpen').removeAttribute('aria-label');
+ }
  $('hudWeapon').title=weaponDps(data.weaponType,{run:true}).toFixed(1)+' DPS';$('hudWeapon').dataset.hint='Equipment · '+weaponDps(data.weaponType,{run:true}).toFixed(1)+' DPS';
  if(combat){const phase=game.phase,html=phase>=0&&phase<6?'<b>Wave '+(phase+1)+'</b>'+Array.from({length:6},(_,i)=>'<i class="'+(i<phase?'complete':i===phase?'current':'')+'">'+uiIcon(i%2?'shield':'sword')+'</i>').join('')+(phase%2===0?'<span>'+game.phaseKills+' / '+game.phaseTarget+'</span>':''):'';if($('phaseBadge').innerHTML!==html)$('phaseBadge').innerHTML=html;$('phaseBadge').setAttribute('aria-label',phase>=0&&phase<6?'Encounter '+(phase+1)+' of 6'+(phase%2===0?' · '+game.phaseKills+' of '+game.phaseTarget+' defeated':''):'Ready');}
  refreshWorkNavigation();refreshProgressionHud();refreshProgressionGuide();
@@ -20525,13 +20634,13 @@ function ironJobConflict(key){
  return key==='mine'||key==='forge'||!!(SKILLS[key]?.cost?.ore||SKILLS[key]?.cost?.bars);
 }
 
-function ironJobAccess(slot){
+function ironJobAccess(slot,jobs=data.idleJobs){
  if(data.apprentice?.shift)return 'Finish or stop apprentice work first';
- const conflict=data.idleJobs.find(ironJobConflict);
+ const conflict=jobs.find(ironJobConflict);
  if(conflict)return 'Stop '+SKILLS[conflict].name+' first';
  if(!idleSlotsUnlocked())return 'Clear Floor 1 first';
- if(!Number.isInteger(slot)||slot<0||slot>=idleSlotsUnlocked()||data.idleJobs[slot])return 'Free one idle slot';
- if(data.awaySupplies?.active&&data.idleJobs.filter(Boolean).length+1>=idleSlotsUnlocked())return 'Pause expeditions first';
+ if(!Number.isInteger(slot)||slot<0||slot>=idleSlotsUnlocked()||jobs[slot])return 'Free one idle slot';
+ if(data.awaySupplies?.active&&jobs.filter(Boolean).length+1>=idleSlotsUnlocked())return 'Pause expeditions first';
  if(!canUseSkill('mine')||!canUseSkill('forge'))return 'Unlock Mining and Forging';
  for(const amount of [data.ore,data.bars])if(!Number.isSafeInteger(amount)||amount<0||amount>1e12)return 'Check Iron storage';
  // Never let a future recipe change silently authorize other ingredients.
@@ -20545,10 +20654,23 @@ function ironOrderStep(recipe,order){
  return data[SKILLS[key].resource]+skillYield(key)<=1e12?key:'';
 }
 
-function ironOrderPlan(){
+function ironOrderOre(left){
+ const batches=Math.ceil(left/skillYield('forge'));
+ return stationCost({ore:batches*SKILLS.forge.cost.ore},disciplineFor('forge')).ore;
+}
+
+function ironOrderPlan(replaceMine=false){
  const recipe=ironOrderRecipe();if(!recipe||data.bars>=recipe.target)return null;
- const slot=data.idleJobs.findIndex(k=>!k),left=recipe.target-data.bars;
- return {...recipe,slot,left,reason:ironJobAccess(slot)};
+ // A switch previews only the ordinary miner's seat. The live roster
+ // keeps working until the player explicitly accepts this exact order.
+ const jobs=data.idleJobs.slice(),slot=replaceMine?jobs.indexOf('mine'):jobs.findIndex(k=>!k);
+ if(replaceMine){
+  if(slot<0||data.ironOrder)return null;
+  jobs[slot]='';
+ }
+ const left=recipe.target-data.bars,ore=ironOrderOre(left);
+ const mine=Math.max(0,ore-Math.max(0,data.ore-recipe.reserve));
+ return {...recipe,slot,left,ore,mine,reason:ironJobAccess(slot,jobs)};
 }
 
 function syncIronOrder(){
@@ -20584,38 +20706,50 @@ function idleRoster(){
  const jobs=data.idleJobs.slice();jobs[order.slot]=order.key;return jobs;
 }
 
-function startIronOrder(goal){
- if(game.restoringSave||goal!==data.craftGoal||data.ironOrder)return false;
+function startIronOrder(goal,switchOffer=null){
+ if(game.restoringSave||game.idleSuspended||goal!==data.craftGoal||data.ironOrder)return false;
  settleIdleTime();ensureJobs();
- const plan=ironOrderPlan();
+ const plan=ironOrderPlan(!!switchOffer);
  if(!plan||plan.reason)return false;
  const {slot,tier,rank,left}=plan;
+ if(switchOffer){
+  // A stale button cannot change seats, replace another job or enlarge
+  // the approved bar and ore amounts. Credit recent hand work first.
+  if(switchOffer.reason||switchOffer.goal!==goal||switchOffer.slot!==slot||switchOffer.tier!==tier||
+     switchOffer.rank!==rank||!(left<=switchOffer.left&&plan.ore<=switchOffer.ore&&plan.mine<=switchOffer.mine))return false;
+  data.idleJobs[slot]='';
+ }
  data.ironOrder={version:1,goal,tier,rank,slot,left,minesLeft:left,through:game.lastJobsAt};
- if(!syncIronOrder())return false;
  const first=data.idleFirstAssigned,notice=data.idleNoticeSlots;
- data.idleFirstAssigned=true;data.idleNoticeSlots=idleSlotsUnlocked();
- if(save())return true;
+ if(syncIronOrder()){
+  data.idleFirstAssigned=true;data.idleNoticeSlots=idleSlotsUnlocked();
+  if(save())return true;
+ }
  data.ironOrder=null;data.idleFirstAssigned=first;data.idleNoticeSlots=notice;
+ if(switchOffer)data.idleJobs[slot]='mine';
  return false;
 }
 
 function ironOrderHtml(){
  if(!idleSlotsUnlocked())return '';
- const plan=ironOrderPlan();if(!plan)return '';
+ const replace=ironOrderPlan(true),plan=replace||ironOrderPlan();if(!plan)return '';
  const order=data.ironOrder,reason=order?'':plan.reason;
- const left=order?.left||plan.left,batches=Math.ceil(left/skillYield('forge'));
- const ore=stationCost({ore:batches*SKILLS.forge.cost.ore},disciplineFor('forge')).ore;
- const mine=Math.max(0,ore-Math.max(0,data.ore-plan.reserve));
+ const left=order?.left||plan.left,ore=order?ironOrderOre(left):plan.ore;
+ const mine=order?Math.max(0,ore-Math.max(0,data.ore-plan.reserve)):plan.mine;
  const bars=left===1?'1 bar':left+' bars';
  const title=order?SKILLS[order.key].name+' · '+bars+' left':left+' Iron '+(left===1?'bar':'bars')+' · 1 slot';
  let detail='Smelts '+ore+' Ore'+(mine===ore?' from mining':mine?' ('+(ore-mine)+' held, '+mine+' to mine)':' from storage')+'. No Gold spent. You craft the gear.';
  let action=order?'stop':'start',label=order?'Stop order':'Start order';
+ if(replace&&!reason){
+  action='switch';label='Switch to order';
+  detail='Replaces Mining. '+(mine?'Mines as needed and smelts ':'Smelts ')+ore+' Ore, then stops. No Gold spent. You craft the gear.';
+ }
  if(reason){
-  const conflict=data.idleJobs.find(ironJobConflict);
+  const conflict=data.idleJobs.find(key=>key!=='mine'&&ironJobConflict(key));
   if(conflict){
    action='release';label='Stop '+SKILLS[conflict].name;
    detail='This job also uses Iron. Stop it to enable the order.';
-   if(conflict==='mine'||conflict==='forge')detail='The order needs Mining and Smithing free.';
+   if(conflict==='forge')detail=replace?'Stop Smithing before switching Mining.':'The order needs Smithing free.';
   }else if(plan.slot<0){action='slots';label='View jobs';detail='Free one idle slot for this order.';}
   else if(data.awaySupplies?.active){action='away';label='View trips';detail='An expedition needs this slot.';}
   else{action='';detail=reason;}
@@ -20627,9 +20761,11 @@ function ironOrderHtml(){
 
 function bindIronOrder(host){
  const button=host.querySelector('[data-iron-order]');if(!button)return;
- const goal=data.craftGoal,conflict=data.idleJobs.find(ironJobConflict);
+ const goal=data.craftGoal,conflict=data.idleJobs.find(key=>key!=='mine'&&ironJobConflict(key));
+ const offer=button.dataset.ironOrder==='switch'?ironOrderPlan(true):null;
+ const releaseSlot=data.idleJobs.indexOf(conflict),running=data.ironOrder;
  button.onclick=()=>{
-  if(goal!==data.craftGoal)return;
+  if(game.restoringSave||game.idleSuspended||!button.isConnected||goal!==data.craftGoal)return;
   const action=button.dataset.ironOrder;
   if(action==='away'||action==='slots'){
    const panel=$(action==='away'?'awayExpedition':'idleManager');
@@ -20637,11 +20773,10 @@ function bindIronOrder(host){
    panel.scrollIntoView({block:'center'});panel.querySelector('summary,button')?.focus({preventScroll:true});return;
   }
   if(action==='release'){
-   const slot=data.idleJobs.indexOf(conflict);
-   if(slot>=0&&!data.ironOrder){settleIdleTime();setIdleJob(slot,'');}
+   if(releaseSlot>=0&&data.idleJobs[releaseSlot]===conflict&&!data.ironOrder)setIdleJob(releaseSlot,'');
   }else if(action==='stop'){
-   if(data.ironOrder)setIdleJob(data.ironOrder.slot,'');
-  }else if(action==='start'&&startIronOrder(goal)){
+   if(running&&data.ironOrder===running)setIdleJob(running.slot,'');
+  }else if((action==='start'||action==='switch'&&offer)&&startIronOrder(goal,offer)){
    game.pendingIdleSkill='';idleSnapshot='';renderIdleJobs();refreshUI();
   }
   renderDisciplineDrawer();
@@ -25031,6 +25166,9 @@ function d3BestiaryActor(spec){
  const sample={biome:spec.biome,visualType:spec.index,bossIndex:spec.index,boss:spec.boss,elite:false,champion:false};
  const actor=d3GuardianCatalog(spec.catalog)?d3SculptureGuardian(sample):spec.catalog==='regent'?d3SculptureActor('regent'):d3SculptureCreature(sample,spec.catalog);
  const u=actor.userData,materials=new Map();
+ // The combat floor shadow cannot follow a raised or zoomed camera.
+ // A single contact ellipse stays on the painted pedestal instead.
+ for(const o of actor.children)if(o.material===delve3D.shadowMat)o.visible=false;
  // Studio lighting must never mutate the shared combat materials. Retain
  // the authored maps and vertex colors, but give this clone its own shader.
  u.rig.traverse(o=>{
@@ -25046,14 +25184,17 @@ function d3BestiaryActor(spec){
  return actor;
 }
 
-function d3BestiaryBounds(actor){
- const box=new THREE.Box3();actor.updateMatrixWorld(true);
+function d3BestiaryBounds(actor,box){
+ const v=new THREE.Vector3(),rotated=new THREE.Vector3();
+ actor.updateMatrixWorld(true);
  actor.userData.rig.traverseVisible(o=>{
   if(!o.isMesh)return;
-  if(o.isSkinnedMesh)o.computeBoundingBox();else if(!o.geometry.boundingBox)o.geometry.computeBoundingBox();
-  const b=o.isSkinnedMesh?o.boundingBox:o.geometry.boundingBox;if(b&&!b.isEmpty())box.union(b.clone().applyMatrix4(o.matrixWorld));
+  for(let i=0,n=o.geometry.attributes.position.count;i<n;i++){
+   o.getVertexPosition(i,v).applyMatrix4(o.matrixWorld);
+   box.expandByPoint(v);
+   box.diagonal.expandByPoint(rotated.set((v.x-v.z)*Math.SQRT1_2,v.y,(v.x+v.z)*Math.SQRT1_2));
+  }
  });
- return box;
 }
 
 function d3BestiaryFrame(){
@@ -25063,13 +25204,26 @@ function d3BestiaryFrame(){
  const w=Math.max(1,Math.round(rect.width*dpr)),h=Math.max(1,Math.round(rect.height*dpr)),aspect=w/h;
  const key=[w,h,q.angle.toFixed(3),q.pose,q.phase.toFixed(3),q.zoom].join(':');if(q.key===key)return true;
  if(q.poseKey!==q.pose+':'+q.phase){
-  d3SculpturePose(q.actor,q.pose,q.phase,false);q.bounds=d3BestiaryBounds(q.actor);q.poseKey=q.pose+':'+q.phase;q.shadowDirty=true;
+  q.bounds=d3BestiaryClip(q);d3SculpturePose(q.actor,q.pose,q.phase,false);q.poseKey=q.pose+':'+q.phase;q.shadowDirty=true;
  }
  const box=q.bounds;if(!box||box.isEmpty())return false;
- const center=box.getCenter(new THREE.Vector3()),size=box.getSize(new THREE.Vector3()),projected=Math.abs(Math.cos(q.angle))*size.x+Math.abs(Math.sin(q.angle))*size.z;
- const full=Math.max(size.y*1.21,projected*1.19/aspect,28),vh=q.zoom?full*.62:full,targetY=q.zoom?box.min.y+size.y*.67:center.y;
+ const center=box.getCenter(new THREE.Vector3()),size=box.getSize(new THREE.Vector3());
+ const diag=box.diagonal.getSize(new THREE.Vector3()),bias=box.diagonal.getCenter(new THREE.Vector3());
+ bias.x-=(center.x-center.z)*Math.SQRT1_2;bias.z-=(center.x+center.z)*Math.SQRT1_2;
+ const span=(v,a)=>Math.abs(Math.cos(a))*v.x+Math.abs(Math.sin(a))*v.z;
+ const extent=a=>{
+  const t=a-Math.PI/4;
+  return Math.min(span(size,a),span(diag,t)+2*Math.abs(bias.x*Math.cos(t)-bias.z*Math.sin(t)));
+ };
+ const projected=extent(q.angle),depth=extent(q.angle-Math.PI/2);
+ // Look down on very low creatures to reveal the shape of their backs.
+ // Keep feet on the painted dais and center winged actors in open air.
+ const tilt=q.floating ? .09 : .095+.29*clamp(1.75-2.5*size.y/projected,0,1);
+ const full=Math.max((size.y+.38*tilt*depth)/.70,projected/(q.floating ? .91 : .857)/aspect,1),vh=q.zoom?full*.55:full;
+ const lift=q.floating?Math.min(.306,.477*size.y/full):.347-.255*depth*tilt/full;
+ const targetY=q.zoom?box.min.y+size.y*.635:box.min.y+lift*vh;
  const cam=q.camera;cam.left=-vh*aspect/2;cam.right=-cam.left;cam.top=vh/2;cam.bottom=-cam.top;
- cam.updateProjectionMatrix();const radius=Math.max(190,full*2.4);cam.position.set(center.x+Math.sin(q.angle)*radius,targetY+radius*.095,center.z+Math.cos(q.angle)*radius);cam.lookAt(center.x,targetY,center.z);
+ cam.updateProjectionMatrix();const radius=Math.max(190,full*2.4);cam.position.set(center.x+Math.sin(q.angle)*radius,targetY+radius*tilt,center.z+Math.cos(q.angle)*radius);cam.lookAt(center.x,targetY,center.z);
  if(!q.target||q.target.width!==w||q.target.height!==h){q.target?.dispose();q.target=new THREE.WebGLRenderTarget(w,h,{format:THREE.RGBAFormat,type:THREE.UnsignedByteType,depthBuffer:true});q.target.texture.colorSpace=THREE.SRGBColorSpace;q.target.texture.generateMipmaps=false;}
  if(q.shadowDirty){
   const span=Math.max(size.x,size.y,size.z)*.83+14;
@@ -25077,39 +25231,139 @@ function d3BestiaryFrame(){
   const sc=q.sun.shadow.camera;sc.left=sc.bottom=-span;sc.right=sc.top=span;sc.near=1;sc.far=span*8;sc.updateProjectionMatrix();q.sun.target.updateMatrixWorld();
  }
  const renderer=d.renderer,previous=renderer.getRenderTarget(),clear=renderer.getClearColor(new THREE.Color()),alpha=renderer.getClearAlpha();
- const pixels=new Uint8Array(w*h*4),shadows=renderer.shadowMap,oldShadow={enabled:shadows.enabled,type:shadows.type,autoUpdate:shadows.autoUpdate,needsUpdate:shadows.needsUpdate};
+ const ctx=c.getContext('2d');
+ if(!q.buffer||q.buffer.width!==w||q.buffer.height!==h){
+  q.buffer=ctx.createImageData(w,h);q.pixels=new Uint8Array(w*h*4);
+ }
+ const pixels=q.pixels,shadows=renderer.shadowMap,oldShadow={enabled:shadows.enabled,type:shadows.type,autoUpdate:shadows.autoUpdate,needsUpdate:shadows.needsUpdate};
  try{
   shadows.enabled=true;shadows.type=THREE.PCFSoftShadowMap;shadows.autoUpdate=false;shadows.needsUpdate=q.shadowDirty;q.sun.shadow.needsUpdate=q.shadowDirty;
   renderer.setRenderTarget(q.target);renderer.setClearColor(0x000000,0);renderer.clear(true,true,true);renderer.render(q.scene,cam);renderer.readRenderTargetPixels(q.target,0,0,w,h,pixels);q.shadowDirty=false;
  }finally{Object.assign(shadows,oldShadow);renderer.setRenderTarget(previous);renderer.setClearColor(clear,alpha);}
  if(!pixels.some((v,i)=>i%4===3&&v>8))return false;
  if(c.width!==w||c.height!==h){c.width=w;c.height=h;}
- const ctx=c.getContext('2d'),img=ctx.createImageData(w,h);
+ const img=q.buffer;
  for(let y=0;y<h;y++)img.data.set(pixels.subarray((h-y-1)*w*4,(h-y)*w*4),y*w*4);
  ctx.putImageData(img,0,0);q.key=key;c.dataset.renderMode='sculpture';return true;
 }
 
+function d3BestiaryClip(q){
+ const actor=q.actor;
+ q.frames??=new Map();
+ if(!q.frames.has(q.pose)){
+  const box=new THREE.Box3();box.diagonal=new THREE.Box3();
+  for(const t of [0,.15,.33,.49,.62,.76,.89,1]){
+   d3SculpturePose(actor,q.pose,t,false);
+   d3BestiaryBounds(actor,box);
+  }
+  q.frames.set(q.pose,box);
+ }
+ return q.frames.get(q.pose);
+}
+
+function d3BestiaryGlyph(action){
+ const paths={
+  play:'<path fill="currentColor" stroke="none" d="M6 3.5 20.5 12 6 20.5Z"/>',
+  pause:'<path stroke-width="4" d="M8 5V19 M16 5V19"/>',
+  left:'<path d="M8 6 3 11l5 5 M4 11Q8 5 16 8C22 10 22 17 13 18.5"/>',
+  right:'<path d="m16 6 5 5-5 5 M20 11Q16 5 8 8C2 10 2 17 11 18.5"/>',
+  close:'<path d="m6 6 12 12M18 6 6 18"/>'
+ };
+ return '<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">'+paths[action]+'</svg>';
+}
+
+function d3BestiaryPlayback(q,playing){
+ const button=$('bestiaryInspectPlay');
+ q.playing=playing;q.tick=0;
+ button.innerHTML=d3BestiaryGlyph(playing?'pause':'play');
+ button.setAttribute('aria-pressed',String(playing));
+ button.setAttribute('aria-label',playing?'Pause animation':'Play animation');
+ if(playing)d3BestiarySchedule();
+}
+
 function d3BestiarySchedule(){
  const q=d3Bestiary;if(!q||q.raf)return;
- q.raf=requestAnimationFrame(()=>{if(d3Bestiary!==q)return;q.raf=0;try{if(!d3BestiaryFrame())$('bestiaryInspectStatus').textContent='Model view is unavailable on this device.';}catch(_){$('bestiaryInspectStatus').textContent='Model view is unavailable on this device.';}});
+ q.raf=requestAnimationFrame(now=>{
+  if(d3Bestiary!==q)return;
+  q.raf=0;
+  if(!$('bestiaryInspect')?.open||document.hidden)return;
+  if(q.playing){
+   const interval=q.context.gpuQuality===0?1000/15:1000/24;
+   if(q.tick&&now-q.tick<interval-1){d3BestiarySchedule();return;}
+   const seconds=q.actor.userData.clips.get(q.pose).getClip().duration;
+   const step=q.tick?Math.min(.125,(now-q.tick)*.001):0;
+   q.tick=now;
+   q.phase=(q.phase+step/Math.max(.16,seconds))%1;
+   $('bestiaryInspectPhase').value=Math.round(q.phase*100);
+  }
+  try{
+   if(!d3BestiaryFrame())throw Error('Empty model');
+   if(q.playing)d3BestiarySchedule();
+  }catch(_){
+   d3BestiaryPlayback(q,false);$('bestiaryInspectStatus').textContent='Model view is unavailable on this device.';
+  }
+ });
 }
 
 function d3InstallBestiaryInspector(){
  if($('bestiaryInspect'))return $('bestiaryInspect');
  const dlg=document.createElement('dialog');dlg.id='bestiaryInspect';dlg.className='gear-inspection';dlg.setAttribute('aria-labelledby','bestiaryInspectTitle');
- dlg.innerHTML='<header><h2 id="bestiaryInspectTitle">Creature inspection</h2><button id="bestiaryInspectClose" type="button" aria-label="Close creature inspection">×</button></header><canvas id="bestiaryInspectCanvas" aria-label="Rotatable detailed creature model" style="width:100%;height:min(48vh,430px);display:block;touch-action:none;background:radial-gradient(ellipse at 50% 35%,#28333e,#121b24);border-radius:8px"></canvas><div class="gear-inspection-controls"><button id="bestiaryInspectLeft" type="button" aria-label="Rotate left">←</button><button id="bestiaryInspectZoom" type="button" aria-pressed="false">Detail view</button><button id="bestiaryInspectRight" type="button" aria-label="Rotate right">→</button></div><div style="display:flex;align-items:center;gap:8px;margin:8px 0"><label for="bestiaryInspectPose">Pose</label><select id="bestiaryInspectPose" style="min-width:90px;flex:1;background:#202c37;color:#e5dcc6;border:1px solid #6d6757;border-radius:4px;padding:5px"></select><input id="bestiaryInspectPhase" aria-label="Pose frame" type="range" min="0" max="100" value="40" style="width:32%;accent-color:#b6a477"></div><p id="bestiaryInspectStatus" role="status"></p>';
+ dlg.innerHTML='<header><div><small id="bestiaryInspectRegion"></small><h2 id="bestiaryInspectTitle">Creature inspection</h2></div>'+
+  '<button id="bestiaryInspectClose" type="button" aria-label="Close creature inspection">'+d3BestiaryGlyph('close')+'</button></header>'+
+  '<div class="folio-stage"><canvas id="bestiaryInspectCanvas" aria-label="Rotatable creature model" aria-describedby="bestiaryInspectStatus"></canvas></div>'+
+  '<div class="gear-inspection-controls"><button id="bestiaryInspectLeft" type="button" aria-label="Rotate left">'+d3BestiaryGlyph('left')+'</button>'+
+  '<button id="bestiaryInspectZoom" type="button" aria-pressed="false">Detail view</button>'+
+  '<button id="bestiaryInspectRight" type="button" aria-label="Rotate right">'+d3BestiaryGlyph('right')+'</button></div>'+
+  '<div class="folio-motion"><label class="folio-pose"><span class="sr-only">Animation</span><select id="bestiaryInspectPose"></select></label>'+
+  '<button id="bestiaryInspectPlay" type="button" aria-label="Play animation" aria-pressed="false">'+d3BestiaryGlyph('play')+'</button>'+
+  '<input id="bestiaryInspectPhase" aria-label="Animation frame" type="range" min="0" max="100" value="40"></div>'+
+  '<p id="bestiaryInspectStatus" role="status"></p>';
  document.body.append(dlg);const c=$('bestiaryInspectCanvas');
  $('bestiaryInspectClose').onclick=()=>dlg.close();
  $('bestiaryInspectLeft').onclick=()=>{if(d3Bestiary?.actor){d3Bestiary.angle-=Math.PI/6;d3BestiarySchedule();}};
  $('bestiaryInspectRight').onclick=()=>{if(d3Bestiary?.actor){d3Bestiary.angle+=Math.PI/6;d3BestiarySchedule();}};
- $('bestiaryInspectZoom').onclick=()=>{const q=d3Bestiary;if(!q?.actor)return;q.zoom=!q.zoom;$('bestiaryInspectZoom').textContent=q.zoom?'Full view':'Detail view';$('bestiaryInspectZoom').setAttribute('aria-pressed',String(q.zoom));d3BestiarySchedule();};
- $('bestiaryInspectPose').onchange=e=>{if(d3Bestiary?.actor){d3Bestiary.pose=e.target.value;d3BestiarySchedule();}};
- $('bestiaryInspectPhase').oninput=e=>{if(d3Bestiary?.actor){d3Bestiary.phase=Number(e.target.value)/100;d3BestiarySchedule();}};
+ $('bestiaryInspectZoom').onclick=()=>{
+  const q=d3Bestiary;if(!q?.actor)return;
+  q.zoom=!q.zoom;$('bestiaryInspectZoom').textContent=q.zoom?'Full view':'Detail view';
+  $('bestiaryInspectZoom').setAttribute('aria-pressed',String(q.zoom));d3BestiarySchedule();
+ };
+ $('bestiaryInspectPlay').onclick=()=>{
+  const q=d3Bestiary;if(q?.actor)d3BestiaryPlayback(q,!q.playing);
+ };
+ $('bestiaryInspectPose').onchange=e=>{
+  const q=d3Bestiary;if(!q?.actor)return;
+  q.pose=e.target.value;q.tick=0;
+  if(q.playing)q.phase=0;
+  d3BestiarySchedule();
+ };
+ $('bestiaryInspectPhase').oninput=e=>{
+  const q=d3Bestiary;if(!q?.actor)return;
+  if(q.playing)d3BestiaryPlayback(q,false);
+  q.phase=Number(e.target.value)/100;d3BestiarySchedule();
+ };
+ document.addEventListener('visibilitychange',()=>{
+  if(!dlg.open)return;
+  if(document.hidden&&d3Bestiary?.playing)d3BestiaryPlayback(d3Bestiary,false);
+  if(!document.hidden)d3BestiarySchedule();
+ });
  c.addEventListener('pointerdown',e=>{const q=d3Bestiary;if(!q?.actor)return;q.drag={id:e.pointerId,x:e.clientX,angle:q.angle};c.setPointerCapture(e.pointerId);});
  c.addEventListener('pointermove',e=>{const q=d3Bestiary;if(q?.drag?.id===e.pointerId){q.angle=q.drag.angle+(e.clientX-q.drag.x)*.012;d3BestiarySchedule();}});
  for(const ev of ['pointerup','pointercancel','lostpointercapture'])c.addEventListener(ev,()=>{if(d3Bestiary)d3Bestiary.drag=null;});
  dlg.addEventListener('close',()=>{const button=d3Bestiary?.button;d3BestiarySerial++;d3DisposeBestiary();if(button?.isConnected)button.focus({preventScroll:true});});
- dlg.addEventListener('keydown',e=>{if(e.key==='Escape'){e.preventDefault();e.stopPropagation();dlg.close();}else if(e.target===c&&['ArrowLeft','ArrowRight'].includes(e.key)){e.preventDefault();if(d3Bestiary?.actor){d3Bestiary.angle+=(e.key==='ArrowLeft'?-1:1)*Math.PI/6;d3BestiarySchedule();}}});
+ // Handle the topmost surface before the underlying Codex's capture
+ // listener. Esc should return to this creature, not exit both screens.
+ window.addEventListener('keydown',e=>{
+  if(!dlg.open)return;
+  if(e.key==='Escape'){
+   e.preventDefault();e.stopPropagation();dlg.close();
+  }else if(e.target===c&&['ArrowLeft','ArrowRight'].includes(e.key)){
+   e.preventDefault();e.stopPropagation();
+   if(d3Bestiary?.actor){
+    d3Bestiary.angle+=(e.key==='ArrowLeft'?-1:1)*Math.PI/6;
+    d3BestiarySchedule();
+   }
+  }
+ },true);
  window.addEventListener('resize',()=>{if(dlg.open)d3BestiarySchedule();},{passive:true});
  return dlg;
 }
@@ -25120,10 +25374,14 @@ async function d3OpenBestiaryInspector(entry,button){
  const d=initDelve3D();if(!d||d.sculptureFailed)return false;
  const dlg=d3InstallBestiaryInspector();if(dlg.open)return false;
  const serial=++d3BestiarySerial;d3Bestiary={context:d,button,angle:.30,phase:.40,pose:'idle',zoom:false};
+ dlg.dataset.region=String(spec.biome);
+ $('bestiaryInspectRegion').textContent=['The Overgrowth','Embervault','Hollow Crypt','Astral Rift'][spec.biome]+(spec.boss?'  ·  Guardian':'');
+ d3Bestiary.floating=spec.boss&&(spec.biome===3||spec.catalog==='regent');
+ d3BestiaryPlayback(d3Bestiary,false);
  $('bestiaryInspectTitle').textContent=entry.name;
  const c=$('bestiaryInspectCanvas');c.width=1;c.height=1;delete c.dataset.renderMode;c.tabIndex=0;
  $('bestiaryInspectStatus').textContent='Preparing model…';$('bestiaryInspectPose').replaceChildren();$('bestiaryInspectPhase').value='40';$('bestiaryInspectZoom').textContent='Detail view';$('bestiaryInspectZoom').setAttribute('aria-pressed','false');
- const controls=['bestiaryInspectLeft','bestiaryInspectRight','bestiaryInspectZoom','bestiaryInspectPose','bestiaryInspectPhase'];controls.forEach(k=>$(k).disabled=true);
+ const controls=['bestiaryInspectPlay','bestiaryInspectLeft','bestiaryInspectRight','bestiaryInspectZoom','bestiaryInspectPose','bestiaryInspectPhase'];controls.forEach(k=>$(k).disabled=true);
  dlg.showModal();$('bestiaryInspectClose').focus();
  await d3SculptureRequest(spec.catalog);
  if(serial!==d3BestiarySerial||!dlg.open)return false;
@@ -25131,14 +25389,17 @@ async function d3OpenBestiaryInspector(entry,button){
   if(!d3SculptureReady(spec.catalog))throw Error('Model unavailable');
   const q=d3Bestiary;q.scene=new THREE.Scene();q.camera=new THREE.OrthographicCamera(-1,1,1,-1,.5,1200);
   if(!d.sculptureLighting)d3SculptureLighting(d);q.scene.environment=d.sculptureLighting.texture;q.scene.environmentIntensity=.82;
-  const sky=new THREE.HemisphereLight(0xe3e8ec,0x4e5758,.97),sun=new THREE.DirectionalLight(0xffdfa8,3.1),fill=new THREE.DirectionalLight(0xadc9dc,.68),rim=new THREE.DirectionalLight(0x91c8e8,1.85);
+  const sky=new THREE.HemisphereLight(0xe3e8ec,0x4e5758,.97);
+  const sun=new THREE.DirectionalLight([0xffdfa8,0xffdcac,0xffedce,0xffe3c9][spec.biome],3.1);
+  const fill=new THREE.DirectionalLight(0xadc9dc,.68);
+  const rim=new THREE.DirectionalLight([0x97dcff,0xff8f48,0x7afee9,0xc396ff][spec.biome],2.18);
   fill.position.set(120,90,100);rim.position.set(80,120,-150);sun.castShadow=true;sun.shadow.mapSize.set(1024,1024);sun.shadow.bias=-.00012;sun.shadow.normalBias=.12;sun.shadow.autoUpdate=false;
-  q.sun=sun;q.scene.add(sky,sun,sun.target,fill,rim);q.actor=d3BestiaryActor(spec);q.scene.add(q.actor);
+  q.sun=sun;q.scene.add(sky,sun,sun.target,fill,rim);q.actor=d3BestiaryActor(spec);q.floating||=q.actor.userData.hover>0||q.actor.userData.species==='crypt_keeper';q.scene.add(q.actor);
   const poses=[...q.actor.userData.clips.keys()];q.pose=poses.includes('idle')?'idle':poses[0];
-  for(const name of poses){const opt=document.createElement('option');opt.value=name;opt.textContent=name[0].toUpperCase()+name.slice(1);$('bestiaryInspectPose').append(opt);}
+  for(const name of poses){const opt=document.createElement('option');opt.value=name;opt.textContent=(name[0].toUpperCase()+name.slice(1)).replace(/_/g,' ');$('bestiaryInspectPose').append(opt);}
   $('bestiaryInspectPose').value=q.pose;
   if(!d3BestiaryFrame())throw Error('Empty model');
-  controls.forEach(k=>$(k).disabled=false);$('bestiaryInspectStatus').textContent='Drag or use the arrows to rotate.';
+  controls.forEach(k=>$(k).disabled=false);$('bestiaryInspectStatus').textContent='Drag to turn  ·  Scrub to pause';
   return true;
  }catch(_){$('bestiaryInspectStatus').textContent='Detailed model unavailable on this device.';return false;}
 }
@@ -26557,13 +26818,16 @@ function renderIdleJobs(){
  ensureJobs();const limit=idleSlotsUnlocked(),jobs=idleRoster(),order=data.ironOrder,shift=data.apprentice?.shift;
  const count=limit?jobs.filter(Boolean).length+' / '+limit:'Full slot after Floor 1';
  const needs=jobs.map(key=>key&&Object.entries(skillCost(key)).find(([resource,n])=>(data[resource]||0)<n)?.[0]);
- const signature=JSON.stringify([limit,jobs,order?.slot,order?.left,shift&&apprenticeStatus(shift),data.stationLevels,needs,...jobs.map(k=>k&&canUseSkill(k))]);
+ const speed=skillingTimeMultiplier();
+ const signature=JSON.stringify([limit,jobs,order?.slot,order?.left,shift&&apprenticeStatus(shift),speed,needs,
+  ...jobs.map(k=>k&&[canUseSkill(k),skillYield(k),skillInterval(k,false)])]);
  if(signature!==idleSnapshot){idleSnapshot=signature;
-  $('idleManager').innerHTML='<div class="compact-section-title"><h3>'+uiIcon('idle')+'Idle</h3><span class="soft-count">'+count+'</span></div>'+(jobs.length?'<div class="idle-task-cards">'+jobs.map((key,i)=>{if(!key)return '<div class="idle-task-empty"><button type="button" data-choose-idle>'+uiIcon('plus')+'<span>Choose a skill</span></button></div>';const sk=SKILLS[key],ordered=order?.slot===i,missing=needs[i];
+  $('idleManager').innerHTML='<div class="compact-section-title"><h3>'+uiIcon('idle')+'Idle</h3><span class="soft-count">'+count+'</span></div>'+(jobs.length?'<div class="idle-task-cards">'+jobs.map((key,i)=>{if(!key)return '<div class="idle-task-empty"><button type="button" data-choose-idle>'+uiIcon('plus')+'<span>'+(limit>1&&jobs.some(Boolean)?'Choose second job':'Choose a skill')+'</span></button></div>';const sk=SKILLS[key],ordered=order?.slot===i,missing=needs[i];
    const training=shift?.key===key,name=training?'Apprentice':ordered?'Iron order':skillShortName(key);
-   const detail=training?apprenticeStatus(shift):ordered?sk.name+' · '+order.left+(order.left===1?' bar':' bars')+' left':!canUseSkill(key)?uiIcon('lock')+skillLockReason(key):missing?'Needs '+RESOURCE_LABEL[missing]:'+'+skillYield(key)+' / '+skillInterval(key,false).toFixed(1)+'s';
+   const seconds=skillInterval(key,false)/speed;
+   const detail=training?apprenticeStatus(shift):ordered?sk.name+' · '+order.left+(order.left===1?' bar':' bars')+' left':!canUseSkill(key)?uiIcon('lock')+skillLockReason(key):missing?'Needs '+RESOURCE_LABEL[missing]:'+'+skillYield(key)+' / '+(seconds<.01?'&lt;0.01':Number(seconds.toFixed(2)))+'s';
    return '<article class="idle-task-card'+(ordered?' iron-task':missing?' needs-stock':'')+'"><button type="button" data-idle-visit="'+key+'" aria-label="View '+sk.name+'">'+artHTML('action-'+key)+'<span><strong>'+name+'</strong><small>'+detail+'</small><span class="idle-task-progress"><i data-idle-progress="'+key+'"></i></span></span></button>'+uiButton('close','Stop '+(ordered?'Iron order':sk.name),'data-stop-idle="'+i+'"')+'</article>';}).join('')+'</div>':'<div class="compact-lock-note">'+uiIcon('idle')+'<span>Work once for a short shift. Ongoing gathering at level 3.</span>'+codexLink('discipline_blacksmithing','Idle tasks')+'</div>');
-  $('idleManager').querySelectorAll('[data-choose-idle]').forEach(b=>b.onclick=()=>openWorkshop('blacksmithing','gather'));
+  $('idleManager').querySelectorAll('[data-choose-idle]').forEach(b=>b.onclick=openIdleHub);
   $('idleManager').querySelectorAll('[data-stop-idle]').forEach(b=>b.onclick=()=>{setIdleJob(Number(b.dataset.stopIdle),'');renderDisciplineDrawer();});
   $('idleManager').querySelectorAll('[data-idle-visit]').forEach(b=>b.onclick=()=>{const key=b.dataset.idleVisit;workshopTier=SKILLS[key].tier||1;openWorkshop(disciplineFor(key),SKILLS[key].cost?'refine':'gather');});
   $('idleManager').querySelectorAll('button').forEach(bindTouchNavigation);

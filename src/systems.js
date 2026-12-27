@@ -307,8 +307,17 @@ function setIdleJob(slot,key){
   idleSnapshot='';save();renderIdleJobs();refreshUI();return true;
 }
 function openIdleHub(){
-  data.idleNoticeSlots=idleSlotsUnlocked();save();openWorkshop('blacksmithing','gather');
-  $('consolidatedSkills').querySelector('[data-idle-skill]:not(:disabled)')?.focus({preventScroll:true});
+  const jobs=idleRoster(),second=idleSlotsUnlocked()>1&&jobs.includes('')&&jobs.some(Boolean);
+  // The second-slot shortcut must offer a new job, never focus the first
+  // job's Stop control. An Iron order may be between mining and smithing.
+  const group=second&&(jobs.includes('mine')||data.ironOrder)?'woodworking':'blacksmithing';
+  data.idleNoticeSlots=idleSlotsUnlocked();save();openWorkshop(group,'gather');
+  const button=$('consolidatedSkills').querySelector('[data-idle-skill][aria-pressed="false"]:not(:disabled)');
+  if(second&&button){
+    $('gameDrawer').scrollTop=0;
+    if(button.getBoundingClientRect().bottom>innerHeight-12)button.closest('.work-card')?.scrollIntoView({block:'center'});
+  }
+  button?.focus({preventScroll:true});
 }
 
 function toast(title,description=''){rememberNotice(title,description);}

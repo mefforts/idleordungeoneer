@@ -21,13 +21,13 @@ function ironOrderRecipe(){
 function ironJobConflict(key){
  return key==='mine'||key==='forge'||!!(SKILLS[key]?.cost?.ore||SKILLS[key]?.cost?.bars);
 }
-function ironJobAccess(slot){
+function ironJobAccess(slot,jobs=data.idleJobs){
  if(data.apprentice?.shift)return 'Finish or stop apprentice work first';
- const conflict=data.idleJobs.find(ironJobConflict);
+ const conflict=jobs.find(ironJobConflict);
  if(conflict)return 'Stop '+SKILLS[conflict].name+' first';
  if(!idleSlotsUnlocked())return 'Clear Floor 1 first';
- if(!Number.isInteger(slot)||slot<0||slot>=idleSlotsUnlocked()||data.idleJobs[slot])return 'Free one idle slot';
- if(data.awaySupplies?.active&&data.idleJobs.filter(Boolean).length+1>=idleSlotsUnlocked())return 'Pause expeditions first';
+ if(!Number.isInteger(slot)||slot<0||slot>=idleSlotsUnlocked()||jobs[slot])return 'Free one idle slot';
+ if(data.awaySupplies?.active&&jobs.filter(Boolean).length+1>=idleSlotsUnlocked())return 'Pause expeditions first';
  if(!canUseSkill('mine')||!canUseSkill('forge'))return 'Unlock Mining and Forging';
  for(const amount of [data.ore,data.bars])if(!Number.isSafeInteger(amount)||amount<0||amount>1e12)return 'Check Iron storage';
  // Never let a future recipe change silently authorize other ingredients.
@@ -39,10 +39,22 @@ function ironOrderStep(recipe,order){
  if(key==='mine'&&order.minesLeft<=0)return '';
  return data[SKILLS[key].resource]+skillYield(key)<=1e12?key:'';
 }
-function ironOrderPlan(){
+function ironOrderOre(left){
+ const batches=Math.ceil(left/skillYield('forge'));
+ return stationCost({ore:batches*SKILLS.forge.cost.ore},disciplineFor('forge')).ore;
+}
+function ironOrderPlan(replaceMine=false){
  const recipe=ironOrderRecipe();if(!recipe||data.bars>=recipe.target)return null;
- const slot=data.idleJobs.findIndex(k=>!k),left=recipe.target-data.bars;
- return {...recipe,slot,left,reason:ironJobAccess(slot)};
+ // A switch previews only the ordinary miner's seat. The live roster
+ // keeps working until the player explicitly accepts this exact order.
+ const jobs=data.idleJobs.slice(),slot=replaceMine?jobs.indexOf('mine'):jobs.findIndex(k=>!k);
+ if(replaceMine){
+  if(slot<0||data.ironOrder)return null;
+  jobs[slot]='';
+ }
+ const left=recipe.target-data.bars,ore=ironOrderOre(left);
+ const mine=Math.max(0,ore-Math.max(0,data.ore-recipe.reserve));
+ return {...recipe,slot,left,ore,mine,reason:ironJobAccess(slot,jobs)};
 }
 function syncIronOrder(){
  const order=data.ironOrder;if(order==null)return null;
@@ -74,18 +86,27 @@ function idleRoster(){
  if(!order)return data.idleJobs;
  const jobs=data.idleJobs.slice();jobs[order.slot]=order.key;return jobs;
 }
-function startIronOrder(goal){
- if(game.restoringSave||goal!==data.craftGoal||data.ironOrder)return false;
+function startIronOrder(goal,switchOffer=null){
+ if(game.restoringSave||game.idleSuspended||goal!==data.craftGoal||data.ironOrder)return false;
  settleIdleTime();ensureJobs();
- const plan=ironOrderPlan();
+ const plan=ironOrderPlan(!!switchOffer);
  if(!plan||plan.reason)return false;
  const {slot,tier,rank,left}=plan;
+ if(switchOffer){
+  // A stale button cannot change seats, replace another job or enlarge
+  // the approved bar and ore amounts. Credit recent hand work first.
+  if(switchOffer.reason||switchOffer.goal!==goal||switchOffer.slot!==slot||switchOffer.tier!==tier||
+     switchOffer.rank!==rank||!(left<=switchOffer.left&&plan.ore<=switchOffer.ore&&plan.mine<=switchOffer.mine))return false;
+  data.idleJobs[slot]='';
+ }
  data.ironOrder={version:1,goal,tier,rank,slot,left,minesLeft:left,through:game.lastJobsAt};
- if(!syncIronOrder())return false;
  const first=data.idleFirstAssigned,notice=data.idleNoticeSlots;
- data.idleFirstAssigned=true;data.idleNoticeSlots=idleSlotsUnlocked();
- if(save())return true;
+ if(syncIronOrder()){
+  data.idleFirstAssigned=true;data.idleNoticeSlots=idleSlotsUnlocked();
+  if(save())return true;
+ }
  data.ironOrder=null;data.idleFirstAssigned=first;data.idleNoticeSlots=notice;
+ if(switchOffer)data.idleJobs[slot]='mine';
  return false;
 }
 
@@ -93,21 +114,24 @@ function startIronOrder(goal){
 // the recipe can spend Gold, other materials or craft the tracked item.
 function ironOrderHtml(){
  if(!idleSlotsUnlocked())return '';
- const plan=ironOrderPlan();if(!plan)return '';
+ const replace=ironOrderPlan(true),plan=replace||ironOrderPlan();if(!plan)return '';
  const order=data.ironOrder,reason=order?'':plan.reason;
- const left=order?.left||plan.left,batches=Math.ceil(left/skillYield('forge'));
- const ore=stationCost({ore:batches*SKILLS.forge.cost.ore},disciplineFor('forge')).ore;
- const mine=Math.max(0,ore-Math.max(0,data.ore-plan.reserve));
+ const left=order?.left||plan.left,ore=order?ironOrderOre(left):plan.ore;
+ const mine=order?Math.max(0,ore-Math.max(0,data.ore-plan.reserve)):plan.mine;
  const bars=left===1?'1 bar':left+' bars';
  const title=order?SKILLS[order.key].name+' · '+bars+' left':left+' Iron '+(left===1?'bar':'bars')+' · 1 slot';
  let detail='Smelts '+ore+' Ore'+(mine===ore?' from mining':mine?' ('+(ore-mine)+' held, '+mine+' to mine)':' from storage')+'. No Gold spent. You craft the gear.';
  let action=order?'stop':'start',label=order?'Stop order':'Start order';
+ if(replace&&!reason){
+  action='switch';label='Switch to order';
+  detail='Replaces Mining. '+(mine?'Mines as needed and smelts ':'Smelts ')+ore+' Ore, then stops. No Gold spent. You craft the gear.';
+ }
  if(reason){
-  const conflict=data.idleJobs.find(ironJobConflict);
+  const conflict=data.idleJobs.find(key=>key!=='mine'&&ironJobConflict(key));
   if(conflict){
    action='release';label='Stop '+SKILLS[conflict].name;
    detail='This job also uses Iron. Stop it to enable the order.';
-   if(conflict==='mine'||conflict==='forge')detail='The order needs Mining and Smithing free.';
+   if(conflict==='forge')detail=replace?'Stop Smithing before switching Mining.':'The order needs Smithing free.';
   }else if(plan.slot<0){action='slots';label='View jobs';detail='Free one idle slot for this order.';}
   else if(data.awaySupplies?.active){action='away';label='View trips';detail='An expedition needs this slot.';}
   else{action='';detail=reason;}
@@ -118,9 +142,11 @@ function ironOrderHtml(){
 }
 function bindIronOrder(host){
  const button=host.querySelector('[data-iron-order]');if(!button)return;
- const goal=data.craftGoal,conflict=data.idleJobs.find(ironJobConflict);
+ const goal=data.craftGoal,conflict=data.idleJobs.find(key=>key!=='mine'&&ironJobConflict(key));
+ const offer=button.dataset.ironOrder==='switch'?ironOrderPlan(true):null;
+ const releaseSlot=data.idleJobs.indexOf(conflict),running=data.ironOrder;
  button.onclick=()=>{
-  if(goal!==data.craftGoal)return;
+  if(game.restoringSave||game.idleSuspended||!button.isConnected||goal!==data.craftGoal)return;
   const action=button.dataset.ironOrder;
   if(action==='away'||action==='slots'){
    const panel=$(action==='away'?'awayExpedition':'idleManager');
@@ -128,11 +154,10 @@ function bindIronOrder(host){
    panel.scrollIntoView({block:'center'});panel.querySelector('summary,button')?.focus({preventScroll:true});return;
   }
   if(action==='release'){
-   const slot=data.idleJobs.indexOf(conflict);
-   if(slot>=0&&!data.ironOrder){settleIdleTime();setIdleJob(slot,'');}
+   if(releaseSlot>=0&&data.idleJobs[releaseSlot]===conflict&&!data.ironOrder)setIdleJob(releaseSlot,'');
   }else if(action==='stop'){
-   if(data.ironOrder)setIdleJob(data.ironOrder.slot,'');
-  }else if(action==='start'&&startIronOrder(goal)){
+   if(running&&data.ironOrder===running)setIdleJob(running.slot,'');
+  }else if((action==='start'||action==='switch'&&offer)&&startIronOrder(goal,offer)){
    game.pendingIdleSkill='';idleSnapshot='';renderIdleJobs();refreshUI();
   }
   renderDisciplineDrawer();

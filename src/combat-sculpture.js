@@ -1080,7 +1080,7 @@ function d3InstallInspector(){
 }
 
 /* Bestiary inspection uses the actual near-detail rig and its original clips.
-   It is a static, demand-rendered gallery on the existing WebGL context. */
+   The existing WebGL context only redraws on interaction or explicit playback. */
 function d3BestiarySpec(entry){
  if(!entry||entry.cat!=='Enemies')return null;
  const b=/^boss_(\d+)_(\d+)$/.exec(entry.id);
@@ -1100,6 +1100,9 @@ function d3BestiaryActor(spec){
  const sample={biome:spec.biome,visualType:spec.index,bossIndex:spec.index,boss:spec.boss,elite:false,champion:false};
  const actor=d3GuardianCatalog(spec.catalog)?d3SculptureGuardian(sample):spec.catalog==='regent'?d3SculptureActor('regent'):d3SculptureCreature(sample,spec.catalog);
  const u=actor.userData,materials=new Map();
+ // The combat floor shadow cannot follow a raised or zoomed camera.
+ // A single contact ellipse stays on the painted pedestal instead.
+ for(const o of actor.children)if(o.material===delve3D.shadowMat)o.visible=false;
  // Studio lighting must never mutate the shared combat materials. Retain
  // the authored maps and vertex colors, but give this clone its own shader.
  u.rig.traverse(o=>{
@@ -1114,14 +1117,20 @@ function d3BestiaryActor(spec){
  (u.near||[]).forEach(o=>o.visible=true);(u.far||[]).forEach(o=>o.visible=false);
  return actor;
 }
-function d3BestiaryBounds(actor){
- const box=new THREE.Box3();actor.updateMatrixWorld(true);
+// Project a second box at 45 degrees while skinning each vertex once.
+// The corners of an ordinary box overestimate the swept width of curved
+// wings and round bodies. Neither measurement repeats during playback.
+function d3BestiaryBounds(actor,box){
+ const v=new THREE.Vector3(),rotated=new THREE.Vector3();
+ actor.updateMatrixWorld(true);
  actor.userData.rig.traverseVisible(o=>{
   if(!o.isMesh)return;
-  if(o.isSkinnedMesh)o.computeBoundingBox();else if(!o.geometry.boundingBox)o.geometry.computeBoundingBox();
-  const b=o.isSkinnedMesh?o.boundingBox:o.geometry.boundingBox;if(b&&!b.isEmpty())box.union(b.clone().applyMatrix4(o.matrixWorld));
+  for(let i=0,n=o.geometry.attributes.position.count;i<n;i++){
+   o.getVertexPosition(i,v).applyMatrix4(o.matrixWorld);
+   box.expandByPoint(v);
+   box.diagonal.expandByPoint(rotated.set((v.x-v.z)*Math.SQRT1_2,v.y,(v.x+v.z)*Math.SQRT1_2));
+  }
  });
- return box;
 }
 function d3BestiaryFrame(){
  const q=d3Bestiary,c=$('bestiaryInspectCanvas');if(!q?.actor||!c||!$('bestiaryInspect')?.open)return false;
@@ -1130,13 +1139,26 @@ function d3BestiaryFrame(){
  const w=Math.max(1,Math.round(rect.width*dpr)),h=Math.max(1,Math.round(rect.height*dpr)),aspect=w/h;
  const key=[w,h,q.angle.toFixed(3),q.pose,q.phase.toFixed(3),q.zoom].join(':');if(q.key===key)return true;
  if(q.poseKey!==q.pose+':'+q.phase){
-  d3SculpturePose(q.actor,q.pose,q.phase,false);q.bounds=d3BestiaryBounds(q.actor);q.poseKey=q.pose+':'+q.phase;q.shadowDirty=true;
+  q.bounds=d3BestiaryClip(q);d3SculpturePose(q.actor,q.pose,q.phase,false);q.poseKey=q.pose+':'+q.phase;q.shadowDirty=true;
  }
  const box=q.bounds;if(!box||box.isEmpty())return false;
- const center=box.getCenter(new THREE.Vector3()),size=box.getSize(new THREE.Vector3()),projected=Math.abs(Math.cos(q.angle))*size.x+Math.abs(Math.sin(q.angle))*size.z;
- const full=Math.max(size.y*1.21,projected*1.19/aspect,28),vh=q.zoom?full*.62:full,targetY=q.zoom?box.min.y+size.y*.67:center.y;
+ const center=box.getCenter(new THREE.Vector3()),size=box.getSize(new THREE.Vector3());
+ const diag=box.diagonal.getSize(new THREE.Vector3()),bias=box.diagonal.getCenter(new THREE.Vector3());
+ bias.x-=(center.x-center.z)*Math.SQRT1_2;bias.z-=(center.x+center.z)*Math.SQRT1_2;
+ const span=(v,a)=>Math.abs(Math.cos(a))*v.x+Math.abs(Math.sin(a))*v.z;
+ const extent=a=>{
+  const t=a-Math.PI/4;
+  return Math.min(span(size,a),span(diag,t)+2*Math.abs(bias.x*Math.cos(t)-bias.z*Math.sin(t)));
+ };
+ const projected=extent(q.angle),depth=extent(q.angle-Math.PI/2);
+ // Look down on very low creatures to reveal the shape of their backs.
+ // Keep feet on the painted dais and center winged actors in open air.
+ const tilt=q.floating ? .09 : .095+.29*clamp(1.75-2.5*size.y/projected,0,1);
+ const full=Math.max((size.y+.38*tilt*depth)/.70,projected/(q.floating ? .91 : .857)/aspect,1),vh=q.zoom?full*.55:full;
+ const lift=q.floating?Math.min(.306,.477*size.y/full):.347-.255*depth*tilt/full;
+ const targetY=q.zoom?box.min.y+size.y*.635:box.min.y+lift*vh;
  const cam=q.camera;cam.left=-vh*aspect/2;cam.right=-cam.left;cam.top=vh/2;cam.bottom=-cam.top;
- cam.updateProjectionMatrix();const radius=Math.max(190,full*2.4);cam.position.set(center.x+Math.sin(q.angle)*radius,targetY+radius*.095,center.z+Math.cos(q.angle)*radius);cam.lookAt(center.x,targetY,center.z);
+ cam.updateProjectionMatrix();const radius=Math.max(190,full*2.4);cam.position.set(center.x+Math.sin(q.angle)*radius,targetY+radius*tilt,center.z+Math.cos(q.angle)*radius);cam.lookAt(center.x,targetY,center.z);
  if(!q.target||q.target.width!==w||q.target.height!==h){q.target?.dispose();q.target=new THREE.WebGLRenderTarget(w,h,{format:THREE.RGBAFormat,type:THREE.UnsignedByteType,depthBuffer:true});q.target.texture.colorSpace=THREE.SRGBColorSpace;q.target.texture.generateMipmaps=false;}
  if(q.shadowDirty){
   const span=Math.max(size.x,size.y,size.z)*.83+14;
@@ -1144,37 +1166,136 @@ function d3BestiaryFrame(){
   const sc=q.sun.shadow.camera;sc.left=sc.bottom=-span;sc.right=sc.top=span;sc.near=1;sc.far=span*8;sc.updateProjectionMatrix();q.sun.target.updateMatrixWorld();
  }
  const renderer=d.renderer,previous=renderer.getRenderTarget(),clear=renderer.getClearColor(new THREE.Color()),alpha=renderer.getClearAlpha();
- const pixels=new Uint8Array(w*h*4),shadows=renderer.shadowMap,oldShadow={enabled:shadows.enabled,type:shadows.type,autoUpdate:shadows.autoUpdate,needsUpdate:shadows.needsUpdate};
+ const ctx=c.getContext('2d');
+ if(!q.buffer||q.buffer.width!==w||q.buffer.height!==h){
+  q.buffer=ctx.createImageData(w,h);q.pixels=new Uint8Array(w*h*4);
+ }
+ const pixels=q.pixels,shadows=renderer.shadowMap,oldShadow={enabled:shadows.enabled,type:shadows.type,autoUpdate:shadows.autoUpdate,needsUpdate:shadows.needsUpdate};
  try{
   shadows.enabled=true;shadows.type=THREE.PCFSoftShadowMap;shadows.autoUpdate=false;shadows.needsUpdate=q.shadowDirty;q.sun.shadow.needsUpdate=q.shadowDirty;
   renderer.setRenderTarget(q.target);renderer.setClearColor(0x000000,0);renderer.clear(true,true,true);renderer.render(q.scene,cam);renderer.readRenderTargetPixels(q.target,0,0,w,h,pixels);q.shadowDirty=false;
  }finally{Object.assign(shadows,oldShadow);renderer.setRenderTarget(previous);renderer.setClearColor(clear,alpha);}
  if(!pixels.some((v,i)=>i%4===3&&v>8))return false;
  if(c.width!==w||c.height!==h){c.width=w;c.height=h;}
- const ctx=c.getContext('2d'),img=ctx.createImageData(w,h);
+ const img=q.buffer;
  for(let y=0;y<h;y++)img.data.set(pixels.subarray((h-y-1)*w*4,(h-y)*w*4),y*w*4);
  ctx.putImageData(img,0,0);q.key=key;c.dataset.renderMode='sculpture';return true;
 }
+// Keep one view across a full action. Individual pose bounds make a creature
+// appear to shrink as it winds up, and reskin every vertex on every frame.
+function d3BestiaryClip(q){
+ const actor=q.actor;
+ q.frames??=new Map();
+ if(!q.frames.has(q.pose)){
+  const box=new THREE.Box3();box.diagonal=new THREE.Box3();
+  for(const t of [0,.15,.33,.49,.62,.76,.89,1]){
+   d3SculpturePose(actor,q.pose,t,false);
+   d3BestiaryBounds(actor,box);
+  }
+  q.frames.set(q.pose,box);
+ }
+ return q.frames.get(q.pose);
+}
+function d3BestiaryGlyph(action){
+ const paths={
+  play:'<path fill="currentColor" stroke="none" d="M6 3.5 20.5 12 6 20.5Z"/>',
+  pause:'<path stroke-width="4" d="M8 5V19 M16 5V19"/>',
+  left:'<path d="M8 6 3 11l5 5 M4 11Q8 5 16 8C22 10 22 17 13 18.5"/>',
+  right:'<path d="m16 6 5 5-5 5 M20 11Q16 5 8 8C2 10 2 17 11 18.5"/>',
+  close:'<path d="m6 6 12 12M18 6 6 18"/>'
+ };
+ return '<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">'+paths[action]+'</svg>';
+}
+function d3BestiaryPlayback(q,playing){
+ const button=$('bestiaryInspectPlay');
+ q.playing=playing;q.tick=0;
+ button.innerHTML=d3BestiaryGlyph(playing?'pause':'play');
+ button.setAttribute('aria-pressed',String(playing));
+ button.setAttribute('aria-label',playing?'Pause animation':'Play animation');
+ if(playing)d3BestiarySchedule();
+}
 function d3BestiarySchedule(){
  const q=d3Bestiary;if(!q||q.raf)return;
- q.raf=requestAnimationFrame(()=>{if(d3Bestiary!==q)return;q.raf=0;try{if(!d3BestiaryFrame())$('bestiaryInspectStatus').textContent='Model view is unavailable on this device.';}catch(_){$('bestiaryInspectStatus').textContent='Model view is unavailable on this device.';}});
+ q.raf=requestAnimationFrame(now=>{
+  if(d3Bestiary!==q)return;
+  q.raf=0;
+  if(!$('bestiaryInspect')?.open||document.hidden)return;
+  if(q.playing){
+   const interval=q.context.gpuQuality===0?1000/15:1000/24;
+   if(q.tick&&now-q.tick<interval-1){d3BestiarySchedule();return;}
+   const seconds=q.actor.userData.clips.get(q.pose).getClip().duration;
+   const step=q.tick?Math.min(.125,(now-q.tick)*.001):0;
+   q.tick=now;
+   q.phase=(q.phase+step/Math.max(.16,seconds))%1;
+   $('bestiaryInspectPhase').value=Math.round(q.phase*100);
+  }
+  try{
+   if(!d3BestiaryFrame())throw Error('Empty model');
+   if(q.playing)d3BestiarySchedule();
+  }catch(_){
+   d3BestiaryPlayback(q,false);$('bestiaryInspectStatus').textContent='Model view is unavailable on this device.';
+  }
+ });
 }
 function d3InstallBestiaryInspector(){
  if($('bestiaryInspect'))return $('bestiaryInspect');
  const dlg=document.createElement('dialog');dlg.id='bestiaryInspect';dlg.className='gear-inspection';dlg.setAttribute('aria-labelledby','bestiaryInspectTitle');
- dlg.innerHTML='<header><h2 id="bestiaryInspectTitle">Creature inspection</h2><button id="bestiaryInspectClose" type="button" aria-label="Close creature inspection">×</button></header><canvas id="bestiaryInspectCanvas" aria-label="Rotatable detailed creature model" style="width:100%;height:min(48vh,430px);display:block;touch-action:none;background:radial-gradient(ellipse at 50% 35%,#28333e,#121b24);border-radius:8px"></canvas><div class="gear-inspection-controls"><button id="bestiaryInspectLeft" type="button" aria-label="Rotate left">←</button><button id="bestiaryInspectZoom" type="button" aria-pressed="false">Detail view</button><button id="bestiaryInspectRight" type="button" aria-label="Rotate right">→</button></div><div style="display:flex;align-items:center;gap:8px;margin:8px 0"><label for="bestiaryInspectPose">Pose</label><select id="bestiaryInspectPose" style="min-width:90px;flex:1;background:#202c37;color:#e5dcc6;border:1px solid #6d6757;border-radius:4px;padding:5px"></select><input id="bestiaryInspectPhase" aria-label="Pose frame" type="range" min="0" max="100" value="40" style="width:32%;accent-color:#b6a477"></div><p id="bestiaryInspectStatus" role="status"></p>';
+ dlg.innerHTML='<header><div><small id="bestiaryInspectRegion"></small><h2 id="bestiaryInspectTitle">Creature inspection</h2></div>'+
+  '<button id="bestiaryInspectClose" type="button" aria-label="Close creature inspection">'+d3BestiaryGlyph('close')+'</button></header>'+
+  '<div class="folio-stage"><canvas id="bestiaryInspectCanvas" aria-label="Rotatable creature model" aria-describedby="bestiaryInspectStatus"></canvas></div>'+
+  '<div class="gear-inspection-controls"><button id="bestiaryInspectLeft" type="button" aria-label="Rotate left">'+d3BestiaryGlyph('left')+'</button>'+
+  '<button id="bestiaryInspectZoom" type="button" aria-pressed="false">Detail view</button>'+
+  '<button id="bestiaryInspectRight" type="button" aria-label="Rotate right">'+d3BestiaryGlyph('right')+'</button></div>'+
+  '<div class="folio-motion"><label class="folio-pose"><span class="sr-only">Animation</span><select id="bestiaryInspectPose"></select></label>'+
+  '<button id="bestiaryInspectPlay" type="button" aria-label="Play animation" aria-pressed="false">'+d3BestiaryGlyph('play')+'</button>'+
+  '<input id="bestiaryInspectPhase" aria-label="Animation frame" type="range" min="0" max="100" value="40"></div>'+
+  '<p id="bestiaryInspectStatus" role="status"></p>';
  document.body.append(dlg);const c=$('bestiaryInspectCanvas');
  $('bestiaryInspectClose').onclick=()=>dlg.close();
  $('bestiaryInspectLeft').onclick=()=>{if(d3Bestiary?.actor){d3Bestiary.angle-=Math.PI/6;d3BestiarySchedule();}};
  $('bestiaryInspectRight').onclick=()=>{if(d3Bestiary?.actor){d3Bestiary.angle+=Math.PI/6;d3BestiarySchedule();}};
- $('bestiaryInspectZoom').onclick=()=>{const q=d3Bestiary;if(!q?.actor)return;q.zoom=!q.zoom;$('bestiaryInspectZoom').textContent=q.zoom?'Full view':'Detail view';$('bestiaryInspectZoom').setAttribute('aria-pressed',String(q.zoom));d3BestiarySchedule();};
- $('bestiaryInspectPose').onchange=e=>{if(d3Bestiary?.actor){d3Bestiary.pose=e.target.value;d3BestiarySchedule();}};
- $('bestiaryInspectPhase').oninput=e=>{if(d3Bestiary?.actor){d3Bestiary.phase=Number(e.target.value)/100;d3BestiarySchedule();}};
+ $('bestiaryInspectZoom').onclick=()=>{
+  const q=d3Bestiary;if(!q?.actor)return;
+  q.zoom=!q.zoom;$('bestiaryInspectZoom').textContent=q.zoom?'Full view':'Detail view';
+  $('bestiaryInspectZoom').setAttribute('aria-pressed',String(q.zoom));d3BestiarySchedule();
+ };
+ $('bestiaryInspectPlay').onclick=()=>{
+  const q=d3Bestiary;if(q?.actor)d3BestiaryPlayback(q,!q.playing);
+ };
+ $('bestiaryInspectPose').onchange=e=>{
+  const q=d3Bestiary;if(!q?.actor)return;
+  q.pose=e.target.value;q.tick=0;
+  if(q.playing)q.phase=0;
+  d3BestiarySchedule();
+ };
+ $('bestiaryInspectPhase').oninput=e=>{
+  const q=d3Bestiary;if(!q?.actor)return;
+  if(q.playing)d3BestiaryPlayback(q,false);
+  q.phase=Number(e.target.value)/100;d3BestiarySchedule();
+ };
+ document.addEventListener('visibilitychange',()=>{
+  if(!dlg.open)return;
+  if(document.hidden&&d3Bestiary?.playing)d3BestiaryPlayback(d3Bestiary,false);
+  if(!document.hidden)d3BestiarySchedule();
+ });
  c.addEventListener('pointerdown',e=>{const q=d3Bestiary;if(!q?.actor)return;q.drag={id:e.pointerId,x:e.clientX,angle:q.angle};c.setPointerCapture(e.pointerId);});
  c.addEventListener('pointermove',e=>{const q=d3Bestiary;if(q?.drag?.id===e.pointerId){q.angle=q.drag.angle+(e.clientX-q.drag.x)*.012;d3BestiarySchedule();}});
  for(const ev of ['pointerup','pointercancel','lostpointercapture'])c.addEventListener(ev,()=>{if(d3Bestiary)d3Bestiary.drag=null;});
  dlg.addEventListener('close',()=>{const button=d3Bestiary?.button;d3BestiarySerial++;d3DisposeBestiary();if(button?.isConnected)button.focus({preventScroll:true});});
- dlg.addEventListener('keydown',e=>{if(e.key==='Escape'){e.preventDefault();e.stopPropagation();dlg.close();}else if(e.target===c&&['ArrowLeft','ArrowRight'].includes(e.key)){e.preventDefault();if(d3Bestiary?.actor){d3Bestiary.angle+=(e.key==='ArrowLeft'?-1:1)*Math.PI/6;d3BestiarySchedule();}}});
+ // Handle the topmost surface before the underlying Codex's capture
+ // listener. Esc should return to this creature, not exit both screens.
+ window.addEventListener('keydown',e=>{
+  if(!dlg.open)return;
+  if(e.key==='Escape'){
+   e.preventDefault();e.stopPropagation();dlg.close();
+  }else if(e.target===c&&['ArrowLeft','ArrowRight'].includes(e.key)){
+   e.preventDefault();e.stopPropagation();
+   if(d3Bestiary?.actor){
+    d3Bestiary.angle+=(e.key==='ArrowLeft'?-1:1)*Math.PI/6;
+    d3BestiarySchedule();
+   }
+  }
+ },true);
  window.addEventListener('resize',()=>{if(dlg.open)d3BestiarySchedule();},{passive:true});
  return dlg;
 }
@@ -1184,10 +1305,14 @@ async function d3OpenBestiaryInspector(entry,button){
  const d=initDelve3D();if(!d||d.sculptureFailed)return false;
  const dlg=d3InstallBestiaryInspector();if(dlg.open)return false;
  const serial=++d3BestiarySerial;d3Bestiary={context:d,button,angle:.30,phase:.40,pose:'idle',zoom:false};
+ dlg.dataset.region=String(spec.biome);
+ $('bestiaryInspectRegion').textContent=['The Overgrowth','Embervault','Hollow Crypt','Astral Rift'][spec.biome]+(spec.boss?'  ·  Guardian':'');
+ d3Bestiary.floating=spec.boss&&(spec.biome===3||spec.catalog==='regent');
+ d3BestiaryPlayback(d3Bestiary,false);
  $('bestiaryInspectTitle').textContent=entry.name;
  const c=$('bestiaryInspectCanvas');c.width=1;c.height=1;delete c.dataset.renderMode;c.tabIndex=0;
  $('bestiaryInspectStatus').textContent='Preparing model…';$('bestiaryInspectPose').replaceChildren();$('bestiaryInspectPhase').value='40';$('bestiaryInspectZoom').textContent='Detail view';$('bestiaryInspectZoom').setAttribute('aria-pressed','false');
- const controls=['bestiaryInspectLeft','bestiaryInspectRight','bestiaryInspectZoom','bestiaryInspectPose','bestiaryInspectPhase'];controls.forEach(k=>$(k).disabled=true);
+ const controls=['bestiaryInspectPlay','bestiaryInspectLeft','bestiaryInspectRight','bestiaryInspectZoom','bestiaryInspectPose','bestiaryInspectPhase'];controls.forEach(k=>$(k).disabled=true);
  dlg.showModal();$('bestiaryInspectClose').focus();
  await d3SculptureRequest(spec.catalog);
  if(serial!==d3BestiarySerial||!dlg.open)return false;
@@ -1195,14 +1320,17 @@ async function d3OpenBestiaryInspector(entry,button){
   if(!d3SculptureReady(spec.catalog))throw Error('Model unavailable');
   const q=d3Bestiary;q.scene=new THREE.Scene();q.camera=new THREE.OrthographicCamera(-1,1,1,-1,.5,1200);
   if(!d.sculptureLighting)d3SculptureLighting(d);q.scene.environment=d.sculptureLighting.texture;q.scene.environmentIntensity=.82;
-  const sky=new THREE.HemisphereLight(0xe3e8ec,0x4e5758,.97),sun=new THREE.DirectionalLight(0xffdfa8,3.1),fill=new THREE.DirectionalLight(0xadc9dc,.68),rim=new THREE.DirectionalLight(0x91c8e8,1.85);
+  const sky=new THREE.HemisphereLight(0xe3e8ec,0x4e5758,.97);
+  const sun=new THREE.DirectionalLight([0xffdfa8,0xffdcac,0xffedce,0xffe3c9][spec.biome],3.1);
+  const fill=new THREE.DirectionalLight(0xadc9dc,.68);
+  const rim=new THREE.DirectionalLight([0x97dcff,0xff8f48,0x7afee9,0xc396ff][spec.biome],2.18);
   fill.position.set(120,90,100);rim.position.set(80,120,-150);sun.castShadow=true;sun.shadow.mapSize.set(1024,1024);sun.shadow.bias=-.00012;sun.shadow.normalBias=.12;sun.shadow.autoUpdate=false;
-  q.sun=sun;q.scene.add(sky,sun,sun.target,fill,rim);q.actor=d3BestiaryActor(spec);q.scene.add(q.actor);
+  q.sun=sun;q.scene.add(sky,sun,sun.target,fill,rim);q.actor=d3BestiaryActor(spec);q.floating||=q.actor.userData.hover>0||q.actor.userData.species==='crypt_keeper';q.scene.add(q.actor);
   const poses=[...q.actor.userData.clips.keys()];q.pose=poses.includes('idle')?'idle':poses[0];
-  for(const name of poses){const opt=document.createElement('option');opt.value=name;opt.textContent=name[0].toUpperCase()+name.slice(1);$('bestiaryInspectPose').append(opt);}
+  for(const name of poses){const opt=document.createElement('option');opt.value=name;opt.textContent=(name[0].toUpperCase()+name.slice(1)).replace(/_/g,' ');$('bestiaryInspectPose').append(opt);}
   $('bestiaryInspectPose').value=q.pose;
   if(!d3BestiaryFrame())throw Error('Empty model');
-  controls.forEach(k=>$(k).disabled=false);$('bestiaryInspectStatus').textContent='Drag or use the arrows to rotate.';
+  controls.forEach(k=>$(k).disabled=false);$('bestiaryInspectStatus').textContent='Drag to turn  ·  Scrub to pause';
   return true;
  }catch(_){$('bestiaryInspectStatus').textContent='Detailed model unavailable on this device.';return false;}
 }

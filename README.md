@@ -2,7 +2,7 @@
 
 **[Play in your browser](https://mefforts.github.io/idleordungeoneer/)** · **[Download the latest ZIP](https://github.com/mefforts/idleordungeoneer/raw/refs/heads/main/downloads/Idle_or_Dungeoneer_Latest.zip)**
 
-**Current build · 12.32.0 Blackglass — Moon Moth.** A standalone fantasy RPG about delving, gathering and crafting. Extract the ZIP and open `index.html` in a modern browser. The game, artwork and environments are embedded. You can play the downloaded game offline.
+**Current build · 12.33.0 Blackglass — The Living Bestiary.** A standalone fantasy RPG about delving, gathering and crafting. Extract the ZIP and open `index.html` in a modern browser. The game, artwork and environments are embedded. You can play the downloaded game offline.
 
 ## Your first descent
 
@@ -10,6 +10,14 @@
 - Drag to move and get within weapon range to attack. Save **Dash** for a hazard. Tap **Parry** just before a direct hit, then stay in reach for a stronger reply.
 - Turn on **Auto delve** to let the hero take over when you stop moving. It starts at half speed and retries after defeat. Combat runs with the game open. Skill jobs also make progress while you are away.
 - Open the first weapon tip to compare damage. The first sword refinement takes **8 Iron bars and 18 Gold**. You can work by hand straight away. Clear the first floor to unlock your first idle slot.
+
+## The Living Bestiary
+
+Open the **Codex** and choose a creature you have encountered. In detailed 3D, **Inspect model** brings the creature into its own region’s gallery. Drag to turn it, choose an action and tap Play. Move the slider to pause at a particular moment. Escape takes you back to the entry.
+
+[See the four galleries](art/review-mobile/living-bestiary/chambers.webp)
+
+If a miner is already working, track an Iron recipe and choose **Switch to order** to use that slot. The order mines and smelts only what the plan calls for, then stops. You craft the item and decide when to spend Gold. When the second slot opens, **Add another job** lets you choose what runs alongside the first.
 
 ## Moon Moth
 
