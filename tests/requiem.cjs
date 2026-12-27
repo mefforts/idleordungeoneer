@@ -19,13 +19,24 @@ assert.equal(sha(glb),meta.restoredSha256);assert.equal(glb.length,meta.glbBytes
 const len=glb.readUInt32LE(12),doc=JSON.parse(glb.toString('utf8',20,20+len)),offset=28+len;
 function data(i){
   const a=doc.accessors[i],v=doc.bufferViews[a.bufferView];
-  const size=({VEC3:3,SCALAR:1})[a.type],T=({5126:Float32Array,5123:Uint16Array,5125:Uint32Array})[a.componentType];
+  const size=({VEC2:2,VEC3:3,SCALAR:1})[a.type],T=({5126:Float32Array,5123:Uint16Array,5125:Uint32Array})[a.componentType];
   assert(size&&T&&!v.byteStride);
   return new T(glb.buffer,glb.byteOffset+offset+(v.byteOffset||0)+(a.byteOffset||0),size*a.count);
 }
 function readTier(t,spec){
   const parts=doc.meshes[t.mesh].primitives;
   assert.equal(parts.length,spec.fire?5:4);
+  if(!spec.fire){
+    const blocks=parts.find(p=>doc.materials[p.material].name==='Requiem • weathered moonstone');
+    const m=doc.materials[blocks.material],stone=doc.materials.find(m=>m.name==='stone_hi');
+    // Secondary sculpting reuses the existing gallery maps at both LODs.
+    assert.deepEqual(m.normalTexture,stone.normalTexture);
+    assert.deepEqual(m.pbrMetallicRoughness.baseColorTexture,stone.pbrMetallicRoughness.baseColorTexture);
+    assert.deepEqual(m.pbrMetallicRoughness.metallicRoughnessTexture,stone.pbrMetallicRoughness.metallicRoughnessTexture);
+    const uv=data(blocks.attributes.TEXCOORD_0),paint=data(blocks.attributes.COLOR_0);
+    assert(uv.every(Number.isFinite)&&uv.some(c=>c<0)&&uv.some(c=>c>1));
+    assert(paint.some(c=>c<.12)&&paint.some(c=>c>.5),'preserve the painted shading');
+  }
   const list=parts.map(p=>{
     const material=doc.materials[p.material],v=data(p.attributes.POSITION),rgb=data(p.attributes.COLOR_0),faces=data(p.indices);
     const e=material.emissiveFactor||[0,0,0],light=e.some(c=>c>.08);
