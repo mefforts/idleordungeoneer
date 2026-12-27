@@ -102,7 +102,7 @@ function equipmentRegion(d,kind,type){
 
 function legacyGoalDetails(action){
   const [type,id,kind]=String(action||'').split(':');
-  if(type==='weapon'&&WEAPON_TYPES[id]){const w=WEAPON_TYPES[id],group=STYLE_DEFS[styleForWeapon(id)].group;return {name:w.name,art:WEAPON_ART[id],cost:stationCost({bars:w.cost[0],gold:w.cost[1],...(w.extras||{})},group),baseCost:{bars:w.cost[0],gold:w.cost[1],...(w.extras||{})},group,done:data.unlockedWeapons.includes(id)};}
+  if(type==='weapon'&&WEAPON_TYPES[id]){const w=WEAPON_TYPES[id],group=STYLE_DEFS[styleForWeapon(id)].group;return {name:w.name,get art(){return WEAPON_ART[id];},cost:stationCost({bars:w.cost[0],gold:w.cost[1],...(w.extras||{})},group),baseCost:{bars:w.cost[0],gold:w.cost[1],...(w.extras||{})},group,done:data.unlockedWeapons.includes(id)};}
   if(type==='upgrade'){
     const style=STYLE_DEFS[id]?id:combatStyle(),k=kind||id;if(!['weapon','armor','enchant','speed','reach'].includes(k))return null;
     return {name:styleRecipeName(style,k)+' +'+(data.styles[style][k]+1),art:'style-'+style+'-'+k,cost:styleUpgradeCost(style,k),baseCost:styleUpgradeBase(style,k),group:upgradeGroup(style,k)};

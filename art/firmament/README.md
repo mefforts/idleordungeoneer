@@ -44,3 +44,31 @@ combat simulation, and save progression remain distinct.
 ## Nightglass astronomical relief
 
 The original obelisk, star dais and broken bridge receive individually designed fitted cast astronomical symbols, oxidized metal and chiselled stone details. The source is astral_relief_finish.py and review-reliefs/ documents the reviewed geometry and preserved footprints.
+
+## The last astronomer
+
+The armillary rests in a broken colossus hand. Fitted bronze pins bind
+the major cracks, and the old meridian scale breaks at its eastern
+quadrant. The copper ecliptic passes around the crystal. Only the cut
+heart and its small caustics emit light. Both tiers use the same five
+materials, with pigment on the geometry. The cold source in the scene
+follows the measured center of the luminous surfaces.
+
+The saved master already contains the hand. Blender 5.1 can regenerate
+this single sculpture from either the original gallery or the updated
+one. The authoring script replaces the parts under the existing armillary
+root and fits the previous gallery bounds. Use a separate output master
+for comparison before adopting it. These commands replace only the
+armillary module in the runtime catalog and check its projected openings.
+
+```sh
+blender -b art/firmament/native/Fractured-Firmament.blend -P art/firmament/last_astronomer.py -- /tmp/astronomer.blend /tmp/astronomer.glb
+python3 scripts/merge-static-sculpture.py rift /tmp/astronomer.glb armillary
+python3 scripts/pack-sculpture-streams.py rift
+node tests/sidereal-relic.cjs
+```
+
+The selective packer compares all seventeen other modules byte for
+byte. The test restores the shipped catalog, checks the original
+visual bounds and mobile budgets, then casts orthographic rays into
+the two triangle meshes at the three site angles.

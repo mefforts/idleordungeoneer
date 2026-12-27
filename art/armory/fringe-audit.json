@@ -1,0 +1,14 @@
+[
+  {
+    "combat": false,
+    "vertices": 3936,
+    "triangles": 7790,
+    "locks": 11
+  },
+  {
+    "combat": true,
+    "vertices": 571,
+    "triangles": 1078,
+    "locks": 11
+  }
+]

@@ -67,3 +67,15 @@
  .player-ui .tracked-route #trackedRecipe b{font-size:14px}
  .player-ui .tracked-route #trackedRecipe>.ui-glyph:first-child{display:none}
 }
+
+/* The optional order belongs to the tracked recipe and leaves Next first. */
+.preparation-plan .iron-order{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 8px;align-items:center;border-top:1px solid #ad9b7454;margin-top:12px;padding-top:9px}
+.preparation-plan .iron-order strong{font:600 14px/1.36 system-ui;color:#f4d79f}
+.preparation-plan .iron-order.is-working strong{color:#9de5d4}
+.preparation-plan .iron-order small{grid-column:1/-1;font:12px/1.5 system-ui;color:#ded4b8}
+.preparation-plan .iron-order button{padding:8px 11px;min-height:44px;min-width:88px;line-height:1.25;font-size:13px;letter-spacing:0}
+.player-ui .idle-task-card.iron-task small,.player-ui .idle-task-card.needs-stock small{font-size:12px;line-height:1.35}
+.player-ui .idle-task-card.iron-task small{color:#9de5d4}
+.player-ui .idle-task-card.needs-stock small{color:#fac394}
+.player-ui .idle-task-card>[data-stop-idle]{min-width:44px;min-height:44px}
+.player-ui .preparation-plan .iron-order button:focus-visible{color:#fff2ce!important;text-shadow:0 1px 2px #0a1e1f}

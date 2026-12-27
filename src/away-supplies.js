@@ -11,7 +11,7 @@ function normalizeAwaySupplies(raw,cleared){
  return {version:1,through,active,leftAt:active?expeditionStamp(raw.leftAt):0,trips};
 }
 function expeditionTheme(trip){return zoneTuning(zoneForFloor(trip.floor)).theme;}
-function expeditionSlotFree(){return data.idleJobs.filter(Boolean).length<idleSlotsUnlocked();}
+function expeditionSlotFree(){return idleRoster().filter(Boolean).length<idleSlotsUnlocked();}
 function recordAwayClear(floor){
  const proof=game.expeditionClear;game.expeditionClear=0;
  if(!proof||proof!==floor||game.phase!==6||game.status!=='running')return;
@@ -42,6 +42,7 @@ function advanceAwaySupplies(bank,inventory,free,from,now){
 function stampAwaySave(now){
  // Retain the last visible timestamp across clock changes and abrupt closes.
  const bank=data.awaySupplies;
+ if(data.ironOrder)now=Math.max(data.ironOrder.through,document.hidden?Math.min(now,game.lastJobsAt):now);
  if(!bank?.active)return now;
  // A second pagehide can occur long after the app went into the background.
  // Do not discard unprocessed time in the other slot by redating the save.
@@ -83,6 +84,7 @@ function installAwaySupplies(){
  const leave=()=>{
   if(departed||game.restoringSave)return;
   departed=true;
+  if(data.ironOrder)settleIdleTime();
   const bank=data.awaySupplies;
   if(bank.active){bank.leftAt=expeditionStamp(Date.now());bank.through=Math.max(bank.through,bank.leftAt);}
  };
@@ -128,7 +130,7 @@ function renderAwaySupplies(host,open){
   '<p>'+(trip?'':'Finish a floor after defeating its final guardian to earn one trip for a zone material. ')+
   'Keep one idle slot free. You’ll spend one trip every '+EXPEDITION_MS/60000+' minutes away, in order. No XP or floor progress.</p>'+
   (trip?'<label>Next trip<select id="expeditionOrder" data-focus-key="expedition-order" '+(bank.trips.length===1?'disabled':'')+'>'+bank.trips.map((t,i)=>'<option value="'+i+'">'+BIOMES[expeditionTheme(t)].name+' · F'+floorStage(t.floor)+' · '+expeditionTime(t)+'</option>').join('')+'</select></label>'+
-   (early?'<p>Check your device clock. Time counts again when it catches up.</p>':full?'<p>Spend some '+item.name+' or choose another trip.</p>':blocked?'<p>All slots are busy. Stop one job to free a slot. Its progress is kept.</p><div class="expedition-jobs">'+data.idleJobs.map((key,i)=>'<button type="button" data-release-job="'+i+'">Stop '+SKILLS[key].name+'</button>').join('')+'</div>':'')+
+   (early?'<p>Check your device clock. Time counts again when it catches up.</p>':full?'<p>Spend some '+item.name+' or choose another trip.</p>':blocked?'<p>All slots are busy. Stop one job to free a slot. Its progress is kept.</p><div class="expedition-jobs">'+idleRoster().map((key,i)=>'<button type="button" data-release-job="'+i+'">Stop '+(data.ironOrder?.slot===i?'Iron order':SKILLS[key].name)+'</button>').join('')+'</div>':'')+
    '<button type="button" id="toggleExpedition" data-focus-key="expedition-toggle" '+(!bank.active&&(full||early||blocked)?'disabled':'')+'>'+(bank.active?'Pause expeditions':'Start expeditions')+'</button>':'')+'</div>';
  host.querySelector('.systems-workflow').after(panel);
  if(!trip)return;

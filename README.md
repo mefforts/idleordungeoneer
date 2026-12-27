@@ -2,7 +2,27 @@
 
 **[Play in your browser](https://mefforts.github.io/idleordungeoneer/)** · **[Download the latest ZIP](https://github.com/mefforts/idleordungeoneer/raw/refs/heads/main/downloads/Idle_or_Dungeoneer_Latest.zip)**
 
-**Current build · 12.24.0 Blackglass — The Lantern Guard.** A standalone fantasy RPG about delving, gathering and crafting. Extract the ZIP and open `index.html` in a modern browser. The game, artwork and environments are embedded. You can play the downloaded game offline.
+**Current build · 12.25.0 Blackglass — The Iron Commission.** A standalone fantasy RPG about delving, gathering and crafting. Extract the ZIP and open `index.html` in a modern browser. The game, artwork and environments are embedded. You can play the downloaded game offline.
+
+## Your first descent
+
+- Choose **Customize** to fit the hero and rotate the model. In the field, the portrait beside your health follows your colors, hair and equipped headgear.
+- Drag to move and get within weapon range to attack. Save **Dash** for a hazard. Tap **Parry** just before a direct hit, then stay in reach for a stronger reply.
+- Turn on **Auto delve** to let the hero take over when you stop moving. It starts at half speed and retries after defeat. Combat runs with the game open. Skill jobs also make progress while you are away.
+- Open the first weapon tip to compare damage. The first sword refinement takes **8 Iron bars and 18 Gold**. You can work by hand straight away. Clear the first floor to unlock your first idle slot.
+
+## The Iron Commission
+
+Track an Iron recipe in **Skills**. With one free idle slot, select **Start order** to mine the missing ore and smelt your bars. This uses the same production rates, materials, XP and benefits as ordinary idle work. It stops at the order limit or when the recipe has enough bars. You can stop it early or remove the bookmark.
+
+An order uses ore. It never buys the equipment or spends Gold. When a tracked style upgrade is affordable, **Review** takes you to the recipe. Check its price and press the upgrade button to pay. A successful purchase clears that bookmark. If you already have a Mining or Smithing job, finish or stop it before using the same work for an order.
+
+The ranger wears Kestrel cloth and a feathered cap. Citadel plate adds a split tabard, a crested helm and a short mantle. All three headpieces now show your hair color underneath. In the Embervault, watch the furnace and pouring vessel at work. The Rift's Last Astronomer holds a crystal instrument above a carved stone hand.
+
+[Auto progression](#auto-delve) · [Equipment](#play-prepare-return) · [Skills](#skills-and-idling) · [Controls and saves](#interface-controls-and-saves) · [3D art notes](SCULPTURE_ART.md)
+
+<details>
+<summary>Previous releases and art development</summary>
 
 ### The Lantern Guard
 
@@ -112,7 +132,7 @@ At the start of the Overgrowth, look for the acorn lamp between the brass antler
 
 **Blackglass Sculpture:** The default detailed 3D combat view uses an original sculpted adventurer with individually rigged hands, articulated cloth, modular gear, painted material maps and twenty-one animation clips. The Pale Sovereign now uses the Mourning Regent model with three authored clips. The Crypt uses sculpted arches, carved columns, broken masonry, sarcophagi, braziers and baked cathedral stonework; the Rift also gets glacial crystal detail. Existing encounter geometry and progression remain unchanged. The three Overgrowth guardians now have distinct sculpted bodies, individually weighted anatomy, fifteen authored action clips and true geometry LOD for elite echoes. The inventory portrait shows the equipped model; Inspect lets you rotate it at close range on supported devices.
 
-In combat, tap **HD / Lite** to switch between the detailed and lightweight classic 3D views, and **3D / 2D** to switch renderers. The classic view preserves all original cosmetic geometry options. Detailed 3D supports all nine existing armor kits using combinations of three modular sculpted wardrobes, palette variations and the original six weapon classes (including an independently articulated recurve bow). If a detailed asset is unavailable, the game retains the classic renderer. The detailed assets are individually compressed and loaded on demand from the standalone game; no new network requests are needed. Independent payloads avoid decoding unrelated biome models on startup and are released after loading. A bounded subpixel vertex precision pass reduces transfer size without removing geometry or altering skinning and animations.
+Choose **Settings → Dungeon graphics** to switch between HD and Lite models or between 3D and 2D. The classic view preserves all original cosmetic geometry options. Detailed 3D supports all nine existing armor kits using combinations of three modular sculpted wardrobes, palette variations and the original six weapon classes (including an independently articulated recurve bow). If a detailed asset is unavailable, the game retains the classic renderer. The detailed assets are individually compressed and loaded on demand from the standalone game; no new network requests are needed. Independent payloads avoid decoding unrelated biome models on startup and are released after loading. A bounded subpixel vertex precision pass reduces transfer size without removing geometry or altering skinning and animations.
 
 The preview does not claim final production artwork or verified performance on all phones. See [Sculpture integration](SCULPTURE_ART.md) for asset budgets, validation and remaining limitations.
 
@@ -127,6 +147,8 @@ The v12.1 art pass gives all 24 ordinary species and 12 bosses individual silhou
 All four biomes now have twelve authored 3D landmark designs each, three depth-specific illustrated ground treatments, additional low-relief ground details, biome lighting and subtle drifting atmosphere. The new clusters are render-only; existing procedural obstacle positions, collision footprints, encounter rules and saves are unchanged. Taller scenery fades when it would cover an adventurer or enemy. World dressing is instanced and shares reusable mesh buffers rather than building new objects for every frame.
 
 Run `npm run review:3d-environments` for the twelve in-game depth variants, or `npm run review:3d-landmarks` for the environment mesh catalogue. The export/import scripts can also generate an editable Blender model collection with the `--environment-only` export flag.
+
+</details>
 
 ## Auto delve
 
@@ -240,6 +262,7 @@ Inventory tabs, Skills sections and the Dungeon Shop remember their scroll posit
 | --- | --- |
 | Move | Touch and drag; release to stop. WASD/arrows and mouse also work. |
 | Dash | Space, Dash, double tap while moving, two quick directional drags or triple tap a movement key. |
+| Parry | F or the shield button. Catch one direct hit within 0.30 seconds. |
 | Work | Hold the scene, work control or Space. |
 | Collect a discovery | Tap, drag over it, or Enter/Space while focused. |
 | Skills / Inventory / Codex / Shop | G / E / C / B. |

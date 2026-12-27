@@ -284,13 +284,12 @@ function update(dt){
  game.tipClock=(game.tipClock||0)+dt;tickLootReceipts(dt);
  const visualBoost=game.holdSkill===game.scene&&SKILLS[game.scene]?skillBuffMultiplier(game.scene):1;
  game.workVisualClock=(game.workVisualClock||0)+dt*workAnimationSpeed(skillSpeed*visualBoost);
- if(SKILLS[game.scene]&&(game.holdSkill===game.scene||data.idleJobs.includes(game.scene))&&activeSkillCanAdvance(game.scene))game.workEffectsClock=(game.workEffectsClock||0)+dt;
+ if(SKILLS[game.scene]&&(game.holdSkill===game.scene||idleRoster().includes(game.scene))&&activeSkillCanAdvance(game.scene))game.workEffectsClock=(game.workEffectsClock||0)+dt;
  tickSkillBonusReaction(dt);
  game.mineAction=Math.max(0,game.mineAction-dt);game.forgeAction=Math.max(0,game.forgeAction-dt);game.workAction=Math.max(0,game.workAction-dt);
  advanceSkillWork(dt,skillSpeed);
  game.frame+=game.status==='running'?0:dt;
- const realNow=Date.now(),jobsDelta=Math.min(BALANCE_CONFIG.production.offlineHours*3600,Math.max(0,(realNow-game.lastJobsAt)/1000));game.lastJobsAt=realNow;
- if(jobsDelta>0)advanceProduction(jobsDelta,skillSpeed);
+ settleIdleTime(skillSpeed);
  updateAutoBattleInterlude(dt);
  if(!game.customizing&&!game.menuPaused&&!(data.autoBattle===true&&document.hidden)&&(!game.autoBattleDriving||!autoBattleOutOfAmmo())&&$('overlay').classList.contains('hidden')&&game.scene==='combat'&&game.status==='running'){
   let left=simDt,steps=0;

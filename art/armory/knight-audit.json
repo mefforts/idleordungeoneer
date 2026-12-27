@@ -1,0 +1,58 @@
+[
+  {
+    "triangles": 91630,
+    "vertices": 50480,
+    "panels": 326,
+    "bones": 54,
+    "tierTriangles": [
+      67880,
+      84502,
+      91630
+    ],
+    "sections": {
+      "Suspended plackart and breast": 16426,
+      "Gorget and vigil pin": 4332,
+      "Storm mantle": 10384,
+      "Reinforced shoulder L": 10360,
+      "Couter and gauntlet L": 3970,
+      "Reinforced shoulder R": 8532,
+      "Couter and gauntlet R": 3970,
+      "Sword belt and fauld": 5770,
+      "Hanging plates L": 4010,
+      "Articulated poleyn L": 1664,
+      "Split silk tabard L": 2282,
+      "Hanging plates R": 4010,
+      "Articulated poleyn R": 1664,
+      "Split silk tabard R": 2282,
+      "Open sallet and swept cheek vanes": 11974
+    }
+  },
+  {
+    "triangles": 18392,
+    "vertices": 11347,
+    "panels": 283,
+    "bones": 54,
+    "tierTriangles": [
+      14284,
+      16828,
+      18392
+    ],
+    "sections": {
+      "Suspended plackart and breast": 2952,
+      "Gorget and vigil pin": 874,
+      "Storm mantle": 1772,
+      "Reinforced shoulder L": 2150,
+      "Couter and gauntlet L": 880,
+      "Reinforced shoulder R": 1710,
+      "Couter and gauntlet R": 880,
+      "Sword belt and fauld": 1348,
+      "Hanging plates L": 994,
+      "Articulated poleyn L": 380,
+      "Split silk tabard L": 424,
+      "Hanging plates R": 994,
+      "Articulated poleyn R": 380,
+      "Split silk tabard R": 424,
+      "Open sallet and swept cheek vanes": 2230
+    }
+  }
+]

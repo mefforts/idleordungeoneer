@@ -82,6 +82,9 @@ function craftStyleUpgrade(id,kind,voucher){
  const s=data.styles[id],cap=styleUpgradeCap(id,kind);if(s[kind]>=cap){toast(TIER_LIMITS[styleTier(id)].name+' limit reached',styleTier(id)===1?'Clear Zone 1 and upgrade this style to Steel for the next tier.':styleTier(id)===2?'Complete Zone 3 and train to level 20, then promote this style to Mithril for the next tier.':'This is the current Mithril upgrade limit.');return false;}
  if(kind==='armor'&&!data.ownedArmor.some(key=>ARMOR_SETS[key]?.style===id)){toast('Craft an armor set first','Choose a '+ARMOR_STYLES[id].label+' set above.');return false;}
  if(!(voucher===undefined?spendAtStation(styleUpgradeBase(id,kind),upgradeGroup(id,kind)):spendUpgradeVoucher('upgrade:'+id+':'+kind,voucher)))return false;
+ // The pin names a kind, not its rank. Clear only the fulfilled target
+ // before the new rank can be saved or interpreted as another order.
+ if(data.craftGoal==='upgrade:'+id+':'+kind)data.craftGoal='';
  const oldMax=game.player.maxHp;s[kind]++;equipmentWorkXp(id,kind);if(kind==='weapon'){data.firstWeaponCrafted=true;announceWeaponUpgradeTip();}projectCombatStyle();game.player.maxHp=maxHp()+waveVitality();
  if(kind==='armor'&&armorLoadout()?.style===id)game.player.hp=Math.min(game.player.maxHp,game.player.hp+Math.max(0,game.player.maxHp-oldMax));
  if(kind==='enchant')codexDiscover('permanent_enchant');
@@ -100,7 +103,7 @@ function refinementForTarget(id,target=zoneBalance().dps){
  return null;
 }
 
-function skillMenuState(){return JSON.stringify([workshopTier,workshopGroup,workshopView,styleBench,recipeCategory,data.floor,data.cleared,data.weaponType,data.equipmentVersion,data.ownedArmor,data.equippedArmor,data.styles,data.tools,data.toolRefinements,data.trinketRefinements,data.specificVouchers,data.stationLevels,data.stationCredits,data.stationSaved,data.workshopPaths,data.weaponForms,data.craftGoal,data.idleJobs,data.idleNoticeSlots,game.pendingIdleSkill,...Object.keys(RESOURCE_LABEL).map(k=>data[k]),...Object.values(DISCIPLINES).map(d=>data[d.xp])]);}
+function skillMenuState(){return JSON.stringify([workshopTier,workshopGroup,workshopView,styleBench,recipeCategory,data.floor,data.cleared,data.weaponType,data.equipmentVersion,data.ownedArmor,data.equippedArmor,data.styles,data.tools,data.toolRefinements,data.trinketRefinements,data.specificVouchers,data.stationLevels,data.stationCredits,data.stationSaved,data.workshopPaths,data.weaponForms,data.craftGoal,idleRoster(),data.ironOrder?.left,data.awaySupplies?.active,data.idleNoticeSlots,game.pendingIdleSkill,...Object.keys(RESOURCE_LABEL).map(k=>data[k]),...Object.values(DISCIPLINES).map(d=>data[d.xp])]);}
 
 function enterActivity(key){
  if(!SKILLS[key])return false;if(!canUseSkill(key)){toast('Activity locked',skillLockReason(key));return false;}
@@ -156,7 +159,7 @@ function setScene(scene,force=true){if(eliteRewardOpen())return false;resetArena
  if(sk){data.lastSkill=scene;codexDiscover('discipline_'+disciplineFor(scene));}
  $('sceneEyebrow').textContent=scene==='combat'?biomeLabel():'THE LIVING CAMP';$('sceneTitle').textContent=scene==='combat'?biome().name:DISCIPLINES[disciplineFor(scene)].name;
  $('sceneSubtitle').textContent=scene==='combat'?'Zone '+(zoneNumber()+1)+' · stage '+zoneStage()+'/'+zoneFloorCount()+' · '+biomeDetail()+' · '+floorModifier():'✋ Hold scene to work · ◷ Idle jobs unlock on Floor 2';$('floorPill').classList.toggle('hidden',scene!=='combat');
- $('stageStatus').textContent=scene==='combat'?'ACTIVE DELVE':data.idleJobs?.includes(scene)?'◷ BACKGROUND JOB ACTIVE':'✋ ACTIVE ONLY';$('controlsText').textContent=scene==='combat'?'WASD TO MOVE · SPACE TO DASH':'HOLD THE SCENE TO WORK';
+ $('stageStatus').textContent=scene==='combat'?'ACTIVE DELVE':idleRoster()?.includes(scene)?'◷ BACKGROUND JOB ACTIVE':'✋ ACTIVE ONLY';$('controlsText').textContent=scene==='combat'?'WASD TO MOVE · SPACE TO DASH':'HOLD THE SCENE TO WORK';
  if(force){if(scene==='combat'){if(game.status==='ready')intro();else if(game.status==='upgrade')showUpgrade();else if(game.status==='clear')showClearAgain();else if(game.status==='dead')showDeathAgain();else hideOverlay();}else hideOverlay()}
  resize();refreshUI();
 }

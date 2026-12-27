@@ -34,14 +34,14 @@ function goalRequirement(action){
  return '';
 }
 function idleButtonHtml(key,label='Idle'){
- const unlocked=idleSlotsUnlocked()>0,active=data.idleJobs.includes(key),locked=!canUseSkill(key),reason=active?'Stop '+SKILLS[key].name:locked?skillLockReason(key):!unlocked?'Zone 1 · Floor 2':'Idle '+SKILLS[key].name+' · 25% base active speed';
+ const unlocked=idleSlotsUnlocked()>0,active=idleRoster().includes(key),locked=!canUseSkill(key),reason=data.ironOrder?.key===key?'Stop Iron order':active?'Stop '+SKILLS[key].name:locked?skillLockReason(key):!unlocked?'Zone 1 · Floor 2':'Idle '+SKILLS[key].name+' · 25% base active speed';
  return '<button type="button" class="idle-action '+(active?'is-idling':'')+'" data-idle-skill="'+key+'" data-focus-key="idle-'+(label==='Idle'?'card':'hub')+'-'+key+'" aria-pressed="'+active+'" aria-label="'+escapeHTML(reason)+'" data-hint="'+escapeHTML(reason)+'" '+(!unlocked||locked&&!active?'disabled':'')+'>'+uiIcon(active?'stop':'idle')+'<span>Idle</span></button>';
 }
 
 function skillTierControls(){return '<nav class="tier-selector" aria-label="Resource tier">'+equipmentTiers().map(t=>'<button type="button" data-workshop-tier="'+t+'" data-focus-key="tier-'+t+'" class="'+(workshopTier===t?'active':'')+'" aria-pressed="'+(workshopTier===t)+'" data-hint="'+(t===1?'Starter materials':tier2Unlocked()?'Advanced materials':'Clear Zone 1')+'">'+(t===2&&!tier2Unlocked()?uiIcon('lock'):'')+'<span>Tier '+t+'</span></button>').join('')+'</nav>';}
 function idlePickerHtml(){
  const key=game.pendingIdleSkill;if(!SKILLS[key])return '';
- return '<section class="idle-choice" aria-label="Replace an idle task"><strong>Idle · '+skillShortName(key)+'</strong><p>Replace a task</p>'+data.idleJobs.map((old,i)=>'<button type="button" data-replace-idle="'+i+'" data-focus-key="idle-replace-'+i+'">'+artHTML('action-'+old)+'<span>'+skillShortName(old)+'</span>'+uiIcon('arrow')+artHTML('action-'+key)+'</button>').join('')+'<button type="button" data-cancel-idle>Cancel</button></section>';
+ return '<section class="idle-choice" aria-label="Replace an idle task"><strong>Idle · '+skillShortName(key)+'</strong><p>Replace a task</p>'+idleRoster().map((old,i)=>'<button type="button" data-replace-idle="'+i+'" data-focus-key="idle-replace-'+i+'">'+artHTML('action-'+old)+'<span>'+(data.ironOrder?.slot===i?'Iron order':skillShortName(old))+'</span>'+uiIcon('arrow')+artHTML('action-'+key)+'</button>').join('')+'<button type="button" data-cancel-idle>Cancel</button></section>';
 }
 
 function recipeCard(icon,name,desc,cost,action,label,owned=false,selected=false,idIcon='',locked=false){
@@ -88,7 +88,10 @@ function renderArmory(){
 }
 function equipmentUIState(){return JSON.stringify([data.weaponType,data.unlockedWeapons,data.styles,data.weaponForms,data.equippedArmor,data.equippedRings,data.equippedAmulet,data.trinketRefinements,game.player.rallyTime>0,game.player.hp<game.player.maxHp*.5,(data.eliteBoons||[]).map(b=>b.id).join(','),zoneNumber(),zoneShopFor().ranks,...Object.values(STYLE_DEFS).map(d=>levelRange(data[DISCIPLINES[d.group].xp]||0).lvl),game.upgrades]);}
 function refreshArenaUI(){
- if(!arenaInstalled)return;const dps=weaponDps(data.weaponType,{run:true});$('quickDamage').textContent=Math.round(dps);$('hudWeapon').querySelector('small').textContent='DPS';$('hudWeapon').title=dps.toFixed(1)+' DPS';$('hudWeapon').setAttribute('aria-label','Equipment · '+dps.toFixed(1)+' damage per second');
+ if(!arenaInstalled)return;
+ const hp=game.player?.hp,max=game.player?.maxHp;
+ $('combatTopHUD').classList.toggle('wounded',hp>0&&hp<=max*.30);
+ const dps=weaponDps(data.weaponType,{run:true});$('quickDamage').textContent=Math.round(dps);$('hudWeapon').querySelector('small').textContent='DPS';$('hudWeapon').title=dps.toFixed(1)+' DPS';$('hudWeapon').setAttribute('aria-label','Equipment · '+dps.toFixed(1)+' damage per second');
  const side=data.hudLayout?.side||'right';if($('stageWrap').dataset.hudSide!==side||document.querySelector('.hud-actions').dataset.order!==data.hudLayout.order.join(','))applyHudLayout();
  $('speedControl').classList.toggle('hidden',!speedControlVisible());refreshSpeedChoices();
  const speed=$('speedToggle'),rate=displayedSceneSpeed();speed.dataset.tooltip=speedControlName()+' · '+rate+'×';speed.setAttribute('aria-label',speedControlName()+' '+rate+' times. Adjust Delving and Skilling.');speed.querySelector('.speed-badge').textContent=rate+'×';$('quickPause').dataset.tooltip=game.manualPaused?'Resume':'Pause';
@@ -112,9 +115,14 @@ function renderTrinketEquipment(){
  }).join('');el.querySelectorAll('[data-equip-jewel]').forEach(b=>b.onclick=()=>equipTrinket(b.dataset.equipJewel));
 }
 function renderIdleJobs(){
- ensureJobs();const limit=idleSlotsUnlocked(),signature=JSON.stringify([limit,data.idleJobs,data.stationLevels,...data.idleJobs.map(k=>k?[canUseSkill(k),!hasIngredients(skillCost(k))]:false)]);
+ ensureJobs();const limit=idleSlotsUnlocked(),jobs=idleRoster(),order=data.ironOrder;
+ const needs=jobs.map(key=>key&&Object.entries(skillCost(key)).find(([resource,n])=>(data[resource]||0)<n)?.[0]);
+ const signature=JSON.stringify([limit,jobs,order?.slot,order?.left,data.stationLevels,needs,...jobs.map(k=>k&&canUseSkill(k))]);
  if(signature!==idleSnapshot){idleSnapshot=signature;
-  $('idleManager').innerHTML='<div class="compact-section-title"><h3>'+uiIcon('idle')+'Idle</h3><span class="soft-count">'+data.idleJobs.filter(Boolean).length+' / '+limit+'</span></div>'+(limit?'<div class="idle-task-cards">'+Array.from({length:limit},(_,i)=>{const key=data.idleJobs[i];if(!key)return '<div class="idle-task-empty"><button type="button" data-choose-idle>'+uiIcon('plus')+'<span>Choose a skill</span></button></div>';const sk=SKILLS[key],waiting=!hasIngredients(skillCost(key));return '<article class="idle-task-card"><button type="button" data-idle-visit="'+key+'" aria-label="View '+sk.name+'">'+artHTML('action-'+key)+'<span><strong>'+skillShortName(key)+'</strong><small>'+(!canUseSkill(key)?uiIcon('lock')+skillLockReason(key):waiting?uiIcon('lock')+'Needs materials':'+'+skillYield(key)+' / '+skillInterval(key,false).toFixed(1)+'s')+'</small><span class="idle-task-progress"><i data-idle-progress="'+key+'"></i></span></span></button>'+uiButton('close','Stop '+sk.name,'data-stop-idle="'+i+'"')+'</article>';}).join('')+'</div>':'<div class="compact-lock-note">'+uiIcon('lock')+'<span>Zone 1 · Floor 2</span>'+codexLink('discipline_blacksmithing','Idle tasks')+'</div>');
+  $('idleManager').innerHTML='<div class="compact-section-title"><h3>'+uiIcon('idle')+'Idle</h3><span class="soft-count">'+jobs.filter(Boolean).length+' / '+limit+'</span></div>'+(limit?'<div class="idle-task-cards">'+Array.from({length:limit},(_,i)=>{const key=jobs[i];if(!key)return '<div class="idle-task-empty"><button type="button" data-choose-idle>'+uiIcon('plus')+'<span>Choose a skill</span></button></div>';const sk=SKILLS[key],ordered=order?.slot===i,missing=needs[i];
+   const name=ordered?'Iron order':skillShortName(key);
+   const detail=ordered?sk.name+' · '+order.left+(order.left===1?' bar':' bars')+' left':!canUseSkill(key)?uiIcon('lock')+skillLockReason(key):missing?'Needs '+RESOURCE_LABEL[missing]:'+'+skillYield(key)+' / '+skillInterval(key,false).toFixed(1)+'s';
+   return '<article class="idle-task-card'+(ordered?' iron-task':missing?' needs-stock':'')+'"><button type="button" data-idle-visit="'+key+'" aria-label="View '+sk.name+'">'+artHTML('action-'+key)+'<span><strong>'+name+'</strong><small>'+detail+'</small><span class="idle-task-progress"><i data-idle-progress="'+key+'"></i></span></span></button>'+uiButton('close','Stop '+(ordered?'Iron order':sk.name),'data-stop-idle="'+i+'"')+'</article>';}).join('')+'</div>':'<div class="compact-lock-note">'+uiIcon('lock')+'<span>Zone 1 · Floor 2</span>'+codexLink('discipline_blacksmithing','Idle tasks')+'</div>');
   $('idleManager').querySelectorAll('[data-choose-idle]').forEach(b=>b.onclick=()=>openWorkshop('blacksmithing','gather'));
   $('idleManager').querySelectorAll('[data-stop-idle]').forEach(b=>b.onclick=()=>{setIdleJob(Number(b.dataset.stopIdle),'');renderDisciplineDrawer();});
   $('idleManager').querySelectorAll('[data-idle-visit]').forEach(b=>b.onclick=()=>{const key=b.dataset.idleVisit;workshopTier=SKILLS[key].tier||1;openWorkshop(disciplineFor(key),SKILLS[key].cost?'refine':'gather');});
@@ -244,7 +252,7 @@ function refreshCompact(){
 function refreshPolishUI(){
  const key=game.scene,sk=SKILLS[key],combat=key==='combat';
  if(sk&&!$('skillActionBar').classList.contains('hidden')){const bar=$('skillActionBar').getBoundingClientRect(),arena=canvas.getBoundingClientRect();game.workAreaBottom=(bar.top-arena.top-16)*game.viewHeight/Math.max(1,arena.height);}
- if($('activityDetails')&&sk){const idle=data.idleJobs.includes(key)&&!game.holdSkill,missing=Object.entries(skillCost(key)).find(([k,n])=>(data[k]||0)<n),text=missing?'Need '+RESOURCE_LABEL[missing[0]]:idle?'Idling':game.holdSkill===key?'Working':'';const html=text?'<span class="work-status"><i class="work-dot '+(idle||game.holdSkill?'working':'')+'"></i>'+text+'</span>':'';if($('activityDetails').dataset.html!==html){$('activityDetails').innerHTML=html;$('activityDetails').dataset.html=html;}}
+ if($('activityDetails')&&sk){const idle=idleRoster().includes(key)&&!game.holdSkill,missing=Object.entries(skillCost(key)).find(([k,n])=>(data[k]||0)<n),text=missing?'Need '+RESOURCE_LABEL[missing[0]]:idle?'Idling':game.holdSkill===key?'Working':'';const html=text?'<span class="work-status"><i class="work-dot '+(idle||game.holdSkill?'working':'')+'"></i>'+text+'</span>':'';if($('activityDetails').dataset.html!==html){$('activityDetails').innerHTML=html;$('activityDetails').dataset.html=html;}}
  let goal=goalDetails(data.craftGoal);if(goal?.done){data.craftGoal='';goal=null;}const el=$('trackedRecipe');if(el){el.classList.toggle('hidden',!goal||combat);if(goal){const missing=Object.entries(goal.cost).filter(([k,n])=>(data[k]||0)<n),requirement=goalRequirement(data.craftGoal),html=uiIcon('track')+artHTML(goal.art)+'<span><b>'+goal.name+'</b><small>'+(requirement?uiIcon('lock')+requirement:missing.length?missing.map(([k,n])=>artHTML(RESOURCE_ART[k])+' '+uiCompact(data[k])+'/'+n).join(' '):uiIcon('check')+'Ready')+'</small></span>'+uiIcon('chevron');if(el.dataset.html!==html){el.innerHTML=html;el.dataset.html=html;}el.onclick=()=>openWorkshop(goal.group,goal.view||'equipment');}}
  refreshTrackedStep(goal,combat);
  $('quickGear').classList.toggle('active',drawerKind==='gear');$('quickSkills').classList.toggle('active',drawerKind==='skills'||!combat);$('quickCodex').classList.toggle('active',!!codexSession);$('quickSettings').classList.toggle('active',drawerKind==='settings');$('delveNav')?.classList.toggle('active',combat&&!drawerKind||drawerKind==='delve');
@@ -265,7 +273,7 @@ function refreshPresentationUI(){
  const idleNudge=$('idleUnlockNudge');if(idleNudge){idleNudge.querySelector('strong').textContent='Idle unlocked';idleNudge.querySelector('p').textContent='';$('idleNudgeOpen').textContent='Select idle task '+String.fromCharCode(8250);}
  $('hudWeapon').title=weaponDps(data.weaponType,{run:true}).toFixed(1)+' DPS';$('hudWeapon').dataset.hint='Equipment · '+weaponDps(data.weaponType,{run:true}).toFixed(1)+' DPS';
  if(combat){const phase=game.phase,html=phase>=0&&phase<6?'<b>Wave '+(phase+1)+'</b>'+Array.from({length:6},(_,i)=>'<i class="'+(i<phase?'complete':i===phase?'current':'')+'">'+uiIcon(i%2?'shield':'sword')+'</i>').join('')+(phase%2===0?'<span>'+game.phaseKills+' / '+game.phaseTarget+'</span>':''):'';if($('phaseBadge').innerHTML!==html)$('phaseBadge').innerHTML=html;$('phaseBadge').setAttribute('aria-label',phase>=0&&phase<6?'Encounter '+(phase+1)+' of 6'+(phase%2===0?' · '+game.phaseKills+' of '+game.phaseTarget+' defeated':''):'Ready');}
- const idleBar=$('activeIdleButton');if(idleBar&&sk){const active=data.idleJobs.includes(game.scene),html=uiIcon(active?'stop':'idle')+'<span>Idle</span>';if(idleBar.innerHTML!==html)idleBar.innerHTML=html;idleBar.dataset.hint=active?'Stop idling':'Idle '+sk.name;}
+ const idleBar=$('activeIdleButton');if(idleBar&&sk){const active=idleRoster().includes(game.scene),html=uiIcon(active?'stop':'idle')+'<span>Idle</span>';if(idleBar.innerHTML!==html)idleBar.innerHTML=html;idleBar.dataset.hint=data.ironOrder?.key===game.scene?'Stop Iron order':active?'Stop idling':'Idle '+sk.name;}
  refreshWorkNavigation();refreshProgressionHud();refreshProgressionGuide();
 }
 

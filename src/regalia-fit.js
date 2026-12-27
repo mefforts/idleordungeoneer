@@ -32,15 +32,15 @@ async function d3RegaliaPrepare(key){
   return source.ready;
  }));
 }
-// The extended panels travel below the knees. During a knockdown the original
-// short coat never touches the floor, while the train must pool on the ground.
+// The long coat, split tabard and short mantle can all pool on a knockdown.
+// Include the upper rows of the cape where it folds under the falling shoulders.
 // Project surplus length radially over the floor using the final skinned pose.
 function d3RegaliaGround(mat){
  const before=mat.onBeforeCompile.bind(mat),key=mat.customProgramCacheKey();
  mat.onBeforeCompile=(shader,renderer)=>{
   before(shader,renderer);
   shader.vertexShader=shader.vertexShader.replace('#include <skinning_vertex>',`#include <skinning_vertex>
-  if(transformed.y<.052 && position.y<.94){
+  if(transformed.y<.052){
    float slack=.052-transformed.y;
    float fold=.044*slack/(.044+slack);
    vec2 away=transformed.xz/max(.085,length(transformed.xz));
@@ -48,7 +48,7 @@ function d3RegaliaGround(mat){
    transformed.y=.052-fold;
   }`);
  };
- mat.customProgramCacheKey=()=>key+':pooled-train-1';
+ mat.customProgramCacheKey=()=>key+':pooled-train-2';
 }
 function d3RegaliaTable(catalog,rig,combat){
  const source=catalog.detail[combat?1:0];
@@ -156,6 +156,26 @@ function d3RegaliaMaterial(u,key,palette,tier,combat,source){
  u.ownedMaterials.add(mat);
  return mat;
 }
+// Only the matching open headpieces have room for the fitted temple locks.
+// The existing cropped crown stays hidden, and the selected full haircut
+// remains intact to resume when the player takes the headpiece off.
+function d3RegaliaFringe(u,spec,combat,base,group,cache){
+ if(!group||typeof D3_REGALIA_FRINGE==='undefined'||typeof d3HairGeometry!=='function')return;
+ const hair=u.slots.find(o=>o.userData.asset_set==='base'&&o.userData.equip_slot==='hair');
+ let template;
+ hair?.traverse(o=>{if(o.isSkinnedMesh&&/charcoal ink hair/i.test(o.material?.name))template=o;});
+ if(!template)return;
+ if(!cache.has('fringe'))cache.set('fringe',d3HairGeometry(template.geometry,D3_REGALIA_FRINGE[combat?1:0]));
+ const geo=cache.get('fringe');
+ const mat=template.material.clone();
+ d3SculptureHairTint(mat,spec.look.hairColor);
+ d3SculptureActorLight(mat,combat,true,u.response);
+ mat.color.multiplyScalar(combat?1.20:1.10);u.ownedMaterials.add(mat);
+ const item=new THREE.SkinnedMesh(geo,mat);
+ item.name='Fitted temple locks';item.userData.forelock=true;
+ item.bind(base.skeleton,base.bindMatrix);item.frustumCulled=false;item.receiveShadow=true;
+ u.shadowMeshes.push(item);group.add(item);
+}
 function d3RegaliaFit(root,spec,combat=false){
  const [type,rank]=spec.kit.split('_'),tier=Number(rank);
  const catalog=d3RegaliaCatalog(type);
@@ -202,5 +222,6 @@ function d3RegaliaFit(root,spec,combat=false){
  for(const slot of u.slots){
   if(catalog.replace.includes(slot.userData.equip_slot)&&slot.userData.asset_set!=='base')slot.visible=false;
  }
+ if(spec.helmet&&(type==='magic'||type==='ranged'||type==='melee'))d3RegaliaFringe(u,spec,combat,base,groups.get('headgear'),cache);
  for(const group of groups.values()){u.rig.add(group);u.slots.push(group);}
 }

@@ -1,6 +1,18 @@
-# Blackglass Sculpture — integration notes (12.24.0)
+# Blackglass Sculpture — integration notes (12.25.0)
 
 The detailed renderer uses the same game state as the classic renderer. Its asset set is self-contained, originally authored for Idle or Dungeoneer, and sourced from the separate editable Blender art masters. There are no runtime asset servers or external scripts; the pinned Three.js loader and skeleton utilities retain their MIT license.
+
+## The Iron Commission
+
+The [Kestrel ranger](art/armory/ranger.py) and [Citadel knight](art/armory/knight.py) use the shared regalia loader with separate combat and inspection meshes. Each has three equipment ranks. The headpiece can be hidden independently. The mantle and split tabard use floor contact after skinning so the falling hero can drag the cloth outward at the shoulders as well as the hem.
+
+The [fitting room lighting](src/fitting-room.js) also lights the field portrait. On an appearance change, the renderer draws the new combat rig once at 122 × 122 before placing it in the arena. The portrait keeps a copy of those pixels through subsequent movement, attacks and weapon changes. The existing 3D canvas, skeleton and wardrobe supply the image.
+
+The [fitted locks](art/armory/regalia_fringe.py) follow the original head joint and hair dye under the cap, hood and helm. Removing headgear restores the selected full hairstyle.
+
+The [Embervault foundry](art/embervault/) has separate models for the open hearth and the pouring vessel. Their fired iron feeds the existing lighting. The geometry and material checks cover both distances.
+
+The [Last Astronomer](art/firmament/) reworks the existing Rift armillary at both viewing distances. Its stone hand and crystal instrument use the original site and collision footprint. The tests inspect the sight lines through the rings and compare the resulting draw budget.
 
 ## The Lantern Guard
 

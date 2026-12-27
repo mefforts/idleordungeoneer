@@ -1,0 +1,56 @@
+[
+  {
+    "triangles": 75314,
+    "vertices": 41777,
+    "panels": 301,
+    "bones": 38,
+    "tierTriangles": [
+      56918,
+      67726,
+      75314
+    ],
+    "sections": {
+      "Wool shell and short wrap": 10924,
+      "Cross-body quiver sling": 2930,
+      "Bias-cut travelling scarf": 3736,
+      "Fletcher's quiver": 6104,
+      "Draw sleeve L": 2904,
+      "String guard L": 4036,
+      "Draw sleeve R": 2904,
+      "String guard R": 3820,
+      "Falcon wing mantle": 14080,
+      "Hunting belt": 4850,
+      "Leather field case": 1206,
+      "Field guards L": 5584,
+      "Field guards R": 5584,
+      "Swept falconer cap": 6652
+    }
+  },
+  {
+    "triangles": 14404,
+    "vertices": 9080,
+    "panels": 254,
+    "bones": 38,
+    "tierTriangles": [
+      10862,
+      12914,
+      14404
+    ],
+    "sections": {
+      "Wool shell and short wrap": 2036,
+      "Cross-body quiver sling": 478,
+      "Bias-cut travelling scarf": 720,
+      "Fletcher's quiver": 1298,
+      "Draw sleeve L": 584,
+      "String guard L": 950,
+      "Draw sleeve R": 584,
+      "String guard R": 890,
+      "Falcon wing mantle": 1726,
+      "Hunting belt": 948,
+      "Leather field case": 242,
+      "Field guards L": 1338,
+      "Field guards R": 1338,
+      "Swept falconer cap": 1272
+    }
+  }
+]

@@ -139,7 +139,7 @@ function openPreparationStep(action=data.craftGoal){
 }
 function preparationHtml(){
  const plan=preparationPlan();if(!plan)return '';const next=preparationNext(plan),[type,id]=String(data.craftGoal).split(':');
- return '<section class="preparation-plan" aria-label="Tracked preparation"><div class="preparation-title"><b>'+escapeHTML(plan.goal.name)+'</b>'+trackRecipeButton(data.craftGoal,plan.goal.name)+'</div>'+(plan.requirements.length?'<ul class="preparation-requirements">'+plan.requirements.map(r=>'<li class="'+(r.ready?'ready':'')+'">'+uiIcon(r.ready?'check':'lock')+escapeHTML(r.label)+'</li>').join('')+'</ul>':'')+(type==='promotion'?'<p>Route includes any required refinements and promotion. Armor is crafted separately.</p>':'')+'<button type="button" class="preparation-next" data-preparation-next data-focus-key="preparation-next">'+uiIcon('arrow')+'Next: '+escapeHTML(next.label)+'</button>'+(plan.tooLarge?'<p>Open the source to prepare this large batch.</p>':plan.steps.length?'<details id="preparationRoute"><summary>'+plan.steps.length+' preparation steps</summary><ol>'+plan.steps.map(step=>'<li><span>'+escapeHTML(step.activity==='prospect'?'Prospect opals':step.activity?SKILLS[step.activity].name:step.resource==='zoneMaterials'?'Find Zone materials':'Defeat guardians')+'</span><small>'+(step.batches?step.batches+' '+(step.batches===1?'batch':'batches')+' · ':'')+'+'+uiCompact(step.amount)+' '+escapeHTML(RESOURCE_LABEL[step.resource])+(step.gold?' · +'+uiCompact(step.gold)+' Gold':'')+(step.blocked?' · '+escapeHTML(step.activity?skillLockReason(step.activity):'Delve to earn'):'')+'</small></li>').join('')+'</ol></details>':'<p>Materials ready.</p>')+'</section>';
+ return '<section class="preparation-plan" aria-label="Tracked preparation"><div class="preparation-title"><b>'+escapeHTML(plan.goal.name)+'</b>'+trackRecipeButton(data.craftGoal,plan.goal.name)+'</div>'+(plan.requirements.length?'<ul class="preparation-requirements">'+plan.requirements.map(r=>'<li class="'+(r.ready?'ready':'')+'">'+uiIcon(r.ready?'check':'lock')+escapeHTML(r.label)+'</li>').join('')+'</ul>':'')+(type==='promotion'?'<p>Route includes any required refinements and promotion. Armor is crafted separately.</p>':'')+'<button type="button" class="preparation-next" data-preparation-next data-focus-key="preparation-next">'+uiIcon('arrow')+'Next: '+escapeHTML(next.label)+'</button>'+ironOrderHtml()+(plan.tooLarge?'<p>Open the source to prepare this large batch.</p>':plan.steps.length?'<details id="preparationRoute"><summary>'+plan.steps.length+' preparation steps</summary><ol>'+plan.steps.map(step=>'<li><span>'+escapeHTML(step.activity==='prospect'?'Prospect opals':step.activity?SKILLS[step.activity].name:step.resource==='zoneMaterials'?'Find Zone materials':'Defeat guardians')+'</span><small>'+(step.batches?step.batches+' '+(step.batches===1?'batch':'batches')+' · ':'')+'+'+uiCompact(step.amount)+' '+escapeHTML(RESOURCE_LABEL[step.resource])+(step.gold?' · +'+uiCompact(step.gold)+' Gold':'')+(step.blocked?' · '+escapeHTML(step.activity?skillLockReason(step.activity):'Delve to earn'):'')+'</small></li>').join('')+'</ol></details>':'<p>Materials ready.</p>')+'</section>';
 }
 function trackAmmunition(resource=ammunitionResource(),seconds=300){
  if(!['arrows','runes'].includes(resource))return false;data.craftGoal='ammo:'+resource+':'+Math.max(1,Math.ceil(seconds/AMMUNITION_SECONDS));save();openWorkshop(resource==='arrows'?'woodworking':'warding','refine');$('gameDrawer').scrollTop=0;return true;
@@ -167,8 +167,59 @@ function firstRefinementAvailable(){
  return !data.firstRefinementDismissed&&!data.firstWeaponCrafted&&!data.craftGoal&&
   !data.styles[combatStyle()].weapon&&styleTier(combatStyle())===1;
 }
+// Reuse the existing hint only in ordinary combat. Work scenes already have
+// a tracked route, and finishing an order alone may not cover the whole cost.
+function trackedUpgradeReview(){
+ const action=data.craftGoal;
+ if(typeof action!=='string'||!action||action.length>80||game.scene!=='combat'||game.status!=='running'||
+    game.autoInterlude||game.boss?.hp>0||activeDelveVow()||drawerKind||game.customizing||tourIndex>=0||
+    !$('overlay').classList.contains('hidden'))return null;
+ const parts=action.split(':'),[type,id,kind]=parts;
+ let title,step='craft',style='';
+ if(type==='upgrade'){
+  if(parts.length!==3||!Object.hasOwn(STYLE_DEFS,id)||!['weapon','armor','speed','reach','enchant'].includes(kind))return null;
+  style=id;
+  const rank=data.styles[id][kind]+1,tier=kind==='armor'?ownedArmorTier(id):styleTier(id);
+  const item=id==='melee'&&data.weaponType==='sword'?'Sword':STYLE_DEFS[id].name;
+  title=({weapon:item,armor:'Armor',speed:'Speed',reach:'Reach',enchant:'Enchant'})[kind]+' +'+rank;
+  step=tier+'.'+rank;
+ }else if(parts.length===2&&type==='weapon'&&Object.hasOwn(WEAPON_TYPES,id)&&id!=='sword')title=WEAPON_BASE_NAMES[id];
+ else if(parts.length===2&&type==='armor'&&Object.hasOwn(ARMOR_SETS,id))title=STYLE_DEFS[ARMOR_SETS[id].style].name+' armor';
+ else return null;
+ if(data.dismissedUpgradeReviews?.[action]===step||goalRequirement(action))return null;
+ const goal=goalDetails(action);if(!goal||goal.done||!hasIngredients(goal.cost))return null;
+ return {action,title,style,step,group:goal.group,name:goal.name};
+}
+function handleTrackedReview(dismiss=false){
+ const token=$('firstWeaponHint').dataset.review;
+ if(!token)return false;
+ const offer=trackedUpgradeReview();
+ // Combat rewards, spending or a tap in a different drawer may have changed
+ // the recipe since the last HUD refresh. Never redirect a stale tap.
+ if(!offer||token!==offer.action+'@'+offer.step){refreshFirstRefinement();return true;}
+ if(dismiss){
+  const old=data.dismissedUpgradeReviews;
+  data.dismissedUpgradeReviews={...(old&&typeof old==='object'&&!Array.isArray(old)?old:{}),[offer.action]:offer.step};
+  save();refreshFirstRefinement();
+ }else{
+  if(offer.style)styleBench=offer.style;
+  openWorkshop(offer.group,'equipment');showTrackedRecipe(offer.action);
+ }
+ return true;
+}
 function refreshFirstRefinement(){
  const hint=$('firstWeaponHint'),row=$('firstRefinementHint');
+ const offer=trackedUpgradeReview(),dismiss=$('dismissFirstRefinement');
+ if(offer){
+  const token=offer.action+'@'+offer.step;
+  if(hint.dataset.review!==token||hint.firstElementChild?.textContent!==offer.title){
+   hint.dataset.review=token;hint.setAttribute('aria-label','Review '+offer.name+'. Ready to craft. No materials spent on review.');
+   hint.innerHTML='<b>'+escapeHTML(offer.title)+'</b><span>Ready · Review ›</span>';
+   dismiss.setAttribute('aria-label','Dismiss this upgrade reminder');
+  }
+  row.classList.remove('hidden');hint.classList.remove('hidden');return;
+ }
+ if(hint.dataset.review){delete hint.dataset.review;dismiss.setAttribute('aria-label','Dismiss the first weapon tip');}
  const show=['combat','mine','forge'].includes(game.scene)&&firstRefinementAvailable();
  row.classList.toggle('hidden',!show);hint.classList.toggle('hidden',!show);if(!show)return;
  const id=data.weaponType,style=combatStyle(),cost=styleUpgradeCost(style,'weapon');
