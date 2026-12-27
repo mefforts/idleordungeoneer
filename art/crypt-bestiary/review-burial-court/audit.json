@@ -1,0 +1,28 @@
+{
+  "comparisonSource": "9567e5dde4738eaed022097dae2b4c1118202e4c",
+  "eligibleSamples": 135936,
+  "deepSamples": 28,
+  "deepByPanel": {
+    "bone_thrall \u2022 Long front burial apron": 28
+  },
+  "maxDepth": 0.020384982228279114,
+  "threshold": 0.004,
+  "fullPoseCount": 59,
+  "frontAndReverseThicknessError": 2.9831474581375195e-08,
+  "otherMeshesExact": 887,
+  "otherCreaturesExact": 5,
+  "retainedClips": 18,
+  "bones": 44,
+  "originalTopologyUVWeightsExact": true,
+  "threadMeshes": 10,
+  "threadSamples": 14219,
+  "maxThreadGap": 0.002202090574428439,
+  "threePanelVertices": 3872,
+  "maxDisplacement": {
+    "bone_thrall \u2022 Long front burial apron": 0.2186902357265335,
+    "bone_thrall \u2022 Split hip shroud": 0.11871881435767806,
+    "bone_thrall \u2022 Over-the-shoulder funeral mantle": 0.015578669288077917
+  },
+  "anchorSamples": 37,
+  "maxAnchorSurfaceDistance": 0.005108807701617479
+}
