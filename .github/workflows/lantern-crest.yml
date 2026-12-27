@@ -1,0 +1,187 @@
+name: Lantern Crest native hero fitting and wardrobe review
+on:
+  push:
+    branches: [studio-thrall-hero-lantern]
+    paths: ['.github/workflows/lantern-crest.yml']
+permissions:
+  contents: read
+jobs:
+  native:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install matching Blender and Python tools
+        run: |
+          sudo apt-get -o Acquire::Retries=2 -o Acquire::http::Timeout=25 update -qq
+          sudo apt-get -o Acquire::Retries=2 -o Acquire::http::Timeout=25 install -y blender python3-numpy
+      - name: Resculpt the 48 hand-shaped locks and fit stormfold cloth
+        run: |
+          mkdir -p /tmp/crest
+          blender -b art/armory/native/Oathbound-Armory.blend -t 4 --python-exit-code 1 -P art/armory/lantern_crest.py -- /tmp/crest
+          for test in validate_visage validate_hand_finish validate_tailoring; do
+            blender -b /tmp/crest/Oathbound-Armory.blend -t 4 --python-exit-code 1 -P "art/armory/$test.py"
+          done
+          blender -b /tmp/crest/Oathbound-Armory.blend -t 4 --python-exit-code 1 -P art/armory/lantern_motion.py -- /tmp/crest/motion.json
+          python - <<'PY'
+          import json
+          from pathlib import Path
+          src=Path('/tmp/crest')
+          a=json.loads((src/'audit.json').read_text())
+          assert a['retainedLocks']==48 and a['restBones']==213 and a['oldTopologyUVWeightsExact'] and a['clips']==21 and a['reshapedVertices']==36440
+          m=json.loads((src/'motion.json').read_text())
+          assert m['frames']==694 and m['minActionExcursion']>.0001
+          assert m['maxAttachment']<.010 and m['minLengthRatio']>.8 and m['maxLengthRatio']<1.24
+          PY
+      - uses: actions/upload-artifact@v4
+        with:
+          name: crest
+          path: /tmp/crest/
+          if-no-files-found: error
+          retention-days: 2
+  exports:
+    needs: native
+    strategy:
+      fail-fast: false
+      matrix:
+        kind: [hero,heroCombat,renders]
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          name: crest
+          path: /tmp/crest/
+      - name: Install matching Blender
+        run: |
+          sudo apt-get -o Acquire::Retries=2 -o Acquire::http::Timeout=25 update -qq
+          sudo apt-get -o Acquire::Retries=2 -o Acquire::http::Timeout=25 install -y blender python3-numpy
+      - name: Export from the exact fitted master or render a paired comparison
+        env:
+          KIND: ${{ matrix.kind }}
+          HERO_SAMPLES: 16
+          HERO_RES: 820
+        run: |
+          mkdir -p /tmp/exports
+          case "$KIND" in
+            hero)
+              blender -b /tmp/crest/Oathbound-Armory.blend -t 4 --python-exit-code 1 -P art/armory/export_armory.py -- /tmp/exports/hero.glb
+              ;;
+            heroCombat)
+              blender -b /tmp/crest/Oathbound-Armory.blend -t 4 --python-exit-code 1 -P art/armory/export_armory.py -- /tmp/exports/heroCombat.glb --combat
+              ;;
+            renders)
+              HERO_VIEWS=front,quarter,sightline,back,overworld blender -b art/armory/native/Oathbound-Armory.blend -t 4 --python-exit-code 1 -P art/armory/lantern_crest_review.py -- /tmp/exports/before
+              blender -b /tmp/crest/Oathbound-Armory.blend -t 4 --python-exit-code 1 -P art/armory/lantern_crest_review.py -- /tmp/exports/after
+              ;;
+          esac
+      - uses: actions/upload-artifact@v4
+        with:
+          name: crest-${{ matrix.kind }}
+          path: /tmp/exports/
+          if-no-files-found: error
+          retention-days: 2
+  build:
+    needs: exports
+    permissions:
+      contents: write
+    runs-on: ubuntu-latest
+    timeout-minutes: 18
+    outputs:
+      sha: ${{ steps.publish.outputs.sha }}
+      html_sha: ${{ steps.publish.outputs.html_sha }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: {node-version: '22'}
+      - uses: actions/setup-python@v5
+        with: {python-version: '3.12'}
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: crest*
+          path: /tmp/crest/
+          merge-multiple: true
+      - name: Pack both catalogs into the isolated review branch
+        run: |
+          git fetch --depth=1 --no-tags origin d471718b0afa41e978a14f41dbeffc460fe17bdb
+          git checkout --detach d471718b0afa41e978a14f41dbeffc460fe17bdb
+          git checkout "$GITHUB_SHA" -- art/armory/{lantern_crest,lantern_motion,lantern_crest_review}.py
+          npm ci
+          python -m pip install numpy Pillow
+          cp /tmp/crest/Oathbound-Armory.blend art/armory/native/
+          mkdir -p art/armory/review-lantern-crest
+          cp -R /tmp/crest/{before,after,motion.json,audit.json,hero.glb.mesh.json,heroCombat.glb.mesh.json} art/armory/review-lantern-crest/
+          python scripts/pack-sculpture.py --add hero /tmp/crest/hero.glb heroCombat /tmp/crest/heroCombat.glb
+          python scripts/compact-sculpture.py hero heroCombat
+          python scripts/pack-sculpture-streams.py hero heroCombat
+          python scripts/share-sculpture-images.py
+          python - <<'PY'
+          import json,subprocess
+          from pathlib import Path
+          a=json.loads(subprocess.check_output(['git','show','HEAD:assets/sculpture/manifest.json']))
+          b=json.loads(Path('assets/sculpture/manifest.json').read_text())
+          assert a.keys()==b.keys()
+          for k in a:
+              if k not in ('hero','heroCombat'):
+                  assert a[k]['restoredSha256']==b[k]['restoredSha256'],k
+                  continue
+              print('BUDGET',k,a[k]['triangles'],b[k]['triangles'],a[k]['bytes'],b[k]['bytes'])
+              assert sorted(a[k]['clips'])==sorted(b[k]['clips']) and len(b[k]['clips'])==21
+              assert a[k]['restoredSha256']!=b[k]['restoredSha256']
+              assert b[k]['triangles']<=a[k]['triangles']*(1.01 if k=='heroCombat' else 1.05)
+              assert b[k]['bytes']<=a[k]['bytes']*1.12
+          PY
+          npm run build
+          NODE_OPTIONS=--max-old-space-size=4096 node tests/3d-sculpture.cjs
+          NODE_OPTIONS=--max-old-space-size=4096 node tests/shared-sculpture-images.cjs
+          node tests/3d-render-budget.cjs
+      - name: Stage independently reviewed Lantern Crest version
+        id: publish
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add art/armory/{lantern_crest,lantern_motion,lantern_crest_review}.py art/armory/native/Oathbound-Armory.blend art/armory/review-lantern-crest assets/sculpture index.html online.html
+          git diff --cached --check
+          git diff --cached --stat
+          git commit -m "Shape the adventurer's lantern crest, gaze and wind-drawn split scarf"
+          sha=$(git rev-parse HEAD)
+          git push origin "$sha:refs/heads/studio-thrall-hero-lantern-review-${{ github.run_number }}"
+          echo "sha=$sha" >> "$GITHUB_OUTPUT"
+          echo "html_sha=$(sha256sum index.html | cut -d' ' -f1)" >> "$GITHUB_OUTPUT"
+  browser:
+    needs: build
+    strategy:
+      fail-fast: false
+      matrix:
+        test: [labor-sculpture,3d-wardrobe,organic-motion,3d-sculpture-browser,bestiary-inspection,adaptive-framing,online-build]
+    runs-on: ubuntu-latest
+    timeout-minutes: 16
+    steps:
+      - uses: actions/checkout@v4
+        with: {ref: "${{ needs.build.outputs.sha }}", fetch-depth: 1}
+      - uses: actions/setup-node@v4
+        with: {node-version: '22'}
+      - run: npm ci
+      - name: Exercise both reviewed work tools against the new hero
+        if: matrix.test == 'labor-sculpture'
+        run: |
+          git fetch --no-tags --depth=1 origin 2546e4374763244099f90a791227672807f3a19a
+          git checkout 2546e4374763244099f90a791227672807f3a19a -- src/labor-catalog.js src/labor-sculpture.js tests/labor-sculpture.cjs
+      - run: npx playwright install --with-deps chromium
+      - run: |
+          echo '${{ needs.build.outputs.html_sha }}  index.html' | sha256sum -c -
+          export CHROMIUM_PATH="$(node -p "require('playwright').chromium.executablePath()")"
+          NODE_OPTIONS=--max-old-space-size=4096 node tests/${{ matrix.test }}.cjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: lantern-crest-${{ matrix.test }}
+          path: test-results/
+          if-no-files-found: ignore
+  ready:
+    needs: [build,browser]
+    runs-on: ubuntu-latest
+    steps:
+      - run: echo "Exact original Lantern Crest hero candidate ${{ needs.build.outputs.sha }}"
+
