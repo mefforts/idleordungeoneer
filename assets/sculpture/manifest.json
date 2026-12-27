@@ -80,13 +80,13 @@
     "sharedImageCount": 4
   },
   "landmarks": {
-    "sourceSha256": "bc444def8d11bf3fadbe25dc3842102a837ba4eb6737c50663348051d4d1d0e8",
-    "sha256": "b43a94b5ea6cd3eaf8b3fb35443a27041129fd90f82ffb795d35aa356c7ab46e",
-    "bytes": 2220026,
-    "glbBytes": 9670952,
-    "images": 18,
+    "sourceSha256": "ea6e04e2638993a9158a43f23fb4dce53f9522d476d57b0d002d292c2b3d2a22",
+    "sha256": "e1d9c088d3b9ecf7d1b15dbb8a2c13b4abaae2b6cf8a9bc58a85f0b0f0eaa030",
+    "bytes": 2038285,
+    "glbBytes": 8309372,
+    "images": 15,
     "clips": [],
-    "triangles": 139234,
+    "triangles": 134715,
     "precision": {
       "fixedGrid": {
         "POSITION": 16384,
@@ -94,17 +94,25 @@
         "TANGENT": 2048,
         "TEXCOORD": 8192
       },
-      "scalarCount": 1546740,
+      "scalarCount": 1273852,
       "maxError": {
         "POSITION": 3.0517578125e-05,
         "NORMAL": 0.000244140625,
         "TANGENT": 0.0,
-        "TEXCOORD": 6.103515625e-05
+        "TEXCOORD": 0.0
       }
     },
-    "restoredSha256": "e1abdd3b5726435ab85cbb9f07382a178b5f9ba199dfde328bee90318b4170c7",
+    "moduleRefinement": {
+      "priorRuntimeSha256": "e1abdd3b5726435ab85cbb9f07382a178b5f9ba199dfde328bee90318b4170c7",
+      "nativeExportSha256": "8713546eb14d51d972999e75c290e1d424d03f017f263ebf00e642836782a2a0",
+      "modules": [
+        "brazier",
+        "mausoleum"
+      ]
+    },
+    "restoredSha256": "d36a7d8c6a7e9f53183140062fb36390dc6a068c611137501d7fb44fa529bcc4",
     "streamPacking": "BGL3",
-    "sharedImageCount": 8
+    "sharedImageCount": 4
   },
   "forest": {
     "sourceSha256": "a3d95855468f3c78a8bc17d73b4f7b0b84d26c07351095ec8b732d835b764402",

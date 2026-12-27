@@ -15,6 +15,7 @@ def export_gallery(roots,out):
    bpy.context.view_layer.update();deps=bpy.context.evaluated_depsgraph_get()
    for src in original:
     if src.type!='MESH':continue
+    if lod=='far' and src.get('requiem_detail'):continue
     ev=src.evaluated_get(deps)
     me=bpy.data.meshes.new_from_object(ev,preserve_all_data_layers=True,depsgraph=deps);me.transform(src.matrix_local)
     # All parts receive neutral pigment when they do not already carry
@@ -33,7 +34,9 @@ def export_gallery(roots,out):
    limit=limits.get(key,{'crypt_cover_0':350,'crypt_cover_1':420,'crypt_cover_2':240,'crypt_cover_3':550,'crypt_cover_4':220,'crypt_cover_5':650}.get(key,500))
    target=limit if lod=='near' else max(90,int(limit*.34))
    ratio=min(1 if lod=='near' else .43,target/max(1,n))
-   if ratio<.99:
+   if root.get('requiem'):
+    ratio=min(1,(target-16)/max(1,n))
+   if ratio<.99 or (root.get('requiem') and n>target):
     m=ob.modifiers.new('Preserve carved silhouette','DECIMATE');m.ratio=ratio
     bpy.ops.object.modifier_apply(modifier=m.name)
    ob.data.validate(verbose=False,clean_customdata=False);ob.data.update();ob.data.calc_loop_triangles();print(key,lod,len(ob.data.loop_triangles),flush=True);render_roots.append(ob)
