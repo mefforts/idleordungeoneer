@@ -1,0 +1,49 @@
+name: Scarlet Vow native master verification
+on:
+  push:
+    branches: [studio-grove-scarlet-vow-authoring]
+    paths: ['.github/workflows/vow-check.yml']
+permissions:
+  contents: write
+jobs:
+  master:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    env:
+      BASE: 6dc80479f1bcdefe1db7a3025dc610b7bb68d660
+      REVIEWED_TREE: 4a6feec185d9e5de4208321238f0af39b7c318ac
+      MASTER: art/overgrowth/native/Overgrowth-Landmarks.blend
+      DELTA: art/overgrowth/review-vow/lantern
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 2
+      - name: Restore the checked Blender master
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD^)" = "$BASE"
+          test "$(git hash-object "$MASTER")" = "$(git rev-parse "$BASE:$MASTER")"
+          echo "e79b129309db83093bd7384de2e9aa72eca258e61b9eae834cf571775bb37a05  $MASTER" | sha256sum -c -
+          cat "$DELTA.0" "$DELTA.1" >"$RUNNER_TEMP/lantern.zst"
+          echo "9d6e23cdcb1820fee0755dd6bcd7d639125b750e2c7de0cc8eaf989efe5e17d9  $RUNNER_TEMP/lantern.zst" | sha256sum -c -
+          zstd -d --long=26 --patch-from="$MASTER" -c "$RUNNER_TEMP/lantern.zst" >"$RUNNER_TEMP/checked.blend"
+          echo "e774614cb2eacb33bef52ffa7c7fb25ca58c84f7e4ec3f50502dfb8847cabc1a  $RUNNER_TEMP/checked.blend" | sha256sum -c -
+          mv "$RUNNER_TEMP/checked.blend" "$MASTER"
+      - name: Verify the native gate and its light at both distances
+        run: node tests/scarlet-vow.cjs
+      - name: Publish only the eight reviewed paths to the isolated art branch
+        shell: bash
+        run: |
+          set -euo pipefail
+          git rm -- "$DELTA.0" "$DELTA.1" .github/workflows/vow-check.yml
+          git add -- "$MASTER"
+          git diff --cached --check "$BASE"
+          git diff --cached --stat "$BASE"
+          test "$(git diff --cached --name-only "$BASE" | wc -l)" -eq 8
+          test "$(git write-tree)" = "$REVIEWED_TREE"
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          commit=$(git commit-tree "$REVIEWED_TREE" -p "$BASE" -m 'Scarlet Vow | Carve a limestone lantern gate and two wind-torn pennants for the Grove')
+          git push origin "$commit:refs/heads/studio-grove-scarlet-vow"
+          echo "Art commit $commit" >> "$GITHUB_STEP_SUMMARY"
