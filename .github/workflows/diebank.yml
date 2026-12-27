@@ -1,0 +1,59 @@
+name: Blackglass review the five foundry moulds
+on:
+  push:
+    branches: [review-diebank]
+    paths: ['.github/workflows/diebank.yml']
+permissions:
+  contents: write
+jobs:
+  compare:
+    strategy:
+      fail-fast: false
+      matrix:
+        view: [relief]
+    runs-on: ubuntu-latest
+    timeout-minutes: 26
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: {node-version: '22'}
+      - run: npm ci
+      - run: npx playwright install --with-deps chromium
+      - name: Render controlled gameplay on localhost
+        run: |
+          export CHROMIUM_PATH="$(node -p "require('playwright').chromium.executablePath()")"
+          view="${{ matrix.view }}"
+          mkdir -p test-results
+          npm run build
+          node tests/field-portrait-light.cjs
+          node tests/casting-line.cjs --all
+      - name: Keep only the expected JPEGs from the synthetic scenes
+        if: always()
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          python - <<'PY'
+          import subprocess,pathlib,shutil
+          view="${{ matrix.view }}"
+          allowed={"relief":["casting-line/390-walk-0-before.jpg","casting-line/390-walk-0-after.jpg","casting-line/390-walk-22-before.jpg","casting-line/390-walk-22-after.jpg","casting-line/390-walk-47-before.jpg","casting-line/390-walk-47-after.jpg","casting-line/390-walk-84-before.jpg","casting-line/390-walk-84-after.jpg","casting-line/390-single-before.jpg","casting-line/390-single-after.jpg","casting-line/390-crowd-before.jpg","casting-line/390-crowd-after.jpg","casting-line/390-ground-before.jpg","casting-line/390-ground-after.jpg","casting-line/390-beam-before.jpg","casting-line/390-beam-after.jpg","casting-line/390-coolingIslands-before.jpg","casting-line/390-coolingIslands-after.jpg","casting-line/390-moltenDroplets-before.jpg","casting-line/390-moltenDroplets-after.jpg","casting-line/390-furnaceVents-before.jpg","casting-line/390-furnaceVents-after.jpg","casting-line/320-single-after.jpg","casting-line/320-crowd-after.jpg","casting-line/320-ground-after.jpg","casting-line/320-beam-after.jpg","casting-line/320-coolingIslands-after.jpg","casting-line/320-moltenDroplets-after.jpg","casting-line/320-furnaceVents-after.jpg","casting-line/430-single-after.jpg","casting-line/430-crowd-after.jpg","casting-line/430-ground-after.jpg","casting-line/430-beam-after.jpg","casting-line/430-coolingIslands-after.jpg","casting-line/430-moltenDroplets-after.jpg","casting-line/430-furnaceVents-after.jpg"]}
+          dest=pathlib.Path("art/review-mobile/diebank")/view
+          dest.mkdir(parents=True,exist_ok=True)
+          found=[]
+          for name in allowed[view]:
+              path=pathlib.Path("test-results")/name
+              if not path.is_file():continue
+              assert not path.is_symlink() and path.suffix==".jpg"
+              raw=path.read_bytes()
+              assert raw.startswith(bytes.fromhex("ffd8ff")) and raw.endswith(bytes.fromhex("ffd9")) and 5000<len(raw)<1400000
+              shot=dest/path.name
+              assert not shot.exists()
+              shot.write_bytes(raw)
+              found.append(str(shot))
+          assert found
+          subprocess.run(["git","add","--",*found],check=True)
+          names=subprocess.check_output(["git","diff","--cached","--name-only"]).decode().splitlines()
+          assert sorted(found)==sorted(names)
+          PY
+          git diff --cached --stat
+          git commit -m "Review diebank ${{ matrix.view }} at phone scale"
+          git push origin "HEAD:refs/heads/diebank-views-${{ github.run_number }}-${{ matrix.view }}"
