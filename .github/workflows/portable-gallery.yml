@@ -1,0 +1,37 @@
+name: Blackglass portable armor gallery
+on:
+  push:
+    branches: [review-portable-gallery]
+    paths: ['.github/workflows/portable-gallery.yml']
+permissions:
+  contents: write
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: '3.12'}
+      - run: python -m pip install zstandard==0.25.0
+      - name: Verify the old and new gallery, retaining every other game asset
+        run: |
+          set -eu
+          git fetch --quiet --depth=1 --no-tags origin 046974f982099d584a84f777dbb53fd0ecb3ad67
+          git checkout --detach 046974f982099d584a84f777dbb53fd0ecb3ad67
+          git checkout "$GITHUB_SHA" -- scripts/portable-gallery.py
+          original=art/armory/native/Oathbound-Armory.blend
+          echo "7c4518da17316e3e0bbc0a89f14e9d2d32a2028fc926ab374378e30f95bf8a42  $original" | sha256sum -c -
+          python scripts/portable-gallery.py "$original" corrected.blend
+          echo "d0b4972af92aa8e715112abb6b0d521068320322b3d62c3f6d1d6143b67ec9fc  corrected.blend" | sha256sum -c -
+          mv corrected.blend "$original"
+          git add "$original"
+          git diff --cached --check
+          git diff --cached --stat
+          test "$(git diff --cached --name-only | paste -sd, -)" = "$original,scripts/portable-gallery.py"
+          echo "2147f81e6558e6ce897ee9adb5f498d6cad1cba1a63e5f865799562ef1ec7f19  downloads/Idle_or_Dungeoneer_Latest.zip" | sha256sum -c -
+          unzip -p downloads/Idle_or_Dungeoneer_Latest.zip Idle_or_Dungeoneer/index.html | cmp - index.html
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -m "Keep the packed armor gallery portable across Blender workstations"
+          git push origin "HEAD:refs/heads/portable-gallery-release-candidate-${{ github.run_number }}"
