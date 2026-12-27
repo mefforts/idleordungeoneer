@@ -153,13 +153,13 @@
     "sharedImageCount": 8
   },
   "grove": {
-    "sourceSha256": "bdb8d962faf7537b0a857c1aa13ae2474af24423c9212d4e3da110d28d809b17",
-    "sha256": "a74378c034a78dfbdb36694967219434723b8463bea0b9b0618c4682c0945370",
-    "bytes": 3411796,
-    "glbBytes": 9717104,
+    "sourceSha256": "63e450230d3d2f549302f4b6c35dffa054d4ad3d8fa3036c099365f3d10a6a25",
+    "sha256": "9ce6080e3d761fe21637663207ea0164e0bdd5ea38b0d30076c46f03273f1137",
+    "bytes": 3360663,
+    "glbBytes": 9687036,
     "images": 10,
     "clips": [],
-    "triangles": 202372,
+    "triangles": 202040,
     "precision": {
       "fixedGrid": {
         "POSITION": 16384,
@@ -167,7 +167,7 @@
         "TANGENT": 2048,
         "TEXCOORD": 8192
       },
-      "scalarCount": 1392712,
+      "scalarCount": 1386704,
       "maxError": {
         "POSITION": 3.0517578125e-05,
         "NORMAL": 0.000244140625,
@@ -175,7 +175,7 @@
         "TEXCOORD": 6.103515625e-05
       }
     },
-    "restoredSha256": "6b0a726d4ae108a7fe42253b9d7565decd6a22ef9ae74c8057eb5083521f86a3",
+    "restoredSha256": "5955cc711c9c3584b6784b68c0efd2e5950447986ed0afb7b00c17f28668b52e",
     "streamPacking": "BGL3",
     "sharedImageCount": 10
   },
@@ -223,13 +223,13 @@
     "sharedImageCount": 10
   },
   "understory": {
-    "sourceSha256": "4142c47aa6106d5ff9a0dc316532950b3b1cc27bab09769112960f63612336fc",
-    "sha256": "05ee572a0bae9158aa69f3b52648dd9ad690b50c5fae5275529409b90b1d8287",
-    "bytes": 411960,
-    "glbBytes": 506096,
+    "sourceSha256": "84cdee723b831278160a1a2dc8b4f5b023505fe0ab0f94e8d8f19c49803ac0ed",
+    "sha256": "98f5530f5ac69e315260f54844113847673631de6ab7da74eb910814cdf78200",
+    "bytes": 410451,
+    "glbBytes": 508576,
     "images": 10,
     "clips": [],
-    "triangles": 3882,
+    "triangles": 3852,
     "precision": {
       "fixedGrid": {
         "POSITION": 16384,
@@ -237,7 +237,7 @@
         "TANGENT": 2048,
         "TEXCOORD": 8192
       },
-      "scalarCount": 24856,
+      "scalarCount": 24568,
       "maxError": {
         "POSITION": 3.0517578125e-05,
         "NORMAL": 0.000244140625,
@@ -245,7 +245,7 @@
         "TEXCOORD": 6.103515625e-05
       }
     },
-    "restoredSha256": "6daaa08d30528dd8ba17e4d908189e7c5321779a3da74484f2549c474981c630",
+    "restoredSha256": "de770dc5afcdf03191a5c6ab768a167e594fac66109d656490ba1b633631afe5",
     "streamPacking": "BGL2"
   },
   "heroCombat": {

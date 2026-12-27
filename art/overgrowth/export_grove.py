@@ -25,6 +25,10 @@ else:
 budget={'ancient_oak':32000,'twisted_oak':30000,'weathered_shrine':11000,'standing_stone':7500,'moss_boulder':8000,'hollow_stump':9000,'fallen_log':10000,'rooted_menhir':9000,'woodland_ferns':8500,'toadstool_colony':10000,'root_tangle':7500,'moss_plinth':9000}
 for root,parts in modules:
     name=root['landmark'];canopy=[p for p in parts if 'densely sculpted leaf canopy' in p.name];other=[p for p in parts if p not in canopy]
+    if name=='woodland_ferns' and root.get('moon_bracken'):
+        from bracken_lod import prepare_bracken
+        prepare_bracken(root,parts)
+        continue
     for label,meshparts in [('contours',other),('canopy',canopy)]:
         if not meshparts:continue
         # Allocate a share of the existing gate budget to its chased
