@@ -1,0 +1,113 @@
+name: Grove floor material seams, motion and mobile review
+on:
+  push:
+    branches: [studio-grove-floor-materials]
+    paths: ['.github/workflows/grove-floor-materials.yml']
+permissions:
+  contents: write
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 35
+    outputs:
+      sha: ${{ steps.publish.outputs.sha }}
+      html_sha: ${{ steps.publish.outputs.html_sha }}
+    steps:
+      - uses: actions/checkout@v4
+        with: {fetch-depth: 1}
+      - uses: actions/setup-node@v4
+        with: {node-version: '22'}
+      - name: Install game and media dependencies
+        run: |
+          npm ci
+          npx playwright install --with-deps chromium
+          sudo apt-get -o Acquire::Retries=2 install -y ffmpeg imagemagick
+      - name: Verify material authoring and actual tile budgets
+        run: |
+          git fetch --depth=1 --no-tags origin d471718b0afa41e978a14f41dbeffc460fe17bdb
+          git checkout --detach d471718b0afa41e978a14f41dbeffc460fe17bdb
+          cp index.html /tmp/before.html
+          git checkout "$GITHUB_SHA" -- art/overgrowth/{pack_lantern_floor.cjs,reference/lantern-floor-source.png} tests/lantern-floor.cjs 'assets/sculpture/grove-*.jpg'
+          node art/overgrowth/pack_lantern_floor.cjs /tmp/rebuilt
+          test "$(find /tmp/rebuilt -name 'grove-*.jpg' | wc -l)" -eq 8
+          for candidate in assets/sculpture/grove-*.jpg ; do
+            test "$(identify -format '%wx%h' "$candidate")" = 640x640
+            test "$(identify -format '%wx%h' "/tmp/rebuilt/$(basename "$candidate")")" = 640x640
+          done
+          test "$(stat -c%s assets/sculpture/grove-*.jpg | awk '{s+=$1} END{print s}')" -eq 833095
+          npm run build
+          NODE_OPTIONS=--max-old-space-size=4096 node tests/3d-sculpture.cjs
+          node tests/environment-composition.cjs
+          node tests/ground-site-frames.cjs
+          node tests/3d-render-budget.cjs
+      - name: Record mobile encounters and verify encoded seam continuity
+        run: |
+          export CHROMIUM_PATH="$(node -p "require('playwright').chromium.executablePath()")"
+          FLOOR_ART_VARIANT=before FLOOR_ART_HTML=/tmp/before.html node tests/lantern-floor.cjs
+          FLOOR_ART_FILM=1 FLOOR_ART_VARIANT=after node tests/lantern-floor.cjs
+          review=art/review-mobile/grove-materials
+          mkdir -p "$review"
+          cp test-results/grove-materials/{before,after}-{entry,gate,paving}.jpg test-results/grove-materials/{before,after}-materials.json "$review/"
+          ffmpeg -loglevel error -framerate 12 -i test-results/grove-materials/after-frames/%03d.jpg -frames:v 36 -an -c:v libx264 -crf 16 -pix_fmt yuv420p -movflags +faststart "$review/after-gate.mp4"
+          test "$(ffprobe -v error -select_streams v:0 -show_entries stream=nb_frames -of csv=p=0 "$review/after-gate.mp4")" -eq 36
+          node - <<'JS'
+          const assert=require('node:assert/strict'),before=require('./art/review-mobile/grove-materials/before-materials.json'),after=require('./art/review-mobile/grove-materials/after-materials.json');
+          assert.equal(after.motion.length,36);
+          assert.equal(after.views.length,3);
+          for(let i=0;i<3;i++){
+            const a=before.views[i],b=after.views[i];
+            assert.deepEqual(a.world,b.world);
+            assert.equal(a.band,b.band);
+            assert.equal(a.actors,b.actors);
+          }
+          assert.deepEqual(after.views[0].world,[0,0]);
+          assert.equal(after.views[0].floor,1);
+          const texture=(m,id)=>m.textures.find(q=>q.key===id);
+          for(const id of ['moss','autumn','stone','moss-normal','autumn-normal']){
+            assert(texture(after,id).gradient<texture(before,id).gradient,id);
+          }
+          JS
+      - name: Stage only the reviewed floor and source
+        id: publish
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add art/overgrowth/{pack_lantern_floor.cjs,reference/lantern-floor-source.png} tests/lantern-floor.cjs assets/sculpture/grove-*.jpg art/review-mobile/grove-materials index.html online.html
+          git diff --cached --check
+          git diff --cached --stat
+          test "$(git diff --cached --name-only | wc -l)" -eq 22
+          git commit -m "Grove | Paint winding quartz earth, jade moss, cold slate and copper leaf fall on all three combat grounds"
+          sha=$(git rev-parse HEAD)
+          git push origin "$sha:refs/heads/studio-grove-floor-materials-review-${{ github.run_number }}"
+          echo "sha=$sha" >> "$GITHUB_OUTPUT"
+          echo "html_sha=$(sha256sum index.html | cut -d' ' -f1)" >> "$GITHUB_OUTPUT"
+  browser:
+    needs: build
+    strategy:
+      fail-fast: false
+      matrix:
+        test: [3d-terrain,terrain-patina,online-build]
+    runs-on: ubuntu-latest
+    timeout-minutes: 16
+    steps:
+      - uses: actions/checkout@v4
+        with: {ref: "${{ needs.build.outputs.sha }}"}
+      - uses: actions/setup-node@v4
+        with: {node-version: '22'}
+      - run: npm ci
+      - run: npx playwright install --with-deps chromium
+      - run: |
+          echo '${{ needs.build.outputs.html_sha }}  index.html' | sha256sum -c -
+          export CHROMIUM_PATH="$(node -p "require('playwright').chromium.executablePath()")"
+          NODE_OPTIONS=--max-old-space-size=4096 node tests/${{ matrix.test }}.cjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: grove-floor-materials-${{ matrix.test }}
+          path: test-results/
+          if-no-files-found: ignore
+  ready:
+    needs: [build,browser]
+    runs-on: ubuntu-latest
+    steps:
+      - run: echo "Exact original Overgrowth floor review candidate ${{ needs.build.outputs.sha }}"
