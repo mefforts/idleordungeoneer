@@ -1,0 +1,117 @@
+name: Ash Branch sword posture and work transition review
+on:
+  push:
+    branches: [studio-thrall-ash-branch]
+    paths: ['.github/workflows/ash-branch.yml']
+permissions:
+  contents: write
+env:
+  REVIEW_HERO: 108877124d050958d1273cb96f488b060ee48ed1
+jobs:
+  studio:
+    runs-on: ubuntu-latest
+    timeout-minutes: 24
+    outputs:
+      sha: ${{ steps.publish.outputs.sha }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: '3.13'}
+      - run: python -m pip install bpy==5.1.2 numpy
+      - name: Bake on the approved fitted native hero and check the standalone attachment
+        run: |
+          git fetch --depth=1 --no-tags origin "$REVIEW_HERO"
+          git show "$REVIEW_HERO:art/armory/native/Oathbound-Armory.blend" >/tmp/dressed.blend
+          cat >/tmp/pose.py <<'PY'
+          import bpy,runpy,sys
+          bpy.ops.wm.open_mainfile(filepath='/tmp/dressed.blend')
+          runpy.run_path('art/armory/watch/sword_'+sys.argv[1]+'.py',run_name='__main__')
+          PY
+          python /tmp/pose.py bake -- /tmp/watch
+          HERO_RES=760 HERO_SAMPLES=12 python /tmp/pose.py review -- /tmp/watch
+          python - <<'PY'
+          from pathlib import Path
+          import bpy,json,base64,hashlib,struct
+          src=Path('/tmp/watch')
+          audit=json.loads((src/'audit.json').read_text())
+          assert audit['frames']==65 and audit['bones']==213 and audit['originalClips']==21
+          assert audit['sourceSha256']==hashlib.sha256(Path('/tmp/dressed.blend').read_bytes()).hexdigest()
+          assert audit['maxWristAngle']<26 and audit['bootDrift']<.00001 and audit['socketDrift']<.00001
+          assert audit['bytes']<50000 and .07<audit['tipExcursion']<.24
+          assert len(list(src.glob('*.jpg')))==9
+          with bpy.data.libraries.load(str(src/'Ash-Branch.blend')) as (a,b):
+              assert len(a.actions)==1 and len(a.objects)==0
+          def data(file):return json.loads(file.read_text().split('const D3_SWORD_WATCH=')[1].split(';')[0])
+          original=data(Path('src/sword-watch.js'))
+          baked=data(src/'sword-watch.js')
+          assert original['bones']==baked['bones']
+          def words(blob):return [x[0] for x in struct.iter_unpack('<h',base64.b64decode(blob['curves']))]
+          a=words(original);b=words(baked)
+          assert len(a)==len(b) and max(abs(u-v) for u,v in zip(a,b))<=4
+          PY
+      - id: publish
+        name: Preserve the independent attachment and original Blender action
+        run: |
+          git fetch --depth=1 --no-tags origin 2546e4374763244099f90a791227672807f3a19a
+          git checkout --detach 2546e4374763244099f90a791227672807f3a19a
+          git checkout "$GITHUB_SHA" -- art/armory/watch src/sword-watch.js tests/sword-watch.cjs
+          mkdir -p art/armory/watch/review
+          cp /tmp/watch/{Ash-Branch.blend,audit.json} art/armory/watch/
+          cp /tmp/watch/*.jpg art/armory/watch/review/
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add art/armory/watch src/sword-watch.js tests/sword-watch.cjs
+          git diff --cached --check
+          git commit -m "Fit the Ash Branch guard to the existing 213-bone adventurer"
+          sha=$(git rev-parse HEAD)
+          git push origin "$sha:refs/heads/studio-thrall-ash-branch-review-${{ github.run_number }}"
+          echo "sha=$sha" >> "$GITHUB_OUTPUT"
+  browser:
+    needs: studio
+    strategy:
+      fail-fast: false
+      matrix:
+        test: [sword-watch,labor-sculpture,organic-motion,3d-sculpture-browser]
+    permissions:
+      contents: read
+    runs-on: ubuntu-latest
+    timeout-minutes: 17
+    steps:
+      - uses: actions/checkout@v4
+        with: {ref: "${{ needs.studio.outputs.sha }}"}
+      - uses: actions/setup-node@v4
+        with: {node-version: '22'}
+      - run: npm ci
+      - run: npx playwright install --with-deps chromium
+      - name: Attach both modules to a disposable copy of the fitted build
+        run: |
+          git fetch --depth=1 --no-tags origin "$REVIEW_HERO"
+          git checkout "$REVIEW_HERO" -- assets/sculpture index.html online.html
+          python3 - <<'PY'
+          from pathlib import Path
+          h=Path('index.html')
+          src=h.read_text()
+          s=src.index('function d3SculptureHero(spec,combat=false)')
+          p=src.index('return root;',s)
+          assert p-src.index('u.face=new Map();',s)<700
+          src=src[:p]+'d3SwordWatch(root);'+src[p:]
+          entry='resize();resetRun();refreshUI();intro();requestAnimationFrame(frame);'
+          assert src.count(entry)==1
+          code='\n'.join((Path('src')/s).read_text() for s in ('labor-catalog.js','labor-sculpture.js','sword-watch.js'))
+          assert 'function d3LaborPose(' not in src and 'function d3SwordWatch(' not in src
+          h.write_text(src.replace(entry,code+'\n'+entry))
+          PY
+          export CHROMIUM_PATH="$(node -p "require('playwright').chromium.executablePath()")"
+          NODE_OPTIONS=--max-old-space-size=4096 node tests/${{ matrix.test }}.cjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: ash-branch-${{ matrix.test }}
+          path: test-results/
+          if-no-files-found: ignore
+  ready:
+    needs: [studio,browser]
+    runs-on: ubuntu-latest
+    steps:
+      - run: echo "Ash Branch review ${{ needs.studio.outputs.sha }}"
+
