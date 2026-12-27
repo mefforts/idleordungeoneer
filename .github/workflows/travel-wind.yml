@@ -1,0 +1,64 @@
+name: Wayfarer wind and sleeve clearance
+on:
+  push:
+    branches: [studio-thrall-scarf-wind]
+    paths: ['.github/workflows/travel-wind.yml']
+permissions:
+  contents: read
+jobs:
+  poses:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: {node-version: '22'}
+      - name: Check idle, stride, pause, action and inspection states
+        run: |
+          npm ci
+          npm run build
+          npx playwright install --with-deps chromium
+          export CHROMIUM_PATH="$(node -p "require('playwright').chromium.executablePath()")"
+          export NODE_OPTIONS=--max-old-space-size=4096
+          node tests/travel-wind.cjs
+      - name: Replay the observed offsets on both full-density cloth panels
+        run: |
+          sudo apt-get -o Acquire::Retries=2 -o Acquire::http::Timeout=25 update -qq
+          sudo apt-get -o Acquire::Retries=2 -o Acquire::http::Timeout=25 install -y blender python3-numpy
+          blender -b art/armory/native/Oathbound-Armory.blend -t 4 --python-exit-code 1 -P art/armory/lantern_wind_fit.py -- test-results/travel-wind
+      - uses: actions/upload-artifact@v4
+        with:
+          name: matched-scarf-poses
+          path: test-results/travel-wind
+          if-no-files-found: error
+          retention-days: 2
+  stage:
+    needs: poses
+    permissions:
+      contents: write
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          name: matched-scarf-poses
+          path: /tmp/scarf/
+      - name: Stage the helper and its exact review frames on a new art ref
+        run: |
+          git fetch --depth=1 --no-tags origin 3c6b502f08599623fa3fdd53780ec853251151de
+          git checkout --detach 3c6b502f08599623fa3fdd53780ec853251151de
+          git checkout "$GITHUB_SHA" -- src/travel-wind.js tests/travel-wind.cjs art/armory/lantern_wind_fit.py
+          mkdir -p art/armory/review-travel-wind
+          cp /tmp/scarf/{*.jpg,audit.json,clearance.json} art/armory/review-travel-wind/
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add src/travel-wind.js tests/travel-wind.cjs art/armory/lantern_wind_fit.py art/armory/review-travel-wind
+          git diff --cached --check
+          git diff --cached --stat
+          git diff --cached --name-only | grep -Ev '^(art/armory/(review-travel-wind/.*|lantern_wind_fit\.py)|tests/travel-wind\.cjs|src/travel-wind\.js)$' > /tmp/extra-paths || :
+          if [ -s /tmp/extra-paths ]; then cat /tmp/extra-paths; exit 1; fi
+          git commit -m "Let the two Wayfarer scarf ends catch the wind at rest and in stride"
+          sha=$(git rev-parse HEAD)
+          git push origin "$sha:refs/heads/studio-thrall-scarf-wind-review-${{ github.run_number }}"
+          echo "$sha"
