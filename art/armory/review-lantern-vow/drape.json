@@ -1,0 +1,231 @@
+{
+  "frames": 954,
+  "samples": 314820,
+  "actions": [
+    {
+      "name": "Armory \u2022 bow advance",
+      "frames": 25,
+      "samples": 8250,
+      "worst": 0.008314530365169048,
+      "p95": 0.0070446571335196495,
+      "knot": 0.0025861694011837244,
+      "touch": {}
+    },
+    {
+      "name": "Armory \u2022 bow draw",
+      "frames": 27,
+      "samples": 8910,
+      "worst": 0.00831456109881401,
+      "p95": 0.006763891316950321,
+      "knot": 0.0025861780159175396,
+      "touch": {}
+    },
+    {
+      "name": "Armory \u2022 bow stance",
+      "frames": 49,
+      "samples": 16170,
+      "worst": 0.008314481005072594,
+      "p95": 0.007044661324471235,
+      "knot": 0.002586202695965767,
+      "touch": {}
+    },
+    {
+      "name": "Armory \u2022 glaive advance",
+      "frames": 25,
+      "samples": 8250,
+      "worst": 0.008314570412039757,
+      "p95": 0.0070447130128741264,
+      "knot": 0.0025861761532723904,
+      "touch": {}
+    },
+    {
+      "name": "Armory \u2022 glaive stance",
+      "frames": 49,
+      "samples": 16170,
+      "worst": 0.008314504288136959,
+      "p95": 0.007044704630970955,
+      "knot": 0.0025862057227641344,
+      "touch": {}
+    },
+    {
+      "name": "Armory \u2022 glaive thrust",
+      "frames": 27,
+      "samples": 8910,
+      "worst": 0.008314499631524086,
+      "p95": 0.006763850804418325,
+      "knot": 0.0025861775502562523,
+      "touch": {}
+    },
+    {
+      "name": "Armory \u2022 greatsword advance",
+      "frames": 25,
+      "samples": 8250,
+      "worst": 0.008314535021781921,
+      "p95": 0.007044729311019182,
+      "knot": 0.0025861761532723904,
+      "touch": {}
+    },
+    {
+      "name": "Armory \u2022 greatsword cleave",
+      "frames": 27,
+      "samples": 8910,
+      "worst": 0.008314589038491249,
+      "p95": 0.007044603582471609,
+      "knot": 0.0025861843023449183,
+      "touch": {}
+    },
+    {
+      "name": "Armory \u2022 greatsword stance",
+      "frames": 49,
+      "samples": 16170,
+      "worst": 0.008314566686749458,
+      "p95": 0.007044707424938679,
+      "knot": 0.0025862057227641344,
+      "touch": {}
+    },
+    {
+      "name": "Armory \u2022 shield advance",
+      "frames": 25,
+      "samples": 8250,
+      "worst": 0.008314543403685093,
+      "p95": 0.007044679019600153,
+      "knot": 0.0025861761532723904,
+      "touch": {}
+    },
+    {
+      "name": "Armory \u2022 shield riposte",
+      "frames": 27,
+      "samples": 8910,
+      "worst": 0.008314535953104496,
+      "p95": 0.006763955112546682,
+      "knot": 0.002586213406175375,
+      "touch": {}
+    },
+    {
+      "name": "Armory \u2022 shield stance",
+      "frames": 49,
+      "samples": 16170,
+      "worst": 0.00831453874707222,
+      "p95": 0.0070447069592773914,
+      "knot": 0.0025862057227641344,
+      "touch": {}
+    },
+    {
+      "name": "Armory \u2022 staff advance",
+      "frames": 25,
+      "samples": 8250,
+      "worst": 0.008314520120620728,
+      "p95": 0.007044665981084108,
+      "knot": 0.0025861761532723904,
+      "touch": {}
+    },
+    {
+      "name": "Armory \u2022 staff cast",
+      "frames": 27,
+      "samples": 8910,
+      "worst": 0.008314547128975391,
+      "p95": 0.00676393136382103,
+      "knot": 0.0025861889589577913,
+      "touch": {}
+    },
+    {
+      "name": "Armory \u2022 staff stance",
+      "frames": 49,
+      "samples": 16170,
+      "worst": 0.008314508013427258,
+      "p95": 0.007044665981084108,
+      "knot": 0.0025862057227641344,
+      "touch": {}
+    },
+    {
+      "name": "Ash Branch \u2022 drawn weapon",
+      "frames": 65,
+      "samples": 21450,
+      "worst": 0.008314487524330616,
+      "p95": 0.006763901561498642,
+      "knot": 0.0018909930950030684,
+      "touch": {}
+    },
+    {
+      "name": "Ash Fall \u2022 crescent slash",
+      "frames": 65,
+      "samples": 21450,
+      "worst": 0.008314535021781921,
+      "p95": 0.007044652476906776,
+      "knot": 0.0031696073710918427,
+      "touch": {}
+    },
+    {
+      "name": "Attack \u2022 crescent slash",
+      "frames": 26,
+      "samples": 8580,
+      "worst": 0.008314699865877628,
+      "p95": 0.007044701837003231,
+      "knot": 0.0025861619506031275,
+      "touch": {}
+    },
+    {
+      "name": "Defeat \u2022 collapse",
+      "frames": 30,
+      "samples": 9900,
+      "worst": 0.008314545266330242,
+      "p95": 0.007044726051390171,
+      "knot": 0.0025861593894660473,
+      "touch": {}
+    },
+    {
+      "name": "Evade \u2022 sidestep",
+      "frames": 23,
+      "samples": 7590,
+      "worst": 0.008314539678394794,
+      "p95": 0.007044692058116198,
+      "knot": 0.0025861524045467377,
+      "touch": {}
+    },
+    {
+      "name": "Guard \u2022 brace",
+      "frames": 37,
+      "samples": 12210,
+      "worst": 0.00831451453268528,
+      "p95": 0.007044647820293903,
+      "knot": 0.0025861680041998625,
+      "touch": {}
+    },
+    {
+      "name": "Idle \u2022 drawn weapon",
+      "frames": 48,
+      "samples": 15840,
+      "worst": 0.008314535021781921,
+      "p95": 0.0070447116158902645,
+      "knot": 0.002586206654086709,
+      "touch": {}
+    },
+    {
+      "name": "Iron Vigil \u2022 forge stroke",
+      "frames": 65,
+      "samples": 21450,
+      "worst": 0.008314521051943302,
+      "p95": 0.006763883866369724,
+      "knot": 0.0028871847316622734,
+      "touch": {}
+    },
+    {
+      "name": "Iron Vigil \u2022 quarry strike",
+      "frames": 65,
+      "samples": 21450,
+      "worst": 0.008314568549394608,
+      "p95": 0.007044620346277952,
+      "knot": 0.0029541971161961555,
+      "touch": {}
+    },
+    {
+      "name": "Run \u2022 forward",
+      "frames": 25,
+      "samples": 8250,
+      "worst": 0.008314533159136772,
+      "p95": 0.007044647354632616,
+      "knot": 0.0025861570611596107,
+      "touch": {}
+    }
+  ]
+}
