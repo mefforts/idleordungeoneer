@@ -411,7 +411,17 @@ function autoBattleGoal(){
  // clear them. Close on the last channel, still striking enemies in reach.
  const channel=game.phaseKills+1===game.phaseTarget&&nearby.find(e=>e.eliteTask?.kind==='conduit'&&e.eliteTask.phase==='channel');
  const finish=channel&&nearby.every(e=>e===channel||e.summoned&&e.summonedBy===channel);
- const target=finish?channel:nearby.map(e=>({e,score:targetScore(e)})).sort((a,b)=>a.score-b.score)[0]?.e;
+ let target=finish?channel:nearby.map(e=>({e,score:targetScore(e)})).sort((a,b)=>a.score-b.score)[0]?.e;
+ // A second survivor can be far behind the endless line of uncredited
+ // escorts. Once the whole wave has spawned, close on their caster if
+ // no other counted foe is in reach. Attacks still use actual distances.
+ const owner=target?.summoned&&target.summonedBy,remaining=game.phaseTarget-game.phaseKills;
+ if(remaining>1&&game.phaseSpawned===game.phaseTarget&&
+    (!game.boss||owner?.interludeEscort===true)&&owner?.eliteTask?.kind==='conduit'&&
+    owner.eliteTask.phase==='channel'&&nearby.includes(owner)){
+  const wave=nearby.filter(e=>!e.summoned);
+  if(wave.length===remaining&&wave.every(e=>e===owner||bodyDistance(e,p.x,p.y)>=reach))target=owner;
+ }
  const loot=(game.groundLoot||[]).filter(d=>d.age>.35).sort((a,b)=>Math.hypot(a.x-p.x,a.y-p.y)-Math.hypot(b.x-p.x,b.y-p.y))[0];
  if(loot&&(!target||Math.hypot(loot.x-p.x,loot.y-p.y)<profile.loot&&bodyDistance(target,p.x,p.y)>reach))return {...loot,range:10,label:'Collect loot',interaction:true};
  if(target){const point=bodyPoint(target,p.x,p.y);return {...point,target,range:Math.max(12,reach*(ranged?.83:.74)+point.r),label:ranged?'Keep range':'Engage'};}
