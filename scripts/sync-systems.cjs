@@ -21,6 +21,23 @@ for(const n of incomingAst.body){const code=incoming.slice(n.start,n.end);if(n.t
 for(const [name,{code}] of overrides){if(functions.has(name)){const old=functions.get(name);patches.push({start:old.start,end:old.end,code});}else helpers.push(code)}
 const artFile=path.join(root,'src/equipment-art.json');
 const icons={...JSON.parse(fs.readFileSync(path.join(root,'src/systems-icons.json'),'utf8')),...(fs.existsSync(artFile)?JSON.parse(fs.readFileSync(artFile,'utf8')):{}),...JSON.parse(fs.readFileSync(path.join(root,'src/zone2-art.json'),'utf8')),...JSON.parse(fs.readFileSync(path.join(root,'src/painted-icons.json'),'utf8')),...JSON.parse(fs.readFileSync(path.join(root,'src/navigation-icons.json'),'utf8')),...JSON.parse(fs.readFileSync(path.join(root,'src/zone-ability-icons.json'),'utf8')),...JSON.parse(fs.readFileSync(path.join(root,'src/restoration-art.json'),'utf8')),...JSON.parse(fs.readFileSync(path.join(root,'src/elite-boon-icons.json'),'utf8')),...JSON.parse(fs.readFileSync(path.join(root,'src/player-icons.json'),'utf8')),...JSON.parse(fs.readFileSync(path.join(root,'src/tier-three-icons.json'),'utf8'))};
+// Use one readable silhouette across the HUD, recipe, equipment and Codex.
+// The world rig keeps its separate full-length, material-specific weapon atlas.
+const armIcon=name=>'data:image/webp;base64,'+fs.readFileSync(path.join(root,'assets/ui/arms/'+name+'.webp')).toString('base64');
+for(const name of ['sword','shield','polearm','greatsword','bow','staff']){
+  const icon=armIcon(name);
+  const roles={sword:'melee',bow:'ranged',staff:'magic'};
+  for(let i=1;i<=3;i++)icons['weapon-art-'+name+'_'+i+'.svg']=icon;
+  icons[(name==='polearm'?'halberd':name)+'.svg']=icons['codex-weapon_'+name+'.svg']=icon;
+  if(roles[name])icons['style-'+roles[name]+'-weapon.svg']=icon;
+}
+// Rendered from the same modular sets as the hero, including the helm.
+for(const style of ['melee','magic','ranged'])for(let tier=1;tier<=3;tier++){
+  const id=style+'_'+tier;
+  const art='data:image/webp;base64,'+fs.readFileSync(path.join(root,'assets/ui/armor/'+id+'.webp')).toString('base64');
+  icons['armor-set-'+id+'.svg']=icons['codex-armor_set_'+id+'.svg']=art;
+  if(tier===1)icons['style-'+style+'-armor.svg']=icons['codex-armor_'+style+'.svg']=art;
+}
 const skillingBackground=name=>'data:image/webp;base64,'+fs.readFileSync(path.join(root,'assets/skilling/'+name+'.webp')).toString('base64');
 const campSheets=['outdoor','workshops','iron-vigil','workpiece'].map(skillingBackground);
 icons['zone2-gathering.svg']=skillingBackground('advanced');
@@ -53,7 +70,7 @@ const firstScript=html.indexOf('<script>');let markup=html.slice(0,firstScript);
 for(const [key,uri]of Object.entries(icons))if(originalIcons[key]&&uri!==originalIcons[key])markup=markup.replaceAll('src="'+originalIcons[key]+'"','src="'+uri+'"');
 html=markup+html.slice(firstScript);
 html=html.replace(/\/\* BEGIN LIVING SKILLS CSS \*\/[\s\S]*?\/\* END LIVING SKILLS CSS \*\/\n?/,'');
-const styles=['systems','arena','equipment','runestones','zone-progression','presentation','zone-shop','mobile','workshop','delve-travel','rare-elites','preparation','workshop-update','workshop-paths','weapon-forms','auto-battle','away-supplies','delve-vows','lantern-entry','labor-controls','field-hud','fitting-room','lantern-parry','field-controls'].map(name=>{
+const styles=['systems','arena','equipment','runestones','zone-progression','presentation','zone-shop','mobile','workshop','delve-travel','rare-elites','preparation','workshop-update','workshop-paths','weapon-forms','auto-battle','away-supplies','delve-vows','lantern-entry','labor-controls','field-hud','fitting-room','lantern-parry','field-controls','chapters'].map(name=>{
   const filename=path.join(root,'src/'+name+'.css');
   return fs.readFileSync(filename,'utf8').replace(/url\((["']?)(\.\.\/assets\/[^)"']+)\1\)/g,(_,quote,asset)=>{
     const assetPath=path.resolve(path.dirname(filename),asset),mime=path.extname(assetPath)==='.svg'?'image/svg+xml':'image/webp';
@@ -64,7 +81,7 @@ const styles=['systems','arena','equipment','runestones','zone-progression','pre
 const gameStyle=html.match(/<style(?: id="gameStyles")?>([\s\S]*?)<\/style>/);
 if(!gameStyle)throw Error('Game stylesheet missing');
 html=html.replace(gameStyle[0],'');
-const gameCss=gameStyle[1].trimEnd()+'\n/* BEGIN LIVING SKILLS CSS */\n@layer presentation;\n'+styles+'\n/* END LIVING SKILLS CSS */\n';
+const gameCss=gameStyle[1].trimEnd()+'\n/* BEGIN LIVING SKILLS CSS */\n@layer chapters, presentation;\n'+styles+'\n/* END LIVING SKILLS CSS */\n';
 html=html.replace(/<html([^>]*)>/,(_,attrs)=>'<html'+attrs.replace(/ class="game-loading"/g,'')+' class="game-loading">');
 html=html.replace(/<head>\s*/,'<head>\n<style id="loadingStyles">'+fs.readFileSync(path.join(root,'src/loading.css'),'utf8')+'</style>\n').replace(/\s*<\/head>/,'\n</head>');
 const loading=fs.readFileSync(path.join(root,'src/loading.html'),'utf8')+'\n<script id="loadingRuntime">'+fs.readFileSync(path.join(root,'src/loading-runtime.js'),'utf8')+'</script>';

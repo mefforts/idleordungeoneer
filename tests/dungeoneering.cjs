@@ -55,9 +55,9 @@ function instrumentation(){
   const runtime=await createRuntime(),{browser,baseURL,resultsDir}=runtime,errors=[],passed=[];
   const html=fs.readFileSync(path.resolve(__dirname,'../index.html'),'utf8').replace('resize();resetRun();refreshUI();intro();requestAnimationFrame(frame);','('+instrumentation.toString()+')();\nresize();resetRun();refreshUI();intro();requestAnimationFrame(frame);');
   async function page(patch={},options={viewport:{width:1440,height:1000}}){
-    const p=await browser.newPage(options);p.on('pageerror',e=>errors.push(e.message));await p.route(baseURL+'/**',route=>route.fulfill({contentType:'text/html; charset=utf-8',body:html}));
+    const p=await browser.newPage(options);p.on('pageerror',e=>errors.push(e.message));runtime.serveHTML(html);
     if(Object.keys(patch).length)await p.addInitScript(patch=>{if(!sessionStorage.getItem('dungeon-fixture')){localStorage.setItem('deepwell-prototype-v1',JSON.stringify({...patch,savedAt:Date.now()}));sessionStorage.setItem('dungeon-fixture','1');}},patch);
-    await p.goto(baseURL);return p;
+    await p.goto(baseURL,{timeout:120000});return p;
   }
   try{
     const p=await page({essence:1234,mastery:{0:{points:7,earned:7,onslaught:0,fortune:0,adaptation:0,intensity:0}},onboardingDone:true,tutorialSeen:true});

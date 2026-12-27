@@ -1,0 +1,281 @@
+/* Illustration bands run full bleed. A single atlas puts the focal point
+   beside each title and keeps the left margin clear on shorter phones. */
+@layer chapters{
+ #gameDrawer{
+  --paper:#f5ebd7;--ink:#091421;--iris:#8fdad0;--gold:#f3c680;--muted:#bac5d0;
+  --line:#c6b1873b;--button:#172939;--edge:#506276;--wash:#2b5362;
+  --cover:url('../assets/ui/lantern-chapters.webp');--panel:100%;
+  --polish:linear-gradient(176deg,#e1f3ff0c,transparent 47%);
+  color:var(--paper)!important;
+  background:radial-gradient(ellipse at top right,#1f3546,transparent 54%),linear-gradient(155deg,#101e2e,#0d1826 65%,#111f2e)!important;
+  border:0!important;border-left:1px solid #d4b57482!important;
+  box-shadow:-12px 0 44px #030712bd!important;
+  scrollbar-color:#695e50 #091524;scrollbar-width:thin;
+ }
+ #gameDrawer[data-chapter="gear"]{--panel:0%;--wash:#5d3440}
+ #gameDrawer[data-chapter="skills"]{--panel:33.3333%;--wash:#663827}
+ #gameDrawer[data-chapter="shop"]{--panel:66.6667%;--wash:#234d46}
+ #gameDrawer .drawer-heading{
+  position:relative;isolation:isolate;overflow:hidden;
+  min-height:clamp(76px,21vw,101px)!important;box-sizing:border-box;
+  padding:10px 12px 9px 21px!important;background:var(--ink)!important;
+  border:0!important;border-image:none!important;border-bottom:1px solid #cda96f!important;
+  box-shadow:0 4px 16px #02081144!important;
+ }
+ #gameDrawer .drawer-heading:before,#gameDrawer .drawer-heading:after{
+  pointer-events:none;position:absolute;content:"";inset:0;z-index:-1
+ }
+ #gameDrawer .drawer-heading:before{
+  top:50%;bottom:auto;transform:translateY(-50%);
+  height:100%;background:var(--cover) 50% var(--panel)/100% 405% no-repeat
+ }
+ #gameDrawer .drawer-heading:after{
+  background:linear-gradient(90deg,#061120d9,#061120af 29%,transparent 65%,#06112008 80%,#09122055),linear-gradient(0deg,#06121d52,transparent 32%)
+ }
+ #gameDrawer .drawer-heading h2{color:#fff1d3!important;font:600 clamp(24px,6.6vw,30px)/1.12 Georgia,serif!important;text-shadow:0 1px 3px #050b14,0 0 10px #030912}
+ #gameDrawer .drawer-heading h2:after{
+  display:block;content:"";width:clamp(64px,24vw,109px);height:6px;margin-top:7px;
+  background:radial-gradient(closest-side,#fff2c5,#d7a660 80%,transparent) 0 50%/6px 6px no-repeat,
+   linear-gradient(90deg,#eac48a,transparent) 100% 50%/calc(100% - 5px) 1px no-repeat
+ }
+ #gameDrawer button:not(:where(.link-button,[class*="swatch"],[data-source],.codex-link,.icon-action,.work-open,.recipe-assist button,.track-goal,.cost-chip,.track-recipe)){
+  color:var(--paper)!important;border:1px solid var(--edge)!important;
+  background:var(--polish),var(--button)!important;border-radius:5px!important;
+  border-image:none!important;box-shadow:0 2px 4px #02061036,inset 0 1px #ffffff08!important;
+  text-shadow:0 1px 1px #03101c99;
+ }
+ #gameDrawer #drawerClose{
+  flex:0 0 44px;min-height:44px;min-width:44px;padding:0;
+  border:1px solid #e0c18e99!important;border-radius:50%!important;
+  color:#ffedc9!important;background:#091320c9!important;
+  box-shadow:inset 0 0 0 2px #0c1829ad,inset 0 0 0 3px #f7ddab33!important
+ }
+ #gameDrawer button:is(.active,.is-on,[aria-pressed="true"],[aria-selected="true"],.equipped,.selected){
+  color:#ffe4b1!important;background:linear-gradient(0deg,#ffca6511,transparent),var(--wash)!important;
+  border-color:#edc078!important;box-shadow:inset 0 -2px #ffc776,0 2px 8px #03091550!important
+ }
+ #gameDrawer button:disabled:not(.work-open){
+  --button:#11202f;--edge:#354657;
+  opacity:1!important;color:#9aadc0!important;box-shadow:none!important
+ }
+ #gameDrawer :is(.discipline-hero,.discipline-idle-toolbar,.station-upgrade-card>header,.combat-style-card>header,.style-crafting-note,.systems-subhead,.readiness-title,.hud-settings>h3,.panel-section>h2,.idle-title){
+  border-image:none!important;border:none!important;background:none!important;box-shadow:none!important
+ }
+ #gameDrawer :is(.discipline-heading h3,.compact-section-title h3,.sidebar-heading,.setting-row strong,.delve-travel-heading h3,.shop-heading h3,h3){
+  color:#fce1b0!important
+ }
+ #gameDrawer :is(.workshop-tabs,.workflow-tabs,.recipe-filter,.loadout-tabs,.delve-zone-tabs,.style-switch,.dungeon-shop-tabs){
+  padding:0!important;gap:3px!important;background:none!important;border:0!important;border-bottom:1px solid #9eb8ca42!important;
+  border-radius:0!important;box-shadow:none!important
+ }
+ #gameDrawer :is(.workshop-tabs,.workflow-tabs,.loadout-tabs,.delve-zone-tabs,.style-switch,.dungeon-shop-tabs) button{
+  border:none!important;border-radius:2px 2px 0 0!important;background:transparent!important;box-shadow:none!important;
+  color:var(--muted)!important;letter-spacing:0;font-weight:600;text-shadow:none
+ }
+ #gameDrawer :is(.workshop-tabs,.workflow-tabs,.loadout-tabs,.delve-zone-tabs,.style-switch,.dungeon-shop-tabs) button:is(.active,[aria-pressed="true"],[aria-selected="true"]){
+  background:linear-gradient(0deg,#e4bc7636,transparent)!important;color:#ffe0a7!important;box-shadow:inset 0 -2px #ffd891!important
+ }
+ #gameDrawer :is(.workshop-tab,.delve-zone-tabs button){font:600 11px/1.18 system-ui!important;padding:8px 2px!important}
+ #gameDrawer :is(.workshop-tab,.delve-zone-tabs button) img{width:30px;height:30px}
+ #gameDrawer :is(.workflow-tabs,.dungeon-shop-tabs,.loadout-tabs) button{font:600 12px/1.16 system-ui!important}
+ #gameDrawer button:is(.gear-cta,.shop-buy:not(:disabled),.delve-frontier,[data-start-order],[data-style-upgrade]:not(:disabled)){
+  --button:#17423f;--edge:#6fbdac;color:#d2fff3!important
+ }
+ #gameDrawer :is(.compact-lock-note,.settings-note,.settings-copy,.settings-row small,.discipline-xp,.work-card small,.work-open small,.game-time-card small,.delve-floor small,.idle-task-card small,.zone-upgrade small,.compact-recipe small,.recipe-assist,.level-details,.style-data-label){
+  color:var(--muted)!important
+ }
+ #gameDrawer :is(.work-card,.compact-recipe,.compact-armor,.setting-row,.zone-upgrade,.weapon-option,.combat-style-card,.idle-task-card){
+  border-color:var(--line)!important
+ }
+ #gameDrawer .work-card button.work-open{
+  background:none!important;border:none!important;border-image:none!important;box-shadow:none!important;color:var(--paper)!important
+ }
+ #gameDrawer :is(.discipline-xp,.work-xp,.xp-rail){background:#040d18!important}
+ #gameDrawer :is(.discipline-xp,.work-xp,.xp-rail)>div{background:linear-gradient(90deg,#4b9f9f,#9ee4cd)!important}
+ #gameDrawer .setting-row select{background:#132639;color:#f7edd6;border:1px solid var(--edge);border-radius:4px}
+ @media(max-width:365px){
+  #gameDrawer :is(.workshop-tab,.delve-zone-tabs button){font-size:10px!important}
+  #gameDrawer :is(.workflow-tabs,.dungeon-shop-tabs,.loadout-tabs) button{font-size:10px!important}
+ }
+ @media(max-height:505px){
+  #gameDrawer .drawer-heading{min-height:54px!important;padding-block:5px!important}
+  #gameDrawer .drawer-heading h2:after{display:none}
+  #gameDrawer .drawer-heading:before{height:83px}
+ }
+}
+@layer chapters{
+ #gameDrawer .weapon-equip[aria-pressed="true"]{
+  background:linear-gradient(90deg,#354255,#23384b)!important;
+  box-shadow:inset 2px 0 #ebc37d!important;border-color:#c6a36666!important;
+ }
+ #gameDrawer .weapon-option-icon{margin-left:5px}
+ #gameDrawer :is(.weapon-option-icon,.craft-tile-icon,.armor-option-icon) img{
+  object-fit:contain;filter:drop-shadow(0 2px 3px #02040985)
+ }
+ #gameDrawer .delve-floor-mark .ui-glyph{color:var(--muted)}
+ #gameDrawer .delve-floor:disabled small{color:#b9c9d6!important}
+ #gameDrawer .delve-floor:not(:disabled){
+  background:linear-gradient(90deg,#314459,#213549)!important;
+  border-color:#ccad7377!important
+ }
+ #gameDrawer .delve-floor:not(:disabled) .delve-floor-action{color:#f5d298!important}
+ #gameDrawer :is(.work-open,.compact-recipe,.compact-armor) small{font-size:11px!important}
+ #gameDrawer :is(.loadout-avatar,.weapon-option.selected){background:transparent!important}
+ #gameDrawer .weapon-option-copy small{font:500 11px/1.3 system-ui!important;color:var(--muted)!important}
+ #gameDrawer .work-card-buttons button{min-width:42px;min-height:42px}
+ #gameDrawer .work-open[disabled]{opacity:.86!important}
+ #gameDrawer :is(.work-open strong,.work-open b){color:var(--paper)!important}
+ #gameDrawer :is(.game-time-card,.discipline-idle-toolbar,.tracked-recipe,.combat-style-card,.station-upgrade-card,.idle-task-card){
+  background:#162838!important;border-color:#8db3c33d!important
+ }
+ #gameDrawer :is(.game-time-card h4,.game-time-card p,.zone-upgrade small,.delve-target,.work-interval){color:var(--paper)!important}
+ #gameDrawer .game-time-card p{font-size:12px!important}
+ #gameDrawer :is(.delve-zone-heading,.game-time-heading,.compact-section-title) h3{color:#ffe8ba!important}
+ #gameDrawer .setting-toggle[aria-pressed=true]{color:#d9fff4!important;background:#224644!important;border-color:#5aab98!important;box-shadow:none!important}
+}
+
+/* Five original stops on the Overgrowth trail. Each point in the painting
+   belongs to a single, full-width real button. Landmarks sit at 8, 24, 41,
+   58 and 84 percent, so the taller last step can frame the whole tree. */
+@layer chapters{
+ #gameDrawer .grove-route button.delve-floor{
+  border:0!important;border-image:none!important;background:none!important;box-shadow:none!important;
+  opacity:1!important;color:#fff4dd!important;translate:none!important
+ }
+ #gameDrawer .grove-route button.delve-floor .delve-floor-action{color:#a3e5de!important}
+ #gameDrawer .grove-route button.delve-floor:disabled .delve-floor-action{color:#c2cfda!important}
+ #gameDrawer .grove-route button.delve-floor .delve-floor-copy small{color:#fff4db!important}
+ #gameDrawer .grove-route button.delve-floor:focus-visible{outline-offset:-2px!important}
+}
+#gameDrawer .grove-route{
+ --path:27px;position:relative;isolation:isolate;
+ background:linear-gradient(90deg,#03101bd1,#051321ad 23%,#0814203b 52%,transparent 71%),
+   url('../assets/ui/grove-route.webp') center/100% 100% no-repeat;
+ width:100%;aspect-ratio:2/3;min-height:438px;max-height:700px;
+ grid-template-rows:16.4fr 16.8fr 16.4fr 19fr 31.4fr;gap:0;
+ border-radius:6px;box-shadow:0 0 0 1px #caa87070,0 5px 15px #06101c85;
+}
+#gameDrawer .grove-route:before{
+ content:"";position:absolute;top:8%;bottom:15.7%;width:1px;left:var(--path);
+ background:linear-gradient(#f6d390,#d5b981a1,#b6baba82);z-index:-1
+}
+#gameDrawer .grove-route .delve-floor{
+ display:grid;grid-template-columns:calc(2 * var(--path)) minmax(0,1fr);
+ grid-template-rows:minmax(0,1fr) minmax(0,auto) minmax(0,1fr);
+ position:relative;padding:0;min-height:0;gap:0;overflow:visible;
+ translate:none;
+ text-shadow:0 1px 2px #020711,0 0 4px #000c;
+}
+#gameDrawer .grove-route .delve-floor:hover:not(:disabled){background:linear-gradient(90deg,#ffe1a41c,transparent 65%)!important}
+#gameDrawer .grove-route .delve-floor:focus-visible{outline-offset:-2px!important}
+#gameDrawer .grove-route .delve-floor-mark{
+ grid-row:1/-1;grid-column:1;place-self:center;
+ width:31px;height:31px;border-radius:50%;background:radial-gradient(ellipse at 50% 30%,#264253,#081525);
+ border:1px solid #95a6b1;box-shadow:inset 0 0 0 2px #101b2b,inset 0 0 0 3px #7a94b045,0 1px 3px #000
+}
+#gameDrawer .grove-route .delve-floor-mark svg{width:14px;height:14px;color:#adc6d2}
+#gameDrawer .grove-route .delve-floor[aria-current] .delve-floor-mark{
+ background:radial-gradient(ellipse at 50% 30%,#8b6239,#39251e);border-color:#ffe4a6;
+ box-shadow:0 0 0 2px #281c1a,0 0 0 3px #e6bd7f,0 0 15px #ff9d4a94
+}
+#gameDrawer .grove-route .delve-floor[aria-current] .delve-floor-mark svg{color:#fff2ce;width:19px;height:19px}
+#gameDrawer .grove-route .delve-floor[data-journey="cleared"]:not([aria-current]) .delve-floor-mark{border-color:#8fe6c6}
+#gameDrawer .grove-route .delve-floor[data-journey="cleared"]:not([aria-current]) .delve-floor-mark svg{color:#8fe6c6}
+#gameDrawer .grove-route .delve-floor-copy{display:contents}
+#gameDrawer .grove-route .delve-floor-copy b{
+ grid-row:1;grid-column:2;align-self:end;
+ font:700 10px/1.1 system-ui;text-transform:uppercase;letter-spacing:.1em;color:#f7ca86
+}
+#gameDrawer .grove-route .delve-floor-copy small{
+ grid-row:2;grid-column:2;align-self:center;width:49%;margin:3px 0;
+ font:600 17px/1.08 Georgia,serif;color:#fff4db!important;text-wrap:balance
+}
+#gameDrawer .grove-route .delve-floor-action{
+ grid-row:3;grid-column:2;align-self:start;justify-self:start;font:550 11px/1.1 system-ui;
+ text-shadow:0 1px 2px #020815,0 0 4px #010813
+}
+#gameDrawer .grove-route :disabled .delve-floor-action svg{display:none}
+#gameDrawer .grove-route .delve-floor-action svg{width:12px;height:12px}
+#gameDrawer .grove-route :disabled .delve-floor-copy b{color:#c2cfda}
+@media(max-width:365px){
+ #gameDrawer .grove-route{--path:22px}
+ #gameDrawer .grove-route .delve-floor-copy small{font-size:15px;width:55%}
+}
+
+#gameDrawer .time-preview{
+ margin:0 0 17px;border-radius:5px;border:1px solid var(--line);background:linear-gradient(112deg,#20364a80,#1134474d);
+}
+#gameDrawer .time-preview summary{
+ display:flex;align-items:center;gap:8px;cursor:pointer;font:600 13px/1.15 system-ui;color:#fbe4bd;
+ padding:7px 12px;min-height:48px;list-style:none;box-sizing:border-box;
+}
+#gameDrawer .time-preview summary::-webkit-details-marker{display:none}
+#gameDrawer .time-preview summary span{margin-left:auto;font:500 12px/1.15 system-ui;color:#a1d8d4}
+#gameDrawer .time-preview summary svg:last-child{width:13px;height:13px;color:#93d7ca}
+#gameDrawer .time-preview[open] summary svg:last-child{transform:rotate(90deg)}
+#gameDrawer .time-preview .game-time-shop{padding:8px 10px 12px;border:0;margin:0}
+#gameDrawer .time-preview .game-time-shop h3{font-size:18px}
+#gameDrawer .time-preview[open] summary{box-shadow:inset 0 -1px var(--line)}
+#gameDrawer .time-preview .game-time-choices{gap:6px}
+#gameDrawer .time-preview .game-time-card{padding:12px 8px}
+#gameDrawer .time-preview .game-time-card h4{font-size:17px}
+#gameDrawer .time-preview .game-time-card .time-rate{gap:4px}
+#gameDrawer .time-preview .game-time-card button{padding-inline:4px}
+#gameDrawer .zone-wallet{font:600 16px/1.22 system-ui;color:#f5deb7;gap:9px}
+#gameDrawer .zone-wallet img{width:33px;height:33px}
+#gameDrawer .zone-wallet span{font-size:13px}
+#gameDrawer .armor-portrait img,#gameDrawer .owned-armor-option img{object-fit:contain;filter:drop-shadow(0 3px 4px #02070c77)}
+#gameDrawer .armor-portrait{display:flex;align-items:center}
+#gameDrawer .dungeon-style-notice{font:12px/1.4 system-ui}
+#gameDrawer .zone-upgrade .shop-buy{min-height:44px}
+#gameDrawer .zone-upgrade h4{font-size:18px}
+@media(max-width:365px){
+ #gameDrawer .time-preview summary{padding-inline:8px;gap:5px}
+ #gameDrawer .time-preview summary span{font-size:11px}
+ #gameDrawer .time-preview .game-time-shop{padding-inline:6px}
+ #gameDrawer .time-preview .game-time-card{padding-inline:5px}
+ #gameDrawer .time-preview .game-time-card .time-rate{font-size:16px}
+}
+
+@layer chapters{
+ #gameDrawer:is([data-chapter="settings"],[data-chapter="delve"]:not([data-region="0"])){
+  --cover:url('../assets/ui/lantern-regions.webp')
+ }
+ #gameDrawer[data-chapter="delve"][data-region="1"]{--panel:0%;--wash:#572718}
+ #gameDrawer[data-chapter="delve"][data-region="2"]{--panel:33.3333%;--wash:#16475a}
+ #gameDrawer[data-chapter="delve"][data-region="3"]{--panel:66.6667%;--wash:#403268}
+ #gameDrawer .delve-floor-grid .delve-floor:not(:disabled){
+  background:linear-gradient(167deg,var(--wash),#101e2d)!important;
+  border-color:#7999ad80!important
+ }
+ #gameDrawer .delve-floor-grid .delve-floor[aria-current]{
+  border-color:#ffd98a!important;box-shadow:inset 0 -2px #f0bb62,inset 0 0 20px #ffdf7926!important
+ }
+ #gameDrawer .delve-floor-grid [data-journey="cleared"] .delve-floor-mark svg{color:#85dcca!important}
+ #gameDrawer .delve-floor-grid [data-journey="locked"] .delve-floor-mark svg{color:#8a9faf!important}
+ #gameDrawer .delve-floor-grid .delve-floor[data-journey="next"] .delve-floor-mark svg{color:#f8cd80!important}
+}
+
+/* Keep the quick speed picker legible over the battlefield, including the
+   independent skilling path when opened during combat. */
+@layer chapters{
+ #stageWrap #speedOptions{
+  background:linear-gradient(146deg,#1d3448,#101e2e 67%,#0b1928)!important;
+  border:1px solid #bf9f67!important;border-image:none!important;
+  border-radius:9px!important;box-shadow:0 8px 28px #030911ba,inset 0 0 0 3px #091421!important;
+  scrollbar-width:thin;scrollbar-color:#867354 #0a1624
+ }
+ #speedOptions .speed-option-group{border-bottom-color:#bfa87755}
+ #speedOptions .speed-option-group h3{color:#ffe1aa!important;font:600 19px/1.2 Georgia,serif}
+ #speedOptions .speed-option-group p{font:12px/1.35 system-ui;color:#c0ccda!important}
+ #speedOptions button{
+  background:linear-gradient(175deg,#22394f,#16273a)!important;border:1px solid #50657b!important;
+  box-shadow:0 2px 4px #040c154d!important;border-image:none!important;border-radius:5px!important;
+  color:#f6eedc!important;font:600 12px/1.15 system-ui!important;font-variant-numeric:tabular-nums
+ }
+ #speedOptions button[aria-pressed="true"]{
+  color:#fff1cb!important;background:#204849!important;border-color:#e9c17f!important;
+  box-shadow:inset 0 -3px #f3c680!important
+ }
+ #speedOptions .speed-shop-link{color:#bef8e7!important;border-color:#679e9c!important}
+}

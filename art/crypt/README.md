@@ -15,3 +15,26 @@ The existing Crypt floor shapes are visual only. Four world-locked material weig
 Re-export from the retained native gallery with `blender -b native/Blackglass-Architecture.blend -P export_gallery.py -- LANDMARKS.glb`, or recreate the gallery from the prior original cathedral master and the two existing native masters under `art/overgrowth/native` and `art/armory/native`. Use `python scripts/pack-sculpture.py --add landmarks LANDMARKS.glb`, followed by `npm run build`. All runtime art remains embedded. The original geometry and maps are preserved in the native master, with gameplay LODs reduced only at export.
 
 The new art does not establish measured frame rate on a physical phone, and it is not yet a finished AAA-quality game. The asset and terrain checks plus actual browser validation measure render paths and geometry, not a real phone's GPU performance.
+
+## The last vigil
+
+The brazier and mausoleum share a closed-eyed guardian mask and a
+funerary moth. A loop of ten links carries the lost point of the crown
+between the swords in the lock. Both swords and the rear memorial
+survive in the distant version. The two blue surfaces of the brazier
+carry the glTF material flag `vigilFire`. The bronze, stone and amber
+candles stay rigid. The game locates each light from the emissive meshes.
+
+To regenerate the pair, run these commands from the repository root
+with Blender 5.1. Save to a second master so the gallery stays intact.
+The script checks both bounds against the loaded native models and
+the selective packer compares the seventeen other landmarks byte for
+byte. The test restores the runtime catalog, checks both detail levels
+and casts rays at the light sources from the authored approach angles.
+
+```sh
+blender -b art/crypt/native/Blackglass-Architecture.blend -P art/crypt/the_last_vigil.py -- /tmp/vigil.blend /tmp/vigil.glb
+python3 scripts/merge-static-sculpture.py landmarks /tmp/vigil.glb brazier mausoleum
+python3 scripts/pack-sculpture-streams.py landmarks
+node tests/requiem.cjs
+```
