@@ -1,0 +1,70 @@
+name: Blackglass paint and contour comparison
+on:
+  push:
+    branches: [review-dusk]
+    paths: ['.github/workflows/dusk.yml']
+permissions:
+  contents: write
+jobs:
+  compare:
+    strategy:
+      fail-fast: false
+      matrix:
+        view: [fine,dusk]
+    runs-on: ubuntu-latest
+    timeout-minutes: 26
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: {node-version: '22'}
+      - run: npm ci
+      - run: npx playwright install --with-deps chromium
+      - name: Render controlled gameplay on localhost
+        run: |
+          export CHROMIUM_PATH="$(node -p "require('playwright').chromium.executablePath()")"
+          view="${{ matrix.view }}"
+          mkdir -p test-results
+          if [ "$view" = dusk ]; then
+          node - <<'JS'
+          const fs=require("fs"),f="src/combat-environment-3d.js";
+          let s=fs.readFileSync(f,"utf8");
+          for(const [a,b] of [[" vec3 halfTone=base*vec3(1.04,1.05,1.20);"," vec3 halfTone=base*vec3(.89,.93,1.18);"],[" vec3 key=base*vec3(2.48,2.06,1.46);"," vec3 key=base*vec3(2.72,2.16,1.48);"],[" vec3 reflected=mix(vec3(1.),field,.74-.35*actor);"," vec3 reflected=mix(vec3(1.),field,.76-.24*actor);"],[" vec3 color=mix(direct,planes,.42+.21*actor-.19*metal)*reflected;"," // Two broad values keep faces and small hands in the same family as\n // the brushwork on foliage. Retain the local metal response for mail.\n vec3 color=mix(direct,planes,.52+.24*actor-.16*metal)*reflected;"],[" color*=.77+.54*actor+.59*hero;"," color*=.82+.52*actor+.45*hero;"],[" vec3 dusk=mix(vec3(.72,.74,.83),vec3(.99,1.,1.04),smoothstep(.014,.17,light));"," vec3 dusk=mix(vec3(.54,.60,.78),vec3(1.04,1.,1.02),smoothstep(.018,.24,light));"],[" return mix(toned,litTone*dusk,actor);"," // A shared blue-violet penumbra unifies the cast and scenery.\n vec3 grade=mix(toned,litTone*dusk,.68+.32*actor);\n return grade+vec3(.0018,.0022,.0065)*(1.-smoothstep(.002,.15,light));"],[" float lit=smoothstep(.46-grain,.56+grain,cosine);"," float lit=smoothstep(.47-grain,.53+grain,cosine);"],["  return mix(vec3(.086,.247,.56),vec3(1.26,1.08,.71),shaft);","  return mix(vec3(.064,.211,.54),vec3(1.49,1.17,.74),shaft);"]]){
+           if(s.split(a).length!==2)throw Error('missing grade');
+           s=s.replace(a,()=>b);
+          }
+          fs.writeFileSync(f,s);
+          JS
+          fi
+          npm run build
+          if [ "$view" = fine ]; then node tests/field-portrait-light.cjs; fi
+          SCENE_FAST=1 SCENE_QUALITY=2 SCENE_MOVEMENT=1 SCENE_FRAMES=8 SCENE_STEPS=12 node tests/scene-direction.cjs
+      - name: Keep only the expected JPEGs from the synthetic scenes
+        if: always()
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          python - <<'PY'
+          import subprocess,pathlib,shutil
+          view="${{ matrix.view }}"
+          allowed={"fine":["stage/scene-0.jpg","stage/melee-1.jpg","stage/starter-1.jpg","stage/starter-2.jpg","stage/scene-1.jpg","stage/scene-2.jpg","stage/scene-3.jpg","stage/motion-000.jpg","stage/motion-001.jpg","stage/motion-002.jpg","stage/motion-003.jpg","stage/motion-004.jpg","stage/motion-005.jpg","stage/motion-006.jpg","stage/motion-007.jpg"],"dusk":["stage/scene-0.jpg","stage/melee-1.jpg","stage/starter-1.jpg","stage/starter-2.jpg","stage/scene-1.jpg","stage/scene-2.jpg","stage/scene-3.jpg","stage/motion-000.jpg","stage/motion-001.jpg","stage/motion-002.jpg","stage/motion-003.jpg","stage/motion-004.jpg","stage/motion-005.jpg","stage/motion-006.jpg","stage/motion-007.jpg"]}
+          dest=pathlib.Path("art/review-mobile/dusk")/view
+          dest.mkdir(parents=True,exist_ok=True)
+          found=[]
+          for name in allowed[view]:
+              path=pathlib.Path("test-results")/name
+              if not path.is_file():continue
+              assert not path.is_symlink() and path.suffix==".jpg"
+              raw=path.read_bytes()
+              assert raw.startswith(bytes.fromhex("ffd8ff")) and raw.endswith(bytes.fromhex("ffd9")) and 5000<len(raw)<1400000
+              shot=dest/path.name
+              assert not shot.exists()
+              shot.write_bytes(raw)
+              found.append(str(shot))
+          assert found
+          subprocess.run(["git","add","--",*found],check=True)
+          names=subprocess.check_output(["git","diff","--cached","--name-only"]).decode().splitlines()
+          assert sorted(found)==sorted(names)
+          PY
+          git diff --cached --stat
+          git commit -m "Review dusk ${{ matrix.view }} at phone scale"
+          git push origin "HEAD:refs/heads/dusk-views-${{ github.run_number }}-${{ matrix.view }}"

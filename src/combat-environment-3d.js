@@ -188,15 +188,17 @@ vec3 bgPaintSurface(vec3 base,vec3 direct,vec3 n,vec3 sun,vec3 field,vec3 spill,
  // A narrow cut of silver along enamel and steel. Rough cloth, skin
  // and bark keep their own painted planes instead of a plastic gloss.
  vec3 halfVector=normalize(sun+vec3(0.,0.,1.));
- float glint=smoothstep(.944,.971,dot(n,halfVector));
+ float footprint=smoothstep(.08,.6,fwidth(face));
+ float glint=smoothstep(.952,.981,dot(n,halfVector))*(1.-.69*footprint);
  color+=metal*glint*vec3(.39,.39,.42)*(.55+.45*glow);
  // From the arch, a warm contour catches upturned leaves, armor and hair.
  // A cooler reflected edge faces the floor. Both follow the normal so a
  // turn changes the painted planes without a second mesh or a screen pass.
- float edge=smoothstep(.085,.205,face)*(1.-smoothstep(.245,.43,face));
+ float edge=smoothstep(.085,.205,face)*(1.-smoothstep(.245,.43,face))*(1.-.70*footprint);
  float warmth=smoothstep(-.03,.39,cosine);
  vec3 cut=mix(vec3(.029,.085,.152),vec3(.72,.351,.134),warmth);
- color+=edge*cut*(.11+.44*actor+.54*metal+.24*hero);
+ // Avoid stacking two bright contours on the same upturned surface.
+ color+=edge*cut*(.11+.44*actor+.54*metal+.24*hero)*(1.-hero*(.23+.31*warmth));
  float ink=(1.-smoothstep(.085,.238,face))*(.71+.24*actor-.12*hero);
  ink*=1.-min(.40,grain*1.65);
  color=mix(color,vec3(.0012,.0026,.0075),ink);
@@ -204,7 +206,7 @@ vec3 bgPaintSurface(vec3 base,vec3 direct,vec3 n,vec3 sun,vec3 field,vec3 spill,
  // light-emitting organs retain the artist's painted hue, even in shadow.
  // A cool fill rises from the open glade, while raised planes carry
  // the low sun. Keep dark handles legible against a shadowed tunic.
- color*=.77+.54*actor+.72*hero;
+ color*=.77+.54*actor+.59*hero;
  color+=actor*(1.-penumbra)*vec3(.032,.091,.175)*(base+.09)*face;
  color=max(vec3(0.),mix(vec3(bgLuma(color)),color,1.07+.10*actor));
  // A cool sky reflects across the scarf and shoulders while the feet
@@ -213,9 +215,16 @@ vec3 bgPaintSurface(vec3 base,vec3 direct,vec3 n,vec3 sun,vec3 field,vec3 spill,
  float tilt=smoothstep(-.46,.51,n.y);
  color+=hero*(.26+.74*tilt)*(sky*(.62+.68*face)+base*.35);
  float rim=smoothstep(.14,.25,face)*(1.-smoothstep(.30,.60,face));
- color+=hero*rim*mix(vec3(.033,.09,.16),vec3(.36,.145,.036),warmth);
+ color+=hero*rim*(.62-.14*warmth)*(1.-edge)*mix(vec3(.033,.09,.16),vec3(.36,.145,.036),warmth);
  color+=base*heat;
- return color/(1.+.26*bgLuma(color));
+ // Keep broad light planes warm and the joints in cool ink. Compress
+ // shoulder highlights before a saturated channel loses its variation.
+ float light=bgLuma(color);
+ vec3 toned=color/(1.+.26*light);
+ vec3 dusk=mix(vec3(.72,.74,.83),vec3(.99,1.,1.04),smoothstep(.014,.17,light));
+ vec3 peak=max(vec3(0.),toned-.73);
+ vec3 litTone=toned-peak+peak/(1.+3.6*peak);
+ return mix(toned,litTone*dusk,actor);
 }
 `;}
 function d3AttachStageField(shader,u){
