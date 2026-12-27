@@ -207,7 +207,8 @@ function d3RiftFixtureLights(d,enabled){
   const group=new THREE.Group();for(let i=0;i<3;i++){const light=new THREE.PointLight(0x9ac5e5,0,153,2);light.castShadow=false;group.add(light);}d.riftLamps=group;d.scene.add(group);
  }
  const group=d.riftLamps;group.visible=true;
- const sources=[...d.propMap.values()].filter(o=>['crystal_pinnacle','armillary','star_dais','moon_marker'].includes(o.userData.sculptureLandmark)&&!o.userData.occluding&&o.position.distanceToSquared(d.player.position)<250*250);
+ // Account for the camera's stretched Z axis when selecting the nearest visible lamps.
+ const sources=[...d.propMap.values()].filter(o=>['crystal_pinnacle','armillary','star_dais','moon_marker'].includes(o.userData.sculptureLandmark)&&!o.userData.occluding&&o.position.distanceToSquared(d.player.position)<380*380);
  sources.sort((a,b)=>a.position.distanceToSquared(d.player.position)-b.position.distanceToSquared(d.player.position));
  const count=[1,2,3][d.gpuQuality??2];
  for(let i=0;i<group.children.length;i++){

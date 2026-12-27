@@ -284,6 +284,171 @@ uniform float siteCount;
 uniform vec4 siteFrames[4];
 uniform sampler2D groveStone,groveMoss,groveLeaf,groveStoneNormal,groveMossNormal,groveLeafNormal;
 float grooveDist(float x,float period){return abs(mod(x+period*.5,period)-period*.5);}
+// Work bays face the adjoining forge. Only the outer channels look through
+// the iron grilles to the fire below. The travel surface remains continuous.
+// Pigment occlusion, worn copper and recessed hot cut, local to this fragment.
+vec3 kilnTrim=vec3(0.);
+float seam(float distance,float width){
+ return 1.-smoothstep(width,width+1.15,abs(distance));
+}
+vec4 kilnFloor(vec2 q,float stage,float weather,float area){
+ float x=q.x,y=q.y;
+ float wear=weather-.5;
+ if(stage<1.5){
+  // Blue oilstone with an oblique mason's bond at the loading threshold.
+  float lintel=y+.39*x+7.*wear;
+  float track=abs(x+63.-.22*y);
+  float apron=1.-smoothstep(-123.,-84.,lintel);
+  float stepIn=smoothstep(124.,165.,lintel-32.*weather);
+  float brick=max(apron,stepIn*.58);
+  float shoe=1.-smoothstep(4.,6.5,abs(track-10.));
+  float sill=1.-smoothstep(2.,6.,abs(lintel+100.));
+  float rust=abs(track-10.);
+  float tie=abs(mod(y+23.,46.)-23.);
+  float cut=max(seam(rust-3.5,.38),seam(lintel+99.,.65));
+  float rivet=seam(length(vec2(tie,rust)),1.03);
+  float iron=max(shoe,.95*sill);
+  kilnTrim=area*vec3(iron*.48+shoe*.19,cut*(.42+.35*weather)+rivet*.7,0.);
+  return vec4((1.-brick)*(1.-iron),brick*(1.-iron),0.,iron);
+ }
+ // The second chamber cuts one curved hearth into firebrick. The deepest
+ // floor has two banks, staggered along a broad sloping iron causeway.
+ bool deep=stage>2.5;
+ float shift=deep?x+.315*y+7.*sin(y*.022):x-.18*y;
+ float edge=deep?abs(shift)-89.:shift-88.+.0016*y*y;
+ float bevel=deep?.34*abs(mod(y+67.,134.)-67.):.14*abs(mod(y+34.,68.)-34.);
+ edge+=bevel-4.;
+ float slab=1.-smoothstep(-6.,-2.,edge);
+ float mouth=smoothstep(1.,4.,edge);
+ float opening=mouth*(1.-smoothstep(deep?59.:29.,deep?94.:42.,edge));
+ // Recessed metal overhang, segmented beams and closely spaced safety bars.
+ float along=y+(shift<0.?-.23:.23)*x;
+ float tooth=abs(mod(along+18.,36.)-18.);
+ float lug=length(vec2(edge+4.7,tooth));
+ float rib=1.-smoothstep(2.2,3.4,tooth);
+ float fins=seam(mod(edge+8.,16.)-8.,.8)*smoothstep(3.,7.,edge);
+ float bars=(1.-rib)*(1.-.78*fins);
+ float bevelInk=max(seam(edge+11.4,.85),seam(edge+1.,1.3));
+ float gilding=max(seam(edge+8.6,.36),seam(lug,.94));
+ float sunken=max(seam(edge+2.,.73),opening*seam(tooth-2.1,.21));
+ float ironShade=max(bevelInk*.89,max(.49*seam(edge+4.6,5.7),rib*.68*opening));
+ kilnTrim=area*vec3(ironShade,gilding*(.76+.24*weather),sunken*.66);
+ float coals=opening*bars;
+ float rail=(1.-smoothstep(8.,10.,abs(edge)))*(1.-coals);
+ float brick=(deep?.12:.90)*(1.-smoothstep(-23.,-8.,-edge));
+ if(!deep)brick=max(brick,.80*(1.-smoothstep(-47.,-14.,shift+14.*wear)));
+ float plate=deep?.92:.27+.10*weather;
+ float iron=mix(plate*slab,1.,max(rail,(1.-bars)*opening));
+ float solid=1.-coals;
+ return vec4((1.-brick)*(1.-iron)*solid,brick*(1.-iron)*solid,coals,iron*solid);
+}
+vec3 kilnPaint(vec3 stone,vec2 uv,vec4 w,out vec3 spill){
+ vec3 ground=stone*w.x*vec3(.99,1.15,1.13);
+ if(w.y>.001)ground+=texture2D(groveStone,uv*.91+vec2(.27,.11)).rgb*vec3(.67,.69,.70)*w.y;
+ if(w.w>.001)ground+=texture2D(groveLeaf,uv*1.13+vec2(.49,.20)).rgb*vec3(.77,.84,.88)*w.w;
+ spill=vec3(0.);
+ if(w.z>.001){
+  vec3 cooled=texture2D(groveMoss,uv*.86+vec2(.13,.52)).rgb;
+  ground+=cooled*vec3(.27,.18,.14)*w.z;
+  spill=cooled*vec3(.39,.22,.095)*(w.z*w.z);
+ }
+ spill+=kilnTrim.z*vec3(.24,.057,.009);
+ ground*=1.-kilnTrim.x;
+ return mix(ground,vec3(.42,.21,.074),kilnTrim.y);
+}
+
+// Broken outer paving, inlaid chancel and the deep tomb beneath the oculus.
+// The nave tapers with the chapel, even in an off-axis district.
+vec4 naveFrame=vec4(0.,.5,1.,0.);
+float naveEdge(vec2 q,float stage){
+ float narrow=stage<1.5?87.:stage<2.5?74.:67.;
+ float returnWall=smoothstep(76.,105.,abs(q.y+13.));
+ float offset=stage<1.5?-.22*q.y:stage<2.5?.065*q.y:0.;
+ return abs(q.x-offset)-narrow-19.*returnWall;
+}
+vec4 naveFloor(vec2 q,float stage,float weather){
+ float edge=naveEdge(q,stage);
+ if(stage<1.5){
+  float fallen=smoothstep(-27.,18.,edge+38.*(weather-.5));
+  float trim=seam(edge,8.)*smoothstep(.30,.84,weather)*.74;
+  float marble=.11*(1.-weather);
+  return vec4((1.-trim)*(1.-fallen)*(1.-marble),marble*(1.-trim)*(1.-fallen),fallen*(1.-trim),trim);
+ }
+ float outside=smoothstep(-3.,2.,edge);
+ float fillet=seam(edge,stage<2.5?9.:12.)*(.96-.18*weather);
+ float marble=stage<2.5?.88*(1.-outside):outside*.81;
+ float debris=stage<2.5?.57*outside:.72*(1.-outside);
+ // The final chamber binds the pale floor as substrate, the dark one as alternate.
+ float other=stage<2.5?marble:1.-marble;
+ return vec4((1.-fillet)*(1.-debris)*(1.-other),other*(1.-fillet)*(1.-debris),debris*(1.-fillet),fillet);
+}
+// Moonlit stone shows the weathering of repeated leaded window bays.
+vec3 chapelTint(vec2 p){
+ float slant=p.y*${1/DELVE_3D_Z}+p.x*.57;
+ float bay=abs(mod(slant+102.,204.)-102.);
+ float cut=smoothstep(35.,48.,bay);
+ float tracery=1.-seam(bay-69.,3.)*.70;
+ float pool=mix(.72,1.59,cut*tracery);
+ return mix(vec3(.73,.86,1.13),vec3(1.05,1.11,1.17),cut*tracery)*pool;
+}
+
+// Align the worn astrolabe scale with one broken surveying line. Each bay
+// has its own pitch. The inlay never closes into a ring around an actor.
+vec4 meridian=vec4(0.,.5,1.,0.);
+vec4 orreryFloor(vec2 q,float stage,float weather,vec2 facing,out vec4 frame){
+ bool outer=stage<1.5,deep=stage>2.5;
+ float x=q.x,y=q.y;
+ float scale=outer?.29:deep?-.30:.18;
+ float drift=outer?0.:deep?.00092:-.00095;
+ float offset=x+y*scale+drift*y*y;
+ float seat=outer?offset+78.:abs(offset)-(deep?94.:77.);
+ float slope=scale+2.*drift*y;
+ vec2 axis=normalize(vec2(1.,slope));
+ axis=vec2(dot(facing,vec2(axis.x,-axis.y)),dot(facing,axis.yx));
+ if(!outer&&offset<0.)axis=-axis;
+ float band=seam(seat,deep?9.:8.);
+ float factor=(outer?.68:deep?.93:1.)*(.75+.25*weather);
+ frame=vec4(y*.011,clamp(.54+seat*.023,.28,.82),axis);
+ float strip=band*factor;
+ float glass,slate;
+ if(outer){
+  float fissure=abs(y-1.13*x+93.+29.*weather);
+  glass=.76*(1.-smoothstep(12.,26.,fissure));
+  slate=.035+.10*smoothstep(-50.,120.,x+y*.4);
+ }else if(!deep){
+  glass=.54*smoothstep(-5.,16.,seat);
+  slate=.80*(1.-smoothstep(-9.,6.,seat));
+ }else{
+  // Two long fractures below the tilted observatory. Chipped sheets on
+  // either side reveal the opal substrate, leaving the solid center dark.
+  float split=abs(offset-.38*y+14.*weather);
+  float facets=abs(mod(y*.64+offset*.72+49.,98.)-49.);
+  float gap=split+facets*.43+weather*11.;
+  glass=.86*smoothstep(73.,94.,gap);
+  slate=.30*(1.-smoothstep(32.,99.,gap));
+ }
+ return vec4((1.-strip)*(1.-glass)*(1.-slate),slate*(1.-glass)*(1.-strip),glass*(1.-strip),strip);
+}
+vec3 orreryPaint(vec3 ground,vec2 uv,vec4 w){
+ vec3 c=ground*w.x*vec3(1.23,1.23,1.07);
+ if(w.y>.001)c+=texture2D(groveStone,uv*.91+vec2(.27,.11)).rgb*w.y*vec3(.36,.47,.44);
+ if(w.z>.001)c+=texture2D(groveMoss,uv*.86+vec2(.13,.52)).rgb*w.z*vec3(.70,.64,.59);
+ if(w.w>.001)c+=texture2D(groveLeaf,meridian.xy).rgb*w.w*vec3(1.16,.97,.78);
+ return c;
+}
+vec3 orreryRelief(vec3 base,vec2 uv,vec4 w){
+ vec3 n=base*w.x;
+ if(w.y>.001)n+=(texture2D(groveStoneNormal,uv*.91+vec2(.27,.11)).xyz*2.-1.)*w.y;
+ if(w.z>.001)n+=(texture2D(groveMossNormal,uv*.86+vec2(.13,.52)).xyz*2.-1.)*w.z;
+ if(w.w>.001){
+  vec3 cuts=texture2D(groveLeafNormal,meridian.xy).xyz*2.-1.;
+  vec2 side=normalize(meridian.zw*vec2(1.,${DELVE_3D_Z}));
+  vec2 tangent=vec2(-side.y,side.x);
+  n+=vec3(cuts.y*side-cuts.x*tangent,cuts.z)*w.w;
+ }
+ return normalize(n);
+}
+
 // Site paving is material weathering, never a bright decal or combat cue.
 // Use exactly the same world-space frame as the surrounding landmark group.
 vec4 siteSurface(vec2 p,float kind,float stage,vec4 prior){
@@ -309,34 +474,32 @@ vec4 siteSurface(vec2 p,float kind,float stage,vec4 prior){
    a=(stage<1.5?.15:stage<2.5?.56:.82)*(.52+.48*weather);
    b=.045*(1.0-weather);
   }else if(kind<1.5){
-   // The foundries sit on worked rectangular aprons: basalt aisle, worn
-   // firebrick bays and dark segmented drain tracks aligned to the forge.
-   float apron=1.0-smoothstep(.78,1.0,max(abs(x)/186.0,abs(y)/230.0));
-   float rail=(1.0-smoothstep(3.0,9.0,abs(abs(x)-57.0)))*(.68+.32*smoothstep(-.6,.2,sin(y*.076)));
-   float workBay=smoothstep(66.0,112.0,abs(x));
-   blend=area*apron*.87;
-   c=max(rail*.98,stage<1.5?.06:stage<2.5?.23:.48)*(1.0-.16*weather);
-   b=workBay*(.11+.28*weather)*(1.0-c);
-   a=(1.0-c-b)*workBay*(stage<1.5?.41:.73);
+   result=mix(result,kilnFloor(q,stage,weather,area),area);
+   continue;
   }else if(kind<2.5){
-   // Chapel nave, broad traversable stone and weathered bronze side strips.
-   float nave=1.0-smoothstep(70.0,106.0,abs(x));
-   float sides=(1.0-smoothstep(3.0,10.0,abs(abs(x)-89.0)))*(1.0-.26*weather);
-   blend=area*(.52+.42*nave);
-   c=sides*(stage<1.5?.40:.77);
-   b=(1.0-c)*(1.0-nave)*(.12+.34*weather);
-   a=(1.0-c-b)*nave*(stage<1.5?.36:.90);
+   vec4 inlay=naveFloor(q,stage,weather);
+   if(area*inlay.w>result.w*(1.-area)){
+    float edgeUV=naveEdge(q,stage)/(stage<2.5?20.:26.)+.5;
+    float column=stage<1.5?-.22:stage<2.5?.065:0.;
+    float direction=q.x-column*q.y<0.?-1.:1.;
+    // Follow the side that was inlaid, including the reflected normal.
+    naveFrame=vec4(q.y*.024,clamp(edgeUV,.002,.998),direction*f.zw);
+   }
+   result=mix(result,inlay,area);
+   continue;
   }else{
-   // Diagonal observatory gallery with fractured parallel inlay. Never
-   // use a complete circular star sigil or target-shaped ornament.
-   float axis=x+y*.18;
-   float gallery=1.0-smoothstep(67.0,105.0,abs(axis));
-   float border=(1.0-smoothstep(4.0,11.0,abs(abs(axis)-89.0)));
-   float missing=smoothstep(-.35,.68,sin(y*.064+x*.014)+.50*sin(x*.11));
-   blend=area*(.45+.51*gallery);
-   c=border*missing*(stage<1.5?.30:.72);
-   b=(1.0-c)*(1.0-gallery)*(.15+.38*weather);
-   a=(1.0-c-b)*gallery*(stage<1.5?.37:.88);
+   // Two scales can overlap at a district boundary. Give the stronger
+   // inlay its own UV frame. Sampling its neighbor's clamped edge would
+   // stretch a line of brass across the floor during camera travel.
+   vec4 localFrame;
+   vec4 gallery=orreryFloor(q,stage,weather,f.zw,localFrame);
+   float oldTrim=result.w*(1.-area),newTrim=gallery.w*area;
+   if(newTrim>oldTrim)meridian=localFrame;
+   result=mix(result,gallery,area);
+   float crossing=2.*min(oldTrim,newTrim);
+   result.w-=crossing;
+   result.x+=crossing;
+   continue;
   }
   vec4 target=vec4(max(0.0,1.0-a-b-c),a,b,c);
   result=mix(result,target,clamp(blend,0.0,1.0));
@@ -384,43 +547,21 @@ vec4 cryptWeights(){
  float rubble=side*age*(cryptStage<1.5?.42:cryptStage<2.5?.27:.15);
  float alternate=cryptStage<1.5?center*.22*(1.0-age):cryptStage<2.5?center*.97:side*.94;
  float trim=(1.0-smoothstep(9.0,13.0,abs(lane-111.0)))*(cryptStage<1.5?.35:cryptStage<2.5?.82:.96)*(1.0-age*.24);
+ naveFrame=vec4(p.y*.024,clamp((lane-111.)/26.+.5,.002,.998),1.,0.);
  return siteSurface(p,2.0,cryptStage,vec4((1.0-trim)*(1.0-rubble)*(1.0-alternate),(1.0-trim)*(1.0-rubble)*alternate,(1.0-trim)*rubble,trim));
 }
-// The inlay artwork follows the actual rotated chapel district, including
-// its tangent-space relief. Outside the district, the older main nave persists.
-vec4 cryptTrimFrame(){
- vec2 p=vTerrainWorld*vec2(1.0,${1/DELVE_3D_Z});
- float lane=abs(mod(p.x+240.0,480.0)-240.0);
- vec4 result=vec4(p.y*.007,clamp((lane-111.0)/26.0+.5,0.002,.998),1.,0.);
- float best=(1.-smoothstep(9.,13.,abs(lane-111.)))*(cryptStage<1.5?.35:cryptStage<2.5?.82:.96);
- for(int i=0;i<4;i++){
-  if(float(i)>=siteCount)break;
-  vec4 f=siteFrames[i];vec2 d=p-f.xy;
-  if(abs(d.x)>340.||abs(d.y)>340.)continue;
-  vec2 q=vec2(dot(d,f.zw),dot(d,vec2(-f.w,f.z)));
-  float area=1.-smoothstep(.70,1.,max(abs(q.x)/225.,abs(q.y)/274.));
-  float edge=abs(abs(q.x)-89.);
-  float local=area*(1.-smoothstep(3.,10.,edge))*(cryptStage<1.5?.40:.77)*.94;
-  if(local>best&&local>.018){
-   result=vec4(q.y*.007,clamp((abs(q.x)-89.)/20.+.5,.002,.998),f.zw);
-   best=local;
-  }
- }
- return result;
-}
-vec2 cryptTrimUV(){return cryptTrimFrame().xy;}
 vec3 cryptPaint(vec3 base,vec2 q,vec4 w){
- vec3 c=base*w.x;
- if(w.y>.001)c+=texture2D(groveStone,q*.98+vec2(.17,.22)).rgb*w.y;
+ vec3 c=base*w.x*(cryptStage>2.5?.39:1.);
+ if(w.y>.001)c+=texture2D(groveStone,q*.98+vec2(.17,.22)).rgb*w.y*(cryptStage>2.5?1.:.39);
  if(w.z>.001)c+=texture2D(groveMoss,q*1.48+vec2(.28,.4)).rgb*w.z;
- if(w.w>.001)c+=texture2D(groveLeaf,cryptTrimUV()).rgb*w.w;
- return c;
+ if(w.w>.001)c+=texture2D(groveLeaf,naveFrame.xy).rgb*w.w*vec3(1.55,1.12,.74);
+ return c*chapelTint(vTerrainWorld);
 }
 vec3 cryptRelief(vec3 base,vec2 q,vec4 w){
  vec3 n=base*w.x;
  if(w.y>.001)n+=(texture2D(groveStoneNormal,q*.98+vec2(.17,.22)).xyz*2.0-1.0)*w.y;
  if(w.z>.001)n+=(texture2D(groveMossNormal,q*1.48+vec2(.28,.4)).xyz*2.0-1.0)*w.z;
- if(w.w>.001){vec4 f=cryptTrimFrame();vec3 trim=texture2D(groveLeafNormal,f.xy).xyz*2.0-1.0;
+ if(w.w>.001){vec4 f=naveFrame;vec3 trim=texture2D(groveLeafNormal,f.xy).xyz*2.0-1.0;
   vec2 tangent=normalize(vec2(-f.w,f.z*${DELVE_3D_Z})),side=normalize(vec2(f.z,f.w*${DELVE_3D_Z}));
   n+=vec3(trim.y*side-trim.x*tangent,trim.z)*w.w;}
  return normalize(n);
@@ -431,7 +572,7 @@ vec4 foundryWeights(){
  float aisle=max(max(1.0-smoothstep(72.0,122.0,lane),1.0-smoothstep(51.0,87.0,cross)),1.0-smoothstep(100.0,175.0,length(p)));
  float age=smoothstep(-.78,.94,sin(p.x*.019+p.y*.009)+.54*sin(p.y*.022-p.x*.006));
  float iron=aisle*(foundryStage<1.5?.12:foundryStage<2.5?.63:.89)*smoothstep(-.85,.63,sin(p.y*.005+p.x*.003)+.46);
- float slag=(1.0-aisle)*age*(foundryStage<1.5?.64:foundryStage<2.5?.49:.72);
+ float slag=(1.0-aisle)*age*(foundryStage<1.5?.015:foundryStage<2.5?.08:.18);
  float brick=(1.0-aisle)*(1.0-age*.48)*(foundryStage<1.5?.48:foundryStage<2.5?.78:.39);
  return siteSurface(p,1.0,foundryStage,vec4((1.0-iron)*(1.0-slag)*(1.0-brick),(1.0-iron)*(1.0-slag)*brick,(1.0-iron)*slag,iron));
 }
@@ -443,6 +584,7 @@ vec4 riftWeights(){
  float inlay=(1.-smoothstep(6.,16.,abs(border-94.)))*(riftStage<1.5?.21:riftStage<2.5?.58:.84)*(1.-age*.39);
  float shards=(1.-gallery)*age*(riftStage<1.5?.64:riftStage<2.5?.47:.70);
  float paved=gallery*(riftStage<1.5?.31:riftStage<2.5?.82:.95)*(1.-age*.19);
+ meridian=vec4(p.y*.011,clamp(.54+(border-94.)*.02,.24,.82),1.,0.);
  return siteSurface(p,3.0,riftStage,vec4((1.-inlay)*(1.-shards)*(1.-paved),(1.-inlay)*(1.-shards)*paved,(1.-inlay)*shards,inlay));
 }
 // Broad hand-painted age is world-locked, never a screen overlay.
@@ -471,17 +613,49 @@ vec3 bgTerrainPatina(vec2 w){
 }
 ${d3CoherentLightGLSL()}
 `+shader.fragmentShader;
-  shader.fragmentShader=shader.fragmentShader.replace('#include <map_fragment>',`#ifdef USE_MAP
-vec2 amberwoodUV=groveStage>0.0?groveUV(vMapUv):vMapUv;
-vec4 sampledDiffuseColor=texture2D(map,amberwoodUV);
-if(groveStage>0.0){
- vec4 surface=woodlandWeights();sampledDiffuseColor.rgb=terrainPaint(sampledDiffuseColor.rgb,amberwoodUV,surface);
- sampledDiffuseColor.rgb*=bgWorldLight(vTerrainWorld,groveStage,foundryStage,cryptStage,riftStage);
-}else if(cryptStage>0.0){sampledDiffuseColor.rgb=cryptPaint(sampledDiffuseColor.rgb,amberwoodUV,cryptWeights())*bgWorldLight(vTerrainWorld,groveStage,foundryStage,cryptStage,riftStage);}else if(foundryStage>0.0){sampledDiffuseColor.rgb=terrainPaint(sampledDiffuseColor.rgb,amberwoodUV,foundryWeights())*bgWorldLight(vTerrainWorld,groveStage,foundryStage,cryptStage,riftStage);}else if(riftStage>0.0){sampledDiffuseColor.rgb=terrainPaint(sampledDiffuseColor.rgb,amberwoodUV,riftWeights())*bgWorldLight(vTerrainWorld,groveStage,foundryStage,cryptStage,riftStage);}
-if(groveStage+foundryStage+cryptStage+riftStage>0.)sampledDiffuseColor.rgb*=bgTerrainPatina(vTerrainWorld);
-diffuseColor*=sampledDiffuseColor;
+  // Sample the material layout once. The paint and relief then use the
+  // same local axes, not independent site searches on a mobile fragment.
+  shader.fragmentShader=shader.fragmentShader.replace('#include <map_fragment>',`vec3 coalSpill=vec3(0.);
+vec4 groundMix=vec4(1.,0.,0.,0.);
+vec2 groundUV=vec2(0.);
+#ifdef USE_MAP
+groundUV=vMapUv;
+if(groveStage>0.){
+ groundUV=groveUV(vMapUv);
+ groundMix=woodlandWeights();
+}else if(foundryStage>0.){
+ groundUV=vTerrainWorld*vec2(.00369,-.00291);
+ groundMix=foundryWeights();
+}else if(cryptStage>0.){
+ groundUV=vTerrainWorld*vec2(.00365,-.00287)+vec2(cryptStage>2.5?.568:.406,0.);
+ groundMix=cryptWeights();
+}else if(riftStage>0.){
+ groundUV=vTerrainWorld*vec2(.0033,-.00252)+vec2(.33,.34);
+ groundMix=riftWeights();
+}
+vec4 albedo=texture2D(map,groundUV);
+if(groveStage+foundryStage+cryptStage+riftStage>0.){
+ if(groveStage>0.)albedo.rgb=terrainPaint(albedo.rgb,groundUV,groundMix);
+ else if(foundryStage>0.)albedo.rgb=kilnPaint(albedo.rgb,groundUV,groundMix,coalSpill);
+ else if(cryptStage>0.)albedo.rgb=cryptPaint(albedo.rgb,groundUV,groundMix);
+ else albedo.rgb=orreryPaint(albedo.rgb,groundUV,groundMix);
+ albedo.rgb*=bgWorldLight(vTerrainWorld,groveStage,foundryStage,cryptStage,riftStage);
+ albedo.rgb*=bgTerrainPatina(vTerrainWorld);
+}
+diffuseColor*=albedo;
 #endif`);
-  shader.fragmentShader=shader.fragmentShader.replace('#include <normal_fragment_maps>',THREE.ShaderChunk.normal_fragment_maps.replace('vec3 mapN = texture2D( normalMap, vNormalMapUv ).xyz * 2.0 - 1.0;','vec2 amberwoodNormalUV=groveStage>0.0?groveUV(vNormalMapUv):vNormalMapUv;vec3 mapN=texture2D(normalMap,amberwoodNormalUV).xyz*2.0-1.0;').replace('mapN.xy *= normalScale;','if(groveStage>0.0){mapN=terrainRelief(mapN,amberwoodNormalUV,woodlandWeights());}else if(cryptStage>0.0){mapN=cryptRelief(mapN,amberwoodNormalUV,cryptWeights());}else if(foundryStage>0.0){mapN=terrainRelief(mapN,amberwoodNormalUV,foundryWeights());}else if(riftStage>0.0){mapN=terrainRelief(mapN,amberwoodNormalUV,riftWeights());}\nmapN.xy *= normalScale;'));
+  const normals=THREE.ShaderChunk.normal_fragment_maps
+   .replace('vec3 mapN = texture2D( normalMap, vNormalMapUv ).xyz * 2.0 - 1.0;',`
+#ifndef USE_MAP
+groundUV=vNormalMapUv;
+#endif
+vec3 mapN=texture2D(normalMap,groundUV).xyz*2.-1.;`)
+   .replace('mapN.xy *= normalScale;',`
+if(groveStage>0.||foundryStage>0.)mapN=terrainRelief(mapN,groundUV,groundMix);
+else if(cryptStage>0.)mapN=cryptRelief(mapN,groundUV,groundMix);
+else if(riftStage>0.)mapN=orreryRelief(mapN,groundUV,groundMix);
+mapN.xy*=normalScale;`);
+  shader.fragmentShader=shader.fragmentShader.replace('#include <normal_fragment_maps>',normals);
   shader.fragmentShader=shader.fragmentShader.replace('#include <tonemapping_fragment>',`vec3 floorLinear=max(vec3(0.),gl_FragColor.rgb);
  if(groveStage+foundryStage+cryptStage+riftStage>0.){
   // Cooler halftones recede behind the cast. Carry the same bounced
@@ -491,7 +665,7 @@ diffuseColor*=sampledDiffuseColor;
   float sunPatch=smoothstep(.036,.245,groundY);
   vec3 soil=mix(floorLinear,groundY*groundShade,.47-.28*sunPatch);
   float exposure=groveStage>0.?.76:foundryStage>0.?1.03:.92;
-  floorLinear=soil*exposure+diffuseColor.rgb*bgFixtureBounce(vTerrainWorld)*.94;
+  floorLinear=soil*exposure+diffuseColor.rgb*bgFixtureBounce(vTerrainWorld)*.94+coalSpill;
  }
  vec2 groundPosition=gl_FragCoord.xy/groundViewport;
  float edgeShade=smoothstep(.20,.74,length((groundPosition-vec2(.5,.52))*vec2(.92,1.0)));
