@@ -93,6 +93,16 @@ for rig,parts in rigs:
             assert tris(ob)<=target+100,(name,tris(ob),target)
             ob['sculpture_lod']='near'
             low=ob.copy();low.data=ob.data.copy();ob.users_collection[0].objects.link(low);low.name=name+' distance core';low['sculpture_lod']='far';reduce(low,int(target*.43))
+            if rig.get('spring_watch'):
+                # The runtime uses the merged bounds of both tiers to measure
+                # each guardian's height. Re-seat the toe after simplification.
+                sole=.025634765625
+                toe=min(low.data.vertices,key=lambda v:v.co.z)
+                assert abs(toe.co.z-sole)<.003
+                toe.co.z=sole
+                for v in low.data.vertices:
+                    if v.co.z<sole:v.co.z=sole
+                low.data.update()
             print('DISTANCE',name,group,tris(low),flush=True)
         elif group=='canopy':
             low=ob.copy();low.data=ob.data.copy();ob.users_collection[0].objects.link(low);low.name=name+' distance leaf blades';low['sculpture_lod']='far';ob['sculpture_lod']='near'
