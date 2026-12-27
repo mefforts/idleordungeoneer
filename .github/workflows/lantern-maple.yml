@@ -1,0 +1,181 @@
+name: Lantern maple sculpt, sight lines and mobile motion review
+on:
+  push:
+    branches: [studio-grove-lantern-maple]
+    paths: ['.github/workflows/lantern-maple.yml']
+permissions:
+  contents: write
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 35
+    outputs:
+      sha: ${{ steps.publish.outputs.sha }}
+      html_sha: ${{ steps.publish.outputs.html_sha }}
+    steps:
+      - uses: actions/checkout@v4
+        with: {fetch-depth: 1}
+      - uses: actions/setup-node@v4
+        with: {node-version: '22'}
+      - uses: actions/setup-python@v5
+        with: {python-version: '3.12'}
+      - name: Refresh native package index
+        timeout-minutes: 4
+        run: sudo apt-get -o Acquire::Retries=1 -o Acquire::http::Timeout=20 -o Acquire::https::Timeout=20 update -qq
+      - name: Install the Blender build tools
+        timeout-minutes: 10
+        run: |
+          sudo apt-get -o Acquire::Retries=2 -o Acquire::http::Timeout=25 -o Acquire::https::Timeout=25 --no-install-recommends install -y blender python3-numpy ffmpeg
+          blender --version
+      - name: Install catalog tools
+        timeout-minutes: 5
+        run: |
+          python -m pip install numpy Pillow
+          npm ci --no-audit --no-fund
+      - name: Install the inspection browser
+        timeout-minutes: 6
+        run: npx playwright install chromium
+      - name: Sculpt the pale heartwood mask, tip-lit crown, cut grain and root caps
+        shell: bash
+        run: |
+          git fetch --depth=1 --no-tags origin 2a8b0e821c7322e81388876f5e66664adda672bf
+          git checkout --detach 2a8b0e821c7322e81388876f5e66664adda672bf
+          git checkout "$GITHUB_SHA" -- art/overgrowth/{lantern_maple.py,review_sapling.py} tests/{lantern-maple,forest-readability}.cjs
+          cp index.html /tmp/before.html
+          mkdir -p art/overgrowth/review-lantern-maple/{before,after}
+          blender -b art/overgrowth/native/Overgrowth-Bestiary.blend -t 4 --python-exit-code 1 -P art/overgrowth/lantern_maple.py -- /tmp/Overgrowth-Bestiary.blend | tee /tmp/maple.log
+          test -s /tmp/Overgrowth-Bestiary.blend
+          blender -b art/overgrowth/native/Overgrowth-Bestiary.blend -t 4 --python-exit-code 1 -P art/overgrowth/review_sapling.py -- art/overgrowth/review-lantern-maple/before
+          cp /tmp/Overgrowth-Bestiary.blend art/overgrowth/native/Overgrowth-Bestiary.blend
+          blender -b art/overgrowth/native/Overgrowth-Bestiary.blend -t 4 --python-exit-code 1 -P art/overgrowth/review_sapling.py -- art/overgrowth/review-lantern-maple/after
+          python - <<'PY'
+          from pathlib import Path
+          import json
+          a=json.loads(next(q.split('MAPLE AUDIT ',1)[1] for q in Path('/tmp/maple.log').read_text().splitlines() if 'MAPLE AUDIT ' in q))
+          assert a['untouchedSpecies']==5 and a['armatureBones']==16 and a['originalSkeletonExact'] and a['originalFloorExact']
+          assert a['maxBoundsDrift']<1e-5 and len(a['originalActions'])==3
+          assert a['mapleLeaves']==26 and a['endGrain']==6 and a['toeShields']==8 and a['fireEyes']==2
+          assert a['preservedTrunkAndRoots']>=56 and a['restOfBestiaryMeshes']>=710
+          assert a['newClosedParts']>=111 and a['permanentFaceTriangles']<=3200
+          assert len(list(Path('art/overgrowth/review-lantern-maple/before').glob('*.jpg')))==5
+          assert len(list(Path('art/overgrowth/review-lantern-maple/after').glob('*.jpg')))==5
+          Path('art/overgrowth/review-lantern-maple/audit.json').write_text(json.dumps(a,indent=2)+'\n')
+          PY
+      - name: Export the existing native rig and exact retained creature budgets
+        run: |
+          blender -b art/overgrowth/native/Overgrowth-Bestiary.blend -t 4 --python-exit-code 1 -P art/overgrowth/export_refined_bestiary.py -- /tmp/forest.glb
+          python scripts/pack-sculpture.py --add forest /tmp/forest.glb
+          python scripts/compact-sculpture.py forest
+          python scripts/pack-sculpture-streams.py forest
+          python scripts/share-sculpture-images.py
+          python - <<'PY'
+          import json,subprocess
+          from pathlib import Path
+          a=json.loads(subprocess.check_output(['git','show','2a8b0e821c7322e81388876f5e66664adda672bf:assets/sculpture/manifest.json']))
+          b=json.loads(Path('assets/sculpture/manifest.json').read_text())
+          assert a.keys()==b.keys()
+          for k in a:
+              if k!='forest':assert a[k]['restoredSha256']==b[k]['restoredSha256'],k
+          assert b['forest']['triangles']<=a['forest']['triangles']
+          assert sorted(a['forest']['clips'])==sorted(b['forest']['clips'])
+          PY
+          npm run build
+          NODE_OPTIONS=--max-old-space-size=4096 node tests/3d-sculpture.cjs
+          NODE_OPTIONS=--max-old-space-size=4096 node tests/shared-sculpture-images.cjs
+          node tests/3d-render-budget.cjs
+      - name: Capture the same first encounter, inspection views and all three poses in motion
+        run: |
+          export CHROMIUM_PATH="$(node -p "require('playwright').chromium.executablePath()")"
+          export MAPLE_FILM=1
+          MAPLE_VARIANT=before MAPLE_HTML=/tmp/before.html node tests/lantern-maple.cjs
+          MAPLE_VARIANT=after node tests/lantern-maple.cjs
+          out=art/review-mobile/lantern-maple
+          mkdir -p "$out"
+          cp test-results/lantern-maple/{before,after}-{combat,face,portrait,attack,travel}.jpg test-results/lantern-maple/{before,after}.json "$out/"
+          ffmpeg -loglevel error -framerate 12 -i test-results/lantern-maple/before-frames/%03d.jpg -framerate 12 -i test-results/lantern-maple/after-frames/%03d.jpg -filter_complex hstack=inputs=2 -frames:v 36 -an -c:v libx264 -crf 16 -pix_fmt yuv420p -movflags +faststart "$out/idle-travel-attack.mp4"
+          ffprobe -v error -select_streams v:0 -show_entries stream=nb_frames -of json "$out/idle-travel-attack.mp4" > /tmp/clip.json
+          node - <<'JS'
+          const a=require('./art/review-mobile/lantern-maple/before.json');
+          const b=require('./art/review-mobile/lantern-maple/after.json');
+          const assert=require('node:assert/strict');
+          assert.equal(Number(require('/tmp/clip.json').streams[0].nb_frames),36);
+          assert.deepEqual(a.q.clips,b.q.clips);assert.deepEqual(a.q.collision,b.q.collision);
+          assert.equal(a.q.bones,b.q.bones);assert.equal(a.motion.length,b.motion.length);
+          assert(b.q.face+b.q.near<a.q.face+a.q.near);
+          assert(b.q.face+b.q.far<a.q.face+a.q.far);
+          assert(b.q.calls<=a.q.calls+1);
+          JS
+      - name: Compare front, quarter, profile and rear readability at both detail levels
+        run: |
+          export CHROMIUM_PATH="$(node -p "require('playwright').chromium.executablePath()")"
+          READABILITY_HTML=/tmp/before.html READABILITY_VARIANT=before node tests/forest-readability.cjs
+          READABILITY_VARIANT=after node tests/forest-readability.cjs
+          for pass in before after; do
+            out=art/review-mobile/lantern-maple
+            cp "test-results/forest-readability/$pass/visibility.json" "$out/$pass-visibility.json"
+            cp "test-results/forest-readability/$pass/walking_sapling.jpg" "$out/$pass-sight.jpg"
+          done
+          node - <<'JS'
+          const assert=require('node:assert/strict');
+          const read=k=>require('./art/review-mobile/lantern-maple/'+k+'-visibility.json');
+          const before=read('before'),after=read('after');
+          assert.equal(after.length,6);
+          assert.deepEqual(before.map(a=>a.name),after.map(a=>a.name));
+          for(const tier of ['near','far']){
+            const f=x=>x.find(q=>q.name==='walking_sapling').metrics.find(m=>m.slot==='front')[tier];
+            const a=f(before),b=f(after);
+            assert(b.eye>a.eye*3 && b.glint>a.glint*5);
+            assert(b.toe>a.toe*1.20 && b.leg>a.leg*1.20);
+          }
+          JS
+      - name: Stage the exact reviewed sapling master and mobile catalog
+        id: publish
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add art/review-mobile/lantern-maple tests/{lantern-maple,forest-readability}.cjs art/overgrowth/{lantern_maple.py,review_sapling.py} art/overgrowth/native/Overgrowth-Bestiary.blend art/overgrowth/review-lantern-maple assets/sculpture index.html online.html
+          python - <<'PY'
+          import subprocess
+          allowed={'art/overgrowth/'+p for p in ('lantern_maple.py','review_sapling.py','native/Overgrowth-Bestiary.blend')}
+          allowed.update({'tests/forest-readability.cjs','tests/lantern-maple.cjs','index.html','online.html','assets/sculpture/forest.glb.gz','assets/sculpture/manifest.json'})
+          staged=set(subprocess.check_output(['git','diff','--cached','--name-only'],text=True).splitlines())
+          assert allowed<=staged
+          assert all(p.startswith(('art/overgrowth/review-lantern-maple/','art/review-mobile/lantern-maple/')) for p in staged-allowed),staged-allowed
+          PY
+          git diff --cached --check
+          git diff --cached --stat
+          git commit -m "Overgrowth | Carve the lantern maple and verify combat eyes, feet and clips"
+          sha=$(git rev-parse HEAD)
+          git push origin "$sha:refs/heads/studio-grove-lantern-maple-review-${{ github.run_number }}"
+          echo "sha=$sha" >> "$GITHUB_OUTPUT"
+          echo "html_sha=$(sha256sum index.html | cut -d' ' -f1)" >> "$GITHUB_OUTPUT"
+  browser:
+    needs: build
+    strategy:
+      fail-fast: false
+      matrix:
+        test: [mossling-warden,organic-motion,3d-sculpture-browser,bestiary-inspection,adaptive-framing,auto-battle,online-build]
+    runs-on: ubuntu-latest
+    timeout-minutes: 16
+    steps:
+      - uses: actions/checkout@v4
+        with: {ref: "${{ needs.build.outputs.sha }}"}
+      - uses: actions/setup-node@v4
+        with: {node-version: '22'}
+      - run: npm ci
+      - run: npx playwright install --with-deps chromium
+      - run: |
+          echo '${{ needs.build.outputs.html_sha }}  index.html' | sha256sum -c -
+          export CHROMIUM_PATH="$(node -p "require('playwright').chromium.executablePath()")"
+          NODE_OPTIONS=--max-old-space-size=4096 node tests/${{ matrix.test }}.cjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: lantern-maple-${{ matrix.test }}
+          path: test-results/
+          if-no-files-found: ignore
+  ready:
+    needs: [build,browser]
+    runs-on: ubuntu-latest
+    steps:
+      - run: echo "Exact original Lantern Maple review candidate ${{ needs.build.outputs.sha }}"
