@@ -1,0 +1,153 @@
+name: Overgrowth folded oak leaves and real stems on the Lantern master
+on:
+  push:
+    branches: [studio-grove-swept-crowns]
+    paths: ['.github/workflows/grove-swept-crowns.yml']
+permissions:
+  contents: write
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 35
+    outputs:
+      sha: ${{ steps.publish.outputs.sha }}
+      html_sha: ${{ steps.publish.outputs.html_sha }}
+    steps:
+      - uses: actions/checkout@v4
+        with: {fetch-depth: 1}
+      - uses: actions/setup-node@v4
+        with: {node-version: '22'}
+      - uses: actions/setup-python@v5
+        with: {python-version: '3.12'}
+      - name: Install native editing and runtime tools
+        run: |
+          sudo apt-get -o Acquire::Retries=2 -o Acquire::http::Timeout=25 update -qq
+          sudo apt-get -o Acquire::Retries=2 -o Acquire::http::Timeout=25 install -y blender python3-numpy ffmpeg
+          python -m pip install numpy Pillow
+          npm ci
+          npx playwright install --with-deps chromium
+      - name: Anchor the new oak sprays on the original branching structure
+        shell: bash
+        run: |
+          git fetch --depth=1 --no-tags origin 8c2987df12b7832626fbdbce9f76ce343a3a7635
+          git checkout --detach 8c2987df12b7832626fbdbce9f76ce343a3a7635
+          git checkout "$GITHUB_SHA" -- art/overgrowth/{swept_crowns.py,crown_lod.py,export_grove.py} tests/lantern-arch.cjs
+          cp index.html /tmp/before.html
+          mkdir -p art/overgrowth/review-swept-crowns/{before,after} art/review-mobile/swept-crowns
+          base=art/overgrowth/native/Overgrowth-Landmarks.blend
+          review=art/overgrowth/review-swept-crowns
+          blender -b "$base" -t 4 --python-exit-code 1 -P art/overgrowth/swept_crowns.py -- /tmp/Overgrowth-Landmarks.blend | tee /tmp/lantern.log
+          test -s /tmp/Overgrowth-Landmarks.blend
+          cp art/overgrowth/review-lantern-arch/after/*oak-game.jpg "$review/before/"
+          cp /tmp/Overgrowth-Landmarks.blend "$base"
+          blender -b "$base" -t 4 --python-exit-code 1 -P art/overgrowth/review_lantern_arch.py -- /tmp/landmarks
+          cp /tmp/landmarks/*oak-game.jpg "$review/after/"
+          python - <<'PY'
+          from pathlib import Path
+          import json
+          log=Path('/tmp/lantern.log').read_text().splitlines()
+          a=next(json.loads(q.split('SWEPT CROWN AUDIT ',1)[1]) for q in log if 'SWEPT CROWN AUDIT ' in q)
+          assert a['untouched']==4486 and a['maxBoundsDrift']<1e-5
+          parts=[a['ancient_oak'],a['twisted_oak']]
+          assert sum(p['groups'] for p in parts)==55 and sum(p['sprays'] for p in parts)==440
+          assert sum(p['leaves'] for p in parts)==2750
+          review=Path('art/overgrowth/review-swept-crowns')
+          assert len(list(review.glob('*/*.jpg')))==4
+          (review/'audit.json').write_text(json.dumps(a,indent=2)+'\n')
+          PY
+      - name: Repack original Grove catalog with retained artwork budget
+        run: |
+          blender -b art/overgrowth/native/Overgrowth-Landmarks.blend -t 4 --python-exit-code 1 -P art/overgrowth/export_grove.py -- /tmp/grove
+          python scripts/pack-sculpture.py --add grove /tmp/grove.glb
+          python scripts/compact-sculpture.py grove
+          python scripts/pack-sculpture-streams.py grove
+          python scripts/share-sculpture-images.py
+          python - <<'PY'
+          import json,subprocess
+          from pathlib import Path
+          a=json.loads(subprocess.check_output(['git','show','8c2987df12b7832626fbdbce9f76ce343a3a7635:assets/sculpture/manifest.json']))
+          b=json.loads(Path('assets/sculpture/manifest.json').read_text())
+          for k in a:
+              if k!='grove':assert b[k]['restoredSha256']==a[k]['restoredSha256'],k
+          assert b['grove']['triangles']==a['grove']['triangles']-2478,(b['grove']['triangles'],a['grove']['triangles'])
+          print('GROVE TRIANGLE BUDGET',a['grove']['triangles'],b['grove']['triangles'])
+          PY
+          npm run build
+          NODE_OPTIONS=--max-old-space-size=4096 node tests/3d-sculpture.cjs
+          NODE_OPTIONS=--max-old-space-size=4096 node tests/shared-sculpture-images.cjs
+          node tests/3d-render-budget.cjs
+          node tests/environment-composition.cjs
+          node tests/ground-site-frames.cjs
+      - name: Review original and updated in the same mobile scenes
+        run: |
+          export CHROMIUM_PATH="$(node -p "require('playwright').chromium.executablePath()")"
+          export GROVE_REVIEW=1 GROVE_PAN=1
+          GROVE_REVIEW_HTML=/tmp/before.html GROVE_REVIEW_VARIANT=before node tests/lantern-arch.cjs
+          GROVE_REVIEW_VARIANT=after node tests/lantern-arch.cjs
+          out=art/review-mobile/swept-crowns
+          cp test-results/{before,after}-{jade,ember}.jpg test-results/{before,after}-lantern.json "$out/"
+          ffmpeg -loglevel error -framerate 12 -i test-results/before-pan/%03d.jpg -framerate 12 -i test-results/after-pan/%03d.jpg -filter_complex hstack=inputs=2 -frames:v 36 -an -c:v libx264 -crf 16 -pix_fmt yuv420p -movflags +faststart "$out/pass-under-boughs.mp4"
+          ffprobe -v error -select_streams v:0 -show_entries stream=nb_frames -of json "$out/pass-under-boughs.mp4" > /tmp/clip.json
+          node -e "require('node:assert/strict').equal(Number(require('/tmp/clip.json').streams[0].nb_frames),36);"
+          python - <<'PY'
+          import json
+          from pathlib import Path
+          a,b=(json.loads(Path(f'test-results/{k}-lantern.json').read_text()) for k in ('before','after'))
+          for u,v in zip(a['views'],b['views'],strict=True):
+              assert u['site']==v['site'] and u['landmark']==v['landmark']
+              assert v['calls']<=u['calls']+2
+          for u,v in zip(a['meshes'],b['meshes'],strict=True):
+              assert u['name']==v['name'] and u['contact']==v['contact']
+              for x,y in zip(u['size'],v['size'],strict=True): assert abs(x-y)<.03,(u,v)
+          PY
+      - name: Stage the exact reviewed original woodland meshes
+        id: publish
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add art/overgrowth/{swept_crowns.py,crown_lod.py,export_grove.py,native/Overgrowth-Landmarks.blend,review-swept-crowns} art/review-mobile/swept-crowns tests/lantern-arch.cjs assets/sculpture index.html online.html
+          python - <<'PY'
+          import subprocess
+          allowed={'art/overgrowth/'+p for p in ('swept_crowns.py','crown_lod.py','export_grove.py','native/Overgrowth-Landmarks.blend')}
+          allowed.update({'tests/lantern-arch.cjs','index.html','online.html','assets/sculpture/grove.glb.gz','assets/sculpture/manifest.json'})
+          staged=set(subprocess.check_output(['git','diff','--cached','--name-only'],text=True).splitlines())
+          assert allowed<=staged
+          assert all(p.startswith(('art/overgrowth/review-swept-crowns/','art/review-mobile/swept-crowns/')) for p in staged-allowed),staged-allowed
+          PY
+          git diff --cached --check
+          git diff --cached --stat
+          git commit -m "Overgrowth | Form copper and jade oak boughs from 440 anchored sprigs and 2,750 folded leaves"
+          sha=$(git rev-parse HEAD)
+          git push origin "$sha:refs/heads/studio-grove-swept-crowns-review-${{ github.run_number }}"
+          echo "sha=$sha" >> "$GITHUB_OUTPUT"
+          echo "html_sha=$(sha256sum index.html | cut -d' ' -f1)" >> "$GITHUB_OUTPUT"
+  browser:
+    needs: build
+    strategy:
+      fail-fast: false
+      matrix:
+        test: [3d-sculpture-browser,native-contact,native-proportions,native-fixture-light,adaptive-framing,online-build]
+    runs-on: ubuntu-latest
+    timeout-minutes: 16
+    steps:
+      - uses: actions/checkout@v4
+        with: {ref: "${{ needs.build.outputs.sha }}"}
+      - uses: actions/setup-node@v4
+        with: {node-version: '22'}
+      - run: npm ci
+      - run: npx playwright install --with-deps chromium
+      - run: |
+          echo '${{ needs.build.outputs.html_sha }}  index.html' | sha256sum -c -
+          export CHROMIUM_PATH="$(node -p "require('playwright').chromium.executablePath()")"
+          NODE_OPTIONS=--max-old-space-size=4096 node tests/${{ matrix.test }}.cjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: grove-swept-crowns-${{ matrix.test }}
+          path: test-results/
+          if-no-files-found: ignore
+  ready:
+    needs: [build,browser]
+    runs-on: ubuntu-latest
+    steps:
+      - run: echo "Exact original Overgrowth review candidate ${{ needs.build.outputs.sha }}"
