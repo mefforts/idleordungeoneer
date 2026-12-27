@@ -1,0 +1,20 @@
+{
+  "oldMeshes": 1687,
+  "modifiedSlot": "base/head",
+  "otherMeshesExact": 1669,
+  "oldHeadMeshes": 18,
+  "oldTopologyWeightsExact": true,
+  "addedSurfaces": {
+    "Carved lip roll lower": 405,
+    "Carved lip roll upper": 405,
+    "Eye reflection split L": 40,
+    "Eye reflection split R": 40,
+    "Outer eyelash fold L": 129,
+    "Outer eyelash fold R": 129,
+    "Upper lid crease L": 57,
+    "Upper lid crease R": 57
+  },
+  "restBones": 213,
+  "clips": 21,
+  "actionDigest": "3433bf6af47bffa48d373d48c2807de82d0c309409697f71b38ad4e7823205d1"
+}

@@ -1,0 +1,194 @@
+{
+  "BASE__base__head": {
+    "triangles": 4687,
+    "vertices": 3004
+  },
+  "WPN__weapons__bow": {
+    "triangles": 4627,
+    "vertices": 2495
+  },
+  "EQ__oathbound__chest": {
+    "triangles": 2168,
+    "vertices": 1218
+  },
+  "BASE__base__body": {
+    "triangles": 6488,
+    "vertices": 3260
+  },
+  "BASE__base__hair": {
+    "triangles": 3014,
+    "vertices": 1618
+  },
+  "WPN__weapons__greatsword": {
+    "triangles": 2556,
+    "vertices": 1356
+  },
+  "EQ__oathbound__hands.L": {
+    "triangles": 648,
+    "vertices": 403
+  },
+  "EQ__oathbound__hands.R": {
+    "triangles": 648,
+    "vertices": 403
+  },
+  "EQ__oathbound__legs.L": {
+    "triangles": 360,
+    "vertices": 216
+  },
+  "EQ__oathbound__legs.R": {
+    "triangles": 360,
+    "vertices": 216
+  },
+  "EQ__oathbound__neck": {
+    "triangles": 552,
+    "vertices": 288
+  },
+  "EQ__oathbound__shoulders.L": {
+    "triangles": 824,
+    "vertices": 446
+  },
+  "EQ__oathbound__shoulders.R": {
+    "triangles": 824,
+    "vertices": 446
+  },
+  "EQ__oathbound__waist": {
+    "triangles": 1449,
+    "vertices": 1083
+  },
+  "EQ__riftwarden__chest": {
+    "triangles": 2212,
+    "vertices": 1369
+  },
+  "EQ__riftwarden__hands.L": {
+    "triangles": 640,
+    "vertices": 397
+  },
+  "EQ__riftwarden__hands.R": {
+    "triangles": 640,
+    "vertices": 397
+  },
+  "EQ__riftwarden__legs.L": {
+    "triangles": 360,
+    "vertices": 216
+  },
+  "EQ__riftwarden__legs.R": {
+    "triangles": 360,
+    "vertices": 216
+  },
+  "EQ__riftwarden__neck": {
+    "triangles": 552,
+    "vertices": 288
+  },
+  "EQ__riftwarden__shoulders.L": {
+    "triangles": 840,
+    "vertices": 458
+  },
+  "EQ__riftwarden__shoulders.R": {
+    "triangles": 840,
+    "vertices": 458
+  },
+  "EQ__riftwarden__waist": {
+    "triangles": 1635,
+    "vertices": 1181
+  },
+  "EQ__wayfarer__chest": {
+    "triangles": 2183,
+    "vertices": 1185
+  },
+  "EQ__wayfarer__hands.L": {
+    "triangles": 638,
+    "vertices": 347
+  },
+  "EQ__wayfarer__hands.R": {
+    "triangles": 638,
+    "vertices": 347
+  },
+  "EQ__wayfarer__legs.L": {
+    "triangles": 358,
+    "vertices": 197
+  },
+  "EQ__wayfarer__legs.R": {
+    "triangles": 358,
+    "vertices": 197
+  },
+  "EQ__wayfarer__neck": {
+    "triangles": 552,
+    "vertices": 298
+  },
+  "EQ__wayfarer__shoulders.L": {
+    "triangles": 828,
+    "vertices": 460
+  },
+  "EQ__wayfarer__shoulders.R": {
+    "triangles": 830,
+    "vertices": 471
+  },
+  "EQ__wayfarer__waist": {
+    "triangles": 1464,
+    "vertices": 948
+  },
+  "WPN__weapons__glaive": {
+    "triangles": 2784,
+    "vertices": 1448
+  },
+  "WPN__weapons__longsword": {
+    "triangles": 2486,
+    "vertices": 1291
+  },
+  "EQ__oathbound__cloak": {
+    "triangles": 2501,
+    "vertices": 1398
+  },
+  "EQ__oathbound__headgear": {
+    "triangles": 2406,
+    "vertices": 1281
+  },
+  "EQ__oathbound__boots.L": {
+    "triangles": 1412,
+    "vertices": 850
+  },
+  "EQ__oathbound__boots.R": {
+    "triangles": 1412,
+    "vertices": 850
+  },
+  "WPN__weapons__staff": {
+    "triangles": 2478,
+    "vertices": 1305
+  },
+  "EQ__riftwarden__cloak": {
+    "triangles": 2308,
+    "vertices": 1256
+  },
+  "EQ__riftwarden__headgear": {
+    "triangles": 2454,
+    "vertices": 1317
+  },
+  "EQ__riftwarden__boots.L": {
+    "triangles": 1412,
+    "vertices": 850
+  },
+  "EQ__riftwarden__boots.R": {
+    "triangles": 1412,
+    "vertices": 850
+  },
+  "WPN__weapons__shield": {
+    "triangles": 1688,
+    "vertices": 934
+  },
+  "EQ__wayfarer__boots.L": {
+    "triangles": 1388,
+    "vertices": 834
+  },
+  "EQ__wayfarer__boots.R": {
+    "triangles": 1388,
+    "vertices": 834
+  },
+  "EQ__wayfarer__cloak": {
+    "triangles": 2330,
+    "vertices": 1255
+  },
+  "EQ__wayfarer__headgear": {
+    "triangles": 2310,
+    "vertices": 1367
+  }
+}

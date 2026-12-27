@@ -1,9 +1,9 @@
 {
   "hero": {
-    "sourceSha256": "618414eddd7983e54fddb661ad71bcef488d155febe826b1da4e646bfd2bca0c",
-    "sha256": "01b131b8c083f599a94411083926ca249d1d87a92c707c2b9235b5a1afea1ce6",
-    "bytes": 7725017,
-    "glbBytes": 22270844,
+    "sourceSha256": "6de03c59cf2c445f45a1098583aec6dbcbdc3ebdcdc5c7d4adb85c2f473f4c17",
+    "sha256": "2013719d5665782cac20f454f60a747e9645edc5efae89aa93829b02e7b77edd",
+    "bytes": 7750528,
+    "glbBytes": 22343116,
     "images": 33,
     "clips": [
       "Armory \u2022 bow advance",
@@ -28,7 +28,7 @@
       "Idle \u2022 drawn weapon",
       "Run \u2022 forward"
     ],
-    "triangles": 416057,
+    "triangles": 417534,
     "precision": {
       "fixedGrid": {
         "POSITION": 16384,
@@ -36,7 +36,7 @@
         "TANGENT": 2048,
         "TEXCOORD": 8192
       },
-      "scalarCount": 1811768,
+      "scalarCount": 1819656,
       "maxError": {
         "POSITION": 3.0517578125e-05,
         "NORMAL": 0.000244140625,
@@ -44,7 +44,7 @@
         "TEXCOORD": 6.103515625e-05
       }
     },
-    "restoredSha256": "c5021fdc823ea04590cd47890992dcbbaae7be081b9a7da5446d2e2822563623",
+    "restoredSha256": "a97631c98007be9c58328a5e13448f959a46738f367bfc1fda4cf357c1832408",
     "streamPacking": "BGL3",
     "sharedImageCount": 6
   },
@@ -249,10 +249,10 @@
     "streamPacking": "BGL2"
   },
   "heroCombat": {
-    "sourceSha256": "f07ac91a6741636d501348aeb5fccdd5ab45006d22fca029b3afbe521ed10956",
-    "sha256": "3cc6c59aea9a5aefe1236c0af19f70b5d6c49c5151ce969fe177fd7808a2a62e",
-    "bytes": 3105388,
-    "glbBytes": 8235928,
+    "sourceSha256": "0a06289e5d0d2fb4ebbb0be975a55ab9f083f7078ae559231a94dc7d61d55b8c",
+    "sha256": "9a78d32c0d8aea6013eb7f985038a789387d6e50383faaef7dce87c2895e677a",
+    "bytes": 3107157,
+    "glbBytes": 8246108,
     "images": 33,
     "clips": [
       "Armory \u2022 bow advance",
@@ -277,7 +277,7 @@
       "Idle \u2022 drawn weapon",
       "Run \u2022 forward"
     ],
-    "triangles": 77305,
+    "triangles": 77300,
     "precision": {
       "fixedGrid": {
         "POSITION": 16384,
@@ -285,7 +285,7 @@
         "TANGENT": 2048,
         "TEXCOORD": 8192
       },
-      "scalarCount": 391024,
+      "scalarCount": 392152,
       "maxError": {
         "POSITION": 3.0517578125e-05,
         "NORMAL": 0.000244140625,
@@ -293,7 +293,7 @@
         "TEXCOORD": 6.103515625e-05
       }
     },
-    "restoredSha256": "c51eb12379be8c6cb2f997a58337d6f0835b821c69c7b1eda1cfd0007d475643",
+    "restoredSha256": "0740928d2d4d74c32dcc708f715b9a11186bd779d567d1c5965bd4e29de9a125",
     "streamPacking": "BGL3",
     "sharedImageCount": 6
   },

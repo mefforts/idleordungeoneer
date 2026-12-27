@@ -1,0 +1,122 @@
+[
+  {
+    "name": "portrait",
+    "style": 0,
+    "yaw": -0.04,
+    "expression": "rest",
+    "combat": false,
+    "tris": 29856,
+    "mats": 10,
+    "painted": 236366
+  },
+  {
+    "name": "quarter",
+    "style": 0,
+    "yaw": 0.66,
+    "expression": "rest",
+    "combat": false,
+    "tris": 29856,
+    "mats": 10,
+    "painted": 186607
+  },
+  {
+    "name": "profile",
+    "style": 0,
+    "yaw": -1.25,
+    "expression": "rest",
+    "combat": false,
+    "tris": 29856,
+    "mats": 10,
+    "painted": 197877
+  },
+  {
+    "name": "blink",
+    "style": 0,
+    "yaw": -0.08,
+    "expression": "blink",
+    "combat": false,
+    "tris": 29856,
+    "mats": 10,
+    "painted": 235935
+  },
+  {
+    "name": "focus",
+    "style": 0,
+    "yaw": -0.66,
+    "expression": "focus",
+    "combat": false,
+    "tris": 29856,
+    "mats": 10,
+    "painted": 221957
+  },
+  {
+    "name": "wince",
+    "style": 0,
+    "yaw": 0.45,
+    "expression": "wince",
+    "combat": false,
+    "tris": 29856,
+    "mats": 10,
+    "painted": 203189
+  },
+  {
+    "name": "combat",
+    "style": 0,
+    "yaw": 0.34,
+    "expression": "rest",
+    "combat": true,
+    "tris": 4687,
+    "mats": 10,
+    "painted": 228612
+  },
+  {
+    "name": "side",
+    "style": 1,
+    "yaw": -0.53,
+    "expression": "rest",
+    "combat": false,
+    "tris": 29856,
+    "mats": 10,
+    "painted": 224383
+  },
+  {
+    "name": "crop",
+    "style": 2,
+    "yaw": 0.4,
+    "expression": "rest",
+    "combat": false,
+    "tris": 29856,
+    "mats": 10,
+    "painted": 191632
+  },
+  {
+    "name": "swept",
+    "style": 3,
+    "yaw": -0.21,
+    "expression": "rest",
+    "combat": false,
+    "tris": 29856,
+    "mats": 10,
+    "painted": 231535
+  },
+  {
+    "name": "curl",
+    "style": 4,
+    "yaw": 0.66,
+    "expression": "rest",
+    "combat": false,
+    "tris": 29856,
+    "mats": 10,
+    "painted": 187188
+  },
+  {
+    "name": "knot",
+    "style": 5,
+    "yaw": -0.16,
+    "expression": "rest",
+    "combat": false,
+    "tris": 29856,
+    "mats": 10,
+    "painted": 228317
+  }
+]
