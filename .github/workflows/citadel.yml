@@ -1,0 +1,91 @@
+name: Citadel knight fit and native wardrobe
+on:
+  push:
+    branches: [studio-thrall-citadel]
+    paths: ['.github/workflows/citadel.yml']
+permissions:
+  contents: read
+jobs:
+  native:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install Blender
+        run: |
+          sudo apt-get -o Acquire::Retries=2 -o Acquire::http::Timeout=25 update -qq
+          sudo apt-get -o Acquire::Retries=2 -o Acquire::http::Timeout=25 install -y blender
+      - name: Bake the three knight ranks for both original rigs
+        run: |
+          mkdir -p /tmp/citadel
+          blender -b art/armory/native/Oathbound-Armory.blend -t 4 --python-exit-code 1 -P art/armory/knight.py -- /tmp/citadel
+          wc -c /tmp/citadel/knight-catalog.js
+          test "$(wc -c < /tmp/citadel/knight-catalog.js)" -lt 450000
+      - uses: actions/upload-artifact@v4
+        with:
+          name: citadel
+          path: /tmp/citadel/
+          if-no-files-found: error
+          retention-days: 2
+  wardrobe:
+    runs-on: ubuntu-latest
+    needs: native
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: {node-version: '22'}
+      - run: npm ci
+      - run: npx playwright install --with-deps chromium
+      - uses: actions/download-artifact@v4
+        with:
+          name: citadel
+          path: /tmp/citadel/
+      - name: Pose the fitted kit, inspect it and enter a native battle
+        run: |
+          cp /tmp/citadel/knight-catalog.js src/
+          node --check src/knight-catalog.js
+          node --check src/regalia-fit.js
+          export CHROMIUM_PATH="$(node -p "require('playwright').chromium.executablePath()")"
+          NODE_OPTIONS=--max-old-space-size=4096 node tests/hero-regalia.cjs melee
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: citadel-preview
+          path: test-results/regalia-melee/
+          if-no-files-found: warn
+          retention-days: 2
+  review:
+    needs: wardrobe
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          name: citadel
+          path: /tmp/citadel/
+      - uses: actions/download-artifact@v4
+        with:
+          name: citadel-preview
+          path: /tmp/citadel-preview/
+      - name: Commit only approved art sources and previews on an isolated branch
+        run: |
+          git fetch --depth=1 --no-tags origin 097f15ff77f294c7d46f1dd0b25d39273bfb5035
+          git checkout --detach 097f15ff77f294c7d46f1dd0b25d39273bfb5035
+          git checkout "$GITHUB_SHA" -- art/armory/knight.py art/armory/knight_review.py src/regalia-fit.js tests/hero-regalia.cjs
+          cp /tmp/citadel/knight-catalog.js src/
+          cp /tmp/citadel/knight-audit.json art/armory/
+          mkdir -p art/armory/review-citadel
+          cp /tmp/citadel-preview/*.jpg /tmp/citadel-preview/audit.json art/armory/review-citadel/
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add art/armory/knight.py art/armory/knight_review.py src/regalia-fit.js tests/hero-regalia.cjs art/armory/knight-audit.json art/armory/review-citadel/ src/knight-catalog.js
+          git diff --cached --check
+          git diff --cached --stat
+          git commit -m "Fit the three Citadel knight ranks to the native adventurer"
+          sha=$(git rev-parse HEAD)
+          git push origin "$sha:refs/heads/studio-thrall-citadel-review-${{ github.run_number }}"
+          echo "$sha"
