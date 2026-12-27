@@ -34,7 +34,7 @@ html.game-loading #app{visibility:hidden!important}
   <meta name="theme-color" content="#0a1422" />
   <meta name="description" content="Idle or Dungeoneer: a survival dungeon and idle crafting RPG." />
   <title>Idle or Dungeoneer — Living Skills</title>
-<meta name="idle-dungeoneer-build" content="12.33.2">
+<meta name="idle-dungeoneer-build" content="12.33.3">
 <meta name="idle-dungeoneer-edition" content="online-on-demand">
 </head>
 <body>
@@ -2791,6 +2791,98 @@ body.blessing-choices-open .elite-reward-choices{gap:9px}body.blessing-choices-o
  #stageWrap #bossHud .boss-track{height:5px;margin-top:2px}
  #stageWrap #bossCast{margin-top:2px;font-size:12px}
  #stageWrap #bossMechanicHint{font-size:10px;line-height:1.13}
+}
+
+/* Let a thumb start a drag through the middle of the pins. An empty
+   grid row splits the saved order without moving or cloning buttons.
+   Keep this independent of pause, attack, auto play and the boss bar. */
+@media(orientation:portrait) and (max-width:760px) and (min-height:640px){
+ #stageWrap[data-scene="combat"] .hud-actions.icon-rail{
+  --high:2;--low:5;--start:158px;--mark:34px;--seal-top:-2px;
+  display:grid;grid-template-columns:44px;
+  grid-template-rows:repeat(var(--high),44px) minmax(0,1fr) repeat(var(--low),44px);
+  gap:4px;gap:clamp(4px,calc(1.25dvh - 5px),8px);
+  top:calc(var(--start) + env(safe-area-inset-top,0px));
+  bottom:calc(var(--belt-inset) + 80px);
+  height:auto;width:44px;min-width:44px;max-width:44px;
+  transform:none;pointer-events:none
+ }
+ #stageWrap[data-scene="combat"] .hud-actions.icon-rail:before{
+  content:"";grid-column:1;grid-row:calc(var(--high) + 1);pointer-events:none;
+  /* Two small finials echo the title rule. Leave the field between them bare. */
+  --bead:radial-gradient(closest-side,#fff0c6,#dca458 62%,#271e1e 75%,transparent);
+  --thread:linear-gradient(90deg,transparent,#d5a76b 46% 54%,transparent);
+  background:var(--bead) center top/6px 6px no-repeat,var(--bead) center bottom/6px 6px no-repeat,
+   var(--thread) center 2.5px/100% 1px no-repeat,var(--thread) center calc(100% - 2.5px)/100% 1px no-repeat
+ }
+ #stageWrap[data-scene="combat"] .hud-actions.icon-rail :is(.hud-icon,#speedControl,#speedToggle){
+  width:44px;height:44px;min-width:44px;min-height:44px;
+  box-sizing:border-box;pointer-events:auto
+ }
+ #stageWrap[data-scene="combat"] .hud-actions.icon-rail .hud-icon:focus-visible{
+  outline:2px solid #a6f4e8;outline-offset:2px
+ }
+ #stageWrap[data-scene="combat"] .icon-rail :is(.hud-icon,#speedToggle) .nav-arc{
+  width:64px;margin-left:-32px;top:30px
+ }
+ #stageWrap[data-scene="combat"] .icon-rail .nav-arc text{
+  font-size:10.5px;fill:#fff2d7;stroke:#0a1421;stroke-width:3.4px
+ }
+ #stageWrap[data-scene="combat"][data-hud-side="left"] #noticeColumn{
+  left:calc(67px + env(safe-area-inset-left,0px))
+ }
+}
+@media(orientation:portrait) and (max-width:760px) and (min-height:640px) and (max-height:789px){
+ #stageWrap[data-scene="combat"] .hud-actions.icon-rail{--high:3;--low:4}
+}
+@media(orientation:portrait) and (max-width:760px) and (min-height:640px) and (max-height:760px){
+ /* At this height the resource row already sits inboard of the controls. */
+ #stageWrap[data-scene="combat"] .hud-actions.icon-rail{--start:118px}
+}
+
+/* During a guardian encounter the cast clock takes the stage title's
+   place. Reserve the floor between the hero and the action belt for
+   approaching hazards and the nearest refuge. */
+@media(orientation:portrait) and (max-width:760px) and (min-height:640px){
+ #stageWrap[data-scene="combat"]:has(#bossHud:not(.hidden)) .hud-center{visibility:hidden}
+ #stageWrap[data-scene="combat"] #bossHud{
+  top:calc(5px + env(safe-area-inset-top,0px))!important;
+  bottom:auto;width:min(344px,calc(100vw - 26px));max-width:none;
+  font:700 14px/1.15 Georgia,serif;letter-spacing:.035em;
+  color:#fff1d0;text-shadow:0 1px 3px #07111e
+ }
+ #stageWrap #bossHud:before{background:linear-gradient(90deg,transparent,#07132399 18% 82%,transparent)}
+ #stageWrap #bossHud .boss-track{width:86%;margin:2px auto 0;height:6px;box-sizing:border-box}
+ #stageWrap #bossHud #bossCast{margin-top:1px;font-size:12px;padding:0 4px 4px}
+ #stageWrap #bossHud #bossMechanicHint{margin-top:1px;font-size:10.5px;line-height:1.12;text-wrap:balance}
+}
+@media(orientation:portrait) and (max-width:760px) and (min-height:640px) and (max-height:712px){
+ /* On short displays, wrap the four lower commands into two rows.
+    Keep the speed menu on the familiar outer edge. */
+ #stageWrap[data-scene="combat"] .hud-actions.icon-rail{
+  grid-template-columns:44px 44px;
+  grid-template-rows:repeat(3,44px) minmax(0,1fr) repeat(2,44px);
+  width:96px;max-width:96px;column-gap:8px
+ }
+ #stageWrap[data-scene="combat"] .hud-actions.icon-rail:before{grid-column:2}
+ #stageWrap[data-scene="combat"] .hud-actions.icon-rail>:nth-last-child(n+5){grid-column:2}
+ #stageWrap[data-scene="combat"] .hud-actions.icon-rail>:nth-last-child(4){grid-column:1;grid-row:5}
+ #stageWrap[data-scene="combat"] .hud-actions.icon-rail>:nth-last-child(3){grid-column:2;grid-row:5}
+ #stageWrap[data-scene="combat"] .hud-actions.icon-rail>:nth-last-child(2){grid-column:1;grid-row:6}
+ #stageWrap[data-scene="combat"] .hud-actions.icon-rail>:nth-last-child(1){grid-column:2;grid-row:6}
+ #stageWrap[data-scene="combat"][data-hud-side="left"] .hud-actions.icon-rail{direction:rtl}
+ #stageWrap[data-scene="combat"][data-hud-side="left"] .hud-actions.icon-rail>*{direction:ltr}
+}
+@media(orientation:portrait) and (max-width:760px) and (min-height:640px) and (pointer:coarse){
+ /* The job notice has no combat action. Let drags reach the arena. */
+ #stageWrap[data-scene="combat"] #noticeColumn #idleWarning{pointer-events:none}
+}
+@media(orientation:portrait) and (max-width:760px) and (min-height:640px) and (max-height:712px){
+ /* Allow room for the left-hand two-column group, including when the
+    first sword prompt is open or followed by another notice. */
+ #stageWrap[data-scene="combat"][data-hud-side="left"] #noticeColumn{
+  left:calc(113px + env(safe-area-inset-left,0px))
+ }
 }
 
 /* Illustration bands run full bleed. A single atlas puts the focal point
@@ -10974,6 +11066,8 @@ const ENEMY_POSITIONING={separation:150,supportRadius:440,planSeconds:1.6,holdRa
 
 const CASTER_BOUND_MECHANICS=new Set(['briarLeash','rallyThread','orbitTransfer','graftedSwap','turningBulwark']);
 
+const MEND_TRANSFER_RADIUS=440;
+
 const OFFSCREEN_THREATS={radius:.34,maximumRadius:180,minimumRadius:80,opacity:.18,pulsesPerSecond:.8};
 
 const DELVE_VOW_DASH_LIMIT=12,DELVE_VOW_CAP=5;
@@ -12488,7 +12582,7 @@ function codexDetailHtml(entry){
  else if(id==='rare_elites')body=rareEliteCodexHtml();
  else if(id.startsWith('elite_boon_'))body=eliteBoonCodexHtml(id.slice(11));
  else if(id==='health_pickup')body=healthCodexHtml();
- else if(id.startsWith('biome_')){const n=Number(id.slice(6)),b=BIOMES[n],z=zoneBalance(n);body=codexParagraph(b.label+'. '+b.mob+' inhabit this dungeon.')+codexRuleList([['Floors',zoneFloorCount(n)],['Encounters per floor','3 waves · 2 guardian packs · floor boss'],['Recommended DPS',Math.round(z.dps)],['Final guardian',b.boss[2]]])+codexParagraph('Guardians telegraph their attacks. Pale shield marks can reflect a strike; approach a totem to draw its stream when you are closer than its caster. Healing and power totems can remain and support another living enemy after their caster falls. Summoning spires survive and require bumps or dashes to destroy; clear their remaining summons to finish the encounter. Floor overlords use arena control, repeated barrages and shielded reinforcements. Purple attacks also damage other enemies caught in their area. Known guardians return as elite echoes: up to one, two or three per wave in the early, middle and deep floors. The final Embervault floor allows six elite echoes and three rare creatures per wave. The Hollow Crypt introduces pursuing souls from fallen enemies and expanding bone rings from its first guardian.')+codexHeading('Floors',codexRuleList(Array.from({length:zoneFloorCount(n)},(_,i)=>['Floor '+(i+1),zoneFloorName(n,i+1)])))+codexHeading('Creatures',codexParagraph(ENVIRONMENT_ZONES[n].monsters.join(' · ')))+codexParagraph(releasedAttackGuideText())+codexParagraph('Dungeon Sigils and permanent Dungeon abilities travel across Zones in the same Dungeon. Equipment, Dungeoneering milestones and Mastery travel with you.');}
+ else if(id.startsWith('biome_')){const n=Number(id.slice(6)),b=BIOMES[n],z=zoneBalance(n);body=codexParagraph(b.label+'. '+b.mob+' inhabit this dungeon.')+codexRuleList([['Floors',zoneFloorCount(n)],['Encounters per floor','3 waves · 2 guardian packs · floor boss'],['Recommended DPS',Math.round(z.dps)],['Final guardian',b.boss[2]]])+codexParagraph('Guardians telegraph their attacks. Pale shield marks can reflect a strike; approach a totem to draw its stream when you are closer than its caster. After the caster falls, healing totems can help nearby enemies. Power totems can still reach distant enemies. Summoning spires survive and require bumps or dashes to destroy; clear their remaining summons to finish the encounter. Floor overlords use arena control, repeated barrages and shielded reinforcements. Purple attacks also damage other enemies caught in their area. Known guardians return as elite echoes: up to one, two or three per wave in the early, middle and deep floors. The final Embervault floor allows six elite echoes and three rare creatures per wave. The Hollow Crypt introduces pursuing souls from fallen enemies and expanding bone rings from its first guardian.')+codexHeading('Floors',codexRuleList(Array.from({length:zoneFloorCount(n)},(_,i)=>['Floor '+(i+1),zoneFloorName(n,i+1)])))+codexHeading('Creatures',codexParagraph(ENVIRONMENT_ZONES[n].monsters.join(' · ')))+codexParagraph(releasedAttackGuideText())+codexParagraph('Dungeon Sigils and permanent Dungeon abilities travel across Zones in the same Dungeon. Equipment, Dungeoneering milestones and Mastery travel with you.');}
  else if(id.startsWith('creature_')){const kind=entry.creatureKind,zone=ENVIRONMENT_ZONES[kind];body=codexParagraph(entry.desc)+codexHeading('Habitat',codexParagraph(zone.floors.join(' · ')));}
  else if(id.startsWith('boss_'))body=bossCodexHtml(entry);
  else if(id.startsWith('trinket_')){const t=TRINKETS[id.slice(8)];body=codexParagraph(jewelryValueText(id.slice(8))+'.')+codexParagraph('Refinement '+jewelryRank(id.slice(8))+' / 50. Each rank adds '+jewelryRefinementRule(id.slice(8))+' in Artisan → Equipment.')+codexRuleList([['Slot',t.type==='ring'?'Ring · four slots':'Amulet · one slot'],['Bench','Artisan'],['Applies to','All combat styles']])+codexParagraph('Craft a trinket once, then equip or remove it in Inventory. Four different rings and one amulet can be worn together.');}
@@ -12533,7 +12627,7 @@ function renderCodexDetail(id){
 function dungeonShopCodexHtml(){return codexParagraph('A Dungeon contains many Zones. Dungeon Sigils buy permanent elemental effects, area attacks and utility that work in every Zone of that Dungeon. Open the shop with the wisp, the Sigil counter or B.')+codexRuleList([['Starting choices','8 combat perks from the start'],['More choices','Cold Verdict: Zone 2 · Returning Power: Zone 3 · Gravitation: Zone 4 · Mirrorcraft: Zone 5'],['Ordinary monsters','0.3% chance of 1 Sigil before Fortune'],['All elites, including rares','35% chance of a Sigil bundle; later Zones increase its value'],['Guardians','Base 1 / 1 / 2 Sigils · Zone-final overlord adds 3; Zone 3 / 4 / 5 multiply Sigils by 3 / 4 / 5'],['Summons','No rewards']])+codexParagraph('Some perks change their effect with the equipped Melee, Mage or Ranged weapon. Their purchased ranks remain shared when switching style. Jewelry and equipment provide traditional stat bonuses. Dungeoneering points buy permanent game time ranks. Earn one at Zone 2 entry, Zone 2 completion, then Zones 10, 20, 40 and so on. Combat abilities use Dungeon Sigils. Speed is available from the start: Delving offers 0.25×, 0.50×, 0.75× and 1× freely; Skilling starts at 1× and includes idling. Mastery adds faster choices.')+codexParagraph('The Long blessings sub-store spends surplus Zone materials for five times the normal combat duration. Prices are 60–100 materials; every purchase activates one independent stack.')+codexParagraph('Old Zone wallets and the full cost of their purchases convert at 25 seals per Dungeon Sigil. Fractional credit is kept. Choose your new perks freely; this conversion runs only once.');}
 
 function bossCodexHtml(entry){
- const [,zoneText,indexText]=entry.id.split('_'),zone=Number(zoneText),index=Number(indexText),sample={boss:true,bossIndex:index,biome:zone},patterns=[...new Set([...standardBossPlan(sample,zone),...(THEMED_GROUPS[zone]?.[index]||[]),...(index===1?['turningBulwark']:[]),...(zone===0&&index===2?['walkingHedge']:[])])],details={volley:'Red projectile ring with gaps.',ground:'Purple marked eruptions also hurt enemies.',beam:'Purple beam locks its aim. Move sideways or lure enemies through it.',cleave:'Purple sweep locks its cone. Step aside or bait another monster into it.',charge:'Purple straight rush locks its destination. Sidestep, or dash through the yellow-bracketed caster during its windup to interrupt and refund dash.',ricochet:'Red projectile follows the marked banks.',shield:'Blue link protects an elite or summoning spire. The shield source remains vulnerable. Dash bumps ignore spire shields.',reflect:'Touch the gold center immediately to return 12% maximum HP and stagger. Enter through the teal jaw opening; step out and return if the rune appears beneath you. Missing the timer hurts at any distance.',mend:'Green stream with a cross heals its caster. Get closer to the totem than the caster to intercept. Player healing is '+guidePercent(TOTEM_SUPPORT.playerHeal)+' maximum HP per second, with a lifetime reserve of '+guidePercent(TOTEM_SUPPORT.playerReserve)+' per totem. Empty streams still block healing to the caster.',fury:'Red stream with a sword strengthens the caster. Intercept for +10% hit damage; it lingers '+TOTEM_SUPPORT.rallySeconds+' seconds.'};
+ const [,zoneText,indexText]=entry.id.split('_'),zone=Number(zoneText),index=Number(indexText),sample={boss:true,bossIndex:index,biome:zone},patterns=[...new Set([...standardBossPlan(sample,zone),...(THEMED_GROUPS[zone]?.[index]||[]),...(index===1?['turningBulwark']:[]),...(zone===0&&index===2?['walkingHedge']:[])])],details={volley:'Red projectile ring with gaps.',ground:'Purple marked eruptions also hurt enemies.',beam:'Purple beam locks its aim. Move sideways or lure enemies through it.',cleave:'Purple sweep locks its cone. Step aside or bait another monster into it.',charge:'Purple straight rush locks its destination. Sidestep, or dash through the yellow-bracketed caster during its windup to interrupt and refund dash.',ricochet:'Red projectile follows the marked banks.',shield:'Blue link protects an elite or summoning spire. The shield source remains vulnerable. Dash bumps ignore spire shields.',reflect:'Touch the gold center immediately to return 12% maximum HP and stagger. Enter through the teal jaw opening; step out and return if the rune appears beneath you. Missing the timer hurts at any distance.',mend:'The green cross marks a healing stream. Once its caster falls, the totem rests until an enemy is within '+MEND_TRANSFER_RADIUS+' units. Move closer to the totem than the linked enemy to intercept. Player healing is '+guidePercent(TOTEM_SUPPORT.playerHeal)+' maximum HP per second, with a lifetime reserve of '+guidePercent(TOTEM_SUPPORT.playerReserve)+' per totem. Even with no healing left, you can still block the stream.',fury:'Red stream with a sword strengthens the caster. Intercept for +10% hit damage; it lingers '+TOTEM_SUPPORT.rallySeconds+' seconds.'};
  return codexParagraph(entry.desc)+codexHeading('Attack library',codexRuleList(patterns.map(type=>[guideAttackName(type,zone),themedAbility(type)?.guide||EXPANDED_ABILITIES[type]?.hint||details[type]||'Watch the warning.'])))+codexParagraph('The library includes attacks introduced on later floors; actual rotations depend on the floor and encounter. Bosses change tactics at 75% and 40% health. The final guardian uses a much wider moveset: arena control, barrages, shielded guards, and summoning spires. A failed Hungry Mirror heals 5% of the caster’s maximum health. Royal Guards must be defeated to remove the blue shield.')+combatGuideHtml();
 }
 
@@ -19307,9 +19401,17 @@ function encounterSourceActive(owner){return !!owner&&(owner.defeated||owner.hp>
 function independentThemedMechanic(event){return !CASTER_BOUND_MECHANICS.has(event.type);}
 
 function supportTotemRecipient(t){
- const living=e=>e&&e.hp>0&&!e.defeated&&game.enemies.includes(e);
- if(living(t.owner))return t.owner;
- const candidates=game.enemies.filter(living);candidates.sort((a,b)=>Math.hypot(a.x-t.x,a.y-t.y)-Math.hypot(b.x-t.x,b.y-t.y));return candidates[0]||null;
+ const living=e=>e&&e.hp>0&&!e.defeated;
+ if(living(t.owner)&&game.enemies.includes(t.owner))return t.owner;
+ const origin=t.totem&&!t.destructible&&t.type==='mend'?encounterFoot(t):null;
+ const candidates=game.enemies.filter(e=>{
+  if(!living(e))return false;
+  if(!origin)return true;
+  const foot=encounterFoot(e);
+  return Math.hypot(foot.x-origin.x,foot.y-origin.y)<=MEND_TRANSFER_RADIUS;
+ });
+ candidates.sort((a,b)=>Math.hypot(a.x-t.x,a.y-t.y)-Math.hypot(b.x-t.x,b.y-t.y));
+ return candidates[0]||null;
 }
 
 function remainingReleasedThreats(){
@@ -20036,11 +20138,13 @@ function autoBattleTerrainRoute(start,goal,obstacles,previous=null){
  const [corner,next]=path;
  if(near&&corner.x===previous.point.x&&corner.y===previous.point.y){
   const exit=autoUnit(next.x-corner.x,next.y-corner.y),approach=autoUnit(corner.x-start.x,corner.y-start.y);
-  for(const bias of [0,.25,.5,1,2,3]){
+  // Between close obstacles a full 25px lead can cut both exits.
+  // Try a shorter step only after every normal direction has failed.
+  for(const span of [25,17,12])for(const bias of [0,.25,.5,1,2,3]){
    const dir=autoUnit(exit.x+approach.x*bias,exit.y+approach.y*bias);
-   const lead={x:corner.x+dir.x*25,y:corner.y+dir.y*25};
-   if(Math.hypot(lead.x-start.x,lead.y-start.y)<=handoff||!autoBattleRouteSegment(start,lead,obstacles)||!autoBattleRouteSegment(lead,next,obstacles))continue;
-   path[0]=lead;break;
+   const lead={x:corner.x+dir.x*span,y:corner.y+dir.y*span};
+   if(Math.hypot(lead.x-start.x,lead.y-start.y)<=Math.min(handoff,span)||!autoBattleRouteSegment(start,lead,obstacles)||!autoBattleRouteSegment(lead,next,obstacles))continue;
+   path[0]=lead;return {point:lead,end,path};
   }
  }
  return {point:path[0],end,path};
