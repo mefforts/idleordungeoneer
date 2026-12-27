@@ -15,9 +15,9 @@ function eliteRecruit(owner){
  if(game.phase%2||game.phase>=6||(game.elitePromotionCount||0)>=elitePromotionCap()||game.enemies.filter(e=>e.champion&&e.hp>0).length>=rareEliteQuota()+elitePromotionCap())return null;
  return game.enemies.filter(e=>eliteRecruitEligible(e)&&!game.enemies.some(other=>other.eliteTask?.target===e)&&Math.hypot(e.x-owner.x,e.y-owner.y)<300).sort((a,b)=>Math.hypot(a.x-owner.x,a.y-owner.y)-Math.hypot(b.x-owner.x,b.y-owner.y))[0]||null;
 }
-function eliteRouteClear(from,to,radius=12){
+function eliteRouteClear(from,to,radius=12,clear=encounterClear){
  const distance=Math.hypot(to.x-from.x,to.y-from.y),steps=Math.max(1,Math.ceil(distance/22));
- for(let i=0;i<=steps;i++){const u=i/steps;if(!encounterClear(from.x+(to.x-from.x)*u,from.y+(to.y-from.y)*u+13,radius))return false;}return true;
+ for(let i=0;i<=steps;i++){const u=i/steps;if(!clear(from.x+(to.x-from.x)*u,from.y+(to.y-from.y)*u+13,radius))return false;}return true;
 }
 function eliteTaskSite(owner,target){
  const arena=expandedArena(),p=game.player,angle=Math.atan2(owner.y-p.y,owner.x-p.x);let best=null,score=Infinity;

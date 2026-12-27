@@ -2,7 +2,15 @@
 
 **[Play in your browser](https://mefforts.github.io/idleordungeoneer/)** · **[Download the latest ZIP](https://github.com/mefforts/idleordungeoneer/raw/refs/heads/main/downloads/Idle_or_Dungeoneer_Latest.zip)**
 
-**Current build · 12.22.0 Blackglass — Ash Fall.** A standalone fantasy RPG about delving, gathering and crafting. Extract the ZIP and open `index.html` in a modern browser. The game, artwork and environments are embedded. You can play the downloaded game offline.
+**Current build · 12.23.0 Blackglass — The Lantern Mirror.** A standalone fantasy RPG about delving, gathering and crafting. Extract the ZIP and open `index.html` in a modern browser. The game, artwork and environments are embedded. You can play the downloaded game offline.
+
+### The Lantern Mirror
+
+Choose **Customize** at the title screen, or **Settings → Appearance** during a run. Drag to turn the adventurer. **Face** brings the camera close. Choose a preset or change the hair, eyes, skin and travel clothes separately. Uncheck **Base outfit** to see the armor you're wearing. Your selections save as you go.
+
+The detailed preview uses the dungeon rig and the mine and smithing tools. Try **2D** for the classic paper character and all eight poses. If the device uses the lighter renderer, the classic preview opens automatically.
+
+In combat, enemies remain easier to see behind overlapping scenery. Small speed upgrades keep their effect at lower frame rates, and a blocked enemy can plan a route without looking up the same stretch of terrain hundreds of times.
 
 ### Ash Fall
 

@@ -30,17 +30,36 @@ function enemyPositionSupport(e){
  const state=e.enemyPosition,totems=(game.totems||[]).filter(t=>!t.disabled&&(t.disabledUntil||0)<=game.frame&&!totemsDisabled()&&(!t.destructible||t.hp>0)&&Math.hypot(t.x-game.player.x,t.y-game.player.y)<440&&!game.enemies.some(other=>other!==e&&other.hp>0&&other.enemyPosition?.support===t));
  return totems.find(t=>t.owner===e)||(state.role==='guard'?totems.sort((a,b)=>Math.hypot(e.x-a.x,e.y-a.y)-Math.hypot(e.x-b.x,e.y-b.y))[0]:null)||null;
 }
+// A distant elite may test hundreds of route samples in one decision.
+// Cache 260-unit terrain tiles only for this plan. Extend the 180-unit
+// point query across the whole tile, including negative coordinates.
+function enemyPlanClearance(){
+ const tiles=new Map(),size=260,pad=size/2+180;
+ return (x,y,radius)=>{
+  const gx=Math.floor(x/size),gy=Math.floor(y/size),key=gx+':'+gy;
+  let props=tiles.get(key);
+  if(!props){
+   const cx=(gx+.5)*size,cy=(gy+.5)*size;
+   props=worldScenery(biomeIndex(),cx,cy,size+180,size+180)
+    .filter(o=>!o.decal&&Math.abs(o.x-cx)<=pad&&Math.abs(o.y-cy)<=pad);
+   if(tiles.size>=64)tiles.delete(tiles.keys().next().value);
+   tiles.set(key,props);
+  }
+  return encounterClear(x,y,radius,props);
+ };
+}
 function planEnemyPosition(e){
  const p=game.player,state=e.enemyPosition,arena=expandedArena(),support=enemyPositionSupport(e),center=support||p,advance=state.role==='advance',radii=support?[74,106]:advance?[100,140,180]:[185,230,270];let best=null,bestScore=Infinity;
  state.support=support;state.plannedPlayer={x:p.x,y:p.y};state.nextPlanAt=game.frame+ENEMY_POSITIONING.planSeconds+(state.serial%4)*.17;
+ const clear=enemyPlanClearance(),bodyRadius=Math.max(12,e.rad*.6);
  const allies=game.enemies.filter(other=>other!==e&&tacticalEnemy(other));
  for(const radius of radii)for(let i=0;i<16;i++){
   const angle=state.angle+i*Math.PI/8,q={x:center.x+Math.cos(angle)*radius,y:center.y+Math.sin(angle)*radius},distance=Math.hypot(q.x-e.x,q.y-e.y);
-  if(!insideRect(q,arena,-24)||!encounterClear(q.x,q.y+13,Math.max(12,e.rad*.6))||Math.hypot(q.x-p.x,q.y-p.y)<70)continue;
+  if(!insideRect(q,arena,-24)||!clear(q.x,q.y+13,bodyRadius)||Math.hypot(q.x-p.x,q.y-p.y)<70)continue;
   let score=distance*.24+Math.abs(radius-(support?86:advance?120:215))*.4;
   for(const other of allies){const goal=other.enemyPosition?.goal,gap=Math.min(Math.hypot(q.x-other.x,q.y-other.y),goal?Math.hypot(q.x-goal.x,q.y-goal.y):Infinity);score+=Math.pow(Math.max(0,ENEMY_POSITIONING.separation-gap),2)*.055;}
   if(state.goal)score+=Math.min(120,Math.hypot(q.x-state.goal.x,q.y-state.goal.y))*.12;
-  if(score>=bestScore||!eliteRouteClear(e,q,Math.max(12,e.rad*.6)))continue;
+  if(score>=bestScore||!eliteRouteClear(e,q,bodyRadius,clear))continue;
   best=q;bestScore=score;
  }
  state.goal=best;return best;

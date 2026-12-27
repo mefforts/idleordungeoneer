@@ -1,0 +1,129 @@
+name: Blackglass 12.23.0 The Lantern Mirror staged release
+on:
+  push:
+    branches: [release-lantern-mirror]
+    paths: ['.github/workflows/lantern-mirror.yml']
+permissions:
+  contents: write
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 35
+    outputs:
+      sha: ${{ steps.publish.outputs.sha }}
+      html_sha: ${{ steps.publish.outputs.html_sha }}
+      zip_sha: ${{ steps.publish.outputs.zip_sha }}
+      online_sha: ${{ steps.publish.outputs.online_sha }}
+    steps:
+      - uses: actions/checkout@v4
+        with: {fetch-depth: 1}
+      - uses: actions/setup-node@v4
+        with: {node-version: '22'}
+      - uses: actions/setup-python@v5
+        with: {python-version: '3.12'}
+      - run: python -m pip install numpy Pillow
+      - name: Assemble reviewed sources and verify decoded sculpt catalogs
+        run: |
+          git fetch --quiet --depth=1 --no-tags origin 13003e23c2e5f61e15ba4d26b38899f4d2c67870 a1e92069313c3712bb21ba049df0dac05612491f dcd8dd35085eb7070c6823db26a29ec777eb8e08
+          git checkout --detach 13003e23c2e5f61e15ba4d26b38899f4d2c67870
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git checkout "$GITHUB_SHA" -- src/character-creator.js src/combat-3d.js src/combat-camera.js src/combat-sculpture.js src/dungeoneering.js src/elite-behaviors.js src/encounters.js src/enemy-positioning.js src/fitting-room.css src/fitting-room.js tests/wardrobe-room.cjs tests/3d-render-budget.cjs tests/arm-layer-fixture.cjs tests/player-rig.cjs tests/attack-clock.cjs tests/enemy-route-cache.cjs scripts/sync-systems.cjs assets/ui/fitting-room.webp README.md package.json package-lock.json SCULPTURE_ART.md
+          git checkout a1e92069313c3712bb21ba049df0dac05612491f -- art/armory/native/Oathbound-Armory.blend art/armory/review-vigil-gaze art/armory/vigil_gaze.py art/armory/vigil_review.py
+          git checkout dcd8dd35085eb7070c6823db26a29ec777eb8e08 -- art/armory/crest_cuts.py art/armory/hair-audit.json src/hair-catalog.js src/hair-fit.js tests/hero-haircuts.cjs
+          python scripts/merge-reviewed-catalogs.py hero=a1e92069313c3712bb21ba049df0dac05612491f heroCombat=a1e92069313c3712bb21ba049df0dac05612491f
+          npm ci
+      - name: Rebuild exact standalone and online editions and verify the archive
+        run: |
+          npm run build
+          python scripts/package-release.py
+          unzip -t downloads/Idle_or_Dungeoneer_Latest.zip
+          python - <<'PY'
+          from pathlib import Path
+          import zipfile
+          with zipfile.ZipFile('downloads/Idle_or_Dungeoneer_Latest.zip') as z:
+              assert z.read('Idle_or_Dungeoneer/index.html')==Path('index.html').read_bytes()
+          PY
+          NODE_OPTIONS=--max-old-space-size=4096 node tests/shared-sculpture-images.cjs
+          NODE_OPTIONS=--max-old-space-size=4096 node tests/3d-sculpture.cjs
+          node tests/3d-render-budget.cjs
+          node tests/living-atmosphere.cjs
+          node tests/ground-site-frames.cjs
+          node tests/environment-composition.cjs
+          node tests/auto-tactics.cjs
+          node tests/coherent-lighting.cjs
+          node tests/pack-approach.cjs
+          node tests/work-clock.cjs
+          node tests/attack-clock.cjs
+          node tests/enemy-route-cache.cjs
+          npm run check:balance
+      - name: Verify staged release against the reviewed source set
+        id: publish
+        run: |
+          git add index.html online.html downloads/Idle_or_Dungeoneer_Latest.zip assets/sculpture/manifest.json assets/sculpture/hero.glb.gz assets/sculpture/heroCombat.glb.gz
+          git diff --cached --check
+          git diff --cached --stat
+          python - <<'PY'
+          import os,subprocess
+          paths=subprocess.check_output(['git','diff','--cached','--name-only','-z']).decode().split('\0')
+          for p in filter(None,paths):
+              assert os.path.isfile(p) and os.path.getsize(p)<100_000_000,p
+              assert not any(x in p.lower() for x in ['.env','credential','secret','private','save-export','diagnostic']),p
+          PY
+          git diff --exit-code -- assets/sculpture
+          git commit -m "Blackglass 12.23.0 The Lantern Mirror"
+          sha=$(git rev-parse HEAD)
+          git push origin "$sha:refs/heads/lantern-mirror-release-candidate-${{ github.run_number }}"
+          echo "sha=$sha" >> "$GITHUB_OUTPUT"
+          echo "html_sha=$(sha256sum index.html | cut -d' ' -f1)" >> "$GITHUB_OUTPUT"
+          echo "zip_sha=$(sha256sum downloads/Idle_or_Dungeoneer_Latest.zip | cut -d' ' -f1)" >> "$GITHUB_OUTPUT"
+          echo "online_sha=$(sha256sum online.html | cut -d' ' -f1)" >> "$GITHUB_OUTPUT"
+  browser:
+    needs: build
+    strategy:
+      fail-fast: false
+      max-parallel: 10
+      matrix:
+        test: [wardrobe-room,hero-haircuts,helmet-visibility,player-rig,inspection-orbit,3d-wardrobe,actor-tracking,field-hud,sword-cut,sword-contact-timing,sword-native-contact,sword-watch,hero-grounded-gait,native-contact,native-impact,combat-body-positioning,auto-last-target,auto-wave-checkpoint,manual-auto-retry,opening-auto,first-refinement,mobile,tracked-route,combat-belt,gestures,native-gestures,adaptive-framing,online-build,3d-sculpture-browser,lantern-entry,scene-direction,auto-battle,bestiary-inspection,combat-camera,offscreen-threats,auto-retry-learning,presentation,delve-vows,grove-arrival,elite-intentions,dash-counters,fern-encounters,lantern-maple,velvet-stag,lantern-arch,labor-stage,labor-sculpture,work-controls]
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+        with: {ref: "${{ needs.build.outputs.sha }}"}
+      - uses: actions/setup-node@v4
+        with: {node-version: '22'}
+      - run: npm ci
+      - run: npx playwright install --with-deps chromium
+      - run: |
+          echo '${{ needs.build.outputs.html_sha }}  index.html' | sha256sum -c -
+          echo '${{ needs.build.outputs.online_sha }}  online.html' | sha256sum -c -
+          echo '${{ needs.build.outputs.zip_sha }}  downloads/Idle_or_Dungeoneer_Latest.zip' | sha256sum -c -
+          export CHROMIUM_PATH="$(node -p "require('playwright').chromium.executablePath()")"
+          # Keep time-sensitive real pointer tests on the classic renderer.
+          # The HD and fallback suites below use the normal browser binary.
+          case "${{ matrix.test }}" in
+            dash-counters|elite-intentions|opening-auto|mobile|field-hud|work-controls|auto-wave-checkpoint|work-strike|zone-challenge|workshop-update|blessing-store|specific-vouchers|spire-persistence|away-supplies|tracked-route)
+              export BROWSER_BIN="$CHROMIUM_PATH"
+              export CHROMIUM_PATH="$RUNNER_TEMP/classic-renderer"
+              printf '%s\n' '#!/bin/sh' 'exec "$BROWSER_BIN" --disable-webgl "$@"' > "$CHROMIUM_PATH"
+              chmod +x "$CHROMIUM_PATH" ;;
+          esac
+          mkdir -p test-results
+          SCENE_FAST=1 SCENE_QUALITY=2 ENTRY_REVIEW=1 ACTOR_REVIEW_DIR=test-results ACTOR_REVIEW_VARIANT=after NODE_OPTIONS=--max-old-space-size=4096 node tests/${{ matrix.test }}.cjs
+      - uses: actions/upload-artifact@v4
+        if: always() && (matrix.test == 'scene-direction' || matrix.test == 'lantern-entry' || matrix.test == 'adaptive-framing' || matrix.test == 'ember-bestiary' || matrix.test == '3d-sculpture-browser')
+        with:
+          name: lantern-mirror-release-${{ matrix.test }}
+          path: test-results/
+          if-no-files-found: ignore
+  ready:
+    needs: [build,browser]
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - run: |
+          echo "The native build, archive equality check and all 48 independently hash-verified browser groups passed."
+          echo "Candidate: ${{ needs.build.outputs.sha }}"
+          echo "Standalone SHA-256: ${{ needs.build.outputs.html_sha }}"
+          echo "Online SHA-256: ${{ needs.build.outputs.online_sha }}"
+          echo "Archive SHA-256: ${{ needs.build.outputs.zip_sha }}"

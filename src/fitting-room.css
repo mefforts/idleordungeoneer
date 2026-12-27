@@ -1,0 +1,128 @@
+/* The mirror stays in sight while the list of choices scrolls separately. */
+#wardrobe[hidden],#wardrobe [hidden]{display:none!important}
+#wardrobe:not([hidden]){
+ --night:#0f1a25;--line:#886739;--pale:#ffecc4;--cool:#b2e8ed;
+ position:fixed;inset:0;display:grid;place-items:center;
+ background:radial-gradient(ellipse at center,#0b1327bf,#060c15f2);padding:8px;
+ color:var(--pale);overscroll-behavior:none;
+}
+#wardrobe .wardrobe-dialog{
+ box-sizing:border-box;display:grid;grid-template-rows:56px minmax(0,1fr);padding:0;
+ border:1px solid #bf9154;border-radius:14px 4px;overflow:hidden;
+ width:min(988px,100%);height:min(810px,100%);max-height:none;background:#101b26;
+ box-shadow:0 24px 110px #02060ec4,inset 0 0 0 3px #152635;
+}
+#wardrobe .wardrobe-heading{
+ box-sizing:border-box;min-height:0;padding:4px 8px 4px 16px;display:flex;align-items:center;
+ background:linear-gradient(106deg,#253545,#121923);border:0;border-bottom:1px solid #815d39;
+}
+#wardrobe h2{font:500 24px/1.1 Georgia,serif;margin:0;letter-spacing:.02em;color:#fce9bd}
+#wardrobe h3{font:bold 15px/1.2 Georgia,serif;color:var(--pale)}
+#wardrobe .wardrobe-body{
+ display:grid;grid-template-columns:minmax(280px,45%) minmax(0,1fr);grid-template-rows:minmax(0,1fr);
+ min-width:0;min-height:0;overflow:hidden;padding:0;gap:0;
+}
+#wardrobe .wardrobe-display{
+ box-sizing:border-box;display:grid;grid-template-columns:minmax(0,1fr);grid-template-rows:minmax(0,1fr) auto;
+ position:static;min-width:0;min-height:0;max-height:none;height:auto;padding:0;gap:0;
+ border:0;border-right:1px solid #7e653d;overflow:hidden;background:var(--night);
+}
+#wardrobe .wardrobe-stage{
+ position:relative;display:block;min-width:0;min-height:0;height:auto;max-height:none;aspect-ratio:auto;
+ overflow:hidden;border:0;isolation:isolate;
+ background:#182f3f url('../assets/ui/fitting-room.webp') center/100% 100% no-repeat;
+}
+#wardrobe .wardrobe-stage:before,#wardrobe .wardrobe-stage:after{display:none}
+#wardrobe #wardrobeCanvas{
+ width:100%;height:100%;position:absolute;inset:0;z-index:1;touch-action:none;cursor:grab;outline-offset:-3px;
+}
+#wardrobe #wardrobeCanvas:active{cursor:grabbing}
+#wardrobe .wardrobe-stage-footer{
+ text-align:center;color:#fff1c9;padding:4px;position:absolute;bottom:0;left:0;right:0;
+ z-index:3;font:600 11px/1.1 system-ui;letter-spacing:.04em;background:linear-gradient(0deg,#06111dcb,transparent);
+}
+#wardrobe .wardrobe-turn{
+ position:absolute;bottom:9%;left:7px;right:7px;display:flex;justify-content:space-between;
+ pointer-events:none;z-index:4;
+}
+#wardrobe .wardrobe-turn button{pointer-events:auto;min-width:44px}
+#wardrobe #fittingFace{position:absolute;bottom:calc(100% + 6px);left:0}
+#wardrobe:not([data-room="sculpture"]) .wardrobe-turn{display:none}
+#wardrobe[data-room="loading"] .wardrobe-stage:after{
+ content:"Preparing your outfit…";display:block;position:absolute;inset:0;z-index:5;
+ place-content:center;text-align:center;font:600 14px system-ui;background:#132331bb;color:#ffecca;
+}
+#wardrobe .wardrobe-view-controls{
+ display:grid;grid-template-columns:minmax(0,1fr) 52px;gap:3px 6px;
+ align-items:center;padding:5px 7px 8px;background:#111e2c;
+}
+#wardrobe .wardrobe-toggle{display:flex;align-items:center;gap:6px;margin:0;min-height:44px;font:600 13px/1 system-ui;color:#ffe6b5}
+#wardrobe .wardrobe-toggle input{width:18px;height:18px;accent-color:#d0ab68}
+#wardrobe .wardrobe-pose-group{grid-column:1/-1;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:4px}
+#wardrobe:not([data-room="classic"]) .wardrobe-pose-group{grid-template-columns:repeat(5,minmax(0,1fr))}
+#wardrobe:not([data-room="classic"]) .wardrobe-pose-group [data-pose]:nth-child(n+6){display:none}
+#wardrobe .wardrobe-options{
+ min-width:0;min-height:0;padding:12px;display:flex;flex-flow:column nowrap;gap:14px;
+ overflow-x:hidden;overflow-y:auto;overscroll-behavior:contain;scrollbar-width:thin;
+ background:linear-gradient(117deg,#132838,#0e1720);align-items:stretch;
+}
+#wardrobe .wardrobe-options>*{flex-shrink:0}
+#wardrobe .wardrobe-block{border:0;background:none;padding:0;box-shadow:none}
+#wardrobe .wardrobe-block-head{margin-bottom:8px}
+#wardrobe .wardrobe-block-head small,#wardrobe .wardrobe-line span{font:500 12px/1 system-ui;color:var(--cool)}
+#wardrobe .wardrobe-presets{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:5px}
+#wardrobe .wardrobe-tabs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:5px}
+#wardrobe .wardrobe-styles{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:5px}
+#wardrobe .wardrobe-swatch{box-sizing:border-box;min-width:44px;min-height:44px}
+#wardrobe .wardrobe-swatches{display:flex;flex-wrap:wrap;gap:6px}
+#wardrobe .wardrobe-status{color:#b5d8de;font:500 12px/1.1 system-ui}
+#wardrobe .wardrobe-actions{display:flex;gap:6px}
+#wardrobe .wardrobe-actions button{flex:1}
+#wardrobe .wardrobe-choice-area{margin-top:10px;padding-top:8px;border-top:1px solid #be985355}
+#wardrobe .wardrobe-line strong{color:var(--pale);font:600 14px system-ui}
+#wardrobe .preset-thumbnail{width:100%;height:auto;display:grid;place-items:center;border:0;background:none}
+#wardrobe .preset-thumbnail canvas{width:100%;height:auto;max-width:85px;object-fit:contain}
+#wardrobe .preset-name{font:600 clamp(10px,2.8vw,12px)/1.25 system-ui;color:#ffecc3}
+@layer presentation{
+ #wardrobe .wardrobe-heading{background:linear-gradient(115deg,#213948,#101c29)!important;border-bottom:1px solid #ba8e53!important}
+ #wardrobe .wardrobe-dialog{background:#131e2c!important}
+ #wardrobe .wardrobe-dialog button:not(.wardrobe-swatch){
+  box-sizing:border-box!important;min-height:44px!important;min-width:0!important;
+  margin:0!important;padding:4px!important;font:600 13px/1.15 system-ui!important;
+  border:1px solid #816845!important;border-image:none!important;border-radius:6px 2px!important;
+  color:#ffecc5!important;background:linear-gradient(#293c4b,#162533)!important;
+  box-shadow:inset 0 1px #ccdfee2b,0 2px 3px #04081045!important;text-shadow:0 1px 2px #080c11!important;
+ }
+ #wardrobe .wardrobe-dialog button::after,#wardrobe .wardrobe-dialog button::before{content:none!important}
+ #wardrobe .wardrobe-dialog button:not(.wardrobe-swatch):is(.active,[aria-pressed=true],.wardrobe-primary){
+  background:linear-gradient(#694c2c,#38261d)!important;
+  border-color:#fecb7f!important;box-shadow:inset 0 0 0 2px #2e1b13,inset 0 0 0 3px #edb15e70!important;
+ }
+ #wardrobe .wardrobe-dialog .wardrobe-swatch{background:var(--swatch)!important;border:2px solid #cfc09d55!important;border-image:none!important;border-radius:8px 2px!important}
+ #wardrobe .wardrobe-dialog .wardrobe-swatch.active{border-color:#ffe8b0!important;box-shadow:inset 0 0 0 3px #121923,inset 0 0 0 4px #fce3a3!important}
+ #wardrobe .wardrobe-dialog button.wardrobe-preset{display:flex!important;flex-direction:column;align-items:center;justify-content:space-between;gap:3px;padding:3px 1px 6px!important}
+ #wardrobe .wardrobe-dialog .wardrobe-turn button,#wardrobe .wardrobe-dialog #wardrobeClose{
+  width:46px!important;height:44px!important;background:#0f202ddd!important;min-width:44px!important;font:400 25px/1 Georgia!important;
+ }
+ #wardrobe .wardrobe-dialog .wardrobe-turn #fittingFace{font:600 12px/1 system-ui!important}
+}
+@media(max-width:720px) and (orientation:portrait){
+ #wardrobe:not([hidden]){padding:0}
+ #wardrobe .wardrobe-dialog{height:100%;width:100%;border-radius:0;grid-template-rows:48px minmax(0,1fr)}
+ #wardrobe .wardrobe-body{grid-template-columns:1fr;grid-template-rows:minmax(0,55%) minmax(0,1fr)}
+ #wardrobe .wardrobe-display{border:0;border-bottom:1px solid #987949}
+ #wardrobe .wardrobe-stage{background-size:cover;background-position:center 88%}
+ #wardrobe .wardrobe-options{padding:9px 12px 16px;gap:13px}
+ #wardrobe .wardrobe-view-controls{grid-template-columns:minmax(0,1fr) 47px;gap:2px;padding:2px 7px 5px}
+ #wardrobe .wardrobe-pose-group button{font-size:12px}
+}
+@media(max-height:550px) and (orientation:landscape){
+ #wardrobe:not([hidden]){padding:0}
+ #wardrobe .wardrobe-dialog{height:100%;border-radius:0;grid-template-rows:46px minmax(0,1fr)}
+ #wardrobe .wardrobe-body{grid-template-columns:minmax(245px,44%) minmax(0,1fr)}
+ #wardrobe .wardrobe-view-controls{padding:2px 4px 4px;gap:2px}
+ #wardrobe .wardrobe-stage{background-size:cover;background-position:center 87%}
+ #wardrobe .wardrobe-options{padding:8px;gap:10px}
+ #wardrobe .wardrobe-stage-footer{display:none}
+ #wardrobe h2{font-size:18px}
+}

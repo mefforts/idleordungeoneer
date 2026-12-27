@@ -1,10 +1,15 @@
 // Label the actual renderer's surfaces only in isolated test responses.
 function armLayerProbe(){
+ // These probes read pixels hundreds of times. Reuse CPU surfaces so a
+ // browser need not retain a new GPU canvas for each pose until collection.
+ const surface=document.createElement('canvas');
+ surface.width=480;surface.height=460;
  const colors={farArm:'#3282f0',nearArm:'#18e75b',farHand:'#f01496',nearHand:'#f0d214'},masks={};let probing=false;
  function tinted(c,color){return new Proxy(c,{get(target,key){const value=Reflect.get(target,key,target);return typeof value==='function'?value.bind(target):value;},set(target,key,value){target[key]=key==='fillStyle'||key==='strokeStyle'?color:value;return true;}});}
  function track(name,paint,c,args){
   if(!probing)return paint(c,...args);
-  const mask=masks[name]||(masks[name]=document.createElement('canvas'));mask.width=c.canvas.width;mask.height=c.canvas.height;const mc=mask.getContext('2d');mc.setTransform(c.getTransform());paint(mc,...args);
+  const mask=masks[name]||(masks[name]=document.createElement('canvas'));if(mask.width!==c.canvas.width||mask.height!==c.canvas.height){mask.width=c.canvas.width;mask.height=c.canvas.height;}
+  const mc=mask.getContext('2d',{willReadFrequently:true});mc.reset();mc.setTransform(c.getTransform());paint(mc,...args);
   return paint(colors[name]?tinted(c,colors[name]):c,...args);
  }
  const arm=paintArm,hand=paintHand,head=paintHead,tool=paintTool;
@@ -14,7 +19,7 @@ function armLayerProbe(){
  const rgb={farArm:[50,130,240],nearArm:[24,231,91],farHand:[240,20,150],nearHand:[240,210,20]};
  global.armLayerProbe={
   capture(options){
-   const canvas=document.createElement('canvas');canvas.width=480;canvas.height=460;const c=canvas.getContext('2d'),facing=options.facing||1,scale=3,x=facing>0?140:340,y=430,rig=poseRig(options);
+   const canvas=surface,c=surface.getContext('2d',{willReadFrequently:true});c.reset();const facing=options.facing||1,scale=3,x=facing>0?140:340,y=430,rig=poseRig(options);
    for(const mask of Object.values(masks))mask.getContext('2d').clearRect(0,0,mask.width,mask.height);
    probing=true;try{global.DeepwellAvatar.render(c,{...options,x,y,scale});}finally{probing=false;}
    const result={armCrossings:0,armErrors:0,farGrips:0,farGripErrors:0,nearGrips:0,nearGripErrors:0};

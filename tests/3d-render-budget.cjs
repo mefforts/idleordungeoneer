@@ -17,3 +17,53 @@ const result=vm.runInContext(`
 for(const s of result.sizes){assert.ok(s.pixels<=s.cap&&s.x<=2048&&s.y<=2048);assert.ok(Math.abs(s.ratio-1)<.02);}
 assert.equal(result.low,0);assert.equal(result.paused,0);assert.equal(result.recovery,2);
 console.log('Adaptive render budget: resolution caps, sustained-load downshift, pause immunity and gradual recovery passed.',JSON.stringify(result));
+
+// A six-layer wall in front of a combatant should still transmit half its light.
+// Native closed shells need one transparent pass. Keep the shared paint hooks,
+// the opaque material and its contact shadow intact for the next clear frame.
+const THREE=require('three');
+env.THREE=THREE;
+vm.runInContext('delve3D={shadowMat:new THREE.MeshBasicMaterial()}',env);
+const wall=new THREE.Group(),slab=new THREE.BoxGeometry(),ink=new THREE.MeshStandardMaterial({side:THREE.DoubleSide});
+wall.userData.sculptureLandmark='mausoleum';
+ink.onBeforeCompile=()=>{};ink.customProgramCacheKey=()=>'painted';
+for(let i=0;i<6;i++)wall.add(new THREE.Mesh(slab,ink));
+const contact=new THREE.Mesh(slab,ink);
+contact.userData.nativeContact=true;wall.add(contact);
+env.d3FadeScenery(wall,true);
+const layers=wall.userData.faded;
+assert.equal(layers.length,6);assert.equal(contact.material,ink);
+let transmission=1;
+for(const {o,fade} of layers){
+ assert.equal(o.material,fade);assert(fade.transparent&&!fade.depthWrite&&fade.opacity>0);
+ assert.equal(fade.side,THREE.FrontSide);assert.equal(fade.onBeforeCompile,ink.onBeforeCompile);
+ assert.equal(fade.customProgramCacheKey,ink.customProgramCacheKey);
+ transmission*=1-fade.opacity;
+}
+assert(transmission>=.5);
+env.d3FadeScenery(wall,false);
+assert(wall.children.every(o=>o.material===ink));
+assert.equal(ink.side,THREE.DoubleSide);assert.equal(ink.opacity,1);
+env.d3FadeScenery(wall,true);
+assert.equal(wall.userData.faded,layers);
+console.log('Six-layer native occlusion, material reuse and restoration passed.',transmission);
+
+// An overhanging bough leaves the trunk solid until the actor moves behind it.
+// Keep both faces of the painted leaves visible and restore the shared ink.
+const oak=new THREE.Group(),bough=new THREE.Group(),leaf=new THREE.Mesh(slab,ink),trunk=new THREE.Mesh(slab,ink);
+oak.userData={nativeTree:true,sculptureLandmark:'ancient_oak'};
+bough.name='Canopy';bough.add(leaf);oak.add(bough,trunk);
+env.d3FadeScenery(oak,true);
+const crown=leaf.material;
+assert.equal(crown.opacity,.076);assert.equal(crown.side,THREE.DoubleSide);
+assert.equal(trunk.material,ink);assert.equal(oak.userData.occlusionMode,'canopy');
+oak.userData.occlusionTrunk=true;
+env.d3FadeScenery(oak,true);
+assert.equal(leaf.material,crown);assert.equal(trunk.material.opacity,.105);
+assert.equal(oak.userData.occlusionMode,'all');
+oak.userData.occlusionTrunk=false;
+env.d3FadeScenery(oak,true);
+assert.equal(leaf.material,crown);assert.equal(trunk.material,ink);
+env.d3FadeScenery(oak,false);
+assert.equal(leaf.material,ink);assert.equal(trunk.material,ink);
+console.log('Grove canopy and trunk sightlines passed.');

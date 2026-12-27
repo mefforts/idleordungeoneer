@@ -25,8 +25,8 @@ function clearOwnerMechanics(owner){
 }
 function combatTargets(){return game.enemies.filter(e=>e.hp>0);}
 function encounterFoot(actor){return {x:actor.x,y:actor.y+(actor===game.player?13:actor.totem?18:actor.rad*.65)};}
-function encounterClear(x,y,radius=20){
- return !worldScenery(biomeIndex(),x,y,180,180).some(o=>{
+function encounterClear(x,y,radius=20,scenery=worldScenery(biomeIndex(),x,y,180,180)){
+ return !scenery.some(o=>{
   if(o.decal)return false;const def=environmentProp(o.kind,o.index);if(!def.rx)return false;
   return Math.hypot((x-o.x)/(def.rx*o.s+radius),(y-o.y+4*o.s)/(def.ry*o.s+radius))<1;
  });
