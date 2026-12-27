@@ -162,6 +162,17 @@ async function review(){
   const p=await rt.browser.newPage({viewport:{width:390,height:844},deviceScaleFactor:1.5,isMobile:true,hasTouch:true});
   p.on('pageerror',e=>errors.push(e.message));
   p.on('console',m=>{if(m.type()==='error'&&/THREE|Shader Error|WebGLProgram|GL_INVALID/.test(m.text()))errors.push(m.text());});
+  // This test samples every alpha value twice in consecutive frames.
+  // Ask Chromium for its frequent-read path up front. Otherwise a GPU
+  // readback can switch the 2D rasterizer halfway through the first pair.
+  // Only the HUD canvas is read. The 3D scene keeps its production renderer.
+  await p.addInitScript(()=>{
+   const context=HTMLCanvasElement.prototype.getContext;
+   HTMLCanvasElement.prototype.getContext=function(kind,options,...rest){
+    if(this.id==='gameCanvas'&&kind==='2d')options={...options,willReadFrequently:true};
+    return context.call(this,kind,options,...rest);
+   };
+  });
   await p.goto(rt.baseURL,{timeout:120000});
   await p.waitForSelector('#introDelve',{timeout:120000});
   await p.evaluate(()=>__casting.boot());
@@ -212,5 +223,8 @@ async function review(){
   assert.deepEqual(failures,[]);
  }finally{await rt.close();}
 }
-checkGeometry();
-if(!process.argv.includes('--geometry-only'))review().catch(e=>{console.error(e);process.exitCode=1;});
+module.exports={castingFixture};
+if(require.main===module){
+ checkGeometry();
+ if(!process.argv.includes('--geometry-only'))review().catch(e=>{console.error(e);process.exitCode=1;});
+}

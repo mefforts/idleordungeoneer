@@ -2,7 +2,7 @@
 
 **[Play in your browser](https://mefforts.github.io/idleordungeoneer/)** · **[Download the latest ZIP](https://github.com/mefforts/idleordungeoneer/raw/refs/heads/main/downloads/Idle_or_Dungeoneer_Latest.zip)**
 
-**Current build · 12.33.3 Blackglass — Clear Passage.** A standalone fantasy RPG about delving, gathering and crafting. Extract the ZIP and open `index.html` in a modern browser. The game, artwork and environments are embedded. You can play the downloaded game offline.
+**Current build · 12.33.4 Blackglass — First Embers.** A standalone fantasy RPG about delving, gathering and crafting. Extract the ZIP and open `index.html` in a modern browser. The game, artwork and environments are embedded. You can play the downloaded game offline.
 
 ## Your first descent
 
@@ -10,6 +10,14 @@
 - Drag to move and get within weapon range to attack. Save **Dash** for a hazard. Tap **Parry** just before a direct hit, then stay in reach for a stronger reply.
 - Turn on **Auto delve** to let the hero take over when you stop moving. It starts at half speed and retries after defeat. Combat runs with the game open. Skill jobs also make progress while you are away.
 - Open the first weapon tip to compare damage. The first sword refinement takes **8 Iron bars and 18 Gold**. You can work by hand straight away. Clear the first floor to unlock your first idle slot.
+
+## First Embers
+
+- **First swarm.** Until your first floor clear, learn the first three fights one at a time. Two enemies can engage after three kills and three after eight kills. You still have to defeat all 14. Later waves, enemies and rewards keep their original rules.
+- **Cooling Islands.** The Magma Heart splits the foundry floor. Stand on teal with your feet inside the inner rim. When a second stone cools, the arrow points toward it. Cross before the old rim drains. The last short opening closes with the attack.
+- **Iron orders.** Tracking a bow or staff upgrade with a full roster? Once you have its Logs or Cloth, you can switch the matching gatherer to an Iron order. Check which worker it replaces before accepting. The order stops when you have enough bars. Crafting and Gold remain in your hands.
+
+[Compare Cooling Islands and inspect the order switch](art/review-mobile/first-embers/)
 
 ## Clear Passage
 

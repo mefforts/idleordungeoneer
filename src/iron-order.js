@@ -43,18 +43,31 @@ function ironOrderOre(left){
  const batches=Math.ceil(left/skillYield('forge'));
  return stationCost({ore:batches*SKILLS.forge.cost.ore},disciplineFor('forge')).ore;
 }
-function ironOrderPlan(replaceMine=false){
+function ironOrderSwitchSlot(jobs,goal){
+ const miner=jobs.indexOf('mine');
+ if(miner>=0)return miner;
+ // Prefer an empty slot. Only offer to stop a gatherer whose material
+ // is already covered, and never pick between two matching workers.
+ if(jobs.some(key=>!key||ironJobConflict(key)))return -1;
+ const cost=goalDetails(goal)?.cost;
+ const ready=jobs.filter(key=>{
+  if(key!=='wood'&&key!=='ward')return false;
+  const material=SKILLS[key].resource,needed=cost?.[material],held=data[material];
+  return Number.isSafeInteger(needed)&&needed>0&&apprenticeStock(held)&&held>=needed;
+ });
+ return ready.length===1?jobs.indexOf(ready[0]):-1;
+}
+function ironOrderPlan(replace=false){
  const recipe=ironOrderRecipe();if(!recipe||data.bars>=recipe.target)return null;
- // A switch previews only the ordinary miner's seat. The live roster
- // keeps working until the player explicitly accepts this exact order.
- const jobs=data.idleJobs.slice(),slot=replaceMine?jobs.indexOf('mine'):jobs.findIndex(k=>!k);
- if(replaceMine){
+ const jobs=data.idleJobs.slice(),slot=replace?ironOrderSwitchSlot(jobs,recipe.goal):jobs.findIndex(k=>!k);
+ const replacing=replace?jobs[slot]:'';
+ if(replace){
   if(slot<0||data.ironOrder)return null;
   jobs[slot]='';
  }
  const left=recipe.target-data.bars,ore=ironOrderOre(left);
  const mine=Math.max(0,ore-Math.max(0,data.ore-recipe.reserve));
- return {...recipe,slot,left,ore,mine,reason:ironJobAccess(slot,jobs)};
+ return {...recipe,slot,replacing,left,ore,mine,reason:ironJobAccess(slot,jobs)};
 }
 function syncIronOrder(){
  const order=data.ironOrder;if(order==null)return null;
@@ -95,7 +108,7 @@ function startIronOrder(goal,switchOffer=null){
  if(switchOffer){
   // A stale button cannot change seats, replace another job or enlarge
   // the approved bar and ore amounts. Credit recent hand work first.
-  if(switchOffer.reason||switchOffer.goal!==goal||switchOffer.slot!==slot||switchOffer.tier!==tier||
+  if(switchOffer.reason||switchOffer.replacing!==plan.replacing||switchOffer.goal!==goal||switchOffer.slot!==slot||switchOffer.tier!==tier||
      switchOffer.rank!==rank||!(left<=switchOffer.left&&plan.ore<=switchOffer.ore&&plan.mine<=switchOffer.mine))return false;
   data.idleJobs[slot]='';
  }
@@ -106,7 +119,7 @@ function startIronOrder(goal,switchOffer=null){
   if(save())return true;
  }
  data.ironOrder=null;data.idleFirstAssigned=first;data.idleNoticeSlots=notice;
- if(switchOffer)data.idleJobs[slot]='mine';
+ if(switchOffer)data.idleJobs[slot]=plan.replacing;
  return false;
 }
 
@@ -124,7 +137,7 @@ function ironOrderHtml(){
  let action=order?'stop':'start',label=order?'Stop order':'Start order';
  if(replace&&!reason){
   action='switch';label='Switch to order';
-  detail='Replaces Mining. '+(mine?'Mines as needed and smelts ':'Smelts ')+ore+' Ore, then stops. No Gold spent. You craft the gear.';
+  detail='Replaces '+SKILLS[plan.replacing].name+'. '+(mine?'Mines as needed and smelts ':'Smelts ')+ore+' Ore, then stops. No Gold spent. You craft the gear.';
  }
  if(reason){
   const conflict=data.idleJobs.find(key=>key!=='mine'&&ironJobConflict(key));
