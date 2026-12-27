@@ -1,0 +1,96 @@
+[
+  {
+    "clip": "idle",
+    "samples": 81,
+    "hits": {},
+    "low": 0.009287062101066113,
+    "edgeLow": 2.9822139739990234,
+    "high": 4.281423091888428,
+    "deltaMax": 0.019181193844451456,
+    "floorObject": "spectral_knight \u2022 Flat steel outsole.001",
+    "floorFrame": 73,
+    "slip": 0.002278055965434923,
+    "planted": 0.010003303177654743,
+    "largestDelta": 6,
+    "closure": 0.0
+  },
+  {
+    "clip": "travel",
+    "samples": 49,
+    "hits": {},
+    "low": 0.009158514440059662,
+    "edgeLow": 3.0257716178894043,
+    "high": 4.340556621551514,
+    "deltaMax": 0.04032460869909183,
+    "floorObject": "spectral_knight \u2022 Flat steel outsole.001",
+    "floorFrame": 25,
+    "planted": 0.010176995769143105,
+    "largestDelta": 2,
+    "closure": 0.0
+  },
+  {
+    "clip": "attack",
+    "samples": 41,
+    "hits": {},
+    "low": 0.009122819639742374,
+    "edgeLow": 1.550288438796997,
+    "high": 4.209054470062256,
+    "deltaMax": 0.8718795204558139,
+    "floorObject": "spectral_knight \u2022 Flat steel outsole.001",
+    "floorFrame": 15,
+    "planted": 0.010000170208513737,
+    "largestDelta": 37,
+    "contactBounds": [
+      [
+        -0.02955317497253418,
+        -4.012063980102539,
+        1.550288438796997
+      ],
+      [
+        0.43586134910583496,
+        -2.88326096534729,
+        1.7486398220062256
+      ]
+    ]
+  },
+  {
+    "clip": "invocation",
+    "samples": 61,
+    "hits": {},
+    "low": 0.009999962523579597,
+    "edgeLow": 3.031630039215088,
+    "high": 4.616805076599121,
+    "deltaMax": 0.05895244311547635,
+    "floorObject": "spectral_knight \u2022 Flat steel outsole.001",
+    "floorFrame": 0,
+    "slip": 0,
+    "planted": 0.009999962523579597,
+    "largestDelta": 58,
+    "contactBounds": [
+      [
+        0.629845917224884,
+        -0.6157417893409729,
+        3.447021245956421
+      ],
+      [
+        0.9924814701080322,
+        -0.36768051981925964,
+        4.616805076599121
+      ]
+    ]
+  },
+  {
+    "clip": "stagger",
+    "samples": 25,
+    "hits": {},
+    "low": 0.009517351165413857,
+    "edgeLow": 2.9376983642578125,
+    "high": 4.208540916442871,
+    "deltaMax": 0.16753333087190656,
+    "floorObject": "spectral_knight \u2022 Flat steel outsole.001",
+    "floorFrame": 2,
+    "slip": 0.0009905419658420684,
+    "planted": 0.010123261250555515,
+    "largestDelta": 3
+  }
+]

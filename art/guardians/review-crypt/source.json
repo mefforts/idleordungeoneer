@@ -1,0 +1,22 @@
+{
+  "crypt_keeper": {
+    "pieces": 194,
+    "joints": 19,
+    "inkMaterials": [
+      "Blackglass \u2022 frozen lantern flame",
+      "Blackglass \u2022 mourning velvet",
+      "Blackglass \u2022 plum blackened steel and gilt",
+      "Blackglass \u2022 smoke-glazed relic ivory"
+    ]
+  },
+  "spectral_knight": {
+    "pieces": 204,
+    "joints": 28,
+    "inkMaterials": [
+      "Blackglass \u2022 frozen lantern flame",
+      "Blackglass \u2022 mourning velvet",
+      "Blackglass \u2022 plum blackened steel and gilt",
+      "Blackglass \u2022 smoke-glazed relic ivory"
+    ]
+  }
+}

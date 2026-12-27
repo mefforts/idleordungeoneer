@@ -1,0 +1,93 @@
+[
+  {
+    "clip": "idle",
+    "samples": 81,
+    "hits": {},
+    "low": 0.07608826458454132,
+    "edgeLow": 3.0271806716918945,
+    "high": 4.244742393493652,
+    "deltaMax": 0.02102277153870579,
+    "floorObject": "crypt_keeper \u2022 Bell of windblown burial linen",
+    "floorFrame": 71,
+    "handleGap": 0,
+    "largestDelta": 7,
+    "closure": 0.0
+  },
+  {
+    "clip": "travel",
+    "samples": 49,
+    "hits": {},
+    "low": 0.03693675994873047,
+    "edgeLow": 3.059157371520996,
+    "high": 4.279071807861328,
+    "deltaMax": 0.03669527170659397,
+    "floorObject": "crypt_keeper \u2022 Bell of windblown burial linen",
+    "floorFrame": 39,
+    "handleGap": 0,
+    "largestDelta": 5,
+    "closure": 0.0
+  },
+  {
+    "clip": "attack",
+    "samples": 41,
+    "hits": {},
+    "low": 0.02765972912311554,
+    "edgeLow": 1.2220535278320312,
+    "high": 4.9994611740112305,
+    "deltaMax": 0.91440054356533,
+    "floorObject": "crypt_keeper \u2022 Bell of windblown burial linen",
+    "floorFrame": 33,
+    "handleGap": 0,
+    "largestDelta": 37,
+    "contactBounds": [
+      [
+        -0.8198421001434326,
+        -3.2648978233337402,
+        1.2220535278320312
+      ],
+      [
+        1.1139302253723145,
+        -2.6661012172698975,
+        1.7205469608306885
+      ]
+    ]
+  },
+  {
+    "clip": "invocation",
+    "samples": 61,
+    "hits": {},
+    "low": 0.11603444814682007,
+    "edgeLow": 3.068053722381592,
+    "high": 4.870140075683594,
+    "deltaMax": 0.09977617300980014,
+    "floorObject": "crypt_keeper \u2022 Bell of windblown burial linen",
+    "floorFrame": 0,
+    "handleGap": 0,
+    "largestDelta": 58,
+    "contactBounds": [
+      [
+        -0.09474331140518188,
+        -0.544205904006958,
+        3.9839160442352295
+      ],
+      [
+        1.6974551677703857,
+        0.17927074432373047,
+        4.870140075683594
+      ]
+    ]
+  },
+  {
+    "clip": "stagger",
+    "samples": 25,
+    "hits": {},
+    "low": 0.11603444814682007,
+    "edgeLow": 2.9448153972625732,
+    "high": 4.21518611907959,
+    "deltaMax": 0.2312872370476498,
+    "floorObject": "crypt_keeper \u2022 Bell of windblown burial linen",
+    "floorFrame": 0,
+    "handleGap": 0,
+    "largestDelta": 3
+  }
+]

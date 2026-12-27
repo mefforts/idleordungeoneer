@@ -512,5 +512,43 @@
     },
     "restoredSha256": "dc9b0d6cc0cf3a6e19e9f11fcff3f07003721ab7254d832d28d830ac34eb1c61",
     "streamPacking": "BGL2"
+  },
+  "cryptGuardians": {
+    "sourceSha256": "c593e5d928e03d13824e9ac0c8fc4902f743287344c36b187255a2cb375beb24",
+    "sha256": "7f74bfb673d971673b171c4e0001fdff21cfaa309d8ed3c25c1b5eaccc818817",
+    "bytes": 1072216,
+    "glbBytes": 4383668,
+    "images": 0,
+    "clips": [
+      "crypt_keeper \u2022 idle",
+      "crypt_keeper \u2022 travel",
+      "crypt_keeper \u2022 attack",
+      "crypt_keeper \u2022 invocation",
+      "crypt_keeper \u2022 stagger",
+      "spectral_knight \u2022 idle",
+      "spectral_knight \u2022 travel",
+      "spectral_knight \u2022 attack",
+      "spectral_knight \u2022 invocation",
+      "spectral_knight \u2022 stagger"
+    ],
+    "triangles": 85653,
+    "precision": {
+      "fixedGrid": {
+        "POSITION": 16384,
+        "NORMAL": 2048,
+        "TANGENT": 2048,
+        "TEXCOORD": 8192
+      },
+      "scalarCount": 441432,
+      "maxError": {
+        "POSITION": 3.0517578125e-05,
+        "NORMAL": 0.000244140625,
+        "TANGENT": 0.0,
+        "TEXCOORD": 6.103515625e-05
+      }
+    },
+    "restoredSha256": "d8439ba2364f7c17fbdc7514df128a7f68ccf742c6b0c70abb927ac6f0c72d3b",
+    "streamPacking": "BGL2",
+    "sharedImageCount": 0
   }
 }
