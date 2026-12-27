@@ -1,0 +1,48 @@
+name: Etched Vigil native master verification
+on:
+  push:
+    branches: [studio-grove-etched-vigil-authoring]
+    paths: ['.github/workflows/stone-check.yml']
+permissions:
+  contents: write
+jobs:
+  master:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    env:
+      BASE: 080f13216be4cee540498aa276afe240307fdcb8
+      REVIEWED_TREE: 45a71fe5caf2ccb30ddf625e67d4827922ee5f76
+      MASTER: art/crypt/native/Blackglass-Architecture.blend
+      DELTA: art/crypt/review-stone/grain.zst
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 2
+      - name: Restore the checked Blender master
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD^)" = "$BASE"
+          test "$(git hash-object "$MASTER")" = "$(git rev-parse "$BASE:$MASTER")"
+          echo "8659e9d63e7852c70defe6d29a9754c6dc44ca5f40b24118f326957a5776b8ae  $MASTER" | sha256sum -c -
+          echo "560f87744e5cba3b725bd3e26078afe2e71cf81c0f2f8d8dc79fd3084465177d  $DELTA" | sha256sum -c -
+          zstd -d --long=26 --patch-from="$MASTER" -c "$DELTA" >"$RUNNER_TEMP/checked.blend"
+          echo "6fe95c5654c23496fb428ea6b469f6f67b9091e4f3abb0afefcd8cf45e182171  $RUNNER_TEMP/checked.blend" | sha256sum -c -
+          mv "$RUNNER_TEMP/checked.blend" "$MASTER"
+      - name: Verify both native modules at both distances
+        run: node tests/requiem.cjs
+      - name: Publish only the six reviewed paths to the isolated art branch
+        shell: bash
+        run: |
+          set -euo pipefail
+          git rm -- "$DELTA" .github/workflows/stone-check.yml
+          git add -- "$MASTER"
+          git diff --cached --check "$BASE"
+          git diff --cached --stat "$BASE"
+          test "$(git diff --cached --name-only "$BASE" | wc -l)" -eq 6
+          test "$(git write-tree)" = "$REVIEWED_TREE"
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          commit=$(git commit-tree "$REVIEWED_TREE" -p "$BASE" -m 'Etched Vigil | Restore the grain of the Crypt masonry around the sword gate')
+          git push origin "$commit:refs/heads/studio-grove-etched-vigil"
+          echo "Art commit $commit" >> "$GITHUB_STEP_SUMMARY"

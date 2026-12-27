@@ -80,10 +80,10 @@
     "sharedImageCount": 4
   },
   "landmarks": {
-    "sourceSha256": "ea6e04e2638993a9158a43f23fb4dce53f9522d476d57b0d002d292c2b3d2a22",
-    "sha256": "e1d9c088d3b9ecf7d1b15dbb8a2c13b4abaae2b6cf8a9bc58a85f0b0f0eaa030",
-    "bytes": 2038285,
-    "glbBytes": 8309372,
+    "sourceSha256": "5fb09a4d4dc6415ed49aafffadde6f12784c0bed1bbeaff38e89d00a9fce7b6c",
+    "sha256": "99a9c017b9cc3a2a4dc66f0e85a38a96d8fd31968b168e1909919f742fa0b396",
+    "bytes": 2085121,
+    "glbBytes": 8576208,
     "images": 15,
     "clips": [],
     "triangles": 134715,
@@ -94,23 +94,22 @@
         "TANGENT": 2048,
         "TEXCOORD": 8192
       },
-      "scalarCount": 1273852,
+      "scalarCount": 1340204,
       "maxError": {
         "POSITION": 3.0517578125e-05,
         "NORMAL": 0.000244140625,
         "TANGENT": 0.0,
-        "TEXCOORD": 0.0
+        "TEXCOORD": 6.103515625e-05
       }
     },
     "moduleRefinement": {
-      "priorRuntimeSha256": "e1abdd3b5726435ab85cbb9f07382a178b5f9ba199dfde328bee90318b4170c7",
-      "nativeExportSha256": "8713546eb14d51d972999e75c290e1d424d03f017f263ebf00e642836782a2a0",
+      "priorRuntimeSha256": "d36a7d8c6a7e9f53183140062fb36390dc6a068c611137501d7fb44fa529bcc4",
+      "nativeExportSha256": "3b10ab956f9088845481967fd2e9eb85b2f738504ed493ad4aa475b8d09598da",
       "modules": [
-        "brazier",
         "mausoleum"
       ]
     },
-    "restoredSha256": "d36a7d8c6a7e9f53183140062fb36390dc6a068c611137501d7fb44fa529bcc4",
+    "restoredSha256": "4bd31176a6ad3991666e0db945a2b7e394edee74cc9e972e7ac27eed2fb3313a",
     "streamPacking": "BGL3",
     "sharedImageCount": 4
   },
