@@ -1,0 +1,121 @@
+name: Blackglass native sentry check
+on:
+  push:
+    branches: [studio-thrall-crypt-guardians]
+    paths: ['.github/workflows/crypt-guardians.yml']
+permissions:
+  contents: read
+jobs:
+  model:
+    permissions:
+      contents: write
+    runs-on: ubuntu-latest
+    timeout-minutes: 35
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install native artist tools
+        run: |
+          sudo apt-get -o Acquire::Retries=2 -o Acquire::http::Timeout=25 update -qq
+          sudo apt-get -o Acquire::Retries=2 -o Acquire::http::Timeout=25 install -y blender python3-numpy zstd
+      - name: Create, make portable and reopen the two-rig source
+        run: |
+          mkdir -p /tmp/gallery /tmp/clean /tmp/proofs /tmp/packed
+          blender -b --factory-startup -t 4 --python-exit-code 1 -P art/guardians/crypt_guardians.py -- /tmp/gallery
+          python art/clean.py /tmp/gallery/Blackglass-Sentries.blend /tmp/clean/Blackglass-Sentries.blend
+          blender -b /tmp/clean/Blackglass-Sentries.blend -t 4 --python-exit-code 1 -P art/guardians/crypt_reload.py -- /tmp/clean
+          /usr/bin/python3 art/guardians/pack_guardians.py /tmp/clean/cryptGuardians.glb /tmp/packed --root .
+          /usr/bin/python3 - <<'PY'
+          import gzip,hashlib,json,re,runpy,subprocess
+          from pathlib import Path
+          target=Path('/tmp/packed')
+          entry=json.loads((target/'cryptGuardians.json').read_text())
+          assert entry['images']==0 and entry['bytes']<=1800000 and len(entry['clips'])==10
+          assert 80000<entry['triangles']<=90000
+          compressed=(target/'cryptGuardians.glb.gz').read_bytes()
+          unpack=runpy.run_path('scripts/pack-sculpture-streams.py')['unpack']
+          restored=unpack(gzip.decompress(compressed))
+          assert hashlib.sha256(restored).hexdigest()==entry['restoredSha256']
+          gallery=subprocess.check_output(['zstd','-qdc','/tmp/clean/Blackglass-Sentries.blend'])
+          assert gallery.startswith(b'BLENDER')
+          for data in (gallery,Path('/tmp/clean/cryptGuardians.glb').read_bytes(),restored):
+              assert not re.search(rb'/(?:workspace|home|tmp|var|usr|opt|mnt|private|Users|build|root|run|snap|Applications)/|[A-Za-z]:[\\/](?:Users|Windows)[\\/]',data)
+              print('Checked decoded bytes',len(data))
+          PY
+          node <<'JS'
+          const fs=require('fs'),vm=require('vm'),assert=require('node:assert/strict'),z=require('zlib'),crypto=require('crypto');
+          const context={};
+          const src=fs.readFileSync('src/combat-sculpture.js','utf8').split('const D3_SCULPTURE_FLOORS')[0];
+          vm.runInNewContext(src,context);
+          const packed='/tmp/packed/cryptGuardians';
+          const expected=JSON.parse(fs.readFileSync(packed+'.json','utf8'));
+          const gzip=fs.readFileSync(packed+'.glb.gz');
+          const digest=bytes=>crypto.createHash('sha256').update(bytes).digest('hex');
+          assert.equal(digest(gzip),expected.sha256);
+          const part=z.gunzipSync(gzip);
+          const decoded=Buffer.from(context.d3SculptureRestore(part.buffer.slice(part.byteOffset,part.byteOffset+part.byteLength)));
+          assert.equal(digest(decoded),expected.restoredSha256);
+          const doc=JSON.parse(decoded.subarray(20,20+decoded.readUInt32LE(12)).toString('utf8'));
+          assert.equal(doc.animations.length,10);
+          for(const [species,caps,draws] of [['crypt_keeper',[30000,14000],7],['spectral_knight',[32000,15000],8]]){
+            const actors=doc.nodes.filter(n=>n.extras?.creature===species);
+            assert.equal(actors.length,1);
+            const surfaces=doc.nodes.filter(n=>typeof n.mesh==='number'&&n.name.startsWith(species+' '));
+            assert.equal(surfaces.length,3);
+            for(const [index,lod] of ['near','far'].entries()){
+              const visible=surfaces.filter(n=>!n.extras?.sculpture_lod||n.extras.sculpture_lod===lod);
+              assert.equal(visible.length,2);
+              const parts=visible.flatMap(n=>doc.meshes[n.mesh].primitives);
+              const count=parts.reduce((n,p)=>n+doc.accessors[p.indices].count/3,0);
+              assert(count<=caps[index]&&count>caps[index]*.93);
+              assert(parts.length<=draws);
+              console.log(species,lod,count,parts.length);
+            }
+          }
+          JS
+      - name: Study the joined geometry in both levels of detail
+        env:
+          DUSK_THREADS: 3
+          DUSK_RES: 464
+          DUSK_SAMPLES: 6
+        run: |
+          for id in crypt_keeper spectral_knight; do
+            DUSK_RIG="$id" DUSK_LOD=near DUSK_VIEWS=front,turn,face,phone,march,tell,strike,rite,stagger blender -b /tmp/clean/Blackglass-Sentries.blend -t 4 --python-exit-code 1 -P art/guardians/crypt_review.py -- "/tmp/proofs/$id/near"
+            DUSK_RIG="$id" DUSK_LOD=far DUSK_VIEWS=phone,strike blender -b /tmp/clean/Blackglass-Sentries.blend -t 4 --python-exit-code 1 -P art/guardians/crypt_review.py -- "/tmp/proofs/$id/far"
+          done
+          test "$(find /tmp/proofs -name '*.jpg' | wc -l)" -eq 22
+      - name: Stage only the Crypt pair on an independent review branch
+        run: |
+          git fetch --depth=1 --no-tags origin 81099d49283b9a5d5b70d83d7b948b9506080b26
+          git checkout --detach 81099d49283b9a5d5b70d83d7b948b9506080b26
+          git checkout "$GITHUB_SHA" -- art/guardians/{crypt_guardians,crypt_reload,crypt_motion,crypt_review,crypt_fit,reliquary,ossuary,vesper}.py art/guardians/BLACKGLASS.md
+          mkdir -p art/guardians/{native,review-crypt}
+          cp /tmp/clean/Blackglass-Sentries.blend art/guardians/native/
+          cp -R /tmp/proofs/. art/guardians/review-crypt/
+          cp /tmp/clean/*.json art/guardians/review-crypt/
+          cp /tmp/packed/cryptGuardians.glb.gz assets/sculpture/
+          python - <<'PY'
+          import json
+          from pathlib import Path
+          doc=Path('assets/sculpture/manifest.json')
+          src=doc.read_text()
+          old=json.loads(src)
+          assert 'cryptGuardians' not in old
+          item=json.loads(Path('/tmp/packed/cryptGuardians.json').read_text())
+          insert=json.dumps({'cryptGuardians':item},indent=2)[1:-1]
+          new=src.rstrip()[:-1].rstrip()+','+insert+'}\n'
+          verify=json.loads(new)
+          assert verify.pop('cryptGuardians')==item and verify==old
+          assert item['streamPacking']=='BGL2'
+          doc.write_text(new)
+          PY
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add art/guardians/native/Blackglass-Sentries.blend art/guardians/review-crypt assets/sculpture/{cryptGuardians.glb.gz,manifest.json}
+          git diff --cached --check
+          git diff --cached --stat
+          git diff --cached --name-only | grep -Ev '^(art/guardians/(BLACKGLASS\.md|native/Blackglass-Sentries\.blend|review-crypt/.*|(crypt_guardians|crypt_reload|crypt_motion|crypt_review|crypt_fit|reliquary|ossuary|vesper)\.py)|assets/sculpture/(cryptGuardians\.glb\.gz|manifest\.json))$' > /tmp/extra-paths || :
+          if [ -s /tmp/extra-paths ]; then cat /tmp/extra-paths; exit 1; fi
+          git commit -m "Sculpt and animate the bell-bearing Crypt Keeper and lodestar Spectral Knight"
+          sha=$(git rev-parse HEAD)
+          git push origin "$sha:refs/heads/studio-thrall-crypt-guardians-review-$GITHUB_RUN_NUMBER"
+          echo "$sha"
