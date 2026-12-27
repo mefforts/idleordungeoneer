@@ -117,7 +117,12 @@ async function capture(rt,after){
   await p.waitForFunction(()=>!document.documentElement.classList.contains('game-loading'));
   await p.click('#introDelve');
   const setup=async()=>{
-   await p.evaluate(()=>__stageReview.set(0,'','sword',1));
+   // A repeated setup reuses the same scene and camera while replacing
+   // the enemy instances. Force a redraw before inspecting their bindings.
+   await p.evaluate(()=>{
+    __stageReview.set(0,'','sword',1);
+    __stageReview.stats(2);
+   });
    await p.waitForFunction(()=>!!__stageReview.ready());
    await p.evaluate(()=>__stageReview.stats(2));
   };
