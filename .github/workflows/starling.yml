@@ -1,0 +1,182 @@
+name: Starling, native crest and hair-color review
+on:
+  push:
+    branches: [studio-thrall-starling]
+    paths: ['.github/workflows/starling.yml']
+permissions:
+  contents: read
+jobs:
+  native:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install matching Blender and Python tools
+        run: |
+          sudo apt-get -o Acquire::Retries=2 -o Acquire::http::Timeout=25 update -qq
+          sudo apt-get -o Acquire::Retries=2 -o Acquire::http::Timeout=25 install -y blender python3-numpy
+      - name: Protect the shared hairline, face, clothing and every authored action
+        run: |
+          mkdir -p /tmp/crest
+          blender -b art/armory/native/Oathbound-Armory.blend -t 4 --python-exit-code 1 -P art/armory/starling.py -- /tmp/crest
+          for test in validate_visage validate_hand_finish validate_tailoring; do
+            blender -b /tmp/crest/Oathbound-Armory.blend -t 4 --python-exit-code 1 -P "art/armory/$test.py"
+          done
+          blender -b /tmp/crest/Oathbound-Armory.blend -t 4 --python-exit-code 1 -P art/armory/lantern_motion.py -- /tmp/crest/motion.json
+          python - <<'PY'
+          import json
+          from pathlib import Path
+          src=Path('/tmp/crest')
+          a=json.loads((src/'audit.json').read_text())
+          assert a['restBones']==213 and a['oldTopologyWeightsExact'] and a['clips']==21
+          assert a['slot']=='base/hair' and a['locks']==48 and a['vertices']==36440 and a['gazeRays']==60
+          assert a['oldMeshes']==1696 and a['unaffected']==1648
+          assert len(a['cap'])==len(a['earring'])==64
+          m=json.loads((src/'motion.json').read_text())
+          assert m['frames']==694 and m['minActionExcursion']>.0001
+          assert m['maxAttachment']<.010 and m['minLengthRatio']>.8 and m['maxLengthRatio']<1.24
+          PY
+      - uses: actions/upload-artifact@v4
+        with:
+          name: crest
+          path: /tmp/crest/
+          if-no-files-found: error
+          retention-days: 2
+  exports:
+    needs: native
+    strategy:
+      fail-fast: false
+      matrix:
+        kind: [hero,heroCombat,renders]
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          name: crest
+          path: /tmp/crest/
+      - name: Install matching Blender
+        run: |
+          sudo apt-get -o Acquire::Retries=2 -o Acquire::http::Timeout=25 update -qq
+          sudo apt-get -o Acquire::Retries=2 -o Acquire::http::Timeout=25 install -y blender python3-numpy
+      - name: Export from the exact fitted master or render a paired comparison
+        env:
+          KIND: ${{ matrix.kind }}
+          HERO_SAMPLES: 7
+          HERO_RES: 648
+        run: |
+          mkdir -p /tmp/exports
+          case "$KIND" in
+            hero)
+              blender -b /tmp/crest/Oathbound-Armory.blend -t 4 --python-exit-code 1 -P art/armory/export_armory.py -- /tmp/exports/hero.glb
+              ;;
+            heroCombat)
+              blender -b /tmp/crest/Oathbound-Armory.blend -t 4 --python-exit-code 1 -P art/armory/export_armory.py -- /tmp/exports/heroCombat.glb --combat
+              ;;
+            renders)
+              HERO_VIEWS=eyes,temple,nape,crown blender -b art/armory/native/Oathbound-Armory.blend -t 4 --python-exit-code 1 -P art/armory/starling_review.py -- /tmp/exports/before
+              HERO_VIEWS=eyes,temple,nape,crown,quarter,front-phone,back-phone blender -b /tmp/crest/Oathbound-Armory.blend -t 4 --python-exit-code 1 -P art/armory/starling_review.py -- /tmp/exports/after
+              ;;
+          esac
+          if [ "$KIND" != renders ]; then
+            /usr/bin/python3 art/armory/check_vigil_finish.py "/tmp/exports/$KIND.glb" > "/tmp/exports/$KIND.finish.txt"
+            cat "/tmp/exports/$KIND.finish.txt"
+          fi
+      - uses: actions/upload-artifact@v4
+        with:
+          name: crest-${{ matrix.kind }}
+          path: /tmp/exports/
+          if-no-files-found: error
+          retention-days: 2
+  build:
+    needs: exports
+    permissions:
+      contents: write
+    runs-on: ubuntu-latest
+    timeout-minutes: 36
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: {node-version: '22'}
+      - uses: actions/setup-python@v5
+        with: {python-version: '3.12'}
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: crest*
+          path: /tmp/crest/
+          merge-multiple: true
+      - name: Pack the two production levels of detail
+        run: |
+          git fetch --depth=1 --no-tags origin 3c6b502f08599623fa3fdd53780ec853251151de
+          git checkout --detach 3c6b502f08599623fa3fdd53780ec853251151de
+          git checkout "$GITHUB_SHA" -- art/armory/{starling,starling_review}.py
+          npm ci
+          python -m pip install numpy Pillow
+          cp /tmp/crest/Oathbound-Armory.blend art/armory/native/
+          mkdir -p art/armory/review-starling
+          cp -R /tmp/crest/{before,after,motion.json,audit.json,*.finish.txt,*.mesh.json} art/armory/review-starling/
+          python scripts/pack-sculpture.py --add hero /tmp/crest/hero.glb heroCombat /tmp/crest/heroCombat.glb
+          python scripts/compact-sculpture.py hero heroCombat
+          python scripts/pack-sculpture-streams.py hero heroCombat
+          python scripts/share-sculpture-images.py
+          python - <<'PY'
+          import json,subprocess
+          from pathlib import Path
+          a=json.loads(subprocess.check_output(['git','show','HEAD:assets/sculpture/manifest.json']))
+          b=json.loads(Path('assets/sculpture/manifest.json').read_text())
+          assert a.keys()==b.keys()
+          for k in a:
+              if k not in ('hero','heroCombat'):
+                  assert a[k]['restoredSha256']==b[k]['restoredSha256'],k
+                  continue
+              print('BUDGET',k,a[k]['triangles'],b[k]['triangles'],a[k]['bytes'],b[k]['bytes'])
+              assert sorted(a[k]['clips'])==sorted(b[k]['clips']) and len(b[k]['clips'])==21
+              assert a[k]['restoredSha256']!=b[k]['restoredSha256']
+              assert b[k]['triangles']<=a[k]['triangles']+(48 if k=='heroCombat' else 20)
+              assert b[k]['bytes']<=a[k]['bytes']*1.02
+          PY
+          npm run build
+          NODE_OPTIONS=--max-old-space-size=4096 node tests/3d-sculpture.cjs
+          NODE_OPTIONS=--max-old-space-size=4096 node tests/shared-sculpture-images.cjs
+          node tests/3d-render-budget.cjs
+      - name: Verify the six silhouettes, alternate hair dyes, animated face and nine fitted helmets
+        run: |
+          npx playwright install --with-deps chromium
+          export CHROMIUM_PATH="$(node -p "require('playwright').chromium.executablePath()")"
+          export NODE_OPTIONS=--max-old-space-size=4096
+          # The integrated build checks runtime shader pigments. Load that
+          # current test here on the older, art-only baseline as well.
+          git show "$GITHUB_SHA":tests/hero-haircuts.cjs > tests/hero-haircuts.cjs
+          node tests/hero-haircuts.cjs
+          node tests/lantern-vow.cjs
+          node tests/vigil-expression.cjs
+          for kit in magic ranged melee; do
+            node tests/hero-regalia.cjs "$kit"
+          done
+          cp -R test-results/lantern-vow art/armory/review-starling/field
+          cp -R test-results/vigil-expression art/armory/review-starling/game
+          for kit in magic ranged melee; do
+            mkdir -p "art/armory/review-starling/$kit"
+            cp test-results/regalia-"$kit"/{portrait.jpg,temple.jpg,battle-sword.jpg,audit.json} "art/armory/review-starling/$kit/"
+          done
+      - name: Stage only the native art, catalog and review evidence
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add art/armory/{starling,starling_review}.py art/armory/native/Oathbound-Armory.blend art/armory/review-starling assets/sculpture
+          git diff --cached --check
+          git diff --cached --stat
+          git diff --cached --name-only | grep -Ev '^(art/armory/(native/Oathbound-Armory\.blend|review-starling/.*|starling(_review)?\.py)|assets/sculpture/(hero(Combat)?\.glb\.gz|manifest\.json))$' > /tmp/extra-paths || :
+          if [ -s /tmp/extra-paths ]; then cat /tmp/extra-paths; exit 1; fi
+          git commit -m "Redraw the adventurer's swept forelock, divided silver streak and tapered nape"
+          sha=$(git rev-parse HEAD)
+          git push origin "$sha:refs/heads/studio-thrall-starling-review-${{ github.run_number }}"
+          echo "$sha"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: in-game-fittings
+          path: test-results/
+          if-no-files-found: ignore
+          retention-days: 2
