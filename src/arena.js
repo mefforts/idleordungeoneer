@@ -113,7 +113,7 @@ function resetRun(){
  if(!data.styles){normalizeProgression();styleBench=combatStyle();inspectedStyle=combatStyle();game.lastActiveAt={};game.pendingIdleSkill='';clearSkillBonuses();}
  normalizeZone();checkpointGroundXp();const p=game.player;
  p.x=p.y=0;p.hp=maxHp()+waveVitality();p.maxHp=p.hp;
- p.invuln=p.dashCooldown=p.dashTime=0;p.vx=p.vy=0;p.attackPose=p.hitPose=0;p.parry=null;p.swordStrike=null;p.aimTarget=null;p.aimAngle=0;p.aimFacing=p.facing=1;
+ p.invuln=p.dashCooldown=p.dashTime=0;p.vx=p.vy=0;p.attackPose=p.hitPose=0;p.parry=null;p.hedgeStrike=null;p.manualDashSerial=null;p.swordStrike=null;p.aimTarget=null;p.aimAngle=0;p.aimFacing=p.facing=1;
  game.phase=-1;game.phaseKills=0;game.phaseSpawned=0;game.runLevel=data.zone.level;game.runXp=data.zone.xp;
  game.requiredXp=data.zone.required;game.pendingLevels=Math.max(0,Math.floor(Number(data.zone.pending)||0));game.upgrades={...data.zone.upgrades};
  game.enemies=[];game.shots=[];game.swings=[];game.hostileShots=[];game.xpOwner=data;game.xpZoneIndex=zoneNumber();game.gems=(data.xpCaches?.[game.xpZoneIndex]||[]).map(g=>({...g}));

@@ -36,12 +36,75 @@ function movingFrontPassed(at,horizontal,radius=60){
  const normal=q=>horizontal?q.y:q.x,view=horizontal?game.viewHeight:game.viewWidth,edge=normal({x:game.camX,y:game.camY})+view/2+radius;
  return at>edge&&at>normal(game.player)+radius&&game.enemies.every(e=>e.hp<=0||at>normal(e)+(e.rad||18)+radius);
 }
+// Work in the front's frame. Upward and leftward dashes cross the
+// approaching edge first. Use the same lower body as the swept hit test.
+function hedgeEdges(f){
+ const h=f.horizontal;
+ return {lead:f.width/2+(h?-PLAYER_HURTBOX.top:PLAYER_HURTBOX.radius),
+  tail:f.width/2+(h?PLAYER_HURTBOX.bottom:PLAYER_HURTBOX.radius)};
+}
+function walkingHedgeOpening(e,horizon){
+ if(!e||e.done||e.type!=='walkingHedge')return null;
+ const p=game.player;
+ for(const f of walkingHedgeFields(e)){
+  const h=f.horizontal,x=h?f.gap:f.at,y=h?f.at:f.gap;
+  if(e.playerHits?.has(f.key)||Math.abs(x-game.camX)>game.viewWidth/2||Math.abs(y-game.camY)>game.viewHeight/2)continue;
+  const {lead,tail}=hedgeEdges(f),distance=(h?p.y:p.x)-f.at,speed=e.hedge.waves[f.waveIndex].speed;
+  if(distance< -tail||distance-lead>speed*horizon)continue;
+  return {f,lead,tail,distance,speed,offset:f.gap-(h?p.x:p.y)};
+ }
+ return null;
+}
+function noteHedgePass(e,wave,from,old,f){
+ const p=game.player,serial=currentCounterDash();
+ // Even a guarded thorn contact marks this front spent. Sampling only
+ // endpoints would allow a diagonal cut across the damaging rim.
+ if(serial===null||p.manualDashSerial!==serial||e.playerHits.has(f.key)||p.hedgeStrike?.serial===serial)return;
+ const h=f.horizontal,start=h?from.y:from.x,end=h?p.y:p.x;
+ if((h?p.dashDY:p.dashDX)>=0)return;
+ const {lead,tail}=hedgeEdges(f);
+ if(wave.pass?.serial!==serial&&start-old.at>lead)wave.pass={serial,start};
+ if(wave.pass?.serial!==serial||end-f.at>=-tail||wave.pass.start-end<f.width)return;
+ // An opening never pays for the dash. Grant one direct strike, with
+ // the same limit as a parry, and keep every other front moving.
+ p.hedgeStrike={serial,phase:game.phase,at:game.frame,until:game.frame+LANTERN_PARRY.returnTime};
+ floater(p.x,p.y-86,'Clean dash',combatTheme('safe').hot);
+}
+function hedgeStrikeReady(){
+ const reward=game.player.hedgeStrike;
+ return !!reward&&reward.phase===game.phase&&game.frame>=reward.at&&game.frame<=reward.until&&!reward.spent;
+}
+function hedgeStrikePower(){
+ if(!hedgeStrikeReady())return 1;
+ game.player.hedgeStrike.spent=true;return 1+LANTERN_PARRY.bonus;
+}
+function showWalkingHedgeHint(){
+ const p=game.player,t=game.frame,w=p.parry;
+ if(w&&(t<=w.until||w.caught>=0&&(t-w.caught<.55||w.spent<0&&t<=w.chargedUntil)))return;
+ const status=$('autoBattleStatus'),next=$('autoBattleNext');
+ if(hedgeStrikeReady()){
+  status.textContent='Clean dash';next.textContent='Next hit +60%';return;
+ }
+ if(p.dashTime>0)return;
+ const event=(game.themedEvents||[]).find(e=>e.type==='walkingHedge'&&!e.done);
+ const warning=!event&&game.enemies.find(e=>e.cast?.type==='walkingHedge')?.cast?.themed;
+ const opening=walkingHedgeOpening(event||warning,1);
+ if(!opening)return;
+ const {f,lead,tail,distance,speed,offset}=opening,h=f.horizontal,clearance=f.gapWidth/2-PLAYER_HURTBOX.radius;
+ const aligned=Math.abs(offset)<clearance,across=h?p.vx:p.vy,normal=h?p.vy:p.vx;
+ const open=event&&aligned&&distance>lead&&normal<0&&distance+tail<.22*(speed-650*normal)&&
+  Math.abs(offset-across*650*(distance+tail)/(speed-650*normal))<clearance;
+ const direction=aligned?(h?'↑':'←'):h?(offset>0?'→':'←'):(offset>0?'↓':'↑');
+ status.textContent='Teal gap '+direction;
+ next.textContent=p.dashCooldown>0?'Dash in '+Math.max(.1,p.dashCooldown).toFixed(1)+'s':open?'Dash for +60%':aligned?'Walk through':'Line up';
+}
 function tickWalkingHedge(e,dt,from){
  const oldAge=e.age-dt,nextSpeed=Math.max(WALKING_HEDGE.speed,playerMoveSpeed()*WALKING_HEDGE.runningFactor);
  for(const wave of e.hedge.waves){if(wave.retired)continue;if(nextSpeed>wave.speed){wave.start+=(wave.speed-nextSpeed)*oldAge;wave.speed=nextSpeed;}}
  for(const f of walkingHedgeFields(e)){
   const wave=e.hedge.waves[f.waveIndex],old={...f,at:wave.start+oldAge*wave.speed};
   themedHit(e,f.key,actor=>movingGateContains(actor,actor===game.player?from:actor,old,f),.8);
+  noteHedgePass(e,wave,from,old,f);
   if(movingFrontPassed(f.at,f.horizontal))wave.retired=true;
  }
  if(e.hedge.waves.every(w=>w.retired))e.done=true;

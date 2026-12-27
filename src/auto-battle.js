@@ -359,17 +359,8 @@ function autoBattleRefugeGoal(){
  for(const e of game.themedEvents||[]){
   if(e.done)continue;
   if(e.type==='walkingHedge'){
-   // Each released hedge keeps moving even after its owner dies. Follow
-   // only the approaching gap, then let the ordinary goal resume.
-   for(const f of walkingHedgeFields(e)){
-    const x=f.horizontal?f.gap:f.at,y=f.horizontal?f.at:f.gap;
-    if(Math.abs(x-game.camX)>game.viewWidth/2||Math.abs(y-game.camY)>game.viewHeight/2)continue;
-    const distance=(f.horizontal?p.y:p.x)-f.at;
-    const tail=f.width/2+(f.horizontal?PLAYER_HURTBOX.bottom:PLAYER_HURTBOX.radius);
-    const lead=f.width/2+(f.horizontal?-PLAYER_HURTBOX.top:PLAYER_HURTBOX.radius);
-    if(e.playerHits?.has(f.key)||distance< -tail||distance-lead>e.hedge.waves[f.waveIndex].speed*AUTO_STEP*AUTO_STEPS)continue;
-    return {x:f.horizontal?f.gap:p.x,y:f.horizontal?p.y:f.gap,range:f.gapWidth/4,label:'Hedge gap',interaction:true};
-   }
+   const f=walkingHedgeOpening(e,AUTO_STEP*AUTO_STEPS)?.f;
+   if(f)return {x:f.horizontal?f.gap:p.x,y:f.horizontal?p.y:f.gap,range:f.gapWidth/4,label:'Hedge gap',interaction:true};
   }
   if(e.type==='coolingIslands'){
    const field=themedFields(e,e.age+.52).find(f=>f.shape==='flood');
@@ -646,7 +637,7 @@ function autoBattleSteering(dt){
   const collide=q=>resolveWorldCollisions(q,scenery);
   const interrupt=!goal.interaction&&autoBattleInterrupt({fields,collide});
   const plan=interrupt||autoBattlePlan({start,goal:navigation,previous:game.autoDecision,speed,fields,bodyRisk,collide,canDash:p.dashCooldown<=0,profile});
-  if(plan.dash){p.vx=plan.dir.x;p.vy=plan.dir.y;dash();}
+  if(plan.dash){p.vx=plan.dir.x;p.vy=plan.dir.y;dash('auto');}
   game.autoDecision={...plan.dir,until:game.frame+.12,label:interrupt?'Counter':plan.counter?goal.label:plan.imminent?'Evade':goal.label,target:interrupt?.interrupt||goal.target||null,route:interrupt?null:route};
  }
  return game.autoDecision;
@@ -688,7 +679,7 @@ function refreshAutoBattleUI(){
    $('autoBattleStatus').textContent='Counter';$('autoBattleNext').textContent='Dash ready';
   }else if(engaged&&status==='Counter'){
    $('autoBattleNext').textContent='Dash through';
-  }
+  }else if(!engaged)showWalkingHedgeHint();
  }
  refreshParry(visible);
  if(drawerKind==='settings')refreshDisplayModes();

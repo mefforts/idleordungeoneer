@@ -15,6 +15,50 @@ function paintInterruptMark(x,y,r=22,progress=1){
  for(const side of [-1,1]){ctx.strokeStyle=theme.dark;ctx.lineWidth=5;ctx.beginPath();ctx.moveTo(x+side*(r-7),y-r*.42);ctx.lineTo(x+side*r,y-r*.42);ctx.lineTo(x+side*r,y+r*.42);ctx.lineTo(x+side*(r-7),y+r*.42);ctx.stroke();ctx.strokeStyle=theme.color;ctx.lineWidth=2.5;ctx.stroke();}
  mechanicSprite('interrupt',x,y,19);if(progress<1)paintAbilityClock(x,y,r+6,progress,theme);ctx.restore();
 }
+// A single marker follows the opening, leaving the two teal endcaps at
+// their actual collision boundaries. Keep the ink legible at either zoom.
+function paintHedgeGap(center,opening,teal){
+ const {f,lead,distance}=opening,full=distance>lead;
+ const width=canvas.clientWidth,height=canvas.clientHeight,scale=Math.max(1,width)/game.viewWidth;
+ const unit=Math.min(f.gapWidth/80,1/scale);
+ const x=width/2+(center.x-game.camX)*scale,y=height/2+(center.y-game.camY)*scale;
+ // The camera can frame the first approach behind the location header or
+ // the left rail. Shift ink only along travel. A stem retains the true point.
+ const dx=!f.horizontal&&data.hudLayout.side==='left'?Math.max(0,92-x)/scale:0;
+ // On short landscape screens the boss bar sits above the actor.
+ // Thread the label between it and the wave row until the front clears it.
+ const compact=f.horizontal&&width>=600&&height<=600&&y<122;
+ const dy=compact?(72-y)/scale:f.horizontal?Math.max(0,Math.min(height*.38,114)-y)/scale:0;
+ ctx.save();ctx.translate(center.x,center.y);
+ ctx.lineJoin='round';ctx.lineCap='round';
+ if(dx||dy){
+  line(0,0,dx,dy,5*unit,MECHANIC_INK.keyline);line(0,0,dx,dy,2*unit,teal.color);
+  disc(0,0,4*unit,MECHANIC_INK.keyline);disc(0,0,2.4*unit,teal.hot);
+  ctx.translate(dx,dy);
+ }
+ ctx.scale(unit,unit);
+ const w=full?32:12;
+ ctx.beginPath();ctx.moveTo(-w+5,-11);ctx.lineTo(w-5,-11);ctx.lineTo(w,-4);ctx.lineTo(w,4);
+ ctx.lineTo(w-5,11);ctx.lineTo(-w+5,11);ctx.lineTo(-w,4);ctx.lineTo(-w,-4);ctx.closePath();
+ ctx.fillStyle='#071d24f2';ctx.fill();
+ ctx.strokeStyle=MECHANIC_INK.keyline;ctx.lineWidth=4;ctx.stroke();
+ ctx.strokeStyle=teal.color;ctx.lineWidth=1.4;ctx.stroke();
+ if(full){
+  ctx.fillStyle=teal.hot;ctx.font='700 12px system-ui';ctx.textBaseline='middle';ctx.textAlign='center';
+  ctx.fillText('Cross',8,0);
+ }
+ ctx.save();ctx.translate(full?-17:0,0);if(!f.horizontal)ctx.rotate(-Math.PI/2);
+ for(const y of [-5,1]){
+  ctx.strokeStyle=y<0?teal.hot:teal.color;ctx.lineWidth=2.4;ctx.beginPath();
+  ctx.moveTo(-5,y+4);ctx.lineTo(0,y);ctx.lineTo(5,y+4);ctx.stroke();
+ }
+ ctx.restore();
+ for(let i=0;i<=f.waveIndex;i++){
+  const x=(i-f.waveIndex/2)*7;
+  disc(x,-16,3.2,MECHANIC_INK.keyline);disc(x,-16,1.9,teal.color);
+ }
+ ctx.restore();
+}
 function paintWalkingHedge(e,f,warning){
  const view=mechanicView(),lo=f.horizontal?view.left:view.top,hi=f.horizontal?view.right:view.bottom,normalLo=f.horizontal?view.top:view.left,normalHi=f.horizontal?view.bottom:view.right,theme=combatTheme('danger'),teal=combatTheme('safe'),q=n=>f.horizontal?{x:n,y:f.at}:{x:f.at,y:n};
  if(f.at<normalLo-40||f.at>normalHi+40)return;
@@ -29,6 +73,8 @@ function paintWalkingHedge(e,f,warning){
  }
  const center=q(f.gap),ends=[q(f.gap-f.gapWidth/2),q(f.gap+f.gapWidth/2)],normal=f.horizontal?{x:0,y:1}:{x:1,y:0};
  for(const p of ends){line(p.x-normal.x*18,p.y-normal.y*18,p.x+normal.x*18,p.y+normal.y*18,6,MECHANIC_INK.keyline);line(p.x-normal.x*18,p.y-normal.y*18,p.x+normal.x*18,p.y+normal.y*18,3,teal.color);disc(p.x,p.y,3,teal.hot);}
+ const opening=walkingHedgeOpening(e,1.3);
+ if(opening?.f.key===f.key){ctx.restore();paintHedgeGap(center,opening,teal);return;}
  for(const d of [-12,7])themedArrow(center.x-normal.x*d,center.y-normal.y*d,f.horizontal?-Math.PI/2:Math.PI,teal.hot,8);
  for(let i=0;i<=f.waveIndex;i++)disc(center.x+(f.horizontal?(i-f.waveIndex/2)*7:16),center.y+(f.horizontal?-21:(i-f.waveIndex/2)*7),2,teal.color);
  ctx.restore();

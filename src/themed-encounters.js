@@ -2,7 +2,7 @@
 const THEMED_MECHANICS=Object.fromEntries([
  ['burrowingBriar',1,0,'Burrowing Briar',1.8,1.2,'root','Move after the root stops tracking',1],
  ['rootGates',2,0,'Root Gates',2.1,4.4,'root','Cross the two offset openings',2],
- ['walkingHedge',3,0,'Walking Hedge',2,4.4,'thorns','Cross the offset teal openings; hedges keep travelling and do not refund dash',3],
+ ['walkingHedge',3,0,'Walking Hedge',2,4.4,'thorns','Walk through each teal gap. Dash through it toward the oncoming hedge to gain +60% on your next hit within 2.2s. Hedges keep moving and never refund dash.',3],
  ['seedChain',4,0,'Seed Chain',1.8,3.8,'pod','Read the next swelling seed',1],
  ['briarLeash',5,0,'Briar Leash',2,14,'root','Dash across the tether to cut it',2],
  ['sporeFan',6,0,'Spore Fan',1.8,5.4,'mushroom','Step between spores and their clouds',1],

@@ -557,7 +557,11 @@ function d3SculpturePosition(g,e,isPlayer){
   const struck=u.swordCut&&typeof d3ApplySwordCue==='function'&&d3ApplySwordCue(g,cue,e,gait.moving||paused&&move);
   u.swordCue=struck?cue:null;
   const effort=still?0:Math.max((e.attackPose>0||cue?.seconds<.08)?.85:0,e.dashTime>0?.55:guardLight),wince=still?0:Math.min(.55,(e.hitPose||0)*2.2);
-  d3FacePose(g,t,effort,wince,still,e.hp<=0||game.status==='dead');
+  const fallen=e.hp<=0||game.status==='dead',won=game.status==='clear';
+  // Reset the weighted face each frame before applying one expression.
+  // A flinch retains its own asymmetric eye closure, even during a cut.
+  d3FacePose(g,t,effort*.48,wince,still,fallen);
+  d3VigilMood(g,fallen?'defeated':won?'victory':effort>0?'focus':'idle',fallen||won?1:effort||1);
   // Never blink the whole actor away during a hit, dodge or guard.
   // The damage and evasion envelopes come from different simulation timers.
   u.response?.value.set(still||dead?0:clamp((e.hitPose||0)/.26,0,1),
@@ -795,7 +799,7 @@ function d3SculptureShadowPass(d,w,h,active){
  if(d.sun.shadow.mapSize.x!==mapSize){d.sun.shadow.map?.dispose();d.sun.shadow.map=null;d.sun.shadow.mapSize.set(mapSize,mapSize);d.renderer.shadowMap.needsUpdate=true;}
  if(d.staticTag||d.renderSerial%budget.shadowEvery===0)d.renderer.shadowMap.needsUpdate=true;
  const z=game.camY*DELVE_3D_Z,span=Math.max(w,h*DELVE_3D_Z)*.66+115,cam=d.sun.shadow.camera;
- d.sun.position.set(game.camX-410,470,z+315);d.sun.target.position.set(game.camX,0,z);d.sun.target.updateMatrixWorld();
+ d.sun.position.set(game.camX-410,470,z+(d.zone===0?74:315));d.sun.target.position.set(game.camX,0,z);d.sun.target.updateMatrixWorld();
  if(cam.left!==-span){cam.left=-span;cam.right=span;cam.top=span;cam.bottom=-span;cam.near=20;cam.far=1250;cam.updateProjectionMatrix();}
  const shadowDistance=m=>Math.max(0,m.position.distanceTo(d.player.position)-Math.max(m.userData.visualWidth||0,m.userData.visualDepth||0)*.32*m.scale.x);
  const closest=(models,n)=>new Set([...models].filter(m=>m.userData.shadowMeshes?.length&&!m.userData.occluding).sort((a,b)=>shadowDistance(a)-shadowDistance(b)).slice(0,n));
@@ -899,7 +903,8 @@ function d3InspectPortrait(canvas,angle=.28,close=false,detailView=false){
   const focus=detailView||!close,projectedWidth=Math.abs(Math.cos(angle))*size.x+Math.abs(Math.sin(angle))*size.z;
   const targetY=detailView?q.headHeight-4:close?center.y:q.headHeight-13;
   const vh=detailView?Math.max(41,32/aspect):close?Math.max(size.y*1.13,projectedWidth*1.12/aspect,76):Math.max(48,50/aspect);
-  d3FacePose(q.actor,0,detailView?.22:0,0,true);
+  d3FacePose(q.actor,0,0,0,true);
+  d3VigilMood(q.actor,detailView?'focus':'idle',detailView?.34:1);
   const camera=q.camera;camera.left=-vh*aspect*.5;camera.right=-camera.left;camera.top=vh*.5;camera.bottom=-camera.top;camera.updateProjectionMatrix();
   const targetX=focus?0:center.x,targetZ=focus?0:center.z;
   camera.position.set(targetX+Math.sin(angle)*190,targetY+(close?12:8),targetZ+Math.cos(angle)*190);camera.lookAt(targetX,targetY,targetZ);

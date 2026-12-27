@@ -36,7 +36,51 @@ def material(name,roughness,metallic,emission=None):
         bs.inputs['Emission Color'].default_value=(*linear(emission),1.)
         bs.inputs['Emission Strength'].default_value=1.
     return m
+def weathered_stone():
+    # Reuse the gallery's own slate, joint dust and relief. Keep painted
+    # corner pigment in the glTF and a matching multiply in the master.
+    name='Requiem • weathered moonstone'
+    m=bpy.data.materials.get(name)
+    if m:return m
+    m=bpy.data.materials['stone_hi'].copy();m.name=name
+    nodes=m.node_tree.nodes;links=m.node_tree.links
+    surface=next(n for n in nodes if n.type=='BSDF_PRINCIPLED')
+    albedo=surface.inputs['Base Color']
+    source=albedo.links[0].from_socket
+    pigment=nodes.new('ShaderNodeVertexColor');pigment.layer_name='Pigment'
+    pigment.location=(-610,-330)
+    tint=nodes.new('ShaderNodeMixRGB');tint.blend_type='MULTIPLY'
+    tint.inputs[0].default_value=1.;tint.location=(-253,16)
+    links.new(source,tint.inputs[1]);links.new(pigment.outputs['Color'],tint.inputs[2])
+    links.new(tint.outputs['Color'],albedo)
+    return m
+
+def stone_uv(geo,name):
+    # Broad horizontal beds continue around the back wall. The cut roof
+    # and jambs turn with their chisel faces. Moss in the lower courses
+    # gives the rear wall a different history from the sunlit threshold.
+    layer=geo.uv_layers.new(name='Crypt material grain')
+    pigment=geo.color_attributes['Pigment']
+    masonry=name.startswith(('Rear • masonry','Hall • ashlar','Buttress • chipped'))
+    roof=name.startswith('Roof • ')
+    for f in geo.polygons:
+        axis=max(range(3),key=lambda i:abs(f.normal[i]))
+        u,v=((1,2),(0,2),(0,1))[axis]
+        for i in f.loop_indices:
+            p=geo.vertices[geo.loops[i].vertex_index].co
+            scale=.73 if roof else .91
+            x,y=p[u]*scale,p[v]*scale
+            layer.data[i].uv=(x+.017*sin(5.*y+1.9*p.x),y+.028*sin(4.1*x))
+            shade=V(pigment.data[i].color[:3])
+            if masonry:
+                footing=sat(1.-p.z*.88+.121*sin(p.x*13.-p.y*7.))
+                stain=.81+.138*sin(3.9*p.y+2.1*p.x+7.3*p.z)+.067*sin(11.*p.y-8.*p.z)
+                shade=mix(shade,'patina',footing*.127)*stain
+            else:shade*=.96 if roof else 1.
+            pigment.data[i].color=(*[min(1.,x*2.076) for x in shade],1.)
+
 surfaces={
+    'weathered':weathered_stone(),
     'stone':material('Moonstone',.83,.028),
     'iron':material('Blued steel',.42,.49),
     'gold':material('Funerary bronze',.41,.64),
@@ -98,7 +142,8 @@ def mesh(name,vs,fs,role,c,detail=False):
     assert all(e.is_manifold for e in bm.edges),name
     assert all(f.calc_area()>1e-10 for f in bm.faces),name
     bm.to_mesh(geo);bm.free()
-    geo.materials.append(surfaces[role])
+    carved_block=role=='stone' and root['landmark']=='mausoleum'
+    geo.materials.append(surfaces['weathered' if carved_block else role])
     ca=geo.color_attributes.new(name='Pigment',type='BYTE_COLOR',domain='CORNER')
     for f in geo.polygons:
         for i in f.loop_indices:
@@ -109,6 +154,7 @@ def mesh(name,vs,fs,role,c,detail=False):
                 pigment*=.907+.043*sin(v.x*23-v.y*11+v.z*16)+.036*sin(v.z*37+v.y*24)
             ca.data[i].color=(*pigment,1.)
     geo.color_attributes.active_color=ca
+    if carved_block:stone_uv(geo,name)
     o=bpy.data.objects.new(name,geo);collection.objects.link(o);o.parent=root
     o['requiem_detail']=bool(detail)
     pieces.append(o)
@@ -506,7 +552,7 @@ def main():
         begin(key);assemble();roots[key]=finish()
     assert prior==unaffected()
     master,out=sys.argv[sys.argv.index('--')+1:]
-    bpy.ops.wm.save_as_mainfile(filepath=str(Path(master).absolute()),compress=True)
+    bpy.ops.wm.save_as_mainfile(filepath=str(Path(master).absolute()),compress=True,relative_remap=False)
     from export_gallery import export_gallery
     export_gallery(roots,str(Path(out).absolute()))
 

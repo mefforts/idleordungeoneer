@@ -11,7 +11,13 @@ const fs=require('node:fs'),assert=require('node:assert/strict'),{createRuntime}
   if(mode==='keyboard'){await p.keyboard.down('KeyD');await p.waitForTimeout(40);await p.keyboard.press('Space');}
   else{const held={id:1,x:100,y:600},moved={...held,x:150};await touch('touchStart',[held]);await touch('touchMove',[moved]);if(mode==='touch-button'){const b=await p.locator('#dashButton').boundingBox(),q={id:2,x:b.x+b.width/2,y:b.y+b.height/2};await touch('touchStart',[moved,q]);await touch('touchEnd',[q]);}else for(const id of [2,3]){const q={id,x:220,y:600};await touch('touchStart',[moved,q]);await touch('touchEnd',[q]);await p.waitForTimeout(50);}}
   await p.waitForFunction(()=>__eliteIntentions.resolveInputState().remaining>0,null,{timeout:2500});if(mode==='keyboard')await p.keyboard.up('KeyD');else{assert.notEqual((await call('resolveInputState')).pointer,null);await touch('touchEnd',[]);}
-  const hit=await call('resolveInputAdvance');assert.ok(hit.remaining>9&&hit.remaining<=10);assert.deepEqual(hit.reductions,[0,.1,.1]);const later=await call('resolveInputAdvance',1);assert.equal(later.stun,0);assert.deepEqual(later.reductions,[0,.1,.1]);assert.equal(await call('resolveInputDamage'),100);assert.ok(Math.hypot(later.positions[0].x-before.positions[0].x,later.positions[0].y-before.positions[0].y)>1);
+  const hit=await call('resolveInputAdvance');assert.ok(hit.remaining>9&&hit.remaining<=10);assert.deepEqual(hit.reductions,[0,.1,.1]);const later=await call('resolveInputAdvance',1);assert.equal(later.stun,0);assert.deepEqual(later.reductions,[0,.1,.1]);assert.equal(await call('resolveInputDamage'),100);
+  // A recovered elite can already be holding its preferred fighting position.
+  // Move out of formation before checking that it resumes pursuit.
+  const pursuit=await call('resolveInputAdvance',2,true);
+  assert.ok(pursuit.player.x-later.player.x>300);
+  assert.ok(Math.hypot(pursuit.positions[0].x-later.positions[0].x,pursuit.positions[0].y-later.positions[0].y)>1);
+  assert.deepEqual(pursuit.reductions,[0,.1,.1]);
   const clock=await call('resolveInputClock',rate);assert.ok(Math.abs(clock.after.frame-clock.before.frame-rate)<1e-7);assert.ok(Math.abs(clock.before.remaining-clock.after.remaining-rate)<1e-7);const pastFive=await call('resolveInputAdvance',Math.max(0,clock.after.remaining-4));assert.ok(pastFive.remaining>0&&pastFive.remaining<=4+1e-7);assert.deepEqual(pastFive.reductions,[0,.1,.1]);assert.equal(await call('resolveInputDamage'),100);
   const nearExpiry=await call('resolveInputAdvance',pastFive.remaining-.01);assert.deepEqual(nearExpiry.reductions,[0,.1,.1]);assert.equal(await call('resolveInputDamage'),100);const expired=await call('resolveInputAdvance',.02);assert.equal(expired.remaining,0);assert.deepEqual(expired.reductions,[.2,.2,.2]);assert.equal(await call('resolveInputDamage'),80);
  }

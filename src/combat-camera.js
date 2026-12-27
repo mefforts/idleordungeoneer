@@ -61,6 +61,10 @@ function renderCombatCameraSettings(root){
  root.append(group);$('combatFraming').onchange=()=>{const key=$('combatFraming').value;if(!Object.hasOwn(DELVE_CAMERA_MODES,key))return;data.combatFraming=key;delveCameraState=null;save();render();};
 }
 function render(){
+ if(game.status==='ready'&&!game.customizing&&!drawerKind&&
+    $('overlayCard').classList.contains('intro-overlay')&&!$('overlay').classList.contains('hidden')){
+  d3PrepareTitle();return;
+ }
  if(game.customizing&&typeof d3Fitting!=='undefined'&&d3Fitting&&!d3Fitting.failed)return;
  if(delve3D?.labor&&(game.scene!==delve3D.labor.key||data.combatView3D===false||!d3SculptureEnabled()))disposeLaborStage(delve3D);
  const baseW=game.viewWidth,baseH=game.viewHeight;if(!baseW||!baseH)return;

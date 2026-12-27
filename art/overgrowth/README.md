@@ -90,3 +90,29 @@ species/behavior, progression, and loot continue to come from the existing game.
 The Amberwood Path pass uses a new, original 2×2 brush-painted surface atlas (the earlier atlas remains in the reference folder), distinct terrain blending and actual low-height understory mesh instances. The understory exporter reduces each constituent shape from the landmark master without replacing its detailed authored contour.
 
 The 12.10 terrain pass reduces the scale of the surface tiles, removes mirrored seams with a periodic boundary solve, and uses the same gentler warped UVs for color and relief. Instanced ferns and mushrooms occupy slightly more of the banks while remaining under the low-height dressing budget.
+
+## The lantern gate
+
+The first shrine has a pointed arch built from individual limestone
+wedges. Maple roots cross a chipped step and find a way through a
+split in the masonry. A small brass acorn hangs from interlocking links.
+Its luminous glass supplies the existing fixture light. The two torn
+pennants have separate folded front and back surfaces with a narrow hem.
+
+The original Overgrowth bark and stone maps follow the grain of these
+surfaces. The carved frame has a separate detail budget from the cloth
+and hanging glass so the latter survive in the distant mesh. The native
+master includes the rebuilt gate. To regenerate it, use Blender 5.1 and
+save to a second master file. The selective packer verifies all eleven
+neighboring landmark modules byte for byte.
+
+```sh
+blender -b art/overgrowth/native/Overgrowth-Landmarks.blend -P art/overgrowth/lantern_gate.py -- /tmp/gate.blend /tmp/gate.glb
+python3 scripts/merge-static-sculpture.py grove /tmp/gate.glb weathered_shrine
+python3 scripts/pack-sculpture-streams.py grove
+node tests/scarlet-vow.cjs
+```
+
+The test restores the packed model. It checks the original extents,
+material and triangle counts, and sightlines to the lamp and both flags
+at each authored approach angle.

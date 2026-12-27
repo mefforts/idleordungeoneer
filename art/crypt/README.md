@@ -38,3 +38,9 @@ python3 scripts/merge-static-sculpture.py landmarks /tmp/vigil.glb brazier mauso
 python3 scripts/pack-sculpture-streams.py landmarks
 node tests/requiem.cjs
 ```
+
+The mausoleum uses the gallery's existing `stone_hi` albedo, normal
+and roughness maps. The grain turns around each cut face. Pigment varies
+across the lower courses and the sheltered rear of the building. To
+refresh the stone alone, pass just `mausoleum` to the selective packer
+after exporting the two modules. That keeps the existing brazier bytes.
