@@ -73,11 +73,12 @@ function fixture(){
       m.getVertexPosition(i,point);
       check(Number.isFinite(point.lengthSq())&&point.lengthSq()<12,'Bad drape in '+name);
       rawLow=Math.min(rawLow,point.y);
-      if(catalog.train&&point.y<.052&&m.geometry.attributes.position.getY(i)<.94){
+      if(catalog.train&&point.y<.052){
        const slack=.052-point.y;
        point.y=.052-.044*slack/(.044+slack);
        check(point.y>=.008,'Train penetrated the floor in '+name);
       }
+      if(catalog.train)check(point.y>=.008,'Outfit penetrated floor in '+name);
       minY=Math.min(minY,point.y);maxY=Math.max(maxY,point.y);samples++;
      }
     }

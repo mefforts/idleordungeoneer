@@ -32,15 +32,15 @@ async function d3RegaliaPrepare(key){
   return source.ready;
  }));
 }
-// The extended panels travel below the knees. During a knockdown the original
-// short coat never touches the floor, while the train must pool on the ground.
+// The long coat, split tabard and short mantle can all pool on a knockdown.
+// Include the upper rows of the cape where it folds under the falling shoulders.
 // Project surplus length radially over the floor using the final skinned pose.
 function d3RegaliaGround(mat){
  const before=mat.onBeforeCompile.bind(mat),key=mat.customProgramCacheKey();
  mat.onBeforeCompile=(shader,renderer)=>{
   before(shader,renderer);
   shader.vertexShader=shader.vertexShader.replace('#include <skinning_vertex>',`#include <skinning_vertex>
-  if(transformed.y<.052 && position.y<.94){
+  if(transformed.y<.052){
    float slack=.052-transformed.y;
    float fold=.044*slack/(.044+slack);
    vec2 away=transformed.xz/max(.085,length(transformed.xz));
@@ -48,7 +48,7 @@ function d3RegaliaGround(mat){
    transformed.y=.052-fold;
   }`);
  };
- mat.customProgramCacheKey=()=>key+':pooled-train-1';
+ mat.customProgramCacheKey=()=>key+':pooled-train-2';
 }
 function d3RegaliaTable(catalog,rig,combat){
  const source=catalog.detail[combat?1:0];
