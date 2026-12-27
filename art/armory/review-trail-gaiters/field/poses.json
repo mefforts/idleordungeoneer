@@ -1,0 +1,158 @@
+[
+  {
+    "name": "idle-phone",
+    "triangles": 29490,
+    "animation": "drawn weapon",
+    "weapon": "sword:1"
+  },
+  {
+    "name": "run-phone",
+    "triangles": 29490,
+    "animation": "drawn weapon",
+    "weapon": "sword:1"
+  },
+  {
+    "name": "side-phone",
+    "triangles": 29490,
+    "animation": "drawn weapon",
+    "weapon": "sword:1"
+  },
+  {
+    "name": "bow-phone",
+    "triangles": 31631,
+    "animation": "bow stance",
+    "weapon": "bow:1"
+  },
+  {
+    "name": "front",
+    "pose": "idle",
+    "yaw": -0.18,
+    "combat": false,
+    "near": false,
+    "triangles": 46862,
+    "groups": 36,
+    "painted": 50633,
+    "animation": "drawn weapon"
+  },
+  {
+    "name": "back",
+    "pose": "idle",
+    "yaw": 2.84,
+    "combat": false,
+    "near": false,
+    "triangles": 46862,
+    "groups": 36,
+    "painted": 49519,
+    "animation": "drawn weapon"
+  },
+  {
+    "name": "oak",
+    "pose": "idle",
+    "yaw": -0.82,
+    "combat": false,
+    "near": false,
+    "triangles": 46862,
+    "groups": 36,
+    "painted": 48879,
+    "animation": "drawn weapon"
+  },
+  {
+    "name": "close",
+    "pose": "idle",
+    "yaw": -0.51,
+    "combat": false,
+    "near": true,
+    "triangles": 46862,
+    "groups": 36,
+    "painted": 188898,
+    "animation": "drawn weapon"
+  },
+  {
+    "name": "nape",
+    "pose": "idle",
+    "yaw": -2.45,
+    "combat": false,
+    "near": true,
+    "triangles": 46862,
+    "groups": 36,
+    "painted": 162560,
+    "animation": "drawn weapon"
+  },
+  {
+    "name": "stride",
+    "pose": "walk",
+    "yaw": -2.63,
+    "combat": false,
+    "near": false,
+    "triangles": 46862,
+    "groups": 36,
+    "painted": 52500,
+    "animation": "forward"
+  },
+  {
+    "name": "strike",
+    "pose": "attack",
+    "yaw": 0.55,
+    "combat": false,
+    "near": false,
+    "triangles": 46862,
+    "groups": 36,
+    "painted": 34237,
+    "animation": "crescent slash"
+  },
+  {
+    "name": "draw",
+    "pose": "attack",
+    "yaw": 0.52,
+    "combat": false,
+    "near": false,
+    "triangles": 46862,
+    "groups": 36,
+    "painted": 32564,
+    "animation": "bow draw"
+  },
+  {
+    "name": "mine",
+    "pose": "mine",
+    "yaw": 1.1,
+    "combat": false,
+    "near": false,
+    "triangles": 46862,
+    "groups": 36,
+    "painted": 32891,
+    "animation": "labor mine"
+  },
+  {
+    "name": "smith",
+    "pose": "smith",
+    "yaw": -0.84,
+    "combat": false,
+    "near": false,
+    "triangles": 46862,
+    "groups": 36,
+    "painted": 28998,
+    "animation": "labor forge"
+  },
+  {
+    "name": "combat",
+    "pose": "idle",
+    "yaw": -0.33,
+    "combat": true,
+    "near": false,
+    "triangles": 9358,
+    "groups": 36,
+    "painted": 69225,
+    "animation": "drawn weapon"
+  },
+  {
+    "name": "cloak",
+    "pose": "walk",
+    "yaw": 2.84,
+    "combat": true,
+    "near": false,
+    "triangles": 9358,
+    "groups": 36,
+    "painted": 59032,
+    "animation": "forward"
+  }
+]

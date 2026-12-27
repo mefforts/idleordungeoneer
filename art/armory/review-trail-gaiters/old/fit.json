@@ -1,0 +1,1774 @@
+{
+  "actions": 26,
+  "frames": 1019,
+  "poses": [
+    {
+      "name": "Armory \u2022 bow advance",
+      "frames": 25,
+      "Ljoint": {
+        "anchorDistance": 0,
+        "largestOpening": 0.0009878160199150443,
+        "overlaps": 25,
+        "maxIntersections": 101,
+        "faceCrossings": 25,
+        "maxCrossings": 15
+      },
+      "Lupper": {
+        "contact": 17,
+        "maxFaces": 18,
+        "frame": 12,
+        "nearest": 8.269182580988854e-05,
+        "worst": 0.04496020404621959,
+        "deep": 127
+      },
+      "Llower": {
+        "contact": 16,
+        "maxFaces": 38,
+        "frame": 18,
+        "nearest": 1.2034253813908435e-05,
+        "worst": 0.054228855296969414,
+        "deep": 307
+      },
+      "Lknee": {
+        "contact": 18,
+        "maxFaces": 21,
+        "frame": 14,
+        "nearest": 3.842343721771613e-05,
+        "worst": 0.013781578338239342,
+        "deep": 35
+      },
+      "Rjoint": {
+        "anchorDistance": 0,
+        "largestOpening": 0.0011673984117805958,
+        "overlaps": 25,
+        "maxIntersections": 101,
+        "faceCrossings": 25,
+        "maxCrossings": 15
+      },
+      "Rupper": {
+        "contact": 18,
+        "maxFaces": 18,
+        "frame": 24,
+        "nearest": 0.0002186164347222075,
+        "worst": 0.04646519175730646,
+        "deep": 126
+      },
+      "Rlower": {
+        "contact": 17,
+        "maxFaces": 38,
+        "frame": 6,
+        "nearest": 1.1444736628618557e-05,
+        "worst": 0.054774207063019276,
+        "deep": 319
+      },
+      "Rknee": {
+        "contact": 7,
+        "maxFaces": 19,
+        "frame": 13,
+        "nearest": 2.8156887310615275e-06,
+        "worst": 0.013945108861662447,
+        "deep": 34
+      }
+    },
+    {
+      "name": "Armory \u2022 bow draw",
+      "frames": 27,
+      "Ljoint": {
+        "anchorDistance": 0,
+        "largestOpening": 0.0009878035634756088,
+        "overlaps": 27,
+        "maxIntersections": 101,
+        "faceCrossings": 27,
+        "maxCrossings": 15
+      },
+      "Lupper": {
+        "contact": 27,
+        "maxFaces": 18,
+        "frame": 21,
+        "nearest": 1.1036543583031744e-05,
+        "worst": 0.03396750599495135,
+        "deep": 268
+      },
+      "Llower": {
+        "contact": 23,
+        "maxFaces": 12,
+        "frame": 5,
+        "nearest": 6.182050128700212e-05,
+        "worst": 0.05476702595478855,
+        "deep": 647
+      },
+      "Lknee": {
+        "contact": 27,
+        "maxFaces": 3,
+        "frame": 1,
+        "nearest": 0.00020877367933280766,
+        "worst": 0,
+        "deep": 0
+      },
+      "Rjoint": {
+        "anchorDistance": 0,
+        "largestOpening": 0.0011673921253532171,
+        "overlaps": 27,
+        "maxIntersections": 101,
+        "faceCrossings": 27,
+        "maxCrossings": 15
+      },
+      "Rupper": {
+        "contact": 8,
+        "maxFaces": 16,
+        "frame": 6,
+        "nearest": 0.00010930264397757128,
+        "worst": 0.010913458070717752,
+        "deep": 23
+      },
+      "Rlower": {
+        "contact": 13,
+        "maxFaces": 39,
+        "frame": 7,
+        "nearest": 2.4293522074003704e-05,
+        "worst": 0.027772523113526404,
+        "deep": 71
+      },
+      "Rknee": {
+        "contact": 0,
+        "maxFaces": 0,
+        "frame": -1,
+        "nearest": 0.00015980543685145676,
+        "worst": 0,
+        "deep": 0
+      }
+    },
+    {
+      "name": "Armory \u2022 bow stance",
+      "frames": 49,
+      "Ljoint": {
+        "anchorDistance": 0,
+        "largestOpening": 0.0009878008859232068,
+        "overlaps": 49,
+        "maxIntersections": 101,
+        "faceCrossings": 49,
+        "maxCrossings": 15
+      },
+      "Lupper": {
+        "contact": 49,
+        "maxFaces": 15,
+        "frame": 1,
+        "nearest": 1.2648698429984506e-05,
+        "worst": 0.016646746546030045,
+        "deep": 392
+      },
+      "Llower": {
+        "contact": 49,
+        "maxFaces": 9,
+        "frame": 17,
+        "nearest": 6.889028554724064e-06,
+        "worst": 0.04303991864435375,
+        "deep": 1176
+      },
+      "Lknee": {
+        "contact": 49,
+        "maxFaces": 3,
+        "frame": 1,
+        "nearest": 0.0006547949160449207,
+        "worst": 0,
+        "deep": 0
+      },
+      "Rjoint": {
+        "anchorDistance": 0,
+        "largestOpening": 0.001167383510619402,
+        "overlaps": 49,
+        "maxIntersections": 101,
+        "faceCrossings": 49,
+        "maxCrossings": 15
+      },
+      "Rupper": {
+        "contact": 0,
+        "maxFaces": 0,
+        "frame": -1,
+        "nearest": 0.0005410400917753577,
+        "worst": 0,
+        "deep": 0
+      },
+      "Rlower": {
+        "contact": 49,
+        "maxFaces": 4,
+        "frame": 1,
+        "nearest": 0.0008194127585738897,
+        "worst": 0.0037839069445908535,
+        "deep": 28
+      },
+      "Rknee": {
+        "contact": 0,
+        "maxFaces": 0,
+        "frame": -1,
+        "nearest": 0.00011589467612793669,
+        "worst": 0,
+        "deep": 0
+      }
+    },
+    {
+      "name": "Armory \u2022 glaive advance",
+      "frames": 25,
+      "Ljoint": {
+        "anchorDistance": 0,
+        "largestOpening": 0.0009878160199150443,
+        "overlaps": 25,
+        "maxIntersections": 101,
+        "faceCrossings": 25,
+        "maxCrossings": 15
+      },
+      "Lupper": {
+        "contact": 17,
+        "maxFaces": 18,
+        "frame": 12,
+        "nearest": 8.269182580988854e-05,
+        "worst": 0.04496020404621959,
+        "deep": 127
+      },
+      "Llower": {
+        "contact": 16,
+        "maxFaces": 38,
+        "frame": 18,
+        "nearest": 1.2034253813908435e-05,
+        "worst": 0.054228855296969414,
+        "deep": 307
+      },
+      "Lknee": {
+        "contact": 18,
+        "maxFaces": 21,
+        "frame": 14,
+        "nearest": 3.842343721771613e-05,
+        "worst": 0.013781578338239342,
+        "deep": 35
+      },
+      "Rjoint": {
+        "anchorDistance": 0,
+        "largestOpening": 0.0011673984117805958,
+        "overlaps": 25,
+        "maxIntersections": 101,
+        "faceCrossings": 25,
+        "maxCrossings": 15
+      },
+      "Rupper": {
+        "contact": 18,
+        "maxFaces": 18,
+        "frame": 24,
+        "nearest": 0.0002186164347222075,
+        "worst": 0.04646519175730646,
+        "deep": 126
+      },
+      "Rlower": {
+        "contact": 17,
+        "maxFaces": 38,
+        "frame": 6,
+        "nearest": 1.1444736628618557e-05,
+        "worst": 0.054774207063019276,
+        "deep": 319
+      },
+      "Rknee": {
+        "contact": 7,
+        "maxFaces": 19,
+        "frame": 13,
+        "nearest": 2.8156887310615275e-06,
+        "worst": 0.013945108861662447,
+        "deep": 34
+      }
+    },
+    {
+      "name": "Armory \u2022 glaive stance",
+      "frames": 49,
+      "Ljoint": {
+        "anchorDistance": 0,
+        "largestOpening": 0.0009878008859232068,
+        "overlaps": 49,
+        "maxIntersections": 101,
+        "faceCrossings": 49,
+        "maxCrossings": 15
+      },
+      "Lupper": {
+        "contact": 49,
+        "maxFaces": 15,
+        "frame": 1,
+        "nearest": 1.2648698429984506e-05,
+        "worst": 0.016646746546030045,
+        "deep": 392
+      },
+      "Llower": {
+        "contact": 49,
+        "maxFaces": 9,
+        "frame": 17,
+        "nearest": 6.889028554724064e-06,
+        "worst": 0.04303991864435375,
+        "deep": 1176
+      },
+      "Lknee": {
+        "contact": 49,
+        "maxFaces": 3,
+        "frame": 1,
+        "nearest": 0.0006547949160449207,
+        "worst": 0,
+        "deep": 0
+      },
+      "Rjoint": {
+        "anchorDistance": 0,
+        "largestOpening": 0.001167383510619402,
+        "overlaps": 49,
+        "maxIntersections": 101,
+        "faceCrossings": 49,
+        "maxCrossings": 15
+      },
+      "Rupper": {
+        "contact": 0,
+        "maxFaces": 0,
+        "frame": -1,
+        "nearest": 0.0005410400917753577,
+        "worst": 0,
+        "deep": 0
+      },
+      "Rlower": {
+        "contact": 49,
+        "maxFaces": 4,
+        "frame": 1,
+        "nearest": 0.0008194127585738897,
+        "worst": 0.0037839069445908535,
+        "deep": 28
+      },
+      "Rknee": {
+        "contact": 0,
+        "maxFaces": 0,
+        "frame": -1,
+        "nearest": 0.00011589467612793669,
+        "worst": 0,
+        "deep": 0
+      }
+    },
+    {
+      "name": "Armory \u2022 glaive thrust",
+      "frames": 27,
+      "Ljoint": {
+        "anchorDistance": 0,
+        "largestOpening": 0.0009878035634756088,
+        "overlaps": 27,
+        "maxIntersections": 101,
+        "faceCrossings": 27,
+        "maxCrossings": 15
+      },
+      "Lupper": {
+        "contact": 27,
+        "maxFaces": 18,
+        "frame": 21,
+        "nearest": 1.1036543583031744e-05,
+        "worst": 0.03396750599495135,
+        "deep": 268
+      },
+      "Llower": {
+        "contact": 23,
+        "maxFaces": 12,
+        "frame": 5,
+        "nearest": 6.182050128700212e-05,
+        "worst": 0.05476702595478855,
+        "deep": 647
+      },
+      "Lknee": {
+        "contact": 27,
+        "maxFaces": 3,
+        "frame": 1,
+        "nearest": 0.00020877367933280766,
+        "worst": 0,
+        "deep": 0
+      },
+      "Rjoint": {
+        "anchorDistance": 0,
+        "largestOpening": 0.0011673921253532171,
+        "overlaps": 27,
+        "maxIntersections": 101,
+        "faceCrossings": 27,
+        "maxCrossings": 15
+      },
+      "Rupper": {
+        "contact": 8,
+        "maxFaces": 16,
+        "frame": 6,
+        "nearest": 0.00010930264397757128,
+        "worst": 0.010913458070717752,
+        "deep": 23
+      },
+      "Rlower": {
+        "contact": 13,
+        "maxFaces": 39,
+        "frame": 7,
+        "nearest": 2.4293522074003704e-05,
+        "worst": 0.027772523113526404,
+        "deep": 71
+      },
+      "Rknee": {
+        "contact": 0,
+        "maxFaces": 0,
+        "frame": -1,
+        "nearest": 0.00015980543685145676,
+        "worst": 0,
+        "deep": 0
+      }
+    },
+    {
+      "name": "Armory \u2022 greatsword advance",
+      "frames": 25,
+      "Ljoint": {
+        "anchorDistance": 0,
+        "largestOpening": 0.0009878160199150443,
+        "overlaps": 25,
+        "maxIntersections": 101,
+        "faceCrossings": 25,
+        "maxCrossings": 15
+      },
+      "Lupper": {
+        "contact": 17,
+        "maxFaces": 18,
+        "frame": 12,
+        "nearest": 8.269182580988854e-05,
+        "worst": 0.04496020404621959,
+        "deep": 127
+      },
+      "Llower": {
+        "contact": 16,
+        "maxFaces": 38,
+        "frame": 18,
+        "nearest": 1.2034253813908435e-05,
+        "worst": 0.054228855296969414,
+        "deep": 307
+      },
+      "Lknee": {
+        "contact": 18,
+        "maxFaces": 21,
+        "frame": 14,
+        "nearest": 3.842343721771613e-05,
+        "worst": 0.013781578338239342,
+        "deep": 35
+      },
+      "Rjoint": {
+        "anchorDistance": 0,
+        "largestOpening": 0.0011673984117805958,
+        "overlaps": 25,
+        "maxIntersections": 101,
+        "faceCrossings": 25,
+        "maxCrossings": 15
+      },
+      "Rupper": {
+        "contact": 18,
+        "maxFaces": 18,
+        "frame": 24,
+        "nearest": 0.0002186164347222075,
+        "worst": 0.04646519175730646,
+        "deep": 126
+      },
+      "Rlower": {
+        "contact": 17,
+        "maxFaces": 38,
+        "frame": 6,
+        "nearest": 1.1444736628618557e-05,
+        "worst": 0.054774207063019276,
+        "deep": 319
+      },
+      "Rknee": {
+        "contact": 7,
+        "maxFaces": 19,
+        "frame": 13,
+        "nearest": 2.8156887310615275e-06,
+        "worst": 0.013945108861662447,
+        "deep": 34
+      }
+    },
+    {
+      "name": "Armory \u2022 greatsword cleave",
+      "frames": 27,
+      "Ljoint": {
+        "anchorDistance": 0,
+        "largestOpening": 0.0009878035634756088,
+        "overlaps": 27,
+        "maxIntersections": 101,
+        "faceCrossings": 27,
+        "maxCrossings": 15
+      },
+      "Lupper": {
+        "contact": 27,
+        "maxFaces": 18,
+        "frame": 21,
+        "nearest": 1.1036543583031744e-05,
+        "worst": 0.03396750599495135,
+        "deep": 268
+      },
+      "Llower": {
+        "contact": 23,
+        "maxFaces": 12,
+        "frame": 5,
+        "nearest": 6.182050128700212e-05,
+        "worst": 0.05476702595478855,
+        "deep": 647
+      },
+      "Lknee": {
+        "contact": 27,
+        "maxFaces": 3,
+        "frame": 1,
+        "nearest": 0.00020877367933280766,
+        "worst": 0,
+        "deep": 0
+      },
+      "Rjoint": {
+        "anchorDistance": 0,
+        "largestOpening": 0.0011673921253532171,
+        "overlaps": 27,
+        "maxIntersections": 101,
+        "faceCrossings": 27,
+        "maxCrossings": 15
+      },
+      "Rupper": {
+        "contact": 8,
+        "maxFaces": 16,
+        "frame": 6,
+        "nearest": 0.00010930264397757128,
+        "worst": 0.010913458070717752,
+        "deep": 23
+      },
+      "Rlower": {
+        "contact": 13,
+        "maxFaces": 39,
+        "frame": 7,
+        "nearest": 2.4293522074003704e-05,
+        "worst": 0.027772523113526404,
+        "deep": 71
+      },
+      "Rknee": {
+        "contact": 0,
+        "maxFaces": 0,
+        "frame": -1,
+        "nearest": 0.00015980543685145676,
+        "worst": 0,
+        "deep": 0
+      }
+    },
+    {
+      "name": "Armory \u2022 greatsword stance",
+      "frames": 49,
+      "Ljoint": {
+        "anchorDistance": 0,
+        "largestOpening": 0.0009878008859232068,
+        "overlaps": 49,
+        "maxIntersections": 101,
+        "faceCrossings": 49,
+        "maxCrossings": 15
+      },
+      "Lupper": {
+        "contact": 49,
+        "maxFaces": 15,
+        "frame": 1,
+        "nearest": 1.2648698429984506e-05,
+        "worst": 0.016646746546030045,
+        "deep": 392
+      },
+      "Llower": {
+        "contact": 49,
+        "maxFaces": 9,
+        "frame": 17,
+        "nearest": 6.889028554724064e-06,
+        "worst": 0.04303991864435375,
+        "deep": 1176
+      },
+      "Lknee": {
+        "contact": 49,
+        "maxFaces": 3,
+        "frame": 1,
+        "nearest": 0.0006547949160449207,
+        "worst": 0,
+        "deep": 0
+      },
+      "Rjoint": {
+        "anchorDistance": 0,
+        "largestOpening": 0.001167383510619402,
+        "overlaps": 49,
+        "maxIntersections": 101,
+        "faceCrossings": 49,
+        "maxCrossings": 15
+      },
+      "Rupper": {
+        "contact": 0,
+        "maxFaces": 0,
+        "frame": -1,
+        "nearest": 0.0005410400917753577,
+        "worst": 0,
+        "deep": 0
+      },
+      "Rlower": {
+        "contact": 49,
+        "maxFaces": 4,
+        "frame": 1,
+        "nearest": 0.0008194127585738897,
+        "worst": 0.0037839069445908535,
+        "deep": 28
+      },
+      "Rknee": {
+        "contact": 0,
+        "maxFaces": 0,
+        "frame": -1,
+        "nearest": 0.00011589467612793669,
+        "worst": 0,
+        "deep": 0
+      }
+    },
+    {
+      "name": "Armory \u2022 shield advance",
+      "frames": 25,
+      "Ljoint": {
+        "anchorDistance": 0,
+        "largestOpening": 0.0009878160199150443,
+        "overlaps": 25,
+        "maxIntersections": 101,
+        "faceCrossings": 25,
+        "maxCrossings": 15
+      },
+      "Lupper": {
+        "contact": 17,
+        "maxFaces": 18,
+        "frame": 12,
+        "nearest": 8.269182580988854e-05,
+        "worst": 0.04496020404621959,
+        "deep": 127
+      },
+      "Llower": {
+        "contact": 16,
+        "maxFaces": 38,
+        "frame": 18,
+        "nearest": 1.2034253813908435e-05,
+        "worst": 0.054228855296969414,
+        "deep": 307
+      },
+      "Lknee": {
+        "contact": 18,
+        "maxFaces": 21,
+        "frame": 14,
+        "nearest": 3.842343721771613e-05,
+        "worst": 0.013781578338239342,
+        "deep": 35
+      },
+      "Rjoint": {
+        "anchorDistance": 0,
+        "largestOpening": 0.0011673984117805958,
+        "overlaps": 25,
+        "maxIntersections": 101,
+        "faceCrossings": 25,
+        "maxCrossings": 15
+      },
+      "Rupper": {
+        "contact": 18,
+        "maxFaces": 18,
+        "frame": 24,
+        "nearest": 0.0002186164347222075,
+        "worst": 0.04646519175730646,
+        "deep": 126
+      },
+      "Rlower": {
+        "contact": 17,
+        "maxFaces": 38,
+        "frame": 6,
+        "nearest": 1.1444736628618557e-05,
+        "worst": 0.054774207063019276,
+        "deep": 319
+      },
+      "Rknee": {
+        "contact": 7,
+        "maxFaces": 19,
+        "frame": 13,
+        "nearest": 2.8156887310615275e-06,
+        "worst": 0.013945108861662447,
+        "deep": 34
+      }
+    },
+    {
+      "name": "Armory \u2022 shield riposte",
+      "frames": 27,
+      "Ljoint": {
+        "anchorDistance": 0,
+        "largestOpening": 0.0009878035634756088,
+        "overlaps": 27,
+        "maxIntersections": 101,
+        "faceCrossings": 27,
+        "maxCrossings": 15
+      },
+      "Lupper": {
+        "contact": 27,
+        "maxFaces": 18,
+        "frame": 21,
+        "nearest": 1.1036543583031744e-05,
+        "worst": 0.03396750599495135,
+        "deep": 268
+      },
+      "Llower": {
+        "contact": 23,
+        "maxFaces": 12,
+        "frame": 5,
+        "nearest": 6.182050128700212e-05,
+        "worst": 0.05476702595478855,
+        "deep": 647
+      },
+      "Lknee": {
+        "contact": 27,
+        "maxFaces": 3,
+        "frame": 1,
+        "nearest": 0.00020877367933280766,
+        "worst": 0,
+        "deep": 0
+      },
+      "Rjoint": {
+        "anchorDistance": 0,
+        "largestOpening": 0.0011673921253532171,
+        "overlaps": 27,
+        "maxIntersections": 101,
+        "faceCrossings": 27,
+        "maxCrossings": 15
+      },
+      "Rupper": {
+        "contact": 8,
+        "maxFaces": 16,
+        "frame": 6,
+        "nearest": 0.00010930264397757128,
+        "worst": 0.010913458070717752,
+        "deep": 23
+      },
+      "Rlower": {
+        "contact": 13,
+        "maxFaces": 39,
+        "frame": 7,
+        "nearest": 2.4293522074003704e-05,
+        "worst": 0.027772523113526404,
+        "deep": 71
+      },
+      "Rknee": {
+        "contact": 0,
+        "maxFaces": 0,
+        "frame": -1,
+        "nearest": 0.00015980543685145676,
+        "worst": 0,
+        "deep": 0
+      }
+    },
+    {
+      "name": "Armory \u2022 shield stance",
+      "frames": 49,
+      "Ljoint": {
+        "anchorDistance": 0,
+        "largestOpening": 0.0009878008859232068,
+        "overlaps": 49,
+        "maxIntersections": 101,
+        "faceCrossings": 49,
+        "maxCrossings": 15
+      },
+      "Lupper": {
+        "contact": 49,
+        "maxFaces": 15,
+        "frame": 1,
+        "nearest": 1.2648698429984506e-05,
+        "worst": 0.016646746546030045,
+        "deep": 392
+      },
+      "Llower": {
+        "contact": 49,
+        "maxFaces": 9,
+        "frame": 17,
+        "nearest": 6.889028554724064e-06,
+        "worst": 0.04303991864435375,
+        "deep": 1176
+      },
+      "Lknee": {
+        "contact": 49,
+        "maxFaces": 3,
+        "frame": 1,
+        "nearest": 0.0006547949160449207,
+        "worst": 0,
+        "deep": 0
+      },
+      "Rjoint": {
+        "anchorDistance": 0,
+        "largestOpening": 0.001167383510619402,
+        "overlaps": 49,
+        "maxIntersections": 101,
+        "faceCrossings": 49,
+        "maxCrossings": 15
+      },
+      "Rupper": {
+        "contact": 0,
+        "maxFaces": 0,
+        "frame": -1,
+        "nearest": 0.0005410400917753577,
+        "worst": 0,
+        "deep": 0
+      },
+      "Rlower": {
+        "contact": 49,
+        "maxFaces": 4,
+        "frame": 1,
+        "nearest": 0.0008194127585738897,
+        "worst": 0.0037839069445908535,
+        "deep": 28
+      },
+      "Rknee": {
+        "contact": 0,
+        "maxFaces": 0,
+        "frame": -1,
+        "nearest": 0.00011589467612793669,
+        "worst": 0,
+        "deep": 0
+      }
+    },
+    {
+      "name": "Armory \u2022 staff advance",
+      "frames": 25,
+      "Ljoint": {
+        "anchorDistance": 0,
+        "largestOpening": 0.0009878160199150443,
+        "overlaps": 25,
+        "maxIntersections": 101,
+        "faceCrossings": 25,
+        "maxCrossings": 15
+      },
+      "Lupper": {
+        "contact": 17,
+        "maxFaces": 18,
+        "frame": 12,
+        "nearest": 8.269182580988854e-05,
+        "worst": 0.04496020404621959,
+        "deep": 127
+      },
+      "Llower": {
+        "contact": 16,
+        "maxFaces": 38,
+        "frame": 18,
+        "nearest": 1.2034253813908435e-05,
+        "worst": 0.054228855296969414,
+        "deep": 307
+      },
+      "Lknee": {
+        "contact": 18,
+        "maxFaces": 21,
+        "frame": 14,
+        "nearest": 3.842343721771613e-05,
+        "worst": 0.013781578338239342,
+        "deep": 35
+      },
+      "Rjoint": {
+        "anchorDistance": 0,
+        "largestOpening": 0.0011673984117805958,
+        "overlaps": 25,
+        "maxIntersections": 101,
+        "faceCrossings": 25,
+        "maxCrossings": 15
+      },
+      "Rupper": {
+        "contact": 18,
+        "maxFaces": 18,
+        "frame": 24,
+        "nearest": 0.0002186164347222075,
+        "worst": 0.04646519175730646,
+        "deep": 126
+      },
+      "Rlower": {
+        "contact": 17,
+        "maxFaces": 38,
+        "frame": 6,
+        "nearest": 1.1444736628618557e-05,
+        "worst": 0.054774207063019276,
+        "deep": 319
+      },
+      "Rknee": {
+        "contact": 7,
+        "maxFaces": 19,
+        "frame": 13,
+        "nearest": 2.8156887310615275e-06,
+        "worst": 0.013945108861662447,
+        "deep": 34
+      }
+    },
+    {
+      "name": "Armory \u2022 staff cast",
+      "frames": 27,
+      "Ljoint": {
+        "anchorDistance": 0,
+        "largestOpening": 0.0009878035634756088,
+        "overlaps": 27,
+        "maxIntersections": 101,
+        "faceCrossings": 27,
+        "maxCrossings": 15
+      },
+      "Lupper": {
+        "contact": 27,
+        "maxFaces": 18,
+        "frame": 21,
+        "nearest": 1.1036543583031744e-05,
+        "worst": 0.03396750599495135,
+        "deep": 268
+      },
+      "Llower": {
+        "contact": 23,
+        "maxFaces": 12,
+        "frame": 5,
+        "nearest": 6.182050128700212e-05,
+        "worst": 0.05476702595478855,
+        "deep": 647
+      },
+      "Lknee": {
+        "contact": 27,
+        "maxFaces": 3,
+        "frame": 1,
+        "nearest": 0.00020877367933280766,
+        "worst": 0,
+        "deep": 0
+      },
+      "Rjoint": {
+        "anchorDistance": 0,
+        "largestOpening": 0.0011673921253532171,
+        "overlaps": 27,
+        "maxIntersections": 101,
+        "faceCrossings": 27,
+        "maxCrossings": 15
+      },
+      "Rupper": {
+        "contact": 8,
+        "maxFaces": 16,
+        "frame": 6,
+        "nearest": 0.00010930264397757128,
+        "worst": 0.010913458070717752,
+        "deep": 23
+      },
+      "Rlower": {
+        "contact": 13,
+        "maxFaces": 39,
+        "frame": 7,
+        "nearest": 2.4293522074003704e-05,
+        "worst": 0.027772523113526404,
+        "deep": 71
+      },
+      "Rknee": {
+        "contact": 0,
+        "maxFaces": 0,
+        "frame": -1,
+        "nearest": 0.00015980543685145676,
+        "worst": 0,
+        "deep": 0
+      }
+    },
+    {
+      "name": "Armory \u2022 staff stance",
+      "frames": 49,
+      "Ljoint": {
+        "anchorDistance": 0,
+        "largestOpening": 0.0009878008859232068,
+        "overlaps": 49,
+        "maxIntersections": 101,
+        "faceCrossings": 49,
+        "maxCrossings": 15
+      },
+      "Lupper": {
+        "contact": 49,
+        "maxFaces": 15,
+        "frame": 1,
+        "nearest": 1.2648698429984506e-05,
+        "worst": 0.016646746546030045,
+        "deep": 392
+      },
+      "Llower": {
+        "contact": 49,
+        "maxFaces": 9,
+        "frame": 17,
+        "nearest": 6.889028554724064e-06,
+        "worst": 0.04303991864435375,
+        "deep": 1176
+      },
+      "Lknee": {
+        "contact": 49,
+        "maxFaces": 3,
+        "frame": 1,
+        "nearest": 0.0006547949160449207,
+        "worst": 0,
+        "deep": 0
+      },
+      "Rjoint": {
+        "anchorDistance": 0,
+        "largestOpening": 0.001167383510619402,
+        "overlaps": 49,
+        "maxIntersections": 101,
+        "faceCrossings": 49,
+        "maxCrossings": 15
+      },
+      "Rupper": {
+        "contact": 0,
+        "maxFaces": 0,
+        "frame": -1,
+        "nearest": 0.0005410400917753577,
+        "worst": 0,
+        "deep": 0
+      },
+      "Rlower": {
+        "contact": 49,
+        "maxFaces": 4,
+        "frame": 1,
+        "nearest": 0.0008194127585738897,
+        "worst": 0.0037839069445908535,
+        "deep": 28
+      },
+      "Rknee": {
+        "contact": 0,
+        "maxFaces": 0,
+        "frame": -1,
+        "nearest": 0.00011589467612793669,
+        "worst": 0,
+        "deep": 0
+      }
+    },
+    {
+      "name": "Ash Branch \u2022 drawn weapon",
+      "frames": 65,
+      "Ljoint": {
+        "anchorDistance": 0,
+        "largestOpening": 0.0009878361597657204,
+        "overlaps": 65,
+        "maxIntersections": 101,
+        "faceCrossings": 65,
+        "maxCrossings": 15
+      },
+      "Lupper": {
+        "contact": 65,
+        "maxFaces": 15,
+        "frame": 1,
+        "nearest": 0.0012920101871713996,
+        "worst": 0.03179102801368572,
+        "deep": 650
+      },
+      "Llower": {
+        "contact": 65,
+        "maxFaces": 12,
+        "frame": 1,
+        "nearest": 4.227170211379416e-05,
+        "worst": 0.05499580455943942,
+        "deep": 1114
+      },
+      "Lknee": {
+        "contact": 65,
+        "maxFaces": 3,
+        "frame": 4,
+        "nearest": 0.00047327348147518933,
+        "worst": 0,
+        "deep": 0
+      },
+      "Rjoint": {
+        "anchorDistance": 0,
+        "largestOpening": 0.0011674113338813186,
+        "overlaps": 65,
+        "maxIntersections": 101,
+        "faceCrossings": 65,
+        "maxCrossings": 15
+      },
+      "Rupper": {
+        "contact": 65,
+        "maxFaces": 6,
+        "frame": 1,
+        "nearest": 0.0007576530333608389,
+        "worst": 0.012281041766982526,
+        "deep": 130
+      },
+      "Rlower": {
+        "contact": 65,
+        "maxFaces": 8,
+        "frame": 1,
+        "nearest": 1.2366715964162722e-05,
+        "worst": 0.02406716593714009,
+        "deep": 390
+      },
+      "Rknee": {
+        "contact": 0,
+        "maxFaces": 0,
+        "frame": -1,
+        "nearest": 0.0001720379659673199,
+        "worst": 0,
+        "deep": 0
+      }
+    },
+    {
+      "name": "Ash Fall \u2022 crescent slash",
+      "frames": 65,
+      "Ljoint": {
+        "anchorDistance": 0,
+        "largestOpening": 0.0009878469863906503,
+        "overlaps": 65,
+        "maxIntersections": 101,
+        "faceCrossings": 65,
+        "maxCrossings": 15
+      },
+      "Lupper": {
+        "contact": 51,
+        "maxFaces": 19,
+        "frame": 12,
+        "nearest": 2.3307788069359958e-05,
+        "worst": 0.054788915236713365,
+        "deep": 1044
+      },
+      "Llower": {
+        "contact": 65,
+        "maxFaces": 18,
+        "frame": 23,
+        "nearest": 1.738906757964287e-05,
+        "worst": 0.05496012631920166,
+        "deep": 889
+      },
+      "Lknee": {
+        "contact": 49,
+        "maxFaces": 2,
+        "frame": 1,
+        "nearest": 3.3320009151793784e-07,
+        "worst": 0,
+        "deep": 0
+      },
+      "Rjoint": {
+        "anchorDistance": 0,
+        "largestOpening": 0.0011674253037199378,
+        "overlaps": 65,
+        "maxIntersections": 101,
+        "faceCrossings": 65,
+        "maxCrossings": 15
+      },
+      "Rupper": {
+        "contact": 42,
+        "maxFaces": 17,
+        "frame": 7,
+        "nearest": 6.745432619936764e-05,
+        "worst": 0.02088232198730111,
+        "deep": 107
+      },
+      "Rlower": {
+        "contact": 41,
+        "maxFaces": 20,
+        "frame": 7,
+        "nearest": 9.99819349090103e-06,
+        "worst": 0.04897546675056219,
+        "deep": 316
+      },
+      "Rknee": {
+        "contact": 0,
+        "maxFaces": 0,
+        "frame": -1,
+        "nearest": 0.00023600856366101652,
+        "worst": 0,
+        "deep": 0
+      }
+    },
+    {
+      "name": "Attack \u2022 crescent slash",
+      "frames": 26,
+      "Ljoint": {
+        "anchorDistance": 0,
+        "largestOpening": 0.0009878035634756088,
+        "overlaps": 26,
+        "maxIntersections": 101,
+        "faceCrossings": 26,
+        "maxCrossings": 15
+      },
+      "Lupper": {
+        "contact": 26,
+        "maxFaces": 18,
+        "frame": 20,
+        "nearest": 1.1036543583031744e-05,
+        "worst": 0.03396750599495135,
+        "deep": 257
+      },
+      "Llower": {
+        "contact": 22,
+        "maxFaces": 12,
+        "frame": 5,
+        "nearest": 6.182050128700212e-05,
+        "worst": 0.05476702595478855,
+        "deep": 624
+      },
+      "Lknee": {
+        "contact": 26,
+        "maxFaces": 3,
+        "frame": 1,
+        "nearest": 0.00020877367933280766,
+        "worst": 0,
+        "deep": 0
+      },
+      "Rjoint": {
+        "anchorDistance": 0,
+        "largestOpening": 0.0011673921253532171,
+        "overlaps": 26,
+        "maxIntersections": 101,
+        "faceCrossings": 26,
+        "maxCrossings": 15
+      },
+      "Rupper": {
+        "contact": 8,
+        "maxFaces": 16,
+        "frame": 6,
+        "nearest": 0.00010930264397757128,
+        "worst": 0.010913458070717752,
+        "deep": 23
+      },
+      "Rlower": {
+        "contact": 13,
+        "maxFaces": 39,
+        "frame": 7,
+        "nearest": 2.4293522074003704e-05,
+        "worst": 0.027772523113526404,
+        "deep": 71
+      },
+      "Rknee": {
+        "contact": 0,
+        "maxFaces": 0,
+        "frame": -1,
+        "nearest": 0.00015980543685145676,
+        "worst": 0,
+        "deep": 0
+      }
+    },
+    {
+      "name": "Defeat \u2022 collapse",
+      "frames": 30,
+      "Ljoint": {
+        "anchorDistance": 0,
+        "largestOpening": 0.0009878312703222036,
+        "overlaps": 30,
+        "maxIntersections": 101,
+        "faceCrossings": 30,
+        "maxCrossings": 15
+      },
+      "Lupper": {
+        "contact": 24,
+        "maxFaces": 19,
+        "frame": 9,
+        "nearest": 0.00015141244512051344,
+        "worst": 0.05407445377204567,
+        "deep": 253
+      },
+      "Llower": {
+        "contact": 8,
+        "maxFaces": 39,
+        "frame": 22,
+        "nearest": 9.504331501375418e-06,
+        "worst": 0.05487322527915239,
+        "deep": 546
+      },
+      "Lknee": {
+        "contact": 20,
+        "maxFaces": 21,
+        "frame": 24,
+        "nearest": 1.158497980213724e-05,
+        "worst": 0.025984815321862698,
+        "deep": 69
+      },
+      "Rjoint": {
+        "anchorDistance": 0,
+        "largestOpening": 0.0011674263514578342,
+        "overlaps": 30,
+        "maxIntersections": 101,
+        "faceCrossings": 30,
+        "maxCrossings": 15
+      },
+      "Rupper": {
+        "contact": 28,
+        "maxFaces": 17,
+        "frame": 9,
+        "nearest": 0.0001134442281909287,
+        "worst": 0.018717686412855983,
+        "deep": 99
+      },
+      "Rlower": {
+        "contact": 30,
+        "maxFaces": 26,
+        "frame": 16,
+        "nearest": 8.917000741348602e-06,
+        "worst": 0.04832545714452863,
+        "deep": 310
+      },
+      "Rknee": {
+        "contact": 8,
+        "maxFaces": 17,
+        "frame": 25,
+        "nearest": 1.151917786046397e-05,
+        "worst": 0.02168459823315061,
+        "deep": 56
+      }
+    },
+    {
+      "name": "Evade \u2022 sidestep",
+      "frames": 23,
+      "Ljoint": {
+        "anchorDistance": 0,
+        "largestOpening": 0.0009878206765279174,
+        "overlaps": 23,
+        "maxIntersections": 101,
+        "faceCrossings": 23,
+        "maxCrossings": 15
+      },
+      "Lupper": {
+        "contact": 23,
+        "maxFaces": 18,
+        "frame": 12,
+        "nearest": 1.0609511264192406e-05,
+        "worst": 0.021599695552140474,
+        "deep": 194
+      },
+      "Llower": {
+        "contact": 23,
+        "maxFaces": 11,
+        "frame": 7,
+        "nearest": 8.276682819996495e-06,
+        "worst": 0.053911106660962105,
+        "deep": 579
+      },
+      "Lknee": {
+        "contact": 23,
+        "maxFaces": 3,
+        "frame": 1,
+        "nearest": 6.196564936544746e-05,
+        "worst": 0,
+        "deep": 0
+      },
+      "Rjoint": {
+        "anchorDistance": 0,
+        "largestOpening": 0.0011673930566757917,
+        "overlaps": 23,
+        "maxIntersections": 101,
+        "faceCrossings": 23,
+        "maxCrossings": 15
+      },
+      "Rupper": {
+        "contact": 17,
+        "maxFaces": 18,
+        "frame": 8,
+        "nearest": 3.202435254934244e-05,
+        "worst": 0.03833833709359169,
+        "deep": 92
+      },
+      "Rlower": {
+        "contact": 23,
+        "maxFaces": 24,
+        "frame": 14,
+        "nearest": 1.3589716218120884e-05,
+        "worst": 0.054933725856244564,
+        "deep": 220
+      },
+      "Rknee": {
+        "contact": 0,
+        "maxFaces": 0,
+        "frame": -1,
+        "nearest": 0.00015980543685145676,
+        "worst": 0,
+        "deep": 0
+      }
+    },
+    {
+      "name": "Guard \u2022 brace",
+      "frames": 37,
+      "Ljoint": {
+        "anchorDistance": 0,
+        "largestOpening": 0.0009878008859232068,
+        "overlaps": 37,
+        "maxIntersections": 101,
+        "faceCrossings": 37,
+        "maxCrossings": 15
+      },
+      "Lupper": {
+        "contact": 37,
+        "maxFaces": 16,
+        "frame": 3,
+        "nearest": 0.00010907321120612323,
+        "worst": 0.03574376320466399,
+        "deep": 418
+      },
+      "Llower": {
+        "contact": 8,
+        "maxFaces": 8,
+        "frame": 1,
+        "nearest": 9.19840531423688e-05,
+        "worst": 0.054340568312909454,
+        "deep": 881
+      },
+      "Lknee": {
+        "contact": 37,
+        "maxFaces": 3,
+        "frame": 1,
+        "nearest": 0.00043651662417687476,
+        "worst": 0,
+        "deep": 0
+      },
+      "Rjoint": {
+        "anchorDistance": 0,
+        "largestOpening": 0.001167383510619402,
+        "overlaps": 37,
+        "maxIntersections": 101,
+        "faceCrossings": 37,
+        "maxCrossings": 15
+      },
+      "Rupper": {
+        "contact": 33,
+        "maxFaces": 9,
+        "frame": 7,
+        "nearest": 0.00025553390150889754,
+        "worst": 0.006887279014335945,
+        "deep": 29
+      },
+      "Rlower": {
+        "contact": 37,
+        "maxFaces": 24,
+        "frame": 8,
+        "nearest": 3.3272829114139313e-06,
+        "worst": 0.02295873372349888,
+        "deep": 214
+      },
+      "Rknee": {
+        "contact": 0,
+        "maxFaces": 0,
+        "frame": -1,
+        "nearest": 0.0001598006347194314,
+        "worst": 0,
+        "deep": 0
+      }
+    },
+    {
+      "name": "Idle \u2022 drawn weapon",
+      "frames": 48,
+      "Ljoint": {
+        "anchorDistance": 0,
+        "largestOpening": 0.0009878008859232068,
+        "overlaps": 48,
+        "maxIntersections": 101,
+        "faceCrossings": 48,
+        "maxCrossings": 15
+      },
+      "Lupper": {
+        "contact": 48,
+        "maxFaces": 15,
+        "frame": 1,
+        "nearest": 1.2648698429984506e-05,
+        "worst": 0.016646746546030045,
+        "deep": 384
+      },
+      "Llower": {
+        "contact": 48,
+        "maxFaces": 9,
+        "frame": 17,
+        "nearest": 1.3746614058618434e-05,
+        "worst": 0.04303991864435375,
+        "deep": 1152
+      },
+      "Lknee": {
+        "contact": 48,
+        "maxFaces": 3,
+        "frame": 1,
+        "nearest": 0.0006547949160449207,
+        "worst": 0,
+        "deep": 0
+      },
+      "Rjoint": {
+        "anchorDistance": 0,
+        "largestOpening": 0.001167383510619402,
+        "overlaps": 48,
+        "maxIntersections": 101,
+        "faceCrossings": 48,
+        "maxCrossings": 15
+      },
+      "Rupper": {
+        "contact": 0,
+        "maxFaces": 0,
+        "frame": -1,
+        "nearest": 0.0005410400917753577,
+        "worst": 0,
+        "deep": 0
+      },
+      "Rlower": {
+        "contact": 48,
+        "maxFaces": 4,
+        "frame": 1,
+        "nearest": 0.0008194127585738897,
+        "worst": 0.0037839069445908535,
+        "deep": 28
+      },
+      "Rknee": {
+        "contact": 0,
+        "maxFaces": 0,
+        "frame": -1,
+        "nearest": 0.00011589467612793669,
+        "worst": 0,
+        "deep": 0
+      }
+    },
+    {
+      "name": "Iron Vigil \u2022 forge stroke",
+      "frames": 65,
+      "Ljoint": {
+        "anchorDistance": 0,
+        "largestOpening": 0.0009878423297777772,
+        "overlaps": 65,
+        "maxIntersections": 101,
+        "faceCrossings": 65,
+        "maxCrossings": 15
+      },
+      "Lupper": {
+        "contact": 65,
+        "maxFaces": 18,
+        "frame": 59,
+        "nearest": 6.535540160257369e-05,
+        "worst": 0.03864128654822707,
+        "deep": 642
+      },
+      "Llower": {
+        "contact": 65,
+        "maxFaces": 24,
+        "frame": 21,
+        "nearest": 2.153504465240985e-05,
+        "worst": 0.05496811564080417,
+        "deep": 1439
+      },
+      "Lknee": {
+        "contact": 65,
+        "maxFaces": 3,
+        "frame": 1,
+        "nearest": 0.0002064649888779968,
+        "worst": 0,
+        "deep": 0
+      },
+      "Rjoint": {
+        "anchorDistance": 0,
+        "largestOpening": 0.0011674112174659967,
+        "overlaps": 65,
+        "maxIntersections": 101,
+        "faceCrossings": 65,
+        "maxCrossings": 15
+      },
+      "Rupper": {
+        "contact": 65,
+        "maxFaces": 16,
+        "frame": 40,
+        "nearest": 1.7939335521077737e-05,
+        "worst": 0.013642269594129175,
+        "deep": 137
+      },
+      "Rlower": {
+        "contact": 65,
+        "maxFaces": 24,
+        "frame": 33,
+        "nearest": 3.77928813577455e-07,
+        "worst": 0.0379332376178354,
+        "deep": 486
+      },
+      "Rknee": {
+        "contact": 0,
+        "maxFaces": 0,
+        "frame": -1,
+        "nearest": 0.00018099906446877867,
+        "worst": 0,
+        "deep": 0
+      }
+    },
+    {
+      "name": "Iron Vigil \u2022 quarry strike",
+      "frames": 65,
+      "Ljoint": {
+        "anchorDistance": 0,
+        "largestOpening": 0.0009878260316327214,
+        "overlaps": 65,
+        "maxIntersections": 101,
+        "faceCrossings": 65,
+        "maxCrossings": 15
+      },
+      "Lupper": {
+        "contact": 65,
+        "maxFaces": 19,
+        "frame": 52,
+        "nearest": 2.0647681594709866e-05,
+        "worst": 0.054326015058904886,
+        "deep": 725
+      },
+      "Llower": {
+        "contact": 65,
+        "maxFaces": 13,
+        "frame": 20,
+        "nearest": 4.042755392674735e-07,
+        "worst": 0.054966225958196446,
+        "deep": 1478
+      },
+      "Lknee": {
+        "contact": 59,
+        "maxFaces": 3,
+        "frame": 1,
+        "nearest": 1.2784640830432181e-06,
+        "worst": 0,
+        "deep": 0
+      },
+      "Rjoint": {
+        "anchorDistance": 0,
+        "largestOpening": 0.001167414477095008,
+        "overlaps": 65,
+        "maxIntersections": 101,
+        "faceCrossings": 65,
+        "maxCrossings": 15
+      },
+      "Rupper": {
+        "contact": 65,
+        "maxFaces": 13,
+        "frame": 39,
+        "nearest": 6.778418173780665e-05,
+        "worst": 0.015123102231882513,
+        "deep": 131
+      },
+      "Rlower": {
+        "contact": 65,
+        "maxFaces": 24,
+        "frame": 56,
+        "nearest": 1.9875742509611882e-06,
+        "worst": 0.03839786504977383,
+        "deep": 415
+      },
+      "Rknee": {
+        "contact": 0,
+        "maxFaces": 0,
+        "frame": -1,
+        "nearest": 0.00020961307745892555,
+        "worst": 0,
+        "deep": 0
+      }
+    },
+    {
+      "name": "Lantern \u2022 sword ward",
+      "frames": 65,
+      "Ljoint": {
+        "anchorDistance": 0,
+        "largestOpening": 0.0009878443088382483,
+        "overlaps": 65,
+        "maxIntersections": 101,
+        "faceCrossings": 65,
+        "maxCrossings": 15
+      },
+      "Lupper": {
+        "contact": 65,
+        "maxFaces": 19,
+        "frame": 9,
+        "nearest": 4.971735688741319e-05,
+        "worst": 0.05478176847100258,
+        "deep": 809
+      },
+      "Llower": {
+        "contact": 65,
+        "maxFaces": 13,
+        "frame": 5,
+        "nearest": 5.423532911663642e-06,
+        "worst": 0.05492938309907913,
+        "deep": 1317
+      },
+      "Lknee": {
+        "contact": 50,
+        "maxFaces": 2,
+        "frame": 1,
+        "nearest": 2.2923100004845764e-06,
+        "worst": 0,
+        "deep": 0
+      },
+      "Rjoint": {
+        "anchorDistance": 0,
+        "largestOpening": 0.001167419832199812,
+        "overlaps": 65,
+        "maxIntersections": 101,
+        "faceCrossings": 65,
+        "maxCrossings": 15
+      },
+      "Rupper": {
+        "contact": 65,
+        "maxFaces": 9,
+        "frame": 50,
+        "nearest": 0.000108661777630914,
+        "worst": 0.016208170331083238,
+        "deep": 144
+      },
+      "Rlower": {
+        "contact": 65,
+        "maxFaces": 10,
+        "frame": 6,
+        "nearest": 3.745232606888749e-05,
+        "worst": 0.03415680272155441,
+        "deep": 448
+      },
+      "Rknee": {
+        "contact": 0,
+        "maxFaces": 0,
+        "frame": -1,
+        "nearest": 0.00023671271628700197,
+        "worst": 0,
+        "deep": 0
+      }
+    },
+    {
+      "name": "Run \u2022 forward",
+      "frames": 25,
+      "Ljoint": {
+        "anchorDistance": 0,
+        "largestOpening": 0.0009878183482214808,
+        "overlaps": 25,
+        "maxIntersections": 101,
+        "faceCrossings": 25,
+        "maxCrossings": 15
+      },
+      "Lupper": {
+        "contact": 17,
+        "maxFaces": 18,
+        "frame": 12,
+        "nearest": 7.484150410164148e-05,
+        "worst": 0.04564909590408206,
+        "deep": 125
+      },
+      "Llower": {
+        "contact": 16,
+        "maxFaces": 32,
+        "frame": 14,
+        "nearest": 4.3742282286984846e-05,
+        "worst": 0.05365365231409669,
+        "deep": 312
+      },
+      "Lknee": {
+        "contact": 18,
+        "maxFaces": 20,
+        "frame": 13,
+        "nearest": 6.871506047900766e-05,
+        "worst": 0.013781578338239342,
+        "deep": 36
+      },
+      "Rjoint": {
+        "anchorDistance": 0,
+        "largestOpening": 0.001167399575933814,
+        "overlaps": 25,
+        "maxIntersections": 101,
+        "faceCrossings": 25,
+        "maxCrossings": 15
+      },
+      "Rupper": {
+        "contact": 18,
+        "maxFaces": 18,
+        "frame": 24,
+        "nearest": 0.00014441697567235678,
+        "worst": 0.04646519175730646,
+        "deep": 125
+      },
+      "Rlower": {
+        "contact": 17,
+        "maxFaces": 33,
+        "frame": 2,
+        "nearest": 2.0154569938313216e-05,
+        "worst": 0.05340550281107426,
+        "deep": 327
+      },
+      "Rknee": {
+        "contact": 7,
+        "maxFaces": 19,
+        "frame": 13,
+        "nearest": 6.284391565714031e-05,
+        "worst": 0.013945108861662447,
+        "deep": 36
+      }
+    }
+  ]
+}

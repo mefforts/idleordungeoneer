@@ -1,0 +1,1 @@
+VIGIL PROFILE {"left": [{"facing": true, "green": 0.0899}, {"facing": true, "green": 0.0916}, {"facing": true, "green": 0.1013}], "lip": 0.05285, "orbital": 0.0374, "right": [{"facing": true, "green": 0.0903}, {"facing": true, "green": 0.093}, {"facing": true, "green": 0.1091}], "temple": 0.02342}
