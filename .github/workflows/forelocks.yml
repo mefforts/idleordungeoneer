@@ -41,7 +41,7 @@ jobs:
         with:
           name: forelocks
           path: /tmp/forelocks/
-      - name: Pose the fitted kit, inspect it and enter a native battle
+      - name: Verify palette swatches, inspect each headpiece and enter a native battle
         run: |
           cp /tmp/forelocks/regalia-fringe.js src/
           node --check src/regalia-fringe.js
