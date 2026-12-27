@@ -54,7 +54,19 @@ function preparationPlan(action=data.craftGoal){
   }else if(type==='ammo')ensure(id,goal.target,0);
   else recipe(goal.baseCost||goal.cost,goal.group,0);
  }catch(_){return {goal,steps:[],requirements:preparationRequirements(action),tooLarge:true};}
- return {goal,steps,requirements:preparationRequirements(action)};
+ // A partly stocked recipe can simulate its first craft before discovering
+ // the rest of its ingredients. Keep each input ahead of the combined batch
+ // so two ore do not send the player to Smithing with seven mining batches left.
+ const ordered=[],seen=new Set();
+ function include(step){
+  if(!step||seen.has(step))return;
+  seen.add(step);
+  const cost=step.activity==='prospect'?{scraps:12}:SKILLS[step.activity]?.cost;
+  for(const key of Object.keys(cost||{}))include(byActivity.get(preparationActivity(key)||key));
+  ordered.push(step);
+ }
+ steps.forEach(include);
+ return {goal,steps:ordered,requirements:preparationRequirements(action)};
 }
 function preparationNext(plan){
  if(!plan)return null;const missing=plan.requirements.find(r=>!r.ready);
@@ -68,13 +80,58 @@ function preparationNext(plan){
  if(missing?.action==='refine')return {kind:'bench',group:missing.group,label:'Refine weapon'};
  return {kind:'bench',group:plan.goal.group,view:plan.goal.view,label:'Return to '+plan.goal.name};
 }
+function installTrackedPreparation(){
+ // Keep the recipe, step and unlock warning in flow together. They cannot
+ // compete for the same fixed spot when the name or requirements wrap.
+ const route=document.createElement('div');route.className='tracked-route';
+ $('idleWarning').before(route);route.append($('trackedRecipe'));
+ route.insertAdjacentHTML('beforeend','<button type="button" id="trackedNextStep" class="tracked-next-step hidden"></button>');
+ // Tracking rebuilds the drawer while retaining its scroll position. Bring
+ // the new action into view, including when the choice was near the bottom.
+ $('gameDrawer').addEventListener('click',event=>{
+  const id=event.target.closest('[data-track-goal]')?.dataset.trackGoal;
+  if(!id||data.craftGoal!==id||drawerKind!=='skills')return;
+  const next=$('consolidatedSkills').querySelector('[data-preparation-next]');
+  next?.scrollIntoView({block:'center'});next?.focus({preventScroll:true});
+ });
+}
+function refreshTrackedStep(goal,combat){
+ const button=$('trackedNextStep');if(!button)return;
+ const plan=goal&&!combat&&!drawerKind?preparationPlan():null,next=preparationNext(plan);
+ button.classList.toggle('hidden',!next);
+ if(!next)return;
+ const step=plan.steps[0],batch=next.kind==='activity'&&step?.activity===next.activity&&step.batches;
+ const here=batch&&next.activity===game.scene;
+ let label=next.label;
+ if(batch){
+  label=(here?'':'Go to ')+SKILLS[next.activity].name+' · '+batch+(batch===1?' batch':' batches')+(here?' left':'');
+ }else if(next.kind==='bench'&&!plan.steps.length&&plan.requirements.every(r=>r.ready)){
+  label=data.craftGoal.endsWith(':weapon')?'Return to refinement':'Return to recipe';
+ }
+ button.classList.toggle('work-here',!!here);
+ if(button.textContent!==label)button.textContent=label;
+ if(here)button.setAttribute('aria-label','Work one batch. '+label);
+ else button.removeAttribute('aria-label');
+ // An in-place tap is a normal single work input. Continuous work stays
+ // on the existing Hold control with the same cost and cooldown.
+ button.onclick=()=>here?activeSkillCanAdvance(next.activity)&&activeSkill(next.activity):openPreparationStep();
+}
+function showTrackedRecipe(action){
+ const pin=[...$('consolidatedSkills').querySelectorAll('[data-track-goal]')].find(b=>b.dataset.trackGoal===action&&!b.closest('.preparation-plan'));
+ const row=pin?.closest('article');
+ if(row){
+  row.scrollIntoView({block:'center'});
+  (row.querySelector('.recipe-actions button:enabled:not(.track-button),.armor-set-actions button:enabled:not(.track-button)')||pin).focus({preventScroll:true});
+ }
+}
 function openPreparationStep(action=data.craftGoal){
  const plan=preparationPlan(action),next=preparationNext(plan);if(!next)return false;
  if(next.kind==='activity'){if(canUseSkill(next.activity))enterActivity(next.activity);else{openWorkshop(disciplineFor(next.activity),'gather');toast('Activity locked',skillLockReason(next.activity));}}
  else if(next.kind==='prospect')openWorkshop('scavenging','refine');
  else if(next.kind==='delve'){closeDrawer();setScene('combat',true);}
  else if(next.kind==='resource')goToSource(next.resource);
- else openWorkshop(next.group,next.view||'equipment');return true;
+ else {openWorkshop(next.group,next.view||'equipment');showTrackedRecipe(action);}
+ return true;
 }
 function preparationHtml(){
  const plan=preparationPlan();if(!plan)return '';const next=preparationNext(plan),[type,id]=String(data.craftGoal).split(':');

@@ -75,7 +75,7 @@ function installMobileUI(){
  installGameplaySelectionGuard();
  $('stageWrap').insertAdjacentHTML('beforeend','<div id="arenaTouchGuide" class="arena-touch-guide hidden" aria-hidden="true"><i></i></div>');
  $('idleWarning').insertAdjacentHTML('afterend','<button type="button" id="firstWeaponHint" class="first-weapon-hint hidden">Craft and refine in <span>Skills ›</span></button>');
- $('stageWrap').insertAdjacentHTML('beforeend','<button type="button" id="trackedNextStep" class="tracked-next-step hidden"></button>');
+ installTrackedPreparation();
  $('hudEssence').onclick=()=>openZoneShop();
  $('firstWeaponHint').onclick=()=>{const style=combatStyle();openWorkshop(STYLE_DEFS[style].group,'equipment');document.querySelector('[data-style-upgrade="'+style+':weapon"]')?.closest('article')?.scrollIntoView({block:'center'});};
  canvas.setAttribute('aria-label','Game arena. Drag anywhere to move; release to stop. Use WASD or arrow keys with a keyboard.');

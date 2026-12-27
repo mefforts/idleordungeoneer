@@ -11,3 +11,59 @@
 .player-ui .speed-options .speed-rate-grid button{min-height:44px;min-width:0;padding:5px 2px;font:11px system-ui}.player-ui .speed-options>.speed-shop-link{width:100%;min-height:44px;display:flex;align-items:center;justify-content:space-between;gap:5px;font:12px system-ui}
 
 .temporary-buff-effect{font:normal 9px/1.35 system-ui;color:#d1d9bd;display:block;max-width:102px}.temporary-buff b{line-height:1.3}.temporary-buff>span{min-width:0}
+
+/* The workshop reuses the arena's notice column below the job and currency. */
+.player-ui .tracked-route{width:min(310px,calc(100vw - 94px));color:#f4e5c5}
+.player-ui .stage-wrap[data-hud-side="left"] #noticeColumn:has(#trackedRecipe:not(.hidden)){
+ left:calc(80px + env(safe-area-inset-left,0px))
+}
+@media(max-width:760px){
+ .player-ui .stage-wrap[data-hud-side="left"] #noticeColumn:has(#trackedRecipe:not(.hidden)){
+  left:calc(64px + env(safe-area-inset-left,0px))
+ }
+}
+.player-ui .tracked-route:not(:has(>button:not(.hidden))){display:none}
+.player-ui .tracked-route:has(>button:not(.hidden)){margin-bottom:10px}
+.player-ui .tracked-route #trackedRecipe,
+.player-ui .tracked-route #trackedNextStep{
+ position:static;width:100%;max-width:none;min-height:44px;max-height:none;
+ box-sizing:border-box;margin:0;border-radius:0;line-height:1.3;
+}
+.player-ui .tracked-route #trackedRecipe{
+ gap:6px;padding:8px 9px;border:1px solid #b89d6966;border-left:2px solid #d1b377;
+ background:linear-gradient(110deg,#201a15eb,#221d18cd);text-align:left
+}
+.player-ui .tracked-route #trackedRecipe b{
+ margin:0;white-space:normal;text-wrap:balance;overflow-wrap:anywhere;font:500 15px/1.2 Georgia;color:#f4dfb0
+}
+.player-ui .tracked-route #trackedRecipe small{display:flex;flex-wrap:wrap;max-height:none;font:500 11px/1.4 system-ui;gap:3px;color:#e4d4b5}
+.player-ui .tracked-route #trackedNextStep{
+ display:flex;align-items:center;justify-content:space-between;gap:9px;
+ padding:7px 12px;border:1px solid #c6a86e8c;border-left:2px solid #d1b377;
+ background:linear-gradient(120deg,#503c26f5,#332817ed);
+ font:600 12px/1.35 system-ui;text-align:left;color:#ffe5ae
+}
+.player-ui .tracked-route #trackedNextStep::after{
+ content:"";width:6px;height:6px;flex:none;border:solid currentColor;
+ border-width:2px 2px 0 0;transform:rotate(45deg)
+}
+.player-ui .tracked-route #trackedNextStep.work-here::after{
+ content:"Work";width:auto;height:auto;border:0;border-left:1px solid #c6a86e8c;
+ padding-left:9px;transform:none;font-size:11px;color:#fff0ca
+}
+.player-ui .tracked-route #trackedNextStep:is(:hover,:focus-visible){background:#685132}
+.player-ui #consolidatedSkills .track-button{
+ display:inline-flex;align-items:center;justify-content:center;flex-direction:column;gap:3px;
+ min-width:48px;min-height:44px;flex:none;padding:4px 6px;
+ font:600 10px/1.2 system-ui;white-space:nowrap
+}
+.player-ui #consolidatedSkills .track-button::after{content:"Track"}
+.player-ui #consolidatedSkills .track-button.is-tracked::after{content:"Tracked"}
+.player-ui #consolidatedSkills .track-button.is-tracked{color:#ffde90!important}
+.player-ui #consolidatedSkills .recipe-actions>.track-button,
+.player-ui #consolidatedSkills .armor-set-actions>.track-button{align-self:stretch;margin:0}
+@media(max-width:380px){
+ .player-ui .tracked-route #trackedRecipe>img{width:23px;height:23px;flex:0 0 23px}
+ .player-ui .tracked-route #trackedRecipe b{font-size:14px}
+ .player-ui .tracked-route #trackedRecipe>.ui-glyph:first-child{display:none}
+}
