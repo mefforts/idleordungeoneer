@@ -112,7 +112,7 @@ function clearSkillBonuses(){
   const s=bonusState();s.primed='';s.nodes=[];s.lastInput=-100;s.pointers.clear();$('skillBonusLayer')?.replaceChildren();
 }
 function resetSkillHold(){
-  game.holdSkill=null;game.workPointerId=null;$('skillHold')?.classList.remove('is-holding');
+  game.holdSkill=null;game.heldFrom=null;game.workPointerId=null;$('skillHold')?.classList.remove('is-holding');
 }
 function bonusEligible(){return !!SKILLS[game.scene]&&!drawerKind&&$('overlay').classList.contains('hidden')&&$('resourcePicker').classList.contains('hidden')&&!game.customizing&&!document.hidden;}
 
@@ -249,10 +249,10 @@ function installSystemsUI(){inspectedStyle=combatStyle();styleBench=combatStyle(
   $('combatWeaponSelector').closest('.panel-section').insertAdjacentHTML('beforebegin','<section class="panel-section"><div class="eyebrow">PERMANENT COMBAT STYLES</div><div id="combatStyles"></div></section><div class="divider"></div>');
   $('gearCraftLink').onclick=()=>openWorkshop(STYLE_DEFS[combatStyle()].group,'equipment');
   $('skillsNudgeOpen').onclick=()=>{data.skillsNudgeSeen=true;save();openWorkshop('blacksmithing','equipment');};$('skillsNudgeDismiss').onclick=()=>{data.skillsNudgeSeen=true;save();refreshSystemsUI();};
-  window.addEventListener('pointerdown',e=>{if(!bonusEligible())return;const node=e.target.closest('[data-skill-bonus]'),work=e.target===canvas||e.target.closest('#skillHold');if(!node&&!work)return;if(work)noteSkillEngagement(game.scene);const s=bonusState();s.pointers.set(e.pointerId,{x:e.clientX,y:e.clientY});if(work)game.workPointerId=e.pointerId;if(node){e.preventDefault();claimSkillBonus(node.dataset.skillBonus);}},true);
+  window.addEventListener('pointerdown',e=>{if(!bonusEligible())return;const node=e.target.closest('[data-skill-bonus]'),work=e.target===canvas||e.target.closest('#skillHold');if(!node&&!work)return;if(work){if(!game.holdSkill)game.heldFrom=performance.now();noteSkillEngagement(game.scene);}const s=bonusState();s.pointers.set(e.pointerId,{x:e.clientX,y:e.clientY});if(work)game.workPointerId=e.pointerId;if(node){e.preventDefault();claimSkillBonus(node.dataset.skillBonus);}},true);
   window.addEventListener('pointermove',claimBonusesAlongPointer,true);
   for(const type of ['pointerup','pointercancel','lostpointercapture'])window.addEventListener(type,e=>{bonusState().pointers.delete(e.pointerId);if(game.workPointerId===e.pointerId)resetSkillHold();},true);
-  document.addEventListener('visibilitychange',()=>{if(document.hidden){resetSkillHold();clearSkillBonuses();}});
+  document.addEventListener('visibilitychange',()=>{lastTime=0;if(document.hidden){resetSkillHold();clearSkillBonuses();}});
   for(const type of ['blur','resize','pagehide'])window.addEventListener(type,()=>{resetSkillHold();clearSkillBonuses();});refreshSystemsUI();
 }
 
