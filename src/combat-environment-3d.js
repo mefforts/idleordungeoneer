@@ -81,13 +81,16 @@ function d3RiftTerrain(x,y,stage){
 }
 function d3GroveGroundUniforms(){
  return {groundViewport:{value:new THREE.Vector2(1,1)},groveStage:{value:0},cryptStage:{value:0},foundryStage:{value:0},riftStage:{value:0},
-  siteCount:{value:0},siteFrames:{value:Array.from({length:4},()=>new THREE.Vector4())},
+  groundCast:{value:1},siteCount:{value:0},siteFrames:{value:Array.from({length:4},()=>new THREE.Vector4())},
   fixtureCount:{value:0},fixtureLamps:{value:Array.from({length:3},()=>new THREE.Vector4())},fixtureTints:{value:Array.from({length:3},()=>new THREE.Vector3())},
   groveStone:{value:null},groveMoss:{value:null},groveLeaf:{value:null},
   groveStoneNormal:{value:null},groveMossNormal:{value:null},groveLeafNormal:{value:null}};
 }
 function d3UpdateGroundSites(d,kind,stage,w,h,enabled){
  const u=d.groundUniforms;
+ // Lower tiers reuse one shadow map for two or three frames. Restrain
+ // stale casts during a dash without shifting the grade as the hero moves.
+ u.groundCast.value=d.gpuQuality===0?.22:d.gpuQuality===1?.56:1.;
  if(!enabled){u.siteCount.value=0;d.groundSiteTag='';return;}
  const x=game.camX,y=game.camY,zone=zoneNumber(),seed=zone*17+zoneStage()*41;
  const tag=[kind,stage,seed,Math.floor(x/100),Math.floor(y/100),Math.ceil(w/100),Math.ceil(h/100)].join(':');
@@ -258,11 +261,30 @@ function d3PaintStageMaterial(shader,actor=false,hero=false,heat=0,response=null
 `);
 }
 
+// Tint the existing PCF cast on terrain and the actual raised limestone.
+// Capture the only shadow-casting directional light's transmission in r160
+// before it is applied to directLight. No second shadow lookup. Without
+// shadows, or with an unknown lighting chunk, transmission stays at one.
+function d3GroundCast(shader,u){
+ shader.uniforms.groundCast=u.groundCast;
+ const light=THREE.ShaderChunk.lights_fragment_begin.replace(
+  /directLight\.color \*= ([^;]*?getShadow\( directionalShadowMap[^;]+);/,
+  'bgSun=$1; directLight.color *= bgSun;');
+ shader.fragmentShader=`
+uniform float groundCast;
+vec3 bgCastColor(vec3 shade,float transmission){
+ vec3 umbra=mix(vec3(.59),shade*.67,.71);
+ return mix(vec3(1.),umbra,groundCast*(1.-transmission));
+}
+`+shader.fragmentShader.replace('#include <lights_fragment_begin>','float bgSun=1.;\n'+light);
+}
+
 function d3PaintGroveFloor(material,u){
  // Plane moves with camera, but the materials and the path masks never do.
  // Do not use shadow/dimming passes on the overlaid mechanic footprints.
  material.onBeforeCompile=shader=>{
   Object.assign(shader.uniforms,u);
+  d3GroundCast(shader,u);
   // Fine but real world-space vertex displacement. In the open arena the
   // walkable surface never rises above the old plane, and neither collision
   // geometry nor the overlaid 2D mechanic positions are altered.
@@ -683,6 +705,8 @@ mapN.xy*=normalScale;`);
   float sunPatch=smoothstep(.036,.245,groundY);
   vec3 soil=mix(floorLinear,groundY*groundShade,.47-.28*sunPatch);
   float exposure=groveStage>0.?.68:foundryStage>0.?1.03:.92;
+  // Furnace seams and nearby light sources shine through the cast.
+  soil*=bgCastColor(groundShade,bgSun);
   floorLinear=soil*exposure+diffuseColor.rgb*bgFixtureBounce(vTerrainWorld)*.94+coalSpill;
  }
  vec2 groundPosition=gl_FragCoord.xy/groundViewport;
@@ -1223,9 +1247,15 @@ function d3GroveApproach(map){
  const material=new THREE.MeshStandardMaterial({map,vertexColors:true,roughness:.92,metalness:.014,side:THREE.DoubleSide});
  d3SculptureEnvironmentLight(material);
  const paintStage=material.onBeforeCompile;
- material.customProgramCacheKey=()=> 'overgrowth-courtyard-v1';
+ material.customProgramCacheKey=()=> 'overgrowth-courtyard-v2';
  material.onBeforeCompile=shader=>{
   paintStage(shader);
+  if(shader.uniforms.groveStage){
+   d3GroundCast(shader,delve3D.groundUniforms);
+   shader.fragmentShader=shader.fragmentShader.replace('#include <tonemapping_fragment>',`
+    gl_FragColor.rgb*=bgCastColor(bgShade,bgSun);
+    #include <tonemapping_fragment>`);
+  }
   // Only the flagstones have positive U coordinates. Reuse the native
   // limestone's brush marks while retaining the foliage's own pigments.
   shader.fragmentShader=shader.fragmentShader.replace('#include <map_fragment>',`

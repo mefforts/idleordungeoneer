@@ -1,0 +1,96 @@
+{
+  "wood": {
+    "vertices": 2142,
+    "triangles": 3310,
+    "draws": 2,
+    "authoredFrames": 129,
+    "tracks": 175,
+    "contact": {
+      "phase": 0.625,
+      "point": [
+        -0.0172114,
+        0.5991203,
+        0.9992384
+      ],
+      "tangent": [
+        0.1218694,
+        5e-07,
+        0.9925461
+      ],
+      "normal": [
+        0.9925461,
+        0.0,
+        -0.1218694
+      ]
+    },
+    "top": 2.2870283126831055,
+    "bottom": 0.5991203188896179,
+    "bootDrift": 4.3622497225715063e-07,
+    "guideError": 1.341104507446289e-07,
+    "contactError": 0,
+    "loopError": 0.0,
+    "minimumElbow": 41.7407954897545,
+    "maximumWrist": 42.311351926976926
+  },
+  "fletch": {
+    "vertices": 816,
+    "triangles": 1182,
+    "draws": 2,
+    "authoredFrames": 65,
+    "tracks": 175,
+    "contact": {
+      "start": 0.3125,
+      "end": 0.6875,
+      "fromPoint": [
+        0.064,
+        0.9449999,
+        0.346
+      ],
+      "toPoint": [
+        -0.107,
+        0.9449999,
+        0.5739999
+      ],
+      "tangent": [
+        0.7999998,
+        1e-07,
+        0.6000003
+      ],
+      "normal": [
+        -0.5523031,
+        0.390731,
+        0.7364038
+      ],
+      "shaftOrigin": [
+        0.064,
+        0.932,
+        0.346
+      ],
+      "shaftAxis": [
+        -0.6,
+        0.0,
+        0.8
+      ],
+      "shaftRadius": 0.013,
+      "grip": [
+        0.1636,
+        0.932,
+        0.2132
+      ],
+      "easing": "smoothstep"
+    },
+    "top": 1.1095728874206543,
+    "bottom": 0.9449999928474426,
+    "bootDrift": 2.7516760397880357e-07,
+    "guideError": 0.0,
+    "contactError": 1.4901161193847656e-08,
+    "loopError": 0.0,
+    "minimumElbow": 76.03816693524499,
+    "maximumWrist": 34.71194343754275
+  },
+  "sourceSha256": "cc6ba17047a07346047a2cb5363647597f12a508aa06184d4a65ca1f73fbce34",
+  "sourceActions": 2,
+  "sourceFilesWritten": 0,
+  "bones": 213,
+  "catalogBytes": 140306
+}

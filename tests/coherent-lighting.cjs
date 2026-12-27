@@ -35,3 +35,44 @@ for(const role of ['hero','creature','prop','floor','portrait']){
 ({definition:glsl.length,uniforms:Object.keys(shader.uniforms).length})
 `,ctx);
 assert.equal(test.uniforms,7);console.log('World lighting, sun and fixture identity across actors, scenery and terrain. Inspection stays independent.',test);
+// Use the real renderer chunks to verify one PCF lookup shared by the
+// terrain grade and directional lighting, including the raised flagstones.
+const pc=vm.runInContext(`
+const terrain=new THREE.MeshStandardMaterial(),approach=d3GroveApproach(new THREE.Texture());
+d3PaintGroveFloor(terrain,u);
+const shaders=[terrain,approach.material].map(m=>{
+ const q={...THREE.ShaderLib.standard,uniforms:{}};
+ m.onBeforeCompile(q);return q.fragmentShader;
+});
+const receiving=shaders.every(source=>
+ source.includes('float bgSun=1.;')&&source.includes('bgSun=( directLight.visible && receiveShadow )')&&
+ source.includes('directLight.color *= bgSun;')&&
+ source.split('getShadow( directionalShadowMap').length===2&&
+ source.split('bgCastColor(').length===3);
+const [earth,stone]=shaders;
+const order=earth.indexOf('soil*=bgCastColor(')<earth.indexOf('floorLinear=soil*exposure+')&&
+ stone.includes('gl_FragColor.rgb*=bgCastColor(bgShade,bgSun);');
+const actor=new THREE.MeshStandardMaterial(),a=stub();
+d3SculptureActorLight(actor,true,true);actor.onBeforeCompile(a);
+({receiving,order,actor:a.fragmentShader.includes('bgCastColor')})
+`,ctx);
+assert(pc.receiving&&pc.order&&!pc.actor,'shadow sampling or receiver scope changed');
+console.log('Cast pigment shares the native directional shadow lookup across terrain and the Grove approach.');
+// Changing quality must retune both receivers even within one site.
+const tiers=vm.runInContext(`
+const levels=[2,0,1,2];
+const castLevels=levels.map(gpuQuality=>{
+ delve3D.gpuQuality=gpuQuality;
+ d3UpdateGroundSites(delve3D,0,1,390,844,false);
+ return u.groundCast.value;
+});
+const shared=[terrain,approach.material].every(m=>{
+ const q={...THREE.ShaderLib.standard,uniforms:{}};
+ m.onBeforeCompile(q);
+ return q.uniforms.groundCast===u.groundCast;
+});
+({castLevels,shared})
+`,ctx);
+assert(tiers.shared);
+const [high,low,medium,recovered]=tiers.castLevels;
+assert(high===1&&recovered===high&&low>=0&&low<medium&&medium<high);

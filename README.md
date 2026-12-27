@@ -2,7 +2,7 @@
 
 **[Play in your browser](https://mefforts.github.io/idleordungeoneer/)** · **[Download the latest ZIP](https://github.com/mefforts/idleordungeoneer/raw/refs/heads/main/downloads/Idle_or_Dungeoneer_Latest.zip)**
 
-**Current build · 12.30.0 Blackglass — The Twelve Guardians.** A standalone fantasy RPG about delving, gathering and crafting. Extract the ZIP and open `index.html` in a modern browser. The game, artwork and environments are embedded. You can play the downloaded game offline.
+**Current build · 12.31.0 Blackglass — Windfall.** A standalone fantasy RPG about delving, gathering and crafting. Extract the ZIP and open `index.html` in a modern browser. The game, artwork and environments are embedded. You can play the downloaded game offline.
 
 ## Your first descent
 
@@ -10,6 +10,12 @@
 - Drag to move and get within weapon range to attack. Save **Dash** for a hazard. Tap **Parry** just before a direct hit, then stay in reach for a stronger reply.
 - Turn on **Auto delve** to let the hero take over when you stop moving. It starts at half speed and retries after defeat. Combat runs with the game open. Skill jobs also make progress while you are away.
 - Open the first weapon tip to compare damage. The first sword refinement takes **8 Iron bars and 18 Gold**. You can work by hand straight away. Clear the first floor to unlock your first idle slot.
+
+## Windfall
+
+Choose **Skills → Woodworking** to split a log on the terrace above the falls. Switch to **Refine** and watch the fletcher draw the knife down an arrow shaft. Your equipped outfit stays on the character at the block, at the bench and in the mine and forge.
+
+Practice **Mining**, **Woodcutting** or **Warding** by hand. When that discipline reaches level 3, choose **Start idle** for ongoing gathering before your first floor clear. You can enter the dungeon while the apprentice works.
 
 ## The Twelve Guardians
 
@@ -42,8 +48,9 @@ The travel outfit has a stitched cape and a split scarf. Its ends respond to the
 Before clearing Floor 1, finish one batch by hand in a basic gathering or crafting activity. The **Idle** button offers a short shift in that activity. Start it to have the apprentice keep working while you delve or close the game. Try mining first, then smelt a bar by hand to teach the apprentice to smelt.
 
 - A shift can make up to **four batches**, or **eight** from discipline level 2. It uses the usual materials and runs at the idle rate. You earn the next shift by working by hand again.
+- Ongoing gathering starts at half the regular idle rate and earns materials and skill experience. A single absence can earn up to eight hours. Choose **Switch** at a second eligible station to change jobs.
 - If you’re tracking an item, the apprentice stops when the planned supply is ready. You still choose when to spend Gold. Scavenging is excluded.
-- Only one shift runs at a time. To stop it, open **Skills** and cancel the apprentice’s task. A shift already running when you clear Floor 1 occupies the first slot until it ends or you stop it.
+- Only one shift runs at a time. To stop it, open **Skills** and cancel the apprentice’s task. Clearing Floor 1 promotes an ongoing job to full idle speed. A shift with a limit keeps its stopping point.
 
 Choosing **Skills** on the title screen keeps the current wave paused until you tap **Delve**. A pause you choose during a fight stays in effect when you return from a station.
 
