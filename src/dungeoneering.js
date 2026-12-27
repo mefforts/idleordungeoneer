@@ -246,8 +246,9 @@ function drawCombat(w,h){const b=biome(),view3D=renderDelve3D(w,h);if(!view3D)dr
  ctx.save();const motecolor=['#d4f5a7','#ffae75','#d4c9ff','#b2f8ff'][kind];
  for(let i=0;i<(reducedMotion()?0:15);i++){const ox=rng(i,31,kind)*w,oy=rng(i,56,kind)*h,px=(ox+Math.sin(game.frame*.6+i)*19),py=((oy-game.frame*(8+i%5*3))%h+h)%h;
    ctx.globalAlpha=.22+Math.sin(game.frame+i)*.16;disc(px+game.camX-w/2,py+game.camY-h/2,1+i%3*.5,motecolor)}ctx.restore();
- drawParry(game.player);
- const receipts=view3D&&typeof d3DamagePlaces==="function"?d3DamagePlaces():null;
+ const signal=parryFrame();
+ const receipts=view3D&&typeof d3DamagePlaces==="function"?d3DamagePlaces(signal):null;
+ drawParry(game.player,signal,receipts);
  for(const o of game.floaters){
   if(receipts&&o.impact){d3DrawDamage(receipts,o);continue;}
   ctx.globalAlpha=clamp(o.life/.8,0,1);ctx.shadowColor='#060b15';ctx.shadowBlur=5;textAt(o.text,o.x,o.y,'bold 17px Georgia',o.color);ctx.shadowBlur=0}ctx.globalAlpha=1;ctx.restore();paintOffscreenThreats(w,h);}
@@ -267,7 +268,7 @@ function dealDamage(enemy,base,fromX,fromY,sourceStyle=combatStyle()){
  if(game.floaters.length<75){
   floater(enemy.x,enemy.y-15,returnPower>1?'✦ '+Math.round(damage):Math.round(damage),critical?'#ffe68e':'#e8f5de');
   const receipt=game.floaters.at(-1);
-  if(receipt&&data.combatView3D&&typeof d3MarkDamage==='function')d3MarkDamage(receipt,enemy,critical);
+  if(receipt&&data.combatView3D!==false&&typeof d3MarkDamage==='function')d3MarkDamage(receipt,enemy,critical,returnPower>1);
  }
  if(game.enemies.length<110)burst(enemy.x,enemy.y,3,'#ffdfad');
  if(enemy.hp>0){

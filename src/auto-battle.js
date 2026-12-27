@@ -96,6 +96,7 @@ function restoreWaveCredits(c){
  // prepareEliteWave resets these counters. Restore only after spawning the wave.
  game.rareEliteCount=c.rare;game.rareEliteSpawned=c.rare>=rareEliteQuota();game.elitePromotionCount=c.promoted;
  wave.paid={...c.paid};wave.repeat={...c.paid};
+ restoreGuardianPractice(c);
 }
 function creditWaveDefeat(enemy){
  const wave=game.waveCredits;
@@ -116,9 +117,11 @@ function writeWaveCheckpoint(){
  // attacks must still be cleared, and only clearFloor may advance the floor.
  const complete=game.phase<5&&game.transition>0&&game.phaseKills>=game.phaseTarget&&!game.phaseCleanupPending&&!remainingSummonThreats()&&!remainingReleasedThreats();
  const index=game.phase+(complete?1:0),rare=complete?0:game.rareEliteCount||0,promoted=complete?0:game.elitePromotionCount||0;
- if(!index&&!rare&&!wave.paid.elite){delete data.autoWave;return;}
+ // A queued lesson can start on wave one, before any elite has spawned.
+ if(!index&&!rare&&!wave.paid.elite&&!currentGuardianPractice()){delete data.autoWave;return;}
  const paid=complete?{boss:0,elite:0,champion:0}:{...wave.paid};
  data.autoWave={version:1,floor:data.floor,zone:zoneNumber(),stage:zoneStage(),dungeon:balanceDungeon().id,index,rare,promoted,paid};
+ checkpointGuardianPractice();
 }
 function resumeAutoWave(){return startFloor({resumeWave:true});}
 function autoWaveLabel(){
@@ -149,7 +152,7 @@ function guardWaveSave(){
  const prior=game.waveRevision??=waveRevision(data);
  const raw=localStorage.getItem(KEY);
  if(raw?.includes('"autoWaveRevision"')&&newerWaveSave(raw))return false;
- if(!data.autoBattle&&!prior&&!data.autoWave&&!data.ironOrder&&!data.apprentice?.shift)return true;
+ if(!data.autoBattle&&!prior&&!data.autoWave&&!hasIdleWork()&&!data.guardianLesson)return true;
  if(data.apprentice?.shift)syncApprentice();
  if(data.ironOrder)syncIronOrder();
  // A second tab sitting on the title should not claim the running tab's

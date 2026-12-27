@@ -1,6 +1,14 @@
-# Blackglass Sculpture — integration notes (12.28.0)
+# Blackglass Sculpture — integration notes (12.29.0)
 
 The detailed renderer uses the same game state as the classic renderer. Its asset set is self-contained, originally authored for Idle or Dungeoneer, and sourced from the separate editable Blender art masters. There are no runtime asset servers or external scripts; the pinned Three.js loader and skeleton utilities retain their MIT license.
+
+## The First Lesson
+
+- The travel hair is built from 48 painted locks. The crest and pale forelock keep the iris sight lines open. Both hero exports share the haircut, helmet and earring slots.
+- The fitted leg plates move with the gait. Their hip-mounted leather faces take the leg dye, while dark leather on the belt and pouches retains its original pigment. Select the chest, leg or boot tab from a face close-up to frame the whole outfit.
+- One instanced draw carries the visible segments of the Walking Hedge. Projection accounts for the height and angle of every leaf tip. The original rails and collision test determine where to cross.
+- Combat paint softens the narrowest shade transitions on hair and armor with screen derivatives. The label pass reserves the hero, hostile faces, health bars and the selected control side before placing new numbers. A fresh save now uses the same damage markers, blade contact sparks and guardian framing as a player who has explicitly enabled 3D.
+- Run `npm run test:first-lesson` after building. The layout checks cover both HUD hands and reduced motion. Browser coverage includes interrupted trials, direct purchases, all three styles, tilted hedges and the travel wardrobe.
 
 ## The Heartwood Watch
 

@@ -82,6 +82,12 @@ function fixture(){
   await tap('#fittingRight');assert.equal((await state()).angle,.2);
   await p.locator('#wardrobeCanvas').press('ArrowRight');assert.ok((await state()).angle>.4);
   await tap('#fittingFace');await p.waitForFunction(()=>document.getElementById('wardrobeCanvas').dataset.focus==='full');
+  for(const key of ['chest','legs','boots']){
+   await tap('#fittingFace');await p.waitForFunction(()=>document.getElementById('wardrobeCanvas').dataset.focus==='face');
+   await tap('[data-category="'+key+'"]');
+   await p.waitForFunction(()=>document.getElementById('wardrobeCanvas').dataset.focus==='full');
+   assert.equal(await p.getAttribute('#fittingFace','aria-pressed'),'false');
+  }
   for(const [i,key] of ['hair','eyes','chest','legs','boots','skin'].entries()){
    await tap('[data-category="'+key+'"]');const prev=await state();
    await p.locator('#wardrobeSwatches button').nth(i+2).tap();const a=await state();
@@ -89,7 +95,8 @@ function fixture(){
    if(['chest','legs','boots'].includes(key)){
     const changed=Object.keys(a.dyed).filter(k=>prev.dyed[k]!==a.dyed[k]);
     assert.ok(changed.some(k=>k.startsWith(key)),key);
-    assert.ok(changed.every(k=>k.startsWith(key)||key==='chest'&&k.startsWith('shoulders')),JSON.stringify(changed));
+    if(key==='legs')assert.equal(a.dyed.waist,a.look.legsColor,'thigh plates follow the leg dye');
+    assert.ok(changed.every(k=>k.startsWith(key)||key==='chest'&&k.startsWith('shoulders')||key==='legs'&&k==='waist'),JSON.stringify(changed));
    }
   }
   await shot('custom');

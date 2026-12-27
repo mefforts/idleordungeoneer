@@ -186,7 +186,7 @@ function d3ClearNativeImpacts(d){
 }
 function d3RecordNativeImpact(enemy,fromX,fromY,style,critical){
  const d=delve3D,t=game.frame;
- if(!d?.renderer||!data.combatView3D||!Number.isFinite(t)||reducedMotion()||!Number.isFinite(fromX)||!Number.isFinite(fromY))return;
+ if(!d?.renderer||data.combatView3D===false||!Number.isFinite(t)||reducedMotion()||!Number.isFinite(fromX)||!Number.isFinite(fromY))return;
  if(t<d3ImpactLastFrame)d3ClearNativeImpacts(d);
  d3ImpactLastFrame=t;const model=d.actorMap.get(enemy),radius=Math.max(8,enemy.rad||13),
   foot=new THREE.Vector3(enemy.x,0,(enemy.y+radius*.65)*DELVE_3D_Z),

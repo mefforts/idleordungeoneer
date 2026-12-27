@@ -2,7 +2,7 @@
 
 **[Play in your browser](https://mefforts.github.io/idleordungeoneer/)** · **[Download the latest ZIP](https://github.com/mefforts/idleordungeoneer/raw/refs/heads/main/downloads/Idle_or_Dungeoneer_Latest.zip)**
 
-**Current build · 12.28.0 Blackglass — The Heartwood Watch.** A standalone fantasy RPG about delving, gathering and crafting. Extract the ZIP and open `index.html` in a modern browser. The game, artwork and environments are embedded. You can play the downloaded game offline.
+**Current build · 12.29.0 Blackglass — The First Lesson.** A standalone fantasy RPG about delving, gathering and crafting. Extract the ZIP and open `index.html` in a modern browser. The game, artwork and environments are embedded. You can play the downloaded game offline.
 
 ## Your first descent
 
@@ -10,6 +10,20 @@
 - Drag to move and get within weapon range to attack. Save **Dash** for a hazard. Tap **Parry** just before a direct hit, then stay in reach for a stronger reply.
 - Turn on **Auto delve** to let the hero take over when you stop moving. It starts at half speed and retries after defeat. Combat runs with the game open. Skill jobs also make progress while you are away.
 - Open the first weapon tip to compare damage. The first sword refinement takes **8 Iron bars and 18 Gold**. You can work by hand straight away. Clear the first floor to unlock your first idle slot.
+
+## The First Lesson
+
+Defeat the first Root Sentinel, then tap the **Sigil** or open **Shop → Abilities**. You can try a rank of **Ember Edge**, **Winter Thread** or **Dungeon Ward** for free during one ordinary wave. Choose the effect you want to feel on your current weapon. Its purchase price stays visible while you earn Sigils.
+
+- Pick during a swarm to try it for the rest of that wave. Pick during a guardian fight to queue it for the next swarm. Practice ends on completion, defeat or abandonment. Resuming the same saved Auto wave keeps the practice in that wave.
+- Your goal stays in the shop. **Review** shows the purchase. Only buying a rank spends Sigils. Practice and a paid rank never stack. You can hide the lesson and keep fighting.
+- Returning players who already completed the first floor can expand the lesson in the shop if at least one of the three ranks is still available.
+
+A pale shield marks the source of the earliest incoming hit. When it turns teal, press **Parry** or **F** to block. You can begin the usual 0.30-second guard in the last 0.18 seconds of ordinary hit recovery. A successful counter appears in turquoise. Red numbers show health lost.
+
+Background jobs now keep the last instant of completed work if the app is hidden, suspended or closed. Switching jobs on return credits the former job first. Short reconnects count toward the next batch. The eight-hour limit and existing production rates are unchanged. Multiple crafting tiers sharing one output appear once on the receipt.
+
+The Walking Hedge now grows a row of woven thorns around its crossing. Watch the two teal rails. The space between them stays open. In **Appearance**, selecting a clothing tab pulls the camera back to show your gear.
 
 ## The Heartwood Watch
 

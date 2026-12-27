@@ -105,7 +105,7 @@ function installArenaUI(){installZoneShopPin();installAwaySupplies();
   window.addEventListener('resize',positionSpeedChoices);
 }
 function resetRun(){
- game.expeditionClear=0;game.campEntryPause=false;
+ game.expeditionClear=0;game.campEntryPause=false;game.guardianTrial=null;
  game.autoDecision=null;game.autoInterlude=null;game.autoBattleDriving=false;clearAutoBattleLesson();
  checkpointGroundLoot();
  game.healthDrops=[];game.lootDrops=[];game.rareEliteSpawned=false;game.rareEliteCount=0;game.workBonusReaction=null;
@@ -124,7 +124,7 @@ function resetRun(){
 
 function save(){if(game.restoringSave)return false;checkpointGroundXp();checkpointGroundLoot();try{if(!guardWaveSave())return false;data.goldHighWater=Math.max(data.goldHighWater||0,data.gold);data.savedAt=stampAwaySave(Date.now());localStorage.setItem(KEY,JSON.stringify(data));game.waveRevision=waveRevision(data);return true}catch(err){if(!saveWarningShown&&$('toastStack')){saveWarningShown=true;toast('Progress could not be saved','Allow browser storage, or back up your save in Settings.')}return false}}
 
-function finishPhase(){if(remainingSummonThreats()||remainingReleasedThreats()){if(!game.phaseCleanupPending&&remainingSummonThreats())announce('BREAK THE SPIRES · CLEAR THEIR SUMMONS',2);game.phaseCleanupPending=true;game.transition=0;game.spawnTimer=999;return false;}const support=(game.totems||[]).filter(t=>!t.destructible);clearEncounterState();game.totems=support;game.hazards=[];game.transition=.72;game.spawnTimer=999;const banked=game.gems.splice(0);for(const gem of banked){gainXp(gem.value)}checkpointGroundXp();for(const e of game.enemies)if(!e.boss)burst(e.x,e.y,5,'#bedfa2');game.enemies=[];game.hostileShots=[];announce(game.phase===5?'THE FLOOR IS YOURS':'ENCOUNTER CLEARED',1.2);}
+function finishPhase(){if(remainingSummonThreats()||remainingReleasedThreats()){if(!game.phaseCleanupPending&&remainingSummonThreats())announce('BREAK THE SPIRES · CLEAR THEIR SUMMONS',2);game.phaseCleanupPending=true;game.transition=0;game.spawnTimer=999;return false;}const support=(game.totems||[]).filter(t=>!t.destructible);clearEncounterState();game.totems=support;game.hazards=[];game.transition=.72;game.spawnTimer=999;const banked=game.gems.splice(0);for(const gem of banked){gainXp(gem.value)}checkpointGroundXp();for(const e of game.enemies)if(!e.boss)burst(e.x,e.y,5,'#bedfa2');game.enemies=[];game.hostileShots=[];finishGuardianLesson();announce(game.phase===5?'THE FLOOR IS YOURS':'ENCOUNTER CLEARED',1.2);}
 
 function nextPhase(){
   const support=game.phase<5?(game.totems||[]).filter(t=>!t.destructible):[];clearEncounterState();game.totems=support;game.phase++;game.enemies=[];game.shots=[];game.hostileShots=[];game.boss=null;game.phaseKills=0;game.phaseSpawned=0;game.phaseTime=0;game.spawnTimer=.25;game.transition=0;
@@ -133,7 +133,7 @@ function nextPhase(){
   const phase=game.phase;
   if(phase%2===1){const b=biome();const bossIndex=Math.floor(phase/2);let hp=zoneEnemyHp(true,bossIndex);const enemy=spawnEnemy(true,bossIndex);enemy.hp=enemy.maxHp=hp;enemy.name=b.boss[bossIndex];game.boss=enemy;if(bossIndex<2)spawnInterludePack(enemy);data.seenElites[biomeIndex()][bossIndex]=true;codexDiscover('boss_'+biomeIndex()+'_'+bossIndex);announce(bossIndex===2?'OVERLORD APPROACHES':b.boss[bossIndex],2.1)}
   else announce(PHASES[phase],1.7);
-  refreshUI();
+  beginGuardianPractice();refreshUI();
 }
 
 function message(msg){rememberNotice(msg);}
