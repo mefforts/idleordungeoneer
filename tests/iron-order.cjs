@@ -19,6 +19,7 @@ function fixture(){
   projectCombatStyle();return state();
  }
  const start=()=>startIronOrder(data.craftGoal),run=(s,n=1)=>{advanceProduction(s,n);return state()};
+ const switchMine=(offer=ironOrderPlan(true))=>!!offer&&startIronOrder(offer.goal,offer);
  const check=(ok,why)=>{if(!ok)throw Error(why+' '+JSON.stringify(state()))};
  function trials(){
   const totals={};
@@ -29,6 +30,32 @@ function fixture(){
   seed({slots:['mine']});run(13*9.6);data.idleJobs=['forge'];const manual=run(16*11.2);
   check(manual.bars===16&&manual.xp===completed.xp&&manual.ore===completed.ore,'manual parity');
   for(const key of ['mine','forge']){seed({slots:[key]});check(!start(),'silently replaced '+key);totals[key]=run(3600);}
+  // Converting a normal miner is always explicit. Settle the old job
+  // first, credit active work and never grant another batch on completion.
+  seed({slots:['mine'],ore:82,cleared:1});const offer=ironOrderPlan(true);
+  check(!offer.reason&&offer.left===16&&offer.ore===32&&data.idleJobs[0]==='mine'&&!data.ironOrder,'preview');
+  tick(9600);check(switchMine(offer)&&!switchMine(offer)&&data.ore===84&&!data.bars&&data.ironOrder.slot===0,'miner handoff');
+  check(run(179.19).bars===15&&run(.01).bars===16&&data.ore===52&&!data.ironOrder,'full stock switch');
+  check(run(3500).ore===52&&!data.idleJobs[0]&&data.styles.melee.weapon===1&&data.gold===285&&data.zoneMaterials===7,'no purchase or restart');
+  seed({slots:['mine'],ore:0});check(switchMine()&&run(332.79).bars===15&&run(.01).bars===16,'empty stock switch');
+  seed({cleared:5,slots:['wood','mine']});check(switchMine()&&data.ironOrder.slot===1,'right seat');
+  check(run(600).bars===16&&data.logs>0&&data.idleJobs[0]==='wood'&&data.idleJobs[1]==='','other worker');
+  seed({cleared:5,slots:['','mine']});check(switchMine()&&data.ironOrder.slot===1,'second seat with first empty');
+  for(const key of ['forge','fletch']){seed({cleared:5,slots:['mine',key]});check(!switchMine()&&data.idleJobs[1]===key,'rival '+key);}
+  seed({away:true,slots:['mine']});check(!switchMine(),'expedition in only seat');
+  seed({cleared:5,away:true,slots:['mine','']});check(switchMine()&&expeditionSlotFree(),'expedition still fits');
+  for(const change of [()=>data.craftGoal='weapon:shield',()=>data.styles.melee.weapon++,()=>data.bars=2,
+    ()=>data.bars=16,()=>data.ore=0,()=>data.idleJobs[0]='wood',()=>data.idleJobs.reverse(),()=>game.idleSuspended=true]){
+   seed({cleared:5,slots:['mine',''],bars:12});const old=ironOrderPlan(true);change();
+   const before=JSON.stringify(state());check(!switchMine(old)&&JSON.stringify(state())===before,'stale offer');game.idleSuspended=false;
+  }
+  seed({slots:['mine'],ore:82});const beforeWork=ironOrderPlan(true);
+  game.lastActiveAt={};game.activeClockMs=5000;check(activeSkill('forge',true)&&switchMine(beforeWork)&&data.ironOrder.left===15,'hand work after preview');
+  game.activeClockMs+=5000;check(activeSkill('forge',true)&&run(156.79).bars===15&&run(.01).bars===16&&data.ore===50&&!data.ironOrder,'concurrent hand work');
+  seed({slots:['mine'],ore:82});data.stationLevels.blacksmithing=5;data.stationCredits.blacksmithing.ore=.91;
+  const discounted=ironOrderPlan(true);check(switchMine(discounted)&&run(500).ore===82-discounted.ore,'discount parity');
+  seed({slots:['mine'],ore:0});tick(4800);check(switchMine()&&run(4.8).ore===2,'partial mining retained');
+  check(setIdleJob(0,'')&&!data.ironOrder&&!run(600).bars&&data.ore===2&&!data.idleJobs[0],'switch stopped');
   seed({ore:0});check(start()&&run(332.79).bars===15&&run(.01).bars===16,'empty stock');
   seed({bars:15});check(start()&&run(11.2).bars===16&&data.ore===4,'spare ore');
   seed({bars:16});check(!start(),'complete recipe');
@@ -72,11 +99,12 @@ function fixture(){
   tick(6000);settleIdleTime();tick(-60000);settleIdleTime();tick(60000);settleIdleTime();check(data.bars===0,'rollback');
   tick(5200);settleIdleTime();check(data.bars===1,'clock catchup');
   seed();const setItem=Storage.prototype.setItem;
-  try{Storage.prototype.setItem=function(){throw Error('storage full')};check(!start()&&!data.ironOrder,'storage failure');}
+  try{Storage.prototype.setItem=function(){throw Error('storage full')};check(!start()&&!data.ironOrder,'storage failure');
+   data.idleJobs[0]='mine';check(!switchMine()&&!data.ironOrder&&data.idleJobs[0]==='mine'&&!data.idleFirstAssigned,'failed switch keeps miner');}
   finally{Storage.prototype.setItem=setItem;}
   return totals;
  }
- window.__iron={state,trials,start,seed,run,tick,save,offline(ms){sessionStorage.next=String(Date.now()+ms)},prepare(opts){seed(opts);check(start(),'prepare');return state();},
+ window.__iron={state,trials,start,switchMine,setupMiner(){seed({slots:['mine'],ore:82});return save()},seed,run,tick,save,offline(ms){sessionStorage.next=String(Date.now()+ms)},prepare(opts){seed(opts);check(start(),'prepare');return state();},
   raw(){return JSON.parse(localStorage.getItem(KEY))},settle(){settleIdleTime();return state()},
   untrack(){trackGoal(data.craftGoal);return state()},
   away(ms){
@@ -101,17 +129,24 @@ function fixture(){
   const p=await ctx.newPage(),call=bind(p);await p.goto(rt.baseURL,{timeout:120000});
   const t=await call('trials');assert.equal(t.mine.ore,756);assert.equal(t.forge.bars,3);
   await call('prepare',{});const raw=await call('raw');assert.deepEqual(raw.idleJobs,['']);assert.ok(raw.autoWaveRevision>0);
-  await call('offline',28801e3);await p.reload();const open=await call('state');
+  await call('offline',28801e3);await p.reload({timeout:120000});const open=await call('state');
   assert.equal(open.bars,16);assert.equal(open.rank,1);assert.equal(open.order,null);assert.equal(open.gold,285);
   assert.ok(open.summary.resources.some(r=>r.quantity===16&&r.name.includes('Bar')));
-  await call('prepare',{goal:'weapon:shield'});await call('offline',11200);await p.reload();
+  await call('prepare',{goal:'weapon:shield'});await call('offline',11200);await p.reload({timeout:120000});
   assert.equal((await call('state')).bars,1);await call('tick',500000);assert.equal((await call('settle')).bars,5);
   await call('prepare',{cleared:5,away:true});const away=await call('away',1800000);
   assert.equal(away.bars,16);assert.equal(away.bank.trips.length,0);assert.equal(away.zone,8);
   const twice=await call('away',1800000);assert.equal(twice.bars,16);assert.equal(twice.zone,8);
+  assert.ok(await call('setupMiner'));const stale=await ctx.newPage(),staleCall=bind(stale);await stale.goto(rt.baseURL,{timeout:120000});
+  assert.ok(await call('switchMine'));await stale.waitForFunction(()=>__iron.state().stale);
+  assert.equal(await staleCall('switchMine'),false);assert.equal(await staleCall('save'),false);await stale.close();
+  const switched=await call('raw');assert.deepEqual(switched.idleJobs,['']);assert.equal(switched.ironOrder.slot,0);
+  await call('offline',5600);await p.reload({timeout:120000});assert.equal((await call('state')).bars,0);
+  await call('tick',5600);assert.equal((await call('settle')).bars,1);
+  await call('tick',900000);const done=await call('settle');assert.deepEqual([done.order,done.ore,done.bars,done.rank,done.gold],[null,50,16,1,285]);
   await call('prepare',{});const other=await ctx.newPage(),second=bind(other);await other.goto(rt.baseURL,{timeout:120000});
   await call('untrack');await other.waitForFunction(()=>__iron.state().stale);
   assert.equal(await second('save'),false);assert.equal((await call('raw')).ironOrder,null);
-  assert.deepEqual(errors,[]);console.log('Iron order passed: 16 bars in 304s, capped work, matching manual XP, save/reload, away, stale tab.');
+  assert.deepEqual(errors,[]);console.log('Iron order passed: 16 bars in 304s, explicit miner switch, shared work, no purchase, save/reload, away, stale tabs.');
  }finally{await rt.close();}
 })().catch(e=>{console.error(e);process.exitCode=1;});

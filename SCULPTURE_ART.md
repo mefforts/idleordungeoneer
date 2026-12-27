@@ -1,6 +1,14 @@
-# Blackglass Sculpture — integration notes (12.32.0)
+# Blackglass Sculpture — integration notes (12.33.0)
 
 The detailed renderer uses the same game state as the classic renderer. Its asset set is self-contained, originally authored for Idle or Dungeoneer, and sourced from the separate editable Blender art masters. There are no runtime asset servers or external scripts; the pinned Three.js loader and skeleton utilities retain their MIT license.
+
+## The Living Bestiary
+
+[Four mobile captures](art/review-mobile/living-bestiary/chambers.webp) show the live near-detail rigs against the courts in `assets/ui/bestiary-chambers.webp`. Each court occupies a quarter of the image. Keep the dais under the same ground line when replacing one. The gallery positions the soft contact shadow separately from the battlefield floor.
+
+The camera fits eight samples of each skinned action and caches their combined bounds, including a second projection at 45 degrees. It looks down on low crawlers and centers winged forms in the opening. Playing a clip reuses a single render target and pixel buffer. Entry is still, scrubbing or hiding the tab pauses playback, and closing the viewer releases the clone.
+
+Run `npm run test:living-bestiary` after rebuilding. It checks entry discovery, clip playback, step controls, rotation, layout, return focus and the tracked Iron job flow.
 
 ## Moon Moth
 
