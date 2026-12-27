@@ -137,10 +137,10 @@ function renderEquipmentTab(){
 function intro(){
  game.status='ready';
  const away=offlineEarned?.resources?.length?'<details class="offline-summary"><summary>'+uiIcon('bag')+'While away</summary><div class="intro-yields">'+offlineEarned.resources.map(v=>'<span>+'+format(v.quantity)+' '+escapeNotice(v.name)+'</span>').join('')+'</div></details>':'';
- const floor='Zone '+(zoneNumber()+1)+' · Floor '+zoneStage()+'/'+zoneFloorCount();
+ const floor='Zone '+(zoneNumber()+1)+' · Floor '+zoneStage()+'/'+zoneFloorCount(),resume=autoWaveLabel();
  showOverlay('<h2 class="intro-name"><span>Idle or Dungeoneer</span></h2>'+
   '<div class="intro-actions">'+away+'<div class="grove-start-choices">'+
-   '<button type="button" class="grove-start" id="introDelve" aria-label="Delve: begin floor '+data.floor+'"><span class="grove-icon">'+artHTML('nav-delve')+'</span><strong>Delve</strong><small>'+floor+'</small></button>'+
+   '<button type="button" class="grove-start" id="introDelve" aria-label="Delve · '+(resume?resume+' · '+floor:'begin floor '+data.floor)+'"><span class="grove-icon">'+artHTML('nav-delve')+'</span><strong>Delve</strong><small>'+(resume||floor)+'</small></button>'+
    '<button type="button" class="grove-start" id="introSkills" aria-label="Skills: gather and craft"><span class="grove-icon">'+artHTML('skills-menu')+'</span><strong>Skills</strong><small>Gather &amp; craft</small></button>'+
   '</div><div class="intro-options">'+
    '<button type="button" id="introCustomize" aria-label="Customize appearance">'+artHTML('settings-menu')+'<span>Appearance</span></button>'+
@@ -149,7 +149,7 @@ function intro(){
  $('introDelve').onclick=()=>beginFromIntro('delve');$('introSkills').onclick=()=>beginFromIntro('skills');$('introCustomize').onclick=()=>creator.open();$('introCodex').onclick=()=>showCodex();
 }
 function beginFromIntro(mode='delve'){
- const first=!data.onboardingDone;data.tutorialSeen=true;data.onboardingDone=true;save();startFloor();
+ const first=!data.onboardingDone;data.tutorialSeen=true;data.onboardingDone=true;save();resumeAutoWave();
  if(mode==='skills'){game.manualPaused=true;game.menuPaused=true;setScene(data.lastSkill&&SKILLS[data.lastSkill]?data.lastSkill:'mine',false);updatePauseHud();}
  else if(first)toast('Move to dodge',navigator.maxTouchPoints?'Double tap while moving to dash':'Press Space to dash');
 }
@@ -192,7 +192,8 @@ function showMasteryDecision(kind){
 }
 
 function showDeathAgain(){
- showOverlay('<div class="floor-result"><div class="overlay-sigil"></div><h2>Defeated</h2><p>Equipment, loot and training kept.</p><button type="button" class="primary-cta" id="repeatFloor">Retry Floor '+zoneStage()+uiIcon('arrow')+'</button><button type="button" class="secondary-cta" id="deathSkills">'+uiIcon('craft')+'Go skilling</button></div>');$('repeatFloor').onclick=startFloor;$('deathSkills').onclick=skillAfterDefeat;$('overlayCard').querySelectorAll('button').forEach(bindTouchNavigation);
+ const resume=autoWaveLabel();
+ showOverlay('<div class="floor-result"><div class="overlay-sigil"></div><h2>Defeated</h2><p>Equipment, loot and training kept.</p>'+(resume?'<button type="button" class="primary-cta" id="resumeDefeat">'+resume+uiIcon('arrow')+'</button>':'')+'<button type="button" class="'+(resume?'secondary':'primary')+'-cta" id="repeatFloor">Retry Floor '+zoneStage()+uiIcon('arrow')+'</button><button type="button" class="secondary-cta" id="deathSkills">'+uiIcon('craft')+'Go skilling</button></div>');if(resume)$('resumeDefeat').onclick=resumeAutoWave;$('repeatFloor').onclick=startFloor;$('deathSkills').onclick=skillAfterDefeat;$('overlayCard').querySelectorAll('button').forEach(bindTouchNavigation);
 }
 function die(){
  const auto=game.autoBattleDriving&&data.autoBattle===true,phase=autoBattleRetryPhase();game.status='dead';clearEncounterState();syncZone();save();if(auto){scheduleAutoInterlude('retry',phase);refreshUI();return;}clearAutoBattleLesson();showDeathAgain();$('repeatFloor').id='retryFloor';refreshUI();
