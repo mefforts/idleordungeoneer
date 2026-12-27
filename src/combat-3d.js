@@ -12,7 +12,7 @@ const DELVE_3D_PALETTES=[
 function initDelve3D(){
  if(delve3D||delve3DFailed||typeof THREE==='undefined')return delve3D;
  try{
-  const renderer=new THREE.WebGLRenderer({alpha:false,antialias:true,powerPreference:'low-power',preserveDrawingBuffer:false});
+  const renderer=new THREE.WebGLRenderer({alpha:true,antialias:true,powerPreference:'low-power',preserveDrawingBuffer:false});
   renderer.domElement.id='delveWorld3D';renderer.domElement.setAttribute('aria-hidden','true');renderer.domElement.classList.add('hidden');canvas.before(renderer.domElement);renderer.setPixelRatio(1);renderer.outputColorSpace=THREE.SRGBColorSpace;renderer.toneMapping=THREE.NoToneMapping;renderer.toneMappingExposure=1;
   const scene=new THREE.Scene(),camera=new THREE.OrthographicCamera(-1,1,1,-1,.5,3000);
   const hemi=new THREE.HemisphereLight(0xd1e3ff,0x59445c,1.35),sun=new THREE.DirectionalLight(0xffe1bc,1.65),rim=new THREE.DirectionalLight(0x85c5d9,.70);
@@ -274,7 +274,16 @@ function d3RenderPaint(d,active){
  // Stay inside the top quality resolution budget. Devices under load drop
  // back to the painted material with no offscreen scene allocation.
  if(!active||d.gpuQuality!==2||d.inkFailed||!r.capabilities.isWebGL2||r.capabilities.maxSamples<4){
-  d3ReleaseInk(d);r.render(d.scene,cam);return;
+  d3ReleaseInk(d);
+  // In three r160, shadow submission runs *after* render.frame increments.
+  // On a single-pass draw that frame id gets reused for the next main pass.
+  // Keep the shadow cache key separate so skipping the next shadow update
+  // cannot reuse the preceding frame's skeleton or instance matrices. The ink pass
+  // already advances the key on high quality. No extra GPU work is issued.
+  const shadowFrame=THREE.REVISION==='160'&&r.shadowMap.enabled&&(r.shadowMap.autoUpdate||r.shadowMap.needsUpdate);
+  r.render(d.scene,cam);
+  if(shadowFrame)r.info.render.frame++;
+  return;
  }
  const w=r.domElement.width,h=r.domElement.height;
  const previous=r.getRenderTarget(),autoReset=r.info.autoReset;
@@ -384,9 +393,65 @@ function renderDelve3D(w,h){
  }catch(_){if(d3SculptureEnabled()){d.sculptureFailed=true;return renderDelve3D(w,h);}delve3DFailed=true;hideDelve3D();return false;}
 }
 function hideDelve3D(){if(delve3D){d3ReleaseInk(delve3D);d3ClearBladeTrail(delve3D);d3ClearNativeImpacts(delve3D);delve3D.staticTag='';delve3D.lastFrameTime=0;delve3D.renderer.domElement.classList.add('hidden');}canvas.classList.remove('delve-3d-overlay');}
+// Reserve the faces as well as the bars. Keep the same side while actors
+// move together. Re-evaluate when a cue would cover a face or another cue.
+function d3HealthLayout(actors,player,cache){
+ const occupied=[],faces=[player],layout=new Map(),pending=[];
+ for(const a of actors){
+  faces.push(a);
+  if(a.hp<a.maxHp||a.major)pending.push(a);
+ }
+ pending.sort((a,b)=>Number(b.major)-Number(a.major)||a.y-b.y);
+ for(const a of pending){
+  const width=a.major?38:25,half=width*.5,tag=a.title?11:0;
+  const prior=cache.get(a.enemy);
+  let best=Infinity,slot=0,x=a.x,y=a.y-10;
+  // Prefer raising a crowded bar. Use short lateral stems for the rest.
+  for(let i=0;i<15;i++){
+   const side=i<3?0:i%2?1:-1,dx=i<3?0:side*(i>=9?29:16);
+   const dy=i%3*(8+tag*.5),px=a.x+dx,py=a.y-a.r-6-dy;
+   let cost=Math.abs(dx)*.89+dy+(prior!==undefined&&i!==prior?5:0);
+   for(const q of occupied){
+    if(Math.abs(px-q.x)<half+q.half+2&&py+5>q.y-q.tag&&py-tag<q.y+5)cost+=200;
+   }
+   for(const q of faces){
+    if(a===q)continue;
+    const ex=Math.max(0,Math.abs(px-q.x)-half),ey=Math.max(0,py-tag-q.y,q.y-py-3);
+    if(ex*ex+ey*ey<q.r*q.r)cost+=q===player?350:72;
+   }
+   if(cost<best){slot=i;best=cost;x=px;y=py;}
+   if(!cost)break;
+  }
+  const box={x,y,width,half,tag,slot,title:a.title,source:a,priority:a.major};
+  cache.set(a.enemy,slot);layout.set(a.enemy,box);occupied.push(box);
+ }
+ return layout;
+}
+function d3PrepareHealth(){
+ const d=delve3D,projection=Math.cos(DELVE_3D_ELEVATION);
+ const actors=[];
+ for(const enemy of game.enemies){
+  if(enemy.hp<=0)continue;
+  const model=d.actorMap.get(enemy);if(!model)continue;
+  const h=(model.userData.height||50)*model.scale.y*projection;
+  const major=!!(enemy.boss||enemy.elite);
+  actors.push({enemy,x:enemy.x,y:enemy.y-h*.77,r:clamp(h*.29,10,major?23:17),
+   hp:enemy.hp,maxHp:enemy.maxHp,major,title:enemy.elite&&!enemy.boss?(enemy.champion?'RARE':'ELITE'):''});
+ }
+ const height=d.player?(d.player.userData.height||78)*d.player.scale.y*projection:72;
+ d.healthLayout=d3HealthLayout(actors,{x:game.player.x,y:game.player.y-.8*height,r:15},d.healthCache??=new WeakMap());
+}
 function paint3DCombatLabels(e){
- if(e.hp>=e.maxHp&&!e.elite&&!e.boss)return;
- const model=delve3D?.actorMap.get(e),height=model?(model.userData.height||50)*model.scale.x*Math.cos(DELVE_3D_ELEVATION)+12:e.boss?95+(e.bossIndex||0)*14:e.elite?78:48,y=e.y-height;
- quad(e.x-20,y,40,4,'#111c22db');quad(e.x-20,y,40*clamp(e.hp/e.maxHp,0,1),4,e.elite?'#f1ce83':'#f2877b');
- if(e.elite&&!e.boss)textAt(e.champion?'RARE':'ELITE',e.x,y-5,'bold 9px system-ui','#ffe2a0');
+ const box=delve3D.healthLayout.get(e);if(!box)return;
+ const {x,y,width,half,source,priority,title}=box,pct=clamp(e.hp/e.maxHp,0,1),height=priority?4:3;
+ ctx.save();
+ if(box.slot!==0){
+  ctx.beginPath();ctx.moveTo(x,y+height);ctx.lineTo(source.x,source.y-source.r-1);
+  ctx.strokeStyle=priority?'#f5cd87a6':'#f0c6ada0';ctx.lineWidth=.85;ctx.stroke();
+ }
+ quad(x-half-1,y-1,width+2,height+2,'#091422e8');
+ quad(x-half,y,width,height,'#452b33');quad(x-half,y,width*pct,height,priority?'#e9ac55':'#d3655a');
+ quad(x-half,y,width*pct,.84,priority?'#ffedb8':'#ffab83');
+ if(title)textAt(title,x,y-4,'bold 9px system-ui','#ffe2a0');
+ ctx.restore();
 }

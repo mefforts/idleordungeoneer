@@ -1,8 +1,14 @@
-# Blackglass Sculpture — integration notes (12.13.0)
+# Blackglass Sculpture — integration notes (12.21.0)
 
 The detailed renderer uses the same game state as the classic renderer. Its asset set is self-contained, originally authored for Idle or Dungeoneer, and sourced from the separate editable Blender art masters. There are no runtime asset servers or external scripts; the pinned Three.js loader and skeleton utilities retain their MIT license.
 
-## Asset catalog
+## Iron Vigil
+
+The adventurer uses the Hedgeward doublet, Lantern Crest and Ash Branch sword stance. The armory sources are in [art/armory](art/armory/). The separate [Iron Vigil rig](art/armory/labor/README.md) adds the two work clips, pick and hammer. The mine and smithy share a WebGL context with the dungeon. A dedicated copy of the equipped character keeps the work poses and tools separate from the combat mixer. The stage in `src/labor-stage.js` places the rock or anvil against the lowest point of the tool swing. Crafting and ingredient use follow the game clock.
+
+The original Overgrowth masters now include the maple sapling and velvet stag beetle, swept crowns and moon bracken. See [art/overgrowth](art/overgrowth/) for native scenes and export scripts. The close and distant representations, phone captures and workbench contact checks are covered in `npm run test:iron-vigil`. Use a WebGL-capable Chromium for the assembled game.
+
+## Baseline asset catalog
 
 | Asset | In-game use | Geometry |
 |---|---|---:|

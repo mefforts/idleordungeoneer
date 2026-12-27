@@ -1,0 +1,131 @@
+name: Blackglass 12.21.0 Iron Vigil staged release
+on:
+  push:
+    branches: [release-iron-vigil]
+    paths: ['.github/workflows/iron-vigil.yml']
+permissions:
+  contents: write
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 35
+    outputs:
+      sha: ${{ steps.publish.outputs.sha }}
+      html_sha: ${{ steps.publish.outputs.html_sha }}
+      zip_sha: ${{ steps.publish.outputs.zip_sha }}
+      online_sha: ${{ steps.publish.outputs.online_sha }}
+    steps:
+      - uses: actions/checkout@v4
+        with: {fetch-depth: 1}
+      - uses: actions/setup-node@v4
+        with: {node-version: '22'}
+      - uses: actions/setup-python@v5
+        with: {python-version: '3.12'}
+      - run: python -m pip install numpy Pillow
+      - name: Assemble reviewed sources and verify decoded sculpt catalogs
+        run: |
+          git fetch --quiet --depth=1 --no-tags origin 200b8753879bee20686e20dee19e28524a324553 2546e4374763244099f90a791227672807f3a19a 863c747728a1b7b1e0516a7cc4f5e45bc0a52a77 212ab18b93cd900c472df275af89ab8f49e25700 e5bf659b322094a13a93ee4a07727ac0eb5da2ab 9ac3d4c9df744fe78cf72942c631ca2aaafcd507 108877124d050958d1273cb96f488b060ee48ed1 85c6f5ca1d68429914c58163267cc0cb9263d3a5
+          git checkout --detach 200b8753879bee20686e20dee19e28524a324553
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git checkout "$GITHUB_SHA" -- src/arena.js src/zone-shop.js src/combat-3d.js src/combat-camera.js src/combat-models.js src/combat-sculpture.js src/dungeoneering.js src/enemy-positioning.js src/field-hud.css src/labor-controls.css src/labor-stage.js src/presentation.css src/presentation.js src/workshop.js scripts/sync-systems.cjs tests/field-hud.cjs tests/actor-tracking.cjs tests/helmet-visibility.cjs tests/labor-stage.cjs tests/work-controls.cjs tests/mobile.cjs assets/skilling/iron-vigil.webp assets/skilling/workpiece.webp src/mobile.js src/auto-battle.js src/auto-battle.css tests/auto-wave-checkpoint.cjs tests/manual-auto-retry.cjs tests/grove-arrival.cjs tests/pack-approach.cjs README.md package.json package-lock.json SCULPTURE_ART.md
+          git checkout 2546e4374763244099f90a791227672807f3a19a -- art/armory/labor tests/labor-sculpture.cjs src/labor-catalog.js src/labor-sculpture.js
+          git checkout 863c747728a1b7b1e0516a7cc4f5e45bc0a52a77 -- art/armory/watch src/sword-watch.js tests/sword-watch.cjs
+          git checkout 212ab18b93cd900c472df275af89ab8f49e25700 -- src/skilling-bonuses.js src/systems.js src/systems.css tests/work-strike.cjs
+          git checkout e5bf659b322094a13a93ee4a07727ac0eb5da2ab -- src/{crafting-update.js,away-supplies.js,away-supplies.css} tests/away-supplies.cjs
+          git checkout 9ac3d4c9df744fe78cf72942c631ca2aaafcd507 -- art/overgrowth/{README.md,swept_crowns.py,crown_lod.py,moon_bracken.py,bracken_lod.py,review_bracken.py,export_grove.py,export_understory.py,native/Overgrowth-Landmarks.blend,review-swept-crowns,review-bracken} art/review-mobile/{swept-crowns,bracken} tests/{lantern-arch,fern-encounters}.cjs
+          git checkout 108877124d050958d1273cb96f488b060ee48ed1 -- art/armory/{lantern_crest,lantern_motion,lantern_crest_review,hedgeward_doublet,hedgeward_fit,hedgeward_review}.py art/armory/native/Oathbound-Armory.blend art/armory/review-lantern-crest art/armory/review-hedgeward
+          git checkout 85c6f5ca1d68429914c58163267cc0cb9263d3a5 -- art/overgrowth/{lantern_maple.py,review_sapling.py,velvet_stag.py,review_beetle.py,native/Overgrowth-Bestiary.blend,review-lantern-maple,review-velvet-stag} art/review-mobile/{lantern-maple,velvet-stag} tests/{lantern-maple,velvet-stag,forest-readability}.cjs
+          python scripts/merge-reviewed-catalogs.py hero=108877124d050958d1273cb96f488b060ee48ed1 heroCombat=108877124d050958d1273cb96f488b060ee48ed1 grove=9ac3d4c9df744fe78cf72942c631ca2aaafcd507 understory=9ac3d4c9df744fe78cf72942c631ca2aaafcd507 forest=85c6f5ca1d68429914c58163267cc0cb9263d3a5
+          npm ci
+      - name: Rebuild exact standalone and online editions and verify the archive
+        run: |
+          npm run build
+          python scripts/package-release.py
+          unzip -t downloads/Idle_or_Dungeoneer_Latest.zip
+          python - <<'PY'
+          from pathlib import Path
+          import zipfile
+          with zipfile.ZipFile('downloads/Idle_or_Dungeoneer_Latest.zip') as z:
+              assert z.read('Idle_or_Dungeoneer/index.html')==Path('index.html').read_bytes()
+          PY
+          NODE_OPTIONS=--max-old-space-size=4096 node tests/shared-sculpture-images.cjs
+          NODE_OPTIONS=--max-old-space-size=4096 node tests/3d-sculpture.cjs
+          node tests/3d-render-budget.cjs
+          node tests/living-atmosphere.cjs
+          node tests/ground-site-frames.cjs
+          node tests/environment-composition.cjs
+          node tests/auto-tactics.cjs
+          node tests/coherent-lighting.cjs
+          node tests/pack-approach.cjs
+          npm run check:balance
+      - name: Verify staged release against the reviewed source set
+        id: publish
+        run: |
+          git add index.html online.html downloads/Idle_or_Dungeoneer_Latest.zip assets/sculpture/manifest.json assets/sculpture/hero.glb.gz assets/sculpture/heroCombat.glb.gz assets/sculpture/grove.glb.gz assets/sculpture/understory.glb.gz assets/sculpture/forest.glb.gz
+          git diff --cached --check
+          git diff --cached --stat
+          python - <<'PY'
+          import os,subprocess
+          paths=subprocess.check_output(['git','diff','--cached','--name-only','-z']).decode().split('\0')
+          for p in filter(None,paths):
+              assert os.path.isfile(p) and os.path.getsize(p)<100_000_000,p
+              assert not any(x in p.lower() for x in ['.env','credential','secret','private','save-export','diagnostic']),p
+          PY
+          git diff --exit-code -- assets/sculpture
+          git commit -m "Blackglass 12.21.0 Iron Vigil"
+          sha=$(git rev-parse HEAD)
+          git push origin "$sha:refs/heads/iron-vigil-release-candidate-${{ github.run_number }}"
+          echo "sha=$sha" >> "$GITHUB_OUTPUT"
+          echo "html_sha=$(sha256sum index.html | cut -d' ' -f1)" >> "$GITHUB_OUTPUT"
+          echo "zip_sha=$(sha256sum downloads/Idle_or_Dungeoneer_Latest.zip | cut -d' ' -f1)" >> "$GITHUB_OUTPUT"
+          echo "online_sha=$(sha256sum online.html | cut -d' ' -f1)" >> "$GITHUB_OUTPUT"
+  browser:
+    needs: build
+    strategy:
+      fail-fast: false
+      max-parallel: 10
+      matrix:
+        test: [actor-tracking,field-hud,work-controls,labor-sculpture,labor-stage,auto-wave-checkpoint,manual-auto-retry,work-strike,away-supplies,sword-watch,helmet-visibility,grove-arrival,lantern-entry,mobile,combat-belt,tracked-route,opening-auto,scene-direction,fern-encounters,lantern-arch,lantern-maple,forest-readability,velvet-stag,3d-sculpture-browser,3d-wardrobe,bestiary-inspection,online-build,atmospheric-volumes,combat-camera,workshop-paths,auto-battle,delve-vows,delve-travel,zone-depths,gestures,presentation,offscreen-threats,hero-grounded-gait,auto-retry-learning,adaptive-framing,native-gestures,inspection-orbit,native-contact,elite-intentions,dash-counters,combat-body-positioning]
+    runs-on: ubuntu-latest
+    timeout-minutes: 16
+    steps:
+      - uses: actions/checkout@v4
+        with: {ref: "${{ needs.build.outputs.sha }}"}
+      - uses: actions/setup-node@v4
+        with: {node-version: '22'}
+      - run: npm ci
+      - run: npx playwright install --with-deps chromium
+      - run: |
+          echo '${{ needs.build.outputs.html_sha }}  index.html' | sha256sum -c -
+          echo '${{ needs.build.outputs.online_sha }}  online.html' | sha256sum -c -
+          echo '${{ needs.build.outputs.zip_sha }}  downloads/Idle_or_Dungeoneer_Latest.zip' | sha256sum -c -
+          export CHROMIUM_PATH="$(node -p "require('playwright').chromium.executablePath()")"
+          # Keep time-sensitive real pointer tests on the classic renderer.
+          # The HD and fallback suites below use the normal browser binary.
+          case "${{ matrix.test }}" in
+            dash-counters|elite-intentions|opening-auto|mobile|field-hud|work-controls|auto-wave-checkpoint|work-strike|away-supplies|tracked-route)
+              export BROWSER_BIN="$CHROMIUM_PATH"
+              export CHROMIUM_PATH="$RUNNER_TEMP/classic-renderer"
+              printf '%s\n' '#!/bin/sh' 'exec "$BROWSER_BIN" --disable-webgl "$@"' > "$CHROMIUM_PATH"
+              chmod +x "$CHROMIUM_PATH" ;;
+          esac
+          mkdir -p test-results
+          SCENE_FAST=1 SCENE_QUALITY=2 ENTRY_REVIEW=1 ACTOR_REVIEW_DIR=test-results ACTOR_REVIEW_VARIANT=after NODE_OPTIONS=--max-old-space-size=4096 node tests/${{ matrix.test }}.cjs
+      - uses: actions/upload-artifact@v4
+        if: always() && (matrix.test == 'scene-direction' || matrix.test == 'lantern-entry' || matrix.test == 'adaptive-framing' || matrix.test == 'ember-bestiary' || matrix.test == '3d-sculpture-browser')
+        with:
+          name: iron-vigil-release-${{ matrix.test }}
+          path: test-results/
+          if-no-files-found: ignore
+  ready:
+    needs: [build,browser]
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - run: |
+          echo "The native build, archive equality check and all 46 independently hash-verified browser groups passed."
+          echo "Candidate: ${{ needs.build.outputs.sha }}"
+          echo "Standalone SHA-256: ${{ needs.build.outputs.html_sha }}"
+          echo "Online SHA-256: ${{ needs.build.outputs.online_sha }}"
+          echo "Archive SHA-256: ${{ needs.build.outputs.zip_sha }}"

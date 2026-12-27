@@ -113,13 +113,20 @@ function gainXp(amount){if(!Number.isFinite(amount)||amount<=0)return;data.dunge
 function showUpgrade(){game.pendingLevels=0;if(game.status==='upgrade')game.status='running';return false;}
 function selectUpgrade(){return false;}
 function showMasteryIntroduction(){if(data.masteryIntroSeen||!masteryUnlocked())return;data.masteryIntroSeen=true;save();toast('Dungeoneering point earned','Choose Delving or Skilling game time in the Dungeon Shop.');}
-function startFloor(){
- if(eliteRewardOpen())return false;
+function startFloor(options){
+ if(eliteRewardOpen()||game.restoringSave)return false;
+ const wave=options?.resumeWave?reachedAutoWave():null,oldCheckpoint=!!data.autoWave;
+ delete data.autoWave;
  const prior=game.status==='dead'&&game.delveVow?.floor===data.floor?game.delveVow:null,request=delveVowPending||prior;
  delveVowPending=null;game.scene='combat';game.manualPaused=game.menuPaused=false;resetRun();
  game.delveVow=request&&request.floor===data.floor&&delveVowEligible(request.floor)?{floor:request.floor,mask:request.mask,startFrame:game.frame,damage:0,dashes:0,damageBroken:false,dashBroken:false}:null;
  if(game.delveVow){game.autoBattleDriving=false;game.autoInterlude=null;}
- game.status='running';hideOverlay();setScene('combat',false);nextPhase();updatePauseHud();refreshUI();announceZone2TravelTip();
+ game.status='running';hideOverlay();setScene('combat',false);
+ if(wave&&!game.delveVow)game.phase=wave.index-1;
+ nextPhase();
+ if(wave&&!game.delveVow)restoreWaveCredits(wave);
+ if(oldCheckpoint)save();
+ updatePauseHud();refreshUI();announceZone2TravelTip();
 }
 
 function applyMastery(){
@@ -144,26 +151,33 @@ function powerGain(id){return powerIncrement(id,zoneUpgradeRank(id));}
 
 function onKill(e){
  if(!game.enemies.includes(e))return;spawnGraveEcho(e);clearOwnerMechanics(e);flushBurnDamage(e);game.enemies.splice(game.enemies.indexOf(e),1);if(e.summoned){burst(e.x,e.y,6,combatTheme('shield').color);completeSummonCleanup();return;}
- const drops=[],effects=dungeonKillEffects(e);if(effects.gold)drops.push({key:'gold',amount:effects.gold});drops.push(...monsterMaterialDrops(e));
- earnStyleXp(e.boss?10:e.elite?4:1,e.lastDamageStyle||combatStyle());game.runKills++;game.phaseKills++;
+ const pay=creditWaveDefeat(e),drops=[],effects=dungeonKillEffects(e);
+ if(pay){if(effects.gold)drops.push({key:'gold',amount:effects.gold});drops.push(...monsterMaterialDrops(e));}
+ if(pay)earnStyleXp(e.boss?10:e.elite?4:1,e.lastDamageStyle||combatStyle());
+ game.runKills++;game.phaseKills++;
  const b=biome();burst(e.x,e.y,e.boss?18:game.enemies.length>65?2:8,b.accent);game.shake=e.boss?7:1.5;
- const seals=dungeonCurrencyReward(e);if(seals)drops.push({key:'sigils',amount:seals});
+ const seals=pay?dungeonCurrencyReward(e):0;if(seals)drops.push({key:'sigils',amount:seals});
  if(e.boss){
+  if(e===game.boss&&e.hp<=0&&e.bossIndex===2&&game.phase===5&&game.status==='running')game.expeditionClear=data.floor;
   const index=e.bossIndex,coins=delveGoldCoins(delveGoldReward('guardian',data.floor,index)*(1+trinketBonus('gold'))*(1+.04*waveRank('forage'))),essence=index===2?2:1;
   if(coins)drops.push({key:'gold',amount:coins});drops.push({key:'essence',amount:essence});
-  gainXp(98*3/zoneFloorCount()*(1+.03*waveRank('wisdom'))*(1+trinketBonus('xp')));dropMonsterLoot(e,drops);
-  toast(e.name+' defeated','Walk near the fallen loot to collect it.');save();game.boss=null;
+  if(pay){gainXp(98*3/zoneFloorCount()*(1+.03*waveRank('wisdom'))*(1+trinketBonus('xp')));dropMonsterLoot(e,drops);}
+  toast(e.name+' defeated',pay?'Walk near the fallen loot to collect it.':'Guardian rewards already earned.');save();game.boss=null;
   if(game.phaseKills>=game.phaseTarget){if(game.status==='running')finishPhase();else game.transition=.85;}
  }else{
-  dropHealth(e);dropEliteSpoils(e);
-  if(Math.random()<rareDropChance()){const index=biomeIndex(),amount=e.elite?2:1;drops.push({key:'loot_'+index,amount});}
-  if(e.elite){const coins=delveGoldCoins(delveGoldReward('elite')*(1+trinketBonus('gold'))*(1+.04*waveRank('forage')));if(coins)drops.push({key:'gold',amount:coins});}
-  gainXp((e.elite?2:1)*(8+Math.floor(combatDepth()/3))*(1+.03*waveRank('wisdom'))*(1+trinketBonus('xp')));dropMonsterLoot(e,drops);
+  dropHealth(e);
+  if(pay){
+   dropEliteSpoils(e);
+   if(Math.random()<rareDropChance()){const index=biomeIndex(),amount=e.elite?2:1;drops.push({key:'loot_'+index,amount});}
+   if(e.elite){const coins=delveGoldCoins(delveGoldReward('elite')*(1+trinketBonus('gold'))*(1+.04*waveRank('forage')));if(coins)drops.push({key:'gold',amount:coins});}
+   gainXp((e.elite?2:1)*(8+Math.floor(combatDepth()/3))*(1+.03*waveRank('wisdom'))*(1+trinketBonus('xp')));dropMonsterLoot(e,drops);
+  }
   if(game.phaseKills>=game.phaseTarget)finishPhase();
  }
 }
 
 function clearFloor(){
+ recordAwayClear(data.floor);
  collectAllGroundLoot();
  game.status='clear';game.phase=6;const floor=data.floor,clearedZone=zoneNumber(),clearedStage=zoneStage(),clearedName=biome().name,award=grantDelveGold(delveGoldReward('floor',floor)),essence=2+Math.floor(floor/2);
  game.lastClearedZone=clearedZone;game.lastClearedFloor=floor;data.essence+=essence;codexDiscover('permanent_essence');data.cleared=Math.max(data.cleared,floor);const beforeLevel=data.timeMilestones;normalizeTimeProgression();syncZone();if(data.timeMilestones>beforeLevel)toast('Dungeoneering '+dungeonProgress().level,'1 point earned · choose Delving or Skilling in the Dungeon Shop.');

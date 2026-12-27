@@ -88,3 +88,54 @@ function paintRetreatHealing(){
   for(let i=0;i<3;i++){const u=reducedMotion()?.5:((time*.55+i/3)%1),x=t.x+(e.x-t.x)*u,y=t.y-22+(e.y-t.y+10)*u;line(x-3,y,x+3,y,1.5,theme.hot);line(x,y-3,x,y+3,1.5,theme.hot);}
  }
 }
+
+// Footprint-aware approach for ordinary pursuers. Read the positions once
+// before anyone takes a step, so the first mover has no special advantage.
+// No influence on linked pairs, charges, recruits, guardians or ranged casts.
+function packApproachGrid(){
+ const a=game.enemies;
+ if(a.length<2)return null;
+ const grid=new Map(),paired=new Set(),indices=new Map();
+ const reserve=t=>{if(t?.partner&&liveThemedLink(t)){paired.add(t.owner);paired.add(t.partner);}};
+ for(const t of game.themedEvents||[])reserve(t);
+ for(const e of a)reserve(e.cast?.themed);
+ for(let i=0;i<a.length;i++){
+  const e=a[i];
+  if(paired.has(e)||!packPursuer(e))continue;
+  const k=Math.floor(e.x/48)+65536*Math.floor(e.y/48);
+  indices.set(e,i);grid.set(k,{enemy:e,index:i,x:e.x,y:e.y,next:grid.get(k)});
+ }
+ return {grid,indices};
+}
+function packPursuer(e){
+ return e.hp>0&&e.speed>0&&!e.totem&&!e.boss&&!e.elite&&!e.champion&&!e.uncommon&&!e.bossElite&&!e.cast&&!e.charge&&
+  !(e.stagger>0)&&!e.eliteTask&&!e.healingRetreat&&!game.eliteRecruits?.has(e)&&!e.summoned;
+}
+function packApproachStep(e,dx,dy,step,pack){
+ if(!pack||!(step>0)||!pack.indices.has(e))return {x:dx,y:dy};
+ const grid=pack.grid;
+ const ix=Math.floor(e.x/48),iy=Math.floor(e.y/48);
+ let sx=0,sy=0;
+ for(let y=iy-1;y<=iy+1;y++)for(let x=ix-1;x<=ix+1;x++){
+  for(let node=grid.get(x+y*65536);node;node=node.next){
+   const q=node.enemy;if(q===e||q.hp<=0)continue;
+   const ax=e.x-node.x,ay=e.y-node.y,limit=Math.min(47,(e.rad||13)+(q.rad||13)+11),d2=ax*ax+ay*ay;
+   if(d2>=limit*limit)continue;
+   if(d2<.001){
+    const n=pack.indices.get(e),a=(n+node.index)*2.39996323,sign=n<node.index?1:-1;
+    sx+=Math.cos(a)*sign;sy+=Math.sin(a)*sign;
+   }else{
+    const d=Math.sqrt(d2),strength=(1-d/limit)/d;
+    sx+=ax*strength;sy+=ay*strength;
+   }
+  }
+ }
+ const distance=Math.hypot(game.player.x-e.x,game.player.y-e.y);
+ const approach=clamp((distance-17)/13,0,1);
+ // Spread around a shoulder instead of marching through the other body.
+ // Close to contact, cap lateral pressure to avoid orbiting or jitter.
+ let a=dx*approach+sx*step*1.70,b=dy*approach+sy*step*1.70;
+ const amount=Math.hypot(a,b);
+ if(amount>step){a*=step/amount;b*=step/amount;}
+ return {x:a,y:b};
+}

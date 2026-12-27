@@ -2,7 +2,17 @@
 
 **[Play in your browser](https://mefforts.github.io/idleordungeoneer/)** · **[Download the latest ZIP](https://github.com/mefforts/idleordungeoneer/raw/refs/heads/main/downloads/Idle_or_Dungeoneer_Latest.zip)**
 
-**Current build · 12.20.0 Blackglass — The Lantern Grove.** A standalone fantasy RPG about delving, gathering and crafting. Extract the ZIP and open `index.html` in a modern browser. The game, artwork and environments are embedded; the download needs no installation or internet connection.
+**Current build · 12.21.0 Blackglass — Iron Vigil.** A standalone fantasy RPG about delving, gathering and crafting. Extract the ZIP and open `index.html` in a modern browser. The game, artwork and environments are embedded. You can play the downloaded game offline.
+
+### Iron Vigil
+
+Choose **Skills** to mine your first ore. Switch to Smithing to turn it into bars. The adventurer you dressed for the dungeon takes up the pick and hammer. When the timing ring on a bonus lights up, tap it for a 25% head start on the next active cycle. A regular tap still earns the usual bonus.
+
+On the road, the Walking Sapling wears a crown of maple leaves and the Moss Beetle carries a garden on its back. Watch the [sapling](art/review-mobile/lantern-maple/idle-travel-attack.mp4) and [beetle](art/review-mobile/velvet-stag/idle-travel-attack.mp4) in motion. Small pursuers spread around each other, and their health bars follow them as they turn.
+
+**Taking a break** with Auto enabled saves the wave you've reached. Choose Delve when you return to restart that wave. Defeated guardians you've already collected special rewards from won't pay twice on a resume. If you take over and fall during a fight, Auto gives you four seconds to choose **Stay here** or try a different route. Turn Auto off for fully manual runs.
+
+**Expeditions** are an optional way to bring home dungeon materials while away. Defeat a final guardian and finish its floor to bank a trip. Open Skills → Expeditions, choose the trip and leave one idle slot available. Each trip takes 30 minutes away and returns one local material. You can bank up to four trips. Combat XP and floor progress still come from playing the dungeon.
 
 ### The Lantern Grove
 

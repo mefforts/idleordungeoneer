@@ -98,3 +98,18 @@
 .auto-tactics-settings small{display:block;margin-top:4px;color:#b4c0b9;font-size:.82rem;line-height:1.35}
 .auto-tactics-settings select{max-width:48%;min-height:44px;padding:6px 8px;border:1px solid #a98d5e88;border-radius:8px;background:#202b2a;color:#f0deae;font:600 .85rem system-ui}
 .auto-doctrine-note{margin:0;padding:0 12px 10px;color:#adbdaf;font-size:.76rem;line-height:1.4}
+#newerDelveSave{width:min(340px,88vw);box-sizing:border-box;border:1px solid #a68d60;border-radius:10px;padding:18px;color:#eee0bb;background:#181d22;text-align:center}
+#newerDelveSave::backdrop{background:#080d18cf}
+#newerDelveSave h2{font:500 22px Georgia;margin:0}
+#newerDelveSave p{font:14px/1.5 system-ui;color:#d4ddd8}
+#newerDelveSave button{min-height:44px;width:100%;padding:7px 12px}
+.floor-result .auto-defeat-offer{display:flex;align-items:center;justify-content:center;gap:10px;padding:3px 0 7px;color:#aaf6d7;font:600 13px/1.35 system-ui;font-variant-numeric:tabular-nums}
+.floor-result #stayDefeated{width:auto;min-width:84px;min-height:44px;margin:0;padding:6px 10px;color:#ffe4ae;font:600 12px system-ui}
+@media(max-height:520px){
+ .floor-result:has(.auto-defeat-offer)>.overlay-sigil{display:none}
+ #overlayCard:has(.auto-defeat-offer){padding-block:10px}
+ .player-ui .floor-result:has(.auto-defeat-offer)>h2{margin:0;font-size:24px}
+ .player-ui .floor-result:has(.auto-defeat-offer)>p{margin:3px 0;line-height:1.25}
+ .floor-result .auto-defeat-offer{padding:0}
+ .floor-result:has(.auto-defeat-offer)>button{margin-top:5px;min-height:44px}
+}

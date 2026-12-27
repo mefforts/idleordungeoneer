@@ -1,0 +1,93 @@
+/* The tools and the menu controls have independent touch areas. */
+#stageWrap #skillActionBar:not(.hidden){
+ --hold-size:76px;--slot-size:56px;
+ box-sizing:border-box;left:50%;right:auto;transform:translateX(-50%);margin:0;
+ display:grid;align-items:center;grid-template-columns:minmax(0,1fr) var(--hold-size) auto;gap:17px;
+ width:min(482px,calc(100% - 156px));min-height:106px;
+ bottom:max(14px,env(safe-area-inset-bottom,0px));padding:9px 14px;
+ border:1px solid #c69a5b;border-radius:14px 4px;
+ color:#f9e6c2;isolation:isolate;
+ background:linear-gradient(119deg,#203444f0 0%,#101e2bf7 52%,#172838f5);
+ box-shadow:inset 0 0 0 2px #09121f,inset 0 0 0 3px #dabf8338,0 6px 19px #0008;
+}
+#skillActionBar .skill-active-info{display:flex;align-items:stretch;justify-content:center;gap:3px;flex-direction:column;min-width:0}
+#skillActionBar #activeStock{display:flex;flex-flow:column;justify-content:center;align-items:stretch;gap:1px}
+#skillActionBar #activeStock .activity-stock{
+ display:flex;align-items:center;justify-content:flex-start;gap:5px;padding:0 3px;margin:0;
+ font:600 13px/1.2 system-ui;color:#f1dcb9;min-height:31px;min-width:0;max-width:100%;
+}
+#skillActionBar #activeStock .activity-stock.is-short{color:#ffb29a}
+#skillActionBar #activeStock button.activity-stock{min-height:44px;width:100%;cursor:pointer}
+#skillActionBar #activeStock .activity-stock img{width:28px;height:28px;flex:none}
+#skillActionBar #activeStock .activity-stock i{font-size:11px;margin-left:2px;color:#d4bd9e}
+#skillActionBar .activity-stock span,#skillActionBar .stock-output b{font-variant-numeric:tabular-nums}
+#skillActionBar .stock-output b{color:#aadcd9}
+#skillActionBar .stock-output::after{content:attr(data-material);display:block;color:#e0d4b9;font:500 12px/1.2 system-ui;white-space:normal;text-align:left}
+#skillActionBar .stock-arrow{display:none}
+#skillActionBar #skillHold{
+ position:relative;width:var(--hold-size);height:var(--hold-size);min-width:var(--hold-size);min-height:var(--hold-size);
+ display:flex;align-items:center;justify-content:center;flex-direction:column;gap:3px;
+ padding:6px;overflow:visible;
+}
+#skillActionBar #skillHold .hold-art{width:41%;height:auto;max-height:40%;object-fit:contain}
+#skillActionBar #skillHoldText{font:600 12px/1.05 system-ui;text-align:center;color:#ffedc8;max-width:100%;white-space:normal}
+#skillActionBar #skillHold:disabled #skillHoldText{font-size:10px;line-height:1.1}
+#skillActionBar #skillHold .hold-yield{font:600 12px/1 system-ui;right:0;top:0}
+#skillActionBar .skill-mode-choices{width:auto;max-width:none;grid-template-columns:repeat(2,var(--slot-size));gap:5px}
+#skillActionBar .skill-mode-choices button{
+ box-sizing:border-box;display:flex;align-items:center;justify-content:center;
+ flex-direction:column;width:100%;min-width:44px;height:44px;min-height:44px;
+ gap:3px;padding:2px;font:600 11px/1.1 system-ui;letter-spacing:0;text-transform:none;white-space:nowrap;
+}
+#skillActionBar .skill-mode-choices button .ui-glyph{width:17px;height:17px;flex:none}
+#skillActionBar #activeIdleButton{flex-direction:row;gap:7px;font-size:13px}
+#skillActionBar .skill-mode-choices button:active{translate:0 1px}
+#skillActionBar .skill-mode-choices button:focus-visible{outline:2px solid #d6fff5;outline-offset:1px}
+@layer presentation{
+ #stageWrap #skillActionBar{background:linear-gradient(119deg,#203444f0 0%,#101e2bf7 52%,#172838f5)!important;border:1px solid #c69a5b!important;border-radius:14px 4px!important;box-shadow:inset 0 0 0 2px #09121f,inset 0 0 0 3px #dabf8338,0 6px 19px #0008!important}
+ #stageWrap #skillActionBar .skill-mode-choices .skill-mode{
+  background:linear-gradient(#304454,#142435)!important;border:1px solid #af935eaa!important;border-image:none!important;
+  border-radius:4px 9px!important;box-shadow:inset 0 1px #99b9cd22!important;color:#ffe6b9!important;
+ }
+ #stageWrap #skillActionBar #activeIdleButton{background:linear-gradient(#245354,#163437)!important;border:1px solid #80c4b4aa!important;color:#c6fff1!important}
+ #stageWrap #skillActionBar #activeIdleButton.is-idling{background:linear-gradient(#4d7a65,#204637)!important;border-color:#e7c97b!important}
+ #stageWrap #skillActionBar #skillHold{background:conic-gradient(#8fede4 var(--work-progress,0%),#604933 0)!important;border:1px solid #efd59d!important;box-shadow:0 2px 6px #02081488!important}
+ #stageWrap #skillActionBar #skillHold::before{background:radial-gradient(ellipse at 32% 24%,#614331,#311d21 88%)!important}
+}
+@media(max-width:637px){
+ #stageWrap #skillActionBar:not(.hidden){
+  width:min(440px,calc(100% - 20px));gap:14px;--hold-size:72px;--slot-size:52px;
+  bottom:max(9px,env(safe-area-inset-bottom,0px));padding:8px 12px;
+ }
+ #skillActionBar .stock-output::after{font-size:11px}
+}
+@media(max-width:374px){
+ #stageWrap #skillActionBar:not(.hidden){width:calc(100% - 12px);--hold-size:64px;--slot-size:46px;gap:9px;padding:7px 9px}
+ #skillActionBar #activeStock .activity-stock{padding:0;gap:3px;font-size:11px}
+ #skillActionBar #activeStock .activity-stock i{font-size:10px}
+ #skillActionBar #activeStock .activity-stock img{width:22px;height:22px}
+ #skillActionBar .stock-output::after{font-size:10px}
+ #skillActionBar #skillHoldText{font-size:11px}
+}
+@media(max-height:600px) and (min-width:520px),(orientation:landscape) and (min-width:460px) and (max-height:390px){
+ #stageWrap #skillActionBar:not(.hidden){
+  --hold-size:57px;width:min(530px,calc(100% - 150px));bottom:max(6px,env(safe-area-inset-bottom,0px));min-height:70px;
+  gap:14px;padding:6px 12px;
+ }
+ #skillActionBar .skill-mode-choices{grid-template-columns:repeat(3,50px)}
+ #skillActionBar #activeIdleButton{grid-column:auto;flex-direction:column;font-size:11px;gap:3px}
+ #skillActionBar #skillHoldText{font-size:10px}
+ #skillActionBar #activeStock{flex-direction:row;align-items:center;gap:3px;flex-wrap:wrap}
+ #skillActionBar .stock-output::after{display:none}
+ #skillActionBar #activeStock button.activity-stock{width:auto;min-width:44px;min-height:44px}
+ #skillActionBar #activeStock .activity-stock{padding:0;gap:3px;font-size:11px}
+ #skillActionBar #activeStock .activity-stock img{width:22px;height:22px}
+}
+@media(orientation:portrait) and (max-width:519px) and (max-height:640px){
+ #stageWrap:not([data-scene="combat"]) .hud-actions.icon-rail{gap:10px;top:calc(50% - 15px)}
+}
+
+@media(orientation:landscape) and (max-width:519px) and (max-height:390px){
+ #stageWrap #skillActionBar:not(.hidden){width:calc(100% - 128px);padding:6px 8px;gap:7px}
+ #skillActionBar .skill-mode-choices{grid-template-columns:repeat(3,52px)}
+}

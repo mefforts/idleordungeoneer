@@ -186,6 +186,7 @@ function drawProceduralWorkstation(w,h,key){
 }
 
 function drawWorkstationScene(w,h,key){
+ if(drawLaborStage(w,h,key))return;
  const base=SKILLS[key].scene||key,advanced={coal:[0,0],willow:[1,0],ancientScavenge:[0,1],cleanAncient:[0,1],garnetSearch:[1,1],garnetCut:[1,1]}[key];
  const [sheet,oldCol,oldRow]=CAMP_PANELS[base]||[0,0,0],useAdvanced=advanced&&zone2CampImage?.complete&&zone2CampImage.naturalWidth,col=useAdvanced?advanced[0]:oldCol,row=useAdvanced?advanced[1]:oldRow,im=useAdvanced?zone2CampImage:campArt[sheet];
  if(!im?.complete||!im.naturalWidth){drawProceduralWorkstation(w,h,key);return}

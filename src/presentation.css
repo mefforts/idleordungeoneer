@@ -111,3 +111,13 @@ body.codex-modal-open .stage-wrap,body.mastery-modal-open .stage-wrap{z-index:20
 
 #gearInspectZoom{flex:1;font:600 13px system-ui}#gearInspectZoom[aria-pressed="true"]{background:#5c6d72;color:#fff}#gearInspectStatus{font:12px/1.4 system-ui;text-align:center;color:#c6c3ba;margin:8px 0 0}
 @media(max-width:360px){.gear-inspection{padding:12px}.gear-inspection h2{font-size:19px}}
+.gear-inspection-caption{display:flex;align-items:center;justify-content:center;gap:12px;margin-top:7px;min-height:33px}
+#gearInspect .gear-inspection-caption p{margin:0;text-align:left;flex:1;font-size:12px;line-height:1.3}
+#gearInspect .gear-inspection-caption label:not([hidden]){display:flex;align-items:center;min-height:44px;gap:6px;cursor:pointer;color:#fcdfab;font:500 12px system-ui}
+#gearInspectHelmet{width:19px;height:19px;accent-color:#8ed1bc;cursor:pointer;margin:0}
+@media(max-height:680px){
+ #gearInspect{padding:10px}
+ #gearInspectCanvas{height:clamp(122px,calc(92dvh - 186px),465px)}
+ #gearInspect .gear-inspection-controls{margin-top:6px}
+ #gearInspect header{margin-bottom:4px}
+}
