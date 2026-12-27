@@ -1,0 +1,61 @@
+name: Bone Thrall exact tailored native and mobile review
+on:
+  push:
+    branches: [studio-thrall-shroud-sculpt]
+    paths: ['.github/workflows/thrall-recheck.yml']
+permissions:
+  contents: read
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    outputs:
+      sha: "c19963f64fdad066f984839266444f8c0025d6e7"
+      html_sha: "e47bc0901ebe4524512ce1b19df069c80303a4ea3bc8a4838c8afe3b6abf4cbd"
+    steps:
+      - uses: actions/checkout@v4
+        with: {ref: "c19963f64fdad066f984839266444f8c0025d6e7", fetch-depth: 2}
+      - uses: actions/setup-node@v4
+        with: {node-version: '22'}
+      - run: |
+          test "$(git rev-parse HEAD^)" = "c81126d1bd0bc17687c11f1f5c73794c718d3d03"
+          test "$(git diff --name-only HEAD^ HEAD)" = tests/burial-review.cjs
+          echo "e47bc0901ebe4524512ce1b19df069c80303a4ea3bc8a4838c8afe3b6abf4cbd  index.html" | sha256sum -c -
+          node - <<'JS'
+          const a=require('./art/crypt-bestiary/review-burial-court/audit.json');
+          require('node:assert/strict')(a.deepSamples===0 && a.eligibleSamples===436000 && a.before.deepSamples===17343 && a.orphanLeadingRowBoundToChest===40 && a.bones===44 && a.existingPositiveWeightsExact);
+          JS
+          npm ci
+          NODE_OPTIONS=--max-old-space-size=4096 node tests/3d-sculpture.cjs
+          NODE_OPTIONS=--max-old-space-size=4096 node tests/shared-sculpture-images.cjs
+          node tests/3d-render-budget.cjs
+  browser:
+    needs: build
+    strategy:
+      fail-fast: false
+      matrix:
+        test: [burial-review,organic-motion,3d-sculpture-browser,bestiary-inspection,adaptive-framing,online-build]
+    runs-on: ubuntu-latest
+    timeout-minutes: 16
+    steps:
+      - uses: actions/checkout@v4
+        with: {ref: "${{ needs.build.outputs.sha }}", fetch-depth: 1}
+      - uses: actions/setup-node@v4
+        with: {node-version: '22'}
+      - run: npm ci
+      - run: npx playwright install --with-deps chromium
+      - run: |
+          echo '${{ needs.build.outputs.html_sha }}  index.html' | sha256sum -c -
+          export CHROMIUM_PATH="$(node -p "require('playwright').chromium.executablePath()")"
+          NODE_OPTIONS=--max-old-space-size=4096 node tests/${{ matrix.test }}.cjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: thrall-burial-court-${{ matrix.test }}
+          path: test-results/
+          if-no-files-found: ignore
+  ready:
+    needs: [build,browser]
+    runs-on: ubuntu-latest
+    steps:
+      - run: echo "Exact original Burial Court native cloth candidate ${{ needs.build.outputs.sha }}"
