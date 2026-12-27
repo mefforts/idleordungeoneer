@@ -1,7 +1,7 @@
 /* Mithril equipment opens after the Hollow Crypt, at matching skill level 20. */
 const MITHRIL_PROMOTION_COSTS=BALANCE_CONFIG.equipment.promotionCosts[3];
 function equipmentTierUnlocked(tier){const t=TIER_LIMITS[tier];return !!t&&(t.unlockAfterZone===0||data.cleared>=zoneEnd(t.unlockAfterZone-1)||data.floor>=zoneStart(t.unlockAfterZone));}
-function equipmentTierGate(tier){const t=TIER_LIMITS[tier];return !t?'Not available':t.unlockAfterZone?'Complete Zone '+t.unlockAfterZone:'Camp';}
+function equipmentTierGate(tier){const t=TIER_LIMITS[tier];return !t?'Not available':t.unlockAfterZone?'Clear Zone '+t.unlockAfterZone:'Camp';}
 function ownedArmorTier(style){return Math.max(1,...(data.ownedArmor||[]).filter(id=>ARMOR_SETS[id]?.style===style&&equipmentTierUnlocked(ARMOR_SETS[id].tier)).map(id=>ARMOR_SETS[id].tier));}
 
 function trainingActivity(group){
