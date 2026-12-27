@@ -156,6 +156,26 @@ function d3RegaliaMaterial(u,key,palette,tier,combat,source){
  u.ownedMaterials.add(mat);
  return mat;
 }
+// Only the matching open headpieces have room for the fitted temple locks.
+// The existing cropped crown stays hidden, and the selected full haircut
+// remains intact to resume when the player takes the headpiece off.
+function d3RegaliaFringe(u,spec,combat,base,group,cache){
+ if(!group||typeof D3_REGALIA_FRINGE==='undefined'||typeof d3HairGeometry!=='function')return;
+ const hair=u.slots.find(o=>o.userData.asset_set==='base'&&o.userData.equip_slot==='hair');
+ let template;
+ hair?.traverse(o=>{if(o.isSkinnedMesh&&/charcoal ink hair/i.test(o.material?.name))template=o;});
+ if(!template)return;
+ if(!cache.has('fringe'))cache.set('fringe',d3HairGeometry(template.geometry,D3_REGALIA_FRINGE[combat?1:0]));
+ const geo=cache.get('fringe');
+ const mat=template.material.clone();
+ d3SculptureHairTint(mat,spec.look.hairColor);
+ d3SculptureActorLight(mat,combat,true,u.response);
+ mat.color.multiplyScalar(combat?1.20:1.10);u.ownedMaterials.add(mat);
+ const item=new THREE.SkinnedMesh(geo,mat);
+ item.name='Fitted temple locks';item.userData.forelock=true;
+ item.bind(base.skeleton,base.bindMatrix);item.frustumCulled=false;item.receiveShadow=true;
+ u.shadowMeshes.push(item);group.add(item);
+}
 function d3RegaliaFit(root,spec,combat=false){
  const [type,rank]=spec.kit.split('_'),tier=Number(rank);
  const catalog=d3RegaliaCatalog(type);
@@ -202,5 +222,6 @@ function d3RegaliaFit(root,spec,combat=false){
  for(const slot of u.slots){
   if(catalog.replace.includes(slot.userData.equip_slot)&&slot.userData.asset_set!=='base')slot.visible=false;
  }
+ if(spec.helmet&&(type==='magic'||type==='ranged'||type==='melee'))d3RegaliaFringe(u,spec,combat,base,groups.get('headgear'),cache);
  for(const group of groups.values()){u.rig.add(group);u.slots.push(group);}
 }
