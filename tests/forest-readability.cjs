@@ -101,6 +101,10 @@ function fixture(){
     const angles=a.map(s=>s[tier]);
     const [front,quarter,side,,otherQuarter]=angles;
     for(const v of angles)assert(v.body>250&&v.leg>10,q.name+' '+tier+' missing limb silhouette');
+    if(variant==='after'&&q.name==='bramble_hound'){
+     assert(front.eye>31&&front.glint>2&&front.toe>70);
+     assert(quarter.eye>21&&quarter.glint>1.5&&side.eye>12);
+    }
     if(variant==='after'&&q.name==='moss_beetle'){
      assert(front.eye>140&&front.glint>5&&front.leg>450);
      for(const approach of [quarter,otherQuarter])assert(approach.eye>107&&approach.glint>4);
