@@ -1,0 +1,18 @@
+{
+  "samples": 920,
+  "contacts": [],
+  "excursions": {
+    "Armory \u2022 bow advance": 0.055314773319001,
+    "Armory \u2022 bow stance": 0.05066627515293348,
+    "Armory \u2022 glaive advance": 0.05531477420646423,
+    "Armory \u2022 glaive stance": 0.050666275580879314,
+    "Armory \u2022 greatsword advance": 0.05531477420646423,
+    "Armory \u2022 greatsword stance": 0.050666275580879314,
+    "Armory \u2022 shield advance": 0.05531477420646423,
+    "Armory \u2022 shield stance": 0.050666275580879314,
+    "Armory \u2022 staff advance": 0.05531477420646423,
+    "Armory \u2022 staff stance": 0.050666275580879314,
+    "Ash Branch \u2022 drawn weapon": 0.04725620049124526,
+    "Run \u2022 forward": 0.05531477144935508
+  }
+}

@@ -1,0 +1,14 @@
+[
+  {
+    "combat": true,
+    "poses": 21,
+    "samples": 168,
+    "peak": 0.15124741910388634
+  },
+  {
+    "combat": false,
+    "poses": 21,
+    "samples": 168,
+    "peak": 0.15124741910388634
+  }
+]
