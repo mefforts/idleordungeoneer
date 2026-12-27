@@ -358,6 +358,19 @@ function autoBattleRefugeGoal(){
  const p=game.player,dist=q=>Math.hypot(q.x-p.x,q.y-p.y);
  for(const e of game.themedEvents||[]){
   if(e.done)continue;
+  if(e.type==='walkingHedge'){
+   // Each released hedge keeps moving even after its owner dies. Follow
+   // only the approaching gap, then let the ordinary goal resume.
+   for(const f of walkingHedgeFields(e)){
+    const x=f.horizontal?f.gap:f.at,y=f.horizontal?f.at:f.gap;
+    if(Math.abs(x-game.camX)>game.viewWidth/2||Math.abs(y-game.camY)>game.viewHeight/2)continue;
+    const distance=(f.horizontal?p.y:p.x)-f.at;
+    const tail=f.width/2+(f.horizontal?PLAYER_HURTBOX.bottom:PLAYER_HURTBOX.radius);
+    const lead=f.width/2+(f.horizontal?-PLAYER_HURTBOX.top:PLAYER_HURTBOX.radius);
+    if(e.playerHits?.has(f.key)||distance< -tail||distance-lead>e.hedge.waves[f.waveIndex].speed*AUTO_STEP*AUTO_STEPS)continue;
+    return {x:f.horizontal?f.gap:p.x,y:f.horizontal?p.y:f.gap,range:f.gapWidth/4,label:'Hedge gap',interaction:true};
+   }
+  }
   if(e.type==='coolingIslands'){
    const field=themedFields(e,e.age+.52).find(f=>f.shape==='flood');
    if(field&&playerShapeContains(field,p)){const spot=[...field.refuges].sort((a,b)=>dist(a)-dist(b))[0];if(spot)return {...spot,range:Math.min(12,field.r*.25),label:'Cooling stone',interaction:true};}

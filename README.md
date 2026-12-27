@@ -2,14 +2,22 @@
 
 **[Play in your browser](https://mefforts.github.io/idleordungeoneer/)** · **[Download the latest ZIP](https://github.com/mefforts/idleordungeoneer/raw/refs/heads/main/downloads/Idle_or_Dungeoneer_Latest.zip)**
 
-**Current build · 12.25.0 Blackglass — The Iron Commission.** A standalone fantasy RPG about delving, gathering and crafting. Extract the ZIP and open `index.html` in a modern browser. The game, artwork and environments are embedded. You can play the downloaded game offline.
+**Current build · 12.26.0 Blackglass — The Ember Atlas.** A standalone fantasy RPG about delving, gathering and crafting. Extract the ZIP and open `index.html` in a modern browser. The game, artwork and environments are embedded. You can play the downloaded game offline.
 
 ## Your first descent
 
-- Choose **Customize** to fit the hero and rotate the model. In the field, the portrait beside your health follows your colors, hair and equipped headgear.
+- Choose **Appearance** to fit the hero and rotate the model. In the field, the portrait beside your health follows your colors, hair and equipped headgear.
 - Drag to move and get within weapon range to attack. Save **Dash** for a hazard. Tap **Parry** just before a direct hit, then stay in reach for a stronger reply.
 - Turn on **Auto delve** to let the hero take over when you stop moving. It starts at half speed and retries after defeat. Combat runs with the game open. Skill jobs also make progress while you are away.
 - Open the first weapon tip to compare damage. The first sword refinement takes **8 Iron bars and 18 Gold**. You can work by hand straight away. Clear the first floor to unlock your first idle slot.
+
+## The Ember Atlas
+
+Open **Delve** during combat to see the five paths through the Overgrowth. Tap anywhere along a floor’s row to revisit it. A lock marks the way ahead. The four regions have individual illustrated headings, and later zones keep a compact floor list.
+
+In the **Dungeon Shop**, expand **Game time** to see what the two paths offer. Your first point arrives when you enter Zone 2. Tapping the point counter goes directly to that section.
+
+On the fifth floor, watch for openings in the Walking Hedge. Auto can line up with an approaching opening once it’s in view. It still has to contend with the Elder, terrain and its own dash cooldown.
 
 ## The Iron Commission
 
@@ -30,11 +38,11 @@ The ranger wears Kestrel cloth and a feathered cap. Citadel plate adds a split t
 
 **After your first sword upgrade**, open Skills → Blacksmithing → Equipment to compare attack speed, a shield and the next refinement. Tracking a plan shows the costs and the next step. You still make the purchase yourself.
 
-**Dungeon graphics** now lives in Settings. Try the three new mage outfits in Customize with your own equipment. The Embervault, Hollow Crypt and Astral Rift each have three new architectural layouts and floor treatments. The menu illustrations carry the oak and lantern motif from the Overgrowth.
+**Dungeon graphics** now lives in Settings. Try the three new mage outfits in Appearance with your own equipment. The Embervault, Hollow Crypt and Astral Rift each have three new architectural layouts and floor treatments. The menu illustrations carry the oak and lantern motif from the Overgrowth.
 
 ### The Lantern Mirror
 
-Choose **Customize** at the title screen, or **Settings → Appearance** during a run. Drag to turn the adventurer. **Face** brings the camera close. Choose a preset or change the hair, eyes, skin and travel clothes separately. Uncheck **Base outfit** to see the armor you're wearing. Your selections save as you go.
+Choose **Appearance** at the title screen, or **Settings → Appearance** during a run. Drag to turn the adventurer. **Face** brings the camera close. Choose a preset or change the hair, eyes, skin and travel clothes separately. Uncheck **Base outfit** to see the armor you're wearing. Your selections save as you go.
 
 The detailed preview uses the dungeon rig and the mine and smithing tools. Try **2D** for the classic paper character and all eight poses. If the device uses the lighter renderer, the classic preview opens automatically.
 

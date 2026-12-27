@@ -2,7 +2,7 @@ const fs=require('node:fs'),assert=require('node:assert/strict'),{createRuntime}
 const {journeyFixture}=require('./journey-fixture.cjs'),{speedControlsFixture}=require('./speed-controls-fixture.cjs'),{testingCodes,withTestingCodes}=require('./code-fixture.cjs');
 (async()=>{const runtime=await createRuntime(),errors=[],passed=[];try{
  const source=fs.readFileSync('index.html','utf8'),html=withTestingCodes(source).replace('resize();resetRun();refreshUI();intro();requestAnimationFrame(frame);','('+journeyFixture.toString()+')();('+speedControlsFixture.toString()+')();resize();resetRun();refreshUI();intro();requestAnimationFrame(frame);');
- const p=await runtime.browser.newPage({viewport:{width:390,height:844},hasTouch:true,isMobile:true});p.on('pageerror',e=>errors.push(e.message));await p.route(runtime.baseURL+'/**',r=>r.fulfill({contentType:'text/html',body:html}));await p.goto(runtime.baseURL);await p.waitForFunction(()=>window.__speedControlsTest&&!document.documentElement.classList.contains('game-loading'));
+ const p=await runtime.browser.newPage({viewport:{width:390,height:844},hasTouch:true,isMobile:true});p.on('pageerror',e=>errors.push(e.message));runtime.serveHTML(html);await p.goto(runtime.baseURL,{timeout:120000});await p.waitForFunction(()=>window.__speedControlsTest&&!document.documentElement.classList.contains('game-loading'));
  const call=(name,...args)=>p.evaluate(({name,args})=>__speedControlsTest[name](...args),{name,args}),rate=(kind,value)=>p.locator('[data-time-kind="'+kind+'"][data-time-rate="'+value+'"]');
  async function open(){if(await p.locator('#speedToggle').getAttribute('aria-expanded')!=='true')await p.tap('#speedToggle');await p.locator('#speedOptions').waitFor({state:'visible'});}
  async function select(kind,value){await open();await rate(kind,value).tap();assert.equal(await p.locator('#speedOptions').isVisible(),false);assert.equal(await p.locator('#speedToggle').getAttribute('aria-expanded'),'false');}
@@ -22,6 +22,17 @@ const {journeyFixture}=require('./journey-fixture.cjs'),{speedControlsFixture}=r
  passed.push('Code-unlocked testing controls coexist with purchased rates; they remain independent, and the quick badge shows the actual combined rate');
  for(const viewport of [{width:320,height:568},{width:390,height:844},{width:844,height:390}])for(const side of ['left','right'])for(const first of [false,true]){
   await p.setViewportSize(viewport);await call('ranks',5,16);await call('side',side,first);await open();const box=await p.locator('#speedOptions').boundingBox();assert.ok(box.x>=0&&box.y>=0&&box.x+box.width<=viewport.width+1&&box.y+box.height<=viewport.height+1,JSON.stringify({viewport,side,first,box}));assert.equal(await p.evaluate(()=>document.documentElement.scrollWidth>innerWidth),false);
+  // A visible speed panel must take touches across the full sheet, even
+  // where the lower corners overlap the combat actions in landscape.
+  const covered=await p.locator('#speedOptions').evaluate(el=>{
+   const b=el.getBoundingClientRect(),blocked=[];
+   for(let x=b.left+16;x<b.right-14;x+=18)for(let y=b.top+16;y<b.bottom-14;y+=18){
+    const hit=document.elementFromPoint(x,y);
+    if(!el.contains(hit))blocked.push(hit?.id||hit?.tagName||'outside');
+   }
+   return [...new Set(blocked)];
+  });
+  assert.deepEqual(covered,[],JSON.stringify({viewport,side,first,covered}));
   const last=rate('skilling',24);await last.scrollIntoViewIfNeeded();assert.ok((await last.boundingBox()).height>=44);await last.tap();assert.equal((await call('state')).rates.skilling,24);
  }
  await p.setViewportSize({width:844,height:390});await call('ranks',5,16);await open();const beforeSwipe=(await call('state')).rates,client=await p.context().newCDPSession(p),box=await p.locator('#speedOptions').boundingBox(),x=box.x+box.width/2,y=box.y+box.height-30;

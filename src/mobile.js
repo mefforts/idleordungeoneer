@@ -46,7 +46,8 @@ function endArenaTouch(e){
  const tap=arenaDashTaps.get(e.pointerId);
  if(tap){
   arenaDashTaps.delete(e.pointerId);e.preventDefault();e.stopImmediatePropagation();
-  const now=performance.now(),moving=arenaTouch&&Math.hypot(game.joystick.x,game.joystick.y)>.18;
+  // Measure when the taps occurred, even if rendering delayed delivery.
+  const now=e.timeStamp,moving=arenaTouch&&Math.hypot(game.joystick.x,game.joystick.y)>.18;
   if(e.type!=='pointerup'||tap.moved||now-tap.time>230||!moving||!movementDashAllowed()){lastArenaDashTap=null;return;}
   const previous=lastArenaDashTap;
   if(previous&&now-previous.time>=25&&now-previous.time<=320&&Math.hypot(e.clientX-previous.x,e.clientY-previous.y)<80){
@@ -76,7 +77,14 @@ function installMobileUI(){
  $('stageWrap').insertAdjacentHTML('beforeend','<div id="arenaTouchGuide" class="arena-touch-guide hidden" aria-hidden="true"><i></i></div>');
  $('idleWarning').insertAdjacentHTML('afterend','<div id="firstRefinementHint" class="hidden"><button type="button" id="firstWeaponHint" class="first-weapon-hint"></button><button type="button" id="dismissFirstRefinement" aria-label="Dismiss the first weapon tip">×</button></div>');
  installTrackedPreparation();
- $('hudEssence').onclick=()=>openZoneShop();
+ $('hudEssence').onclick=()=>{
+  dungeonShopView='abilities';
+  if(openZoneShop()){
+   const preview=$('zoneShopView').querySelector('.time-preview');
+   if(preview)preview.open=true;
+   $('gameDrawer').scrollTop=0;
+  }
+ };
  $('dismissFirstRefinement').onclick=()=>{if(handleTrackedReview(true))return;data.firstRefinementDismissed=true;save();refreshFirstRefinement();};
  $('firstWeaponHint').onclick=()=>{
   if(handleTrackedReview())return;
@@ -88,7 +96,7 @@ function installMobileUI(){
  canvas.addEventListener('pointerdown',e=>{
   if(game.scene!=='combat'||e.pointerType==='mouse')return;
   if(!movementDashAllowed())return;
-  e.preventDefault();e.stopImmediatePropagation();if(arenaTouch){if(Math.hypot(game.joystick.x,game.joystick.y)>.18)arenaDashTaps.set(e.pointerId,{x:e.clientX,y:e.clientY,time:performance.now(),moved:false});return;}
+  e.preventDefault();e.stopImmediatePropagation();if(arenaTouch){if(Math.hypot(game.joystick.x,game.joystick.y)>.18)arenaDashTaps.set(e.pointerId,{x:e.clientX,y:e.clientY,time:e.timeStamp,moved:false});return;}
   arenaTouch={pointer:e.pointerId,x:e.clientX,y:e.clientY,noted:false};game.joystick.pointer=e.pointerId;game.joystick.x=game.joystick.y=0;game.mouseMove.active=false;
   try{canvas.setPointerCapture(e.pointerId);}catch(_){}
  },true);

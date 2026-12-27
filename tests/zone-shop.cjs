@@ -39,9 +39,9 @@ function instrumentation(){
 (async()=>{
  const runtime=await createRuntime(),errors=[],passed=[],actual=[];
  const html=fs.readFileSync(path.resolve(__dirname,'../index.html'),'utf8').replace('resize();resetRun();refreshUI();intro();requestAnimationFrame(frame);','('+instrumentation.toString()+')();resize();resetRun();refreshUI();intro();requestAnimationFrame(frame);');
- const p=await runtime.browser.newPage({viewport:{width:1440,height:1000}});p.on('pageerror',e=>errors.push(e.message));await p.route(runtime.baseURL+'/**',r=>r.fulfill({contentType:'text/html; charset=utf-8',body:html}));
+ const p=await runtime.browser.newPage({viewport:{width:1440,height:1000}});p.on('pageerror',e=>errors.push(e.message));runtime.serveHTML(html);
  try{
-  await p.goto(runtime.baseURL);let s=await p.evaluate(()=>__shopTest.hundred());assert.equal(s.data.dungeonShops.deepwell.currency,3);assert.equal(s.data.gold,45);
+  await p.goto(runtime.baseURL,{timeout:120000});let s=await p.evaluate(()=>__shopTest.hundred());assert.equal(s.data.dungeonShops.deepwell.currency,3);assert.equal(s.data.gold,45);
   await p.evaluate(()=>__shopTest.fresh());s=await p.evaluate(()=>__shopTest.kill(.9,{elite:true,bossIndex:0}));assert.equal(s.data.dungeonShops.deepwell.currency,0);s=await p.evaluate(()=>__shopTest.kill(.2,{elite:true,bossIndex:0}));assert.equal(s.data.dungeonShops.deepwell.currency,1);s=await p.evaluate(()=>__shopTest.kill(.9,{elite:true,champion:true,bossIndex:0}));assert.equal(s.data.dungeonShops.deepwell.currency,1);assert.equal(s.data.dungeonMastery.points,0);
   for(const [index,reward]of [1,1,2].entries()){await p.evaluate(()=>__shopTest.fresh());s=await p.evaluate(index=>__shopTest.kill(.9,{boss:true,bossIndex:index,name:'Guardian'}),index);assert.equal(s.data.dungeonShops.deepwell.currency,reward);}
   s=await p.evaluate(()=>__shopTest.zoneFinal());assert.equal(s.data.dungeonShops.deepwell.currency,5);

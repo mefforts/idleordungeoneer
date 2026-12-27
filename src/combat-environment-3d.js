@@ -674,11 +674,27 @@ mapN.xy*=normalScale;`);
  #include <tonemapping_fragment>`);
  };
 }
+// Time belongs to the simulation. All active and distant flames share one
+// uniform. Only materials marked in the native gallery compile this branch.
+const D3_VIGIL_CLOCK={value:-1};
+function d3VigilFlame(shader){
+ shader.uniforms.vigilTime=D3_VIGIL_CLOCK;
+ shader.vertexShader='uniform float vigilTime;\n'+shader.vertexShader.replace('#include <begin_vertex>',`#include <begin_vertex>
+ if(vigilTime>=0.){
+  float lift=smoothstep(1.34,2.01,position.y);
+  float phase=dot(modelMatrix[3].xz,vec2(.019,.013));
+  vec2 sway=sin(vigilTime*vec2(3.2,5.3)+phase-position.y*vec2(5.8,7.4)+position.x*2.);
+  transformed.xz+=lift*vec2(.063*sway.x+.024*sway.y,.039*sway.y);
+  transformed.y+=lift*.037*(sway.x-sway.y);
+ }`);
+}
 function d3SculptureEnvironmentLight(material){
  if(!material?.isMeshStandardMaterial||material.userData.environmentLight)return;
  material.userData.environmentLight=true;material.envMapIntensity=.82;
- material.onBeforeCompile=shader=>d3PaintStageMaterial(shader);
- material.customProgramCacheKey=()=> 'blackglass-painted-stage-v1';material.needsUpdate=true;
+ const flame=material.userData.vigilFire===true;
+ material.onBeforeCompile=shader=>{d3PaintStageMaterial(shader);if(flame)d3VigilFlame(shader);};
+ material.customProgramCacheKey=()=>flame?'blackglass-vigil-fire-v1':'blackglass-painted-stage-v1';
+ material.needsUpdate=true;
 }
 function d3EnvGeo(){
  const d=delve3D;if(d.geo.masonry)return;
@@ -1224,8 +1240,10 @@ void main(){
  d.air=new THREE.Points(q,mat);d.air.frustumCulled=false;d.air.userData={kind:k,stage,cellTag:'',cells:[]};d.scene.add(d.air);
 }
 function d3UpdateAtmosphere(d,w,h){
+ const still=reducedMotion();
+ D3_VIGIL_CLOCK.value=still?-1:(game.runSeconds||0);
  if(!d.air)return;
- const u=d.air.userData,t=reducedMotion()?0:game.frame,x=game.camX,z=game.camY*DELVE_3D_Z,
+ const u=d.air.userData,t=still?0:game.frame,x=game.camX,z=game.camY*DELVE_3D_Z,
   depth=h*DELVE_3D_Z,quality=d.gpuQuality??2,
   tag=[Math.floor(x/D3_AIR_TILE),Math.floor(z/D3_AIR_TILE),Math.ceil(w/2/D3_AIR_TILE),Math.ceil(depth/2/D3_AIR_TILE),quality].join(':');
  if(tag!==u.cellTag){u.cellTag=tag;u.cells=d3AirCells(x,z,w,depth,quality);}

@@ -1,6 +1,16 @@
-# Blackglass Sculpture — integration notes (12.25.0)
+# Blackglass Sculpture — integration notes (12.26.0)
 
 The detailed renderer uses the same game state as the classic renderer. Its asset set is self-contained, originally authored for Idle or Dungeoneer, and sourced from the separate editable Blender art masters. There are no runtime asset servers or external scripts; the pinned Three.js loader and skeleton utilities retain their MIT license.
+
+## The Ember Atlas
+
+The [portrait work](art/armory/vigil_planes.py) shapes the cheeks, nose and lips on the existing rig, with small light catches in the eyes and joint-driven expressions. The game uses the full model for inspection and a separate lighter version for combat.
+
+The [Crypt gallery](art/crypt/) includes a bronze gate and a votive brazier. Each distance tier carries a flame and a pair of moth wings. The local motion follows the simulation clock. Pause and reduced motion leave the flame still.
+
+The [travel screen and workshop](src/chapters.css) share two illustrated strips. The Overgrowth route is a single painting behind five keyboard-accessible buttons. The nine armor icons are renders of the wearable sets. All six weapon illustrations share their silhouettes across crafting, inventory and the Codex.
+
+Run `npm run test:ember-atlas` after building. Set `REVIEW_HD=1` to verify the native inventory portrait with a WebGL browser.
 
 ## The Iron Commission
 
