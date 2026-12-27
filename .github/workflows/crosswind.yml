@@ -1,0 +1,62 @@
+name: Blackglass Crosswind tailoring field review 1
+on:
+  push:
+    branches: [review-crosswind]
+    paths: ['.github/workflows/crosswind.yml']
+permissions:
+  contents: write
+jobs:
+  compare:
+    strategy:
+      fail-fast: false
+      matrix:
+        view: [drape]
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: {node-version: '22'}
+      - uses: actions/setup-python@v5
+        with: {python-version: '3.13'}
+      - run: python -m pip install --disable-pip-version-check bpy==5.1.2 Pillow numpy zstandard==0.25.0
+      - run: npm ci
+      - run: npx playwright install --with-deps chromium
+      - name: Render controlled gameplay on localhost
+        run: |
+          export CHROMIUM_PATH="$(node -p "require('playwright').chromium.executablePath()")"
+          view="${{ matrix.view }}"
+          mkdir -p test-results
+          python art/armory/crosswind/build.py build/crosswind --step 4 --reference
+          git diff --exit-code -- assets/sculpture art/armory/native
+          node tests/crosswind-review.cjs build/crosswind
+      - name: Keep only the expected JPEGs from the synthetic scenes
+        if: always()
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          python - <<'PY'
+          import subprocess,pathlib,shutil
+          view="${{ matrix.view }}"
+          allowed={"drape":["crosswind/before/field-idle.jpg","crosswind/before/field-cut.jpg","crosswind/before/field-run.jpg","crosswind/before/field-guard.jpg","crosswind/before/field-motion.jpg","crosswind/before/hd-front.jpg","crosswind/before/hd-portrait.jpg","crosswind/before/hd-rear.jpg","crosswind/before/hd-mine.jpg","crosswind/before/low-front.jpg","crosswind/after/field-idle.jpg","crosswind/after/field-cut.jpg","crosswind/after/field-run.jpg","crosswind/after/field-guard.jpg","crosswind/after/field-motion.jpg","crosswind/after/hd-front.jpg","crosswind/after/hd-portrait.jpg","crosswind/after/hd-rear.jpg","crosswind/after/hd-mine.jpg","crosswind/after/low-front.jpg","crosswind/after/native-idle.jpg","crosswind/after/native-cut.jpg","crosswind/after/mid-idle.jpg","crosswind/after/mid-cut.jpg"]}
+          dest=pathlib.Path("art/review-mobile/crosswind")/view
+          dest.mkdir(parents=True,exist_ok=True)
+          found=[]
+          for name in allowed[view]:
+              path=pathlib.Path("test-results")/name
+              if not path.is_file():continue
+              assert not path.is_symlink() and path.suffix==".jpg"
+              raw=path.read_bytes()
+              assert raw.startswith(bytes.fromhex("ffd8ff")) and raw.endswith(bytes.fromhex("ffd9")) and 5000<len(raw)<1400000
+              shot=dest/(path.parent.name+"-"+path.name)
+              assert not shot.exists()
+              shot.write_bytes(raw)
+              found.append(str(shot))
+          assert found
+          subprocess.run(["git","add","--",*found],check=True)
+          names=subprocess.check_output(["git","diff","--cached","--name-only"]).decode().splitlines()
+          assert sorted(found)==sorted(names)
+          PY
+          git diff --cached --stat
+          git commit -m "Review crosswind ${{ matrix.view }} at phone scale"
+          git push origin "HEAD:refs/heads/crosswind-views-${{ github.run_number }}-${{ matrix.view }}"
