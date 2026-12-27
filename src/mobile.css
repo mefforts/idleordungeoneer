@@ -77,3 +77,11 @@
 }
 .player-ui #consolidatedSkills .track-button{font-size:11px}
 .player-ui #consolidatedSkills .track-button .ui-glyph{width:21px;height:21px;flex-basis:21px}
+/* Leave room for font fallback and the whole 44px dismiss target. The
+   notice may grow into the space below the currency row on short phones. */
+#stageWrap #firstRefinementHint{width:min(184px,calc(100vw - 112px));align-self:flex-start}
+#stageWrap[data-scene] #firstRefinementHint #firstWeaponHint{max-width:none;font-size:11px;letter-spacing:normal}
+#stageWrap #firstWeaponHint b{white-space:normal;overflow-wrap:anywhere}
+@media(max-width:379px){
+ #stageWrap #noticeColumn:has(#firstRefinementHint:not(.hidden)){max-width:calc(100vw - 112px)}
+}
