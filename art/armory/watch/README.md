@@ -13,4 +13,3 @@ Use Blender with the original 213-bone Oathbound master open. Run `sword_bake.py
 ## Checks
 
 Run `node tests/sword-watch.cjs` in the normal browser harness. The test samples 129 instants on four wardrobe choices at both detail levels, checks that the sword stays in the glove, measures planted feet, verifies the travel transition, then checks the actual pick and hammer contact points and the return to the original armed loadout.
-
