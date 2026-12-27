@@ -1,0 +1,850 @@
+[
+  {
+    "name": "mossling",
+    "zoom": 1.8,
+    "actorTypes": [
+      "mossling",
+      "mossling",
+      "mossling",
+      "mossling"
+    ],
+    "metrics": [
+      {
+        "slot": "front",
+        "near": {
+          "name": "mossling",
+          "pose": "idle",
+          "yaw": 0,
+          "body": 3262.33,
+          "eye": 231.67,
+          "glint": 10.44,
+          "leg": 348.11,
+          "toe": 340.89,
+          "px": [
+            195,
+            283.66666666666663
+          ]
+        },
+        "far": {
+          "name": "mossling",
+          "pose": "idle",
+          "yaw": 0,
+          "body": 3231.78,
+          "eye": 232.89,
+          "glint": 10.44,
+          "leg": 349.44,
+          "toe": 340.67,
+          "px": [
+            195,
+            283.66666666666663
+          ]
+        }
+      },
+      {
+        "slot": "quarter",
+        "near": {
+          "name": "mossling",
+          "pose": "idle",
+          "yaw": 0.88,
+          "body": 2920.44,
+          "eye": 160.56,
+          "glint": 7.56,
+          "leg": 266.33,
+          "toe": 266.33,
+          "px": [
+            89,
+            346.6666666666667
+          ]
+        },
+        "far": {
+          "name": "mossling",
+          "pose": "idle",
+          "yaw": 0.88,
+          "body": 2890.67,
+          "eye": 161,
+          "glint": 7.56,
+          "leg": 265.11,
+          "toe": 265.11,
+          "px": [
+            89,
+            346.6666666666667
+          ]
+        }
+      },
+      {
+        "slot": "side",
+        "near": {
+          "name": "mossling",
+          "pose": "idle",
+          "yaw": -1.57,
+          "body": 2715.22,
+          "eye": 71.89,
+          "glint": 3,
+          "leg": 179.22,
+          "toe": 167,
+          "px": [
+            312.3333333333333,
+            434
+          ]
+        },
+        "far": {
+          "name": "mossling",
+          "pose": "idle",
+          "yaw": -1.57,
+          "body": 2695.89,
+          "eye": 73.67,
+          "glint": 3,
+          "leg": 184,
+          "toe": 172.89,
+          "px": [
+            312.3333333333333,
+            434
+          ]
+        }
+      },
+      {
+        "slot": "rear",
+        "near": {
+          "name": "mossling",
+          "pose": "idle",
+          "yaw": 2.59,
+          "body": 2794.22,
+          "eye": 0.44,
+          "glint": 0.56,
+          "leg": 59,
+          "toe": 58.11,
+          "px": [
+            113.33333333333333,
+            566
+          ]
+        },
+        "far": {
+          "name": "mossling",
+          "pose": "idle",
+          "yaw": 2.59,
+          "body": 2761.33,
+          "eye": 0.44,
+          "glint": 0.56,
+          "leg": 55.89,
+          "toe": 55.78,
+          "px": [
+            113.33333333333333,
+            566
+          ]
+        }
+      }
+    ]
+  },
+  {
+    "name": "moss_beetle",
+    "zoom": 1.54,
+    "actorTypes": [
+      "moss_beetle",
+      "moss_beetle",
+      "moss_beetle",
+      "moss_beetle",
+      "moss_beetle"
+    ],
+    "metrics": [
+      {
+        "slot": "front",
+        "near": {
+          "name": "moss_beetle",
+          "pose": "idle",
+          "yaw": 0,
+          "body": 2661,
+          "eye": 207.22,
+          "glint": 9.44,
+          "leg": 648.78,
+          "toe": 42.22,
+          "px": [
+            195,
+            303.66666666666663
+          ]
+        },
+        "far": {
+          "name": "moss_beetle",
+          "pose": "idle",
+          "yaw": 0,
+          "body": 2635,
+          "eye": 208.89,
+          "glint": 9.44,
+          "leg": 655.78,
+          "toe": 32.11,
+          "px": [
+            195,
+            303.66666666666663
+          ]
+        }
+      },
+      {
+        "slot": "quarter",
+        "near": {
+          "name": "moss_beetle",
+          "pose": "idle",
+          "yaw": 0.88,
+          "body": 2607.78,
+          "eye": 166.67,
+          "glint": 7.78,
+          "leg": 483.89,
+          "toe": 29.67,
+          "px": [
+            104.33333333333333,
+            357.6666666666667
+          ]
+        },
+        "far": {
+          "name": "moss_beetle",
+          "pose": "idle",
+          "yaw": 0.88,
+          "body": 2569.22,
+          "eye": 169.67,
+          "glint": 7.78,
+          "leg": 483.22,
+          "toe": 26.78,
+          "px": [
+            104.33333333333333,
+            357.6666666666667
+          ]
+        }
+      },
+      {
+        "slot": "side",
+        "near": {
+          "name": "moss_beetle",
+          "pose": "idle",
+          "yaw": -1.57,
+          "body": 2536.67,
+          "eye": 103.56,
+          "glint": 5.22,
+          "leg": 439.33,
+          "toe": 27.67,
+          "px": [
+            295.6666666666667,
+            432.3333333333333
+          ]
+        },
+        "far": {
+          "name": "moss_beetle",
+          "pose": "idle",
+          "yaw": -1.57,
+          "body": 2488.22,
+          "eye": 104.56,
+          "glint": 5.22,
+          "leg": 432.44,
+          "toe": 23.67,
+          "px": [
+            295.6666666666667,
+            432.3333333333333
+          ]
+        }
+      },
+      {
+        "slot": "rear",
+        "near": {
+          "name": "moss_beetle",
+          "pose": "idle",
+          "yaw": 2.59,
+          "body": 2441,
+          "eye": 22,
+          "glint": 3.11,
+          "leg": 559.33,
+          "toe": 22.89,
+          "px": [
+            125,
+            545
+          ]
+        },
+        "far": {
+          "name": "moss_beetle",
+          "pose": "idle",
+          "yaw": 2.59,
+          "body": 2380.44,
+          "eye": 23.22,
+          "glint": 3.11,
+          "leg": 553.33,
+          "toe": 15.56,
+          "px": [
+            125,
+            545
+          ]
+        }
+      },
+      {
+        "slot": "otherQuarter",
+        "near": {
+          "name": "moss_beetle",
+          "pose": "idle",
+          "yaw": -0.88,
+          "body": 2630.33,
+          "eye": 166.44,
+          "glint": 7.44,
+          "leg": 500.67,
+          "toe": 30.44,
+          "px": [
+            285.6666666666667,
+            357.6666666666667
+          ]
+        },
+        "far": {
+          "name": "moss_beetle",
+          "pose": "idle",
+          "yaw": -0.88,
+          "body": 2589.44,
+          "eye": 168,
+          "glint": 7.44,
+          "leg": 491.44,
+          "toe": 23.89,
+          "px": [
+            285.6666666666667,
+            357.6666666666667
+          ]
+        }
+      }
+    ]
+  },
+  {
+    "name": "walking_sapling",
+    "zoom": 1.8,
+    "actorTypes": [
+      "walking_sapling",
+      "walking_sapling",
+      "walking_sapling",
+      "walking_sapling"
+    ],
+    "metrics": [
+      {
+        "slot": "front",
+        "near": {
+          "name": "walking_sapling",
+          "pose": "idle",
+          "yaw": 0,
+          "body": 3405.44,
+          "eye": 114.67,
+          "glint": 8.33,
+          "leg": 413.78,
+          "toe": 167.33,
+          "px": [
+            195,
+            283.66666666666663
+          ]
+        },
+        "far": {
+          "name": "walking_sapling",
+          "pose": "idle",
+          "yaw": 0,
+          "body": 3285.78,
+          "eye": 114.89,
+          "glint": 8.33,
+          "leg": 404.33,
+          "toe": 161.78,
+          "px": [
+            195,
+            283.66666666666663
+          ]
+        }
+      },
+      {
+        "slot": "quarter",
+        "near": {
+          "name": "walking_sapling",
+          "pose": "idle",
+          "yaw": 0.88,
+          "body": 2649.56,
+          "eye": 83,
+          "glint": 6.44,
+          "leg": 316.78,
+          "toe": 147.67,
+          "px": [
+            89,
+            346.6666666666667
+          ]
+        },
+        "far": {
+          "name": "walking_sapling",
+          "pose": "idle",
+          "yaw": 0.88,
+          "body": 2567.56,
+          "eye": 83.22,
+          "glint": 6.44,
+          "leg": 309.67,
+          "toe": 143,
+          "px": [
+            89,
+            346.6666666666667
+          ]
+        }
+      },
+      {
+        "slot": "side",
+        "near": {
+          "name": "walking_sapling",
+          "pose": "idle",
+          "yaw": -1.57,
+          "body": 1836.56,
+          "eye": 41.11,
+          "glint": 4,
+          "leg": 227.56,
+          "toe": 88.11,
+          "px": [
+            312.3333333333333,
+            434
+          ]
+        },
+        "far": {
+          "name": "walking_sapling",
+          "pose": "idle",
+          "yaw": -1.57,
+          "body": 1768.44,
+          "eye": 41.33,
+          "glint": 4,
+          "leg": 220.67,
+          "toe": 82.89,
+          "px": [
+            312.3333333333333,
+            434
+          ]
+        }
+      },
+      {
+        "slot": "rear",
+        "near": {
+          "name": "walking_sapling",
+          "pose": "idle",
+          "yaw": 2.59,
+          "body": 2585.89,
+          "eye": 0.22,
+          "glint": 0,
+          "leg": 309.44,
+          "toe": 100.78,
+          "px": [
+            113.33333333333333,
+            566
+          ]
+        },
+        "far": {
+          "name": "walking_sapling",
+          "pose": "idle",
+          "yaw": 2.59,
+          "body": 2491.44,
+          "eye": 0.22,
+          "glint": 0.22,
+          "leg": 302.89,
+          "toe": 99.67,
+          "px": [
+            113.33333333333333,
+            566
+          ]
+        }
+      }
+    ]
+  },
+  {
+    "name": "capling",
+    "zoom": 1.8,
+    "actorTypes": [
+      "capling",
+      "capling",
+      "capling",
+      "capling"
+    ],
+    "metrics": [
+      {
+        "slot": "front",
+        "near": {
+          "name": "capling",
+          "pose": "idle",
+          "yaw": 0,
+          "body": 2670.89,
+          "eye": 47.33,
+          "glint": 1.22,
+          "leg": 110.78,
+          "toe": 110.78,
+          "px": [
+            195,
+            283.66666666666663
+          ]
+        },
+        "far": {
+          "name": "capling",
+          "pose": "idle",
+          "yaw": 0,
+          "body": 2662.67,
+          "eye": 49.22,
+          "glint": 1.22,
+          "leg": 107.78,
+          "toe": 107.78,
+          "px": [
+            195,
+            283.66666666666663
+          ]
+        }
+      },
+      {
+        "slot": "quarter",
+        "near": {
+          "name": "capling",
+          "pose": "idle",
+          "yaw": 0.88,
+          "body": 2547.44,
+          "eye": 24.89,
+          "glint": 0.33,
+          "leg": 102.89,
+          "toe": 101.33,
+          "px": [
+            89,
+            346.6666666666667
+          ]
+        },
+        "far": {
+          "name": "capling",
+          "pose": "idle",
+          "yaw": 0.88,
+          "body": 2534,
+          "eye": 26.11,
+          "glint": 0.33,
+          "leg": 100.56,
+          "toe": 100.33,
+          "px": [
+            89,
+            346.6666666666667
+          ]
+        }
+      },
+      {
+        "slot": "side",
+        "near": {
+          "name": "capling",
+          "pose": "idle",
+          "yaw": -1.57,
+          "body": 2237,
+          "eye": 2,
+          "glint": 0,
+          "leg": 59.11,
+          "toe": 53.33,
+          "px": [
+            312.3333333333333,
+            434
+          ]
+        },
+        "far": {
+          "name": "capling",
+          "pose": "idle",
+          "yaw": -1.57,
+          "body": 2230.67,
+          "eye": 2.22,
+          "glint": 0,
+          "leg": 58.67,
+          "toe": 55.22,
+          "px": [
+            312.3333333333333,
+            434
+          ]
+        }
+      },
+      {
+        "slot": "rear",
+        "near": {
+          "name": "capling",
+          "pose": "idle",
+          "yaw": 2.59,
+          "body": 2503.33,
+          "eye": 0,
+          "glint": 0,
+          "leg": 26.67,
+          "toe": 24.44,
+          "px": [
+            113.33333333333333,
+            566
+          ]
+        },
+        "far": {
+          "name": "capling",
+          "pose": "idle",
+          "yaw": 2.59,
+          "body": 2498.11,
+          "eye": 0,
+          "glint": 0,
+          "leg": 25,
+          "toe": 23.11,
+          "px": [
+            113.33333333333333,
+            566
+          ]
+        }
+      }
+    ]
+  },
+  {
+    "name": "bramble_hound",
+    "zoom": 1.8,
+    "actorTypes": [
+      "bramble_hound",
+      "bramble_hound",
+      "bramble_hound",
+      "bramble_hound"
+    ],
+    "metrics": [
+      {
+        "slot": "front",
+        "near": {
+          "name": "bramble_hound",
+          "pose": "idle",
+          "yaw": 0,
+          "body": 1769.89,
+          "eye": 9,
+          "glint": 0.56,
+          "leg": 304.22,
+          "toe": 62.89,
+          "px": [
+            195,
+            283.66666666666663
+          ]
+        },
+        "far": {
+          "name": "bramble_hound",
+          "pose": "idle",
+          "yaw": 0,
+          "body": 1744.44,
+          "eye": 9.89,
+          "glint": 0.56,
+          "leg": 306.11,
+          "toe": 61.33,
+          "px": [
+            195,
+            283.66666666666663
+          ]
+        }
+      },
+      {
+        "slot": "quarter",
+        "near": {
+          "name": "bramble_hound",
+          "pose": "idle",
+          "yaw": 0.88,
+          "body": 2570.56,
+          "eye": 7,
+          "glint": 0.11,
+          "leg": 414.33,
+          "toe": 124.78,
+          "px": [
+            89,
+            346.6666666666667
+          ]
+        },
+        "far": {
+          "name": "bramble_hound",
+          "pose": "idle",
+          "yaw": 0.88,
+          "body": 2536.67,
+          "eye": 8,
+          "glint": 0.11,
+          "leg": 410.11,
+          "toe": 118.56,
+          "px": [
+            89,
+            346.6666666666667
+          ]
+        }
+      },
+      {
+        "slot": "side",
+        "near": {
+          "name": "bramble_hound",
+          "pose": "idle",
+          "yaw": -1.57,
+          "body": 2728.56,
+          "eye": 3.89,
+          "glint": 0.22,
+          "leg": 339.33,
+          "toe": 90.78,
+          "px": [
+            312.3333333333333,
+            434
+          ]
+        },
+        "far": {
+          "name": "bramble_hound",
+          "pose": "idle",
+          "yaw": -1.57,
+          "body": 2683.22,
+          "eye": 4.33,
+          "glint": 0.22,
+          "leg": 336.56,
+          "toe": 85.89,
+          "px": [
+            312.3333333333333,
+            434
+          ]
+        }
+      },
+      {
+        "slot": "rear",
+        "near": {
+          "name": "bramble_hound",
+          "pose": "idle",
+          "yaw": 2.59,
+          "body": 2186.78,
+          "eye": 0.11,
+          "glint": 0,
+          "leg": 269.22,
+          "toe": 37.11,
+          "px": [
+            113.33333333333333,
+            566
+          ]
+        },
+        "far": {
+          "name": "bramble_hound",
+          "pose": "idle",
+          "yaw": 2.59,
+          "body": 2146.78,
+          "eye": 0.11,
+          "glint": 0,
+          "leg": 265,
+          "toe": 33.67,
+          "px": [
+            113.33333333333333,
+            566
+          ]
+        }
+      }
+    ]
+  },
+  {
+    "name": "root_crawler",
+    "zoom": 1.8,
+    "actorTypes": [
+      "root_crawler",
+      "root_crawler",
+      "root_crawler",
+      "root_crawler"
+    ],
+    "metrics": [
+      {
+        "slot": "front",
+        "near": {
+          "name": "root_crawler",
+          "pose": "idle",
+          "yaw": 0,
+          "body": 2246,
+          "eye": 24.56,
+          "glint": 0.44,
+          "leg": 900.22,
+          "toe": 95.78,
+          "px": [
+            195,
+            283.66666666666663
+          ]
+        },
+        "far": {
+          "name": "root_crawler",
+          "pose": "idle",
+          "yaw": 0,
+          "body": 2213.89,
+          "eye": 24.56,
+          "glint": 0.44,
+          "leg": 882,
+          "toe": 81.78,
+          "px": [
+            195,
+            283.66666666666663
+          ]
+        }
+      },
+      {
+        "slot": "quarter",
+        "near": {
+          "name": "root_crawler",
+          "pose": "idle",
+          "yaw": 0.88,
+          "body": 2205.22,
+          "eye": 20.67,
+          "glint": 0.33,
+          "leg": 684.89,
+          "toe": 62,
+          "px": [
+            89,
+            346.6666666666667
+          ]
+        },
+        "far": {
+          "name": "root_crawler",
+          "pose": "idle",
+          "yaw": 0.88,
+          "body": 2192,
+          "eye": 20.56,
+          "glint": 0.33,
+          "leg": 684.44,
+          "toe": 62.11,
+          "px": [
+            89,
+            346.6666666666667
+          ]
+        }
+      },
+      {
+        "slot": "side",
+        "near": {
+          "name": "root_crawler",
+          "pose": "idle",
+          "yaw": -1.57,
+          "body": 2240.67,
+          "eye": 11.22,
+          "glint": 0.11,
+          "leg": 487,
+          "toe": 41,
+          "px": [
+            312.3333333333333,
+            434
+          ]
+        },
+        "far": {
+          "name": "root_crawler",
+          "pose": "idle",
+          "yaw": -1.57,
+          "body": 2226.44,
+          "eye": 11.33,
+          "glint": 0.11,
+          "leg": 491.67,
+          "toe": 37.44,
+          "px": [
+            312.3333333333333,
+            434
+          ]
+        }
+      },
+      {
+        "slot": "rear",
+        "near": {
+          "name": "root_crawler",
+          "pose": "idle",
+          "yaw": 2.59,
+          "body": 2084.78,
+          "eye": 1.11,
+          "glint": 0,
+          "leg": 614.22,
+          "toe": 20.11,
+          "px": [
+            113.33333333333333,
+            566
+          ]
+        },
+        "far": {
+          "name": "root_crawler",
+          "pose": "idle",
+          "yaw": 2.59,
+          "body": 2067.56,
+          "eye": 1.67,
+          "glint": 0,
+          "leg": 610.22,
+          "toe": 17.22,
+          "px": [
+            113.33333333333333,
+            566
+          ]
+        }
+      }
+    ]
+  }
+]
