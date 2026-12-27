@@ -1,0 +1,75 @@
+name: Blackglass Cortège field review 1
+on:
+  push:
+    branches: [review-cortege]
+    paths: ['.github/workflows/cortege.yml']
+permissions:
+  contents: write
+jobs:
+  compare:
+    strategy:
+      fail-fast: false
+      matrix:
+        view: [chapel]
+    runs-on: ubuntu-latest
+    timeout-minutes: 26
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: {node-version: '22'}
+      - uses: actions/setup-python@v5
+        with: {python-version: '3.13'}
+      - run: python -m pip install --disable-pip-version-check bpy==5.1.2 Pillow numpy zstandard==0.25.0
+      - run: npm ci
+      - run: npx playwright install --with-deps chromium
+      - name: Render controlled gameplay on localhost
+        run: |
+          export CHROMIUM_PATH="$(node -p "require('playwright').chromium.executablePath()")"
+          view="${{ matrix.view }}"
+          mkdir -p test-results
+          python art/crypt/cortege.py sculpt build/cortege/raw.blend
+          python scripts/portable-gallery.py build/cortege/raw.blend build/cortege/Blackglass-Architecture.blend
+          python art/crypt/cortege.py export build/cortege/Blackglass-Architecture.blend build/cortege/pair.glb
+          cp assets/sculpture/landmarks.glb.gz build/cortege/prior.glb.gz
+          python scripts/merge-static-sculpture.py landmarks build/cortege/pair.glb fallen_effigy votive_candles
+          python scripts/pack-sculpture-streams.py landmarks
+          python scripts/retain-shared-images.py landmarks
+          git diff --exit-code -- assets/sculpture/shared-images.bin
+          git diff --stat -- assets/sculpture
+          node tests/requiem.cjs
+          npm run build
+          node tests/shared-sculpture-images.cjs
+          unit=0
+          node tests/cortege.cjs || unit=$?
+          node tests/cortege-mobile.cjs build/cortege/prior.glb.gz --all --detail
+          test "$unit" = 0
+      - name: Keep only the expected JPEGs from the synthetic scenes
+        if: always()
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          python - <<'PY'
+          import subprocess,pathlib,shutil
+          view="${{ matrix.view }}"
+          allowed={"chapel":["cortege/320-2-candles-before.jpg","cortege/320-2-candles-after.jpg","cortege/320-2-keeper-before.jpg","cortege/320-2-keeper-after.jpg","cortege/320-3-effigy-before.jpg","cortege/320-3-effigy-after.jpg","cortege/320-3-knight-before.jpg","cortege/320-3-knight-after.jpg","cortege/390-2-candles-before.jpg","cortege/390-2-candles-after.jpg","cortege/390-2-keeper-before.jpg","cortege/390-2-keeper-after.jpg","cortege/390-2-wide-before.jpg","cortege/390-2-wide-after.jpg","cortege/390-2-crowd-before.jpg","cortege/390-2-crowd-after.jpg","cortege/390-3-effigy-before.jpg","cortege/390-3-effigy-after.jpg","cortege/390-3-knight-before.jpg","cortege/390-3-knight-after.jpg","cortege/390-3-wide-before.jpg","cortege/390-3-wide-after.jpg","cortege/390-3-crowd-before.jpg","cortege/390-3-crowd-after.jpg","cortege/430-2-candles-before.jpg","cortege/430-2-candles-after.jpg","cortege/430-2-keeper-before.jpg","cortege/430-2-keeper-after.jpg","cortege/430-3-effigy-before.jpg","cortege/430-3-effigy-after.jpg","cortege/430-3-knight-before.jpg","cortege/430-3-knight-after.jpg","cortege/detail-candles-before.jpg","cortege/detail-candles-after.jpg","cortege/detail-effigy-before.jpg","cortege/detail-effigy-after.jpg"]}
+          dest=pathlib.Path("art/review-mobile/cortege")/view
+          dest.mkdir(parents=True,exist_ok=True)
+          found=[]
+          for name in allowed[view]:
+              path=pathlib.Path("test-results")/name
+              if not path.is_file():continue
+              assert not path.is_symlink() and path.suffix==".jpg"
+              raw=path.read_bytes()
+              assert raw.startswith(bytes.fromhex("ffd8ff")) and raw.endswith(bytes.fromhex("ffd9")) and 5000<len(raw)<1400000
+              shot=dest/path.name
+              assert not shot.exists()
+              shot.write_bytes(raw)
+              found.append(str(shot))
+          assert found
+          subprocess.run(["git","add","--",*found],check=True)
+          names=subprocess.check_output(["git","diff","--cached","--name-only"]).decode().splitlines()
+          assert sorted(found)==sorted(names)
+          PY
+          git diff --cached --stat
+          git commit -m "Review cortege ${{ matrix.view }} at phone scale"
+          git push origin "HEAD:refs/heads/cortege-views-${{ github.run_number }}-${{ matrix.view }}"
