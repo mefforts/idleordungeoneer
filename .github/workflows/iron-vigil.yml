@@ -1,0 +1,82 @@
+name: Native Iron Vigil labor catalog and profile review
+on:
+  push:
+    branches: [studio-thrall-armory-labor]
+    paths: ['.github/workflows/iron-vigil.yml']
+permissions:
+  contents: write
+jobs:
+  studio:
+    runs-on: ubuntu-latest
+    timeout-minutes: 22
+    outputs:
+      sha: ${{ steps.stage.outputs.sha }}
+    steps:
+      - uses: actions/checkout@v4
+        with: {fetch-depth: 1}
+      - uses: actions/setup-python@v5
+        with: {python-version: '3.13'}
+      - run: python -m pip install bpy==5.1.2 numpy
+      - name: Bake work-only motions and render dressed cast
+        run: |
+          cat >/tmp/labor.py <<'PY'
+          from pathlib import Path
+          import bpy,sys,runpy
+          bpy.ops.wm.open_mainfile(filepath=str(Path('art/armory/native/Oathbound-Armory.blend').resolve()))
+          runpy.run_path('art/armory/labor/'+sys.argv[1]+'.py',run_name='__main__')
+          PY
+          python /tmp/labor.py labor_bake -- /tmp/iron-vigil
+          python /tmp/labor.py labor_review -- /tmp/iron-vigil
+          git diff --exit-code -- art/armory/native assets/sculpture
+          python - <<'PY'
+          import bpy,json,hashlib
+          from pathlib import Path
+          out=Path('/tmp/iron-vigil')
+          assert len(list((out/'native').glob('*.jpg')))==7
+          with bpy.data.libraries.load(str(out/'Iron-Vigil.blend')) as (a,b):
+              assert len(a.objects)==3 and len(a.actions)==2
+          report=json.loads((out/'audit.json').read_text())
+          original=Path('art/armory/native/Oathbound-Armory.blend')
+          assert report['sourceSha256']==hashlib.sha256(original.read_bytes()).hexdigest()
+          assert report['sourceActions']==21 and report['bones']==213
+          committed=Path('src/labor-catalog.js')
+          assert committed.stat().st_size<225*1024
+          js=lambda p:json.loads(p.read_text().split('const D3_LABOR_CATALOG=')[1].strip().rstrip(';'))
+          a,b=js(committed),js(out/'labor-catalog.js')
+          for k in ('mine','forge'):
+              for field in ('vertices','wood','tip','points','pigment','triangles','bones'):
+                  assert a[k][field]==b[k][field],(k,field)
+              assert report[k]['triangles']<=2500 and report[k]['authoredFrames']==65
+          PY
+          mkdir -p art/armory/labor/review
+          cp /tmp/iron-vigil/{Iron-Vigil.blend,audit.json} art/armory/labor/
+          cp /tmp/iron-vigil/native/*.jpg art/armory/labor/review/
+      - id: stage
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add art/armory/labor
+          git diff --cached --check
+          git commit -m 'Preserve the two-action Iron Vigil native add-on and dressed profile review'
+          sha=$(git rev-parse HEAD)
+          git push origin "$sha:refs/heads/studio-thrall-labor-review-${{ github.run_number }}"
+          echo "sha=$sha" >> "$GITHUB_OUTPUT"
+  mobile:
+    needs: studio
+    runs-on: ubuntu-latest
+    timeout-minutes: 16
+    steps:
+      - uses: actions/checkout@v4
+        with: {ref: "${{ needs.studio.outputs.sha }}", fetch-depth: 1}
+      - uses: actions/setup-node@v4
+        with: {node-version: 22}
+      - run: npm ci
+      - run: npx playwright install --with-deps chromium
+      - run: |
+          export CHROMIUM_PATH="$(node -p "require('playwright').chromium.executablePath()")"
+          NODE_OPTIONS=--max-old-space-size=4096 node tests/labor-sculpture.cjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: iron-vigil-portrait
+          path: test-results/labor-*
