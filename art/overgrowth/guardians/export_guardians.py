@@ -44,6 +44,21 @@ def reduce(ob,target):
     focus(ob);dec=ob.modifiers.new('Game surface reduction','DECIMATE');dec.ratio=target/tris(ob);dec.use_collapse_triangulate=True
     bpy.ops.object.modifier_move_up(modifier=dec.name);bpy.ops.object.modifier_apply(modifier=dec.name)
     ob.data.validate(verbose=False);ob.data.update()
+def settle_warden(near,far):
+    # Skin reduction can clip a paw pad, nose or extreme leaf by a fraction
+    # of a millimetre. Feather the outermost contour back onto the old merged
+    # rest bounds which set the body and contact shadow scale in the renderer.
+    verts=list(near.data.vertices)+list(far.data.vertices)
+    rest=[(-.724853515625,.71551513671875),(-1.61407470703125,1.7830810546875),
+          (-.0069580078125,2.16064453125)]
+    for axis,(bottom,top) in enumerate(rest):
+        lo=min(v.co[axis] for v in verts);hi=max(v.co[axis] for v in verts)
+        assert max(abs(lo-bottom),abs(hi-top))<.007,(axis,lo,hi)
+        for v in verts:
+            x=v.co[axis]
+            v.co[axis]=x+(bottom-lo)*smooth((lo+.026-x)/.026)+(top-hi)*smooth((x-hi+.026)/.026)
+    near.data.update();far.data.update()
+
 def canopy(ob,step=1):
     old=ob.data;verts=[];faces=[];colors=[];uv=[]
     pigment=old.color_attributes['Pigment'];uvs=old.uv_layers.active
@@ -93,6 +108,7 @@ for rig,parts in rigs:
             assert tris(ob)<=target+100,(name,tris(ob),target)
             ob['sculpture_lod']='near'
             low=ob.copy();low.data=ob.data.copy();ob.users_collection[0].objects.link(low);low.name=name+' distance core';low['sculpture_lod']='far';reduce(low,int(target*.43))
+            if rig.get('briar_mane'):settle_warden(ob,low)
             if rig.get('spring_watch'):
                 # The runtime uses the merged bounds of both tiers to measure
                 # each guardian's height. Re-seat the toe after simplification.

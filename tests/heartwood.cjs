@@ -1,4 +1,4 @@
-// Load both tiers through the shipping decoder. Protect both guardians’ bone
+// Load both tiers through the shipping decoder. Protect all three guardians’ bone
 // attachments, root-space proportions and in-game eye sightlines.
 const fs=require('node:fs'),path=require('node:path'),assert=require('node:assert/strict');
 const vm=require('node:vm'),zlib=require('node:zlib'),crypto=require('node:crypto');
@@ -57,7 +57,7 @@ function clear(ray,part,azimuth){
   return true;
 }
 
-function checkGuardian({species,centerX,bounds,high,low,slots,extraCanopy}){
+function checkGuardian({species,centerX,bounds,high,low,slots,extraCanopy,hasJaw=false}){
   const meshes=doc.nodes.filter(n=>n.mesh!=null&&n.name.startsWith(species+' '));
   assert.equal(meshes.length,extraCanopy?5:3);
   const near=[],far=[],face=[],sprays=[],min=[Infinity,Infinity,Infinity],max=min.map(x=>-x);
@@ -86,7 +86,7 @@ function checkGuardian({species,centerX,bounds,high,low,slots,extraCanopy}){
           max[i]=Math.max(max[i],vertices[j*3+i]);
         }
       }
-      if(!extraCanopy&&!lod){
+      if(!extraCanopy&&!lod&&!hasJaw){
         // The smaller antler sprays are in the shared layer on both tiers.
         const crown=joints.indexOf(species+'_crown');
         const tips=[];
@@ -95,7 +95,24 @@ function checkGuardian({species,centerX,bounds,high,low,slots,extraCanopy}){
         }
         if(tips.length)sprays.push({vertices,indices:tips});
       }
-      (lod==='near'?near:lod==='far'?far:face).push({vertices,indices,foliage,material:doc.materials[p.material].name});
+      const material=doc.materials[p.material].name;
+      if(hasJaw&&material.endsWith('eye catchlight')){
+        const skull=joints.indexOf(species+'_head');
+        assert(ids.every((bone,i)=>!weights[i]||bone===skull),'loose Warden catchlight');
+      }
+      if(hasJaw&&lod&&material.endsWith('moss and leaves')){
+        for(const name of ['head','neck','body']){
+          const joint=joints.indexOf(species+'_'+name);
+          assert(ids.some((bone,i)=>bone===joint&&weights[i]>.95),'lost mantle layer on '+name);
+        }
+      }
+      if(hasJaw&&lod&&material.includes('ivory')){
+        const jaw=joints.indexOf(species+'_jaw'),head=joints.indexOf(species+'_head');
+        assert(jaw>=0&&head>=0,'missing jaw control');
+        assert(ids.some((bone,i)=>bone===jaw&&weights[i]>.95),'lower root tusks lost jaw binding');
+        assert(ids.some((bone,i)=>bone===head&&weights[i]>.95),'upper canines lost skull binding');
+      }
+      (lod==='near'?near:lod==='far'?far:face).push({vertices,indices,foliage,material});
     }
   }
   // The bounding box controls foot registration, contact shadow and body
@@ -107,7 +124,8 @@ function checkGuardian({species,centerX,bounds,high,low,slots,extraCanopy}){
     const triangles=[...tier,...face].reduce((a,p)=>a+p.indices.length/3,0);
     assert(triangles<=budget);
     assert.equal(tier.length,slots);
-    const leaves=extraCanopy?tier.filter(p=>p.foliage):sprays;
+    if(hasJaw)assert.equal(tier.filter(p=>p.material.includes('ivory')).length,1);
+    const leaves=hasJaw?tier.filter(p=>p.material.endsWith('moss and leaves')):extraCanopy?tier.filter(p=>p.foliage):sprays;
     assert.equal(leaves.length,1);
     for(const side of [-1,1]){
       const center=[0,0,0];let n=0;
@@ -128,5 +146,9 @@ checkGuardian({
 checkGuardian({
   species:'root_sentinel',centerX:3.75,high:27670,low:15736,slots:5,extraCanopy:false,
   bounds:[2.789246,.025635,-.368652,4.554443,2.945862,.357178]
+});
+checkGuardian({
+  species:'bramble_warden',centerX:-3.75,high:30431,low:15683,slots:6,extraCanopy:false,hasJaw:true,
+  bounds:[-4.474854,-.006958,-1.783081,-3.034485,2.160645,1.614075]
 });
 console.log('Heartwood guardian bounds, mobile sightlines, weights, budgets and all 15 animation bindings passed.');

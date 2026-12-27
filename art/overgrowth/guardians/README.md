@@ -59,3 +59,22 @@ node tests/heartwood.cjs
 `spring_watch.py` records the one-time carving of the Sentinel using the
 gallery immediately after the Elder pass. As with `heartwood.py`, pass
 a separate output filename after the Blender argument separator.
+
+## The Bramble Warden
+
+The middle guardian keeps the low stance, old forked thorns and tail,
+with a swept mask and layered bramble scales on three separate controls.
+The small plates along its cheeks follow the skull. The ruff follows the
+neck, and the lower mantle and brass yoke sit on the body. The two rows
+of teeth must stay split between the original head and jaw bones.
+
+For the Warden, apply the following commands to the native gallery export.
+
+```sh
+python art/overgrowth/guardians/pack_heartwood.py /tmp/guardians.glb bramble_warden
+node tests/heartwood.cjs
+```
+
+`briar_mane.py` records the one-time carving pass on the gallery following
+the Spring Watch changes. The packed Blender gallery is the master to edit
+for later changes.
