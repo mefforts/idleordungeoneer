@@ -37,6 +37,32 @@ function fixture(){
    const p=game.player;game.healthDrops=[{x:p.x+60,y:p.y}];p.hp=20;choices.recover=autoBattleGoal().label;
    game.healthDrops=[];p.hp=101.84;return choices;
   },
+  // The second incident had a distant Echo as well as the caster. Use
+  // the measured bearings and separate movement from weapon selection.
+  pair(weapon){
+   this.setup();
+   data.floor=1;data.cleared=0;
+   if(!data.unlockedWeapons.includes(weapon))data.unlockedWeapons.push(weapon);
+   data.weaponType=weapon;projectCombatStyle();
+   game.phaseKills=32;game.boss=null;game.autoBattleDriving=true;
+   const p=game.player;
+   Object.assign(p,{x:4608.58,y:3119.44,hp:13,aimTarget:null});
+   Object.assign(owner,{x:-825.51,y:-12.99,rad:16.19,hp:210.65,maxHp:319.29});
+   const escort=game.enemies[1];
+   Object.assign(escort,{x:4039.72,y:2537.57});
+   const echo=spawnBaseEnemy();
+   Object.assign(echo,{elite:true,x:165.78,y:1830.43,rad:23,hp:98.71,maxHp:302.34});
+   const focus=()=>autoBattleGoal().target===owner;
+   const outcomes={channel:focus()};
+   game.phaseSpawned--;outcomes.spawning=focus();game.phaseSpawned++;
+   owner.eliteTask.phase='travel';outcomes.travel=focus();owner.eliteTask.phase='channel';
+   escort.summonedBy=echo;outcomes.unrelated=focus();escort.summonedBy=owner;
+   escort.x=p.x+40;escort.y=p.y;
+   outcomes.kite=focus()&&rankAttackTargets(p,attackReach())[0]?.e===escort;
+   echo.x=p.x+80;echo.y=p.y;outcomes.inReach=focus();
+   game.healthDrops=[{x:p.x+60,y:p.y}];outcomes.recovery=autoBattleGoal().label;
+   return outcomes;
+  },
   move(){update(.04);return [game.autoBattleDriving,game.player.vx];},
   play(seconds){
    game.autoManualUntil=0;let interrupted=0,hits=0,extra=0,invalid=0,elapsed=0;
@@ -75,6 +101,11 @@ function fixture(){
   assert.ok(result.interrupted>0&&result.interrupted<100);assert.ok(result.hits>0&&result.extra>0);
   assert.equal(result.invalid,0);assert.equal(result.alive,false);assert.equal(result.kills,34);assert.equal(result.wave,5);
   assert.equal(result.xp,4);assert.equal(result.credits,1);assert.equal(result.rate,.55);assert.equal(result.reach,62);
+  for(const weapon of ['bow','staff']){
+   const choices=await p.evaluate(id=>__conduit.pair(id),weapon);
+   assert.deepEqual(choices,{channel:true,spawning:false,travel:false,unrelated:false,kite:true,inReach:false,recovery:'Recover'});
+   console.log(weapon,JSON.stringify(choices));
+  }
   assert.deepEqual(errors,[]);
  }finally{await rt.close();}
 })().catch(e=>{console.error(e);process.exitCode=1;});

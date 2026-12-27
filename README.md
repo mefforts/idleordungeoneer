@@ -2,7 +2,7 @@
 
 **[Play in your browser](https://mefforts.github.io/idleordungeoneer/)** · **[Download the latest ZIP](https://github.com/mefforts/idleordungeoneer/raw/refs/heads/main/downloads/Idle_or_Dungeoneer_Latest.zip)**
 
-**Current build · 12.33.0 Blackglass — The Living Bestiary.** A standalone fantasy RPG about delving, gathering and crafting. Extract the ZIP and open `index.html` in a modern browser. The game, artwork and environments are embedded. You can play the downloaded game offline.
+**Current build · 12.33.1 Blackglass — The Living Bestiary.** A standalone fantasy RPG about delving, gathering and crafting. Extract the ZIP and open `index.html` in a modern browser. The game, artwork and environments are embedded. You can play the downloaded game offline.
 
 ## Your first descent
 
@@ -12,6 +12,8 @@
 - Open the first weapon tip to compare damage. The first sword refinement takes **8 Iron bars and 18 Gold**. You can work by hand straight away. Clear the first floor to unlock your first idle slot.
 
 ## The Living Bestiary
+
+**12.33.1** fixes a late-wave Auto stall. When a Living Conduit keeps replacing its escorts and the remaining wave enemies are out of reach, your hero closes on the summoner. Attacks can still hit nearby escorts on the way there.
 
 Open the **Codex** and choose a creature you have encountered. In detailed 3D, **Inspect model** brings the creature into its own region’s gallery. Drag to turn it, choose an action and tap Play. Move the slider to pause at a particular moment. Escape takes you back to the entry.
 
