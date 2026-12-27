@@ -1,0 +1,387 @@
+{
+  "q": {
+    "id": "capling",
+    "clips": [
+      "attack",
+      "idle",
+      "travel"
+    ],
+    "bones": 12,
+    "near": 7899,
+    "far": 3303,
+    "face": 5016,
+    "calls": 123,
+    "webgl": true,
+    "painted": 0,
+    "skin": "combat",
+    "collision": [
+      -49,
+      -101,
+      14
+    ]
+  },
+  "poses": [
+    {
+      "color": 179583315,
+      "opaque": 55416,
+      "fraction": 0.19107911287653095,
+      "name": "idle",
+      "t": 0.21,
+      "angle": -0.4,
+      "species": "capling"
+    },
+    {
+      "color": 2467863922,
+      "opaque": 158965,
+      "fraction": 0.5481249310382875,
+      "name": "idle",
+      "t": 0.38,
+      "angle": 0.06,
+      "species": "capling"
+    },
+    {
+      "color": 2543558334,
+      "opaque": 59609,
+      "fraction": 0.2055369358931921,
+      "name": "attack",
+      "t": 0.54,
+      "angle": -0.48,
+      "species": "capling"
+    },
+    {
+      "color": 4151086234,
+      "opaque": 48150,
+      "fraction": 0.1660253227408143,
+      "name": "travel",
+      "t": 0.25,
+      "angle": 0.73,
+      "species": "capling"
+    }
+  ],
+  "motion": [
+    {
+      "color": 804460972,
+      "opaque": 51477,
+      "fraction": 0.1774971036080768,
+      "name": "idle",
+      "t": 0,
+      "angle": -0.45,
+      "species": "capling"
+    },
+    {
+      "color": 507955299,
+      "opaque": 54408,
+      "fraction": 0.18760344256868586,
+      "name": "idle",
+      "t": 0.08333333333333333,
+      "angle": -0.3812283598882362,
+      "species": "capling"
+    },
+    {
+      "color": 1313245780,
+      "opaque": 58354,
+      "fraction": 0.20120958843650005,
+      "name": "idle",
+      "t": 0.16666666666666666,
+      "angle": -0.3145048319018835,
+      "species": "capling"
+    },
+    {
+      "color": 1368895579,
+      "opaque": 62151,
+      "fraction": 0.2143019695465078,
+      "name": "idle",
+      "t": 0.25,
+      "angle": -0.25181653262703696,
+      "species": "capling"
+    },
+    {
+      "color": 1040578942,
+      "opaque": 65379,
+      "fraction": 0.22543238993710693,
+      "name": "idle",
+      "t": 0.3333333333333333,
+      "angle": -0.19503040410052414,
+      "species": "capling"
+    },
+    {
+      "color": 907468656,
+      "opaque": 68552,
+      "fraction": 0.23637316561844865,
+      "name": "idle",
+      "t": 0.4166666666666667,
+      "angle": -0.14583761375998755,
+      "species": "capling"
+    },
+    {
+      "color": 143624430,
+      "opaque": 71380,
+      "fraction": 0.2461243517599029,
+      "name": "idle",
+      "t": 0.5,
+      "angle": -0.10570318919842253,
+      "species": "capling"
+    },
+    {
+      "color": 420938714,
+      "opaque": 73752,
+      "fraction": 0.254303210857332,
+      "name": "idle",
+      "t": 0.5833333333333334,
+      "angle": -0.0758223876680531,
+      "species": "capling"
+    },
+    {
+      "color": 2020817153,
+      "opaque": 75313,
+      "fraction": 0.2596856725146199,
+      "name": "idle",
+      "t": 0.6666666666666666,
+      "angle": -0.057085099708524545,
+      "species": "capling"
+    },
+    {
+      "color": 2345009328,
+      "opaque": 75876,
+      "fraction": 0.2616269447202913,
+      "name": "idle",
+      "t": 0.75,
+      "angle": -0.050049347007335765,
+      "species": "capling"
+    },
+    {
+      "color": 2005051477,
+      "opaque": 75249,
+      "fraction": 0.25946499503475673,
+      "name": "idle",
+      "t": 0.8333333333333334,
+      "angle": -0.054924663761944936,
+      "species": "capling"
+    },
+    {
+      "color": 420781690,
+      "opaque": 73594,
+      "fraction": 0.2537584133289198,
+      "name": "idle",
+      "t": 0.9166666666666666,
+      "angle": -0.07156585646898184,
+      "species": "capling"
+    },
+    {
+      "color": 3713777608,
+      "opaque": 71126,
+      "fraction": 0.2452485380116959,
+      "name": "travel",
+      "t": 0,
+      "angle": -0.09947732798245462,
+      "species": "capling"
+    },
+    {
+      "color": 1991041803,
+      "opaque": 69085,
+      "fraction": 0.23821099525543418,
+      "name": "travel",
+      "t": 0.08333333333333333,
+      "angle": -0.137827837064668,
+      "species": "capling"
+    },
+    {
+      "color": 1471180582,
+      "opaque": 68335,
+      "fraction": 0.23562493103828755,
+      "name": "travel",
+      "t": 0.16666666666666666,
+      "angle": -0.18547525387053926,
+      "species": "capling"
+    },
+    {
+      "color": 57383197,
+      "opaque": 67180,
+      "fraction": 0.23164239214388171,
+      "name": "travel",
+      "t": 0.25,
+      "angle": -0.24100057411362044,
+      "species": "capling"
+    },
+    {
+      "color": 2876739758,
+      "opaque": 64940,
+      "fraction": 0.2239186803486704,
+      "name": "travel",
+      "t": 0.3333333333333333,
+      "angle": -0.30275017892612877,
+      "species": "capling"
+    },
+    {
+      "color": 1906564109,
+      "opaque": 61690,
+      "fraction": 0.2127124020743683,
+      "name": "travel",
+      "t": 0.4166666666666667,
+      "angle": -0.3688850818573951,
+      "species": "capling"
+    },
+    {
+      "color": 2510522269,
+      "opaque": 57789,
+      "fraction": 0.19926142005958292,
+      "name": "travel",
+      "t": 0.5,
+      "angle": -0.43743569636874874,
+      "species": "capling"
+    },
+    {
+      "color": 2967521701,
+      "opaque": 52458,
+      "fraction": 0.1808796756041046,
+      "name": "travel",
+      "t": 0.5833333333333334,
+      "angle": -0.5063604927750333,
+      "species": "capling"
+    },
+    {
+      "color": 1424852603,
+      "opaque": 47971,
+      "fraction": 0.16540811541432196,
+      "name": "travel",
+      "t": 0.6666666666666666,
+      "angle": -0.5736067977499788,
+      "species": "capling"
+    },
+    {
+      "color": 1249599680,
+      "opaque": 45447,
+      "fraction": 0.1567051473022178,
+      "name": "travel",
+      "t": 0.75,
+      "angle": -0.6371719257042294,
+      "species": "capling"
+    },
+    {
+      "color": 3937994640,
+      "opaque": 44429,
+      "fraction": 0.1531949961381441,
+      "name": "travel",
+      "t": 0.8333333333333334,
+      "angle": -0.6951628214611908,
+      "species": "capling"
+    },
+    {
+      "color": 3151753284,
+      "opaque": 44998,
+      "fraction": 0.15515695685755268,
+      "name": "travel",
+      "t": 0.9166666666666666,
+      "angle": -0.7458524379914437,
+      "species": "capling"
+    },
+    {
+      "color": 1590641035,
+      "opaque": 47565,
+      "fraction": 0.16400819265143993,
+      "name": "attack",
+      "t": 0,
+      "angle": -0.7877311702008061,
+      "species": "capling"
+    },
+    {
+      "color": 4204368826,
+      "opaque": 47114,
+      "fraction": 0.16245310603552907,
+      "name": "attack",
+      "t": 0.08333333333333333,
+      "angle": -0.8195518130045147,
+      "species": "capling"
+    },
+    {
+      "color": 2461663997,
+      "opaque": 47303,
+      "fraction": 0.16310479421825003,
+      "name": "attack",
+      "t": 0.16666666666666666,
+      "angle": -0.8403667047754989,
+      "species": "capling"
+    },
+    {
+      "color": 3474085310,
+      "opaque": 47704,
+      "fraction": 0.16448747655301776,
+      "name": "attack",
+      "t": 0.25,
+      "angle": -0.849555949984788,
+      "species": "capling"
+    },
+    {
+      "color": 482475562,
+      "opaque": 49819,
+      "fraction": 0.1717801776453713,
+      "name": "attack",
+      "t": 0.3333333333333333,
+      "angle": -0.8468458805257912,
+      "species": "capling"
+    },
+    {
+      "color": 1917856567,
+      "opaque": 54772,
+      "fraction": 0.1888585457354077,
+      "name": "attack",
+      "t": 0.4166666666666667,
+      "angle": -0.832317205919332,
+      "species": "capling"
+    },
+    {
+      "color": 2677964638,
+      "opaque": 57964,
+      "fraction": 0.1998648350435838,
+      "name": "attack",
+      "t": 0.5,
+      "angle": -0.8064026096753472,
+      "species": "capling"
+    },
+    {
+      "color": 3548389743,
+      "opaque": 58458,
+      "fraction": 0.2015681893412777,
+      "name": "attack",
+      "t": 0.5833333333333334,
+      "angle": -0.7698738633948363,
+      "species": "capling"
+    },
+    {
+      "color": 970777425,
+      "opaque": 58850,
+      "fraction": 0.2029198389054397,
+      "name": "attack",
+      "t": 0.6666666666666666,
+      "angle": -0.7238188423714755,
+      "species": "capling"
+    },
+    {
+      "color": 697474213,
+      "opaque": 60183,
+      "fraction": 0.207516137040715,
+      "name": "attack",
+      "t": 0.75,
+      "angle": -0.6696091271992528,
+      "species": "capling"
+    },
+    {
+      "color": 2611488166,
+      "opaque": 60819,
+      "fraction": 0.20970911949685533,
+      "name": "attack",
+      "t": 0.8333333333333334,
+      "angle": -0.6088591562539122,
+      "species": "capling"
+    },
+    {
+      "color": 988152505,
+      "opaque": 53570,
+      "fraction": 0.18471394681672734,
+      "name": "attack",
+      "t": 0.9166666666666666,
+      "angle": -0.5433781455423621,
+      "species": "capling"
+    }
+  ]
+}
