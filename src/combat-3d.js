@@ -66,6 +66,12 @@ function d3FadeScenery(model,fade){
  for(const q of layers)q.o.material=mode==='all'||(mode==='canopy'&&(q.canopy||!hasCanopy))?q.fade:q.original;
 }
 function d3SetPosition(g,x,y){g.position.set(x,0,y*DELVE_3D_Z);}
+// Once a sweep is painted, the warning fixes the bearing even on a
+// reduced-motion device or while the regional model is still loading.
+function d3SweepBearing(cast){
+ if(cast?.type!=='cleave'||!Number.isFinite(cast.angle))return null;
+ return Math.atan2(Math.cos(cast.angle),Math.sin(cast.angle)*DELVE_3D_Z);
+}
 function d3ActorPosition(g,e,isPlayer=false){
  const foot=isPlayer?e.y+13:e.y+(e.rad||12)*.65;d3SetPosition(g,e.x,foot);
  if(g.userData.sculpture){d3SculpturePosition(g,e,isPlayer);return;}
@@ -83,7 +89,7 @@ function d3ActorPosition(g,e,isPlayer=false){
   if(!still&&e.hitPose>0)body.rotation.x-=.12*Math.min(1,e.hitPose/.26);
   g.visible=true;
  }else{
-  const p=game.player,angle=Math.atan2(p.y-e.y,p.x-e.x);body.rotation.y=Math.atan2(Math.cos(angle),Math.sin(angle));
+  const p=game.player,angle=Math.atan2(p.y-e.y,p.x-e.x);body.rotation.y=d3SweepBearing(e.cast)??Math.atan2(Math.cos(angle),Math.sin(angle));
   const phase=e.wobble||0,cast=e.cast,windup=cast?Math.max(0,Math.min(1,1-(cast.windup||0)/Math.max(.01,cast.total||1))):0,tense=still?0:Math.sin(windup*Math.PI),float=u.motion==='float'||u.motion==='orbit';
   body.position.y=still?0:float?2.5+Math.sin(t*3+phase)*3.3:Math.abs(Math.sin(t*(u.large?5:8)+phase))*(walking?(u.large?2:2.4):.5);
   body.rotation.z=still?0:Math.sin(t*5+phase)*.025;body.rotation.x=still?0:(e.charge?.remaining>0?.09:0)-tense*.06;
@@ -365,8 +371,9 @@ function d3RequestStage(kind,field){
  // The first and third guardian waves follow ordinary packs. A real kill
  // starts the next download, never a title visit or an unrelated region.
  const underway=game.status==='running'&&game.phaseKills>0;
- if(kind===0&&D3_SCULPTURE_ASSETS.guardians.state==='idle'&&
-    (underway||game.enemies.some(e=>d3SculptureGuardianEligible(e,kind))))d3SculptureRequest('guardians');
+ const catalog=D3_WARDENS[kind]?.catalog;
+ if(catalog&&D3_SCULPTURE_ASSETS[catalog].state==='idle'&&
+    (underway||game.enemies.some(e=>d3SculptureGuardianEligible(e,kind))))d3SculptureRequest(catalog);
  if(kind===2&&D3_SCULPTURE_ASSETS.regent.state==='idle'&&
     ((game.phase===4&&underway)||game.enemies.some(e=>d3SculptureRegent(e,kind))))d3SculptureRequest('regent');
 }
@@ -376,7 +383,7 @@ function renderDelve3D(w,h){
  try{
   const kind=biomeIndex(),stage=zoneVisualBand(),pal=D3_ENV_PALETTES[kind][stage-1],camera=d.camera,scene=d.scene;
   const detail=d3SculptureEnabled();if(detail)d3RequestStage(kind,true);
-  const heroGeometry=detail?(d3SculptureReady('heroCombat')?'combat':d3SculptureReady('hero')?'inspection':''):'',sculptHero=!!heroGeometry,sculptLandmarks=detail&&d3SculptureReady('landmarks'),sculptFoundry=detail&&d3SculptureReady('foundry'),sculptRift=detail&&d3SculptureReady('rift'),sculptRegent=detail&&d3SculptureReady('regent'),sculptForest=detail&&d3SculptureReady('forest'),sculptCrypt=detail&&d3SculptureReady('cryptCreatures'),sculptEmber=detail&&d3SculptureReady('emberCreatures'),sculptRiftCreatures=detail&&d3SculptureReady('riftCreatures'),sculptGrove=detail&&d3SculptureReady('grove'),sculptGuardians=detail&&d3SculptureReady('guardians'),sculptUnderstory=detail&&d3SculptureReady('understory');
+  const heroGeometry=detail?(d3SculptureReady('heroCombat')?'combat':d3SculptureReady('hero')?'inspection':''):'',sculptHero=!!heroGeometry,sculptLandmarks=detail&&d3SculptureReady('landmarks'),sculptFoundry=detail&&d3SculptureReady('foundry'),sculptRift=detail&&d3SculptureReady('rift'),sculptRegent=detail&&d3SculptureReady('regent'),sculptForest=detail&&d3SculptureReady('forest'),sculptCrypt=detail&&d3SculptureReady('cryptCreatures'),sculptEmber=detail&&d3SculptureReady('emberCreatures'),sculptRiftCreatures=detail&&d3SculptureReady('riftCreatures'),sculptGrove=detail&&d3SculptureReady('grove'),sculptGuardians=detail&&!!D3_WARDENS[kind]&&d3SculptureReady(D3_WARDENS[kind].catalog),sculptUnderstory=detail&&d3SculptureReady('understory');
   if((sculptHero||sculptLandmarks||sculptFoundry||sculptRift||sculptRegent||sculptForest||sculptCrypt||sculptEmber||sculptRiftCreatures||sculptGrove||sculptGuardians)&&!d.sculptureLighting)d3SculptureLighting(d);
   scene.environment=detail&&d.sculptureLighting?d.sculptureLighting.texture:null;
   const now=performance.now(),paused=game.menuPaused||game.manualPaused||game.customizing||game.status!=='running'||game.scene!=='combat'||!$('overlay').classList.contains('hidden');
@@ -430,7 +437,7 @@ function renderDelve3D(w,h){
   for(const e of game.enemies){
    if(Math.abs(e.x-game.camX)>w/2+140||Math.abs(e.y-game.camY)>h/2+140)continue;
    live.add(e);const identity=[e.biome??kind,e.visualType||0,e.boss||e.bossElite||e.elite&&!e.champion?(e.bossIndex||0)+1:0,!!e.champion,!!e.boss].join(':'),hd=sculptRegent&&d3SculptureRegent(e,kind)?'regent':sculptGuardians&&d3SculptureGuardianEligible(e,kind)?'guardian':sculptForest&&d3SculptureForestEligible(e,kind)?'forest':sculptCrypt&&d3SculptureCryptEligible(e,kind)?'cryptCreature':sculptEmber&&d3SculptureEmberEligible(e,kind)?'emberCreature':sculptRiftCreatures&&d3SculptureRiftEligible(e,kind)?'riftCreature':'',tag=identity+':'+hd;let model=d.actorMap.get(e);
-   if(!model||model.userData.renderTag!==tag){if(model){d3SculptureDispose(model);d.actors.remove(model);}model=hd==='regent'?d3SculptureActor('regent'):hd==='guardian'?d3SculptureGuardian(e):hd==='forest'?d3SculptureForest(e):hd==='cryptCreature'?d3SculptureCryptCreature(e):hd==='emberCreature'?d3SculptureEmberCreature(e):hd==='riftCreature'?d3SculptureRiftCreature(e):d3CachedCreature(e.biome??kind,e.visualType||0,e.boss||e.bossElite||e.elite&&!e.champion?(e.bossIndex||0)+1:0,!!e.champion);model.userData.identity=identity;model.userData.renderTag=tag;d.actorMap.set(e,model);d.actors.add(model);}
+   if(!model||model.userData.renderTag!==tag){if(model){d3SculptureDispose(model);d.actors.remove(model);}model=hd==='regent'?d3SculptureActor('regent'):hd==='guardian'?d3SculptureGuardian(e,kind):hd==='forest'?d3SculptureForest(e):hd==='cryptCreature'?d3SculptureCryptCreature(e):hd==='emberCreature'?d3SculptureEmberCreature(e):hd==='riftCreature'?d3SculptureRiftCreature(e):d3CachedCreature(e.biome??kind,e.visualType||0,e.boss||e.bossElite||e.elite&&!e.champion?(e.bossIndex||0)+1:0,!!e.champion);model.userData.identity=identity;model.userData.renderTag=tag;d.actorMap.set(e,model);d.actors.add(model);}
    d3ActorPosition(model,e);
   }
   for(const [e,m] of d.actorMap)if(!live.has(e)){d3SculptureDispose(m);d.actors.remove(m);d.actorMap.delete(e);}

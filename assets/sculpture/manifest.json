@@ -512,5 +512,126 @@
     },
     "restoredSha256": "dc9b0d6cc0cf3a6e19e9f11fcff3f07003721ab7254d832d28d830ac34eb1c61",
     "streamPacking": "BGL2"
+  },
+  "emberGuardians": {
+    "sourceSha256": "6d0dfe954d65f1660bcfb195de279cf5352b43e752cfaf07361a70498f1a8ec3",
+    "sha256": "b01a7daa59e0c713b4a74d227572412f8ca860135f4667a1ad9be96846746293",
+    "bytes": 1197948,
+    "glbBytes": 5697716,
+    "images": 6,
+    "clips": [
+      "cinder_guard \u2022 idle",
+      "cinder_guard \u2022 travel",
+      "cinder_guard \u2022 attack",
+      "cinder_guard \u2022 invocation",
+      "cinder_guard \u2022 stagger",
+      "ash_knight \u2022 idle",
+      "ash_knight \u2022 travel",
+      "ash_knight \u2022 attack",
+      "ash_knight \u2022 invocation",
+      "ash_knight \u2022 stagger",
+      "magma_heart \u2022 idle",
+      "magma_heart \u2022 travel",
+      "magma_heart \u2022 attack",
+      "magma_heart \u2022 invocation",
+      "magma_heart \u2022 stagger"
+    ],
+    "triangles": 126602,
+    "precision": {
+      "fixedGrid": {
+        "POSITION": 16384,
+        "NORMAL": 2048,
+        "TANGENT": 2048,
+        "TEXCOORD": 8192
+      },
+      "scalarCount": 579624,
+      "maxError": {
+        "POSITION": 3.0517578125e-05,
+        "NORMAL": 0.000244140625,
+        "TANGENT": 0.0,
+        "TEXCOORD": 6.103515625e-05
+      }
+    },
+    "restoredSha256": "325199b15058d73d8e44108de2c0b25d58f4eb08c056893cdd64159af84da1b4",
+    "streamPacking": "BGL2"
+  },
+  "cryptGuardians": {
+    "sourceSha256": "c593e5d928e03d13824e9ac0c8fc4902f743287344c36b187255a2cb375beb24",
+    "sha256": "0e9c259942802db032748a7d68b1ecb421d44fca5ff7c7da7b01ef498aa1f3ba",
+    "bytes": 1072216,
+    "glbBytes": 4383668,
+    "images": 0,
+    "clips": [
+      "crypt_keeper \u2022 idle",
+      "crypt_keeper \u2022 travel",
+      "crypt_keeper \u2022 attack",
+      "crypt_keeper \u2022 invocation",
+      "crypt_keeper \u2022 stagger",
+      "spectral_knight \u2022 idle",
+      "spectral_knight \u2022 travel",
+      "spectral_knight \u2022 attack",
+      "spectral_knight \u2022 invocation",
+      "spectral_knight \u2022 stagger"
+    ],
+    "triangles": 85653,
+    "precision": {
+      "fixedGrid": {
+        "POSITION": 16384,
+        "NORMAL": 2048,
+        "TANGENT": 2048,
+        "TEXCOORD": 8192
+      },
+      "scalarCount": 441432,
+      "maxError": {
+        "POSITION": 3.0517578125e-05,
+        "NORMAL": 0.000244140625,
+        "TANGENT": 0.0,
+        "TEXCOORD": 6.103515625e-05
+      }
+    },
+    "restoredSha256": "d8439ba2364f7c17fbdc7514df128a7f68ccf742c6b0c70abb927ac6f0c72d3b",
+    "streamPacking": "BGL2"
+  },
+  "riftGuardians": {
+    "sourceSha256": "dfb7d33a58d64efcdf3f0a0cc1ec9a3fd6a735357647e6f46b255cbe07782378",
+    "sha256": "08b3bd6e7064756271c51179fa9fed1036d83c4fcc40c4692c17e99d1508068a",
+    "bytes": 1145603,
+    "glbBytes": 6497012,
+    "images": 10,
+    "clips": [
+      "rift_watcher \u2022 idle",
+      "rift_watcher \u2022 travel",
+      "rift_watcher \u2022 attack",
+      "rift_watcher \u2022 invocation",
+      "rift_watcher \u2022 stagger",
+      "star_eater \u2022 idle",
+      "star_eater \u2022 travel",
+      "star_eater \u2022 attack",
+      "star_eater \u2022 invocation",
+      "star_eater \u2022 stagger",
+      "unmade \u2022 idle",
+      "unmade \u2022 travel",
+      "unmade \u2022 attack",
+      "unmade \u2022 invocation",
+      "unmade \u2022 stagger"
+    ],
+    "triangles": 109660,
+    "precision": {
+      "fixedGrid": {
+        "POSITION": 16384,
+        "NORMAL": 2048,
+        "TANGENT": 2048,
+        "TEXCOORD": 8192
+      },
+      "scalarCount": 719304,
+      "maxError": {
+        "POSITION": 3.0517578125e-05,
+        "NORMAL": 0.000244140625,
+        "TANGENT": 0.0,
+        "TEXCOORD": 6.103515625e-05
+      }
+    },
+    "restoredSha256": "8c98d6f494e73eaed0699677e3ece4a1e2d585fcc3b827b42d9013c98eb936e4",
+    "streamPacking": "BGL2"
   }
 }

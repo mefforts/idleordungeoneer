@@ -111,7 +111,7 @@ const sculptureVendor=[
  vendor('loaders/GLTFLoader.js','THREE.SculptureLoader=GLTFLoader;')
 ].join('\n');
 parse(sculptureVendor,{ecmaVersion:'latest'});
-const sculptureAssets=Object.fromEntries(['hero','heroCombat','regent','landmarks','foundry','rift','forest','cryptCreatures','emberCreatures','riftCreatures','grove','guardians','understory'].map(name=>[name,fs.readFileSync(path.join(root,'assets/sculpture/'+name+'.glb.gz')).toString('base64')]));
+const sculptureAssets=Object.fromEntries(['hero','heroCombat','regent','landmarks','foundry','rift','forest','cryptCreatures','emberCreatures','riftCreatures','grove','guardians','understory','emberGuardians','cryptGuardians','riftGuardians'].map(name=>[name,fs.readFileSync(path.join(root,'assets/sculpture/'+name+'.glb.gz')).toString('base64')]));
 const sharedTexturePath=path.join(root,'assets/sculpture/shared-images.bin');
 if(fs.existsSync(sharedTexturePath))sculptureAssets.sharedImages=fs.readFileSync(sharedTexturePath).toString('base64');
 // Keep both libraries after the complete first paint, before the first game script.

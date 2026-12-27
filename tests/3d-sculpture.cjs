@@ -16,7 +16,7 @@ for(const n of ['combat-3d','combat-models','combat-environment-3d','travel-wind
   const bytes=Buffer.from(payload[name],'base64');assert.deepEqual(bytes,fs.readFileSync('assets/sculpture/'+name+'.glb.gz'));assert.equal(crypto.createHash('sha256').update(bytes).digest('hex'),manifest[name].sha256);
   const raw=zlib.gunzipSync(bytes);env.packedTest=raw.buffer.slice(raw.byteOffset,raw.byteOffset+raw.byteLength);const bin=Buffer.from(vm.runInContext('d3SculptureRestore(packedTest)',env));assert.equal(bin.length,manifest[name].glbBytes);if(manifest[name].restoredSha256)assert.equal(crypto.createHash('sha256').update(bin).digest('hex'),manifest[name].restoredSha256,'lossless GLB restore: '+name);assert.equal(bin.subarray(0,4).toString(),'glTF');
   const j=JSON.parse(bin.subarray(20,20+bin.readUInt32LE(12)));
-  assert(j.images.every(im=>!im.uri&&Number.isInteger(im.bufferView)));assert(j.buffers.every(b=>!b.uri));
+  assert((j.images||[]).length===manifest[name].images,name);assert((j.images||[]).every(im=>!im.uri&&Number.isInteger(im.bufferView)));assert(j.buffers.every(b=>!b.uri));
  }
  for(const name of ['rift-slate','rift-observatory','rift-shards','rift-inlay','rift-slate-normal','rift-observatory-normal','rift-shards-normal','rift-inlay-normal','foundry-basalt','foundry-brick','foundry-slag','foundry-iron','foundry-basalt-normal','foundry-brick-normal','foundry-slag-normal','foundry-iron-normal','crypt-stone','crypt-court','crypt-debris','crypt-trim','crypt-stone-normal','crypt-court-normal','crypt-debris-normal','crypt-trim-normal','grove-earth','grove-stone','grove-moss','grove-autumn','grove-earth-normal','grove-stone-normal','grove-moss-normal','grove-autumn-normal']){const bytes=Buffer.from(payload[name],'base64');assert.deepEqual(bytes,fs.readFileSync('assets/sculpture/'+name+'.jpg'));assert.equal(bytes.readUInt16BE(0),0xffd8);}
  for(const key of Object.keys(manifest)){await vm.runInContext('d3SculptureRequest('+JSON.stringify(key)+')',env);assert.equal(vm.runInContext('D3_SCULPTURE_ASSETS.'+key+'.state',env),'ready',vm.runInContext('D3_SCULPTURE_ASSETS.'+key+'.error',env));}
@@ -270,14 +270,18 @@ for(const n of ['combat-3d','combat-models','combat-environment-3d','travel-wind
   d3SculptureDispose(g);d3SculptureDispose(clone);
  }
  const guardians=[];
- for(let i=0;i<3;i++){
-  const e={biome:0,boss:true,elite:true,bossIndex:i,rad:32},g=d3SculptureGuardian(e),u=g.userData,echo=d3SculptureGuardian({...e,boss:false,bossElite:true});
-  assert(u.species===D3_GUARDIANS[i]&&u.clips.size===5&&u.near.length===(i===2?2:1)&&u.far.length===u.near.length,'wrong guardian catalog or LOD '+i);
+ const regional=[
+  ['root_sentinel','bramble_warden','elder_grove'],['cinder_guard','ash_knight','magma_heart'],
+  ['crypt_keeper','spectral_knight'],['rift_watcher','star_eater','unmade']
+ ];
+ for(let kind=0;kind<4;kind++)for(let i=0;i<regional[kind].length;i++){
+  const e={biome:kind,boss:true,elite:true,bossIndex:i,rad:32},g=d3SculptureGuardian(e),u=g.userData,echo=d3SculptureGuardian({...e,boss:false,bossElite:true});
+  assert(u.species===regional[kind][i]&&u.clips.size===5&&u.near.length===(kind===0&&i===2?2:1)&&u.far.length===u.near.length,'wrong guardian catalog or LOD '+i);
   assert(u.near.every(o=>o.visible)&&u.far.every(o=>!o.visible)&&echo.userData.far.every(o=>o.visible),'guardian LOD not selected by role');
   const high=active(g),low=active(echo);
-  assert(high.tris>low.tris&&high.tris<60000&&low.tris<34000,'guardian triangle budget '+JSON.stringify({high,low}));
+  assert(high.tris>low.tris&&high.tris<(kind?42000:60000)&&low.tris<(kind?20500:34000),'guardian triangle budget '+JSON.stringify({high,low}));
   const bones=[],other=[];u.rig.traverse(o=>{if(o.isBone)bones.push(o);});echo.userData.rig.traverse(o=>{if(o.isBone)other.push(o);});
-  assert(bones.length>30&&bones.every((b,j)=>b!==other[j]),'missing independent guardian bones');
+  assert(bones.length===[[38,32,47],[26,28,24],[19,28],[10,14,22]][kind][i]&&bones.length===other.length&&bones.every((b,j)=>b!==other[j]),'missing independent guardian bones '+u.species);
   const before=JSON.stringify(other.map(b=>b.quaternion.toArray()));
   for(const [name,action] of u.clips){
    const poses=new Set();for(const phase of [0,.17,.39,.61,.86]){
@@ -287,7 +291,13 @@ for(const n of ['combat-3d','combat-models','combat-environment-3d','travel-wind
    assert(poses.size>1,'static guardian clip '+u.species+' '+name);
   }
   assert(before===JSON.stringify(other.map(b=>b.quaternion.toArray())),'guardian clone action leaked');
-  assert(d3SculptureGuardianEligible(e,0)&&d3SculptureGuardianEligible({...e,boss:false,bossElite:true},0)&&!d3SculptureGuardianEligible({...e,biome:1},1)&&!d3SculptureGuardianEligible({...e,boss:false,elite:true,champion:true},0),'guardian eligibility');
+  assert(d3SculptureGuardianEligible(e,kind)&&d3SculptureGuardianEligible({...e,boss:false,bossElite:true},kind),'guardian eligibility');
+  assert(!d3SculptureGuardianEligible(e,(kind+1)%4)&&!d3SculptureGuardianEligible({...e,boss:false,elite:true,champion:true},kind),'unrelated actor');
+  for(const idx of [-1,.5,regional[kind].length])assert(!d3SculptureGuardianEligible({...e,bossIndex:idx},kind),'invalid boss index');
+  const route=d3BestiarySpec({cat:'Enemies',id:'boss_'+kind+'_'+i});
+  assert(route?.catalog===D3_WARDENS[kind].catalog&&route.index===i&&route.biome===kind&&route.boss,'missing bestiary entry '+u.species);
+  assert(u.strike>0&&u.strike<1,'missing sweep frame');
+  if(kind===3)assert(Math.abs(u.rig.position.y+D3_SCULPTURE_ASSETS[route.catalog].modules.get(u.species).box.min.y*u.rig.scale.y-10)<.001,'Rift hover height');
   guardians.push({species:u.species,bones:bones.length,high,low});d3SculptureDispose(g);d3SculptureDispose(echo);
  }
  assert(d3SculptureRegent({biome:2,boss:true,bossIndex:2},2),'wrong boss mapping');

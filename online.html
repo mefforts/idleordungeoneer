@@ -34,7 +34,7 @@ html.game-loading #app{visibility:hidden!important}
   <meta name="theme-color" content="#0a1422" />
   <meta name="description" content="Idle or Dungeoneer: a survival dungeon and idle crafting RPG." />
   <title>Idle or Dungeoneer — Living Skills</title>
-<meta name="idle-dungeoneer-build" content="12.29.0">
+<meta name="idle-dungeoneer-build" content="12.30.0">
 <meta name="idle-dungeoneer-edition" content="online-on-demand">
 </head>
 <body>
@@ -10956,7 +10956,7 @@ const D3_REGALIA_FRINGE=["DABgD24eDqQSEBIQEhASEBUUFRQSEBIQEhASEBIQAAAt/ioSoYQUGy
 
 const D3_REGALIA_CACHE=new WeakMap();
 
-const D3_SCULPTURE_ASSETS={hero:{state:'idle'},heroCombat:{state:'idle'},regent:{state:'idle'},landmarks:{state:'idle'},foundry:{state:'idle'},rift:{state:'idle'},forest:{state:'idle'},cryptCreatures:{state:'idle'},emberCreatures:{state:'idle'},riftCreatures:{state:'idle'},grove:{state:'idle'},guardians:{state:'idle'},understory:{state:'idle'}};
+const D3_SCULPTURE_ASSETS={hero:{state:'idle'},heroCombat:{state:'idle'},regent:{state:'idle'},landmarks:{state:'idle'},foundry:{state:'idle'},rift:{state:'idle'},forest:{state:'idle'},cryptCreatures:{state:'idle'},emberCreatures:{state:'idle'},riftCreatures:{state:'idle'},grove:{state:'idle'},guardians:{state:'idle'},emberGuardians:{state:'idle'},cryptGuardians:{state:'idle'},riftGuardians:{state:'idle'},understory:{state:'idle'}};
 
 const D3_SCULPTURE_WARDROBES=['wayfarer','oathbound','riftwarden'];
 
@@ -10985,6 +10985,15 @@ const D3_RIFT_SCALES=[34,36,34,28,31,34],D3_RIFT_HOVER=[6,0,7,8,0,8];
 const D3_GUARDIANS=['root_sentinel','bramble_warden','elder_grove'];
 
 const D3_GUARDIAN_HEIGHTS=[100,98,148];
+
+const D3_REGENT_HEIGHT=137;
+
+const D3_WARDENS=[
+ {catalog:'guardians',species:D3_GUARDIANS,heights:D3_GUARDIAN_HEIGHTS,strike:[.64,.64,.64]},
+ {catalog:'emberGuardians',species:['cinder_guard','ash_knight','magma_heart'],heights:[115,126,131],strike:[.786,.771,.773]},
+ {catalog:'cryptGuardians',species:['crypt_keeper','spectral_knight'],heights:[124,124,D3_REGENT_HEIGHT],strike:[.80,.80]},
+ {catalog:'riftGuardians',species:['rift_watcher','star_eater','unmade'],heights:[113,107,131],hover:10,strike:[.39,.39,.39]}
+];
 
 const D3_HERO_WEAPON_CLIPS={
  bow:['bow stance','bow advance','bow draw'],staff:['staff stance','staff advance','staff cast'],
@@ -19957,6 +19966,11 @@ function d3FadeScenery(model,fade){
 
 function d3SetPosition(g,x,y){g.position.set(x,0,y*DELVE_3D_Z);}
 
+function d3SweepBearing(cast){
+ if(cast?.type!=='cleave'||!Number.isFinite(cast.angle))return null;
+ return Math.atan2(Math.cos(cast.angle),Math.sin(cast.angle)*DELVE_3D_Z);
+}
+
 function d3ActorPosition(g,e,isPlayer=false){
  const foot=isPlayer?e.y+13:e.y+(e.rad||12)*.65;d3SetPosition(g,e.x,foot);
  if(g.userData.sculpture){d3SculpturePosition(g,e,isPlayer);return;}
@@ -19974,7 +19988,7 @@ function d3ActorPosition(g,e,isPlayer=false){
   if(!still&&e.hitPose>0)body.rotation.x-=.12*Math.min(1,e.hitPose/.26);
   g.visible=true;
  }else{
-  const p=game.player,angle=Math.atan2(p.y-e.y,p.x-e.x);body.rotation.y=Math.atan2(Math.cos(angle),Math.sin(angle));
+  const p=game.player,angle=Math.atan2(p.y-e.y,p.x-e.x);body.rotation.y=d3SweepBearing(e.cast)??Math.atan2(Math.cos(angle),Math.sin(angle));
   const phase=e.wobble||0,cast=e.cast,windup=cast?Math.max(0,Math.min(1,1-(cast.windup||0)/Math.max(.01,cast.total||1))):0,tense=still?0:Math.sin(windup*Math.PI),float=u.motion==='float'||u.motion==='orbit';
   body.position.y=still?0:float?2.5+Math.sin(t*3+phase)*3.3:Math.abs(Math.sin(t*(u.large?5:8)+phase))*(walking?(u.large?2:2.4):.5);
   body.rotation.z=still?0:Math.sin(t*5+phase)*.025;body.rotation.x=still?0:(e.charge?.remaining>0?.09:0)-tense*.06;
@@ -20249,8 +20263,9 @@ function d3RequestStage(kind,field){
  // The first and third guardian waves follow ordinary packs. A real kill
  // starts the next download, never a title visit or an unrelated region.
  const underway=game.status==='running'&&game.phaseKills>0;
- if(kind===0&&D3_SCULPTURE_ASSETS.guardians.state==='idle'&&
-    (underway||game.enemies.some(e=>d3SculptureGuardianEligible(e,kind))))d3SculptureRequest('guardians');
+ const catalog=D3_WARDENS[kind]?.catalog;
+ if(catalog&&D3_SCULPTURE_ASSETS[catalog].state==='idle'&&
+    (underway||game.enemies.some(e=>d3SculptureGuardianEligible(e,kind))))d3SculptureRequest(catalog);
  if(kind===2&&D3_SCULPTURE_ASSETS.regent.state==='idle'&&
     ((game.phase===4&&underway)||game.enemies.some(e=>d3SculptureRegent(e,kind))))d3SculptureRequest('regent');
 }
@@ -20261,7 +20276,7 @@ function renderDelve3D(w,h){
  try{
   const kind=biomeIndex(),stage=zoneVisualBand(),pal=D3_ENV_PALETTES[kind][stage-1],camera=d.camera,scene=d.scene;
   const detail=d3SculptureEnabled();if(detail)d3RequestStage(kind,true);
-  const heroGeometry=detail?(d3SculptureReady('heroCombat')?'combat':d3SculptureReady('hero')?'inspection':''):'',sculptHero=!!heroGeometry,sculptLandmarks=detail&&d3SculptureReady('landmarks'),sculptFoundry=detail&&d3SculptureReady('foundry'),sculptRift=detail&&d3SculptureReady('rift'),sculptRegent=detail&&d3SculptureReady('regent'),sculptForest=detail&&d3SculptureReady('forest'),sculptCrypt=detail&&d3SculptureReady('cryptCreatures'),sculptEmber=detail&&d3SculptureReady('emberCreatures'),sculptRiftCreatures=detail&&d3SculptureReady('riftCreatures'),sculptGrove=detail&&d3SculptureReady('grove'),sculptGuardians=detail&&d3SculptureReady('guardians'),sculptUnderstory=detail&&d3SculptureReady('understory');
+  const heroGeometry=detail?(d3SculptureReady('heroCombat')?'combat':d3SculptureReady('hero')?'inspection':''):'',sculptHero=!!heroGeometry,sculptLandmarks=detail&&d3SculptureReady('landmarks'),sculptFoundry=detail&&d3SculptureReady('foundry'),sculptRift=detail&&d3SculptureReady('rift'),sculptRegent=detail&&d3SculptureReady('regent'),sculptForest=detail&&d3SculptureReady('forest'),sculptCrypt=detail&&d3SculptureReady('cryptCreatures'),sculptEmber=detail&&d3SculptureReady('emberCreatures'),sculptRiftCreatures=detail&&d3SculptureReady('riftCreatures'),sculptGrove=detail&&d3SculptureReady('grove'),sculptGuardians=detail&&!!D3_WARDENS[kind]&&d3SculptureReady(D3_WARDENS[kind].catalog),sculptUnderstory=detail&&d3SculptureReady('understory');
   if((sculptHero||sculptLandmarks||sculptFoundry||sculptRift||sculptRegent||sculptForest||sculptCrypt||sculptEmber||sculptRiftCreatures||sculptGrove||sculptGuardians)&&!d.sculptureLighting)d3SculptureLighting(d);
   scene.environment=detail&&d.sculptureLighting?d.sculptureLighting.texture:null;
   const now=performance.now(),paused=game.menuPaused||game.manualPaused||game.customizing||game.status!=='running'||game.scene!=='combat'||!$('overlay').classList.contains('hidden');
@@ -20315,7 +20330,7 @@ function renderDelve3D(w,h){
   for(const e of game.enemies){
    if(Math.abs(e.x-game.camX)>w/2+140||Math.abs(e.y-game.camY)>h/2+140)continue;
    live.add(e);const identity=[e.biome??kind,e.visualType||0,e.boss||e.bossElite||e.elite&&!e.champion?(e.bossIndex||0)+1:0,!!e.champion,!!e.boss].join(':'),hd=sculptRegent&&d3SculptureRegent(e,kind)?'regent':sculptGuardians&&d3SculptureGuardianEligible(e,kind)?'guardian':sculptForest&&d3SculptureForestEligible(e,kind)?'forest':sculptCrypt&&d3SculptureCryptEligible(e,kind)?'cryptCreature':sculptEmber&&d3SculptureEmberEligible(e,kind)?'emberCreature':sculptRiftCreatures&&d3SculptureRiftEligible(e,kind)?'riftCreature':'',tag=identity+':'+hd;let model=d.actorMap.get(e);
-   if(!model||model.userData.renderTag!==tag){if(model){d3SculptureDispose(model);d.actors.remove(model);}model=hd==='regent'?d3SculptureActor('regent'):hd==='guardian'?d3SculptureGuardian(e):hd==='forest'?d3SculptureForest(e):hd==='cryptCreature'?d3SculptureCryptCreature(e):hd==='emberCreature'?d3SculptureEmberCreature(e):hd==='riftCreature'?d3SculptureRiftCreature(e):d3CachedCreature(e.biome??kind,e.visualType||0,e.boss||e.bossElite||e.elite&&!e.champion?(e.bossIndex||0)+1:0,!!e.champion);model.userData.identity=identity;model.userData.renderTag=tag;d.actorMap.set(e,model);d.actors.add(model);}
+   if(!model||model.userData.renderTag!==tag){if(model){d3SculptureDispose(model);d.actors.remove(model);}model=hd==='regent'?d3SculptureActor('regent'):hd==='guardian'?d3SculptureGuardian(e,kind):hd==='forest'?d3SculptureForest(e):hd==='cryptCreature'?d3SculptureCryptCreature(e):hd==='emberCreature'?d3SculptureEmberCreature(e):hd==='riftCreature'?d3SculptureRiftCreature(e):d3CachedCreature(e.biome??kind,e.visualType||0,e.boss||e.bossElite||e.elite&&!e.champion?(e.bossIndex||0)+1:0,!!e.champion);model.userData.identity=identity;model.userData.renderTag=tag;d.actorMap.set(e,model);d.actors.add(model);}
    d3ActorPosition(model,e);
   }
   for(const [e,m] of d.actorMap)if(!live.has(e)){d3SculptureDispose(m);d.actors.remove(m);d.actorMap.delete(e);}
@@ -22633,11 +22648,13 @@ function d3SculptureRestore(buffer){
  return output;
 }
 
+function d3GuardianCatalog(key){return D3_WARDENS.some(row=>row.catalog===key);}
+
 function d3SculptureEnabled(){return data.sculptureDetail!==false&&!delve3D?.sculptureFailed;}
 
 /* The online edition is generated from the verified standalone build.
    Asset URLs are fixed at build time, same-origin only, and SHA-bound. */
-const D3_ONLINE_ASSETS={"hero":{"url":"assets/sculpture/hero.glb.gz","sha256":"f7624dfa00c7225661c91b2c8517b92e812e27a24ae34f9e506bc8e041ec8bab","bytes":7806176},"heroCombat":{"url":"assets/sculpture/heroCombat.glb.gz","sha256":"39da457e6866ee60c59afc53ea6797b7511daf9753b554995b4baa2a33bd539d","bytes":3121454},"regent":{"url":"assets/sculpture/regent.glb.gz","sha256":"5143992736d4947326daa6bd794bf5dc033a6e8ef8cae343dc423c4324440eec","bytes":2380772},"landmarks":{"url":"assets/sculpture/landmarks.glb.gz","sha256":"ab24ac91921855eb63a513031d719e712689a7f41412b285d8db210bbd275e27","bytes":2188745},"foundry":{"url":"assets/sculpture/foundry.glb.gz","sha256":"ff7a3480e38605c3ea1600327e646a60e39ad0400a8130917e2a688efffbf099","bytes":5253002},"rift":{"url":"assets/sculpture/rift.glb.gz","sha256":"e647f9a87a21675d7152715ced59499a1e695b24ea5789faf0602543a008a980","bytes":5102498},"forest":{"url":"assets/sculpture/forest.glb.gz","sha256":"2f220aa6287b6dc650d0873112917d6d854fe509e1cdb94bbcfc8dd4292e478e","bytes":1562789},"cryptCreatures":{"url":"assets/sculpture/cryptCreatures.glb.gz","sha256":"248838ab6cf426913eab5bb7e1bc713ab437b8ebd207a5c336c851f354076004","bytes":3133004},"emberCreatures":{"url":"assets/sculpture/emberCreatures.glb.gz","sha256":"687084643e6bae7b0b1d28eb4e9118dce782a17e333f6dc3a609e45ccc7990c9","bytes":2410279},"riftCreatures":{"url":"assets/sculpture/riftCreatures.glb.gz","sha256":"86c1b32099665c2dd7c28d91419fee9b04bcef5e599d30fc11302663a083af58","bytes":1991716},"grove":{"url":"assets/sculpture/grove.glb.gz","sha256":"05e42747f7d5a114ad658fedf47ee5dcc0718d53e7facdd1a1b7c13a4003a373","bytes":3424904},"guardians":{"url":"assets/sculpture/guardians.glb.gz","sha256":"ca222527ebbbab764c8a3e5ea19838b396397c88b0900109116542353e778b19","bytes":2216884},"understory":{"url":"assets/sculpture/understory.glb.gz","sha256":"98f5530f5ac69e315260f54844113847673631de6ab7da74eb910814cdf78200","bytes":410451},"sharedImages":{"url":"assets/sculpture/shared-images.bin","sha256":"ba62d5a1bcc86a0391b9c0c5dee2ede25d168074cb0070c8e427750d9ede020a","bytes":1668224},"rift-slate":{"url":"assets/sculpture/rift-slate.jpg","sha256":"692f2574c793504bbb0f3669e7f3899c6e90d53c9f08b80867a4d7e40aff158f","bytes":75847},"rift-observatory":{"url":"assets/sculpture/rift-observatory.jpg","sha256":"6b59efee05530e0282c00e88e3398c9c1b26f3796a7529be3fda438f0ef9de00","bytes":71344},"rift-shards":{"url":"assets/sculpture/rift-shards.jpg","sha256":"691cb43335a39f9e70601fd5ca261e5f5f65ab99466c703dd5a5d9695f7934f7","bytes":121396},"rift-inlay":{"url":"assets/sculpture/rift-inlay.jpg","sha256":"0bbeb47f7c878f4eb28e849504a510a0d0b46dc606e8cdb3f43eb84535d0ac33","bytes":124456},"rift-slate-normal":{"url":"assets/sculpture/rift-slate-normal.jpg","sha256":"db5e96e509cf6922e9aa4c6f9586c16bdf25eccc7bbb7a2cbfb5036b1f67deac","bytes":47096},"rift-observatory-normal":{"url":"assets/sculpture/rift-observatory-normal.jpg","sha256":"6775027106b5ff94df6c1b3fe7f8ed97729c7960bc4ba5f667979adcd78506c8","bytes":33408},"rift-shards-normal":{"url":"assets/sculpture/rift-shards-normal.jpg","sha256":"ae62ca8b4426026900d8eecd6f343d6ddf5776ab7224218aedd97bbc9c2a8e57","bytes":103361},"rift-inlay-normal":{"url":"assets/sculpture/rift-inlay-normal.jpg","sha256":"21a13a81d58bd65680786c4cf9b4063a87e1facd45a60aa6a70751e2b4c6e8c8","bytes":99561},"foundry-basalt":{"url":"assets/sculpture/foundry-basalt.jpg","sha256":"e3f321973ae285c7445ee1b93287477f216a8a55eba37c07525a9a44233cdc32","bytes":75814},"foundry-brick":{"url":"assets/sculpture/foundry-brick.jpg","sha256":"d8dbfcc5449c7f961adb956d3b6efb275428116f85da35de03813ad662063e03","bytes":127743},"foundry-slag":{"url":"assets/sculpture/foundry-slag.jpg","sha256":"7e5c13ce5392fc63e008c5d27860b212926c2afc4c5c137d1b9bf5b71d50ceff","bytes":121189},"foundry-iron":{"url":"assets/sculpture/foundry-iron.jpg","sha256":"d17998e0dfcc4bdd8aced64462fa9a6a5c2d032c12712c4b5f288168b70f99e8","bytes":77941},"foundry-basalt-normal":{"url":"assets/sculpture/foundry-basalt-normal.jpg","sha256":"5c199e9f12931464120250f41da0e9551d01ec1dfd14bde256930a26a3ffa1f6","bytes":61467},"foundry-brick-normal":{"url":"assets/sculpture/foundry-brick-normal.jpg","sha256":"747f9ec44952cd097055ecc704c37934449f0b410dea48d8be51db643a2cace2","bytes":116115},"foundry-slag-normal":{"url":"assets/sculpture/foundry-slag-normal.jpg","sha256":"3ef449668a90cb1a5666c9ac392cbfbff45a4fc8a0250f8aa58a0b9c766bbe4f","bytes":52104},"foundry-iron-normal":{"url":"assets/sculpture/foundry-iron-normal.jpg","sha256":"928031e1cb34e44cc9ddde304bbba8f3ca616c0d99ad52a39a31f18ab2c8a974","bytes":73642},"crypt-stone":{"url":"assets/sculpture/crypt-stone.jpg","sha256":"754191c91a6fb33d24f3be5c4388cce2c480442c9b7d1e7f555e35cf333f8aa5","bytes":90506},"crypt-court":{"url":"assets/sculpture/crypt-court.jpg","sha256":"c644cc883801fe51ae653b7815f1273e0cc3800f6ae6ed7df057f8031b061350","bytes":90121},"crypt-debris":{"url":"assets/sculpture/crypt-debris.jpg","sha256":"d9a15712f7cc17173e45f910a789a7dd4b349276cff257b08ecce3cf9f5942fc","bytes":104348},"crypt-trim":{"url":"assets/sculpture/crypt-trim.jpg","sha256":"ebd5322df5b59b0a5b3a631f13aacadbc643b98e70b829a1ebbda09d647451b5","bytes":157263},"crypt-stone-normal":{"url":"assets/sculpture/crypt-stone-normal.jpg","sha256":"82933d54bd1e21e84808bc1f2bb9455f0ad0eea6f398838afc77b2bc5057703c","bytes":80511},"crypt-court-normal":{"url":"assets/sculpture/crypt-court-normal.jpg","sha256":"29f12f9bb6c54f385ffab230449041856e2416dff3dd58eae9aca650f62e9097","bytes":79982},"crypt-debris-normal":{"url":"assets/sculpture/crypt-debris-normal.jpg","sha256":"2efeffd86fb445f5b83dfde2c2cadfdc2a1bb2bb5495ff50fcc4f035a67cd24b","bytes":115175},"crypt-trim-normal":{"url":"assets/sculpture/crypt-trim-normal.jpg","sha256":"9b36a864b1786e5e1b377f9aae3b02122aa887d4351176f872a6e8d8c884a8d2","bytes":152580},"grove-earth":{"url":"assets/sculpture/grove-earth.jpg","sha256":"e3e8ac0eda4b8a37a3f2fbc5ca8af23f8bcab2920d5c77197fb304e0ddbde956","bytes":105857},"grove-stone":{"url":"assets/sculpture/grove-stone.jpg","sha256":"ffccae1e0b928785e51bf3e0adece55ee4af1a6482b6e51b92c2e3a16656d038","bytes":111646},"grove-moss":{"url":"assets/sculpture/grove-moss.jpg","sha256":"20f1ac79568ec0dc441b035e12a35821abbd368a67ddaca398d0c6de921b03e1","bytes":120310},"grove-autumn":{"url":"assets/sculpture/grove-autumn.jpg","sha256":"a05003b811c7bb116fcaeb7676836db86d8a23499259c4a2a7bf4f95c6e1ca76","bytes":104808},"grove-earth-normal":{"url":"assets/sculpture/grove-earth-normal.jpg","sha256":"564db398a63ba7c2e4f7e3a9367023e0ce7f9356c72b1e549f57662aa3feebf6","bytes":77718},"grove-stone-normal":{"url":"assets/sculpture/grove-stone-normal.jpg","sha256":"938a3516b2428fabfe70ac80856aabed9ef801fd833e32998c0cb0e31e9efa44","bytes":115791},"grove-moss-normal":{"url":"assets/sculpture/grove-moss-normal.jpg","sha256":"f543038cff19e50a79d4024e0fb1534d5f03517bb717ec356c7a4571fee011bf","bytes":105769},"grove-autumn-normal":{"url":"assets/sculpture/grove-autumn-normal.jpg","sha256":"a787b645ee7f731b234a426aa1766a774f7396cb55b3f9dc33dc387dae04f214","bytes":91196}};
+const D3_ONLINE_ASSETS={"hero":{"url":"assets/sculpture/hero.glb.gz","sha256":"f7624dfa00c7225661c91b2c8517b92e812e27a24ae34f9e506bc8e041ec8bab","bytes":7806176},"heroCombat":{"url":"assets/sculpture/heroCombat.glb.gz","sha256":"39da457e6866ee60c59afc53ea6797b7511daf9753b554995b4baa2a33bd539d","bytes":3121454},"regent":{"url":"assets/sculpture/regent.glb.gz","sha256":"5143992736d4947326daa6bd794bf5dc033a6e8ef8cae343dc423c4324440eec","bytes":2380772},"landmarks":{"url":"assets/sculpture/landmarks.glb.gz","sha256":"ab24ac91921855eb63a513031d719e712689a7f41412b285d8db210bbd275e27","bytes":2188745},"foundry":{"url":"assets/sculpture/foundry.glb.gz","sha256":"ff7a3480e38605c3ea1600327e646a60e39ad0400a8130917e2a688efffbf099","bytes":5253002},"rift":{"url":"assets/sculpture/rift.glb.gz","sha256":"e647f9a87a21675d7152715ced59499a1e695b24ea5789faf0602543a008a980","bytes":5102498},"forest":{"url":"assets/sculpture/forest.glb.gz","sha256":"2f220aa6287b6dc650d0873112917d6d854fe509e1cdb94bbcfc8dd4292e478e","bytes":1562789},"cryptCreatures":{"url":"assets/sculpture/cryptCreatures.glb.gz","sha256":"248838ab6cf426913eab5bb7e1bc713ab437b8ebd207a5c336c851f354076004","bytes":3133004},"emberCreatures":{"url":"assets/sculpture/emberCreatures.glb.gz","sha256":"687084643e6bae7b0b1d28eb4e9118dce782a17e333f6dc3a609e45ccc7990c9","bytes":2410279},"riftCreatures":{"url":"assets/sculpture/riftCreatures.glb.gz","sha256":"86c1b32099665c2dd7c28d91419fee9b04bcef5e599d30fc11302663a083af58","bytes":1991716},"grove":{"url":"assets/sculpture/grove.glb.gz","sha256":"05e42747f7d5a114ad658fedf47ee5dcc0718d53e7facdd1a1b7c13a4003a373","bytes":3424904},"guardians":{"url":"assets/sculpture/guardians.glb.gz","sha256":"ca222527ebbbab764c8a3e5ea19838b396397c88b0900109116542353e778b19","bytes":2216884},"understory":{"url":"assets/sculpture/understory.glb.gz","sha256":"98f5530f5ac69e315260f54844113847673631de6ab7da74eb910814cdf78200","bytes":410451},"emberGuardians":{"url":"assets/sculpture/emberGuardians.glb.gz","sha256":"b01a7daa59e0c713b4a74d227572412f8ca860135f4667a1ad9be96846746293","bytes":1197948},"cryptGuardians":{"url":"assets/sculpture/cryptGuardians.glb.gz","sha256":"0e9c259942802db032748a7d68b1ecb421d44fca5ff7c7da7b01ef498aa1f3ba","bytes":1072216},"riftGuardians":{"url":"assets/sculpture/riftGuardians.glb.gz","sha256":"08b3bd6e7064756271c51179fa9fed1036d83c4fcc40c4692c17e99d1508068a","bytes":1145603},"sharedImages":{"url":"assets/sculpture/shared-images.bin","sha256":"ba62d5a1bcc86a0391b9c0c5dee2ede25d168074cb0070c8e427750d9ede020a","bytes":1668224},"rift-slate":{"url":"assets/sculpture/rift-slate.jpg","sha256":"692f2574c793504bbb0f3669e7f3899c6e90d53c9f08b80867a4d7e40aff158f","bytes":75847},"rift-observatory":{"url":"assets/sculpture/rift-observatory.jpg","sha256":"6b59efee05530e0282c00e88e3398c9c1b26f3796a7529be3fda438f0ef9de00","bytes":71344},"rift-shards":{"url":"assets/sculpture/rift-shards.jpg","sha256":"691cb43335a39f9e70601fd5ca261e5f5f65ab99466c703dd5a5d9695f7934f7","bytes":121396},"rift-inlay":{"url":"assets/sculpture/rift-inlay.jpg","sha256":"0bbeb47f7c878f4eb28e849504a510a0d0b46dc606e8cdb3f43eb84535d0ac33","bytes":124456},"rift-slate-normal":{"url":"assets/sculpture/rift-slate-normal.jpg","sha256":"db5e96e509cf6922e9aa4c6f9586c16bdf25eccc7bbb7a2cbfb5036b1f67deac","bytes":47096},"rift-observatory-normal":{"url":"assets/sculpture/rift-observatory-normal.jpg","sha256":"6775027106b5ff94df6c1b3fe7f8ed97729c7960bc4ba5f667979adcd78506c8","bytes":33408},"rift-shards-normal":{"url":"assets/sculpture/rift-shards-normal.jpg","sha256":"ae62ca8b4426026900d8eecd6f343d6ddf5776ab7224218aedd97bbc9c2a8e57","bytes":103361},"rift-inlay-normal":{"url":"assets/sculpture/rift-inlay-normal.jpg","sha256":"21a13a81d58bd65680786c4cf9b4063a87e1facd45a60aa6a70751e2b4c6e8c8","bytes":99561},"foundry-basalt":{"url":"assets/sculpture/foundry-basalt.jpg","sha256":"e3f321973ae285c7445ee1b93287477f216a8a55eba37c07525a9a44233cdc32","bytes":75814},"foundry-brick":{"url":"assets/sculpture/foundry-brick.jpg","sha256":"d8dbfcc5449c7f961adb956d3b6efb275428116f85da35de03813ad662063e03","bytes":127743},"foundry-slag":{"url":"assets/sculpture/foundry-slag.jpg","sha256":"7e5c13ce5392fc63e008c5d27860b212926c2afc4c5c137d1b9bf5b71d50ceff","bytes":121189},"foundry-iron":{"url":"assets/sculpture/foundry-iron.jpg","sha256":"d17998e0dfcc4bdd8aced64462fa9a6a5c2d032c12712c4b5f288168b70f99e8","bytes":77941},"foundry-basalt-normal":{"url":"assets/sculpture/foundry-basalt-normal.jpg","sha256":"5c199e9f12931464120250f41da0e9551d01ec1dfd14bde256930a26a3ffa1f6","bytes":61467},"foundry-brick-normal":{"url":"assets/sculpture/foundry-brick-normal.jpg","sha256":"747f9ec44952cd097055ecc704c37934449f0b410dea48d8be51db643a2cace2","bytes":116115},"foundry-slag-normal":{"url":"assets/sculpture/foundry-slag-normal.jpg","sha256":"3ef449668a90cb1a5666c9ac392cbfbff45a4fc8a0250f8aa58a0b9c766bbe4f","bytes":52104},"foundry-iron-normal":{"url":"assets/sculpture/foundry-iron-normal.jpg","sha256":"928031e1cb34e44cc9ddde304bbba8f3ca616c0d99ad52a39a31f18ab2c8a974","bytes":73642},"crypt-stone":{"url":"assets/sculpture/crypt-stone.jpg","sha256":"754191c91a6fb33d24f3be5c4388cce2c480442c9b7d1e7f555e35cf333f8aa5","bytes":90506},"crypt-court":{"url":"assets/sculpture/crypt-court.jpg","sha256":"c644cc883801fe51ae653b7815f1273e0cc3800f6ae6ed7df057f8031b061350","bytes":90121},"crypt-debris":{"url":"assets/sculpture/crypt-debris.jpg","sha256":"d9a15712f7cc17173e45f910a789a7dd4b349276cff257b08ecce3cf9f5942fc","bytes":104348},"crypt-trim":{"url":"assets/sculpture/crypt-trim.jpg","sha256":"ebd5322df5b59b0a5b3a631f13aacadbc643b98e70b829a1ebbda09d647451b5","bytes":157263},"crypt-stone-normal":{"url":"assets/sculpture/crypt-stone-normal.jpg","sha256":"82933d54bd1e21e84808bc1f2bb9455f0ad0eea6f398838afc77b2bc5057703c","bytes":80511},"crypt-court-normal":{"url":"assets/sculpture/crypt-court-normal.jpg","sha256":"29f12f9bb6c54f385ffab230449041856e2416dff3dd58eae9aca650f62e9097","bytes":79982},"crypt-debris-normal":{"url":"assets/sculpture/crypt-debris-normal.jpg","sha256":"2efeffd86fb445f5b83dfde2c2cadfdc2a1bb2bb5495ff50fcc4f035a67cd24b","bytes":115175},"crypt-trim-normal":{"url":"assets/sculpture/crypt-trim-normal.jpg","sha256":"9b36a864b1786e5e1b377f9aae3b02122aa887d4351176f872a6e8d8c884a8d2","bytes":152580},"grove-earth":{"url":"assets/sculpture/grove-earth.jpg","sha256":"e3e8ac0eda4b8a37a3f2fbc5ca8af23f8bcab2920d5c77197fb304e0ddbde956","bytes":105857},"grove-stone":{"url":"assets/sculpture/grove-stone.jpg","sha256":"ffccae1e0b928785e51bf3e0adece55ee4af1a6482b6e51b92c2e3a16656d038","bytes":111646},"grove-moss":{"url":"assets/sculpture/grove-moss.jpg","sha256":"20f1ac79568ec0dc441b035e12a35821abbd368a67ddaca398d0c6de921b03e1","bytes":120310},"grove-autumn":{"url":"assets/sculpture/grove-autumn.jpg","sha256":"a05003b811c7bb116fcaeb7676836db86d8a23499259c4a2a7bf4f95c6e1ca76","bytes":104808},"grove-earth-normal":{"url":"assets/sculpture/grove-earth-normal.jpg","sha256":"564db398a63ba7c2e4f7e3a9367023e0ce7f9356c72b1e549f57662aa3feebf6","bytes":77718},"grove-stone-normal":{"url":"assets/sculpture/grove-stone-normal.jpg","sha256":"938a3516b2428fabfe70ac80856aabed9ef801fd833e32998c0cb0e31e9efa44","bytes":115791},"grove-moss-normal":{"url":"assets/sculpture/grove-moss-normal.jpg","sha256":"f543038cff19e50a79d4024e0fb1534d5f03517bb717ec356c7a4571fee011bf","bytes":105769},"grove-autumn-normal":{"url":"assets/sculpture/grove-autumn-normal.jpg","sha256":"a787b645ee7f731b234a426aa1766a774f7396cb55b3f9dc33dc387dae04f214","bytes":91196}};
 let d3OnlineDictionaryPromise;
 async function d3OnlineAssetBytes(key){
  const entry=D3_ONLINE_ASSETS[key];if(!entry)throw Error('Unknown online asset: '+key);
@@ -22677,10 +22694,18 @@ function d3SculptureRequest(key){
   const packed=await new Response(stream).arrayBuffer();
   await d3OnlinePrepareDictionary(packed);
   const gltf=await new THREE.SculptureLoader().parseAsync(d3SculptureRestore(packed),'');
-  if(key==='landmarks'||key==='foundry'||key==='rift'||key==='grove'||key==='forest'||key==='cryptCreatures'||key==='emberCreatures'||key==='riftCreatures'||key==='guardians'||key==='understory'){
+  if(key==='landmarks'||key==='foundry'||key==='rift'||key==='grove'||key==='forest'||key==='cryptCreatures'||key==='emberCreatures'||key==='riftCreatures'||d3GuardianCatalog(key)||key==='understory'){
    a.modules=new Map();gltf.scene.updateMatrixWorld(true);
-   gltf.scene.traverse(o=>{const id=(key==='forest'||key==='cryptCreatures'||key==='emberCreatures'||key==='riftCreatures'||key==='guardians')?o.userData.creature:o.userData.landmark;if(id){const box=new THREE.Box3().setFromObject(o),size=box.getSize(new THREE.Vector3());a.modules.set(id,{object:o,box,size});}});
+   gltf.scene.traverse(o=>{const id=(key==='forest'||key==='cryptCreatures'||key==='emberCreatures'||key==='riftCreatures'||d3GuardianCatalog(key))?o.userData.creature:o.userData.landmark;if(id){const box=new THREE.Box3().setFromObject(o),size=box.getSize(new THREE.Vector3());a.modules.set(id,{object:o,box,size});}});
    if(!a.modules.size)throw Error('Sculpture catalog empty: '+key);
+  }
+  if(d3GuardianCatalog(key)){
+   const row=D3_WARDENS.find(r=>r.catalog===key);
+   for(const species of row.species){
+    if(!a.modules.has(species))throw Error('Missing guardian '+species);
+    for(const action of ['idle','travel','attack','invocation','stagger'])
+     if(!gltf.animations.some(c=>c.name===species+' • '+action))throw Error('Missing guardian clip '+species+' '+action);
+   }
   }
   if(typeof d3RegaliaPrepare==='function'&&(key==='hero'||key==='heroCombat'))await d3RegaliaPrepare(key);
   a.gltf=gltf;a.state='ready';d3SculptureRelease(key);return gltf;
@@ -22846,14 +22871,14 @@ function d3SculptureActor(key){
  const a=D3_SCULPTURE_ASSETS[key],root=new THREE.Group(),hero=key==='hero'||key==='heroCombat';
  d3Shadow(root,hero?58:90,hero?40:68);
  const body=d3Body(root),rig=d3CloneSculpture(a.gltf.scene);
- body.add(rig);rig.scale.setScalar(hero?42:43);
+ body.add(rig);rig.scale.setScalar(hero?42:43*D3_REGENT_HEIGHT/98);
  if(hero)root.scale.set(key==='heroCombat'?1.29:1.17,key==='heroCombat'?1.54:1.17,key==='heroCombat'?1.29:1.17);
  const mixer=new THREE.AnimationMixer(rig),clips=new Map();
  for(const c of a.gltf.animations){const label=c.name.split(' • ')[1];if(label)clips.set(label,mixer.clipAction(c));}
  // Per-frame skinned bounding boxes are not needed: the simulation already
  // culls the actor group using world coordinates. Avoid clipping animated cloth.
  const shadowMeshes=[];rig.traverse(o=>{if(o.isSkinnedMesh)o.frustumCulled=false;if(o.isMesh){shadowMeshes.push(o);o.receiveShadow=true;if(!hero)d3SculptureActorLight(o.material);}});
- root.userData={sculpture:hero?'hero':key,geometryTier:key==='heroCombat'?'combat':hero?'inspection':'native',body,rig,mixer,clips,action:null,animation:'',height:hero?78:98,large:!hero,shadowMeshes};
+ root.userData={sculpture:hero?'hero':key,strike:hero?undefined:.62,geometryTier:key==='heroCombat'?'combat':hero?'inspection':'native',body,rig,mixer,clips,action:null,animation:'',height:hero?78:D3_REGENT_HEIGHT,large:!hero,shadowMeshes};
  return root;
 }
 
@@ -22885,23 +22910,28 @@ function d3SculptureCreature(e,catalog){
 }
 
 function d3SculptureGuardianEligible(e,kind){
- return (e.biome??kind)===0&&!!(e.boss||e.bossElite||e.elite&&!e.champion)&&Number.isInteger(e.bossIndex??0)&&(e.bossIndex??0)>=0&&(e.bossIndex??0)<D3_GUARDIANS.length;
+ const v=e.bossIndex??0;
+ return (e.biome??kind)===kind&&!!(e.boss||e.bossElite||e.elite&&!e.champion)&&
+  Number.isInteger(v)&&v>=0&&v<(D3_WARDENS[kind]?.species.length||0);
 }
 
-function d3SculptureGuardian(e){
- const v=e.bossIndex||0,id=D3_GUARDIANS[v],a=D3_SCULPTURE_ASSETS.guardians,mod=a.modules.get(id);
+function d3SculptureGuardian(e,kind=0){
+ const v=e.bossIndex||0,row=D3_WARDENS[e.biome??kind],id=row.species[v];
+ const a=D3_SCULPTURE_ASSETS[row.catalog],mod=a.modules.get(id),height=row.heights[v];
  const root=new THREE.Group(),body=d3Body(root),rig=d3CloneSculpture(mod.object);
- // Match the original height/readability; retain broad quadrupedal and rooted stances.
- const scale=D3_GUARDIAN_HEIGHTS[v]/Math.max(.001,mod.size.y);
+ // Keep the hanging train above the floor throughout the Keeper's swing.
+ // Float the celestial rigs clear of their contact shadows.
+ const clearance=id==='crypt_keeper'?Math.max(0,mod.box.min.y*height/Math.max(.001,mod.size.y)):row.hover||0;
+ const scale=height/Math.max(.001,mod.size.y);
  d3Shadow(root,Math.max(65,mod.size.x*scale*1.12),Math.max(50,mod.size.z*scale*.90));
- body.add(rig);rig.scale.setScalar(scale);rig.position.y=-mod.box.min.y*scale;
+ body.add(rig);rig.scale.setScalar(scale);rig.position.y=clearance-mod.box.min.y*scale;
  const mixer=new THREE.AnimationMixer(rig),clips=new Map(),near=[],far=[],shadowMeshes=[];
  for(const c of a.gltf.animations){const [species,label]=c.name.split(' • ');if(species===id&&label)clips.set(label,mixer.clipAction(c));}
  rig.traverse(o=>{const lod=o.userData.sculpture_lod;if(lod==='near')near.push(o);else if(lod==='far')far.push(o);
   if(o.isSkinnedMesh)o.frustumCulled=false;if(o.isMesh){shadowMeshes.push(o);o.receiveShadow=true;d3SculptureActorLight(o.material);}
  });
  const distant=!e.boss;near.forEach(o=>o.visible=!distant);far.forEach(o=>o.visible=distant);
- root.userData={sculpture:'guardian',species:id,body,rig,mixer,clips,action:null,animation:'',height:D3_GUARDIAN_HEIGHTS[v],large:true,near,far,lod:distant?'far':'near',shadowMeshes};
+ root.userData={sculpture:'guardian',species:id,body,rig,mixer,clips,strike:row.strike[v],clearance,action:null,animation:'',height,large:true,near,far,lod:distant?'far':'near',shadowMeshes};
  return root;
 }
 
@@ -23063,6 +23093,19 @@ function d3CreaturePose(root,name,phase,loop,t,immediate,transition=.105){
  else d3SculptureMotion(root,name,phase,loop,t,transition);
 }
 
+function d3GuardianSweep(u,e,t,still){
+ const cast=e.cast,bearing=d3SweepBearing(cast);
+ if(still||e.stagger>0||!Number.isFinite(t)){u.sweep=null;return null;}
+ if(bearing!==null){
+  const left=Math.max(0,cast.windup),duration=Math.max(.01,cast.total);
+  u.sweep={cast,at:t+left,face:bearing};
+  return {face:u.sweep.face,phase:u.strike*clamp(1-left/duration,0,1)};
+ }
+ const last=u.sweep,release=.33;
+ if(cast||!last?.cast.resolved||t<last.at-.002||t-last.at>=release){u.sweep=null;return null;}
+ return {face:last.face,phase:u.strike+(1-u.strike)*Math.max(0,(t-last.at)/release)};
+}
+
 function d3CreatureImpact(u,e,t,still){
  // A short, bounded bodily response after the actual hit. Large guardians
  // have more mass, and all retain unchanged foot positions and strike zones.
@@ -23176,9 +23219,12 @@ function d3SculpturePosition(g,e,isPlayer){
  }else if(u.sculpture==='guardian'){
   const cast=e.cast,progress=cast?1-clamp((cast.windup||0)/Math.max(.01,cast.total||1),0,1):0,phase=t+(e.wobble||0)*.18,paused=game.menuPaused||game.manualPaused||game.status!=='running';
   const gait=d3CreatureGait(u,e,t,still||paused,92),immediate=still||paused||!e.boss&&(delve3D?.gpuQuality??2)<2;
-  d3CreatureFacing(u,Math.atan2(game.player.x-e.x,game.player.y-e.y),t,immediate||!!cast||e.charge?.remaining>0);
+  const sweep=d3GuardianSweep(u,e,t,still);
+  const face=sweep?.face??d3SweepBearing(cast)??Math.atan2(game.player.x-e.x,(game.player.y-e.y)*DELVE_3D_Z);
+  d3CreatureFacing(u,face,t,immediate||!!sweep||!!cast||e.charge?.remaining>0);
   const pose=(name,frame,loop=true,snap=false,speed=.13)=>d3CreaturePose(g,name,frame,loop,t,immediate||snap,speed);
   if(still)pose('idle',0);
+  else if(sweep)pose('attack',sweep.phase,false,sweep.phase>=u.strike*.9,.10);
   else if(cast)pose('invocation',progress,false,progress>.84,.09);
   else if(e.charge?.remaining>0)pose('attack',phase*1.2,true,false,.09);
   else if(e.stagger>0)pose('stagger',clamp(1-e.stagger/.65,0,.99),false,false,.075);
@@ -23190,8 +23236,11 @@ function d3SculpturePosition(g,e,isPlayer){
  }else{
   const cast=e.cast,progress=cast?1-clamp((cast.windup||0)/Math.max(.01,cast.total||1),0,1):0,paused=game.menuPaused||game.manualPaused||game.status!=='running';
   const immediate=still||paused;
-  d3CreatureFacing(u,Math.atan2(game.player.x-e.x,game.player.y-e.y),t,immediate||!!cast||e.charge?.remaining>0);
+  const sweep=d3GuardianSweep(u,e,t,still);
+  const face=sweep?.face??d3SweepBearing(cast)??Math.atan2(game.player.x-e.x,(game.player.y-e.y)*DELVE_3D_Z);
+  d3CreatureFacing(u,face,t,immediate||!!sweep||!!cast||e.charge?.remaining>0);
   if(still)d3CreaturePose(g,'float',0,true,t,true);
+  else if(sweep)d3CreaturePose(g,'oath cleave',sweep.phase,false,t,immediate||sweep.phase>=u.strike*.9,.10);
   else if(cast)d3CreaturePose(g,'invocation',progress,false,t,immediate||progress>.84,.09);
   else if(e.charge?.remaining>0||e.hitPose>0)d3CreaturePose(g,'oath cleave',t*1.4,true,t,immediate,.085);
   else d3CreaturePose(g,'float',t,true,t,immediate,.16);
@@ -23534,7 +23583,7 @@ function d3InstallInspector(){
 function d3BestiarySpec(entry){
  if(!entry||entry.cat!=='Enemies')return null;
  const b=/^boss_(\d+)_(\d+)$/.exec(entry.id);
- if(b){const biome=Number(b[1]),index=Number(b[2]);if(biome===0&&index>=0&&index<3)return {catalog:'guardians',biome,index,boss:true};if(biome===2&&index===2)return {catalog:'regent',biome,index,boss:true};return null;}
+ if(b){const biome=Number(b[1]),index=Number(b[2]);if(D3_WARDENS[biome]?.species[index])return {catalog:D3_WARDENS[biome].catalog,biome,index,boss:true};if(biome===2&&index===2)return {catalog:'regent',biome,index,boss:true};return null;}
  const creature=/^creature_(\d+)_(\d+)$/.exec(entry.id);
  if(creature){const biome=Number(creature[1]),index=Number(creature[2]);if([0,1,2,3].includes(biome)&&index>=0&&index<6)return {catalog:biome===0?'forest':biome===1?'emberCreatures':biome===2?'cryptCreatures':'riftCreatures',biome,index,boss:false};}
  return null;
@@ -23549,7 +23598,7 @@ function d3DisposeBestiary(){
 
 function d3BestiaryActor(spec){
  const sample={biome:spec.biome,visualType:spec.index,bossIndex:spec.index,boss:spec.boss,elite:false,champion:false};
- const actor=spec.catalog==='guardians'?d3SculptureGuardian(sample):spec.catalog==='regent'?d3SculptureActor('regent'):d3SculptureCreature(sample,spec.catalog);
+ const actor=d3GuardianCatalog(spec.catalog)?d3SculptureGuardian(sample):spec.catalog==='regent'?d3SculptureActor('regent'):d3SculptureCreature(sample,spec.catalog);
  const u=actor.userData,materials=new Map();
  // Studio lighting must never mutate the shared combat materials. Retain
  // the authored maps and vertex colors, but give this clone its own shader.
@@ -23770,9 +23819,10 @@ function delveBossFrame(w,h){
  if(!e?.boss||e.hp<=0||!p||data.combatView3D===false||delve3DFailed||
     Math.hypot(e.x-p.x,e.y-p.y)>325)return null;
  const model=delve3D?.actorMap?.get(e);
- const k=e.bossIndex||0;
- const height=model?.userData?.height*model?.scale.y||
-  (biomeIndex()===0?D3_GUARDIAN_HEIGHTS[k]||100:100)*(1.18+k*.20);
+ const k=e.bossIndex||0,row=D3_WARDENS[e.biome??biomeIndex()];
+ const height=model?.userData?.height
+  ? (model.userData.height+(model.userData.clearance||0))*model.scale.y
+  : ((row?.heights[k]||100)+(row?.hover||0))*(1.18+k*.20);
  const portrait=h>w*1.18,screenH=canvas.clientHeight||h;
  const crown=height*Math.cos(DELVE_3D_ELEVATION)+8;
  const top=portrait?114:screenH<=600?88:180,bottom=portrait?170:screenH<=600?78:106;
