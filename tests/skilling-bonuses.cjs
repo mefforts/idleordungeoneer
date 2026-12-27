@@ -2,7 +2,7 @@ const fs=require('node:fs'),assert=require('node:assert/strict');
 const {createRuntime}=require('./runtime.cjs'),{workshopFixture}=require('./workshop-fixture.cjs'),{skillingBonusesFixture}=require('./skilling-bonuses-fixture.cjs');
 (async()=>{const runtime=await createRuntime(),errors=[],passed=[];try{
  const seam='resize();resetRun();refreshUI();intro();requestAnimationFrame(frame);',html=fs.readFileSync('index.html','utf8').replace(seam,'('+workshopFixture.toString()+')();('+skillingBonusesFixture.toString()+')();'+seam),page=await runtime.browser.newPage({viewport:{width:390,height:844},hasTouch:true,isMobile:true});
- page.on('pageerror',e=>errors.push(e.message));await page.route(runtime.baseURL+'/**',r=>r.fulfill({contentType:'text/html',body:html}));await page.goto(runtime.baseURL);await page.waitForFunction(()=>window.__skillBonusTest&&!document.documentElement.classList.contains('game-loading'));
+ page.on('pageerror',e=>errors.push(e.message));runtime.serveHTML(html);await page.goto(runtime.baseURL,{timeout:120000});await page.waitForFunction(()=>window.__skillBonusTest&&!document.documentElement.classList.contains('game-loading'));
  const fresh=async(key='forge')=>page.evaluate(key=>__skillBonusTest.fresh(key),key),snap=()=>page.evaluate(()=>__skillBonusTest.snapshot());
  assert.deepEqual(await page.evaluate(()=>__skillBonusTest.roll([0,.649,.651,.889,.891,.979,.981,.999])),['common','common','uncommon','uncommon','rare','rare','very-rare','very-rare']);
  for(const [rarity,speed,seconds]of [['common',1.35,6],['uncommon',1.5,8],['rare',1.75,10],['very-rare',2,15]]){

@@ -10269,7 +10269,7 @@ function clearSkillBonuses(){
 }
 
 function resetSkillHold(){
-  game.holdSkill=null;game.workPointerId=null;$('skillHold')?.classList.remove('is-holding');
+  game.holdSkill=null;game.heldFrom=null;game.workPointerId=null;$('skillHold')?.classList.remove('is-holding');
 }
 
 function bonusEligible(){return !!SKILLS[game.scene]&&!drawerKind&&$('overlay').classList.contains('hidden')&&$('resourcePicker').classList.contains('hidden')&&!game.customizing&&!document.hidden;}
@@ -10375,10 +10375,10 @@ function installSystemsUI(){inspectedStyle=combatStyle();styleBench=combatStyle(
   $('combatWeaponSelector').closest('.panel-section').insertAdjacentHTML('beforebegin','<section class="panel-section"><div class="eyebrow">PERMANENT COMBAT STYLES</div><div id="combatStyles"></div></section><div class="divider"></div>');
   $('gearCraftLink').onclick=()=>openWorkshop(STYLE_DEFS[combatStyle()].group,'equipment');
   $('skillsNudgeOpen').onclick=()=>{data.skillsNudgeSeen=true;save();openWorkshop('blacksmithing','equipment');};$('skillsNudgeDismiss').onclick=()=>{data.skillsNudgeSeen=true;save();refreshSystemsUI();};
-  window.addEventListener('pointerdown',e=>{if(!bonusEligible())return;const node=e.target.closest('[data-skill-bonus]'),work=e.target===canvas||e.target.closest('#skillHold');if(!node&&!work)return;if(work)noteSkillEngagement(game.scene);const s=bonusState();s.pointers.set(e.pointerId,{x:e.clientX,y:e.clientY});if(work)game.workPointerId=e.pointerId;if(node){e.preventDefault();claimSkillBonus(node.dataset.skillBonus);}},true);
+  window.addEventListener('pointerdown',e=>{if(!bonusEligible())return;const node=e.target.closest('[data-skill-bonus]'),work=e.target===canvas||e.target.closest('#skillHold');if(!node&&!work)return;if(work){if(!game.holdSkill)game.heldFrom=performance.now();noteSkillEngagement(game.scene);}const s=bonusState();s.pointers.set(e.pointerId,{x:e.clientX,y:e.clientY});if(work)game.workPointerId=e.pointerId;if(node){e.preventDefault();claimSkillBonus(node.dataset.skillBonus);}},true);
   window.addEventListener('pointermove',claimBonusesAlongPointer,true);
   for(const type of ['pointerup','pointercancel','lostpointercapture'])window.addEventListener(type,e=>{bonusState().pointers.delete(e.pointerId);if(game.workPointerId===e.pointerId)resetSkillHold();},true);
-  document.addEventListener('visibilitychange',()=>{if(document.hidden){resetSkillHold();clearSkillBonuses();}});
+  document.addEventListener('visibilitychange',()=>{lastTime=0;if(document.hidden){resetSkillHold();clearSkillBonuses();}});
   for(const type of ['blur','resize','pagehide'])window.addEventListener(type,()=>{resetSkillHold();clearSkillBonuses();});refreshSystemsUI();
 }
 
@@ -10795,6 +10795,12 @@ function paintBurningEnemy(e){
 }
 
 function playerMoveSpeed(){return 175*(1+trinketBonus('speed'))*(1+styleStats().movePercent/100)*waveSwiftFactor()*eliteBoonValue('movement');}
+
+function activeFrameSeconds(time,previous,work,visible,heldFrom){
+ if(!previous||!visible||!(time>previous))return 0;
+ const start=work&&Number.isFinite(heldFrom)?Math.max(previous,heldFrom):previous;
+ return clamp((time-start)/1000,0,work?1:.04);
+}
 
 function spawnBaseEnemy(boss=false,bossIndex=0){const a=rand(0,Math.PI*2),r=rand(205,320),d=zoneEnemyHp(false,0,rand(.9,1.1))/Math.max(1,30+game.phase*4);const e={x:game.player.x+Math.cos(a)*r,y:game.player.y+Math.sin(a)*r,rad:boss?(bossIndex===2?36:29):rand(12,17),hp:boss?100:((30+game.phase*4)*d),maxHp:boss?100:((30+game.phase*4)*d),speed:(boss?(bossIndex===2?77:86):rand(77,108)*(1+Math.min(1,combatDepth()*.05)))*(zoneVisualBand()===2?1.12:1),boss,bossIndex,contact:0,attack:boss?2.5:0,telegraph:0,wobble:rand(0,7),name:''};game.enemies.push(e);return e;}
 
@@ -21930,7 +21936,10 @@ canvas.addEventListener('pointermove',e=>{if(game.mouseMove.active)mouseDirectio
 window.addEventListener('pointerup',e=>{game.mouseMove.active=false;if(game.workPointerId===e.pointerId){game.holdSkill=null;game.workPointerId=null;}});window.addEventListener('pointercancel',e=>{if(game.workPointerId===e.pointerId){game.holdSkill=null;game.workPointerId=null;}});
 window.addEventListener('resize',resize);window.addEventListener('pagehide',save);document.addEventListener('visibilitychange',()=>{if(document.hidden)save();else{game.lastJobsAt=Math.max(game.lastJobsAt,data.savedAt);refreshUI()}});
 const creator=DeepwellCreator.init({getAppearance:()=>DeepwellAvatar.normalizeCustom(data.custom),getGear:()=>({...data,custom:DeepwellAvatar.normalizeCustom(data.custom)}),setAppearance:(appearance)=>{data.custom=DeepwellAvatar.normalizeCustom(appearance);save();refreshUI()},setEditing:(value)=>{game.customizing=value;game.keys={};game.joystick.x=game.joystick.y=0;game.mouseMove.active=false}});
-let lastTime=0;function frame(time){let dt=lastTime?clamp((time-lastTime)/1000,0,.04):0;lastTime=time;update(dt);render();requestAnimationFrame(frame)}
+let lastTime=0;function frame(time){
+ const dt=activeFrameSeconds(time,lastTime,!!SKILLS[game.scene],!document.hidden,game.holdSkill?game.heldFrom:null);
+ lastTime=time;update(dt);render();requestAnimationFrame(frame);
+}
 // Hooks for automated smoke tests; deliberately read-only except starting/testing inputs.
 window.__deepwell={openCreator:()=>creator.open(),closeCreator:()=>creator.close(),getCustomization:()=>({...data.custom}),setCustomization:(v)=>{data.custom=DeepwellAvatar.normalizeCustom(v);save()},avatarAppearance:()=>DeepwellAvatar.appearance(data),avatarSlots:DeepwellAvatar.slots,getState:()=>({devSpeed:game.devSpeed,data:{...data},player:{x:game.player.x,y:game.player.y},dashCooldown:game.player.dashCooldown,dashing:game.player.dashTime>0,maxHp:game.player.maxHp,workingSkill:game.holdSkill||'',effectCounts:{lightning:game.arcs.length},combatStyle:combatStyle(),permanentStats:styleStats(),attackDamage:attackDamage(),attackReach:attackReach(),attackCooldown:attackCooldown(),manualPaused:!!game.manualPaused,menuPaused:!!game.menuPaused,status:game.status,phase:game.phase,phaseTarget:game.phaseTarget,phaseKills:game.phaseKills,phaseSpawned:game.phaseSpawned,spawnMultiplier:spawnMultiplier(),mobCap:activeMobCap(),mastery:{...masteryFor()},upgradeChoices:game.levelChoices.map(x=>({...x})),scene:game.scene,enemyCount:game.enemies.length,runLevel:game.runLevel,zone:zoneNumber()+1,zoneStage:zoneStage(),upgrades:{...game.upgrades},weaponType:data.weaponType,hp:game.player.hp}),start:startFloor,changeScene:setScene,advanceProduction,openMastery:showMastery,investMastery,selectIntensity,travelToBiome,showCodex,produce,activeSkill,upgradeSkill,setIdleJob,idleSlotsUnlocked,powerSummary,powerCaps:()=>({...UPGRADE_CAPS}),masteryPointCount:()=>masteryFor().points,bossInfo:()=>game.enemies.filter(e=>e.boss||e.elite).map(e=>({name:e.name,elite:!!e.elite,boss:!!e.boss,index:e.bossIndex,hp:e.hp,maxHp:e.maxHp,cast:e.cast?{type:e.cast.type,label:e.cast.label,windup:e.cast.windup,total:e.cast.total}:null,mechanics:[...bossPlan(e)],used:[...(e.mechanicsUsed||[])]})),skillClock:()=>game.activeClockMs,zoneBalance,weaponDps,refinementForTarget,makeArmor,equipArmor,armorLoadout,armorStats,armorSets:ARMOR_SETS,weaponArtTier,xpOrbs:()=>game.gems.map(g=>({...g})),styleStats,skillInterval,skillCost,styleUpgradeCost,makeTool,craftStyleUpgrade,assignIdleSkill,openIdleHub,spawnSkillBonus,claimSkillBonus,bonusInfo:()=>bonusState().nodes.map(({id,key,craft,amount,x,y,left})=>({id,key,craft,amount,x,y,left})),skillData:SKILLS,disciplines:DISCIPLINES,openDrawer,closeDrawer,enterActivity,startTour,finishTour,masteryUnlocked,showMasteryIntroduction,toggleManualPause,updatePauseHud,openSkillPicker,prospectOpal,equipTrinket,canUseSkill,fillTestingResources,iconAudit:()=>CODEX_ITEMS.map(v=>({id:v.id,name:v.name,icon:'codex-'+v.id+'.svg'})),setSpeed:(x)=>{game.devSpeed=[1,2,5,10,25,50,100,500].includes(x)?x:1;},save};
 /* BEGIN TIER API */

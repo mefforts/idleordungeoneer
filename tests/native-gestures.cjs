@@ -42,17 +42,30 @@ const {mobileFixture}=require('./mobile-fixture.cjs');
 
   for(const selector of ['#gameCanvas','#skillHold'])for(const reason of ['capture','blur','resize','hidden','pagehide']){
    await mining();const anchor=await point(selector);
-   await p.locator(selector).evaluate(el=>el.addEventListener('pointerdown',e=>window.__heldPointer=e.pointerId,{once:true}));
+   await p.locator(selector).evaluate(el=>{
+    window.__captureChecks={};
+    el.addEventListener('pointerdown',e=>window.__heldPointer=e.pointerId,{once:true});
+    el.addEventListener('gotpointercapture',e=>window.__captureChecks.got=e.pointerId,{once:true});
+    el.addEventListener('lostpointercapture',e=>{
+     window.__captureChecks.lost=e.pointerId;
+     window.__captureChecks.skill=__deepwell.getState().workingSkill;
+    },{once:true});
+   });
    await touch('touchStart',[anchor]);await p.waitForTimeout(60);assert.equal((await state()).workingSkill,'mine');
    if(reason==='capture'){
     // Process pending capture before releasing it; cancelling pending capture
     // alone does not emit lostpointercapture in the Pointer Events spec.
     await touch('touchMove',[{...anchor,x:anchor.x+1}]);
+    await p.waitForFunction(()=>__captureChecks.got===__heldPointer,null,{polling:25,timeout:12000});
     await p.locator(selector).evaluate(el=>el.releasePointerCapture(window.__heldPointer));
     await touch('touchMove',[{...anchor,x:anchor.x+2}]);
+    // The cleanup must have happened inside the real capture event, even
+    // when the software renderer does not paint another frame for seconds.
+    await p.waitForFunction(()=>__captureChecks.lost===__heldPointer,null,{polling:25,timeout:12000});
+    assert.equal(await p.evaluate(()=>__captureChecks.skill),'','capture cleanup ran before drawing');
    }else if(reason==='hidden')await p.evaluate(()=>{Object.defineProperty(document,'hidden',{configurable:true,value:true});document.dispatchEvent(new Event('visibilitychange'));delete document.hidden;});
    else await p.evaluate(reason=>window.dispatchEvent(new Event(reason)),reason);
-   await p.waitForFunction(()=>__deepwell.getState().workingSkill==='',null,{timeout:2000}).catch(error=>{throw Error(selector+' / '+reason+': '+error.message);});await touch('touchCancel',[]);
+   assert.equal((await state()).workingSkill,'',selector+' / '+reason);await touch('touchCancel',[]);
   }
   passed.push('Lost pointer capture, blur, resize, a hidden document and page exit clear work holds on either surface');
 

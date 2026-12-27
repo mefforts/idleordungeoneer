@@ -242,6 +242,20 @@ function dealDamage(enemy,base,fromX,fromY,sourceStyle=combatStyle()){
  if(enemy.hp<=0&&game.enemies.includes(enemy))onKill(enemy);
 }
 
+// A 40 ms cap on the work clock required 25 frames per second to earn the
+// advertised rate. Let the existing 100 ms work substeps account for a slow
+// visible workshop. Inputs begin at their event, never at the prior frame.
+// Combat keeps its existing cap and away production has its own clock.
+function activeFrameSeconds(time,previous,work,visible,heldFrom){
+ if(!previous||!visible||!(time>previous))return 0;
+ const start=work&&Number.isFinite(heldFrom)?Math.max(previous,heldFrom):previous;
+ return clamp((time-start)/1000,0,work?1:.04);
+}
+function frame(time){
+ const dt=activeFrameSeconds(time,lastTime,!!SKILLS[game.scene],!document.hidden,game.holdSkill?game.heldFrom:null);
+ lastTime=time;update(dt);render();requestAnimationFrame(frame);
+}
+
 function update(dt){
  game.autoBattleDriving=autoBattleEngaged();
  const simDt=dt*delvingTimeMultiplier(),skillSpeed=skillingTimeMultiplier();
