@@ -13,7 +13,7 @@
 
 ## The Living Bestiary
 
-**12.33.1** fixes a late-wave Auto stall. When a Living Conduit keeps replacing its escorts and the remaining wave enemies are out of reach, your hero closes on the summoner. Attacks can still hit nearby escorts on the way there.
+**12.33.1** fixes a late-wave Auto stall. When a Living Conduit keeps replacing its escorts and the remaining wave enemies are out of reach, your hero closes on the summoner. This also applies to a summoner that arrives in a guardian’s escort pack. Attacks can still hit nearby escorts on the way there.
 
 Open the **Codex** and choose a creature you have encountered. In detailed 3D, **Inspect model** brings the creature into its own region’s gallery. Drag to turn it, choose an action and tap Play. Move the slider to pause at a particular moment. Escape takes you back to the entry.
 

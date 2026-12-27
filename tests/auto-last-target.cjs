@@ -57,6 +57,11 @@ function fixture(){
    game.phaseSpawned--;outcomes.spawning=focus();game.phaseSpawned++;
    owner.eliteTask.phase='travel';outcomes.travel=focus();owner.eliteTask.phase='channel';
    escort.summonedBy=echo;outcomes.unrelated=focus();escort.summonedBy=owner;
+   game.phase=3;game.phaseTarget=game.phaseSpawned=4;game.phaseKills=2;
+   game.boss=echo;echo.boss=true;outcomes.boss=focus();
+   owner.interludeEscort=true;outcomes.pack=focus();
+   echo.x=p.x+80;echo.y=p.y;outcomes.bossInReach=focus();
+   echo.x=165.78;echo.y=1830.43;game.boss=null;echo.boss=false;owner.interludeEscort=false;
    escort.x=p.x+40;escort.y=p.y;
    outcomes.kite=focus()&&rankAttackTargets(p,attackReach())[0]?.e===escort;
    echo.x=p.x+80;echo.y=p.y;outcomes.inReach=focus();
@@ -103,7 +108,7 @@ function fixture(){
   assert.equal(result.xp,4);assert.equal(result.credits,1);assert.equal(result.rate,.55);assert.equal(result.reach,62);
   for(const weapon of ['bow','staff']){
    const choices=await p.evaluate(id=>__conduit.pair(id),weapon);
-   assert.deepEqual(choices,{channel:true,spawning:false,travel:false,unrelated:false,kite:true,inReach:false,recovery:'Recover'});
+   assert.deepEqual(choices,{channel:true,spawning:false,travel:false,unrelated:false,boss:false,pack:true,bossInReach:false,kite:true,inReach:false,recovery:'Recover'});
    console.log(weapon,JSON.stringify(choices));
   }
   assert.deepEqual(errors,[]);

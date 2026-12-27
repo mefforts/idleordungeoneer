@@ -1,4 +1,4 @@
-name: Blackglass 12.33.1 Living Conduit staged release 2
+name: Blackglass 12.33.1 Living Conduit staged release 3
 on:
   push:
     branches: [release-living-conduit]
@@ -100,7 +100,7 @@ jobs:
               assert z.namelist()==["Idle_or_Dungeoneer/index.html","Idle_or_Dungeoneer/START_HERE.txt"]
               assert z.testzip() is None and z.read(z.namelist()[0])==new("index.html")
           needle=" const target=finish?channel:nearby.map(e=>({e,score:targetScore(e)})).sort((a,b)=>a.score-b.score)[0]?.e;".encode()
-          revised=" let target=finish?channel:nearby.map(e=>({e,score:targetScore(e)})).sort((a,b)=>a.score-b.score)[0]?.e;\n // A second survivor can be far behind the endless line of uncredited\n // escorts. Once the whole wave has spawned, close on their caster if\n // no other counted foe is in reach. Attacks still use actual distances.\n const owner=target?.summoned&&target.summonedBy,remaining=game.phaseTarget-game.phaseKills;\n if(remaining>1&&game.phaseSpawned===game.phaseTarget&&!game.boss&&owner?.eliteTask?.kind==='conduit'&&\n    owner.eliteTask.phase==='channel'&&nearby.includes(owner)){\n  const wave=nearby.filter(e=>!e.summoned);\n  if(wave.length===remaining&&wave.every(e=>e===owner||bodyDistance(e,p.x,p.y)>=reach))target=owner;\n }".encode()
+          revised=" let target=finish?channel:nearby.map(e=>({e,score:targetScore(e)})).sort((a,b)=>a.score-b.score)[0]?.e;\n // A second survivor can be far behind the endless line of uncredited\n // escorts. Once the whole wave has spawned, close on their caster if\n // no other counted foe is in reach. Attacks still use actual distances.\n const owner=target?.summoned&&target.summonedBy,remaining=game.phaseTarget-game.phaseKills;\n if(remaining>1&&game.phaseSpawned===game.phaseTarget&&\n    (!game.boss||owner?.interludeEscort===true)&&owner?.eliteTask?.kind==='conduit'&&\n    owner.eliteTask.phase==='channel'&&nearby.includes(owner)){\n  const wave=nearby.filter(e=>!e.summoned);\n  if(wave.length===remaining&&wave.every(e=>e===owner||bodyDistance(e,p.x,p.y)>=reach))target=owner;\n }".encode()
           version=b'<meta name="idle-dungeoneer-build" content="12.33.0">'
           upgrade=b'<meta name="idle-dungeoneer-build" content="12.33.1">'
           assert old("src/auto-battle.js").replace(needle,revised)==new("src/auto-battle.js")

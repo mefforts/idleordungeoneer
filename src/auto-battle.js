@@ -416,7 +416,8 @@ function autoBattleGoal(){
  // escorts. Once the whole wave has spawned, close on their caster if
  // no other counted foe is in reach. Attacks still use actual distances.
  const owner=target?.summoned&&target.summonedBy,remaining=game.phaseTarget-game.phaseKills;
- if(remaining>1&&game.phaseSpawned===game.phaseTarget&&!game.boss&&owner?.eliteTask?.kind==='conduit'&&
+ if(remaining>1&&game.phaseSpawned===game.phaseTarget&&
+    (!game.boss||owner?.interludeEscort===true)&&owner?.eliteTask?.kind==='conduit'&&
     owner.eliteTask.phase==='channel'&&nearby.includes(owner)){
   const wave=nearby.filter(e=>!e.summoned);
   if(wave.length===remaining&&wave.every(e=>e===owner||bodyDistance(e,p.x,p.y)>=reach))target=owner;
