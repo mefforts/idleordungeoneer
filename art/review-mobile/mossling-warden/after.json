@@ -1,0 +1,387 @@
+{
+  "q": {
+    "id": "mossling",
+    "clips": [
+      "attack",
+      "idle",
+      "travel"
+    ],
+    "bones": 12,
+    "near": 7700,
+    "far": 3234,
+    "face": 4034,
+    "calls": 122,
+    "webgl": true,
+    "painted": 2,
+    "skin": "combat",
+    "collision": [
+      -49,
+      -101,
+      14
+    ]
+  },
+  "poses": [
+    {
+      "color": 3647352100,
+      "opaque": 84955,
+      "fraction": 0.2929321140902571,
+      "name": "idle",
+      "t": 0.21,
+      "angle": -0.4,
+      "species": "mossling"
+    },
+    {
+      "color": 3369173088,
+      "opaque": 188274,
+      "fraction": 0.6491848725587553,
+      "name": "idle",
+      "t": 0.38,
+      "angle": 0.06,
+      "species": "mossling"
+    },
+    {
+      "color": 2463371645,
+      "opaque": 79053,
+      "fraction": 0.27258151274412445,
+      "name": "attack",
+      "t": 0.54,
+      "angle": -0.48,
+      "species": "mossling"
+    },
+    {
+      "color": 765298096,
+      "opaque": 73603,
+      "fraction": 0.25378944609952553,
+      "name": "travel",
+      "t": 0.25,
+      "angle": 0.73,
+      "species": "mossling"
+    }
+  ],
+  "motion": [
+    {
+      "color": 2569969726,
+      "opaque": 82018,
+      "fraction": 0.28280508661591086,
+      "name": "idle",
+      "t": 0,
+      "angle": -0.45,
+      "species": "mossling"
+    },
+    {
+      "color": 1692569978,
+      "opaque": 86009,
+      "fraction": 0.29656639633675386,
+      "name": "idle",
+      "t": 0.08333333333333333,
+      "angle": -0.3812283598882362,
+      "species": "mossling"
+    },
+    {
+      "color": 1324511554,
+      "opaque": 91178,
+      "fraction": 0.3143895509213285,
+      "name": "idle",
+      "t": 0.16666666666666666,
+      "angle": -0.3145048319018835,
+      "species": "mossling"
+    },
+    {
+      "color": 2501074396,
+      "opaque": 97076,
+      "fraction": 0.33472635992496963,
+      "name": "idle",
+      "t": 0.25,
+      "angle": -0.25181653262703696,
+      "species": "mossling"
+    },
+    {
+      "color": 1919506615,
+      "opaque": 103551,
+      "fraction": 0.35705271433300234,
+      "name": "idle",
+      "t": 0.3333333333333333,
+      "angle": -0.19503040410052414,
+      "species": "mossling"
+    },
+    {
+      "color": 1154178985,
+      "opaque": 110328,
+      "fraction": 0.38042039059913935,
+      "name": "idle",
+      "t": 0.4166666666666667,
+      "angle": -0.14583761375998755,
+      "species": "mossling"
+    },
+    {
+      "color": 3791145453,
+      "opaque": 116896,
+      "fraction": 0.4030674169700982,
+      "name": "idle",
+      "t": 0.5,
+      "angle": -0.10570318919842253,
+      "species": "mossling"
+    },
+    {
+      "color": 3622976424,
+      "opaque": 122457,
+      "fraction": 0.4222422211188348,
+      "name": "idle",
+      "t": 0.5833333333333334,
+      "angle": -0.0758223876680531,
+      "species": "mossling"
+    },
+    {
+      "color": 3344834182,
+      "opaque": 126413,
+      "fraction": 0.4358828478428776,
+      "name": "idle",
+      "t": 0.6666666666666666,
+      "angle": -0.057085099708524545,
+      "species": "mossling"
+    },
+    {
+      "color": 2011800753,
+      "opaque": 128065,
+      "fraction": 0.441579085291846,
+      "name": "idle",
+      "t": 0.75,
+      "angle": -0.050049347007335765,
+      "species": "mossling"
+    },
+    {
+      "color": 926411104,
+      "opaque": 126951,
+      "fraction": 0.4377379179079775,
+      "name": "idle",
+      "t": 0.8333333333333334,
+      "angle": -0.054924663761944936,
+      "species": "mossling"
+    },
+    {
+      "color": 3685467828,
+      "opaque": 123207,
+      "fraction": 0.42482828533598144,
+      "name": "idle",
+      "t": 0.9166666666666666,
+      "angle": -0.07156585646898184,
+      "species": "mossling"
+    },
+    {
+      "color": 801457815,
+      "opaque": 120875,
+      "fraction": 0.41678734966346687,
+      "name": "travel",
+      "t": 0,
+      "angle": -0.09947732798245462,
+      "species": "mossling"
+    },
+    {
+      "color": 3557748519,
+      "opaque": 114699,
+      "fraction": 0.39549197285667,
+      "name": "travel",
+      "t": 0.08333333333333333,
+      "angle": -0.137827837064668,
+      "species": "mossling"
+    },
+    {
+      "color": 1283744992,
+      "opaque": 107349,
+      "fraction": 0.3701485435286329,
+      "name": "travel",
+      "t": 0.16666666666666666,
+      "angle": -0.18547525387053926,
+      "species": "mossling"
+    },
+    {
+      "color": 885917005,
+      "opaque": 100009,
+      "fraction": 0.34483959505682443,
+      "name": "travel",
+      "t": 0.25,
+      "angle": -0.24100057411362044,
+      "species": "mossling"
+    },
+    {
+      "color": 528152644,
+      "opaque": 94417,
+      "fraction": 0.3255579002537791,
+      "name": "travel",
+      "t": 0.3333333333333333,
+      "angle": -0.30275017892612877,
+      "species": "mossling"
+    },
+    {
+      "color": 1810979798,
+      "opaque": 89050,
+      "fraction": 0.3070520247158777,
+      "name": "travel",
+      "t": 0.4166666666666667,
+      "angle": -0.3688850818573951,
+      "species": "mossling"
+    },
+    {
+      "color": 791161155,
+      "opaque": 84535,
+      "fraction": 0.291483918128655,
+      "name": "travel",
+      "t": 0.5,
+      "angle": -0.43743569636874874,
+      "species": "mossling"
+    },
+    {
+      "color": 2327590968,
+      "opaque": 81443,
+      "fraction": 0.2808224373827651,
+      "name": "travel",
+      "t": 0.5833333333333334,
+      "angle": -0.5063604927750333,
+      "species": "mossling"
+    },
+    {
+      "color": 378895286,
+      "opaque": 78018,
+      "fraction": 0.2690127441244621,
+      "name": "travel",
+      "t": 0.6666666666666666,
+      "angle": -0.5736067977499788,
+      "species": "mossling"
+    },
+    {
+      "color": 1943207265,
+      "opaque": 75037,
+      "fraction": 0.2587340008827099,
+      "name": "travel",
+      "t": 0.75,
+      "angle": -0.6371719257042294,
+      "species": "mossling"
+    },
+    {
+      "color": 2159315627,
+      "opaque": 74359,
+      "fraction": 0.25639619883040937,
+      "name": "travel",
+      "t": 0.8333333333333334,
+      "angle": -0.6951628214611908,
+      "species": "mossling"
+    },
+    {
+      "color": 2769095461,
+      "opaque": 74041,
+      "fraction": 0.25529970760233917,
+      "name": "travel",
+      "t": 0.9166666666666666,
+      "angle": -0.7458524379914437,
+      "species": "mossling"
+    },
+    {
+      "color": 1253287003,
+      "opaque": 73762,
+      "fraction": 0.25433769171356063,
+      "name": "attack",
+      "t": 0,
+      "angle": -0.7877311702008061,
+      "species": "mossling"
+    },
+    {
+      "color": 4293871388,
+      "opaque": 75328,
+      "fraction": 0.2597373937989628,
+      "name": "attack",
+      "t": 0.08333333333333333,
+      "angle": -0.8195518130045147,
+      "species": "mossling"
+    },
+    {
+      "color": 3620316618,
+      "opaque": 78422,
+      "fraction": 0.27040577071609845,
+      "name": "attack",
+      "t": 0.16666666666666666,
+      "angle": -0.8403667047754989,
+      "species": "mossling"
+    },
+    {
+      "color": 1222645416,
+      "opaque": 77149,
+      "fraction": 0.2660163577181949,
+      "name": "attack",
+      "t": 0.25,
+      "angle": -0.849555949984788,
+      "species": "mossling"
+    },
+    {
+      "color": 2150370718,
+      "opaque": 76090,
+      "fraction": 0.2623648350435838,
+      "name": "attack",
+      "t": 0.3333333333333333,
+      "angle": -0.8468458805257912,
+      "species": "mossling"
+    },
+    {
+      "color": 3362616445,
+      "opaque": 75974,
+      "fraction": 0.2619648571113318,
+      "name": "attack",
+      "t": 0.4166666666666667,
+      "angle": -0.832317205919332,
+      "species": "mossling"
+    },
+    {
+      "color": 1248118509,
+      "opaque": 73331,
+      "fraction": 0.252851566810107,
+      "name": "attack",
+      "t": 0.5,
+      "angle": -0.8064026096753472,
+      "species": "mossling"
+    },
+    {
+      "color": 1111319109,
+      "opaque": 70374,
+      "fraction": 0.24265557762330353,
+      "name": "attack",
+      "t": 0.5833333333333334,
+      "angle": -0.7698738633948363,
+      "species": "mossling"
+    },
+    {
+      "color": 1517683756,
+      "opaque": 70927,
+      "fraction": 0.24456236897274633,
+      "name": "attack",
+      "t": 0.6666666666666666,
+      "angle": -0.7238188423714755,
+      "species": "mossling"
+    },
+    {
+      "color": 1883830724,
+      "opaque": 74376,
+      "fraction": 0.25645481628599803,
+      "name": "attack",
+      "t": 0.75,
+      "angle": -0.6696091271992528,
+      "species": "mossling"
+    },
+    {
+      "color": 4254757251,
+      "opaque": 80565,
+      "fraction": 0.2777950182058921,
+      "name": "attack",
+      "t": 0.8333333333333334,
+      "angle": -0.6088591562539122,
+      "species": "mossling"
+    },
+    {
+      "color": 1755190084,
+      "opaque": 80538,
+      "fraction": 0.27770191989407483,
+      "name": "attack",
+      "t": 0.9166666666666666,
+      "angle": -0.5433781455423621,
+      "species": "mossling"
+    }
+  ]
+}

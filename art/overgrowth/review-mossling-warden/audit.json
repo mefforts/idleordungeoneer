@@ -1,0 +1,21 @@
+{
+  "preservedRootsAndPlates": 30,
+  "newClosedParts": 120,
+  "newTriangles": 56342,
+  "permanentFaceTriangles": 4034,
+  "maxBoundsDrift": 0.0,
+  "originalFloorExact": true,
+  "originalSkeletonExact": true,
+  "armatureBones": 12,
+  "originalActions": [
+    "mossling \u2022 attack",
+    "mossling \u2022 idle",
+    "mossling \u2022 travel"
+  ],
+  "untouchedSpecies": 5,
+  "restOfBestiaryMeshes": 709,
+  "leafBeard": 34,
+  "wingPlates": 18,
+  "talons": 6,
+  "twinLeaves": 2
+}
