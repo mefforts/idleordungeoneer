@@ -53,7 +53,7 @@ function d3FadeScenery(model,fade){
   const list=[];model.traverse(o=>{
    if(!o.isMesh||o.material===delve3D.shadowMat||o.userData.nativeContact||o.material.blending===THREE.AdditiveBlending)return;
    let canopy=false;for(let q=o;q&&q!==model;q=q.parent)if((q.name||'').toLowerCase().includes('canopy'))canopy=true;
-   const original=o.material,m=original.clone();/* Keep the authored light field and program key during native occlusion. */m.onBeforeCompile=original.onBeforeCompile;m.customProgramCacheKey=original.customProgramCacheKey;m.transparent=true;m.opacity=nativeTree&&canopy?.28:.35;m.depthWrite=false;
+   const original=o.material,m=original.clone();/* Keep the authored light field and program key during native occlusion. */m.onBeforeCompile=original.onBeforeCompile;m.customProgramCacheKey=original.customProgramCacheKey;m.transparent=true;m.opacity=nativeTree?(canopy?.15:.21):.32;m.depthWrite=false;
    list.push({o,original,fade:m,canopy});
   });model.userData.faded=list;
  }
@@ -75,7 +75,8 @@ function d3ActorPosition(g,e,isPlayer=false){
   u.arms.forEach((a,i)=>{const right=i===1;a.rotation.x=(still?0:Math.sin(t*11+i*Math.PI)*.26*(moving?1:0))+(right?(ranged?-1.2:staff?-.24:0)-swing*(staff?.68:1.22):ranged?-1.03:heavy?-swing*.75:data.weaponType==='shield'?-.7:0);a.rotation.z=right?(ranged?.85:.27+swing*(staff?.32:.9)):(ranged?-.55:heavy?.18+swing*.3:-.16);});
   body.rotation.x=still?0:(moving?.04:0)+(e.dashTime>0?.10:0);u.head.rotation.x=still?0:Math.sin(t*2.2)*.018;
   u.cloak.rotation.x=-.26-(moving?.18:0)+(still?0:Math.sin(t*(moving?10:3))*(moving?.06:.025));u.cloak.rotation.z=still?0:Math.sin(t*5)*.04;
-  g.visible=!(e.invuln>0&&!still&&!game.menuPaused&&Math.sin(t*38)>0);
+  if(!still&&e.hitPose>0)body.rotation.x-=.12*Math.min(1,e.hitPose/.26);
+  g.visible=true;
  }else{
   const p=game.player,angle=Math.atan2(p.y-e.y,p.x-e.x);body.rotation.y=Math.atan2(Math.cos(angle),Math.sin(angle));
   const phase=e.wobble||0,cast=e.cast,windup=cast?Math.max(0,Math.min(1,1-(cast.windup||0)/Math.max(.01,cast.total||1))):0,tense=still?0:Math.sin(windup*Math.PI),float=u.motion==='float'||u.motion==='orbit';
@@ -105,7 +106,7 @@ function d3RenderSize(clientW,clientH,dpr,quality){
 function d3StaticRenderTag(d,kind,stage,w,h,ready,spec){
  const p=game.player;
  const enemies=game.enemies.map(e=>[e.id,e.x,e.y,e.rad,e.hp,e.visualType,e.biome,e.boss,e.bossElite,e.elite,e.champion,e.bossIndex,e.cast?.windup,e.cast?.total,e.charge?.remaining,e.stagger,e.hitPose,e.contact,e.wobble]);
- return JSON.stringify([kind,stage,w,h,canvas.clientWidth,canvas.clientHeight,window.devicePixelRatio||1,ready,spec.key,data.weaponType,typeof weaponArtTier==='function'?weaponArtTier():1,game.status,game.scene,game.status==='running'?game.frame:0,reducedMotion(),d.gpuQuality,game.camX,game.camY,p.x,p.y,p.hp,p.vx,p.vy,p.facing,p.aimAngle,!!p.aimTarget,p.attackPose,p.dashTime,p.invuln,enemies]);
+ return JSON.stringify([kind,stage,w,h,canvas.clientWidth,canvas.clientHeight,window.devicePixelRatio||1,ready,spec.key,data.weaponType,typeof weaponArtTier==='function'?weaponArtTier():1,game.status,game.scene,game.status==='running'?game.frame:0,reducedMotion(),d.gpuQuality,game.camX,game.camY,p.x,p.y,p.hp,p.vx,p.vy,p.facing,p.aimAngle,!!p.aimTarget,p.attackPose,p.hitPose,p.dashTime,p.invuln,enemies]);
 }
 // At most three small, depth-tested additive halos, positioned on genuine
 // emissive surfaces. They are atmospheric light, never a ground cue.
@@ -118,12 +119,12 @@ function d3EmitterPosition(model,fallback){
 function d3UpdateFixtureBounce(d,kind,enabled){
  const u=d.groundUniforms;if(!u?.fixtureCount)return;
  u.fixtureCount.value=0;if(!enabled)return;
- const group=kind===1?d.foundryLamps:kind===2?d.cryptLamps:kind===3?d.riftLamps:null;
+ const group=kind===1?d.foundryLamps:kind===2?d.cryptLamps:kind===3?d.riftLamps:d.groveLamps;
  if(!group?.visible)return;
  for(const light of group.children){
   if(!light.userData.authoredEmitter||light.intensity<=0||u.fixtureCount.value>=3)continue;
   const i=u.fixtureCount.value++,p=light.position,range=Math.max(72,light.distance||128);
-  const value=(kind===1?1.72:kind===2?1.35:1.45)*Math.min(1,light.intensity/3000);
+  const value=(kind===0?2.08:kind===1?1.72:kind===2?1.35:1.45)*Math.min(1,light.intensity/3000);
   u.fixtureLamps.value[i].set(p.x,p.z,Math.max(4,p.y),range*1.10);
   u.fixtureTints.value[i].set(light.color.r*value,light.color.g*value,light.color.b*value);
  }
@@ -142,7 +143,30 @@ function d3FixtureHalos(d,lamps,kind){
   const light=lamps.children[i],halo=group.children[i];halo.visible=light.intensity>0&&!!light.userData.authoredEmitter&&d.gpuQuality>0;
   if(!halo.visible)continue;
   halo.position.copy(light.position);halo.position.y+=5;halo.position.z+=7;halo.material.color.copy(light.color);
-  halo.material.opacity=kind===1?.42:.36;const size=kind===1?39:31;halo.scale.set(size,size,1);
+  halo.material.opacity=kind===0?.67:kind===1?.42:.36;const size=kind===0?51:kind===1?39:31;halo.scale.set(size,size,1);
+ }
+}
+// The opening shrine's lamp hangs between the two bent stone ribs.
+// Its emitted light comes from the glass surface extracted from the GLB.
+// Occluding and non-emissive ruins cannot cast a phantom pool of light.
+function d3GroveFixtureLights(d,enabled){
+ if(!enabled){if(d.groveLamps)d.groveLamps.visible=false;return;}
+ const sources=[...d.propMap.values()].filter(m=>m.userData.sculptureLandmark==='weathered_shrine'&&m.userData.emitter&&!m.userData.occluding);
+ if(!d.groveLamps){
+  if(!sources.length)return;
+  const group=new THREE.Group();
+  for(let i=0;i<3;i++)group.add(new THREE.PointLight(0xffb55d,0,205,2));
+  d.groveLamps=group;d.scene.add(group);
+ }
+ const group=d.groveLamps;group.visible=true;
+ sources.sort((a,b)=>a.position.distanceToSquared(d.player.position)-b.position.distanceToSquared(d.player.position));
+ const count=[1,2,3][d.gpuQuality??2];
+ for(let i=0;i<group.children.length;i++){
+  const light=group.children[i],m=i<count?sources[i]:null;
+  light.intensity=0;light.userData.authoredEmitter=!!m;
+  if(!m)continue;
+  light.position.copy(d3EmitterPosition(m));
+  light.intensity=3700;
  }
 }
 function d3CryptFixtureLights(d,enabled){
@@ -192,6 +216,84 @@ function d3RiftFixtureLights(d,enabled){
   else light.intensity=0;
  }
 }
+// A single full-screen triangle traces a fine line behind silhouettes and
+// between overlapping forms. Derive it from the already rendered scene depth.
+// It never sees type, ground telegraphs, damage numbers or touch controls.
+function d3InkTarget(d,w,h){
+ const target=new THREE.WebGLRenderTarget(w,h,{
+  type:THREE.UnsignedByteType,colorSpace:THREE.SRGBColorSpace,
+  magFilter:THREE.NearestFilter,minFilter:THREE.NearestFilter,
+  depthTexture:new THREE.DepthTexture(w,h,THREE.UnsignedIntType),
+  stencilBuffer:false,samples:4
+ });
+ const scene=new THREE.Scene(),camera=new THREE.Camera();
+ const geo=new THREE.BufferGeometry();
+ geo.setAttribute('position',new THREE.Float32BufferAttribute([-1,-1,0,3,-1,0,-1,3,0],3));
+ const mat=new THREE.ShaderMaterial({
+  depthTest:false,depthWrite:false,toneMapped:false,
+  uniforms:{paint:{value:target.texture},depths:{value:target.depthTexture},
+   texel:{value:new THREE.Vector2(1/w,1/h)},viewScale:{value:new THREE.Vector2()}},
+  vertexShader:`
+varying vec2 screen;
+void main(){
+ screen=position.xy*.5+.5;
+ gl_Position=vec4(position.xy,0.,1.);
+}`,
+  fragmentShader:`
+varying vec2 screen;
+uniform sampler2D paint,depths;
+uniform vec2 texel,viewScale;
+void main(){
+ vec3 color=texture2D(paint,screen).rgb;
+ float middle=texture2D(depths,screen).x;
+ vec4 adjacent=vec4(texture2D(depths,screen-vec2(texel.x,0.)).x,
+                    texture2D(depths,screen+vec2(texel.x,0.)).x,
+                    texture2D(depths,screen-vec2(0.,texel.y)).x,
+                    texture2D(depths,screen+vec2(0.,texel.y)).x);
+ // Ortho distances are linear. A continuous ground slope has essentially
+ // zero second difference, even when the player zooms out to see a boss.
+ vec4 gaps=(middle-adjacent)*viewScale.x;
+ float jump=max(max(gaps.x,gaps.y),max(gaps.z,gaps.w));
+ float bend=max(abs(gaps.x+gaps.y),abs(gaps.z+gaps.w));
+ float width=max(.78,viewScale.y);
+ float line=smoothstep(2.5*width,8.*width,jump)*smoothstep(2.*width,5.*width,bend);
+ color=mix(color,vec3(.0023,.0034,.010),line*.82);
+ gl_FragColor=vec4(color,1.);
+ #include <colorspace_fragment>
+}`
+ });
+ const mesh=new THREE.Mesh(geo,mat);mesh.frustumCulled=false;scene.add(mesh);
+ return {scene,camera,target,geo,mat,verified:false};
+}
+function d3ReleaseInk(d){
+ if(!d.ink)return;
+ d.ink.target.dispose();d.ink.geo.dispose();d.ink.mat.dispose();d.ink=null;
+}
+function d3RenderPaint(d,active){
+ const r=d.renderer,cam=d.camera;
+ // Stay inside the top quality resolution budget. Devices under load drop
+ // back to the painted material with no offscreen scene allocation.
+ if(!active||d.gpuQuality!==2||d.inkFailed||!r.capabilities.isWebGL2||r.capabilities.maxSamples<4){
+  d3ReleaseInk(d);r.render(d.scene,cam);return;
+ }
+ const w=r.domElement.width,h=r.domElement.height;
+ const previous=r.getRenderTarget(),autoReset=r.info.autoReset;
+ try{
+  if(d.ink&&(d.ink.target.width!==w||d.ink.target.height!==h))d3ReleaseInk(d);
+  const ink=d.ink??=d3InkTarget(d,w,h);
+  ink.mat.uniforms.viewScale.value.set(cam.far-cam.near,(cam.top-cam.bottom)/h);
+  r.setRenderTarget(ink.target);
+  if(!ink.verified){
+   const gl=r.getContext();
+   if(gl.checkFramebufferStatus(gl.FRAMEBUFFER)!==gl.FRAMEBUFFER_COMPLETE)throw new Error('Unsupported scene depth');
+   ink.verified=true;
+  }
+  r.render(d.scene,cam);r.setRenderTarget(previous);
+  r.info.autoReset=false;r.render(ink.scene,ink.camera);
+ }catch(_){
+  r.setRenderTarget(previous);d.inkFailed=true;d3ReleaseInk(d);r.render(d.scene,cam);
+ }finally{r.info.autoReset=autoReset;}
+}
 function renderDelve3D(w,h){
  if(data.combatView3D===false||delve3DFailed){hideDelve3D();return false;}
  const d=initDelve3D();if(!d)return false;
@@ -224,7 +326,7 @@ function renderDelve3D(w,h){
   if(d.groundTag!==groundTag){
    d.groundTag=groundTag;d.floor.material.map=floorArt||d3GroundTexture(kind,stage);
    d.floor.material.color.set(floorArt?(kind===0?[0xe8e6db,0xdbe3d8,0xd3dedb][stage-1]:kind===1?[0xfff6ec,0xf6f1e9,0xffede0][stage-1]:kind===3?[0xdce5fa,0xe2e0f7,0xd9e0fa][stage-1]:[0xe0e1e8,0xd9dce4,0xe3e0e4][stage-1]):0xffffff);
-   d.floor.material.normalMap=floorArt?d3SculptureFloorNormal(stage,kind):null;d.floor.material.normalScale.set(kind===2?1.18:kind===1?1.12:kind===3?1.08:.88,kind===2?1.18:kind===1?1.12:kind===3?1.08:.88);
+   d.floor.material.normalMap=floorArt?d3SculptureFloorNormal(stage,kind):null;d.floor.material.normalScale.setScalar([.61,.78,.84,.77][kind]);
    const u=d.groundUniforms;u.groveStage.value=kind===0&&floorArt?stage:0;u.cryptStage.value=kind===2&&floorArt?stage:0;u.foundryStage.value=kind===1&&floorArt?stage:0;u.riftStage.value=kind===3&&floorArt?stage:0;
    for(const [label,texture] of [['Stone','grove-stone'],['Moss','grove-moss'],['Leaf','grove-autumn']]){
     const key=kind===0?texture:kind===1?({Stone:'foundry-brick',Moss:'foundry-slag',Leaf:'foundry-iron'})[label]:kind===2?({Stone:stage===3?'crypt-stone':'crypt-court',Moss:'crypt-debris',Leaf:'crypt-trim'})[label]:kind===3?({Stone:'rift-observatory',Moss:'rift-shards',Leaf:'rift-inlay'})[label]:null;
@@ -270,17 +372,18 @@ function renderDelve3D(w,h){
     d.hemi.intensity=light[4];d.sun.intensity=light[5];d.rim.intensity=light[6];
    }else {d.hemi.color.set(pal.sky);d.hemi.groundColor.set(pal.shade);d.sun.color.set(pal.light);d.rim.color.set(pal.rim);d.hemi.intensity=1.28;d.sun.intensity=1.75;d.rim.intensity=.94;}
   }
+  d3GroveFixtureLights(d,groveLighting&&sculptGrove);
   d3CryptFixtureLights(d,kind===2&&detail&&sculptLandmarks&&!!floorArt);d3FoundryFixtureLights(d,kind===1&&detail&&sculptFoundry&&!!floorArt);d3RiftFixtureLights(d,kind===3&&detail&&sculptRift&&!!floorArt);
   d3UpdateFixtureBounce(d,kind,detail&&!!floorArt);
-  d3FixtureHalos(d,kind===2?d.cryptLamps:kind===1?d.foundryLamps:kind===3?d.riftLamps:null,kind);
+  d3FixtureHalos(d,kind===2?d.cryptLamps:kind===1?d.foundryLamps:kind===3?d.riftLamps:d.groveLamps,kind);
   d3UpdateHazeVolumes(d,kind,stage,w,h,detail&&!!floorArt);
    d3SculptureShadowPass(d,w,h,sculptHero&&(groveLighting&&sculptGrove||kind===2&&detail&&!!floorArt&&sculptLandmarks||foundryLighting&&sculptFoundry||riftLighting&&sculptRift));
   d3UpdateBladeTrail(d,paused);
   d3UpdateNativeImpacts(d,paused);
-  d.renderer.domElement.classList.remove('hidden');canvas.classList.add('delve-3d-overlay');d.renderer.render(scene,camera);d.lastRenderAt=performance.now();d.renderSerial++;return true;
+  d.renderer.domElement.classList.remove('hidden');canvas.classList.add('delve-3d-overlay');d3RenderPaint(d,authoredLighting&&sculptHero);d.lastRenderAt=performance.now();d.renderSerial++;return true;
  }catch(_){if(d3SculptureEnabled()){d.sculptureFailed=true;return renderDelve3D(w,h);}delve3DFailed=true;hideDelve3D();return false;}
 }
-function hideDelve3D(){if(delve3D){d3ClearBladeTrail(delve3D);d3ClearNativeImpacts(delve3D);delve3D.staticTag='';delve3D.lastFrameTime=0;delve3D.renderer.domElement.classList.add('hidden');}canvas.classList.remove('delve-3d-overlay');}
+function hideDelve3D(){if(delve3D){d3ReleaseInk(delve3D);d3ClearBladeTrail(delve3D);d3ClearNativeImpacts(delve3D);delve3D.staticTag='';delve3D.lastFrameTime=0;delve3D.renderer.domElement.classList.add('hidden');}canvas.classList.remove('delve-3d-overlay');}
 function paint3DCombatLabels(e){
  if(e.hp>=e.maxHp&&!e.elite&&!e.boss)return;
  const model=delve3D?.actorMap.get(e),height=model?(model.userData.height||50)*model.scale.x*Math.cos(DELVE_3D_ELEVATION)+12:e.boss?95+(e.bossIndex||0)*14:e.elite?78:48,y=e.y-height;

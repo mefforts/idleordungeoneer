@@ -159,3 +159,13 @@ The revised original staff master and fixed-view before/after renders are retain
 ## Ashen Recurve
 
 The original bow, its fitted limb details, and four exact before/after native views and audit are retained with the original armory master.
+
+## The Lantern Grove
+
+The opening illustration and vector lettering are in `assets/ui/`. The native lantern arch, amber emitter and fitted metalwork have matching near and far meshes in the Overgrowth catalog. The four painted environment surfaces and their normal maps are reproducible with `art/overgrowth/pack_lantern_floor.cjs`.
+
+The new Mossling uses its original twelve bones and three actions. The versioned source, near and far checks, and combat and portrait captures are under `art/overgrowth` and `art/review-mobile/mossling-warden`.
+
+The Bone Thrall retains its animation rig. The burial shroud has fitted hip folds, a chest-bound shoulder seam and new metal ornaments. The native pose sweeps are in `art/crypt-bestiary/review-burial-court`. The runtime test independently checks the reduced meshes. These are sampled clearance checks.
+
+Run `node tests/scene-direction.cjs` after building to capture the four regions with the live combat renderer and HUD. Set `SCENE_MOVEMENT=1` to record fixed-step combat frames. The high quality ink pass uses resolved scene depth. Dropping the quality level releases its render target.

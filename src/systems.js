@@ -204,8 +204,8 @@ function makeTrinket(id,voucher){
 function refreshSystemsUI(){
   if(!data.styles)return;document.body.classList.toggle('reduce-motion',reducedMotion());
   const locked=idleSlotsUnlocked()===0;$('stageWrap').classList.toggle('idle-locked',locked);
-  $('idleWarning').classList.toggle('hidden',!locked);const warning='Idle unlocks at Zone 1 · Floor 2';if($('idleWarning').textContent!==warning)$('idleWarning').textContent=warning;
-  $('idleWarning').title='Clear Floor 1 to reach Zone 1, Floor 2 and unlock your first idle task.';
+  $('idleWarning').classList.toggle('hidden',!locked);const warning='Idle jobs unlock at Zone 1 · Floor 2';if($('idleWarning').textContent!==warning)$('idleWarning').textContent=warning;
+  $('idleWarning').title='Clear Floor 1 to assign a skill job. Auto delve is already available during combat.';
   const style=combatStyle(),stats=styleStats();$('weaponEffect').textContent=Math.round(attackDamage())+' '+STYLE_DEFS[style].name+' damage · '+Math.round(attackReach())+' reach';
   $('armorName').textContent=STYLE_DEFS[style].armor+' +'+data.armor;$('armorEffect').textContent=maxHp()+' health · '+style+' armor';$('avatarArmorText').textContent=data.armor?STYLE_DEFS[style].armor+' +'+data.armor:'Your chosen tunic';
   $('fireStat').textContent=(1/attackCooldown()).toFixed(2)+'/s';$('speedStat').textContent=Math.round((1+trinketBonus('speed'))*(1+stats.movePercent/100)*waveSwiftFactor()*100)+'%';
@@ -226,7 +226,7 @@ function refreshSystemsUI(){
   const idleNotice=idleSlotsUnlocked()>data.idleNoticeSlots&&data.idleJobs.filter(Boolean).length<idleSlotsUnlocked();
   const idleNudge=$('idleUnlockNudge'),noticeVisible=idleNotice&&game.scene==='combat'&&!drawerKind&&$('overlay').classList.contains('hidden')&&tourIndex<0&&!game.boss&&!game.manualPaused;
   idleNudge?.classList.toggle('hidden',!noticeVisible);
-  const idleBar=$('activeIdleButton');if(idleBar&&SKILLS[game.scene]){const assigned=data.idleJobs.includes(game.scene),html=uiIcon(assigned?'stop':'idle')+'<span>Idle</span>';if(idleBar.innerHTML!==html)idleBar.innerHTML=html;idleBar.disabled=!idleSlotsUnlocked()||!assigned&&!canUseSkill(game.scene);idleBar.setAttribute('aria-pressed',String(assigned));idleBar.setAttribute('aria-label',!idleSlotsUnlocked()?'Idle unlocks at Zone 1 · Floor 2':(assigned?'Stop idling: ':'Idle: ')+SKILLS[game.scene].name);}
+  const idleBar=$('activeIdleButton');if(idleBar&&SKILLS[game.scene]){const assigned=data.idleJobs.includes(game.scene),html=uiIcon(assigned?'stop':'idle')+'<span>Idle</span>';if(idleBar.innerHTML!==html)idleBar.innerHTML=html;idleBar.disabled=!idleSlotsUnlocked()||!assigned&&!canUseSkill(game.scene);idleBar.setAttribute('aria-pressed',String(assigned));idleBar.setAttribute('aria-label',!idleSlotsUnlocked()?'Idle jobs unlock at Zone 1 · Floor 2':(assigned?'Stop idling: ':'Idle: ')+SKILLS[game.scene].name);}
   const nudge=$('skillsNudge'),show=!idleNotice&&!data.skillsNudgeSeen&&data.goldHighWater>=150&&!drawerKind&&game.scene==='combat'&&$('overlay').classList.contains('hidden')&&tourIndex<0&&!game.boss&&!game.manualPaused;
   if(nudge)nudge.classList.toggle('hidden',!show);$('quickSkills').classList.toggle('skills-suggested',show);refreshArenaUI();refreshProgressionGuide();
 }
@@ -251,7 +251,7 @@ function installSystemsUI(){inspectedStyle=combatStyle();styleBench=combatStyle(
 
 function assignIdleSkill(key){
   if(!SKILLS[key]||!canUseSkill(key)&&!data.idleJobs?.includes(key))return false;
-  const limit=idleSlotsUnlocked();if(!limit){toast('Idle unlocks at Zone 1 · Floor 2','Clear Floor 1. You can always gather and craft actively.');return false;}
+  const limit=idleSlotsUnlocked();if(!limit){toast('Idle jobs unlock at Zone 1 · Floor 2','Clear Floor 1. You can always gather and craft actively.');return false;}
   ensureJobs();const existing=data.idleJobs.indexOf(key);if(existing>=0){setIdleJob(existing,'');renderDisciplineDrawer();return true;}
   const empty=data.idleJobs.findIndex(k=>!k);if(empty>=0){setIdleJob(empty,key);renderDisciplineDrawer();return true;}
   if(limit===1){setIdleJob(0,key);renderDisciplineDrawer();return true;}

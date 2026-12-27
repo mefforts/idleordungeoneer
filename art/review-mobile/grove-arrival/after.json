@@ -1,0 +1,226 @@
+[
+  {
+    "width": 390,
+    "height": 844,
+    "names": [
+      "weathered_shrine",
+      "ancient_oak",
+      "fallen_log",
+      "twisted_oak",
+      "woodland_ferns"
+    ],
+    "positions": [
+      [
+        -4,
+        -166,
+        0.61
+      ],
+      [
+        132,
+        -144,
+        0.9
+      ],
+      [
+        -91,
+        -146,
+        0.81
+      ],
+      [
+        -134,
+        310,
+        0.95
+      ],
+      [
+        91,
+        188,
+        1.17
+      ]
+    ],
+    "foot": [
+      0.4853061224489796,
+      0.21822226520940147
+    ],
+    "lamp": [
+      0.5149438115410143,
+      0.11897562749488294
+    ],
+    "occluded": false,
+    "actor": "forest",
+    "hero": "combat",
+    "spawn": [
+      0,
+      0
+    ],
+    "webgl": true,
+    "quality": 2,
+    "calls": 127
+  },
+  {
+    "width": 320,
+    "height": 640,
+    "names": [
+      "weathered_shrine",
+      "ancient_oak",
+      "fallen_log",
+      "twisted_oak",
+      "woodland_ferns"
+    ],
+    "positions": [
+      [
+        -4,
+        -166,
+        0.61
+      ],
+      [
+        132,
+        -144,
+        0.9
+      ],
+      [
+        -91,
+        -146,
+        0.81
+      ],
+      [
+        -134,
+        310,
+        0.95
+      ],
+      [
+        91,
+        188,
+        1.17
+      ]
+    ],
+    "foot": [
+      0.4853061224489796,
+      0.1951020408163267
+    ],
+    "lamp": [
+      0.5149438115410143,
+      0.08771208923805285
+    ],
+    "occluded": false,
+    "actor": "forest",
+    "hero": "combat",
+    "spawn": [
+      0,
+      0
+    ],
+    "webgl": true,
+    "quality": 0,
+    "calls": 123
+  },
+  {
+    "width": 430,
+    "height": 932,
+    "names": [
+      "weathered_shrine",
+      "ancient_oak",
+      "fallen_log",
+      "twisted_oak",
+      "woodland_ferns"
+    ],
+    "positions": [
+      [
+        -4,
+        -166,
+        0.61
+      ],
+      [
+        132,
+        -144,
+        0.9
+      ],
+      [
+        -91,
+        -146,
+        0.81
+      ],
+      [
+        -134,
+        310,
+        0.95
+      ],
+      [
+        91,
+        188,
+        1.17
+      ]
+    ],
+    "foot": [
+      0.4853061224489796,
+      0.21865638959446454
+    ],
+    "lamp": [
+      0.5149438115410143,
+      0.11956265745142214
+    ],
+    "occluded": false,
+    "actor": "forest",
+    "hero": "combat",
+    "spawn": [
+      0,
+      0
+    ],
+    "webgl": true,
+    "quality": 2,
+    "calls": 127
+  },
+  {
+    "width": 1100,
+    "height": 710,
+    "names": [
+      "weathered_shrine",
+      "ancient_oak",
+      "fallen_log",
+      "twisted_oak",
+      "woodland_ferns"
+    ],
+    "positions": [
+      [
+        -4,
+        -166,
+        0.61
+      ],
+      [
+        132,
+        -144,
+        0.9
+      ],
+      [
+        -91,
+        -146,
+        0.81
+      ],
+      [
+        -134,
+        310,
+        0.95
+      ],
+      [
+        91,
+        188,
+        1.17
+      ]
+    ],
+    "foot": [
+      0.4956109090909091,
+      0.21780000000000022
+    ],
+    "lamp": [
+      0.5044637466968193,
+      0.11840463370588672
+    ],
+    "occluded": false,
+    "actor": "forest",
+    "hero": "combat",
+    "spawn": [
+      0,
+      0
+    ],
+    "webgl": true,
+    "quality": 1,
+    "calls": 161
+  }
+]

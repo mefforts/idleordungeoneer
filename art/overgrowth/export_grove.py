@@ -27,13 +27,33 @@ for root,parts in modules:
     name=root['landmark'];canopy=[p for p in parts if 'densely sculpted leaf canopy' in p.name];other=[p for p in parts if p not in canopy]
     for label,meshparts in [('contours',other),('canopy',canopy)]:
         if not meshparts:continue
+        # Allocate a share of the existing gate budget to its chased
+        # bronze, folded prayer strips and hanging glass. Avoid collapsing
+        # the fine suspended parts into the older, dense stonework.
+        ornaments=[p for p in meshparts if p.get('votive_ironwork')]
+        meshparts=[p for p in meshparts if not p.get('votive_ironwork')]
+        reserve=0
+        if ornaments:
+            assert name=='weathered_shrine' and label=='contours'
+            bpy.ops.object.select_all(action='DESELECT')
+            for part in ornaments:part.select_set(True)
+            fit=ornaments[0];bpy.context.view_layer.objects.active=fit;bpy.ops.object.join()
+            nt=sum(max(0,len(p.vertices)-2) for p in fit.data.polygons)
+            if nt>2550:
+                dec=fit.modifiers.new('Retain the chased fittings','DECIMATE');dec.ratio=2550/nt;dec.use_collapse_triangulate=True;bpy.ops.object.modifier_apply(modifier=dec.name)
+            reserve=sum(max(0,len(p.vertices)-2) for p in fit.data.polygons)
+            assert 1500<reserve<=2600
         bpy.ops.object.select_all(action='DESELECT')
         for ob in meshparts:ob.select_set(True)
         ob=meshparts[0];bpy.context.view_layer.objects.active=ob;bpy.ops.object.join();ob.name=name+' '+label+' sculpture';ob.parent=root
         triangles=sum(max(0,len(p.vertices)-2) for p in ob.data.polygons)
         target=(budget[name]-20500 if canopy and label=='contours' else 20500 if canopy else budget[name])
+        target-=reserve
         if triangles>target and label!='canopy':
             dec=ob.modifiers.new('Game surface reduction','DECIMATE');dec.ratio=target/triangles;dec.use_collapse_triangulate=True;bpy.ops.object.modifier_apply(modifier=dec.name)
+        if ornaments:
+            fit.select_set(True);ob.select_set(True);bpy.context.view_layer.objects.active=ob;bpy.ops.object.join()
+            print('RESERVED LANTERN ARCH TRIANGLES',reserve,flush=True)
         # Preserve canopy density and the folded blade silhouette. Rebuild
         # each 10-triangle native leaf as 6 triangles, retaining its shaped
         # boundary, raised center, UV and individual pigment. No billboard.

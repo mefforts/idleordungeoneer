@@ -53,7 +53,7 @@ const firstScript=html.indexOf('<script>');let markup=html.slice(0,firstScript);
 for(const [key,uri]of Object.entries(icons))if(originalIcons[key]&&uri!==originalIcons[key])markup=markup.replaceAll('src="'+originalIcons[key]+'"','src="'+uri+'"');
 html=markup+html.slice(firstScript);
 html=html.replace(/\/\* BEGIN LIVING SKILLS CSS \*\/[\s\S]*?\/\* END LIVING SKILLS CSS \*\/\n?/,'');
-const styles=['systems','arena','equipment','runestones','zone-progression','presentation','zone-shop','mobile','workshop','delve-travel','rare-elites','preparation','workshop-update','workshop-paths','weapon-forms','auto-battle','delve-vows'].map(name=>{
+const styles=['systems','arena','equipment','runestones','zone-progression','presentation','zone-shop','mobile','workshop','delve-travel','rare-elites','preparation','workshop-update','workshop-paths','weapon-forms','auto-battle','delve-vows','lantern-entry'].map(name=>{
   const filename=path.join(root,'src/'+name+'.css');
   return fs.readFileSync(filename,'utf8').replace(/url\((["']?)(\.\.\/assets\/[^)"']+)\1\)/g,(_,quote,asset)=>{
     const assetPath=path.resolve(path.dirname(filename),asset),mime=path.extname(assetPath)==='.svg'?'image/svg+xml':'image/webp';

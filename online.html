@@ -33,7 +33,7 @@ html.game-loading #app{visibility:hidden!important}
   <meta name="theme-color" content="#29251f" />
   <meta name="description" content="Idle or Dungeoneer: a survival dungeon and idle crafting RPG." />
   <title>Idle or Dungeoneer — Living Skills</title>
-<meta name="idle-dungeoneer-build" content="12.19.6">
+<meta name="idle-dungeoneer-build" content="12.20.0">
 <script id="combatThreeLibrary">/*
 The MIT License
 
@@ -7907,6 +7907,62 @@ body.codex-modal-open .stage-wrap,body.mastery-modal-open .stage-wrap{z-index:20
 
 .temporary-buff-effect{font:normal 9px/1.35 system-ui;color:#d1d9bd;display:block;max-width:102px}.temporary-buff b{line-height:1.3}.temporary-buff>span{min-width:0}
 
+/* The workshop reuses the arena's notice column below the job and currency. */
+.player-ui .tracked-route{width:min(310px,calc(100vw - 94px));color:#f4e5c5}
+.player-ui .stage-wrap[data-hud-side="left"] #noticeColumn:has(#trackedRecipe:not(.hidden)){
+ left:calc(80px + env(safe-area-inset-left,0px))
+}
+@media(max-width:760px){
+ .player-ui .stage-wrap[data-hud-side="left"] #noticeColumn:has(#trackedRecipe:not(.hidden)){
+  left:calc(64px + env(safe-area-inset-left,0px))
+ }
+}
+.player-ui .tracked-route:not(:has(>button:not(.hidden))){display:none}
+.player-ui .tracked-route:has(>button:not(.hidden)){margin-bottom:10px}
+.player-ui .tracked-route #trackedRecipe,
+.player-ui .tracked-route #trackedNextStep{
+ position:static;width:100%;max-width:none;min-height:44px;max-height:none;
+ box-sizing:border-box;margin:0;border-radius:0;line-height:1.3;
+}
+.player-ui .tracked-route #trackedRecipe{
+ gap:6px;padding:8px 9px;border:1px solid #b89d6966;border-left:2px solid #d1b377;
+ background:linear-gradient(110deg,#201a15eb,#221d18cd);text-align:left
+}
+.player-ui .tracked-route #trackedRecipe b{
+ margin:0;white-space:normal;text-wrap:balance;overflow-wrap:anywhere;font:500 15px/1.2 Georgia;color:#f4dfb0
+}
+.player-ui .tracked-route #trackedRecipe small{display:flex;flex-wrap:wrap;max-height:none;font:500 11px/1.4 system-ui;gap:3px;color:#e4d4b5}
+.player-ui .tracked-route #trackedNextStep{
+ display:flex;align-items:center;justify-content:space-between;gap:9px;
+ padding:7px 12px;border:1px solid #c6a86e8c;border-left:2px solid #d1b377;
+ background:linear-gradient(120deg,#503c26f5,#332817ed);
+ font:600 12px/1.35 system-ui;text-align:left;color:#ffe5ae
+}
+.player-ui .tracked-route #trackedNextStep::after{
+ content:"";width:6px;height:6px;flex:none;border:solid currentColor;
+ border-width:2px 2px 0 0;transform:rotate(45deg)
+}
+.player-ui .tracked-route #trackedNextStep.work-here::after{
+ content:"Work";width:auto;height:auto;border:0;border-left:1px solid #c6a86e8c;
+ padding-left:9px;transform:none;font-size:11px;color:#fff0ca
+}
+.player-ui .tracked-route #trackedNextStep:is(:hover,:focus-visible){background:#685132}
+.player-ui #consolidatedSkills .track-button{
+ display:inline-flex;align-items:center;justify-content:center;flex-direction:column;gap:3px;
+ min-width:48px;min-height:44px;flex:none;padding:4px 6px;
+ font:600 10px/1.2 system-ui;white-space:nowrap
+}
+.player-ui #consolidatedSkills .track-button::after{content:"Track"}
+.player-ui #consolidatedSkills .track-button.is-tracked::after{content:"Tracked"}
+.player-ui #consolidatedSkills .track-button.is-tracked{color:#ffde90!important}
+.player-ui #consolidatedSkills .recipe-actions>.track-button,
+.player-ui #consolidatedSkills .armor-set-actions>.track-button{align-self:stretch;margin:0}
+@media(max-width:380px){
+ .player-ui .tracked-route #trackedRecipe>img{width:23px;height:23px;flex:0 0 23px}
+ .player-ui .tracked-route #trackedRecipe b{font-size:14px}
+ .player-ui .tracked-route #trackedRecipe>.ui-glyph:first-child{display:none}
+}
+
 .player-ui .systems-workflow{grid-template-columns:repeat(3,minmax(0,1fr))}
 .player-ui .tier-promotion{margin:0;border:1px solid #bfa47377;padding:10px;background:#2c271c99}
 .player-ui .tier-promotion .recipe-actions{display:flex;flex-direction:column;gap:5px}
@@ -7955,31 +8011,99 @@ body.blessing-choices-open .elite-reward-choices{gap:9px}body.blessing-choices-o
 .workshop-path-options button:disabled:not([aria-pressed=true]){opacity:.55}
 
 .weapon-form-panel{padding:10px 0 8px}.weapon-form-panel details{border:1px solid #b7a17b44;border-radius:8px;background:linear-gradient(150deg,#242422,#1a2025);padding:8px 10px}.weapon-form-panel summary{display:flex;min-height:42px;align-items:center;justify-content:space-between;gap:8px;color:#e6d4aa;font-weight:700;cursor:pointer;list-style:none}.weapon-form-panel summary:after{content:'⌄';color:#9f9a8c}.weapon-form-panel details[open] summary:after{content:'⌃'}.weapon-form-panel summary small{margin-left:auto;color:#b9ad91;font-size:12px}.weapon-form-note{margin:6px 0 10px;color:#c8c5ba;font-size:12px;line-height:1.45}.weapon-form-list{display:grid;gap:7px}.weapon-form-list button{text-align:left;display:flex;flex-direction:column;gap:4px;padding:10px;border:1px solid #b7a17b3b;border-radius:6px;background:#222b31;color:#e7dcc5;min-height:64px;white-space:normal;line-height:1.3}.weapon-form-list button strong{font-size:14px}.weapon-form-list button span{font-size:12px;color:#c9c6bd}.weapon-form-list button small{font-size:11px;color:#d6bd82;font-weight:600}.weapon-form-list button[aria-pressed=true]{border-color:#ceaf76;background:#3d3424;box-shadow:inset 3px 0 #d5bb83}.weapon-form-list button:disabled{opacity:.75;cursor:default}.weapon-form-list button:focus-visible{outline:2px solid #e7c785;outline-offset:2px}
-/* Compact, reachable controls. The HUD never obstructs the arena center. */
-.auto-battle-controls{position:absolute;z-index:21;left:50%;transform:translateX(-50%);bottom:max(19px,env(safe-area-inset-bottom));display:flex;align-items:center;gap:9px;padding:5px;border:1px solid #bca57c83;border-radius:13px;background:linear-gradient(150deg,#232c2bef,#111819f5);box-shadow:0 6px 20px #0009,0 0 0 1px #0006;color:#f1e7d0;max-width:calc(100% - 120px);font:500 12px/1.15 system-ui;pointer-events:auto}
-.auto-battle-controls button{border:1px solid #7e71635c;background:#282e2c;color:#eae2ce;border-radius:8px;min-height:44px;min-width:44px;cursor:pointer;touch-action:manipulation}
-#autoBattleToggle{display:flex;gap:8px;align-items:center;padding:5px 9px;text-align:left;white-space:nowrap}
-.auto-orbit{color:#aeb5ab;font-size:22px;text-shadow:0 0 10px #a9d4bd55}
+/* The scabbard and the dash seal sit side by side. Reserve the actual
+   touch area, including the home indicator, at every phone width. */
+#stageWrap{
+ --belt-inset:max(17px,calc(env(safe-area-inset-bottom,0px) + 9px));
+ --belt-left:max(12px,calc(env(safe-area-inset-left,0px) + 8px));
+ --belt-right:max(12px,calc(env(safe-area-inset-right,0px) + 8px));
+ --dash-size:62px;
+}
+.auto-battle-controls{
+ position:absolute;z-index:21;left:50%;transform:translateX(-50%);bottom:var(--belt-inset);
+ width:min(422px,calc(100% - 224px));min-height:58px;
+ display:flex;align-items:center;gap:7px;padding:6px;
+ border:1px solid #b8955e;border-radius:4px 13px 4px 13px;
+ background:linear-gradient(100deg,#101925fa,#12242df2 58%,#101924fa);
+ box-shadow:inset 0 0 0 2px #090e15,inset 0 0 0 3px #c4a26636,0 4px 14px #01050baa;
+ color:#fff2d5;font:600 12px/1.16 system-ui;pointer-events:auto;
+}
+.auto-battle-controls button{
+ flex-shrink:0;min-height:44px;min-width:44px;padding:4px;
+ cursor:pointer;touch-action:manipulation;color:#e9e3da;
+ border:1px solid #b799655e;border-radius:3px 8px;
+ background:linear-gradient(#26333f,#111f2c);box-shadow:inset 0 1px #eab97916;
+ font:700 12px/1.1 system-ui;text-shadow:0 1px 2px #090d18;
+}
+.auto-battle-controls button:focus-visible,#dashButton:focus-visible{outline:2px solid #fff1b7;outline-offset:3px}
+.auto-battle-controls button:active{filter:brightness(1.25)}
+#autoBattleToggle{
+ display:flex;align-items:center;text-align:center;justify-content:center;gap:7px;padding:4px 9px;
+ border-color:#c6a56a94;background:linear-gradient(130deg,#403631,#302322);color:#ffe6b5;
+}
+.auto-orbit{color:#c89e60;font-size:21px}
 .auto-battle-controls b,.auto-battle-controls small{display:block}
-.auto-battle-controls small{font:500 10px/1.3 system-ui;color:#c2c7b8;margin-top:3px;white-space:nowrap}
-.auto-battle-info{min-width:78px}
-.auto-battle-info b{color:#e7d9b8;white-space:nowrap;max-width:120px;overflow:hidden;text-overflow:ellipsis}
-.auto-enabled #autoBattleToggle{border-color:#6ccab5;background:linear-gradient(150deg,#28584d,#203c36);box-shadow:inset 0 0 12px #67e3c522}
-.auto-enabled .auto-orbit,.auto-enabled .auto-battle-info b{color:#9cead6}
-#combatViewToggle{font-weight:800;color:#d6c8a6;padding:3px 8px}
-#combatViewToggle[aria-pressed=true]{border-color:#d5b576a0;color:#f9db95}
-@media(max-width:600px){.auto-battle-controls{bottom:max(22px,env(safe-area-inset-bottom));max-width:calc(100% - 98px);gap:5px;padding:4px}#autoBattleToggle{padding:4px 6px;gap:4px}.auto-orbit{font-size:19px}.auto-battle-info b{max-width:110px}.auto-battle-controls small{font-size:9px}.auto-battle-controls{font-size:11px}}
-@media(max-width:360px){.auto-battle-controls{max-width:calc(100% - 70px);gap:4px}.auto-battle-info b{max-width:89px}.auto-battle-info{min-width:65px}#combatViewToggle{min-width:39px}}
-@media(max-height:500px) and (min-width:600px){.auto-battle-controls{bottom:12px}}
+.auto-battle-controls small{font:500 11px/1.23 system-ui;font-variant-numeric:tabular-nums;color:#c6d2d4;margin-top:3px}
+#autoBattleRate{color:#eac98e}
+.auto-battle-info{flex:1 1 0;min-width:0;padding:0 3px}
+.auto-battle-info b{color:#f1dfbb;font-weight:650}
+.auto-enabled #autoBattleToggle{
+ border-color:#90e7d3;background:linear-gradient(130deg,#286864,#103838);
+ box-shadow:inset 0 0 8px #94fff42f,0 0 9px #68ebcd16;color:#e2fff8;
+}
+.auto-enabled :is(#autoBattleRate,.auto-orbit,.auto-battle-info b){color:#95f2d6}
+#combatViewToggle,#sculptureViewToggle{width:44px;font-size:12px;color:#bdc9d1}
+#combatViewToggle[aria-pressed=true]{color:#ffd786;border-color:#c5a26482}
+#sculptureViewToggle[aria-pressed=true]{color:#aae8e5;border-color:#77bbc389}
+#sculptureViewToggle.hidden{display:none!important}
+#stageWrap #dashButton{
+ z-index:20;transform:none;right:var(--belt-right);bottom:var(--belt-inset);
+ width:var(--dash-size);height:var(--dash-size);min-height:0;min-width:0;padding:0;
+ display:flex;flex-flow:column;align-items:center;justify-content:center;gap:2px;
+ background:radial-gradient(ellipse at 46% 20%,#4c5559,#182837 58%,#0e151f);
+ border:1px solid #fdd998;border-radius:50%;color:#fff0c5;
+ box-shadow:0 0 0 2px #0c131e,0 3px 11px #050c14aa,inset 0 0 0 3px #0c151e,inset 0 0 0 4px #ccaf7cb3;
+}
+#stageWrap #dashButton>span{
+ display:block;width:29px;height:18px;font-size:0;background:currentColor;
+ clip-path:polygon(0 21%,32% 21%,51% 50%,33% 79%,2% 79%,28% 50%,0 21%,32% 21%,46% 0,67% 0,100% 50%,67% 100%,46% 100%,76% 50%,46% 0%,32% 21%);
+}
+#stageWrap #dashButton small{font:750 9px/1.1 system-ui;letter-spacing:.08em}
+#stageWrap #dashButton.on-cooldown{color:#abbcc2;border-color:#95a6ad;background:#182131d9;opacity:.86}
+#stageWrap #dashButton.on-cooldown small{font-size:11px}
+#stageWrap #dashButton:active{filter:brightness(1.35)}
+@media(max-width:680px){
+ #stageWrap{--dash-size:58px}
+ .auto-battle-controls{
+  left:var(--belt-left);right:calc(var(--belt-right) + var(--dash-size) + 9px);transform:none;
+  width:auto;gap:4px;padding:5px;
+ }
+ #autoBattleToggle{font-size:11px;padding-inline:5px}
+ .auto-orbit{display:none}
+ .auto-battle-info{padding:0 1px;font-size:11px}
+ .auto-battle-controls small{font-size:10px}
+}
+@media(max-width:374px){
+ #stageWrap{--dash-size:54px;--belt-left:max(8px,env(safe-area-inset-left,0px));--belt-right:max(8px,env(safe-area-inset-right,0px))}
+ .auto-battle-controls{min-height:56px}
+ #autoBattleToggle{flex:1}
+ #autoBattleToggle>span:last-child{display:flex;align-items:center;gap:7px;flex-wrap:wrap;justify-content:center}
+ #autoBattleRate{margin:0;font-size:11px}
+ .auto-battle-info{
+  position:absolute;bottom:calc(100% + 6px);left:0;display:flex;align-items:center;justify-content:space-between;
+  background:linear-gradient(95deg,#0e1926ef,#132432d9);border-left:2px solid #bd975f;padding:5px 8px;
+  width:100%;gap:5px;pointer-events:none;text-shadow:0 1px 2px #050810;
+ }
+ .auto-battle-info small{margin:0;text-align:right}
+}
+@media(max-height:500px) and (min-width:600px){
+ #stageWrap{--belt-inset:max(8px,env(safe-area-inset-bottom,0px));--dash-size:54px}
+ #stageWrap[data-hud-side=right] #dashButton{right:calc(var(--belt-right) + 50px)}
+ .auto-battle-controls{width:min(390px,calc(100% - 264px));min-height:54px;left:50%;right:auto;transform:translateX(-50%);padding:4px}
+}
 #delveWorld3D{position:absolute;inset:0;display:block;width:100%;height:100%;pointer-events:none;z-index:0}
 #delveWorld3D.hidden{display:none!important}
 #gameCanvas.delve-3d-overlay{position:relative;z-index:1;background:transparent}
-@media(max-width:360px){.auto-battle-controls{left:8px;transform:none;max-width:calc(100% - 76px)}.auto-battle-info{min-width:0;flex:1}.auto-battle-info small{overflow:hidden;text-overflow:ellipsis;max-width:87px}}
-
-#sculptureViewToggle{font-weight:800;color:#a7bfb8;padding:2px 5px}
-#sculptureViewToggle[aria-pressed=true]{color:#c9f2e3;border-color:#82c4b0a8}
-#sculptureViewToggle.hidden{display:none!important}
-@media(max-width:600px){.auto-battle-controls{gap:4px}.auto-battle-info{min-width:0;flex:1;overflow:hidden}.auto-battle-info small{overflow:hidden;text-overflow:ellipsis}#combatViewToggle,#sculptureViewToggle{min-width:44px;padding:2px 4px}.auto-orbit{display:none}}
 
 .auto-tactics-settings .settings-item{gap:12px;align-items:center}
 .auto-tactics-settings .settings-item>div{min-width:0;flex:1}
@@ -8006,6 +8130,108 @@ body.blessing-choices-open .elite-reward-choices{gap:9px}body.blessing-choices-o
 .vow-result-status span{font:12px system-ui;padding:6px 8px;border-radius:5px;border:1px solid currentColor}
 .vow-result-status .earned{color:#b9e7ba;background:#2c4c3888}.vow-result-status .lost{color:#eeb8ac;background:#61332988}
 .auto-battle-controls #autoBattleToggle:disabled{opacity:.55}
+
+/* Title screen. The original illustration reserves the upper canopy for
+   the lettering, with the primary actions within reach of either thumb. */
+#overlay:has(>.intro-overlay){padding:0;background:#071523;backdrop-filter:none;align-items:stretch;justify-content:stretch}
+#overlayCard.intro-overlay{
+ --grove-art:url("assets/ui/lantern-grove.webp?sha=d651c86bfa2bd5a3340ac2011ae2233381ea43730cc334ec2a789eb58f36b3d7");
+ --grove-crest:url("data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHhtbG5zOnhsaW5rPSJodHRwOi8vd3d3LnczLm9yZy8xOTk5L3hsaW5rIiB2aWV3Qm94PSIwIDAgMTAwMCA0NTIiIGZpbGwtcnVsZT0iZXZlbm9kZCI+CiA8ZGVmcz4KICA8bGluZWFyR3JhZGllbnQgaWQ9Iml2b3J5IiB4MT0iMCIgeDI9IjAiIHkxPSIwIiB5Mj0iMSI+CiAgIDxzdG9wIHN0b3AtY29sb3I9IiNmZmUxOWIiLz48c3RvcCBvZmZzZXQ9Ii4xNSIgc3RvcC1jb2xvcj0iI2ZmZjllMiIvPjxzdG9wIG9mZnNldD0iLjQzIiBzdG9wLWNvbG9yPSIjZmZmMWM4Ii8+CiAgIDxzdG9wIG9mZnNldD0iLjUyIiBzdG9wLWNvbG9yPSIjZjRkODlkIi8+PHN0b3Agb2Zmc2V0PSIuNzUiIHN0b3AtY29sb3I9IiNlYWMwODYiLz48c3RvcCBvZmZzZXQ9IjEiIHN0b3AtY29sb3I9IiNkMDhiNGQiLz4KICA8L2xpbmVhckdyYWRpZW50PgogIDxsaW5lYXJHcmFkaWVudCBpZD0iYnJvbnplIiB4MT0iMCIgeDI9IjAiIHkxPSIwIiB5Mj0iMSI+CiAgIDxzdG9wIHN0b3AtY29sb3I9IiNmYWM1N2IiLz48c3RvcCBvZmZzZXQ9Ii41IiBzdG9wLWNvbG9yPSIjZmZlNmFiIi8+PHN0b3Agb2Zmc2V0PSIxIiBzdG9wLWNvbG9yPSIjYmY3NjQ1Ii8+CiAgPC9saW5lYXJHcmFkaWVudD4KICA8cGF0aCBpZD0iSSIgZD0iTTAgMEg0N0wzMyA5VjkwTDQ5IDEwMEgwTDE0IDkwVjlaIi8+CiAgPHBhdGggaWQ9IkQiIGQ9Ik0tNCAwSDQxUTk1IDAgOTUgNDhROTUgOTggNDEgMTAwSC0zTDExIDkwVjEwWk0zMCA5VjkwTDQyIDkyUTc0IDkwIDc0IDQ5UTc0IDEwIDQyIDhaIi8+CiAgPHBhdGggaWQ9IkwiIGQ9Ik0tMyAwSDQ2TDMwIDEwVjkwSDY0TDgyIDY4TDc3IDEwNEw2NiAxMDBILTNMMTEgOTBWMTBaIi8+CiAgPHBhdGggaWQ9IkUiIGQ9Ik0tMyAwSDYzTDc0IC00VjI2TDYwIDlIMzBWNDNINTFMNjIgMzJWNjNMNTEgNTJIMzBWOTFMNjMgOTBMODEgNzBMNzUgMTA0TDY0IDEwMEgtM0wxMSA5MFYxMFoiLz4KICA8cGF0aCBpZD0iVSIgZD0iTS0zIDBINDJMMzAgMTBWNjVRMzAgOTEgNTMgOTFRNzUgOTEgNzUgNjZWMTBMNjIgMEg5OUw4NyAxMFY2NVE4NyAxMDIgNTAgMTAyUTExIDEwMiAxMSA2NlYxMFoiLz4KICA8cGF0aCBpZD0iTiIgZD0iTS0zIDBIMjdMODAgNjhWMTBMNjUgMEgxMDRMOTEgMTBWMTA3TDIzIDI0VjkwTDM4IDEwMEgtMkwxMSA5MFYxMloiLz4KICA8cGF0aCBpZD0iRyIgZD0iTTkxIC0zTDg5IDMzUTc3IDcgNTYgN1EyNyA3IDI3IDQ4UTI3IDk0IDU5IDk0TDc0IDkwVjYxTDU1IDUxSDEwM0w5MyA2MVY5MlE3OCAxMDIgNTMgMTAyUTYgMTAyIDYgNTBRNiAtMiA1NyAtMlE3MyAtMiA4MyAzWiIvPgogIDxwYXRoIGlkPSJPIiBkPSJNNTUgLTNRMTAzIC0zIDEwMyA0OVExMDMgMTAyIDU0IDEwM1E1IDEwMyA1IDUxUTUgLTMgNTUgLTNaTTUzIDZRMjYgNiAyNiA0OFEyNiA5MyA1NiA5NFE4MiA5NCA4MiA1M1E4MiA2IDUzIDZaIi8+CiAgPHBhdGggaWQ9IlIiIGQ9Ik0tMyAwSDQ1UTgyIDAgODIgMjZRODIgNDMgNTkgNTFRODIgOTMgMTA0IDEwNkw3NyAxMDBRNjMgOTcgMzkgNTVIMzBWOTBMNDQgMTAwSC0yTDExIDkwVjEwWk0zMCA4VjQ3SDQxUTYyIDQ1IDYyIDI3UTYyIDggNDIgOFoiLz4KICA8cGF0aCBpZD0iYm91Z2giIGQ9Ik0yNSAxNjVRMTMyIDE4MiAyMTQgMTk4TDE1NyAxNjVMMTc4IDE3MEwxNDIgMTIyTDIwMCAxNzZMMjQyIDE5NFEyMjIgMTczIDIxMSAxMzhMMjMwIDE1OVEyMTMgMTI1IDIyMSA4N1EyMjYgMTM5IDI1MSAxNjNMMjQ4IDEzOVEyNzAgMTkzIDM0MSAxOThMNDMyIDIwMVEzNTMgMjEwIDI4OCAyMDVRMjQ5IDIwNyAyMjAgMjMwTDIzOCAyMDdRMTM5IDE5OSAyNSAxNjVaIi8+CiAgPHBhdGggaWQ9InRhaWwiIGQ9Ik0xMDcgNDE0TDQzOSA0MTBMNDYyIDQwMEw0NTUgNDEzTDQ2NCA0MjVMNDM3IDQxN1oiLz4KICA8ZyBpZD0idGl0bGUiPgogICA8ZyB0cmFuc2Zvcm09InRyYW5zbGF0ZSgyNTQgNDQpIHNjYWxlKDEuNSAxLjMwKSI+CiAgICA8dXNlIHhsaW5rOmhyZWY9IiNJIi8+PHVzZSB4bGluazpocmVmPSIjRCIgeD0iNTkiLz48dXNlIHhsaW5rOmhyZWY9IiNMIiB4PSIxNjMiLz48dXNlIHhsaW5rOmhyZWY9IiNFIiB4PSIyNDkiLz4KICAgPC9nPgogICA8ZyB0cmFuc2Zvcm09InRyYW5zbGF0ZSgxMSAyNjMpIHNjYWxlKC45NiAxLjE0KSI+CiAgICA8dXNlIHhsaW5rOmhyZWY9IiNEIiB0cmFuc2Zvcm09InRyYW5zbGF0ZSgwIC0xMikgc2NhbGUoMS4wNCAxLjE3KSIvPgogICAgPHVzZSB4bGluazpocmVmPSIjVSIgeD0iMTA1Ii8+PHVzZSB4bGluazpocmVmPSIjTiIgeD0iMjExIi8+PHVzZSB4bGluazpocmVmPSIjRyIgeD0iMzE1Ii8+CiAgICA8dXNlIHhsaW5rOmhyZWY9IiNFIiB4PSI0MjgiLz48dXNlIHhsaW5rOmhyZWY9IiNPIiB4PSI1MTgiLz48dXNlIHhsaW5rOmhyZWY9IiNOIiB4PSI2MzUiLz4KICAgIDx1c2UgeGxpbms6aHJlZj0iI0UiIHg9Ijc0NSIvPjx1c2UgeGxpbms6aHJlZj0iI0UiIHg9IjgzNyIvPjx1c2UgeGxpbms6aHJlZj0iI1IiIHRyYW5zZm9ybT0idHJhbnNsYXRlKDkzMCAtMTIpIHNjYWxlKC45NCAxLjE3KSIvPgogICA8L2c+CiAgPC9nPgogPC9kZWZzPgogPGcgZmlsbD0idXJsKCNicm9uemUpIj4KICA8dXNlIHhsaW5rOmhyZWY9IiNib3VnaCIvPjx1c2UgeGxpbms6aHJlZj0iI2JvdWdoIiB0cmFuc2Zvcm09InRyYW5zbGF0ZSgxMDAwIDApIHNjYWxlKC0xIDEpIi8+CiAgPHVzZSB4bGluazpocmVmPSIjdGFpbCIvPjx1c2UgeGxpbms6aHJlZj0iI3RhaWwiIHRyYW5zZm9ybT0idHJhbnNsYXRlKDEwMDAgMCkgc2NhbGUoLTEgMSkiLz4KICA8cGF0aCBkPSJNMjYwIDIxTDQ3MSAxOEw1MDAgMUw1MjkgMThMNzQwIDIxTDUyOCAyM0w1MDAgMzVMNDcyIDIzWk01MDAgMTBMNDgzIDIwTDUwMCAyOEw1MTcgMjBaIi8+CiAgPHBhdGggZD0iTTQ4MyA0MDlRNDgzIDM5OCA0OTcgMzk4TDUwMCAzOTBMNTA0IDM5OFE1MTcgMzk4IDUxNyA0MDlaTTQ4NCA0MTNINTE2UTUxNiA0MjggNTAwIDQ0NFE0ODQgNDI5IDQ4NCA0MTNaIi8+CiA8L2c+CiA8dXNlIHhsaW5rOmhyZWY9IiN0aXRsZSIgeT0iNiIgZmlsbD0iIzVlMjYxNiIgc3Ryb2tlPSIjMjYxYTFiIiBzdHJva2Utd2lkdGg9IjQiLz4KIDx1c2UgeGxpbms6aHJlZj0iI3RpdGxlIiBmaWxsPSJ1cmwoI2l2b3J5KSIgc3Ryb2tlPSIjZmZmMGI1IiBzdHJva2Utd2lkdGg9IjEuMyIgc3Ryb2tlLWxpbmVqb2luPSJyb3VuZCIvPgogPGcgZmlsbD0iI2ZmZDU5MSIgdHJhbnNmb3JtPSJ0cmFuc2xhdGUoNDYwIDE4NCkiPgogIDxwYXRoIGQ9Ik0yNiAwUTQ0IC0xIDM5IDIxUTMzIDQzIDE1IDQzUS0yIDQzIDMgMjFROCAxIDI2IDBaTTI2IDRRMTggNCAxMiAyMVE4IDM5IDE2IDM5UTI0IDM5IDI5IDIxUTM0IDQgMjYgNFoiLz4KICA8cGF0aCBkPSJNNDMgN0w2MSAwTDU3IDE1UTcwIC02IDgwIDJMNzYgMTNRNjUgNiA1NiAyMkw1MSA0Mkg0MUw0OSA5WiIvPgogPC9nPgo8L3N2Zz4K");
+ position:relative;isolation:isolate;display:flex;flex-flow:column;align-items:center;
+ width:100%;height:100%;max-height:none;max-width:none;box-sizing:border-box;margin:0;
+ padding:calc(env(safe-area-inset-top,0px) + 4dvh) 12px calc(env(safe-area-inset-bottom,0px) + 2dvh);
+ border:0!important;border-radius:0!important;outline:none;box-shadow:none!important;
+ overflow:auto;text-align:center;color:#f9e6c6;background:#071523!important;
+}
+#overlayCard.intro-overlay::before{
+ content:"";display:block;position:absolute;inset:0;pointer-events:none;z-index:-2;
+ background:linear-gradient(0deg,#04101efc 0%,#04101eb8 12%,#04101e00 31%),var(--grove-art) 46% 47%/cover no-repeat;
+}
+#overlayCard.intro-overlay::after{
+ content:"";display:block;position:absolute;inset:0;pointer-events:none;z-index:-1;
+ background:radial-gradient(ellipse at 50% 50%,transparent 45%,#020b1838 82%,#0309189c);
+}
+#overlayCard.intro-overlay .intro-name{
+ position:relative;flex:0 0 auto;display:block;padding:0;margin:0 auto!important;
+ width:min(91%,46dvh,508px);aspect-ratio:1000/452;max-width:none;
+ filter:drop-shadow(0 2px 1px #030a11) drop-shadow(0 4px 16px #0009);
+ border:0!important;border-image:none!important;box-shadow:none!important;
+}
+#overlayCard.intro-overlay .intro-name span{position:absolute;clip-path:inset(50%);height:1px;width:1px;overflow:hidden;white-space:nowrap}
+#overlayCard.intro-overlay .intro-actions{position:relative;width:min(100%,465px);margin:auto auto 0;padding-top:16px}
+#overlayCard.intro-overlay .grove-start-choices{display:grid;grid-template-columns:1fr 1fr;gap:9px}
+#overlayCard.intro-overlay .grove-start{
+ position:relative;display:grid;grid-template-columns:auto 1fr;align-items:center;
+ column-gap:9px;row-gap:3px;min-height:79px;padding:12px;
+ min-width:0;
+ text-align:left;color:#ffe9bd;text-shadow:0 1px 2px #000;
+}
+#overlayCard.intro-overlay .grove-start::before{content:"";position:absolute;top:-2px;left:50%;width:7px;height:7px;transform:translate(-50%,-25%) rotate(45deg);background:#f5d696;border:1px solid #714931;box-shadow:0 0 5px #0009}
+#overlayCard.intro-overlay .grove-icon{grid-column:1;grid-row:1/3;display:grid;align-items:center;align-self:center}
+#overlayCard.intro-overlay .grove-icon img{width:clamp(32px,10.5vw,46px);height:auto;aspect-ratio:1;filter:drop-shadow(0 2px 3px #0009)}
+#overlayCard.intro-overlay .grove-start strong{grid-column:2;font:500 clamp(22px,6.5vw,28px)/1.05 Georgia,serif;align-self:end;color:#fff0d2}
+#overlayCard.intro-overlay .grove-start small{grid-column:2;align-self:start;white-space:nowrap;text-transform:none;font:550 clamp(10px,2.6vw,12px)/1.35 system-ui;letter-spacing:0;color:#f5ddbd}
+#overlayCard.intro-overlay #introSkills small{color:#bfe2de}
+#overlayCard.intro-overlay .intro-options{display:flex;align-items:center;justify-content:center;gap:14px;margin:8px 0 0}
+#overlayCard.intro-overlay .intro-options button{
+ display:flex;align-items:center;justify-content:center;gap:7px;flex:none;width:auto;min-height:44px;min-width:44px;padding:4px 8px;
+ border:0!important;box-shadow:none!important;background:none!important;
+ color:#e3ddcc;font:500 13px/1.2 system-ui;letter-spacing:.01em;
+}
+#overlayCard.intro-overlay .intro-options img{width:24px;height:24px}
+#overlayCard.intro-overlay .intro-actions button:hover{filter:brightness(1.15)}
+#overlayCard.intro-overlay .intro-actions button:active{transform:translateY(1px)}
+#overlayCard.intro-overlay :is(button,summary):focus-visible{outline:2px solid #a4fff3;outline-offset:3px}
+#overlayCard.intro-overlay .offline-summary{
+ width:fit-content;max-width:100%;margin:0 auto 12px;padding:0 12px;
+ background:#0c212ded;border:1px solid #86bab07f;border-radius:7px;
+ font:500 13px/1.55 system-ui;color:#e5f8e8;
+}
+#overlayCard.intro-overlay .offline-summary summary{display:flex;align-items:center;justify-content:center;min-height:44px;gap:8px;cursor:pointer;color:#b8ecd9}
+#overlayCard.intro-overlay .offline-summary summary::after{content:"";width:6px;height:6px;border-right:2px solid currentColor;border-bottom:2px solid currentColor;transform:rotate(45deg) translateY(-2px)}
+#overlayCard.intro-overlay .offline-summary[open] summary::after{transform:rotate(225deg)}
+#overlayCard.intro-overlay .intro-yields{display:flex;flex-wrap:wrap;gap:4px 12px;justify-content:center;margin-bottom:10px;max-height:22dvh;overflow:auto}
+@media(max-width:369px),(max-height:700px){
+ #overlayCard.intro-overlay .grove-start{padding:8px;column-gap:5px;min-height:64px}
+ #overlayCard.intro-overlay .grove-start small{font-size:10px}
+ #overlayCard.intro-overlay .intro-options{margin-top:3px}
+}
+@media(min-aspect-ratio:4/5){
+ #overlayCard.intro-overlay{width:100%;padding:0 max(4vw,env(safe-area-inset-left,0px)) 0 max(4vw,env(safe-area-inset-left,0px));justify-content:center;align-items:flex-start;gap:clamp(24px,8dvh,80px)}
+ #overlayCard.intro-overlay::before{background:linear-gradient(90deg,#061321 0%,#061321 32%,#061321cd 38%,#06132100 51%),var(--grove-art) right 49%/68% auto no-repeat}
+ #overlayCard.intro-overlay::after{background:linear-gradient(0deg,#030e1abc,transparent 22%,transparent 86%,#020c1890)}
+ #overlayCard.intro-overlay .intro-name{width:min(39vw,74dvh,570px);margin:0 0 0 max(0px,calc(19.5vw - min(37dvh,285px)))!important}
+ #overlayCard.intro-overlay .intro-actions{width:39vw;margin:0 0 0 0;padding:0}
+ #overlayCard.intro-overlay .grove-start-choices{width:min(100%,490px);margin:auto}
+ #overlayCard.intro-overlay .intro-options{margin-top:15px}
+}
+@media(min-aspect-ratio:4/5) and (max-width:1050px){
+ #overlayCard.intro-overlay .grove-start-choices{grid-template-columns:100%;width:min(100%,300px);gap:11px}
+ #overlayCard.intro-overlay .grove-start{padding:9px 18px;column-gap:13px;min-height:67px}
+ #overlayCard.intro-overlay .intro-options{gap:3px;margin-top:8px}
+ #overlayCard.intro-overlay .intro-options button{font-size:12px;gap:5px;padding:4px}
+}
+@media(min-aspect-ratio:4/5) and (max-height:500px){
+ #overlayCard.intro-overlay{gap:4dvh;padding-block:8px!important;justify-content:safe center}
+ #overlayCard.intro-overlay .intro-name{width:min(38vw,55dvh);margin-left:max(0px,calc(19.5vw - 27.5dvh))!important}
+ #overlayCard.intro-overlay .grove-start{min-height:49px!important;padding:6px 9px!important;gap:5px;grid-template-columns:auto 1fr auto}
+ #overlayCard.intro-overlay .grove-start .grove-icon{grid-row:1}
+ #overlayCard.intro-overlay .grove-icon img{width:30px}
+ #overlayCard.intro-overlay .grove-start strong{grid-row:1;align-self:center;font-size:20px}
+ #overlayCard.intro-overlay .grove-start small{grid-column:3;align-self:center;grid-row:1}
+ #overlayCard.intro-overlay .intro-options img{width:19px;height:19px}
+ #overlayCard.intro-overlay .intro-options{margin-top:3px}
+}
+/* The base presentation layer intentionally clears heading chrome. */
+@layer presentation{
+ #overlayCard.intro-overlay .grove-start{background:linear-gradient(110deg,#28464cfa,#122737fa 85%)!important;
+ border:1px solid #cba870!important;border-image:none!important;border-radius:4px 15px!important;
+ box-shadow:inset 0 0 0 2px #071521,inset 0 0 0 3px #d8bc863a,0 4px 16px #010713aa!important;
+ }
+ #overlayCard.intro-overlay #introDelve{background:linear-gradient(110deg,#77422dfc,#492838fa)!important;border-color:#f2ca81!important}
+
+ #overlayCard.intro-overlay .intro-name{background:var(--grove-crest) center/contain no-repeat!important}
+}
 
 /* END LIVING SKILLS CSS */
 </style>
@@ -8972,7 +9198,7 @@ const ENV_COMPOSITION_PERIOD=880;
 
 const ENV_COMPOSITION_MOTIFS = [
  [
-  [[-116,-193,1,1.02,0.12],[123,-181,0,1,0.75],[-131,110,6,0.79,1.21],[123,205,4,0.93,0.64],[-91,-255,8,0.83,-0.24]],
+  [[-4,-166,1,0.61,0.11],[132,-144,0,0.9,0.75],[-91,-146,6,0.81,0.21],[-134,310,4,0.95,0.46],[91,188,8,1.17,-0.12]],
   [[-110,-189,7,1.04,0.24],[124,-207,1,0.94,-0.18],[-135,163,11,0.91,0.45],[120,141,0,1.04,1.8],[86,-251,9,0.73,0.61]],
   [[-125,-207,0,1.07,0.35],[114,-181,4,1.08,0.95],[-129,137,11,0.98,0.28],[124,230,7,0.98,-0.25],[-72,-267,8,0.82,0.2]]
  ],
@@ -9774,8 +10000,8 @@ function trinketBase(id){return {silverBars:TRINKETS[id].type==='ring'?6:9,cutOp
 function refreshSystemsUI(){
   if(!data.styles)return;document.body.classList.toggle('reduce-motion',reducedMotion());
   const locked=idleSlotsUnlocked()===0;$('stageWrap').classList.toggle('idle-locked',locked);
-  $('idleWarning').classList.toggle('hidden',!locked);const warning='Idle unlocks at Zone 1 · Floor 2';if($('idleWarning').textContent!==warning)$('idleWarning').textContent=warning;
-  $('idleWarning').title='Clear Floor 1 to reach Zone 1, Floor 2 and unlock your first idle task.';
+  $('idleWarning').classList.toggle('hidden',!locked);const warning='Idle jobs unlock at Zone 1 · Floor 2';if($('idleWarning').textContent!==warning)$('idleWarning').textContent=warning;
+  $('idleWarning').title='Clear Floor 1 to assign a skill job. Auto delve is already available during combat.';
   const style=combatStyle(),stats=styleStats();$('weaponEffect').textContent=Math.round(attackDamage())+' '+STYLE_DEFS[style].name+' damage · '+Math.round(attackReach())+' reach';
   $('armorName').textContent=STYLE_DEFS[style].armor+' +'+data.armor;$('armorEffect').textContent=maxHp()+' health · '+style+' armor';$('avatarArmorText').textContent=data.armor?STYLE_DEFS[style].armor+' +'+data.armor:'Your chosen tunic';
   $('fireStat').textContent=(1/attackCooldown()).toFixed(2)+'/s';$('speedStat').textContent=Math.round((1+trinketBonus('speed'))*(1+stats.movePercent/100)*waveSwiftFactor()*100)+'%';
@@ -9796,7 +10022,7 @@ function refreshSystemsUI(){
   const idleNotice=idleSlotsUnlocked()>data.idleNoticeSlots&&data.idleJobs.filter(Boolean).length<idleSlotsUnlocked();
   const idleNudge=$('idleUnlockNudge'),noticeVisible=idleNotice&&game.scene==='combat'&&!drawerKind&&$('overlay').classList.contains('hidden')&&tourIndex<0&&!game.boss&&!game.manualPaused;
   idleNudge?.classList.toggle('hidden',!noticeVisible);
-  const idleBar=$('activeIdleButton');if(idleBar&&SKILLS[game.scene]){const assigned=data.idleJobs.includes(game.scene),html=uiIcon(assigned?'stop':'idle')+'<span>Idle</span>';if(idleBar.innerHTML!==html)idleBar.innerHTML=html;idleBar.disabled=!idleSlotsUnlocked()||!assigned&&!canUseSkill(game.scene);idleBar.setAttribute('aria-pressed',String(assigned));idleBar.setAttribute('aria-label',!idleSlotsUnlocked()?'Idle unlocks at Zone 1 · Floor 2':(assigned?'Stop idling: ':'Idle: ')+SKILLS[game.scene].name);}
+  const idleBar=$('activeIdleButton');if(idleBar&&SKILLS[game.scene]){const assigned=data.idleJobs.includes(game.scene),html=uiIcon(assigned?'stop':'idle')+'<span>Idle</span>';if(idleBar.innerHTML!==html)idleBar.innerHTML=html;idleBar.disabled=!idleSlotsUnlocked()||!assigned&&!canUseSkill(game.scene);idleBar.setAttribute('aria-pressed',String(assigned));idleBar.setAttribute('aria-label',!idleSlotsUnlocked()?'Idle jobs unlock at Zone 1 · Floor 2':(assigned?'Stop idling: ':'Idle: ')+SKILLS[game.scene].name);}
   const nudge=$('skillsNudge'),show=!idleNotice&&!data.skillsNudgeSeen&&data.goldHighWater>=150&&!drawerKind&&game.scene==='combat'&&$('overlay').classList.contains('hidden')&&tourIndex<0&&!game.boss&&!game.manualPaused;
   if(nudge)nudge.classList.toggle('hidden',!show);$('quickSkills').classList.toggle('skills-suggested',show);refreshArenaUI();refreshProgressionGuide();
 }
@@ -9822,7 +10048,7 @@ function installSystemsUI(){inspectedStyle=combatStyle();styleBench=combatStyle(
 
 function assignIdleSkill(key){
   if(!SKILLS[key]||!canUseSkill(key)&&!data.idleJobs?.includes(key))return false;
-  const limit=idleSlotsUnlocked();if(!limit){toast('Idle unlocks at Zone 1 · Floor 2','Clear Floor 1. You can always gather and craft actively.');return false;}
+  const limit=idleSlotsUnlocked();if(!limit){toast('Idle jobs unlock at Zone 1 · Floor 2','Clear Floor 1. You can always gather and craft actively.');return false;}
   ensureJobs();const existing=data.idleJobs.indexOf(key);if(existing>=0){setIdleJob(existing,'');renderDisciplineDrawer();return true;}
   const empty=data.idleJobs.findIndex(k=>!k);if(empty>=0){setIdleJob(empty,key);renderDisciplineDrawer();return true;}
   if(limit===1){setIdleJob(0,key);renderDisciplineDrawer();return true;}
@@ -10565,7 +10791,6 @@ function refreshPresentationUI(){
  const nudge=$('skillsNudge');if(nudge){nudge.querySelector('strong').textContent='Forge a weapon';nudge.querySelector('p').textContent='';$('skillsNudgeOpen').textContent='Skills '+String.fromCharCode(8250);}
  const idleNudge=$('idleUnlockNudge');if(idleNudge){idleNudge.querySelector('strong').textContent='Idle unlocked';idleNudge.querySelector('p').textContent='';$('idleNudgeOpen').textContent='Select idle task '+String.fromCharCode(8250);}
  $('hudWeapon').title=weaponDps(data.weaponType,{run:true}).toFixed(1)+' DPS';$('hudWeapon').dataset.hint='Equipment · '+weaponDps(data.weaponType,{run:true}).toFixed(1)+' DPS';
- $('idleWarning').textContent='Idle unlocks · Zone 1 · Floor 2';
  if(combat){const phase=game.phase,html=phase>=0&&phase<6?Array.from({length:6},(_,i)=>'<i class="'+(i<phase?'complete':i===phase?'current':'')+'">'+uiIcon(i%2?'shield':'sword')+'</i>').join('')+(phase%2===0?'<span>'+game.phaseKills+' / '+game.phaseTarget+'</span>':''):'';if($('phaseBadge').innerHTML!==html)$('phaseBadge').innerHTML=html;$('phaseBadge').setAttribute('aria-label',phase>=0&&phase<6?'Encounter '+(phase+1)+' of 6'+(phase%2===0?' · '+game.phaseKills+' of '+game.phaseTarget+' defeated':''):'Ready');}
  const idleBar=$('activeIdleButton');if(idleBar&&sk){const active=data.idleJobs.includes(game.scene),html=uiIcon(active?'stop':'idle')+'<span>Idle</span>';if(idleBar.innerHTML!==html)idleBar.innerHTML=html;idleBar.dataset.hint=active?'Stop idling':'Idle '+sk.name;}
  refreshWorkNavigation();refreshProgressionHud();refreshProgressionGuide();
@@ -11394,7 +11619,7 @@ function installMobileUI(){
  installGameplaySelectionGuard();
  $('stageWrap').insertAdjacentHTML('beforeend','<div id="arenaTouchGuide" class="arena-touch-guide hidden" aria-hidden="true"><i></i></div>');
  $('idleWarning').insertAdjacentHTML('afterend','<button type="button" id="firstWeaponHint" class="first-weapon-hint hidden">Craft and refine in <span>Skills ›</span></button>');
- $('stageWrap').insertAdjacentHTML('beforeend','<button type="button" id="trackedNextStep" class="tracked-next-step hidden"></button>');
+ installTrackedPreparation();
  $('hudEssence').onclick=()=>openZoneShop();
  $('firstWeaponHint').onclick=()=>{const style=combatStyle();openWorkshop(STYLE_DEFS[style].group,'equipment');document.querySelector('[data-style-upgrade="'+style+':weapon"]')?.closest('article')?.scrollIntoView({block:'center'});};
  canvas.setAttribute('aria-label','Game arena. Drag anywhere to move; release to stop. Use WASD or arrow keys with a keyboard.');
@@ -12901,7 +13126,19 @@ function preparationPlan(action=data.craftGoal){
   }else if(type==='ammo')ensure(id,goal.target,0);
   else recipe(goal.baseCost||goal.cost,goal.group,0);
  }catch(_){return {goal,steps:[],requirements:preparationRequirements(action),tooLarge:true};}
- return {goal,steps,requirements:preparationRequirements(action)};
+ // A partly stocked recipe can simulate its first craft before discovering
+ // the rest of its ingredients. Keep each input ahead of the combined batch
+ // so two ore do not send the player to Smithing with seven mining batches left.
+ const ordered=[],seen=new Set();
+ function include(step){
+  if(!step||seen.has(step))return;
+  seen.add(step);
+  const cost=step.activity==='prospect'?{scraps:12}:SKILLS[step.activity]?.cost;
+  for(const key of Object.keys(cost||{}))include(byActivity.get(preparationActivity(key)||key));
+  ordered.push(step);
+ }
+ steps.forEach(include);
+ return {goal,steps:ordered,requirements:preparationRequirements(action)};
 }
 
 function preparationNext(plan){
@@ -12917,13 +13154,61 @@ function preparationNext(plan){
  return {kind:'bench',group:plan.goal.group,view:plan.goal.view,label:'Return to '+plan.goal.name};
 }
 
+function installTrackedPreparation(){
+ // Keep the recipe, step and unlock warning in flow together. They cannot
+ // compete for the same fixed spot when the name or requirements wrap.
+ const route=document.createElement('div');route.className='tracked-route';
+ $('idleWarning').before(route);route.append($('trackedRecipe'));
+ route.insertAdjacentHTML('beforeend','<button type="button" id="trackedNextStep" class="tracked-next-step hidden"></button>');
+ // Tracking rebuilds the drawer while retaining its scroll position. Bring
+ // the new action into view, including when the choice was near the bottom.
+ $('gameDrawer').addEventListener('click',event=>{
+  const id=event.target.closest('[data-track-goal]')?.dataset.trackGoal;
+  if(!id||data.craftGoal!==id||drawerKind!=='skills')return;
+  const next=$('consolidatedSkills').querySelector('[data-preparation-next]');
+  next?.scrollIntoView({block:'center'});next?.focus({preventScroll:true});
+ });
+}
+
+function refreshTrackedStep(goal,combat){
+ const button=$('trackedNextStep');if(!button)return;
+ const plan=goal&&!combat&&!drawerKind?preparationPlan():null,next=preparationNext(plan);
+ button.classList.toggle('hidden',!next);
+ if(!next)return;
+ const step=plan.steps[0],batch=next.kind==='activity'&&step?.activity===next.activity&&step.batches;
+ const here=batch&&next.activity===game.scene;
+ let label=next.label;
+ if(batch){
+  label=(here?'':'Go to ')+SKILLS[next.activity].name+' · '+batch+(batch===1?' batch':' batches')+(here?' left':'');
+ }else if(next.kind==='bench'&&!plan.steps.length&&plan.requirements.every(r=>r.ready)){
+  label=data.craftGoal.endsWith(':weapon')?'Return to refinement':'Return to recipe';
+ }
+ button.classList.toggle('work-here',!!here);
+ if(button.textContent!==label)button.textContent=label;
+ if(here)button.setAttribute('aria-label','Work one batch. '+label);
+ else button.removeAttribute('aria-label');
+ // An in-place tap is a normal single work input. Continuous work stays
+ // on the existing Hold control with the same cost and cooldown.
+ button.onclick=()=>here?activeSkillCanAdvance(next.activity)&&activeSkill(next.activity):openPreparationStep();
+}
+
+function showTrackedRecipe(action){
+ const pin=[...$('consolidatedSkills').querySelectorAll('[data-track-goal]')].find(b=>b.dataset.trackGoal===action&&!b.closest('.preparation-plan'));
+ const row=pin?.closest('article');
+ if(row){
+  row.scrollIntoView({block:'center'});
+  (row.querySelector('.recipe-actions button:enabled:not(.track-button),.armor-set-actions button:enabled:not(.track-button)')||pin).focus({preventScroll:true});
+ }
+}
+
 function openPreparationStep(action=data.craftGoal){
  const plan=preparationPlan(action),next=preparationNext(plan);if(!next)return false;
  if(next.kind==='activity'){if(canUseSkill(next.activity))enterActivity(next.activity);else{openWorkshop(disciplineFor(next.activity),'gather');toast('Activity locked',skillLockReason(next.activity));}}
  else if(next.kind==='prospect')openWorkshop('scavenging','refine');
  else if(next.kind==='delve'){closeDrawer();setScene('combat',true);}
  else if(next.kind==='resource')goToSource(next.resource);
- else openWorkshop(next.group,next.view||'equipment');return true;
+ else {openWorkshop(next.group,next.view||'equipment');showTrackedRecipe(action);}
+ return true;
 }
 
 function preparationHtml(){
@@ -15238,6 +15523,14 @@ function autoBattleThreats(t=0,interval=.08){
   if(e.charge){const angle=e.charge.angle,length=Math.min(420,e.charge.remaining||180),speed=460*enemyMovementFactor(),advance=Math.min(length,speed*Math.max(0,t-interval)),end=Math.min(length,speed*t+30),a={x:e.x+Math.cos(angle)*advance,y:e.y+Math.sin(angle)*advance};add({shape:'segment',a,b:{x:e.x+Math.cos(angle)*end,y:e.y+Math.sin(angle)*end},width:enemyChargeHalfWidth(e)*2},96);}
   if(!c||isReflectCast(c)||c.siphon)continue;
   const until=(c.windup||0)-t,urgent=warning(until);
+  // The lane is locked before the charge exists. Project only the part of
+  // it the leading edge can actually reach during this sample.
+  if((c.type==='charge'||c.type==='eruptionTrail')&&c.target&&c.origin&&until<=.12){
+   const speed=460*enemyMovementFactor(),length=enemyChargeLength(c);
+   const from=Math.max(0,(-until-interval)*speed),to=Math.min(length,Math.max(0,-until)*speed+30);
+   const point=d=>({x:e.x+Math.cos(c.angle)*d,y:e.y+Math.sin(c.angle)*d});
+   if(from<to)add({shape:'segment',a:point(from),b:point(to),width:enemyChargeHalfWidth(e)*2,windup:c},until>0?54:96);
+  }
   if(c.themed&&until<=.9&&until>=-.7)eventFields(c.themed,-until,true);
   if(!urgent)continue;
   for(const f of c.shapes||[])add(f,urgent);
@@ -15369,6 +15662,51 @@ function autoBattleMove(at,v,travel,collide){
  return {q,bump};
 }
 
+function autoBattleInterrupt({manual=false,fields=null,collide=null}={}){
+ const p=game.player;
+ if(p.dashTime>0||p.dashCooldown>0)return null;
+ const windows=[],rate=manual?delvingTimeMultiplier():1;
+ for(const e of game.enemies){
+  const c=e.cast,task=e.eliteTask,rush=c?.type==='charge'||c?.type==='eruptionTrail';
+  if((!rush&&task?.phase!=='channel')||!resolveEnemy(e)||e.charge||e.stagger>0||c?.resolved)continue;
+  // For continuous channels, respect the next committed volley or summon.
+  const left=rush?c.windup:task.pending?task.warn:task.total>0?task.total-task.age:Infinity;
+  // Skip sub-second flashes at accelerated playback and allow real reaction time.
+  if(manual&&rush&&c.total<.6*rate)continue;
+  const available=Math.min(.22,left-(manual?.24*rate:.045))*650;
+  const body=enemyBody(e),point=bodyPoint(e,p.x,p.y),dx=point.x-p.x,dy=point.y-p.y,d=Math.hypot(dx,dy);
+  if(!(available>0)||d>available+body.r+7)continue;
+  windows.push({e,rush,body,available,angle:Math.atan2(dy,dx),left,d});
+ }
+ if(!windows.length)return null;
+ windows.sort((a,b)=>Number(b.rush)-Number(a.rush)||a.left-b.left||a.d-b.d);
+ if(!collide){
+  const scenery=worldScenery(biomeIndex(),p.x,p.y,560,560).filter(o=>!o.decal);
+  collide=q=>resolveWorldCollisions(q,scenery);
+ }
+ let landingFields=fields?.slice(4);
+ for(const {e,rush,body,available,angle} of windows.slice(0,3)){
+  // An eight-way hint must work with the indicated keyboard direction.
+  const octant=(Math.round(angle/(Math.PI/4))+8)%8;
+  const dirs=manual?[AUTO_DIRECTIONS[octant*2]]:[0,-1,1,-2,2].map(i=>({x:Math.cos(angle+i*Math.PI/16),y:Math.sin(angle+i*Math.PI/16)}));
+  for(const dir of dirs){
+   if(segmentsDistance(p.x,p.y,p.x+dir.x*available,p.y+dir.y*available,body.x,body.top,body.x,body.bottom)>body.r+7)continue;
+   const end=autoBattleMove(p,dir,.22*650,collide);
+   if(end.bump>.01)continue;
+   const extra=autoBattleMove(end.q,dir,.09*650,collide);
+   if(extra.bump>.01)continue;
+   // Never assume released attacks vanish with the caster. Only the
+   // matched, still-winding-up rush will be canceled by this counter.
+   if(!landingFields)landingFields=Array.from({length:5},(_,i)=>autoBattleThreats((i+4)*.08,.08));
+   const exposed=q=>landingFields.some(rows=>rows.some(({f,weight})=>weight>=54&&(!rush||f.windup!==e.cast)&&playerShapeContains(f,q)))||
+    game.enemies.some(o=>o!==e&&o.hp>0&&!(o.stagger>.64||o.contact>.64)&&playerCircleContains(o.x,o.y,o.rad+9,q));
+   if(exposed(end.q)||exposed(extra.q)||exposed({x:(end.q.x+extra.q.x)/2,y:(end.q.y+extra.q.y)/2}))continue;
+   return {dir,dash:true,interrupt:e,octant};
+  }
+ }
+ return null;
+}
+
 function autoBattleRouteEllipses(scenery){
  return scenery.filter(o=>!o.decal).map(o=>{
   const def=environmentProp(o.kind,o.index);return {x:o.x,y:o.y-4*o.s-13,rx:def.rx*o.s+9,ry:def.ry*o.s+7,solid:def.rx>0};
@@ -15493,6 +15831,32 @@ function autoBattlePlan({start,speed,goal,previous,fields,bodyRisk,collide,canDa
  return choice;
 }
 
+function autoBattleContactForecast(p,foes,ranged,learned){
+ const low=1-p.hp/Math.max(1,p.maxHp),space=(ranged?22:8)+learned.margin;
+ const closing=foes.map(e=>{
+  const dx=p.x-e.x,dy=p.y-e.y,distance=Math.hypot(dx,dy)||1;
+  const pursuit=e.cast||e.charge?0:Math.max(0,e.speed||0)*.90;
+  return {x:e.x,y:e.y,dx,dy,distance,pursuit,radius:(e.rad||12)+5,
+   contact:e.contact,stagger:e.stagger,cost:(2.25+low*2)*(e.boss||e.elite?1.25:1)*learned.risk};
+ });
+ return function contactRisk(q,t){
+  const box=playerHurtbox(q);
+  let risk=0;
+  for(const e of closing){
+   if(e.stagger>t||e.contact>t+.22)continue;
+   const fraction=Math.min(e.distance,e.pursuit*t)/e.distance;
+   const x=e.x+e.dx*fraction,y=e.y+e.dy*fraction;
+   const dx=q.x-x,dy=Math.max(box.top-y,0,y-box.bottom),radius=e.radius+box.r;
+   if(dx*dx+dy*dy>=(radius+space)*(radius+space))continue;
+   const gap=Math.hypot(dx,dy)-radius;
+   risk+=(space-gap)*e.cost;
+   // Keep a distinct cost for crossing into contact, even at full health.
+   if(gap<1)risk+=42;
+  }
+  return risk;
+ };
+}
+
 function autoBattleSteering(dt){
  const p=game.player;if(p.dashTime>0)return {x:p.dashDX,y:p.dashDY,label:'Dashing'};
  if(!game.autoDecision||game.frame>=game.autoDecision.until){
@@ -15501,20 +15865,15 @@ function autoBattleSteering(dt){
   const scenery=worldScenery(biomeIndex(),p.x,p.y,radius*2,radius*2).filter(o=>!o.decal&&environmentProp(o.kind,o.index).rx>0&&Math.hypot(o.x-p.x,o.y-p.y)<radius);
   const fields=Array.from({length:9},(_,i)=>autoBattleThreats(i*.08,.08));
   const foes=game.enemies.filter(e=>e.hp>0&&Math.hypot(e.x-p.x,e.y-p.y)<reachForAuto()+140).sort((a,b)=>Math.hypot(a.x-p.x,a.y-p.y)-Math.hypot(b.x-p.x,b.y-p.y)).slice(0,30);
-  const ranged=isRanged(),low=1-p.hp/Math.max(1,p.maxHp);
-  function bodyRisk(q,t){
-   let risk=0;for(const e of foes){if(e.stagger>t||e.contact>t+.22)continue;
-    const d0=Math.hypot(e.x-p.x,e.y-p.y)||1,v=e.cast||e.charge?0:Math.min(d0,Math.max(0,e.speed||0)*t*.90),x=e.x+(p.x-e.x)/d0*v,y=e.y+(p.y-e.y)/d0*v;
-    const d=Math.hypot(q.x-x,q.y+4-y),margin=(e.rad||12)+(ranged?40:25)+bodyLearning.margin;
-    if(d<margin)risk+=(margin-d)*(1.35+low*1.25)*(e.boss||e.elite?1.25:1)*bodyLearning.risk;
-   }return risk;
-  }
+  const bodyRisk=autoBattleContactForecast(p,foes,isRanged(),bodyLearning);
   const start={x:p.x,y:p.y};
   const route=autoBattleTerrainRoute(start,goal,autoBattleRouteEllipses(scenery),game.autoDecision?.route||null);
   const navigation=route?{...goal,x:route.point.x,y:route.point.y,routePoint:route.point}:goal;
-  const plan=autoBattlePlan({start,goal:navigation,previous:game.autoDecision,speed,fields,bodyRisk,collide:q=>resolveWorldCollisions(q,scenery),canDash:p.dashCooldown<=0,profile});
+  const collide=q=>resolveWorldCollisions(q,scenery);
+  const interrupt=!goal.interaction&&autoBattleInterrupt({fields,collide});
+  const plan=interrupt||autoBattlePlan({start,goal:navigation,previous:game.autoDecision,speed,fields,bodyRisk,collide,canDash:p.dashCooldown<=0,profile});
   if(plan.dash){p.vx=plan.dir.x;p.vy=plan.dir.y;dash();}
-  game.autoDecision={...plan.dir,until:game.frame+.12,label:plan.counter?goal.label:plan.imminent?'Evade':goal.label,target:goal.target||null,route};
+  game.autoDecision={...plan.dir,until:game.frame+.12,label:interrupt?'Counter':plan.counter?goal.label:plan.imminent?'Evade':goal.label,target:interrupt?.interrupt||goal.target||null,route:interrupt?null:route};
  }
  return game.autoDecision;
 }
@@ -15548,6 +15907,21 @@ function refreshAutoBattleUI(){
  const status=game.manualPaused?'Paused':pending?(pending.kind==='retry'?'Retry wave '+(pending.phase+1):'Next floor')+' · '+Math.ceil(pending.left)+'s':engaged&&autoBattleOutOfAmmo()?'Waiting for ammo':engaged?(game.autoDecision?.label||'Auto battling'):manual?'Manual control':active?'Standby':'Manual combat';
  $('autoBattleStatus').textContent=vow?(vow.mask&1?(vow.damageBroken?'Unbroken lost':'Unbroken intact'):(vow.dashBroken?'Measured lost':'Measured intact')):status;
  $('autoBattleNext').textContent=vow?(vow.mask&2?(vow.dashBroken?'Dash vow lost':'Dashes '+vow.dashes+'/'+DELVE_VOW_DASH_LIMIT):'Take no damage'):active&&lesson?'Retry '+lesson.count+' · '+lesson.label:next?'Next: '+Math.round((next.rate+delveVowBonus())*100)/100+'× after floor '+next.floor:'Max frontier speed'+(delveVowBonus()<.05?' · Oaths +'+Math.round(delveVowBonus()*100)+'%':'');
+ if(visible&&!vow&&!pending&&!game.manualPaused&&!game.menuPaused&&!document.hidden&&!(engaged&&autoBattleOutOfAmmo())){
+  const p=game.player,cue=!engaged&&autoBattleInterrupt({manual:true});
+  if(cue){
+   // Diagonal arrows are missing from some mobile system fonts.
+   const direction=['right','down right','down','down left','left','up left','up','up right'][cue.octant];
+   const compact=window.innerWidth<=360;
+   $('autoBattleStatus').innerHTML=(compact?'Dash ':'Interrupt ')+'<svg width="1em" height="1em" viewBox="0 0 16 16" role="img" aria-label="'+direction+'" style="vertical-align:-.12em"><path transform="rotate('+cue.octant*45+' 8 8)" d="M2 8H14M9 3L14 8L9 13" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2.2" fill="none"/></svg>';
+   $('autoBattleNext').textContent=compact?'to interrupt':'Dash through';
+  }else if(p.refundFlashUntil>game.frame&&p.refundedDashSerial===p.dashSerial&&p.dashCooldown<=0){
+   // Match the existing confirmation ring. A planned dash alone never earns this.
+   $('autoBattleStatus').textContent='Counter';$('autoBattleNext').textContent='Dash ready';
+  }else if(engaged&&status==='Counter'){
+   $('autoBattleNext').textContent='Dash through';
+  }
+ }
  const view=$('combatViewToggle');view.textContent=data.combatView3D===false||delve3DFailed?'2D':'3D';view.setAttribute('aria-pressed',String(data.combatView3D!==false&&!delve3DFailed));const quality=$('sculptureViewToggle'),failed=!!delve3D?.sculptureFailed||D3_SCULPTURE_ASSETS.hero.state==='failed',hd=data.sculptureDetail!==false&&!failed;quality.disabled=failed;quality.classList.toggle('hidden',data.combatView3D===false||delve3DFailed);quality.textContent=hd?'HD':'Lite';quality.setAttribute('aria-pressed',String(hd));quality.title=failed?'Detailed models unavailable on this device; classic 3D remains active':hd?'Detailed 3D models; switch to lightweight classic 3D':'Classic 3D models; switch to detailed sculpture';view.title=delve3DFailed?'3D unavailable on this device; classic renderer is active':'Switch between new 3D and classic 2D combat';
 }
 
@@ -15601,7 +15975,7 @@ function d3FadeScenery(model,fade){
   const list=[];model.traverse(o=>{
    if(!o.isMesh||o.material===delve3D.shadowMat||o.userData.nativeContact||o.material.blending===THREE.AdditiveBlending)return;
    let canopy=false;for(let q=o;q&&q!==model;q=q.parent)if((q.name||'').toLowerCase().includes('canopy'))canopy=true;
-   const original=o.material,m=original.clone();/* Keep the authored light field and program key during native occlusion. */m.onBeforeCompile=original.onBeforeCompile;m.customProgramCacheKey=original.customProgramCacheKey;m.transparent=true;m.opacity=nativeTree&&canopy?.28:.35;m.depthWrite=false;
+   const original=o.material,m=original.clone();/* Keep the authored light field and program key during native occlusion. */m.onBeforeCompile=original.onBeforeCompile;m.customProgramCacheKey=original.customProgramCacheKey;m.transparent=true;m.opacity=nativeTree?(canopy?.15:.21):.32;m.depthWrite=false;
    list.push({o,original,fade:m,canopy});
   });model.userData.faded=list;
  }
@@ -15625,7 +15999,8 @@ function d3ActorPosition(g,e,isPlayer=false){
   u.arms.forEach((a,i)=>{const right=i===1;a.rotation.x=(still?0:Math.sin(t*11+i*Math.PI)*.26*(moving?1:0))+(right?(ranged?-1.2:staff?-.24:0)-swing*(staff?.68:1.22):ranged?-1.03:heavy?-swing*.75:data.weaponType==='shield'?-.7:0);a.rotation.z=right?(ranged?.85:.27+swing*(staff?.32:.9)):(ranged?-.55:heavy?.18+swing*.3:-.16);});
   body.rotation.x=still?0:(moving?.04:0)+(e.dashTime>0?.10:0);u.head.rotation.x=still?0:Math.sin(t*2.2)*.018;
   u.cloak.rotation.x=-.26-(moving?.18:0)+(still?0:Math.sin(t*(moving?10:3))*(moving?.06:.025));u.cloak.rotation.z=still?0:Math.sin(t*5)*.04;
-  g.visible=!(e.invuln>0&&!still&&!game.menuPaused&&Math.sin(t*38)>0);
+  if(!still&&e.hitPose>0)body.rotation.x-=.12*Math.min(1,e.hitPose/.26);
+  g.visible=true;
  }else{
   const p=game.player,angle=Math.atan2(p.y-e.y,p.x-e.x);body.rotation.y=Math.atan2(Math.cos(angle),Math.sin(angle));
   const phase=e.wobble||0,cast=e.cast,windup=cast?Math.max(0,Math.min(1,1-(cast.windup||0)/Math.max(.01,cast.total||1))):0,tense=still?0:Math.sin(windup*Math.PI),float=u.motion==='float'||u.motion==='orbit';
@@ -15655,7 +16030,7 @@ function d3RenderSize(clientW,clientH,dpr,quality){
 function d3StaticRenderTag(d,kind,stage,w,h,ready,spec){
  const p=game.player;
  const enemies=game.enemies.map(e=>[e.id,e.x,e.y,e.rad,e.hp,e.visualType,e.biome,e.boss,e.bossElite,e.elite,e.champion,e.bossIndex,e.cast?.windup,e.cast?.total,e.charge?.remaining,e.stagger,e.hitPose,e.contact,e.wobble]);
- return JSON.stringify([kind,stage,w,h,canvas.clientWidth,canvas.clientHeight,window.devicePixelRatio||1,ready,spec.key,data.weaponType,typeof weaponArtTier==='function'?weaponArtTier():1,game.status,game.scene,game.status==='running'?game.frame:0,reducedMotion(),d.gpuQuality,game.camX,game.camY,p.x,p.y,p.hp,p.vx,p.vy,p.facing,p.aimAngle,!!p.aimTarget,p.attackPose,p.dashTime,p.invuln,enemies]);
+ return JSON.stringify([kind,stage,w,h,canvas.clientWidth,canvas.clientHeight,window.devicePixelRatio||1,ready,spec.key,data.weaponType,typeof weaponArtTier==='function'?weaponArtTier():1,game.status,game.scene,game.status==='running'?game.frame:0,reducedMotion(),d.gpuQuality,game.camX,game.camY,p.x,p.y,p.hp,p.vx,p.vy,p.facing,p.aimAngle,!!p.aimTarget,p.attackPose,p.hitPose,p.dashTime,p.invuln,enemies]);
 }
 
 function d3EmitterPosition(model,fallback){
@@ -15665,12 +16040,12 @@ function d3EmitterPosition(model,fallback){
 function d3UpdateFixtureBounce(d,kind,enabled){
  const u=d.groundUniforms;if(!u?.fixtureCount)return;
  u.fixtureCount.value=0;if(!enabled)return;
- const group=kind===1?d.foundryLamps:kind===2?d.cryptLamps:kind===3?d.riftLamps:null;
+ const group=kind===1?d.foundryLamps:kind===2?d.cryptLamps:kind===3?d.riftLamps:d.groveLamps;
  if(!group?.visible)return;
  for(const light of group.children){
   if(!light.userData.authoredEmitter||light.intensity<=0||u.fixtureCount.value>=3)continue;
   const i=u.fixtureCount.value++,p=light.position,range=Math.max(72,light.distance||128);
-  const value=(kind===1?1.72:kind===2?1.35:1.45)*Math.min(1,light.intensity/3000);
+  const value=(kind===0?2.08:kind===1?1.72:kind===2?1.35:1.45)*Math.min(1,light.intensity/3000);
   u.fixtureLamps.value[i].set(p.x,p.z,Math.max(4,p.y),range*1.10);
   u.fixtureTints.value[i].set(light.color.r*value,light.color.g*value,light.color.b*value);
  }
@@ -15690,7 +16065,28 @@ function d3FixtureHalos(d,lamps,kind){
   const light=lamps.children[i],halo=group.children[i];halo.visible=light.intensity>0&&!!light.userData.authoredEmitter&&d.gpuQuality>0;
   if(!halo.visible)continue;
   halo.position.copy(light.position);halo.position.y+=5;halo.position.z+=7;halo.material.color.copy(light.color);
-  halo.material.opacity=kind===1?.42:.36;const size=kind===1?39:31;halo.scale.set(size,size,1);
+  halo.material.opacity=kind===0?.67:kind===1?.42:.36;const size=kind===0?51:kind===1?39:31;halo.scale.set(size,size,1);
+ }
+}
+
+function d3GroveFixtureLights(d,enabled){
+ if(!enabled){if(d.groveLamps)d.groveLamps.visible=false;return;}
+ const sources=[...d.propMap.values()].filter(m=>m.userData.sculptureLandmark==='weathered_shrine'&&m.userData.emitter&&!m.userData.occluding);
+ if(!d.groveLamps){
+  if(!sources.length)return;
+  const group=new THREE.Group();
+  for(let i=0;i<3;i++)group.add(new THREE.PointLight(0xffb55d,0,205,2));
+  d.groveLamps=group;d.scene.add(group);
+ }
+ const group=d.groveLamps;group.visible=true;
+ sources.sort((a,b)=>a.position.distanceToSquared(d.player.position)-b.position.distanceToSquared(d.player.position));
+ const count=[1,2,3][d.gpuQuality??2];
+ for(let i=0;i<group.children.length;i++){
+  const light=group.children[i],m=i<count?sources[i]:null;
+  light.intensity=0;light.userData.authoredEmitter=!!m;
+  if(!m)continue;
+  light.position.copy(d3EmitterPosition(m));
+  light.intensity=3700;
  }
 }
 
@@ -15744,6 +16140,84 @@ function d3RiftFixtureLights(d,enabled){
  }
 }
 
+function d3InkTarget(d,w,h){
+ const target=new THREE.WebGLRenderTarget(w,h,{
+  type:THREE.UnsignedByteType,colorSpace:THREE.SRGBColorSpace,
+  magFilter:THREE.NearestFilter,minFilter:THREE.NearestFilter,
+  depthTexture:new THREE.DepthTexture(w,h,THREE.UnsignedIntType),
+  stencilBuffer:false,samples:4
+ });
+ const scene=new THREE.Scene(),camera=new THREE.Camera();
+ const geo=new THREE.BufferGeometry();
+ geo.setAttribute('position',new THREE.Float32BufferAttribute([-1,-1,0,3,-1,0,-1,3,0],3));
+ const mat=new THREE.ShaderMaterial({
+  depthTest:false,depthWrite:false,toneMapped:false,
+  uniforms:{paint:{value:target.texture},depths:{value:target.depthTexture},
+   texel:{value:new THREE.Vector2(1/w,1/h)},viewScale:{value:new THREE.Vector2()}},
+  vertexShader:`
+varying vec2 screen;
+void main(){
+ screen=position.xy*.5+.5;
+ gl_Position=vec4(position.xy,0.,1.);
+}`,
+  fragmentShader:`
+varying vec2 screen;
+uniform sampler2D paint,depths;
+uniform vec2 texel,viewScale;
+void main(){
+ vec3 color=texture2D(paint,screen).rgb;
+ float middle=texture2D(depths,screen).x;
+ vec4 adjacent=vec4(texture2D(depths,screen-vec2(texel.x,0.)).x,
+                    texture2D(depths,screen+vec2(texel.x,0.)).x,
+                    texture2D(depths,screen-vec2(0.,texel.y)).x,
+                    texture2D(depths,screen+vec2(0.,texel.y)).x);
+ // Ortho distances are linear. A continuous ground slope has essentially
+ // zero second difference, even when the player zooms out to see a boss.
+ vec4 gaps=(middle-adjacent)*viewScale.x;
+ float jump=max(max(gaps.x,gaps.y),max(gaps.z,gaps.w));
+ float bend=max(abs(gaps.x+gaps.y),abs(gaps.z+gaps.w));
+ float width=max(.78,viewScale.y);
+ float line=smoothstep(2.5*width,8.*width,jump)*smoothstep(2.*width,5.*width,bend);
+ color=mix(color,vec3(.0023,.0034,.010),line*.82);
+ gl_FragColor=vec4(color,1.);
+ #include <colorspace_fragment>
+}`
+ });
+ const mesh=new THREE.Mesh(geo,mat);mesh.frustumCulled=false;scene.add(mesh);
+ return {scene,camera,target,geo,mat,verified:false};
+}
+
+function d3ReleaseInk(d){
+ if(!d.ink)return;
+ d.ink.target.dispose();d.ink.geo.dispose();d.ink.mat.dispose();d.ink=null;
+}
+
+function d3RenderPaint(d,active){
+ const r=d.renderer,cam=d.camera;
+ // Stay inside the top quality resolution budget. Devices under load drop
+ // back to the painted material with no offscreen scene allocation.
+ if(!active||d.gpuQuality!==2||d.inkFailed||!r.capabilities.isWebGL2||r.capabilities.maxSamples<4){
+  d3ReleaseInk(d);r.render(d.scene,cam);return;
+ }
+ const w=r.domElement.width,h=r.domElement.height;
+ const previous=r.getRenderTarget(),autoReset=r.info.autoReset;
+ try{
+  if(d.ink&&(d.ink.target.width!==w||d.ink.target.height!==h))d3ReleaseInk(d);
+  const ink=d.ink??=d3InkTarget(d,w,h);
+  ink.mat.uniforms.viewScale.value.set(cam.far-cam.near,(cam.top-cam.bottom)/h);
+  r.setRenderTarget(ink.target);
+  if(!ink.verified){
+   const gl=r.getContext();
+   if(gl.checkFramebufferStatus(gl.FRAMEBUFFER)!==gl.FRAMEBUFFER_COMPLETE)throw new Error('Unsupported scene depth');
+   ink.verified=true;
+  }
+  r.render(d.scene,cam);r.setRenderTarget(previous);
+  r.info.autoReset=false;r.render(ink.scene,ink.camera);
+ }catch(_){
+  r.setRenderTarget(previous);d.inkFailed=true;d3ReleaseInk(d);r.render(d.scene,cam);
+ }finally{r.info.autoReset=autoReset;}
+}
+
 function renderDelve3D(w,h){
  if(data.combatView3D===false||delve3DFailed){hideDelve3D();return false;}
  const d=initDelve3D();if(!d)return false;
@@ -15776,7 +16250,7 @@ function renderDelve3D(w,h){
   if(d.groundTag!==groundTag){
    d.groundTag=groundTag;d.floor.material.map=floorArt||d3GroundTexture(kind,stage);
    d.floor.material.color.set(floorArt?(kind===0?[0xe8e6db,0xdbe3d8,0xd3dedb][stage-1]:kind===1?[0xfff6ec,0xf6f1e9,0xffede0][stage-1]:kind===3?[0xdce5fa,0xe2e0f7,0xd9e0fa][stage-1]:[0xe0e1e8,0xd9dce4,0xe3e0e4][stage-1]):0xffffff);
-   d.floor.material.normalMap=floorArt?d3SculptureFloorNormal(stage,kind):null;d.floor.material.normalScale.set(kind===2?1.18:kind===1?1.12:kind===3?1.08:.88,kind===2?1.18:kind===1?1.12:kind===3?1.08:.88);
+   d.floor.material.normalMap=floorArt?d3SculptureFloorNormal(stage,kind):null;d.floor.material.normalScale.setScalar([.61,.78,.84,.77][kind]);
    const u=d.groundUniforms;u.groveStage.value=kind===0&&floorArt?stage:0;u.cryptStage.value=kind===2&&floorArt?stage:0;u.foundryStage.value=kind===1&&floorArt?stage:0;u.riftStage.value=kind===3&&floorArt?stage:0;
    for(const [label,texture] of [['Stone','grove-stone'],['Moss','grove-moss'],['Leaf','grove-autumn']]){
     const key=kind===0?texture:kind===1?({Stone:'foundry-brick',Moss:'foundry-slag',Leaf:'foundry-iron'})[label]:kind===2?({Stone:stage===3?'crypt-stone':'crypt-court',Moss:'crypt-debris',Leaf:'crypt-trim'})[label]:kind===3?({Stone:'rift-observatory',Moss:'rift-shards',Leaf:'rift-inlay'})[label]:null;
@@ -15822,18 +16296,19 @@ function renderDelve3D(w,h){
     d.hemi.intensity=light[4];d.sun.intensity=light[5];d.rim.intensity=light[6];
    }else {d.hemi.color.set(pal.sky);d.hemi.groundColor.set(pal.shade);d.sun.color.set(pal.light);d.rim.color.set(pal.rim);d.hemi.intensity=1.28;d.sun.intensity=1.75;d.rim.intensity=.94;}
   }
+  d3GroveFixtureLights(d,groveLighting&&sculptGrove);
   d3CryptFixtureLights(d,kind===2&&detail&&sculptLandmarks&&!!floorArt);d3FoundryFixtureLights(d,kind===1&&detail&&sculptFoundry&&!!floorArt);d3RiftFixtureLights(d,kind===3&&detail&&sculptRift&&!!floorArt);
   d3UpdateFixtureBounce(d,kind,detail&&!!floorArt);
-  d3FixtureHalos(d,kind===2?d.cryptLamps:kind===1?d.foundryLamps:kind===3?d.riftLamps:null,kind);
+  d3FixtureHalos(d,kind===2?d.cryptLamps:kind===1?d.foundryLamps:kind===3?d.riftLamps:d.groveLamps,kind);
   d3UpdateHazeVolumes(d,kind,stage,w,h,detail&&!!floorArt);
    d3SculptureShadowPass(d,w,h,sculptHero&&(groveLighting&&sculptGrove||kind===2&&detail&&!!floorArt&&sculptLandmarks||foundryLighting&&sculptFoundry||riftLighting&&sculptRift));
   d3UpdateBladeTrail(d,paused);
   d3UpdateNativeImpacts(d,paused);
-  d.renderer.domElement.classList.remove('hidden');canvas.classList.add('delve-3d-overlay');d.renderer.render(scene,camera);d.lastRenderAt=performance.now();d.renderSerial++;return true;
+  d.renderer.domElement.classList.remove('hidden');canvas.classList.add('delve-3d-overlay');d3RenderPaint(d,authoredLighting&&sculptHero);d.lastRenderAt=performance.now();d.renderSerial++;return true;
  }catch(_){if(d3SculptureEnabled()){d.sculptureFailed=true;return renderDelve3D(w,h);}delve3DFailed=true;hideDelve3D();return false;}
 }
 
-function hideDelve3D(){if(delve3D){d3ClearBladeTrail(delve3D);d3ClearNativeImpacts(delve3D);delve3D.staticTag='';delve3D.lastFrameTime=0;delve3D.renderer.domElement.classList.add('hidden');}canvas.classList.remove('delve-3d-overlay');}
+function hideDelve3D(){if(delve3D){d3ReleaseInk(delve3D);d3ClearBladeTrail(delve3D);d3ClearNativeImpacts(delve3D);delve3D.staticTag='';delve3D.lastFrameTime=0;delve3D.renderer.domElement.classList.add('hidden');}canvas.classList.remove('delve-3d-overlay');}
 
 function paint3DCombatLabels(e){
  if(e.hp>=e.maxHp&&!e.elite&&!e.boss)return;
@@ -16263,24 +16738,69 @@ vec3 bgWorldLight(vec2 wp,float g,float f,float c,float r){
   float window=smoothstep(-.30,.48,cloud+.12*sin(q.x*.038+q.y*.029));
   float leaves=smoothstep(-.42,.55,sin(q.x*.067+sin(q.y*.045))*sin(q.y*.066-q.x*.023));
   float shaft=window*(.78+.22*leaves);
-  return mix(vec3(.40,.56,.66),vec3(1.34,1.18,.91),shaft);
+  return mix(vec3(.14,.40,.64),vec3(1.06,1.16,.93),shaft);
  }
  if(f>0.){
   float wash=smoothstep(-.65,.78,sin(p.x*.009-p.y*.0035)+.44*sin(p.y*.016));
-  return mix(vec3(.41,.51,.71),vec3(1.40,1.10,.82),wash);
+  return mix(vec3(.28,.44,.84),vec3(1.26,.99,.84),wash);
  }
  if(c>0.){
   // Cool nave shade with long pale light between imagined upper bays.
   float slant=p.y*.014+p.x*.0055+.13*sin(p.x*.022);
   float bay=smoothstep(.0,.86,cos(slant));
   float nave=1.-smoothstep(42.,150.,abs(mod(p.x+240.,480.)-240.));
-  return mix(vec3(.39,.49,.67),vec3(1.37,1.22,1.04),bay*(.52+.48*nave));
+  return mix(vec3(.28,.41,.70),vec3(1.36,1.32,1.15),bay*(.52+.48*nave));
  }
  if(r>0.){
   float arc=smoothstep(-.44,.83,sin(p.x*.008+p.y*.011+.45*sin(p.x*.024-p.y*.010)));
-  return mix(vec3(.38,.49,.72),vec3(1.28,1.14,1.37),arc);
+  return mix(vec3(.32,.40,.74),vec3(1.11,1.27,1.38),arc);
  }
  return vec3(1.);
+}
+// Every combat surface uses the same shadow pigment and lit planes.
+// Inputs are linear RGB. The actual key, normal maps and physical shadows
+// remain in the lighting calculation, including during scenery fades.
+float bgLuma(vec3 c){return dot(c,vec3(.2126,.7152,.0722));}
+vec3 bgShadeTint(float g,float f,float c,float r){
+ if(g>0.)return vec3(.28,.79,1.06);
+ if(f>0.)return vec3(.65,.61,1.12);
+ if(c>0.)return vec3(.45,.67,1.14);
+ if(r>0.)return vec3(.51,.68,1.19);
+ return vec3(1.);
+}
+vec3 bgPaintSurface(vec3 base,vec3 direct,vec3 n,vec3 sun,vec3 field,vec3 spill,
+                    vec3 shade,float metal,float actor,float hero,float heat){
+ float y=bgLuma(base);
+ // All lines of sight in the orthographic arena are parallel.
+ float face=clamp(n.z,0.,1.);
+ float cosine=dot(n,sun);
+ float penumbra=smoothstep(-.035,.145,cosine);
+ float lit=smoothstep(.48,.64,cosine);
+ float glow=clamp(bgLuma(field)*1.32-.38,0.,1.);
+ vec3 pigment=mix(base,y*shade,.29-.15*glow);
+ vec3 dark=pigment*vec3(.23,.275,.44)+shade*y*.064;
+ vec3 halfTone=base*vec3(1.04,1.05,1.20);
+ vec3 key=base*vec3(2.20,1.95,1.52);
+ vec3 planes=mix(dark,mix(halfTone,key,lit),penumbra);
+ vec3 reflected=mix(vec3(1.),field,.74-.35*actor);
+ vec3 color=mix(direct,planes,.42+.21*actor-.19*metal)*reflected;
+ color+=spill*(base+.075*shade*y)*(.74-.16*actor);
+ // A narrow cut of silver along enamel and steel. Rough cloth, skin
+ // and bark keep their own painted planes instead of a plastic gloss.
+ vec3 halfVector=normalize(sun+vec3(0.,0.,1.));
+ float glint=smoothstep(.944,.971,dot(n,halfVector));
+ color+=metal*glint*vec3(.39,.39,.42)*(.55+.45*glow);
+ float rim=smoothstep(.055,.15,face)*(1.-smoothstep(.175,.335,face));
+ vec3 thread=mix(vec3(.045,.135,.205),vec3(.26,.19,.10),smoothstep(-.28,.4,cosine));
+ color+=rim*thread*(.18+.37*actor+.46*metal+.17*hero);
+ float ink=(1.-smoothstep(.015,.172,face))*(.56+.33*actor);
+ color=mix(color,vec3(.0021,.003,.008),ink);
+ // Keep the silhouette bright enough to track at thumb scale. Local
+ // light-emitting organs retain the artist's painted hue, even in shadow.
+ color*=.86+.45*actor+.38*hero;
+ color=max(vec3(0.),mix(vec3(bgLuma(color)),color,1.07+.10*actor));
+ color+=base*heat;
+ return color/(1.+.26*bgLuma(color));
 }
 `;}
 
@@ -16298,6 +16818,32 @@ function d3AttachStageField(shader,u){
  vCinematicWorld=(modelMatrix*styledWorld).xz;`);
  shader.fragmentShader='varying vec2 vCinematicWorld;\nuniform float groveStage,foundryStage,cryptStage,riftStage;\n'+d3CoherentLightGLSL()+shader.fragmentShader;
  return true;
+}
+
+function d3PaintStageMaterial(shader,actor=false,hero=false,heat=0,response=null){
+ if(!d3AttachStageField(shader,delve3D?.groundUniforms))return;
+ if(hero){
+  shader.uniforms.heroResponse=response||{value:new THREE.Vector2()};
+  shader.fragmentShader='uniform vec2 heroResponse;\n'+shader.fragmentShader;
+ }
+ shader.fragmentShader=shader.fragmentShader.replace('#include <opaque_fragment>',`#include <opaque_fragment>
+ vec3 bgKey=normalize(vec3(-.59,.32,.74));
+ #if NUM_DIR_LIGHTS > 0
+ bgKey=directionalLights[0].direction;
+ #endif
+ vec3 bgLit=bgWorldLight(vCinematicWorld,groveStage,foundryStage,cryptStage,riftStage);
+ vec3 bgShade=bgShadeTint(groveStage,foundryStage,cryptStage,riftStage);
+ gl_FragColor.rgb=bgPaintSurface(max(vec3(0.),diffuseColor.rgb),max(vec3(0.),gl_FragColor.rgb),
+  normalize(normal),bgKey,bgLit,bgFixtureBounce(vCinematicWorld),bgShade,
+  clamp(metalnessFactor,0.,1.),${actor?'1.':'0.'},${hero?'1.':'0.'},${heat.toFixed(3)});
+ ${hero?`
+ float edgeInk=1.-smoothstep(.16,.64,abs(normal.z));
+ float wound=heroResponse.x*heroResponse.x;
+ float evade=heroResponse.y*(2.-heroResponse.y);
+ gl_FragColor.rgb+=wound*(.10+.40*edgeInk)*vec3(1.,.195,.095)
+                  +evade*edgeInk*vec3(.046,.36,.30);
+ `:''}
+`);
 }
 
 function d3PaintGroveFloor(material,u){
@@ -16542,28 +17088,30 @@ if(groveStage+foundryStage+cryptStage+riftStage>0.)sampledDiffuseColor.rgb*=bgTe
 diffuseColor*=sampledDiffuseColor;
 #endif`);
   shader.fragmentShader=shader.fragmentShader.replace('#include <normal_fragment_maps>',THREE.ShaderChunk.normal_fragment_maps.replace('vec3 mapN = texture2D( normalMap, vNormalMapUv ).xyz * 2.0 - 1.0;','vec2 amberwoodNormalUV=groveStage>0.0?groveUV(vNormalMapUv):vNormalMapUv;vec3 mapN=texture2D(normalMap,amberwoodNormalUV).xyz*2.0-1.0;').replace('mapN.xy *= normalScale;','if(groveStage>0.0){mapN=terrainRelief(mapN,amberwoodNormalUV,woodlandWeights());}else if(cryptStage>0.0){mapN=cryptRelief(mapN,amberwoodNormalUV,cryptWeights());}else if(foundryStage>0.0){mapN=terrainRelief(mapN,amberwoodNormalUV,foundryWeights());}else if(riftStage>0.0){mapN=terrainRelief(mapN,amberwoodNormalUV,riftWeights());}\nmapN.xy *= normalScale;'));
-  shader.fragmentShader=shader.fragmentShader.replace('#include <tonemapping_fragment>',`vec3 mineralSpill=bgFixtureBounce(vTerrainWorld);\n gl_FragColor.rgb+=diffuseColor.rgb*mineralSpill*.88;\n vec2 groundPosition=gl_FragCoord.xy/groundViewport;float edgeShade=smoothstep(.24,.79,length((groundPosition-vec2(.5,.52))*vec2(.91,1.0)));gl_FragColor.rgb*=1.0-edgeShade*.22;\nvec3 floorLinear=max(vec3(0.),gl_FragColor.rgb);\ngl_FragColor.rgb=floorLinear/(1.+.13*floorLinear);
-#include <tonemapping_fragment>`);
+  shader.fragmentShader=shader.fragmentShader.replace('#include <tonemapping_fragment>',`vec3 floorLinear=max(vec3(0.),gl_FragColor.rgb);
+ if(groveStage+foundryStage+cryptStage+riftStage>0.){
+  // Cooler halftones recede behind the cast. Carry the same bounced
+  // pigment through the earth and the small objects resting on it.
+  vec3 groundShade=bgShadeTint(groveStage,foundryStage,cryptStage,riftStage);
+  float groundY=bgLuma(floorLinear);
+  float sunPatch=smoothstep(.036,.245,groundY);
+  vec3 soil=mix(floorLinear,groundY*groundShade,.47-.28*sunPatch);
+  float exposure=groveStage>0.?.76:foundryStage>0.?1.03:.92;
+  floorLinear=soil*exposure+diffuseColor.rgb*bgFixtureBounce(vTerrainWorld)*.94;
+ }
+ vec2 groundPosition=gl_FragCoord.xy/groundViewport;
+ float edgeShade=smoothstep(.20,.74,length((groundPosition-vec2(.5,.52))*vec2(.92,1.0)));
+ floorLinear*=1.0-edgeShade*.33;
+ gl_FragColor.rgb=floorLinear/(1.+.16*bgLuma(floorLinear));
+ #include <tonemapping_fragment>`);
  };
 }
 
 function d3SculptureEnvironmentLight(material){
  if(!material?.isMeshStandardMaterial||material.userData.environmentLight)return;
  material.userData.environmentLight=true;material.envMapIntensity=.82;
- material.onBeforeCompile=shader=>{
-  const field=d3AttachStageField(shader,delve3D?.groundUniforms);
-  shader.fragmentShader=shader.fragmentShader.replace('#include <opaque_fragment>', `#include <opaque_fragment>
-float surfaceValue=dot(gl_FragColor.rgb,vec3(.2126,.7152,.0722));
-float edge=pow(1.-clamp(dot(normalize(normal),normalize(vViewPosition)),0.,1.),2.6);
-float lightSide=smoothstep(-.4,.85,normalize(normal).x+normalize(normal).y*.8);
-gl_FragColor.rgb+=diffuseColor.rgb*.10*(1.-smoothstep(.028,.20,surfaceValue));
-${field?'gl_FragColor.rgb*=mix(vec3(1.),bgWorldLight(vCinematicWorld,groveStage,foundryStage,cryptStage,riftStage),.62);gl_FragColor.rgb+=diffuseColor.rgb*bgFixtureBounce(vCinematicWorld)*.65;':''}
-gl_FragColor.rgb+=edge*mix(vec3(.021,.038,.060),vec3(.070,.051,.027),lightSide);
-vec3 shoulder=max(vec3(0.),gl_FragColor.rgb);
-gl_FragColor.rgb=shoulder/(1.+.19*shoulder);
-`);
- };
- material.customProgramCacheKey=()=> 'blackglass-environment-film-v3';material.needsUpdate=true;
+ material.onBeforeCompile=shader=>d3PaintStageMaterial(shader);
+ material.customProgramCacheKey=()=> 'blackglass-painted-stage-v1';material.needsUpdate=true;
 }
 
 function d3EnvGeo(){
@@ -16905,7 +17453,7 @@ function d3RebuildDressingInstances(d){
  for(const m of [...d.dressing.children]){d.dressing.remove(m);if(m.isInstancedMesh)m.dispose();}
  const buckets=new Map();
  for(const model of d.dressingMap.values()){model.updateMatrixWorld(true);model.traverse(o=>{if(!o.isMesh)return;const key=o.geometry.uuid+':'+o.material.uuid;let b=buckets.get(key);if(!b){b={geo:o.geometry,mat:o.material,matrices:[]};buckets.set(key,b);}b.matrices.push(o.matrixWorld.clone());});}
- for(const b of buckets.values()){const m=new THREE.InstancedMesh(b.geo,b.mat,b.matrices.length);b.matrices.forEach((matrix,i)=>m.setMatrixAt(i,matrix));m.instanceMatrix.needsUpdate=true;m.computeBoundingSphere();m.receiveShadow=b.mat!==d.shadowMat&&(d.dressingStyle?.endsWith(':grove')||d.dressingStyle?.endsWith(':crypt')||d.dressingStyle?.endsWith(':foundry')||d.dressingStyle?.endsWith(':rift'));d.dressing.add(m);}
+ for(const b of buckets.values()){const m=new THREE.InstancedMesh(b.geo,b.mat,b.matrices.length);b.matrices.forEach((matrix,i)=>m.setMatrixAt(i,matrix));m.instanceMatrix.needsUpdate=true;m.computeBoundingSphere();m.receiveShadow=b.mat!==d.shadowMat&&(d.dressingStyle?.endsWith(':grove')||d.dressingStyle?.endsWith(':crypt')||d.dressingStyle?.endsWith(':foundry')||d.dressingStyle?.endsWith(':rift'));if(m.receiveShadow)d3SculptureEnvironmentLight(b.mat);d.dressing.add(m);}
 }
 
 function d3UnderstoryPatch(x,y,stage){
@@ -17237,7 +17785,7 @@ function d3SculptureEnabled(){return data.sculptureDetail!==false&&!delve3D?.scu
 
 /* The online edition is generated from the verified standalone build.
    Asset URLs are fixed at build time, same-origin only, and SHA-bound. */
-const D3_ONLINE_ASSETS={"hero":{"url":"assets/sculpture/hero.glb.gz","sha256":"a57385fbbe36f09a390744ce8fa7240cdda4ea3f220968e8f6fe3ccc0e13c30e","bytes":7603724},"heroCombat":{"url":"assets/sculpture/heroCombat.glb.gz","sha256":"d80010154a8b41d8ceb5eb467f950bf92fe52781f5ebec7b244c2ec2a49eb7e1","bytes":3085439},"regent":{"url":"assets/sculpture/regent.glb.gz","sha256":"128b1d3131bb4d00ebeb607c0bea500176bf2aa8d8f79bde1eca7d8ecc27ee7c","bytes":2299794},"landmarks":{"url":"assets/sculpture/landmarks.glb.gz","sha256":"b43a94b5ea6cd3eaf8b3fb35443a27041129fd90f82ffb795d35aa356c7ab46e","bytes":2220026},"foundry":{"url":"assets/sculpture/foundry.glb.gz","sha256":"deb1b9a44eb97a4dd817a8566a1b68dde86cc41e8a6fd69cd972d63f14c6151e","bytes":5427152},"rift":{"url":"assets/sculpture/rift.glb.gz","sha256":"75fdf81c3e65460eb1b6a1b44e904b4d06c3ea539dc95f602ba0ea1dcbd6c1a1","bytes":4982643},"forest":{"url":"assets/sculpture/forest.glb.gz","sha256":"4629df254b1a903e51f51625917360da031ed84443eea7b550fa7210f8cf8760","bytes":1336427},"cryptCreatures":{"url":"assets/sculpture/cryptCreatures.glb.gz","sha256":"d27ade7126e6e489e1aeb57e0a979e71899c9bbe2b784c8a3975d7af858c9fac","bytes":3146523},"emberCreatures":{"url":"assets/sculpture/emberCreatures.glb.gz","sha256":"687084643e6bae7b0b1d28eb4e9118dce782a17e333f6dc3a609e45ccc7990c9","bytes":2410279},"riftCreatures":{"url":"assets/sculpture/riftCreatures.glb.gz","sha256":"86c1b32099665c2dd7c28d91419fee9b04bcef5e599d30fc11302663a083af58","bytes":1991716},"grove":{"url":"assets/sculpture/grove.glb.gz","sha256":"fe87c5a8980be10c3c99aa913780feb976031ed7cf081e52f8caaf0d17591352","bytes":3366372},"guardians":{"url":"assets/sculpture/guardians.glb.gz","sha256":"d8dc625fa18a916bccb8b1556b242409ab789faed09da69923af10772bdb906d","bytes":2360209},"understory":{"url":"assets/sculpture/understory.glb.gz","sha256":"05ee572a0bae9158aa69f3b52648dd9ad690b50c5fae5275529409b90b1d8287","bytes":411960},"sharedImages":{"url":"assets/sculpture/shared-images.bin","sha256":"33c4396683e6710fc3dde8fefd8a7297339cafb705ddf81dc048e3445c78b1d0","bytes":1853494},"rift-slate":{"url":"assets/sculpture/rift-slate.jpg","sha256":"4204828da3922c5d57631dffe0e3151c53fc66b9b43c8e2c093c53d108083183","bytes":111158},"rift-observatory":{"url":"assets/sculpture/rift-observatory.jpg","sha256":"dddc8b5f2da4fd69b2f6515001edd03fc44a470b15f5663139e8c177b86788b2","bytes":139720},"rift-shards":{"url":"assets/sculpture/rift-shards.jpg","sha256":"8ca8923831769a3980c7331b45f36497eb700639337ec8e1d8dd4b543c808e95","bytes":114828},"rift-inlay":{"url":"assets/sculpture/rift-inlay.jpg","sha256":"7e8feea6561eb2eae0aabfeb20ad37d2a9b8a4edde8a009f177b6a3366b69891","bytes":147401},"rift-slate-normal":{"url":"assets/sculpture/rift-slate-normal.jpg","sha256":"709358d3ba247127f59289b830b5720774443405baee36906ed6210e3537444a","bytes":216716},"rift-observatory-normal":{"url":"assets/sculpture/rift-observatory-normal.jpg","sha256":"8a38c11132dea489fc1fccde8c08e93d34a407bcc1d6e3ec6d1e0356e8977652","bytes":240387},"rift-shards-normal":{"url":"assets/sculpture/rift-shards-normal.jpg","sha256":"c6ebc43a22ed6a86652043447275e27b92a009f5e4a5f4498562de4270a9b663","bytes":247318},"rift-inlay-normal":{"url":"assets/sculpture/rift-inlay-normal.jpg","sha256":"e2aa3a1ffbbdb943aff7e01b99e9ae2580a9131d3c121bed600abba04c90f0f7","bytes":206128},"foundry-basalt":{"url":"assets/sculpture/foundry-basalt.jpg","sha256":"5a82192ed4cb97a79478bd3d94847a02539e488dd7f198c389d2a16770706e65","bytes":106843},"foundry-brick":{"url":"assets/sculpture/foundry-brick.jpg","sha256":"8a653d0150888d059bfb31740d8f66d004c8aa6485c39f438ff3692ed5273220","bytes":162729},"foundry-slag":{"url":"assets/sculpture/foundry-slag.jpg","sha256":"67cd7579bddb07ea9ac01a6fcd136430dc58ca53a355835f045f0684b6871c60","bytes":109741},"foundry-iron":{"url":"assets/sculpture/foundry-iron.jpg","sha256":"8de3c7a3763758d6f812660cf9dc16b04d32b42d42f025f538d59dbe63bce797","bytes":147757},"foundry-basalt-normal":{"url":"assets/sculpture/foundry-basalt-normal.jpg","sha256":"cd83edd3e5a4c7b0e96ba5e5bdb1a34c2d1b96a35a0e832594acf227c6b64ca0","bytes":195214},"foundry-brick-normal":{"url":"assets/sculpture/foundry-brick-normal.jpg","sha256":"ec6823b5073821ae1e8ef17d28236692b2d0a36e1e01804adcc14a8ad2f6f5e8","bytes":243455},"foundry-slag-normal":{"url":"assets/sculpture/foundry-slag-normal.jpg","sha256":"f44ddccd22711520876421c53d5f9b7842bf22d7d584d5fba2afcc0eb4ec8d9c","bytes":217848},"foundry-iron-normal":{"url":"assets/sculpture/foundry-iron-normal.jpg","sha256":"4dd2b1107e076020344eabc364b22b0ab5f5586637fe679efe82a18b7057f9bd","bytes":166337},"crypt-stone":{"url":"assets/sculpture/crypt-stone.jpg","sha256":"400ee32396b9883bdd6b188f9b0d3a773846ab2f757186694fb8c864a2263a48","bytes":110520},"crypt-court":{"url":"assets/sculpture/crypt-court.jpg","sha256":"6ca6dd4faddcda65353a399f004e991334603e9983b69d9d47c65e894b2d7b25","bytes":118953},"crypt-debris":{"url":"assets/sculpture/crypt-debris.jpg","sha256":"f69c20874fcd56d267b9645e824fa6d7122c5c55fbdac8038158e90b219dd2ee","bytes":97975},"crypt-trim":{"url":"assets/sculpture/crypt-trim.jpg","sha256":"9442f1b832c45f6637dba6e69a02ac6e1ded6c6dc37cc2e04633d65bd7160a86","bytes":78447},"crypt-stone-normal":{"url":"assets/sculpture/crypt-stone-normal.jpg","sha256":"477aad65f3e28449ccfbd551da3c2568fca5d7699df91f257ae21a7fa9e5b93e","bytes":195573},"crypt-court-normal":{"url":"assets/sculpture/crypt-court-normal.jpg","sha256":"4c3354fa67a9050d907d22a23c0d33ab23e7306e5ae7bbdf5337301f62964e19","bytes":169408},"crypt-debris-normal":{"url":"assets/sculpture/crypt-debris-normal.jpg","sha256":"96130732b63755b6aa908413cf38ebebc67e8a08a68ca71318419afdbad02d46","bytes":200109},"crypt-trim-normal":{"url":"assets/sculpture/crypt-trim-normal.jpg","sha256":"6e360714a47a4519749c2c8597b47ee8eb55aac5c1a2f2c395397da64c42cd20","bytes":83832},"grove-earth":{"url":"assets/sculpture/grove-earth.jpg","sha256":"021e4c1401d6b1e7a1bfeb7f08a6b17a387789d6de1d2b02e36fc75e7ffcef0d","bytes":91369},"grove-stone":{"url":"assets/sculpture/grove-stone.jpg","sha256":"e42e9d19d6019d8db47a47e3231eaf61ef38b1c5e2477d8f4484dafa86eab58f","bytes":106740},"grove-moss":{"url":"assets/sculpture/grove-moss.jpg","sha256":"d4f6787e798d7542417cea5f2939beed4a5818a81ad0762f61854aedea6f4b35","bytes":142622},"grove-autumn":{"url":"assets/sculpture/grove-autumn.jpg","sha256":"4843d24d04253fa00581c26bde2a88c6d9285c65e62df2f4b3fbc3b3a4c76774","bytes":144572},"grove-earth-normal":{"url":"assets/sculpture/grove-earth-normal.jpg","sha256":"d9d5a59ea2a14c93a671c8b22c4aafdf50b989b19378fc49202dad501336efc6","bytes":82399},"grove-stone-normal":{"url":"assets/sculpture/grove-stone-normal.jpg","sha256":"51ce50dfe06967ce026c2a566488f2ba4e4cea8030df0eba90e3de9d6be43cee","bytes":101124},"grove-moss-normal":{"url":"assets/sculpture/grove-moss-normal.jpg","sha256":"cbc57ca3a3f8c764e45f88faa4ee28aa166b85de34eca7b380384c59aa05dcd4","bytes":143937},"grove-autumn-normal":{"url":"assets/sculpture/grove-autumn-normal.jpg","sha256":"e6ab778cd108d5d81f5acf0b4bf582fcff9c43ec547c282ae6f54fcc3b1eac26","bytes":133979}};
+const D3_ONLINE_ASSETS={"hero":{"url":"assets/sculpture/hero.glb.gz","sha256":"a57385fbbe36f09a390744ce8fa7240cdda4ea3f220968e8f6fe3ccc0e13c30e","bytes":7603724},"heroCombat":{"url":"assets/sculpture/heroCombat.glb.gz","sha256":"d80010154a8b41d8ceb5eb467f950bf92fe52781f5ebec7b244c2ec2a49eb7e1","bytes":3085439},"regent":{"url":"assets/sculpture/regent.glb.gz","sha256":"128b1d3131bb4d00ebeb607c0bea500176bf2aa8d8f79bde1eca7d8ecc27ee7c","bytes":2299794},"landmarks":{"url":"assets/sculpture/landmarks.glb.gz","sha256":"b43a94b5ea6cd3eaf8b3fb35443a27041129fd90f82ffb795d35aa356c7ab46e","bytes":2220026},"foundry":{"url":"assets/sculpture/foundry.glb.gz","sha256":"deb1b9a44eb97a4dd817a8566a1b68dde86cc41e8a6fd69cd972d63f14c6151e","bytes":5427152},"rift":{"url":"assets/sculpture/rift.glb.gz","sha256":"75fdf81c3e65460eb1b6a1b44e904b4d06c3ea539dc95f602ba0ea1dcbd6c1a1","bytes":4982643},"forest":{"url":"assets/sculpture/forest.glb.gz","sha256":"eacc0f40165b57892f2e410917043812db534aa69e745aa92776793fca75a407","bytes":1347676},"cryptCreatures":{"url":"assets/sculpture/cryptCreatures.glb.gz","sha256":"248838ab6cf426913eab5bb7e1bc713ab437b8ebd207a5c336c851f354076004","bytes":3133004},"emberCreatures":{"url":"assets/sculpture/emberCreatures.glb.gz","sha256":"687084643e6bae7b0b1d28eb4e9118dce782a17e333f6dc3a609e45ccc7990c9","bytes":2410279},"riftCreatures":{"url":"assets/sculpture/riftCreatures.glb.gz","sha256":"86c1b32099665c2dd7c28d91419fee9b04bcef5e599d30fc11302663a083af58","bytes":1991716},"grove":{"url":"assets/sculpture/grove.glb.gz","sha256":"0548261442e8f5a3251b2485d039162603ed8cd8eee1e252f8285cfdb19b1eb3","bytes":3460712},"guardians":{"url":"assets/sculpture/guardians.glb.gz","sha256":"d8dc625fa18a916bccb8b1556b242409ab789faed09da69923af10772bdb906d","bytes":2360209},"understory":{"url":"assets/sculpture/understory.glb.gz","sha256":"05ee572a0bae9158aa69f3b52648dd9ad690b50c5fae5275529409b90b1d8287","bytes":411960},"sharedImages":{"url":"assets/sculpture/shared-images.bin","sha256":"33c4396683e6710fc3dde8fefd8a7297339cafb705ddf81dc048e3445c78b1d0","bytes":1853494},"rift-slate":{"url":"assets/sculpture/rift-slate.jpg","sha256":"4204828da3922c5d57631dffe0e3151c53fc66b9b43c8e2c093c53d108083183","bytes":111158},"rift-observatory":{"url":"assets/sculpture/rift-observatory.jpg","sha256":"dddc8b5f2da4fd69b2f6515001edd03fc44a470b15f5663139e8c177b86788b2","bytes":139720},"rift-shards":{"url":"assets/sculpture/rift-shards.jpg","sha256":"8ca8923831769a3980c7331b45f36497eb700639337ec8e1d8dd4b543c808e95","bytes":114828},"rift-inlay":{"url":"assets/sculpture/rift-inlay.jpg","sha256":"7e8feea6561eb2eae0aabfeb20ad37d2a9b8a4edde8a009f177b6a3366b69891","bytes":147401},"rift-slate-normal":{"url":"assets/sculpture/rift-slate-normal.jpg","sha256":"709358d3ba247127f59289b830b5720774443405baee36906ed6210e3537444a","bytes":216716},"rift-observatory-normal":{"url":"assets/sculpture/rift-observatory-normal.jpg","sha256":"8a38c11132dea489fc1fccde8c08e93d34a407bcc1d6e3ec6d1e0356e8977652","bytes":240387},"rift-shards-normal":{"url":"assets/sculpture/rift-shards-normal.jpg","sha256":"c6ebc43a22ed6a86652043447275e27b92a009f5e4a5f4498562de4270a9b663","bytes":247318},"rift-inlay-normal":{"url":"assets/sculpture/rift-inlay-normal.jpg","sha256":"e2aa3a1ffbbdb943aff7e01b99e9ae2580a9131d3c121bed600abba04c90f0f7","bytes":206128},"foundry-basalt":{"url":"assets/sculpture/foundry-basalt.jpg","sha256":"5a82192ed4cb97a79478bd3d94847a02539e488dd7f198c389d2a16770706e65","bytes":106843},"foundry-brick":{"url":"assets/sculpture/foundry-brick.jpg","sha256":"8a653d0150888d059bfb31740d8f66d004c8aa6485c39f438ff3692ed5273220","bytes":162729},"foundry-slag":{"url":"assets/sculpture/foundry-slag.jpg","sha256":"67cd7579bddb07ea9ac01a6fcd136430dc58ca53a355835f045f0684b6871c60","bytes":109741},"foundry-iron":{"url":"assets/sculpture/foundry-iron.jpg","sha256":"8de3c7a3763758d6f812660cf9dc16b04d32b42d42f025f538d59dbe63bce797","bytes":147757},"foundry-basalt-normal":{"url":"assets/sculpture/foundry-basalt-normal.jpg","sha256":"cd83edd3e5a4c7b0e96ba5e5bdb1a34c2d1b96a35a0e832594acf227c6b64ca0","bytes":195214},"foundry-brick-normal":{"url":"assets/sculpture/foundry-brick-normal.jpg","sha256":"ec6823b5073821ae1e8ef17d28236692b2d0a36e1e01804adcc14a8ad2f6f5e8","bytes":243455},"foundry-slag-normal":{"url":"assets/sculpture/foundry-slag-normal.jpg","sha256":"f44ddccd22711520876421c53d5f9b7842bf22d7d584d5fba2afcc0eb4ec8d9c","bytes":217848},"foundry-iron-normal":{"url":"assets/sculpture/foundry-iron-normal.jpg","sha256":"4dd2b1107e076020344eabc364b22b0ab5f5586637fe679efe82a18b7057f9bd","bytes":166337},"crypt-stone":{"url":"assets/sculpture/crypt-stone.jpg","sha256":"400ee32396b9883bdd6b188f9b0d3a773846ab2f757186694fb8c864a2263a48","bytes":110520},"crypt-court":{"url":"assets/sculpture/crypt-court.jpg","sha256":"6ca6dd4faddcda65353a399f004e991334603e9983b69d9d47c65e894b2d7b25","bytes":118953},"crypt-debris":{"url":"assets/sculpture/crypt-debris.jpg","sha256":"f69c20874fcd56d267b9645e824fa6d7122c5c55fbdac8038158e90b219dd2ee","bytes":97975},"crypt-trim":{"url":"assets/sculpture/crypt-trim.jpg","sha256":"9442f1b832c45f6637dba6e69a02ac6e1ded6c6dc37cc2e04633d65bd7160a86","bytes":78447},"crypt-stone-normal":{"url":"assets/sculpture/crypt-stone-normal.jpg","sha256":"477aad65f3e28449ccfbd551da3c2568fca5d7699df91f257ae21a7fa9e5b93e","bytes":195573},"crypt-court-normal":{"url":"assets/sculpture/crypt-court-normal.jpg","sha256":"4c3354fa67a9050d907d22a23c0d33ab23e7306e5ae7bbdf5337301f62964e19","bytes":169408},"crypt-debris-normal":{"url":"assets/sculpture/crypt-debris-normal.jpg","sha256":"96130732b63755b6aa908413cf38ebebc67e8a08a68ca71318419afdbad02d46","bytes":200109},"crypt-trim-normal":{"url":"assets/sculpture/crypt-trim-normal.jpg","sha256":"6e360714a47a4519749c2c8597b47ee8eb55aac5c1a2f2c395397da64c42cd20","bytes":83832},"grove-earth":{"url":"assets/sculpture/grove-earth.jpg","sha256":"e3e8ac0eda4b8a37a3f2fbc5ca8af23f8bcab2920d5c77197fb304e0ddbde956","bytes":105857},"grove-stone":{"url":"assets/sculpture/grove-stone.jpg","sha256":"ffccae1e0b928785e51bf3e0adece55ee4af1a6482b6e51b92c2e3a16656d038","bytes":111646},"grove-moss":{"url":"assets/sculpture/grove-moss.jpg","sha256":"20f1ac79568ec0dc441b035e12a35821abbd368a67ddaca398d0c6de921b03e1","bytes":120310},"grove-autumn":{"url":"assets/sculpture/grove-autumn.jpg","sha256":"a05003b811c7bb116fcaeb7676836db86d8a23499259c4a2a7bf4f95c6e1ca76","bytes":104808},"grove-earth-normal":{"url":"assets/sculpture/grove-earth-normal.jpg","sha256":"564db398a63ba7c2e4f7e3a9367023e0ce7f9356c72b1e549f57662aa3feebf6","bytes":77718},"grove-stone-normal":{"url":"assets/sculpture/grove-stone-normal.jpg","sha256":"938a3516b2428fabfe70ac80856aabed9ef801fd833e32998c0cb0e31e9efa44","bytes":115791},"grove-moss-normal":{"url":"assets/sculpture/grove-moss-normal.jpg","sha256":"f543038cff19e50a79d4024e0fb1534d5f03517bb717ec356c7a4571fee011bf","bytes":105769},"grove-autumn-normal":{"url":"assets/sculpture/grove-autumn-normal.jpg","sha256":"a787b645ee7f731b234a426aa1766a774f7396cb55b3f9dc33dc387dae04f214","bytes":91196}};
 let d3OnlineDictionaryPromise;
 async function d3OnlineAssetBytes(key){
  const entry=D3_ONLINE_ASSETS[key];if(!entry)throw Error('Unknown online asset: '+key);
@@ -17313,7 +17861,7 @@ function d3ForgedPaletteColor(chosen,neutral=.35){
  return c.lerp(new THREE.Color().setRGB(Y,Y,Y),neutral);
 }
 
-function d3SculptureActorLight(mat,combat=true,subject=false){
+function d3SculptureActorLight(mat,combat=true,subject=false,response=null){
  if(!mat?.isMeshStandardMaterial||mat.userData.actorLighting)return;
  mat.userData.actorLighting=true;mat.userData.actorSubject=!!(combat&&subject);
  const ember=mat.name.includes('Embervault bestiary'),rift=mat.name.includes('Firmament bestiary'),heat=ember?mat.name.includes('white-hot ember')?.86:mat.name.includes('glowing furnace core')?.62:mat.name.includes('molten glass optic')?.46:0:rift?mat.name.includes('cyan inner lumen')?.49:mat.name.includes('violet inner lumen')?.40:mat.name.includes('eye catchlight')?.075:0:0;
@@ -17321,84 +17869,24 @@ function d3SculptureActorLight(mat,combat=true,subject=false){
  // Suppress the generic GLTF constant emission and radiate the pigment in
  // the same surface shader, preserving the hand-painted warm hue.
  if(heat&&mat.emissive)mat.emissive.setRGB(0,0,0);
- mat.envMapIntensity=combat?(subject?1.24:1.65):1.48;
+ mat.envMapIntensity=combat?(subject?1.17:1.20):1.48;
  mat.onBeforeCompile=shader=>{
-  const field=combat&&d3AttachStageField(shader,delve3D?.groundUniforms);
+  if(combat){d3PaintStageMaterial(shader,true,subject,heat,response);return;}
+  // Inspection is an independent three-point studio with its own exposure.
   shader.fragmentShader=shader.fragmentShader.replace('#include <opaque_fragment>', `#include <opaque_fragment>
 vec3 contourN=normalize(normal);float facing=clamp(dot(contourN,normalize(vViewPosition)),0.0,1.0);
 float contourEdge=pow(1.0-facing,2.05);
 float contourKey=smoothstep(-.65,.8,contourN.x+contourN.y*.75);
 float value=dot(gl_FragColor.rgb,vec3(.2126,.7152,.0722));
 float bounce=1.0-smoothstep(.018,.21,value);
-${combat&&subject?`
-/* The adventurer is the visual anchor, not another piece of scenery.
-   A separate key/fill grade keeps native leather, cloth and metal colors
-   readable at phone scale, while using the actual textured/skinned surface. */
-vec3 actorAlbedo=max(vec3(0.),diffuseColor.rgb);
-vec3 actorDirect=max(vec3(0.),gl_FragColor.rgb);
-float actorKey=dot(contourN,normalize(vec3(-.52,.53,.67)));
-float actorBand=smoothstep(-.24,.20,actorKey);
-float actorBright=smoothstep(.46,.78,actorKey);
-vec3 actorShadow=actorAlbedo*vec3(.37,.42,.56);
-vec3 actorLight=actorAlbedo*vec3(1.66,1.56,1.39);
-vec3 actorPaint=mix(actorShadow,actorLight,actorBand)+actorAlbedo*.20*actorBright;
-/* Retain lighting/normal-map detail, but anchor metal and fabric in a
-   distinct painted value structure. The low-value bounce uses pigment,
-   not a blanket blue emissive layer. */
-vec3 actorColor=mix(actorDirect,actorPaint,.57);
-actorColor+=actorAlbedo*bounce*.23;
-float actorLum=dot(actorColor,vec3(.2126,.7152,.0722));
-actorColor=max(vec3(0.),mix(vec3(actorLum),actorColor,1.13));
-${field?'actorColor*=mix(vec3(1.),bgWorldLight(vCinematicWorld,groveStage,foundryStage,cryptStage,riftStage),.09);actorColor+=actorAlbedo*bgFixtureBounce(vCinematicWorld)*.33;':''}
-float actorMetal=clamp(metalnessFactor,0.,1.);
-float actorSpec=pow(max(0.,dot(contourN,normalize(vec3(-.67,.48,.56)))),28.);
-actorColor+=actorSpec*mix(vec3(.008,.011,.015),vec3(.22,.19,.13),actorMetal);
-float rim=smoothstep(.045,.12,facing)*(1.-smoothstep(.15,.33,facing));
-actorColor+=rim*mix(vec3(.026,.065,.102),vec3(.19,.145,.083),contourKey)*(.38+.47*actorMetal);
-float subjectInk=(1.-smoothstep(.025,.16,facing))*.85;
-actorColor=mix(actorColor,actorColor*.12+vec3(.003,.004,.008),subjectInk);
-float heroValue=dot(max(vec3(0.),actorColor),vec3(.2126,.7152,.0722));
-/* Use luminance-based highlight compression rather than desaturating
-   each RGB channel independently. Fine metallic edges stay distinct. */
-gl_FragColor.rgb=max(vec3(0.),actorColor)*(1.12/(1.+.22*heroValue));
-`:combat?`
-/* Creature surfaces have dark anatomical planes, locally painted
-   materials, and narrow contour highlights. Warm luminous cracks remain
-   brighter than non-emitting armor or hide. */
-vec3 inkAlbedo=max(vec3(0.),diffuseColor.rgb);
-vec3 directRGB=max(vec3(0.),gl_FragColor.rgb);
-${ember?'directRGB=directRGB/(1.+.50*dot(directRGB,vec3(.2126,.7152,.0722)));':''}
-${heat?`directRGB+=inkAlbedo*${heat.toFixed(3)};`:''}
-float keyDot=dot(contourN,normalize(vec3(-.47,.72,.51)));
-float celLight=smoothstep(-.18,.095,keyDot);
-float celHigh=smoothstep(.51,.80,keyDot);
-vec3 paintShadow=inkAlbedo*${ember?'vec3(.40,.33,.35)':rift?'vec3(.40,.49,.63)':'vec3(.43,.49,.61)'};
-vec3 paintLight=inkAlbedo*${ember?'vec3(1.76,1.49,1.13)':rift?'vec3(1.68,1.64,1.74)':'vec3(1.49,1.37,1.18)'};
-vec3 paintValue=mix(paintShadow,paintLight,celLight)+inkAlbedo*.15*celHigh;
-vec3 painted=mix(directRGB,paintValue,${ember?'.73':rift?'.62':'.53'});
-painted+=inkAlbedo*bounce*.18;
-float rich=dot(painted,vec3(.2126,.7152,.0722));
-painted=max(vec3(0.),mix(vec3(rich),painted,${ember?'1.22':'1.12'}));
-${field?'painted*=mix(vec3(1.),bgWorldLight(vCinematicWorld,groveStage,foundryStage,cryptStage,riftStage),.15);painted+=inkAlbedo*bgFixtureBounce(vCinematicWorld)*.47;':''}
-float rimBand=smoothstep(.055,.12,facing)*(1.-smoothstep(.16,.32,facing));
-float creatureMetal=clamp(metalnessFactor,0.,1.);
-painted+=rimBand*mix(vec3(.020,.043,.068),vec3(.17,.109,.042),contourKey)*(.40+.38*creatureMetal);
-float ink=(1.-smoothstep(.024,.145,facing))*.78;
-vec3 inkColor=painted*.11+vec3(.005,.007,.011);
-painted=mix(painted,inkColor,ink);
-${heat?`painted+=inkAlbedo*${(heat*.37).toFixed(3)};`:''}
-float creatureValue=dot(max(vec3(0.),painted),vec3(.2126,.7152,.0722));
-gl_FragColor.rgb=max(vec3(0.),painted)*(1.20/(1.+.18*creatureValue));
-`:`
 gl_FragColor.rgb+=diffuseColor.rgb*bounce*.16;
 ${heat?`gl_FragColor.rgb+=diffuseColor.rgb*${heat.toFixed(3)};`:''}
 gl_FragColor.rgb+=contourEdge*mix(vec3(.044,.083,.129),vec3(.16,.121,.074),contourKey)*.82;
 vec3 portraitLinear=max(vec3(0.0),gl_FragColor.rgb)*.90;
 gl_FragColor.rgb=clamp((portraitLinear*(2.51*portraitLinear+.03))/(portraitLinear*(2.43*portraitLinear+.59)+.14),0.0,1.0);
-`}
 `);
  };
- mat.customProgramCacheKey=()=> 'blackglass-actor-contour-v8:'+combat+':'+subject+':'+ember+':'+rift+':'+heat;mat.needsUpdate=true;
+ mat.customProgramCacheKey=()=> 'blackglass-painted-actor-v1:'+combat+':'+subject+':'+heat;mat.needsUpdate=true;
 }
 
 function d3SculptureHero(spec,combat=false){
@@ -17411,7 +17899,7 @@ function d3SculptureHero(spec,combat=false){
   if(discipline==='magic'&&tier===1&&/^(neck|cloak)/.test(slot))return 'oathbound';
   return kit;
  };
- u.lookKey=spec.key;u.kit=spec.kit;u.wardrobe=kit;u.slots=[];u.ownedMaterials=new Set();
+ u.response={value:new THREE.Vector2()};u.lookKey=spec.key;u.kit=spec.kit;u.wardrobe=kit;u.slots=[];u.ownedMaterials=new Set();
  const materials=new Map();
  u.rig.traverse(o=>{
   const {asset_set:set,equip_slot:slot}=o.userData;if(!set||!slot)return;
@@ -17438,7 +17926,7 @@ function d3SculptureHero(spec,combat=false){
      else if(metal&&palette){d3SculptureTint(mat,d3ForgedPaletteColor(palette[0],.46),'#819292',.43);mat.roughness=THREE.MathUtils.clamp(mat.roughness,.27,.66);mat.color.multiplyScalar(.90);}
      else if(palette&&/brass|gold/.test(n)){mat.color.multiplyScalar(.82);mat.roughness=THREE.MathUtils.clamp(mat.roughness+.035,.30,.65);}
     }
-    d3SculptureActorLight(mat,combat,true);mat.color.multiplyScalar(set==='base'||set==='weapons'||!palette||/hair|complexion|iris/.test(n)?(combat?1.20:1.10):(combat?1.13:1.04));
+    d3SculptureActorLight(mat,combat,true,u.response);mat.color.multiplyScalar(set==='base'||set==='weapons'||!palette||/hair|complexion|iris/.test(n)?(combat?1.20:1.10):(combat?1.13:1.04));
     if(set==='weapons')mat.userData.sculptureRest=mat.color.toArray();
    }
    m.material=mat;
@@ -17714,9 +18202,13 @@ function d3SculpturePosition(g,e,isPlayer){
   else if(paused&&move)pose(walk,gait.phase,true,.14);
   else if(gait.moving)pose(walk,gait.phase,true,.12);
   else pose(d3HeroMotion(g,data.weaponType,0),t,true,.16);
-  const effort=still?0:Math.max(e.attackPose>0?.85:0,e.dashTime>0?.55:0),wince=still?0:Math.min(.55,(e.invuln||0)*.9);
+  const effort=still?0:Math.max(e.attackPose>0?.85:0,e.dashTime>0?.55:0),wince=still?0:Math.min(.55,(e.hitPose||0)*2.2);
   d3FacePose(g,t,effort,wince,still,e.hp<=0||game.status==='dead');
-  g.visible=!(e.invuln>0&&!still&&!game.menuPaused&&Math.sin(t*38)>0);
+  // Never blink the whole actor away during a hit, dodge or guard.
+  // The damage and evasion envelopes come from different simulation timers.
+  u.response?.value.set(still||dead?0:clamp((e.hitPose||0)/.26,0,1),
+   still||dead?0:clamp((e.dashTime||0)/.22,0,1));
+  g.visible=true;
  }else if(u.sculpture==='forest'||u.sculpture==='cryptCreature'||u.sculpture==='emberCreature'||u.sculpture==='riftCreature'){
   const cast=e.cast,progress=cast?1-clamp((cast.windup||0)/Math.max(.01,cast.total||1),0,1):0;
   const phase=t+(e.wobble||0)*.18,lod=d3SculptureForestLOD(g,e),paused=game.menuPaused||game.manualPaused||game.status!=='running';
@@ -18738,8 +19230,17 @@ function beginFromIntro(mode='delve'){
  else if(first)toast('Move to dodge',navigator.maxTouchPoints?'Double tap while moving to dash':'Press Space to dash');
 }
 function intro(){
- game.status='ready';const away=offlineEarned?.resources?.length?'<details class="offline-summary"><summary>'+uiIcon('bag')+'While away</summary>'+offlineEarned.resources.map(v=>'<span>+'+format(v.quantity)+' '+v.name+'</span>').join('')+'</details>':'';
- showOverlay('<h2 class="intro-name">Idle <em>or</em> Dungeoneer</h2><div class="intro-entry-choices"><button type="button" class="intro-entry" id="introDelve" aria-label="Delve: begin floor '+data.floor+'"><span class="intro-icon">'+artHTML('nav-delve')+'</span><strong>Delve</strong><small>Zone '+(zoneNumber()+1)+' · Floor '+zoneStage()+'/'+zoneFloorCount()+'</small>'+uiIcon('arrow')+'</button><button type="button" class="intro-entry" id="introSkills" aria-label="Skills: gather and craft"><span class="intro-icon">'+artHTML('skills-menu')+'</span><strong>Skills</strong><small>Gather & craft</small>'+uiIcon('arrow')+'</button></div>'+away+'<div class="intro-options"><button type="button" id="introCustomize" aria-label="Customize appearance">'+artHTML('settings-menu')+'<span>Appearance</span></button><button type="button" id="introCodex" aria-label="Codex">'+artHTML('codex-menu')+'<span>Codex</span></button>'+'</div>','intro-overlay');
+ game.status='ready';
+ const away=offlineEarned?.resources?.length?'<details class="offline-summary"><summary>'+uiIcon('bag')+'While away</summary><div class="intro-yields">'+offlineEarned.resources.map(v=>'<span>+'+format(v.quantity)+' '+escapeNotice(v.name)+'</span>').join('')+'</div></details>':'';
+ const floor='Zone '+(zoneNumber()+1)+' · Floor '+zoneStage()+'/'+zoneFloorCount();
+ showOverlay('<h2 class="intro-name"><span>Idle or Dungeoneer</span></h2>'+
+  '<div class="intro-actions">'+away+'<div class="grove-start-choices">'+
+   '<button type="button" class="grove-start" id="introDelve" aria-label="Delve: begin floor '+data.floor+'"><span class="grove-icon">'+artHTML('nav-delve')+'</span><strong>Delve</strong><small>'+floor+'</small></button>'+
+   '<button type="button" class="grove-start" id="introSkills" aria-label="Skills: gather and craft"><span class="grove-icon">'+artHTML('skills-menu')+'</span><strong>Skills</strong><small>Gather &amp; craft</small></button>'+
+  '</div><div class="intro-options">'+
+   '<button type="button" id="introCustomize" aria-label="Customize appearance">'+artHTML('settings-menu')+'<span>Appearance</span></button>'+
+   '<button type="button" id="introCodex" aria-label="Codex">'+artHTML('codex-menu')+'<span>Codex</span></button>'+
+  '</div></div>','intro-overlay');
  $('introDelve').onclick=()=>beginFromIntro('delve');$('introSkills').onclick=()=>beginFromIntro('skills');$('introCustomize').onclick=()=>creator.open();$('introCodex').onclick=()=>showCodex();
 }
 const TOUR=[
@@ -19109,7 +19610,6 @@ function scenerySprite(o,kind){
 }
 
 function drawPlayer(p){
- if(p.invuln>0&&!game.menuPaused&&!game.manualPaused&&!reducedMotion()&&Math.sin(game.frame*38)>0)return;
  if(p.dashTime>0){glow(p.x,p.y-3,64,'#86efdd9a');for(let i=1;i<=3;i++){ctx.save();ctx.globalAlpha=.2/i;ellipse(p.x-p.dashDX*i*21,p.y-p.dashDY*i*21,22,14,'#affff2');ctx.restore()}}
  DeepwellAvatar.render(ctx,{x:p.x,y:p.y+18,scale:.98,time:game.frame,pose:'combat',dash:p.dashTime>0,vx:p.vx,vy:p.vy,facing:p.facing,aimAngle:localAimAngle(p.aimAngle),attack:p.attackPose/.38,charge:data.weaponType==='bow'?clamp(1-game.attackTimer/attackCooldown(),0,1):0,hit:p.hitPose/.26,data});
 }
@@ -19353,7 +19853,7 @@ function setScene(scene,force=true){if(eliteRewardOpen())return false;resetArena
  $('skillActionBar').classList.toggle('hidden',scene==='combat');$('arenaBottomActions').classList.toggle('hidden',scene!=='combat');$('quickPause').classList.toggle('hidden',scene!=='combat');updatePauseHud();
  if(sk){data.lastSkill=scene;codexDiscover('discipline_'+disciplineFor(scene));}
  $('sceneEyebrow').textContent=scene==='combat'?biomeLabel():'THE LIVING CAMP';$('sceneTitle').textContent=scene==='combat'?biome().name:DISCIPLINES[disciplineFor(scene)].name;
- $('sceneSubtitle').textContent=scene==='combat'?'Zone '+(zoneNumber()+1)+' · stage '+zoneStage()+'/'+zoneFloorCount()+' · '+biomeDetail()+' · '+floorModifier():'✋ Hold scene to work · ◷ Idle unlocks on Floor 2';$('floorPill').classList.toggle('hidden',scene!=='combat');
+ $('sceneSubtitle').textContent=scene==='combat'?'Zone '+(zoneNumber()+1)+' · stage '+zoneStage()+'/'+zoneFloorCount()+' · '+biomeDetail()+' · '+floorModifier():'✋ Hold scene to work · ◷ Idle jobs unlock on Floor 2';$('floorPill').classList.toggle('hidden',scene!=='combat');
  $('stageStatus').textContent=scene==='combat'?'ACTIVE DELVE':data.idleJobs?.includes(scene)?'◷ BACKGROUND JOB ACTIVE':'✋ ACTIVE ONLY';$('controlsText').textContent=scene==='combat'?'WASD TO MOVE · SPACE TO DASH':'HOLD THE SCENE TO WORK';
  if(force){if(scene==='combat'){if(game.status==='ready')intro();else if(game.status==='upgrade')showUpgrade();else if(game.status==='clear')showClearAgain();else if(game.status==='dead')showDeathAgain();else hideOverlay();}else hideOverlay()}
  resize();refreshUI();
@@ -19775,7 +20275,7 @@ function refreshPolishUI(){
  if(sk&&!$('skillActionBar').classList.contains('hidden')){const bar=$('skillActionBar').getBoundingClientRect(),arena=canvas.getBoundingClientRect();game.workAreaBottom=(bar.top-arena.top-16)*game.viewHeight/Math.max(1,arena.height);}
  if($('activityDetails')&&sk){const idle=data.idleJobs.includes(key)&&!game.holdSkill,missing=Object.entries(skillCost(key)).find(([k,n])=>(data[k]||0)<n),text=missing?'Need '+RESOURCE_LABEL[missing[0]]:idle?'Idling':game.holdSkill===key?'Working':'';const html=text?'<span class="work-status"><i class="work-dot '+(idle||game.holdSkill?'working':'')+'"></i>'+text+'</span>':'';if($('activityDetails').dataset.html!==html){$('activityDetails').innerHTML=html;$('activityDetails').dataset.html=html;}}
  let goal=goalDetails(data.craftGoal);if(goal?.done){data.craftGoal='';goal=null;}const el=$('trackedRecipe');if(el){el.classList.toggle('hidden',!goal||combat);if(goal){const missing=Object.entries(goal.cost).filter(([k,n])=>(data[k]||0)<n),requirement=goalRequirement(data.craftGoal),html=uiIcon('track')+artHTML(goal.art)+'<span><b>'+goal.name+'</b><small>'+(requirement?uiIcon('lock')+requirement:missing.length?missing.map(([k,n])=>artHTML(RESOURCE_ART[k])+' '+uiCompact(data[k])+'/'+n).join(' '):uiIcon('check')+'Ready')+'</small></span>'+uiIcon('chevron');if(el.dataset.html!==html){el.innerHTML=html;el.dataset.html=html;}el.onclick=()=>openWorkshop(goal.group,goal.view||'equipment');}}
- const nextButton=$('trackedNextStep');if(nextButton){const next=goal?preparationNext(preparationPlan()):null;nextButton.classList.toggle('hidden',!next||combat||!!drawerKind);if(next){nextButton.textContent='Next: '+next.label;nextButton.onclick=()=>openPreparationStep();}}
+ refreshTrackedStep(goal,combat);
  $('quickGear').classList.toggle('active',drawerKind==='gear');$('quickSkills').classList.toggle('active',drawerKind==='skills'||!combat);$('quickCodex').classList.toggle('active',!!codexSession);$('quickSettings').classList.toggle('active',drawerKind==='settings');$('delveNav')?.classList.toggle('active',combat&&!drawerKind||drawerKind==='delve');
  const buffHost=$('activeBuffs');if(buffHost){const entries=zoneAbilities().filter(u=>waveRank(u.id)),boon=eliteBoonHud(),html=entries.length||boon?'<div class="buff-icon-strip">'+entries.map(u=>'<button type="button" class="buff-icon" data-codex-entry="'+u.codex+'" aria-label="'+u.name+', rank '+waveRank(u.id)+'" data-hint="'+u.name+' · '+powerCompact(u.id,waveRank(u.id))+'">'+artHTML(u.art)+'<b>'+waveRank(u.id)+'</b></button>').join('')+boon+'</div>':'';if(buffHost.dataset.html!==html){buffHost.innerHTML=html;buffHost.dataset.html=html;}}
  renderAmmunitionHud();refreshRareEliteUI();
