@@ -5,9 +5,10 @@ function fixture(){
  const check=(ok,reason)=>{if(!ok)throw Error(reason);};
  const count=o=>(o.geometry.index?.count||o.geometry.attributes.position.count)/3;
  const layers=u=>u.slots.filter(o=>o.visible&&o.userData.regalia);
+ const dye=tier=>['#3f3332','#d8d2b9','#a75f41'][tier-1];
  function gear(kind,tier,helmet,weapon){
   return {...data,equippedArmor:kind+'_'+tier,weaponType:weapon,hideDelveHelmet:!helmet,
-   custom:DeepwellAvatar.normalizeCustom({...data.custom,hair:tier+1,hairColor:'#846153'})};
+   custom:DeepwellAvatar.normalizeCustom({...data.custom,hair:tier+1,hairColor:dye(tier)})};
  }
  window.__regalia={
   async setup(){
@@ -51,7 +52,7 @@ function fixture(){
      check(o.material.userData.actorLighting&&u.ownedMaterials.has(o.material),'Missing actor light');
      if(o.userData.forelock){
       forelocks++;
-      check(o.material.vertexColors&&o.material.userData.dye?.hue==='#846153','Fitted hair lost its pigment');
+      check(o.material.vertexColors&&o.material.userData.dye?.hue===dye(tier),'Fitted hair lost its pigment');
       check(o.skeleton.bones[o.geometry.attributes.skinIndex.getX(0)].name==='head','Fitted hair lost its binding');
      }else{
       check(o.material.map,'Missing texture');
