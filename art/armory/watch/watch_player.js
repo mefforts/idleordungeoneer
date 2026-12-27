@@ -41,4 +41,3 @@ function d3SwordWatch(root){
   u.clips.set('drawn weapon',action);u.swordWatch=true;
   return true;
 }
-
