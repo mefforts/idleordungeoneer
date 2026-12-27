@@ -14,7 +14,7 @@ function cryptFixture(){
   Object.assign(data,{combatView3D:true,sculptureDetail:true,combatFraming:'cinematic',tutorialSeen:true,
    onboardingDone:true,masteryIntroSeen:true,skillsNudgeSeen:true,firstWeaponCrafted:true,
    firstMasteryTipSeen:true,combatLanguageTipSeen:true});
-  normalizeProgression();normalizeZone();data.zone=emptyZone();resetRun();
+  normalizeProgression();normalizeZone();data.idleNoticeSlots=idleSlotsUnlocked();data.zone=emptyZone();resetRun();
   startFloor();clock=performance.now();delveCameraState=null;setScene('combat',false);
   $('toastStack').replaceChildren();d3SculptureRequest('cryptGuardians');refreshUI();render();
  }
@@ -32,11 +32,12 @@ function cryptFixture(){
   game.player.x=game.camX=px;game.player.y=game.camY=py;game.player.facing=-1;
   game.player.attackPose=game.player.hitPose=game.player.invuln=0;
   if(which==='crowd'){
-   const mobs=[[0,-129],[-91,-76],[89,-54],[-78,35],[73,64],[14,112]];
+   const mobs=[[0,-129],[-57,-43],[96,-14],[-78,46],[73,67],[14,130]];
    for(const [i,[x,y]] of mobs.entries()){
     const e=spawnEnemy();
     Object.assign(e,{biome:2,boss:false,elite:false,champion:false,bossElite:false,visualType:i,
      rad:13,x:px+x,y:py+y,hp:100,maxHp:100,cast:null,contact:0,stagger:0,wobble:.05,hitPose:0});
+    resolveWorldCollisions(e);
    }
   }else if(which==='keeper'||which==='knight'){
    const index=which==='knight'?1:0,warning=index?'ground':'beam',e=spawnEnemy(true,index);

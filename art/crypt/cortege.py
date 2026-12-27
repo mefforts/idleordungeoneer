@@ -83,7 +83,37 @@ def effigy_cast():
         "Glazed inset": ("iron", dark),
         "Frozen crystal in the breast": ("iron", enamel),
     }
-    patterns = helm | body
+    # Preserve the two actual swept lames of each shoulder along with the
+    # damaged tines on the unarmed side of the Spectral Knight.
+    shoulders = {
+        "Quilted sleeve": ("velvet", v.ash),
+        "Steel vambrace over the arm": ("iron", v.steel),
+        "Sweeping lame of the star": ("stone", v.brush(v.linear("1b2741"),v.linear("9daebb"),.75)),
+        "Chased pauldron border": ("gold", v.gold),
+        "Decorative fluting": ("gold", v.gold),
+        "Dorsal point of the pauldron": ("stone", v.steel),
+        "Temple of the pauldron": ("gold", v.gold),
+        "Descending shoulder tine": ("stone", v.brush(v.linear("3b2e4a"),v.linear("bb8391"),.8)),
+        "Recessed elbow pin": ("iron", v.iron),
+        "Coin at elbow": ("gold", v.gold),
+    }
+
+    def recline(p, name):
+        if name not in shoulders:
+            return rest(*p, head=name in helm)
+        # The elbows pull back, the bell of each plate tilts up and its
+        # hidden side is shallowly let into the top slab of the memorial.
+        u,w,h = p
+        side = 1 if u>0 else -1
+        tuck = v.sat((2.08-h)/.42)
+        shoulder = .317 + (abs(u)-.56)*.454 - .065*tuck
+        if w>.14:
+            w = .14 + .23*(w-.14)
+        return V((.040-.663*(h-1.90)-.027*tuck,
+                  side*shoulder+.024*w,
+                  .344-.695*w+.120*(abs(u)-.56)+.12*(h-2.12)))
+
+    patterns = helm | body | shoulders
     prefix = "spectral_knight "
     selected = {}
     mats = set(bpy.data.materials)
@@ -97,7 +127,7 @@ def effigy_cast():
     for src, label in zip(batch.meshes, selected.values(), strict=True):
         role, tint = patterns[label]
         geo = bpy.data.meshes.new("Monument • " + label)
-        geo.from_pydata([rest(*p.co, head=label in helm) for p in src.vertices], [],
+        geo.from_pydata([recline(p.co, label) for p in src.vertices], [],
                         [tuple(f.vertices) for f in src.polygons])
         geo.update()
         geo.materials.append(v.surfaces[role])
@@ -121,7 +151,8 @@ def effigy_cast():
         obj = bpy.data.objects.new(geo.name, geo)
         v.collection.objects.link(obj)
         obj.parent = v.root
-        obj["requiem_detail"] = label in {"Silver lower arris", "Star keeper pin"}
+        obj["requiem_detail"] = label in {"Silver lower arris", "Star keeper pin", "Decorative fluting",
+                                          "Coin at elbow", "Temple of the pauldron"}
         v.pieces.append(obj)
     for src in batch.meshes:
         assert not src.users
@@ -145,11 +176,14 @@ def pall():
     # Long, wandering pleats under the hips gather over the front edge.
     # The two contours are kept apart even where the cloth falls vertically.
     def weave(t, s, back=0):
-        a = s*3.8*pi + .76*t + .64*sin(5*t + 2*s)
+        a = s*(4.1-.58*t)*pi + 1.34*t + .58*sin(5*t + 2*s)
         height = .129*(1-t) + .111*exp(-((s-.64)/.295)**2)
-        crease = .046*sin(a) + .020*sin(2*a+.63) + .014*cos(27*t+8*s)
+        crease = (.038+.012*t)*sin(a) + .017*sin(2*a+.63) + .013*cos(23*t+9*s)
+        # Fold compression under the hands and an offset fan below them.
+        crease -= .059*exp(-((t-.24)/.20)**2-((s-.67)/.21)**2)
+        crease += .029*cos(23*t+2*s)*exp(-((s-.19)/.18)**2)
         drop = max(0, 1 - s/.22)
-        corner = .039*sin(10*t+.22) + .021*sin(23*t-.6)
+        corner = .036*sin(10*t+.22) + .014*sin(23*t-.6) + .055*(t-.53)**2
         x = .238 + .61*t + .056*sin(7*s+.8) + .017*cos(9*s - t)
         y = -.494 + 1.051*max(s-.20, 0) + .025*t - .028*drop
         z = .244 + height + crease - .027*s - .067*t
@@ -161,11 +195,12 @@ def pall():
         return V((x, y, z))
 
     def plum(p, f):
-        h = v.sat(.36 + .24*f.normal.z - .13*f.normal.y + .23*sin(16*p.y-3*p.x) + .15*sin(35*p.x))
-        return v.mix(v.linear("211f35"), v.linear("995068"), h)
+        h = v.sat(.25 + .96*p.z + .20*sin(15*p.y-2.3*p.x) + .06*cos(21*p.x+9*p.y))
+        tone = v.mix(v.linear("211c34"), v.linear("8b405b"), h)
+        return v.mix(tone, v.linear("c58171"), .14*v.sat(12*(.17-p.z)))
     rings = []
-    for i in range(14):
-        t = i/13
+    for i in range(18):
+        t = i/17
         folds = [j/21 for j in range(22)]
         rings.append([weave(t,s) for s in folds] + [weave(t,s,1) for s in reversed(folds)])
     # Cap a curved cloth section with short transverse strips.
@@ -177,7 +212,7 @@ def pall():
             fs.append((p,q,q+44,p+44))
     for i in (0,44*(len(rings)-1)):
         fs.extend((i+j,i+j+1,i+42-j,i+43-j) for j in range(21))
-    v.mesh("Mourning • velvet over the broken end", vs, fs, "velvet", plum)
+    soften(v.mesh("Mourning • velvet over the broken end", vs, fs, "velvet", plum))
     for t in (.12, .81, .894):
         path = [weave(t,j/21) for j in range(22)]
         v.tube("Mourning • dull scarlet selvedge", path, .009 if t == .81 else .0065,
@@ -189,31 +224,90 @@ def pall():
                "gold", v.aged, 4, detail=True)
 
 
+def soften(obj):
+    for face in obj.data.polygons:
+        face.use_smooth = True
+    return obj
+
+
+def arms():
+    # The cast arm stops at the elbow pivot. Fold two elongated bracers
+    # across the sternum and overlap the gauntlets on the mourning cloth.
+    armour = v.brush(v.linear("283449"), v.linear("90a9b5"), .78)
+    bone = v.brush(v.linear("61504d"), v.linear("e4cc9a"), .86)
+    for s in (-1,1):
+        dz = .021 if s < 0 else -.005
+        wrist = V((.348-.019*s,.127*s,.437+dz))
+        points = [V(q) for q in [(.156,.374*s,.333),(.183,.335*s,.369),
+                  (.225,.287*s,.405),(.301,.204*s,.433+dz),wrist]]
+        soften(v.tube("Sleeve • tapering vambrace", points, [(.070,.082),(.088,.091),
+               (.069,.084),(.060,.071),(.048,.049)], "iron", v.steel, 8, (0,0,1),.86))
+        for i in (1,3):
+            p = points[i]
+            tangent = (points[i+1]-points[i-1]).normalized()
+            size = .094 if i==1 else .074
+            v.tube("Sleeve • bronze welt", [p-.017*tangent,p-.012*tangent,p+.012*tangent,p+.017*tangent],
+                   [size*.91,size,size,size*.94], "gold", v.gold, 8, (0,0,1), .86)
+        v.tube("Sleeve • ridge down the bracer", [points[k]+V((0,0,lift))
+               for k,lift in enumerate((.069,.088,.071,.064,.048))],
+               [.003,.023,.015,.009,.003], "gold", v.gold, 5, (0,0,1), detail=True)
+        center = V((.359-.024*s,.062*s,.451+dz))
+        v.tube("Gauntlet • clasped palm", [wrist,center,center+V((0,-.061*s,.014))],
+               [(.043,.057),(.061,.073),(.046,.065)], "iron", armour, 7, (0,0,1), .73)
+        for i in range(4):
+            x = center.x-.046+.031*i
+            z = center.z+.052-.009*abs(i-1.5)
+            y = s*(.087+.004*i)
+            tip = .040+.020*cos((i-1)*1.4)
+            v.tube("Gauntlet • overlapping knuckle", [(x,y,z-.026),(x-.004,s*.032,z+.008),
+                   (x-.009,-s*.012,z+.010),(x-.017,-s*tip,z-.018)],
+                   [.010,.017,.015,.009], "stone", bone, 5, (1,0,0), .72, detail=True)
+        v.tube("Gauntlet • opposed thumb", [center+V((-.024,.025*s,.011)),
+               center+V((-.065,-.005*s,.049)),center+V((-.076,-.05*s,.046))],
+               [.024,.026,.013], "stone", bone, 5, (0,0,1))
+
+
+def ledger(i, x, span, dz, slope):
+    # Deliberately chipped sections in three irregular, mismatched courses.
+    # The silver front bevel catches a different sliver of light on each.
+    bed = [(-1,-.88),(-.91,-1),(-.63,-1),(-.31,-1),(-.16,-1),(.13,-1),
+           (.35,-1),(.69,-1),(.92,-1),(1,-.90),(1,-.26),(1,.18),(1,.88),
+           (.91,1),(.43,1),(.06,1),(-.33,1),(-.89,1),(-1,.89),(-1,.46),(-1,-.13)]
+    blows = [{1:.031,3:.009,6:.027,7:.007,9:.018,15:.022,18:.015},
+             {2:.027,4:.012,5:.035,8:.013,13:.038,19:.026},
+             {1:.021,5:.028,9:.013,12:.028,14:.012,18:.017}][i]
+    rings = []
+    for j,(h,cut) in enumerate([(.092,.018),(.109,0),(.193,.001),(.214,.017)]):
+        ring = []
+        for k,(a,b) in enumerate(bed):
+            nick = blows.get(k,0)*[0,.06,.51,1.][j]
+            offset = cut+nick+.004*cos(13*k+.87*i)
+            dx = a*(span*.5-offset)
+            dy = b*(.513-offset)
+            z = h+dz+dx*slope+.009*dy-.58*nick+.003*sin(k*5+i)
+            ring.append((x+dx,.002+dy,z))
+        rings.append(ring)
+
+    def stain(p,f):
+        bloom = .48+.24*sin(p.y*21+p.x*7)+.23*cos(p.x*31-p.z*25)
+        rise = v.sat(10*(p.z-.11))
+        shade = (v.stone if i==1 else v.carved)(p,f)
+        tone = v.mix(shade, "patina", (.19-.12*rise)*v.sat(bloom))
+        return tone*(.63+.22*rise+.25*bloom)
+
+    v.loft("Ledger • riven alabaster", rings, "stone", stain)
+
+
 def effigy():
     v.slab("Ledger • recessed foot", (0,.002,.051), (1.770,.968,.095), "stone", v.ash, .018, .004)
     v.slab("Ledger • verdigris return", (0,.002,.096), (1.815,.994,.051), "gold", v.aged, .011)
     for i, (x, span, dz, slope) in enumerate([(-.536,.773,.004,.012),(.084,.452,-.002,-.018),(.626,.611,.006,.014)]):
-        dmg = {(3,0):(.078,.024,-.019), (3,1):(-.042,.045,-.032)} if not i else {(3,5):(-.045,-.052,-.026)}
-        v.slab("Ledger • riven alabaster", (x,.002,.153+dz), (span,1.027,.122), "stone",
-               v.carved if i != 1 else v.stone, .019, .004, slope=(slope,.009), damage=dmg)
+        ledger(i, x, span, dz, slope)
     v.slab("Headrest • tier", (-.500,.002,.227), (.693,.734,.119), "stone", v.stone, .035, .008, yaw=.025)
     v.slab("Headrest • crushed pillow", (-.487,.002,.277), (.695,.683,.161), "velvet",
            v.brush(v.linear("331e36"),v.linear("80435c")), .050, .012, yaw=-.066)
-    for s in (-1,1):
-        for j in range(3):
-            y = s*(.331+.015*j)
-            p = (-.22+.124*j,y,.318-.016*j)
-            v.vase("Mantle • overlapping spaulder", [
-                (p[0],y,.204,.159,.096),
-                (p[0],y,p[2]+.056,.176,.114,-.029,s*-.028),
-                (p[0],y,p[2]+.125,.133,.082,-.028,s*-.043),
-                (p[0],y,p[2]+.148,.059,.037,-.022,s*-.026)],
-                "stone", v.carved if j != 1 else v.stone, 9,.79)
-            v.pin("Mantle • bronze stud", (p[0],y+s*.105,p[2]+.042), .026)
-        v.tube("Sash • breast to the hip", [(.097,.29*s,.324),(.213,.265*s,.375),
-               (.296,.181*s,.424),(.405,.036*s,.422)], [.079,.084,.066,.043],
-               "stone", v.stone, 8, (0,0,1),.76)
     effigy_cast()
+    arms()
     pall()
     v.moth(-.531,-.519,.136,.127,.091,.026,False)
     for i,(x,y,r) in enumerate([(-.746,-.427,.057),(-.660,-.421,.024),(-.707,-.453,.027),
@@ -222,17 +316,88 @@ def effigy():
                v.marble if i%3 else v.stone, r*.175, r*.09, True, yaw=i*.92)
 
 
+def pouring_wax(wax):
+    # Keep the long axis of the ribbon tangent to the bell as it falls.
+    # The stream thins over the rim, then gathers in a hanging bead.
+    def radius(z):
+        curve = [(.145,.243,.215),(.266,.275,.243),(.346,.327,.297),(.390,.389,.346)]
+        for (h,x,y),(h1,x1,y1) in zip(curve,curve[1:]):
+            if z <= h1:
+                t = v.sat((z-h)/(h1-h))
+                return x+(x1-x)*t, y+(y1-y)*t
+        return .389,.346
+
+    for j,(a,length) in enumerate([(-1.12,.174),(-1.012,.109),(-.94,.075),
+                                   (2.32,.124),(2.43,.207),(.59,.095)]):
+        def at(x,y,z,da=0):
+            return (x*cos(a+da), y*sin(a+da), z)
+        path = [at(.283,.244,.408),at(.332,.296,.418),at(.365,.326,.419),
+                at(.391,.345,.404),at(.407,.361,.390)]
+        widths = [(.024,.005),(.027,.009),(.023,.014),(.020,.010),(.018,.012)]
+        for k,w,d in [(.17,.017,.009),(.44,.010,.007),(.75,.009,.005),
+                      (.90,.014,.009),(.96,.013,.010),(1.,.004,.003)]:
+            z = .39-length*k
+            x,y = radius(z)
+            lip = .019*exp(-((z-.387)/.029)**2)+.009*exp(-((z-.332)/.018)**2)
+            path.append(at(x+lip+.006,y+lip+.005,z,.039*sin(4.7*k+j)))
+            widths.append((w,d))
+        soften(v.tube("Tallow • a run over the lip", path,widths,"stone",wax,5,
+               (-sin(a),cos(a),0),detail=j in (1,2,5)))
+
+
+def taper(i,x,y,h,r,wax,smoke):
+    dx = .02*cos(3.2*i)
+    dy = .019*sin(2.3*i)
+    p,q,z = x+dx,y+dy,.4+h
+
+    def pool(pos,row,k,u,w):
+        # The outer tallow cools in ridges above the molten center.
+        wave = .013*sin(i*2.3 + 2*k) + .011*cos(3*k+i)
+        crush = .014*v.sat(sin(.68*k+.89*i))**4
+        swell = .0035*sin(1.37*k+i) + .003*cos(5*k-.2*row)
+        return pos+V((u*swell,w*swell,(wave-crush)*[0,.1,.35,1,.61,.12][row]))
+
+    def light(pos,f):
+        base = wax(pos,f)
+        molten = v.sat(1-(z-pos.z)/.085)
+        return v.mix(base, "tip", .63*molten)
+
+    pillar = v.vase("Tallow • prayer taper", [(x,y,.388,r*1.16,r*1.085),(x,y,.41+h*.12,r,r*.94),
+                    (p,q,z-.036,r*.94,r*.91),(p,q,z,r,r*.99,.009*dx/.02,.007),
+                    (p,q,z-.006,r*.65,r*.62,.004),(p,q,z-.022,r*.32,r*.35)],
+                    "stone", light if i != 5 else smoke, 11, warp=pool)
+    for face in pillar.data.polygons:
+        face.use_smooth = abs(face.normal.z)<.56
+    for j in range(3 if i<5 else 1):
+        a = .62*i - 1.76*j - 1.55
+        side = V((cos(a),sin(a),0))
+        start = V((p,q,z-.023)) + side*(r*.925)
+        end = start - V((dx*.23,dy*.23,h*(.21+.14*cos(i+j))))
+        arc = start.lerp(end,.28)+side*.006
+        soften(v.tube("Tallow • thick run", [start,arc,start.lerp(end,.78),end,end+V((0,0,-.011))],
+               [.015,.012,.007,.011,.003], "stone", wax, 5, (-sin(a),cos(a),0), detail=True))
+    v.tube("Tallow • charred wick", [(p,q,z-.022),(p-.003,q,z+.009),(p+.003,q,z+.023)],
+           [.009,.007,.005], "iron", "char", 4, detail=True)
+    if i<5:
+        k = .106+.009*cos(i*2.1)
+        sway = .022*cos(i-.5)
+        soften(v.vase("Candlelight • small amber tongue", [(p,q,z+.009,.012,.012),
+               (p+.004,q,z+k*.29,.030,.035),(p+.014,q,z+k*.59,.019,.022),
+               (p+.02+sway,q+.009,z+k,.002,.003)], "candle", "candle", 7))
+
+
 def votives():
     # The cracked handbell of the Keeper was retired from the choir.
     # Its three raised bands, inverted, shelter seven unequal candles.
-    wax = v.brush(v.linear("996047"), v.linear("fff1bf"), 1.12)
+    wax = v.brush(v.linear("84533e"), v.linear("ffecc3"), 1.04)
     smoke = v.brush("char", "old", .84)
 
     def casing(p, f):
         stain = .4 + .34*cos(9*p.y - 7*p.z + 5*p.x) + .26*cos(31*p.x + 3*p.y)
         return v.mix(v.aged(p, f), v.verdigris(p, f), v.sat(stain)*.74)
 
-    v.slab("Ringing stone • square heel", (0,0,.049), (.737,.585,.095), "stone", v.stone, .018, .011, yaw=.056)
+    v.slab("Ringing stone • square heel", (0,0,.049), (.737,.585,.095), "stone", v.stone, .018, .011, yaw=.056,
+           damage={(3,1):(-.027,.008,-.014), (3,2):(-.012,.028,-.029), (3,4):(-.025,-.035,-.018)})
     v.vase("Ringing stone • octagonal seat", [(0,0,.066,.321,.271),(0,0,.107,.338,.293),
            (0,0,.138,.307,.251),(0,0,.14,.253,.234)], "stone", v.carved, 8, .85)
     v.vase("Choir • split bell", [(0,0,.106,.132,.121), (0,0,.147,.243,.215),
@@ -269,33 +434,8 @@ def votives():
     for i, (x,y,h,r) in enumerate([(-.096,.076,.428,.083),(.107,.133,.312,.071),(.199,-.037,.229,.079),
                                    (-.186,-.082,.204,.071),(.002,-.117,.277,.075),
                                    (.025,.034,.062,.057),(.134,-.153,.097,.043)]):
-        dx = .02*cos(3.2*i)
-        dy = .019*sin(2.3*i)
-        p,q,z = x+dx,y+dy,.4+h
-        v.vase("Tallow • prayer taper", [(x,y,.39,r*1.14,r*1.09),(x,y,.41+h*.14,r,r*.94),
-               (p,q,z-.03,r*.93,r*.91),(p,q,z,r,r*.99,.015*dx/.02,.009),
-               (p,q,z-.003,r*.63,r*.62,.007),(p,q,z-.019,r*.32,r*.35)],
-               "stone", wax if i != 5 else smoke, 9)
-        for j in range(2):
-            a = .52*i-1.93*j
-            drip = r*.95*V((cos(a), sin(a), 0))
-            start = V((p,q,z-.009)) + drip
-            end = start - V((dx*.2,dy*.2,h*(.22+.14*cos(i+j))))
-            v.tube("Tallow • thick run", [start, start.lerp(end,.55), end, end+V((0,0,-.016))],
-                   [.016,.011,.014,.004], "stone", wax, 5, detail=True)
-        v.tube("Tallow • charred wick", [(p,q,z-.02),(p-.003,q,z+.012),(p+.003,q,z+.027)],
-               [.009,.007,.005], "iron", "char", 4, detail=True)
-        if i < 5:
-            k = .105+.012*cos(i*2.1)
-            v.vase("Candlelight • small amber tongue", [(p,q,z+.008,.012,.012),
-                   (p+.004,q,z+k*.29,.032,.036),(p+.01,q,z+k*.61,.022,.022),
-                   (p+.027,q+.009,z+k,.003,.004)], "candle", "candle", 7)
-    for j,(a,length) in enumerate([(-1.16,.201),(-.99,.117),(-.89,.078),(2.44,.137),(2.62,.189),(.60,.062)]):
-        def on(x,y,z):
-            return (x*cos(a),y*sin(a),z)
-        v.tube("Tallow • over the bell", [on(.27,.245,.406),on(.342,.316,.431),on(.405,.359,.39),
-               on(.354,.321,.374-length*.4),on(.325,.295,.383-length),on(.322,.293,.369-length)],
-               [.032,.033,.028,.017,.022,.006], "stone", wax, 6, (0,0,1), detail=j in (2,5))
+        taper(i,x,y,h,r,wax,smoke)
+    pouring_wax(wax)
 
 
 def shade_contacts(objects):
