@@ -17,11 +17,14 @@ for r in bpy.data.objects:
   for tr in r.animation_data.nla_tracks:tr.mute=True
   for p in r.pose.bones:p.matrix_basis.identity()
 for label,xyz,target,scale,phase in [
+ ('shoulder',(-1.4,-4,3.1),(-.10,.0,1.33),.60,None),
+ ('shoulderBack',(-2.2,4,2.9),(-.12,.03,1.28),.62,None),
  ('face',(1.2,-4,2.3),(0,-.035,1.62),.57,None),
  ('cloth',(.75,-4,2.3),(0,-.045,.9),1.14,None),
  ('backcloth',(2.1,4,2.3),(0,.07,1.05),1.26,None),
  ('game',(1.45,-4,4.1),(0,0,.89),2.14,None),
  ('attack',(1.55,-4,3.3),(0,0,.89),2.14,('attack',13)),
+ ('mantleSwing',(-1.65,-4,2.5),(-.03,.0,1.34),1.12,('attack',20)),
  ('stride',(2.6,-3.2,1.65),(0,0,.8),1.18,('travel',21)),
  ('advance',(-1.4,-4,1.46),(0,0,.8),1.10,('travel',5))]:
  if phase:
