@@ -1,0 +1,14 @@
+{
+  "oldMeshes": 1696,
+  "slot": "base/hair",
+  "unaffected": 1648,
+  "locks": 48,
+  "gazeRays": 60,
+  "vertices": 36440,
+  "oldTopologyWeightsExact": true,
+  "cap": "c67d524686e27d6aa46158b3a1546439931f41f3e92f73b39c00013ae428cf02",
+  "earring": "8510fc0adee975444f3aa0e64094003beab8f33a941285635604c7d12c98912c",
+  "restBones": 213,
+  "clips": 21,
+  "actionDigest": "3433bf6af47bffa48d373d48c2807de82d0c309409697f71b38ad4e7823205d1"
+}

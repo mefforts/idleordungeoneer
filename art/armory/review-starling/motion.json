@@ -1,0 +1,429 @@
+{
+  "clips": [
+    {
+      "clip": "Armory \u2022 bow advance",
+      "frames": 25,
+      "tails": [
+        {
+          "panel": "Wayfarer scarf L \u2022 double-sided tailored textile",
+          "maxExcursion": 0.004048727663976162,
+          "maxAttachmentDistance": 0.0009273714968003333,
+          "shortest": 0.9975443267605116,
+          "longest": 0.9994369899492603
+        },
+        {
+          "panel": "Wayfarer scarf R \u2022 double-sided tailored textile",
+          "maxExcursion": 0.002326748530074929,
+          "maxAttachmentDistance": 0.0011481917463243008,
+          "shortest": 1.0022026682124858,
+          "longest": 1.0032961451912434
+        }
+      ]
+    },
+    {
+      "clip": "Armory \u2022 bow draw",
+      "frames": 27,
+      "tails": [
+        {
+          "panel": "Wayfarer scarf L \u2022 double-sided tailored textile",
+          "maxExcursion": 0.27025940227495837,
+          "maxAttachmentDistance": 0.000792302074842155,
+          "shortest": 0.9365580846682136,
+          "longest": 1.0157385281613283
+        },
+        {
+          "panel": "Wayfarer scarf R \u2022 double-sided tailored textile",
+          "maxExcursion": 0.15248018163536972,
+          "maxAttachmentDistance": 0.0013301040744408965,
+          "shortest": 0.8807928807294239,
+          "longest": 1.0335829473407858
+        }
+      ]
+    },
+    {
+      "clip": "Armory \u2022 bow stance",
+      "frames": 49,
+      "tails": [
+        {
+          "panel": "Wayfarer scarf L \u2022 double-sided tailored textile",
+          "maxExcursion": 0.000457433259078303,
+          "maxAttachmentDistance": 0.0007012459682300687,
+          "shortest": 0.9978620136674047,
+          "longest": 0.9982326667844624
+        },
+        {
+          "panel": "Wayfarer scarf R \u2022 double-sided tailored textile",
+          "maxExcursion": 0.0002811102601883048,
+          "maxAttachmentDistance": 0.0011437464272603393,
+          "shortest": 1.0026058453224116,
+          "longest": 1.003009008991656
+        }
+      ]
+    },
+    {
+      "clip": "Armory \u2022 glaive advance",
+      "frames": 25,
+      "tails": [
+        {
+          "panel": "Wayfarer scarf L \u2022 double-sided tailored textile",
+          "maxExcursion": 0.003996631242000626,
+          "maxAttachmentDistance": 0.0009218411287292838,
+          "shortest": 0.9975498018611249,
+          "longest": 0.9994400190635534
+        },
+        {
+          "panel": "Wayfarer scarf R \u2022 double-sided tailored textile",
+          "maxExcursion": 0.0023008648468751374,
+          "maxAttachmentDistance": 0.0011481917463243008,
+          "shortest": 1.0022027911831162,
+          "longest": 1.0032932918068893
+        }
+      ]
+    },
+    {
+      "clip": "Armory \u2022 glaive stance",
+      "frames": 49,
+      "tails": [
+        {
+          "panel": "Wayfarer scarf L \u2022 double-sided tailored textile",
+          "maxExcursion": 0.0004465429311650904,
+          "maxAttachmentDistance": 0.0007012654095888138,
+          "shortest": 0.9978659097433908,
+          "longest": 0.9982323656198379
+        },
+        {
+          "panel": "Wayfarer scarf R \u2022 double-sided tailored textile",
+          "maxExcursion": 0.000273466383049221,
+          "maxAttachmentDistance": 0.0011437233770266175,
+          "shortest": 1.0026055015869761,
+          "longest": 1.0030094567576568
+        }
+      ]
+    },
+    {
+      "clip": "Armory \u2022 glaive thrust",
+      "frames": 27,
+      "tails": [
+        {
+          "panel": "Wayfarer scarf L \u2022 double-sided tailored textile",
+          "maxExcursion": 0.2145382204229224,
+          "maxAttachmentDistance": 0.0007855328149162233,
+          "shortest": 0.895998314166205,
+          "longest": 1.0139909727517686
+        },
+        {
+          "panel": "Wayfarer scarf R \u2022 double-sided tailored textile",
+          "maxExcursion": 0.12425808879692062,
+          "maxAttachmentDistance": 0.0012196616735309362,
+          "shortest": 0.8823039174599446,
+          "longest": 1.0221664530209935
+        }
+      ]
+    },
+    {
+      "clip": "Armory \u2022 greatsword advance",
+      "frames": 25,
+      "tails": [
+        {
+          "panel": "Wayfarer scarf L \u2022 double-sided tailored textile",
+          "maxExcursion": 0.003996631242000626,
+          "maxAttachmentDistance": 0.0009218411287292838,
+          "shortest": 0.9975497887550676,
+          "longest": 0.999440020152661
+        },
+        {
+          "panel": "Wayfarer scarf R \u2022 double-sided tailored textile",
+          "maxExcursion": 0.0023008648468751374,
+          "maxAttachmentDistance": 0.0011481917463243008,
+          "shortest": 1.0022027720732618,
+          "longest": 1.0032933011121121
+        }
+      ]
+    },
+    {
+      "clip": "Armory \u2022 greatsword cleave",
+      "frames": 27,
+      "tails": [
+        {
+          "panel": "Wayfarer scarf L \u2022 double-sided tailored textile",
+          "maxExcursion": 0.21462013788734044,
+          "maxAttachmentDistance": 0.0007928923587314785,
+          "shortest": 0.8938466180750377,
+          "longest": 1.022195119293331
+        },
+        {
+          "panel": "Wayfarer scarf R \u2022 double-sided tailored textile",
+          "maxExcursion": 0.12612228688695226,
+          "maxAttachmentDistance": 0.001236871350556612,
+          "shortest": 0.882363722607605,
+          "longest": 1.019650352018493
+        }
+      ]
+    },
+    {
+      "clip": "Armory \u2022 greatsword stance",
+      "frames": 49,
+      "tails": [
+        {
+          "panel": "Wayfarer scarf L \u2022 double-sided tailored textile",
+          "maxExcursion": 0.0004465429311650904,
+          "maxAttachmentDistance": 0.0007012654095888138,
+          "shortest": 0.9978659507698946,
+          "longest": 0.9982323756768751
+        },
+        {
+          "panel": "Wayfarer scarf R \u2022 double-sided tailored textile",
+          "maxExcursion": 0.000273466383049221,
+          "maxAttachmentDistance": 0.0011437233770266175,
+          "shortest": 1.0026055054092193,
+          "longest": 1.0030094442807276
+        }
+      ]
+    },
+    {
+      "clip": "Armory \u2022 shield advance",
+      "frames": 25,
+      "tails": [
+        {
+          "panel": "Wayfarer scarf L \u2022 double-sided tailored textile",
+          "maxExcursion": 0.003996631242000626,
+          "maxAttachmentDistance": 0.0009218411287292838,
+          "shortest": 0.9975496557779225,
+          "longest": 0.9994400141341245
+        },
+        {
+          "panel": "Wayfarer scarf R \u2022 double-sided tailored textile",
+          "maxExcursion": 0.0023008648468751374,
+          "maxAttachmentDistance": 0.0011481917463243008,
+          "shortest": 1.0022028722728769,
+          "longest": 1.0032935112472796
+        }
+      ]
+    },
+    {
+      "clip": "Armory \u2022 shield riposte",
+      "frames": 27,
+      "tails": [
+        {
+          "panel": "Wayfarer scarf L \u2022 double-sided tailored textile",
+          "maxExcursion": 0.21155494814513343,
+          "maxAttachmentDistance": 0.0007825411157682538,
+          "shortest": 0.8989194707647781,
+          "longest": 1.009635535817462
+        },
+        {
+          "panel": "Wayfarer scarf R \u2022 double-sided tailored textile",
+          "maxExcursion": 0.12149505395808913,
+          "maxAttachmentDistance": 0.0012160373153164983,
+          "shortest": 0.8865104889494795,
+          "longest": 1.0198734832890946
+        }
+      ]
+    },
+    {
+      "clip": "Armory \u2022 shield stance",
+      "frames": 49,
+      "tails": [
+        {
+          "panel": "Wayfarer scarf L \u2022 double-sided tailored textile",
+          "maxExcursion": 0.0004465429311650904,
+          "maxAttachmentDistance": 0.0007012654095888138,
+          "shortest": 0.9978659132931814,
+          "longest": 0.9982322931201938
+        },
+        {
+          "panel": "Wayfarer scarf R \u2022 double-sided tailored textile",
+          "maxExcursion": 0.000273466383049221,
+          "maxAttachmentDistance": 0.0011437233770266175,
+          "shortest": 1.00260548219804,
+          "longest": 1.0030094678718913
+        }
+      ]
+    },
+    {
+      "clip": "Armory \u2022 staff advance",
+      "frames": 25,
+      "tails": [
+        {
+          "panel": "Wayfarer scarf L \u2022 double-sided tailored textile",
+          "maxExcursion": 0.0039966092620795715,
+          "maxAttachmentDistance": 0.0009218411287292838,
+          "shortest": 0.9975496410916161,
+          "longest": 0.9994400091280431
+        },
+        {
+          "panel": "Wayfarer scarf R \u2022 double-sided tailored textile",
+          "maxExcursion": 0.0023008648468751374,
+          "maxAttachmentDistance": 0.0011481917463243008,
+          "shortest": 1.0022028685491364,
+          "longest": 1.0032935095223816
+        }
+      ]
+    },
+    {
+      "clip": "Armory \u2022 staff cast",
+      "frames": 27,
+      "tails": [
+        {
+          "panel": "Wayfarer scarf L \u2022 double-sided tailored textile",
+          "maxExcursion": 0.211930502855906,
+          "maxAttachmentDistance": 0.0007773855468258262,
+          "shortest": 0.8974569675681838,
+          "longest": 1.007281068759556
+        },
+        {
+          "panel": "Wayfarer scarf R \u2022 double-sided tailored textile",
+          "maxExcursion": 0.12128807262214057,
+          "maxAttachmentDistance": 0.0012057769345119596,
+          "shortest": 0.8868696366902923,
+          "longest": 1.0206668545263373
+        }
+      ]
+    },
+    {
+      "clip": "Armory \u2022 staff stance",
+      "frames": 49,
+      "tails": [
+        {
+          "panel": "Wayfarer scarf L \u2022 double-sided tailored textile",
+          "maxExcursion": 0.0004465429311650904,
+          "maxAttachmentDistance": 0.0007012654095888138,
+          "shortest": 0.9978659393054571,
+          "longest": 0.9982323728160964
+        },
+        {
+          "panel": "Wayfarer scarf R \u2022 double-sided tailored textile",
+          "maxExcursion": 0.000273466383049221,
+          "maxAttachmentDistance": 0.0011437233770266175,
+          "shortest": 1.00260545658742,
+          "longest": 1.003009465692374
+        }
+      ]
+    },
+    {
+      "clip": "Attack \u2022 crescent slash",
+      "frames": 26,
+      "tails": [
+        {
+          "panel": "Wayfarer scarf L \u2022 double-sided tailored textile",
+          "maxExcursion": 0.22298754443283886,
+          "maxAttachmentDistance": 0.0010912868892773986,
+          "shortest": 0.8791413972309584,
+          "longest": 1.0500423276042994
+        },
+        {
+          "panel": "Wayfarer scarf R \u2022 double-sided tailored textile",
+          "maxExcursion": 0.12862984773759023,
+          "maxAttachmentDistance": 0.001211595139466226,
+          "shortest": 0.8656822395281178,
+          "longest": 1.0672942260291776
+        }
+      ]
+    },
+    {
+      "clip": "Defeat \u2022 collapse",
+      "frames": 30,
+      "tails": [
+        {
+          "panel": "Wayfarer scarf L \u2022 double-sided tailored textile",
+          "maxExcursion": 0.07373651787988188,
+          "maxAttachmentDistance": 0.0006904227193444967,
+          "shortest": 0.9923050152643303,
+          "longest": 1.0306840416158485
+        },
+        {
+          "panel": "Wayfarer scarf R \u2022 double-sided tailored textile",
+          "maxExcursion": 0.0520261860013713,
+          "maxAttachmentDistance": 0.0012794629437848926,
+          "shortest": 0.996794980468742,
+          "longest": 1.0690497517424067
+        }
+      ]
+    },
+    {
+      "clip": "Evade \u2022 sidestep",
+      "frames": 23,
+      "tails": [
+        {
+          "panel": "Wayfarer scarf L \u2022 double-sided tailored textile",
+          "maxExcursion": 0.03906850563761735,
+          "maxAttachmentDistance": 0.0007302252925001085,
+          "shortest": 0.9937562913170277,
+          "longest": 1.0078290001608146
+        },
+        {
+          "panel": "Wayfarer scarf R \u2022 double-sided tailored textile",
+          "maxExcursion": 0.022543561643031663,
+          "maxAttachmentDistance": 0.0012476289412006736,
+          "shortest": 0.9935366925758216,
+          "longest": 1.0173323322336834
+        }
+      ]
+    },
+    {
+      "clip": "Guard \u2022 brace",
+      "frames": 37,
+      "tails": [
+        {
+          "panel": "Wayfarer scarf L \u2022 double-sided tailored textile",
+          "maxExcursion": 0.015132125061054314,
+          "maxAttachmentDistance": 0.0010422082850709558,
+          "shortest": 0.9969815800348495,
+          "longest": 1.0008674102361765
+        },
+        {
+          "panel": "Wayfarer scarf R \u2022 double-sided tailored textile",
+          "maxExcursion": 0.00823238673863211,
+          "maxAttachmentDistance": 0.0011673147091642022,
+          "shortest": 1.000988710829697,
+          "longest": 1.0041431537852532
+        }
+      ]
+    },
+    {
+      "clip": "Idle \u2022 drawn weapon",
+      "frames": 48,
+      "tails": [
+        {
+          "panel": "Wayfarer scarf L \u2022 double-sided tailored textile",
+          "maxExcursion": 0.0004261334492818828,
+          "maxAttachmentDistance": 0.000699736992828548,
+          "shortest": 0.9978693528818544,
+          "longest": 0.9982349494918066
+        },
+        {
+          "panel": "Wayfarer scarf R \u2022 double-sided tailored textile",
+          "maxExcursion": 0.0002674853849834331,
+          "maxAttachmentDistance": 0.0011437516659498215,
+          "shortest": 1.0025920150694592,
+          "longest": 1.003007105304092
+        }
+      ]
+    },
+    {
+      "clip": "Run \u2022 forward",
+      "frames": 25,
+      "tails": [
+        {
+          "panel": "Wayfarer scarf L \u2022 double-sided tailored textile",
+          "maxExcursion": 0.004163519976035705,
+          "maxAttachmentDistance": 0.0009196287137456238,
+          "shortest": 0.9974103150933503,
+          "longest": 0.9994498160198704
+        },
+        {
+          "panel": "Wayfarer scarf R \u2022 double-sided tailored textile",
+          "maxExcursion": 0.0023878813995043074,
+          "maxAttachmentDistance": 0.0011490716133266687,
+          "shortest": 1.0021471977702425,
+          "longest": 1.0032691626101247
+        }
+      ]
+    }
+  ],
+  "frames": 694,
+  "maxAttachment": 0.0013301040744408965,
+  "minLengthRatio": 0.8656822395281178,
+  "maxLengthRatio": 1.0690497517424067,
+  "minActionExcursion": 0.0002674853849834331
+}
