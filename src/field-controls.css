@@ -150,3 +150,84 @@
  #stageWrap #bossCast{margin-top:2px;font-size:12px}
  #stageWrap #bossMechanicHint{font-size:10px;line-height:1.13}
 }
+
+/* Let a thumb start a drag through the middle of the pins. An empty
+   grid row splits the saved order without moving or cloning buttons.
+   Keep this independent of pause, attack, auto play and the boss bar. */
+@media(orientation:portrait) and (max-width:760px) and (min-height:640px){
+ #stageWrap[data-scene="combat"] .hud-actions.icon-rail{
+  --high:2;--low:5;--start:158px;--mark:34px;--seal-top:-2px;
+  display:grid;grid-template-columns:44px;
+  grid-template-rows:repeat(var(--high),44px) minmax(0,1fr) repeat(var(--low),44px);
+  gap:4px;gap:clamp(4px,calc(1.25dvh - 5px),8px);
+  top:calc(var(--start) + env(safe-area-inset-top,0px));
+  bottom:calc(var(--belt-inset) + 80px);
+  height:auto;width:44px;min-width:44px;max-width:44px;
+  transform:none;pointer-events:none
+ }
+ #stageWrap[data-scene="combat"] .hud-actions.icon-rail:before{
+  content:"";grid-column:1;grid-row:calc(var(--high) + 1);pointer-events:none;
+  /* Two small finials echo the title rule. Leave the field between them bare. */
+  --bead:radial-gradient(closest-side,#fff0c6,#dca458 62%,#271e1e 75%,transparent);
+  --thread:linear-gradient(90deg,transparent,#d5a76b 46% 54%,transparent);
+  background:var(--bead) center top/6px 6px no-repeat,var(--bead) center bottom/6px 6px no-repeat,
+   var(--thread) center 2.5px/100% 1px no-repeat,var(--thread) center calc(100% - 2.5px)/100% 1px no-repeat
+ }
+ #stageWrap[data-scene="combat"] .hud-actions.icon-rail :is(.hud-icon,#speedControl,#speedToggle){
+  width:44px;height:44px;min-width:44px;min-height:44px;
+  box-sizing:border-box;pointer-events:auto
+ }
+ #stageWrap[data-scene="combat"] .hud-actions.icon-rail .hud-icon:focus-visible{
+  outline:2px solid #a6f4e8;outline-offset:2px
+ }
+ #stageWrap[data-scene="combat"] .icon-rail :is(.hud-icon,#speedToggle) .nav-arc{
+  width:64px;margin-left:-32px;top:30px
+ }
+ #stageWrap[data-scene="combat"] .icon-rail .nav-arc text{
+  font-size:10.5px;fill:#fff2d7;stroke:#0a1421;stroke-width:3.4px
+ }
+ #stageWrap[data-scene="combat"][data-hud-side="left"] #noticeColumn{
+  left:calc(67px + env(safe-area-inset-left,0px))
+ }
+}
+@media(orientation:portrait) and (max-width:760px) and (min-height:640px) and (max-height:789px){
+ #stageWrap[data-scene="combat"] .hud-actions.icon-rail{--high:3;--low:4}
+}
+@media(orientation:portrait) and (max-width:760px) and (min-height:640px) and (max-height:760px){
+ /* At this height the resource row already sits inboard of the controls. */
+ #stageWrap[data-scene="combat"] .hud-actions.icon-rail{--start:118px}
+}
+
+/* During a guardian encounter the cast clock takes the stage title's
+   place. Reserve the floor between the hero and the action belt for
+   approaching hazards and the nearest refuge. */
+@media(orientation:portrait) and (max-width:760px) and (min-height:640px){
+ #stageWrap[data-scene="combat"]:has(#bossHud:not(.hidden)) .hud-center{visibility:hidden}
+ #stageWrap[data-scene="combat"] #bossHud{
+  top:calc(5px + env(safe-area-inset-top,0px))!important;
+  bottom:auto;width:min(344px,calc(100vw - 26px));max-width:none;
+  font:700 14px/1.15 Georgia,serif;letter-spacing:.035em;
+  color:#fff1d0;text-shadow:0 1px 3px #07111e
+ }
+ #stageWrap #bossHud:before{background:linear-gradient(90deg,transparent,#07132399 18% 82%,transparent)}
+ #stageWrap #bossHud .boss-track{width:86%;margin:2px auto 0;height:6px;box-sizing:border-box}
+ #stageWrap #bossHud #bossCast{margin-top:1px;font-size:12px;padding:0 4px 4px}
+ #stageWrap #bossHud #bossMechanicHint{margin-top:1px;font-size:10.5px;line-height:1.12;text-wrap:balance}
+}
+@media(orientation:portrait) and (max-width:760px) and (min-height:640px) and (max-height:712px){
+ /* On short displays, wrap the four lower commands into two rows.
+    Keep the speed menu on the familiar outer edge. */
+ #stageWrap[data-scene="combat"] .hud-actions.icon-rail{
+  grid-template-columns:44px 44px;
+  grid-template-rows:repeat(3,44px) minmax(0,1fr) repeat(2,44px);
+  width:96px;max-width:96px;column-gap:8px
+ }
+ #stageWrap[data-scene="combat"] .hud-actions.icon-rail:before{grid-column:2}
+ #stageWrap[data-scene="combat"] .hud-actions.icon-rail>:nth-child(-n+3){grid-column:2}
+ #stageWrap[data-scene="combat"] .hud-actions.icon-rail>:nth-child(4){grid-column:1;grid-row:5}
+ #stageWrap[data-scene="combat"] .hud-actions.icon-rail>:nth-child(5){grid-column:2;grid-row:5}
+ #stageWrap[data-scene="combat"] .hud-actions.icon-rail>:nth-child(6){grid-column:1;grid-row:6}
+ #stageWrap[data-scene="combat"] .hud-actions.icon-rail>:nth-child(7){grid-column:2;grid-row:6}
+ #stageWrap[data-scene="combat"][data-hud-side="left"] .hud-actions.icon-rail{direction:rtl}
+ #stageWrap[data-scene="combat"][data-hud-side="left"] .hud-actions.icon-rail>*{direction:ltr}
+}

@@ -135,7 +135,7 @@ vec3 bgWorldLight(vec2 wp,float g,float f,float c,float r){
   float window=smoothstep(-.30,.48,cloud+.12*sin(q.x*.038+q.y*.029));
   float leaves=smoothstep(-.42,.55,sin(q.x*.067+sin(q.y*.045))*sin(q.y*.066-q.x*.023));
   float shaft=window*(.78+.22*leaves);
-  return mix(vec3(.086,.247,.56),vec3(1.26,1.08,.71),shaft);
+  return mix(vec3(.064,.211,.54),vec3(1.49,1.17,.74),shaft);
  }
  if(f>0.){
   float wash=smoothstep(-.65,.78,sin(p.x*.009-p.y*.0035)+.44*sin(p.y*.016));
@@ -175,28 +175,32 @@ vec3 bgPaintSurface(vec3 base,vec3 direct,vec3 n,vec3 sun,vec3 field,vec3 spill,
  // bark and armor. Keep the larger planes crisp at inspection scale.
  float grain=min(.22,fwidth(cosine)*.24);
  float penumbra=smoothstep(.005-grain,.104+grain,cosine);
- float lit=smoothstep(.46-grain,.56+grain,cosine);
+ float lit=smoothstep(.47-grain,.53+grain,cosine);
  float glow=clamp(bgLuma(field)*1.32-.38,0.,1.);
  vec3 pigment=mix(base,y*shade,.29-.15*glow);
  vec3 dark=pigment*vec3(.163,.216,.397)+shade*y*.061;
- vec3 halfTone=base*vec3(1.04,1.05,1.20);
- vec3 key=base*vec3(2.48,2.06,1.46);
+ vec3 halfTone=base*vec3(.89,.93,1.18);
+ vec3 key=base*vec3(2.72,2.16,1.48);
  vec3 planes=mix(dark,mix(halfTone,key,lit),penumbra);
- vec3 reflected=mix(vec3(1.),field,.74-.35*actor);
- vec3 color=mix(direct,planes,.42+.21*actor-.19*metal)*reflected;
+ vec3 reflected=mix(vec3(1.),field,.76-.24*actor);
+ // Two broad values keep faces and small hands in the same family as
+ // the brushwork on foliage. Retain the local metal response for mail.
+ vec3 color=mix(direct,planes,.52+.24*actor-.16*metal)*reflected;
  color+=spill*(base+.075*shade*y)*(.74-.16*actor);
  // A narrow cut of silver along enamel and steel. Rough cloth, skin
  // and bark keep their own painted planes instead of a plastic gloss.
  vec3 halfVector=normalize(sun+vec3(0.,0.,1.));
- float glint=smoothstep(.944,.971,dot(n,halfVector));
+ float footprint=smoothstep(.08,.6,fwidth(face));
+ float glint=smoothstep(.952,.981,dot(n,halfVector))*(1.-.69*footprint);
  color+=metal*glint*vec3(.39,.39,.42)*(.55+.45*glow);
  // From the arch, a warm contour catches upturned leaves, armor and hair.
  // A cooler reflected edge faces the floor. Both follow the normal so a
  // turn changes the painted planes without a second mesh or a screen pass.
- float edge=smoothstep(.085,.205,face)*(1.-smoothstep(.245,.43,face));
+ float edge=smoothstep(.085,.205,face)*(1.-smoothstep(.245,.43,face))*(1.-.70*footprint);
  float warmth=smoothstep(-.03,.39,cosine);
  vec3 cut=mix(vec3(.029,.085,.152),vec3(.72,.351,.134),warmth);
- color+=edge*cut*(.11+.44*actor+.54*metal+.24*hero);
+ // Avoid stacking two bright contours on the same upturned surface.
+ color+=edge*cut*(.11+.44*actor+.54*metal+.24*hero)*(1.-hero*(.23+.31*warmth));
  float ink=(1.-smoothstep(.085,.238,face))*(.71+.24*actor-.12*hero);
  ink*=1.-min(.40,grain*1.65);
  color=mix(color,vec3(.0012,.0026,.0075),ink);
@@ -204,7 +208,7 @@ vec3 bgPaintSurface(vec3 base,vec3 direct,vec3 n,vec3 sun,vec3 field,vec3 spill,
  // light-emitting organs retain the artist's painted hue, even in shadow.
  // A cool fill rises from the open glade, while raised planes carry
  // the low sun. Keep dark handles legible against a shadowed tunic.
- color*=.77+.54*actor+.72*hero;
+ color*=.82+.52*actor+.45*hero;
  color+=actor*(1.-penumbra)*vec3(.032,.091,.175)*(base+.09)*face;
  color=max(vec3(0.),mix(vec3(bgLuma(color)),color,1.07+.10*actor));
  // A cool sky reflects across the scarf and shoulders while the feet
@@ -213,9 +217,18 @@ vec3 bgPaintSurface(vec3 base,vec3 direct,vec3 n,vec3 sun,vec3 field,vec3 spill,
  float tilt=smoothstep(-.46,.51,n.y);
  color+=hero*(.26+.74*tilt)*(sky*(.62+.68*face)+base*.35);
  float rim=smoothstep(.14,.25,face)*(1.-smoothstep(.30,.60,face));
- color+=hero*rim*mix(vec3(.033,.09,.16),vec3(.36,.145,.036),warmth);
+ color+=hero*rim*(.62-.14*warmth)*(1.-edge)*mix(vec3(.033,.09,.16),vec3(.36,.145,.036),warmth);
  color+=base*heat;
- return color/(1.+.26*bgLuma(color));
+ // Keep broad light planes warm and the joints in cool ink. Compress
+ // shoulder highlights before a saturated channel loses its variation.
+ float light=bgLuma(color);
+ vec3 toned=color/(1.+.26*light);
+ vec3 dusk=mix(vec3(.54,.60,.78),vec3(1.04,1.,1.02),smoothstep(.018,.24,light));
+ vec3 peak=max(vec3(0.),toned-.73);
+ vec3 litTone=toned-peak+peak/(1.+3.6*peak);
+ // A shared blue-violet penumbra unifies the cast and scenery.
+ vec3 grade=mix(toned,litTone*dusk,.68+.32*actor);
+ return grade+vec3(.0018,.0022,.0065)*(1.-smoothstep(.002,.15,light));
 }
 `;}
 function d3AttachStageField(shader,u){
@@ -1638,8 +1651,267 @@ function d3RiftCourt(d,active,stage){
  model.visible=model.count>0;
 }
 
+// The hot dies of the Magma Heart. The full casting line is mounted flush
+// with the deep foundry floor, between the chimney and the crucibles.
+// The blue return rack ends in a broken tool. No moving or flashing lights.
+function d3CastingLine(map){
+ const pos=[],ink=[],heat=[],uv=[],idx=[],colors=new Map();
+ const iron=0x4e5262,steel=0x91a6b1,soot=0x262434,black=0x181b2a;
+ const brass=0xba8862,bronze=0x80604f,gold=0xe5b571,blue=0x51627a,red=0x843d2f;
+ function v(x,y,z,t,k=1,h=0){
+  let color=colors.get(t);
+  if(!color){color=new THREE.Color(t);colors.set(t,color);}
+  const i=heat.length;
+  k*=.87+.15*Math.cos(x*.15+y*.065)+.09*Math.sin(y*.118-x*.06);
+  pos.push(x,z,y*DELVE_3D_Z);
+  ink.push(k*color.r,k*color.g,k*color.b);
+  heat.push(h);uv.push(.0082*x+.0011*y+.17,.0087*y-.0014*x+.52);
+  return i;
+ }
+ function face(a,b,c){
+  const u=(pos[b*3+2]-pos[a*3+2])*(pos[c*3]-pos[a*3])-(pos[c*3+2]-pos[a*3+2])*(pos[b*3]-pos[a*3]);
+  if(Math.abs(u)<.00001)return;
+  if(u>0)idx.push(a,b,c);else idx.push(c,b,a);
+ }
+ function join(a,b,wrap=false){
+  for(let j=0;j<a.length-(wrap?0:1);j++){
+   const k=(j+1)%a.length;
+   face(a[j],a[k],b[k]);face(a[j],b[k],b[j]);
+  }
+ }
+ const flat=(x,y,tilt=0)=>{
+  const c=Math.cos(tilt),s=Math.sin(tilt);
+  return (u,w)=>[x+c*u-s*w,y+s*u+c*w];
+ };
+ const plate=[[-.95,-.68],[-.62,-1],[.66,-1],[1,-.82],[.97,.66],[.72,.91],[-.78,1],[-1,.68]];
+ const pin=[[-.92,-.36],[.02,-1],[.92,-.37],[.77,.79],[-.69,.76]];
+ const lozenge=[[0,-1],[1,0],[-.06,1],[-1,0]];
+ function die(frame,x,y,w,h,z,shape,base,tint,k=1,hot=0,ratio=.77){
+  const outside=[],inside=[];
+  for(const [u,p] of shape){
+   const f=.85-.26*u-.18*p+.13*Math.sin(.19*x+.17*y+u*4.7-p*3.9);
+   outside.push(v(...frame(x+w*u,y+h*p),z,base,.27*k,hot*.03));
+   inside.push(v(...frame(x+w*u*ratio,y+h*p*ratio),z+.037,tint,k*f,hot*.47));
+  }
+  join(outside,inside,true);
+  const top=v(...frame(x-.17*w,y-.22*h),z+.054,tint,k*1.08,hot);
+  for(let j=0;j<inside.length;j++)face(inside[j],top,inside[(j+1)%inside.length]);
+ }
+ function bar(frame,start,end,profile,n=1){
+  let last;
+  for(let j=0;j<=n;j++){
+   const t=j/n,y=start+(end-start)*t;
+   const section=typeof profile==='function'?profile(t,y):profile;
+   const row=section.map(([x,z,tone,k,h])=>v(...frame(x,y),z,tone,k,h));
+   if(last)join(last,row);
+   last=row;
+  }
+ }
+ function stud(frame,x,y,r,z=-.014,tint=brass){
+  die(frame,x,y,r,r*.93,z,pin,soot,tint,1.08,0,.61);
+ }
+ // Each section is normal to the track centerline.
+ function bank(x){
+  return (w,y)=>{
+   const slope=(x(y+.25)-x(y-.25))*2,r=w/Math.hypot(1,slope);
+   return [x(y)+r,y-r*slope];
+  };
+ }
+ function rail(side,deck,start,end,w,tone=bronze,n=10){
+  const r=side*w,edge=tone===bronze?brass:steel;
+  bar(deck,start,end,[[-4.35,-.502,soot,.86],[-2.6,-.375,soot,.89],[-1.7,-.319,edge,.97],
+   [-1,-.307,tone,.95],[1.77,-.309,tone,.49],[3.27,-.47,soot,.78]]
+   .map(([x,...a])=>[r+x,...a]),n);
+ }
+
+ function footing(frame,a,b,s,w,n){
+  for(let i=0;i<n;i++){
+   const t=i/n,y=a+(b-a)*(t+.5/n),j=1+d3Hash(i,s)*2;
+   const x=w*s,dy=(b-a)/n*.55,blueShade=i%4===2;
+   const edge=blueShade?blue:iron;
+   nib(frame,x,y,j+5.3,dy,-.638,soot);
+   nib(frame,x-s,y-.5,5.5,dy*.94,-.551,edge);
+   if(i%2===0)stud(frame,x-s,y-1,1.59,-.441,bronze);
+  }
+ }
+ function nib(frame,x,y,w,h,z,theme){
+  const broken=[[-1,-.27],[-.21,-1],[1,-.44],[.64,.23],[-.44,1],[-.95,.31]];
+  const ring=broken.map(([u,t])=>v(...frame(x+w*u,y+h*t),z,theme,.37-.16*u));
+  const core=v(...frame(x-.15*w,y-.25*h),z+.057,theme,.87);
+  for(let i=0;i<ring.length;i++)face(ring[i],core,ring[(i+1)%ring.length]);
+ }
+ function scrape(frame,x,y,u,w,z,metal=steel,width=1){
+  const a=v(...frame(x,y),z,metal,.65),b=v(...frame(u,w),z,metal,.34);
+  const d=Math.max(.1,Math.hypot(x-u,y-w));
+  const c=v(...frame((x+u)*.5+(w-y)*width/d,(y+w)*.5+(x-u)*width/d),z+.009,metal,1.09);
+  face(a,b,c);
+ }
+ // This cutout echoes the octagonal striking shoe under the guardian's
+ // fist. The first cast is still in its jaws. The next one is halfway
+ // out, exposing the lower rail. The last tool broke against the stop.
+ const shoe=[[-.88,-.52],[-.45,-1],[.57,-.88],[1,-.21],[.83,.69],[.32,.94],[-.42,.93],[-.93,.53]];
+ const run=bank(y=>-94-.00014*(y-379)*(y-379)+11*Math.cos(.021*(y-383))-24*Math.exp(-.00052*(y-197)*(y-197)));
+ for(const side of [-1,1])footing(run,208,516,side,20,11);
+ bar(run,204,520,[[-20,-.584,iron,.67],[0,-.558,black,.86],[20,-.584,iron,.59]],20);
+ // Exposed track between the shoes. A thin hot seam descends into the
+ // slot and dies away behind the empty mould. The flanks are cool steel.
+ bar(run,209,517,(t,y)=>{
+  const h=.88*Math.max(0,1-1.67*t)**1.67,p=Math.sin(y*.133)*1.5;
+  return [[-17,-.49,soot,.92],[-13,-.46,iron,.71],[-8,-.47,blue,.54],
+    [-5+p,-.44,soot,.82,h*.16],[-2+p,-.42,bronze,.62,h],
+    [2+p,-.46,soot,.88,h*.15],[6,-.47,black,.98],[13,-.44,blue,.77],[17,-.49,soot,.76]];
+ },24);
+ for(const side of [-1,1]){
+  rail(side,run,202,332,19,iron,11);
+  rail(side,run,side>0?348:336,side>0?505:519,19,blue,12);
+ }
+ for(const [y,tilt,left,right] of [[210,.11,-24,24],[251,-.12,-23,24],[270,.02,-21,23],
+    [318,.09,-25,24],[337,.08,-23,8],[379,-.15,-21,24],[403,.15,-21,23],
+    [461,-.045,-20,21],[478,.11,-23,21],[517,-.14,-22,11]]){
+  const cross=(u,m)=>run(m,y+u+m*tilt);
+  bar(cross,left,right,[[-4,-.392,black,.89],[-2.7,-.327,steel,.56],
+   [-1.9,-.309,iron,1],[2.4,-.336,blue,.49],[4,-.389,soot,.67]],2);
+  if(y===337||y===251||y===461)stud(cross,0,left+4,2.32,-.24);
+ }
+ const jaw=[[-1,-.8],[.47,-1],[1,-.19],[.52,.69],[-.41,1],[-.86,.28]];
+ function clampAt(x,y,r,glint){
+  const side=x>0?1:-1,frame=(u,t)=>run(x+side*u,y+t);
+  die(frame,0,0,r,r*1.6,-.264,jaw,black,blue,.76,0,.75);
+  die(frame,-1,-1,r*.69,r*.89,-.167,plate,soot,glint?bronze:iron,.77);
+  if(glint)stud(frame,-1.5,-1,r*.31,-.083,brass);
+  scrape(frame,-2,-r*.96,r*.52,-r*.63,-.076,glint?brass:steel);
+ }
+ clampAt(-20,224,7,true);clampAt(20,231,6.5,true);
+ clampAt(-20,302,6.8,true);clampAt(19,347,5,false);
+ clampAt(-18,371,8,false);clampAt(18,397,5,false);
+ clampAt(19,435,6.5,true);clampAt(-19,476,6,false);
+ const slots=(f,h,count)=>{
+  for(let i=-1;i<count-1;i++){
+   const x=i*9.7;
+   die(f,x,0,4.17,10.1-1.65*Math.abs(i),-.079,lozenge,black,h>.4?bronze:blue,.76,h*.24,.70);
+   die(f,x,0,2.63,7.6-1.6*Math.abs(i),.009,lozenge,soot,h>.4?gold:steel,.47,h*(1-.28*Math.abs(i)));
+  }
+ };
+ const first=(x,t)=>run(x,229+t);
+ die(first,0,0,21.7,19.2,-.271,shoe,black,brass,.81,.10,.84);
+ die(first,0,0,18.8,16.6,-.18,shoe,black,iron,.69,.036,.89);
+ slots(first,.93,3);
+ scrape(first,-17,-9,-10,-18,-.095,gold,1.27);
+ scrape(first,19,1,17,10,-.094,steel,1.13);
+ const loose=(x,t)=>run(-2.9+x*.95+t*.22,300+t*.89-x*.22);
+ die(loose,0,0,21.5,17.8,-.252,shoe,black,steel,.71,0,.82);
+ die(loose,0,0,18.5,15.4,-.158,shoe,soot,blue,.59,0,.9);
+ slots(loose,.69,3);
+ scrape(loose,-10,15,7,15,-.093,brass,1.14);
+ scrape(loose,-18,1,-16,-7,-.079);
+ // Empty fireclay mould, tilted packer and two dark clinker fragments.
+ const pit=(x,t)=>run(x,371+t);
+ die(pit,1,0,15,19,-.28,shoe,black,bronze,.58,.055,.76);
+ die(pit,1,0,12.3,15,-.19,shoe,iron,soot,.53,0,.84);
+ die(pit,-2,-3,3.4,10,-.109,lozenge,black,red,.45,.207);
+ nib(pit,4,5,6,8,-.104,iron);nib(pit,-6,9,6,4,-.089,blue);
+ scrape(pit,10,-11,12.5,-4,-.084,brass);
+ const cold=(x,t)=>run(3+x*.79-t*.084,440+t*1.15+x*.088);
+ die(cold,0,0,19,17,-.237,shoe,black,blue,.86,0,.78);
+ die(cold,0,0,15,14,-.153,plate,soot,iron,.74,0,.83);
+ slots(cold,.078,2);
+ scrape(cold,6,-12,11,-4,-.057,steel,1.25);
+ scrape(cold,11,-5,7,11,-.051,steel,.69);
+ const broken=flat(-100,502,-.26);
+ const shard=[[-.88,-.52],[-.45,-1],[.33,-.88],[.21,-.12],[.57,.27],[.26,.94],[-.42,.93],[-.93,.53]];
+ die(broken,0,0,21.8,15.4,-.25,shard,black,blue,.83,0,.82);
+ die(broken,-3,-1,13.8,12.4,-.15,shard,black,iron,.67);
+ slots(broken,0,2);
+ nib(broken,12,-13,6,8,-.19,blue);
+ scrape(broken,4,-17,1,0,-.084,steel,1.13);
+ scrape(broken,2,0,10,6,-.084,steel);
+ for(const [x,y,w,h] of [[-104,487,3.7,9.9],[-78,527,5.7,8.4],[-117,517,3.8,5.61],[-115,509,1.8,3],
+    [-107,538,12,8],[-102,529,4,5],[-123,540,1.7,4.6],[-85,550,4,2.5],[-72,544,15,6],
+    [-59,538,5,6],[-62,552,3.1,3.7],[-68,562,1.75,2.2],[-76,567,4.67,2.6],[-126,551,3.3,2.6]])
+  nib(flat(x,y,.42),0,0,w,h,-.29,iron);
+ // Under the eastern brick stack, close the edges with cold, irregular
+ // firebrick. Two narrow veins of iron show through broken blue scale.
+ const tongue=bank(y=>106+.00187*(y-417)*(y-417)-8*Math.cos(.022*(y-363)));
+ bar(tongue,261,525,(t,y)=>{
+  const h=Math.max(.018,1.08-2.05*Math.abs(t-.26))**1.48;
+  const fissure=2.4*Math.sin(y*.173)+1.7*Math.cos(y*.084);
+  return [[-23,-.556,iron,.61],[-17,-.465,soot,1],[-11,-.45,blue,.54,h*.049],
+    [-7+fissure*.51,-.41,bronze,.42,h*.16],[-4+fissure*.55,-.39,bronze,.73,h*.74],
+    [fissure*.35,-.41,soot,.83,h*.12],[5,-.426,iron,.75,h*.06],
+    [9+fissure*.5,-.439,red,.53,h*.43],[17,-.46,soot,.8,h*.02],[22,-.52,iron,.59]];
+ },31);
+ for(const side of [-1,1]){
+  footing(tongue,273,524,side,21,8);
+  rail(side,tongue,268,side>0?522:505,20,blue,20);
+ }
+ for(const [y,w,tilt] of [[282,9,.17],[304,7,-.14],[328,5,-.06],[357,6,-.28],[386,7,-.2],
+    [427,11,.15],[458,8,.1],[486,7,.33],[509,9,.29]]){
+  const cross=(u,m)=>tongue(m,y+u+m*tilt);
+  const a=y===386?1:-22,b=y===509?4:22;
+  bar(cross,a,b,[[-w,-.289,black,.85],[-w+1.13,-.23,steel,.58],[-w*.57,-.215,iron,.68],
+    [w*.65,-.23,blue,.45],[w,-.30,soot,.89]],2);
+  for(const side of [-1,1])if(side*19>=a&&side*19<=b)stud(cross,-.93,side*19,2.32,-.152,bronze);
+  if(y===304||y===357||y===458)scrape(cross,-w+1.17,-19,-w+1.55,1,-.136,brass,.86);
+ }
+ for(const [x,y,w,h] of [[-12,341,9,5.4],[12,350,8,5.6],[-7,372,3,3.6],[-11,396,7,13],
+   [12,404,8,9],[9,414,11,7],[-4,408,5,5],[13,445,12,13],[5,467,8,3.1],[-13,471,12,7],
+   [2,500,12,16],[-13,517,11,5],[-1,531,9,7],[10,523,9,11],[20,528,6,4]]){
+  nib(tongue,x,y,w,h,-.376,iron);
+ }
+ for(const [x,y,w,h] of [[-4,311,2.7,5.2],[-7,321,2.8,6],[-3,341,2.7,5],[3,344,1.5,2.8],[1,399,1.6,5.8]]){
+  die(tongue,x,y,w,h,-.346,lozenge,bronze,brass,.58,y<350?.73:.25);
+ }
+ const g=new THREE.BufferGeometry();
+ g.setAttribute('position',new THREE.Float32BufferAttribute(pos,3));
+ g.setAttribute('color',new THREE.Float32BufferAttribute(ink,3));
+ g.setAttribute('uv',new THREE.Float32BufferAttribute(uv,2));
+ g.setAttribute('kilnHeat',new THREE.Float32BufferAttribute(heat,1));
+ // Put the upper layers first so the submerged surfaces benefit from
+ // early depth testing. This order is fixed when the mesh is built.
+ const levels=Array.from({length:8},()=>[]);
+ for(let i=0;i<idx.length;i+=3){
+  const a=idx[i],b=idx[i+1],c=idx[i+2],y=(pos[3*a+1]+pos[3*b+1]+pos[3*c+1])/3;
+  levels[Math.max(0,Math.min(7,Math.floor(.79-y*10)))].push(a,b,c);
+ }
+ g.setIndex(levels.flat());g.computeVertexNormals();g.computeBoundingSphere();
+ const material=new THREE.MeshStandardMaterial({map,vertexColors:true,roughness:.65,metalness:.28});
+ d3SculptureEnvironmentLight(material);
+ const stagePaint=material.onBeforeCompile;
+ material.customProgramCacheKey=()=> 'foundry-casting-line-2';
+ material.onBeforeCompile=shader=>{
+  stagePaint(shader);
+  shader.vertexShader='attribute float kilnHeat;\nvarying float vHeat;\n'+shader.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\n vHeat=kilnHeat;');
+  shader.fragmentShader='varying float vHeat;\n'+shader.fragmentShader.replace('#include <map_fragment>',`
+   vec3 plateGrain=texture2D(map,vMapUv).rgb;
+   float abrasion=smoothstep(.021,.127,plateGrain.g);
+   float bruise=smoothstep(.004,.053,plateGrain.r-plateGrain.b);
+   diffuseColor.rgb*=mix(vec3(.48,.57,.67),vec3(1.39,1.31,1.17),abrasion);
+   diffuseColor.rgb+=bruise*vec3(.057,.027,.011);`);
+  if(shader.uniforms.foundryStage){
+   d3GroundCast(shader,delve3D.groundUniforms);
+   shader.fragmentShader=shader.fragmentShader.replace('#include <tonemapping_fragment>',`
+    float fire=vHeat*(.76+.23*abrasion);
+    gl_FragColor.rgb*=.72*bgCastColor(bgShade,bgSun);
+    gl_FragColor.rgb+=vec3(.76,.108+.28*fire,.014+fire*.036)*fire;
+    #include <tonemapping_fragment>`);
+  }
+ };
+ const model=new THREE.Mesh(g,material);
+ model.name='The Magma Heart casting line';model.receiveShadow=true;
+ return model;
+}
+function d3FoundryRun(d,active,stage,w,h){
+ const visible=active&&stage===3&&Math.abs(game.camX)<w*.5+185&&game.camY>-h*.5+164&&game.camY<h*.5+585;
+ if(visible&&!d.foundryLine){
+  d.foundryLine=d3CastingLine(d.groundUniforms.groveLeaf.value);
+  d.scene.add(d.foundryLine);
+ }
+ if(d.foundryLine)d.foundryLine.visible=visible;
+}
+
 function d3WorldDressing(d,k,stage,w,h,understory=false,cryptCover=false,foundryCover=false,riftCover=false){
  d3RiftCourt(d,k===3&&riftCover,stage);
+ d3FoundryRun(d,k===1&&foundryCover,stage,w,h);
  const approach=understory&&k===0&&stage===1&&Math.abs(game.camX)<w*.5+151&&game.camY>-h*.5-185&&game.camY<h*.5+338;
  if(approach&&!d.grovePath){d.grovePath=d3GroveApproach(d.groundUniforms.groveStone.value);d.scene.add(d.grovePath);}
  if(d.grovePath)d.grovePath.visible=approach;
