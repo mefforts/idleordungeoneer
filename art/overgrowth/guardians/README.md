@@ -38,3 +38,24 @@ following against a copy of the earlier gallery.
 ```sh
 blender -b /tmp/original-guardians.blend --python-exit-code 1 -P art/overgrowth/guardians/heartwood.py -- /tmp/heartwood.blend
 ```
+
+## The Spring Watch
+
+The first guardian bears a fresh seed inside a green husk. The wet eyes,
+carved visor and small sprout fans use the same geometry on the boss and
+on its smaller elite echo. The larger wood surfaces still have two levels
+of detail. Keep the antler tips clear of the eyes at the overhead camera.
+
+After the native export above, update the Root Sentinel on its own with
+the following commands. The default packer invocation still edits only
+the Elder. When both sculptures have changed, run both packing commands
+on the same export before running the tests.
+
+```sh
+python art/overgrowth/guardians/pack_heartwood.py /tmp/guardians.glb root_sentinel
+node tests/heartwood.cjs
+```
+
+`spring_watch.py` records the one-time carving of the Sentinel using the
+gallery immediately after the Elder pass. As with `heartwood.py`, pass
+a separate output filename after the Blender argument separator.

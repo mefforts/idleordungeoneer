@@ -1,0 +1,49 @@
+name: Spring Watch native master verification
+on:
+  push:
+    branches: [studio-grove-spring-watch-authoring]
+    paths: ['.github/workflows/spring-watch-check.yml']
+permissions:
+  contents: write
+jobs:
+  master:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    env:
+      BASE: 5fa579a0ffa76bf60cc9184c9125197f9ba71bc6
+      REVIEWED_TREE: 6813c20617de13fe14af6367a3803338462ab0d7
+      MASTER: art/overgrowth/native/Overgrowth-Guardians.blend
+      DELTA: art/overgrowth/review-watch/sprout
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 2
+      - name: Restore the checked Blender master
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD^)" = "$BASE"
+          test "$(git hash-object "$MASTER")" = "$(git rev-parse "$BASE:$MASTER")"
+          echo "0eca87530f0d06c9ab60d44f0a95b3260100f6e816cc17bc4bb73ad3dad99772  $MASTER" | sha256sum -c -
+          cat "$DELTA.0" >"$RUNNER_TEMP/sprout.zst"
+          echo "f181e2615e306a46dd6945f8d47e4f2c6a8397306dd5e5609de63c5ae258fd5d  $RUNNER_TEMP/sprout.zst" | sha256sum -c -
+          zstd -d --long=26 --patch-from="$MASTER" -c "$RUNNER_TEMP/sprout.zst" >"$RUNNER_TEMP/checked.blend"
+          echo "5226d232730615204160d718699fbebad2557247f07e476c866cb4949b1b3188  $RUNNER_TEMP/checked.blend" | sha256sum -c -
+          mv "$RUNNER_TEMP/checked.blend" "$MASTER"
+      - name: Check both foliage tiers, eye sightlines, skin weights and actions
+        run: node tests/heartwood.cjs
+      - name: Publish only the eight reviewed paths to the isolated art branch
+        shell: bash
+        run: |
+          set -euo pipefail
+          git rm -- "$DELTA.0" .github/workflows/spring-watch-check.yml
+          git add -- "$MASTER"
+          git diff --cached --check "$BASE"
+          git diff --cached --stat "$BASE"
+          test "$(git diff --cached --name-only "$BASE" | wc -l)" -eq 8
+          test "$(git write-tree)" = "$REVIEWED_TREE"
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          commit=$(git commit-tree "$REVIEWED_TREE" -p "$BASE" -m 'Spring Watch | Give the Root Sentinel a carved visor, spring leaves and a guarded seed')
+          git push origin "$commit:refs/heads/studio-grove-spring-watch"
+          echo "Art commit $commit" >> "$GITHUB_STEP_SUMMARY"

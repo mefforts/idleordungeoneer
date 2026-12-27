@@ -1,8 +1,8 @@
-"""Update only the five Elder mesh bindings in the existing guardian catalog.
+"""Update one chosen guardian in the existing gallery.
 
 Blender may reorder normals on unedited neighboring sculptures. Retain their
 original binary views, skins, animations and all shared texture spans. This
-packer is deliberately restricted to edits on the existing Elder skeleton
+packer is deliberately restricted to edits on the existing skeleton
 that preserve its material batches and attribute semantics.
 """
 from pathlib import Path
@@ -51,8 +51,8 @@ def encode(doc,views):
             + info + struct.pack('<II',len(data),0x004e4942) + data)
 
 
-def bindings(doc):
-    return {o['name']:o for o in doc['nodes'] if 'mesh' in o and o['name'].startswith('elder_grove ')}
+def bindings(doc,species):
+    return {o['name']:o for o in doc['nodes'] if 'mesh' in o and o['name'].startswith(species+' ')}
 
 
 def primitives(doc,node):
@@ -66,13 +66,13 @@ def attributes(primitive):
     return dict(primitive['attributes'],INDICES=primitive['indices'])
 
 
-def replace(old,new):
+def replace(old,new,species):
     doc,views=decode(old)
     source,src_views=decode(new)
-    original,edited=bindings(doc),bindings(source)
-    assert original.keys()==edited.keys() and len(original)==5
+    original,edited=bindings(doc,species),bindings(source,species)
+    assert original.keys()==edited.keys() and len(original)=={'elder_grove':5,'root_sentinel':3}[species]
     # The original eyes share identical index streams across species. Give
-    # the Elder its own stream instead of altering another creature's eyes.
+    # the edited creature its own stream instead of altering another creature's eyes.
     uses=Counter(i for m in doc['meshes'] for p in m['primitives'] for i in attributes(p).values())
     visited=set()
     for key,a in original.items():
@@ -112,7 +112,7 @@ def replace(old,new):
     return encode(doc,views)
 
 
-def pack(path):
+def pack(path,species='elder_grove'):
     folder=ROOT/'assets/sculpture'
     manifest=folder/'manifest.json'
     catalog=folder/'guardians.glb.gz'
@@ -125,7 +125,7 @@ def pack(path):
     assert digest(old)==entry['restoredSha256']
     source=path.read_bytes()
     compact,precision=COMPACT(source)
-    raw=replace(old,compact)
+    raw=replace(old,compact,species)
     inner=SHARED['STREAMS']['pack'](raw)
     check,spans=SHARED['image_spans'](inner)
     assert check==raw and len(spans)==entry['sharedImageCount']
@@ -147,4 +147,4 @@ def pack(path):
 
 
 if __name__=='__main__':
-    pack(Path(sys.argv[1]))
+    pack(Path(sys.argv[1]),*sys.argv[2:])
