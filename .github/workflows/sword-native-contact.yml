@@ -1,0 +1,37 @@
+name: Native sword contact review
+on:
+  push:
+    branches: [studio-thrall-sword-contact]
+    paths: ['.github/workflows/sword-native-contact.yml']
+permissions:
+  contents: read
+jobs:
+  contact:
+    runs-on: ubuntu-latest
+    timeout-minutes: 18
+    steps:
+      - uses: actions/checkout@v4
+      - name: Check only the independent runtime and review files
+        run: |
+          git fetch --depth=1 --no-tags origin 88ddb8d30852eedfcb008d369c4b4f24e32b0030
+          git diff --check 88ddb8d30852eedfcb008d369c4b4f24e32b0030 "$GITHUB_SHA" -- src/sword-contact.js tests/sword-native-contact.cjs art/armory/cut/contact.md
+          node --check src/sword-contact.js
+          test "$(wc -c <src/sword-contact.js)" -lt 14000
+      - uses: actions/setup-node@v4
+        with: {node-version: '22'}
+      - run: npm ci
+      - run: npx playwright install --with-deps chromium
+      - name: Run both the unmodified timing and the adaptive pose on the approved equipped hero
+        run: |
+          git fetch --depth=1 --no-tags origin 108877124d050958d1273cb96f488b060ee48ed1
+          git checkout 108877124d050958d1273cb96f488b060ee48ed1 -- assets/sculpture index.html online.html
+          export CHROMIUM_PATH="$(node -p "require('playwright').chromium.executablePath()")"
+          export NODE_OPTIONS=--max-old-space-size=4096
+          node tests/sword-cut.cjs
+          node tests/sword-native-contact.cjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: native-sword-contact
+          path: test-results/*.json
+          if-no-files-found: ignore
