@@ -1,0 +1,62 @@
+name: Blackglass clear short portrait displays
+on:
+  push:
+    branches: [review-summit]
+    paths: ['.github/workflows/summit.yml']
+permissions:
+  contents: write
+jobs:
+  compare:
+    strategy:
+      fail-fast: false
+      matrix:
+        view: [layout,forge,grove]
+    runs-on: ubuntu-latest
+    timeout-minutes: 26
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: {node-version: '22'}
+      - run: npm ci
+      - run: npx playwright install --with-deps chromium
+      - name: Render controlled gameplay on localhost
+        run: |
+          export CHROMIUM_PATH="$(node -p "require('playwright').chromium.executablePath()")"
+          view="${{ matrix.view }}"
+          mkdir -p test-results
+          npm run build
+          case "$view" in
+            layout) node tests/field-aperture.cjs && node tests/field-hud.cjs && node tests/cast-plates.cjs ;;
+            forge) node tests/casting-line.cjs --all ;;
+            grove) SCENE_FAST=1 SCENE_QUALITY=2 SCENE_MOVEMENT=1 SCENE_FRAMES=4 SCENE_STEPS=12 node tests/scene-direction.cjs ;;
+          esac
+      - name: Keep only the expected JPEGs from the synthetic scenes
+        if: always()
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          python - <<'PY'
+          import subprocess,pathlib,shutil
+          view="${{ matrix.view }}"
+          allowed={"layout":["field-aperture-390-844-0-0-left-entry.jpg","field-aperture-390-844-0-0-left-cast.jpg","field-aperture-390-844-0-0-right-entry.jpg","field-aperture-390-844-0-0-right-cast.jpg","field-aperture-320-640-0-0-left-entry.jpg","field-aperture-320-640-0-0-left-cast.jpg","field-aperture-320-640-0-0-right-entry.jpg","field-aperture-320-640-0-0-right-cast.jpg"],"forge":["casting-line/390-walk-47-after.jpg","casting-line/390-crowd-after.jpg","casting-line/390-beam-after.jpg","casting-line/390-coolingIslands-after.jpg","casting-line/390-furnaceVents-after.jpg","casting-line/320-crowd-after.jpg","casting-line/320-beam-after.jpg","casting-line/320-coolingIslands-after.jpg","casting-line/320-furnaceVents-after.jpg","casting-line/430-crowd-after.jpg","casting-line/430-beam-after.jpg","casting-line/430-coolingIslands-after.jpg","casting-line/430-furnaceVents-after.jpg"],"grove":["stage/scene-0.jpg","stage/starter-2.jpg","stage/scene-2.jpg","stage/scene-3.jpg","stage/motion-003.jpg"]}
+          dest=pathlib.Path("art/review-mobile/summit")/view
+          dest.mkdir(parents=True,exist_ok=True)
+          found=[]
+          for name in allowed[view]:
+              path=pathlib.Path("test-results")/name
+              if not path.is_file():continue
+              assert not path.is_symlink() and path.suffix==".jpg"
+              raw=path.read_bytes()
+              assert raw.startswith(bytes.fromhex("ffd8ff")) and raw.endswith(bytes.fromhex("ffd9")) and 5000<len(raw)<1400000
+              shot=dest/path.name
+              assert not shot.exists()
+              shot.write_bytes(raw)
+              found.append(str(shot))
+          assert found
+          subprocess.run(["git","add","--",*found],check=True)
+          names=subprocess.check_output(["git","diff","--cached","--name-only"]).decode().splitlines()
+          assert sorted(found)==sorted(names)
+          PY
+          git diff --cached --stat
+          git commit -m "Review summit ${{ matrix.view }} at phone scale"
+          git push origin "HEAD:refs/heads/summit-views-${{ github.run_number }}-${{ matrix.view }}"

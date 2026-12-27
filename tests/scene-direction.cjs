@@ -80,7 +80,7 @@ try{
  const p=await rt.browser.newPage({viewport:{width:+process.env.SCENE_WIDTH||390,height:+process.env.SCENE_HEIGHT||844},deviceScaleFactor:+process.env.SCENE_DPR||2,isMobile:true,hasTouch:true});
  p.on('pageerror',e=>{errors.push(e.message);console.error(e.message.slice(0,300));});p.on('console',m=>{if(m.type()==='error'&&/THREE|GL_INVALID|Shader Error|WebGLProgram/i.test(m.text())){errors.push(m.text());console.error(m.text().slice(0,1400));}});
  await p.goto(rt.baseURL,{timeout:120000});await p.waitForSelector('#introDelve');await p.waitForFunction(()=>!document.documentElement.classList.contains('game-loading'));await p.waitForTimeout(350);
- const shot=name=>p.screenshot({path:path.join(out,name+'.png'),animations:'disabled',timeout:30000});
+ const shot=name=>p.screenshot({path:path.join(out,name+'.jpg'),type:'jpeg',quality:94,animations:'disabled',timeout:30000});
  const call=(name,...args)=>p.evaluate(({name,args})=>__stageReview[name](...args),{name,args});
  await shot('intro');await p.click('#introDelve');const results=[];
  for(const kind of (process.env.SCENE_ZONES||'0,1,2,3').split(',').map(Number)){
@@ -89,6 +89,11 @@ try{
   const row=await call('stats',process.env.SCENE_QUALITY===undefined?null:+process.env.SCENE_QUALITY);assert.equal(row.kind,kind);assert.equal(row.mode,'combat');assert.equal(row.actors.length,5);results.push(row);await shot('scene-'+kind);
   console.log(kind,row.backing,row.calls,row.triangles,row.actors);fs.writeFileSync(path.join(out,'stats.json'),JSON.stringify(results,null,2));
   if(kind===0){
+   await call('stats',1);await shot('melee-1');
+   await call('set',0,'','sword',1);
+   await p.waitForFunction(()=>!!__stageReview.ready(),null,{timeout:90000});
+   await call('stats',1);await shot('starter-1');
+   await call('stats',2);await shot('starter-2');
    const {base,high,again,medium,reused,eligible}=await call('verifyInk');
    assert.equal(base.ink,false);assert.equal(high.ink,eligible);
    assert.equal(high.calls-base.calls,Number(eligible));assert.equal(high.triangles-base.triangles,Number(eligible));
