@@ -1,0 +1,14 @@
+{
+  "originalMeshes": 4463,
+  "untouchedMeshes": 4439,
+  "paintedMasonryVertices": 52672,
+  "closedFittings": 25,
+  "triangles": 4076,
+  "originalLeaves": {
+    "ancient_oak": 3390,
+    "twisted_oak": 2825
+  },
+  "maxBoundsDrift": 0.0,
+  "originalGeometryUVExact": true,
+  "otherLandmarksExact": 9
+}

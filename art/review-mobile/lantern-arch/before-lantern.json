@@ -1,0 +1,126 @@
+{
+  "meshes": [
+    {
+      "name": "weathered_shrine",
+      "near": {
+        "tris": 10946,
+        "metal": 0,
+        "amber": 0
+      },
+      "far": {
+        "tris": 3862,
+        "metal": 0,
+        "amber": 0
+      },
+      "emitter": null,
+      "contact": true,
+      "size": [
+        155.0445740633154,
+        194.31727510431412,
+        89.43075169695541
+      ]
+    },
+    {
+      "name": "ancient_oak",
+      "near": {
+        "tris": 31484,
+        "metal": 0,
+        "amber": 0
+      },
+      "far": {
+        "tris": 14289,
+        "metal": 0,
+        "amber": 0
+      },
+      "emitter": null,
+      "contact": true,
+      "size": [
+        324.8249714099058,
+        305.85405816909076,
+        266.8391910929213
+      ]
+    },
+    {
+      "name": "twisted_oak",
+      "near": {
+        "tris": 26081,
+        "metal": 0,
+        "amber": 0
+      },
+      "far": {
+        "tris": 11831,
+        "metal": 0,
+        "amber": 0
+      },
+      "emitter": null,
+      "contact": true,
+      "size": [
+        294.9781334633521,
+        288.0873466024545,
+        209.1274651685962
+      ]
+    }
+  ],
+  "views": [
+    {
+      "view": "gate",
+      "index": 1,
+      "site": [
+        124,
+        -207,
+        0.94
+      ],
+      "landmark": "weathered_shrine",
+      "beasts": 0,
+      "visible": true,
+      "webgl": true,
+      "calls": 121,
+      "triangles": 213053
+    },
+    {
+      "view": "jade",
+      "index": 0,
+      "site": [
+        120,
+        141,
+        1.04
+      ],
+      "landmark": "ancient_oak",
+      "beasts": 0,
+      "visible": true,
+      "webgl": true,
+      "calls": 121,
+      "triangles": 178365
+    },
+    {
+      "view": "ember",
+      "index": 4,
+      "site": [
+        670.0778787577874,
+        -117.36182272739825,
+        0.7238114020085413
+      ],
+      "landmark": "twisted_oak",
+      "beasts": 0,
+      "visible": true,
+      "webgl": true,
+      "calls": 119,
+      "triangles": 174749
+    },
+    {
+      "view": "encounter",
+      "index": 1,
+      "site": [
+        124,
+        -207,
+        0.94
+      ],
+      "landmark": "weathered_shrine",
+      "beasts": 3,
+      "visible": true,
+      "webgl": true,
+      "calls": 145,
+      "triangles": 242326
+    }
+  ]
+}
