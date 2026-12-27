@@ -1,0 +1,178 @@
+{
+  "clips": 21,
+  "frames": 694,
+  "samples": 123532,
+  "deep": 0,
+  "minDepth": 0,
+  "worstDistance": 0.02783702313899994,
+  "rows": [
+    {
+      "name": "Armory \u2022 bow advance",
+      "frames": 25,
+      "samples": 4450,
+      "deep": 0,
+      "minDepth": 0,
+      "worstDistance": 0.027254149317741394
+    },
+    {
+      "name": "Armory \u2022 bow draw",
+      "frames": 27,
+      "samples": 4806,
+      "deep": 0,
+      "minDepth": 0,
+      "worstDistance": 0.02783702313899994
+    },
+    {
+      "name": "Armory \u2022 bow stance",
+      "frames": 49,
+      "samples": 8722,
+      "deep": 0,
+      "minDepth": 0,
+      "worstDistance": 0.027254123240709305
+    },
+    {
+      "name": "Armory \u2022 glaive advance",
+      "frames": 25,
+      "samples": 4450,
+      "deep": 0,
+      "minDepth": 0,
+      "worstDistance": 0.027254149317741394
+    },
+    {
+      "name": "Armory \u2022 glaive stance",
+      "frames": 49,
+      "samples": 8722,
+      "deep": 0,
+      "minDepth": 0,
+      "worstDistance": 0.027254123240709305
+    },
+    {
+      "name": "Armory \u2022 glaive thrust",
+      "frames": 27,
+      "samples": 4806,
+      "deep": 0,
+      "minDepth": 0,
+      "worstDistance": 0.02783702313899994
+    },
+    {
+      "name": "Armory \u2022 greatsword advance",
+      "frames": 25,
+      "samples": 4450,
+      "deep": 0,
+      "minDepth": 0,
+      "worstDistance": 0.027254149317741394
+    },
+    {
+      "name": "Armory \u2022 greatsword cleave",
+      "frames": 27,
+      "samples": 4806,
+      "deep": 0,
+      "minDepth": 0,
+      "worstDistance": 0.02783702313899994
+    },
+    {
+      "name": "Armory \u2022 greatsword stance",
+      "frames": 49,
+      "samples": 8722,
+      "deep": 0,
+      "minDepth": 0,
+      "worstDistance": 0.027254123240709305
+    },
+    {
+      "name": "Armory \u2022 shield advance",
+      "frames": 25,
+      "samples": 4450,
+      "deep": 0,
+      "minDepth": 0,
+      "worstDistance": 0.027254149317741394
+    },
+    {
+      "name": "Armory \u2022 shield riposte",
+      "frames": 27,
+      "samples": 4806,
+      "deep": 0,
+      "minDepth": 0,
+      "worstDistance": 0.02783702313899994
+    },
+    {
+      "name": "Armory \u2022 shield stance",
+      "frames": 49,
+      "samples": 8722,
+      "deep": 0,
+      "minDepth": 0,
+      "worstDistance": 0.027254123240709305
+    },
+    {
+      "name": "Armory \u2022 staff advance",
+      "frames": 25,
+      "samples": 4450,
+      "deep": 0,
+      "minDepth": 0,
+      "worstDistance": 0.027254149317741394
+    },
+    {
+      "name": "Armory \u2022 staff cast",
+      "frames": 27,
+      "samples": 4806,
+      "deep": 0,
+      "minDepth": 0,
+      "worstDistance": 0.02783702313899994
+    },
+    {
+      "name": "Armory \u2022 staff stance",
+      "frames": 49,
+      "samples": 8722,
+      "deep": 0,
+      "minDepth": 0,
+      "worstDistance": 0.027254123240709305
+    },
+    {
+      "name": "Attack \u2022 crescent slash",
+      "frames": 26,
+      "samples": 4628,
+      "deep": 0,
+      "minDepth": 0,
+      "worstDistance": 0.02783702313899994
+    },
+    {
+      "name": "Defeat \u2022 collapse",
+      "frames": 30,
+      "samples": 5340,
+      "deep": 0,
+      "minDepth": 0,
+      "worstDistance": 0.027254154905676842
+    },
+    {
+      "name": "Evade \u2022 sidestep",
+      "frames": 23,
+      "samples": 4094,
+      "deep": 0,
+      "minDepth": 0,
+      "worstDistance": 0.02725415863096714
+    },
+    {
+      "name": "Guard \u2022 brace",
+      "frames": 37,
+      "samples": 6586,
+      "deep": 0,
+      "minDepth": 0,
+      "worstDistance": 0.02725416049361229
+    },
+    {
+      "name": "Idle \u2022 drawn weapon",
+      "frames": 48,
+      "samples": 8544,
+      "deep": 0,
+      "minDepth": 0,
+      "worstDistance": 0.027254123240709305
+    },
+    {
+      "name": "Run \u2022 forward",
+      "frames": 25,
+      "samples": 4450,
+      "deep": 0,
+      "minDepth": 0,
+      "worstDistance": 0.027254151180386543
+    }
+  ]
+}

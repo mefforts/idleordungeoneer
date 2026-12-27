@@ -1,0 +1,178 @@
+{
+  "clips": 21,
+  "frames": 694,
+  "samples": 123532,
+  "deep": 28980,
+  "minDepth": -0.055372889852151275,
+  "worstDistance": 0.10029400885105133,
+  "rows": [
+    {
+      "name": "Armory \u2022 bow advance",
+      "frames": 25,
+      "samples": 4450,
+      "deep": 917,
+      "minDepth": -0.03798395665944554,
+      "worstDistance": 0.07116750627756119
+    },
+    {
+      "name": "Armory \u2022 bow draw",
+      "frames": 27,
+      "samples": 4806,
+      "deep": 1261,
+      "minDepth": -0.055372889852151275,
+      "worstDistance": 0.06953243166208267
+    },
+    {
+      "name": "Armory \u2022 bow stance",
+      "frames": 49,
+      "samples": 8722,
+      "deep": 2142,
+      "minDepth": -0.03798497127718292,
+      "worstDistance": 0.05914171785116196
+    },
+    {
+      "name": "Armory \u2022 glaive advance",
+      "frames": 25,
+      "samples": 4450,
+      "deep": 919,
+      "minDepth": -0.03798485777224414,
+      "worstDistance": 0.07015174627304077
+    },
+    {
+      "name": "Armory \u2022 glaive stance",
+      "frames": 49,
+      "samples": 8722,
+      "deep": 2108,
+      "minDepth": -0.037985114264301956,
+      "worstDistance": 0.05666869878768921
+    },
+    {
+      "name": "Armory \u2022 glaive thrust",
+      "frames": 27,
+      "samples": 4806,
+      "deep": 1220,
+      "minDepth": -0.03953888383693993,
+      "worstDistance": 0.07988135516643524
+    },
+    {
+      "name": "Armory \u2022 greatsword advance",
+      "frames": 25,
+      "samples": 4450,
+      "deep": 919,
+      "minDepth": -0.03798485777224414,
+      "worstDistance": 0.07015174627304077
+    },
+    {
+      "name": "Armory \u2022 greatsword cleave",
+      "frames": 27,
+      "samples": 4806,
+      "deep": 1271,
+      "minDepth": -0.04022786230780184,
+      "worstDistance": 0.0798993781208992
+    },
+    {
+      "name": "Armory \u2022 greatsword stance",
+      "frames": 49,
+      "samples": 8722,
+      "deep": 2108,
+      "minDepth": -0.037985114264301956,
+      "worstDistance": 0.05666869878768921
+    },
+    {
+      "name": "Armory \u2022 shield advance",
+      "frames": 25,
+      "samples": 4450,
+      "deep": 919,
+      "minDepth": -0.03798485777224414,
+      "worstDistance": 0.07015174627304077
+    },
+    {
+      "name": "Armory \u2022 shield riposte",
+      "frames": 27,
+      "samples": 4806,
+      "deep": 1196,
+      "minDepth": -0.0392854786477983,
+      "worstDistance": 0.08005023747682571
+    },
+    {
+      "name": "Armory \u2022 shield stance",
+      "frames": 49,
+      "samples": 8722,
+      "deep": 2108,
+      "minDepth": -0.037985114264301956,
+      "worstDistance": 0.05666869878768921
+    },
+    {
+      "name": "Armory \u2022 staff advance",
+      "frames": 25,
+      "samples": 4450,
+      "deep": 919,
+      "minDepth": -0.03798485777224414,
+      "worstDistance": 0.07015174627304077
+    },
+    {
+      "name": "Armory \u2022 staff cast",
+      "frames": 27,
+      "samples": 4806,
+      "deep": 1199,
+      "minDepth": -0.03950700652785599,
+      "worstDistance": 0.07989480346441269
+    },
+    {
+      "name": "Armory \u2022 staff stance",
+      "frames": 49,
+      "samples": 8722,
+      "deep": 2108,
+      "minDepth": -0.037985114264301956,
+      "worstDistance": 0.05666869878768921
+    },
+    {
+      "name": "Attack \u2022 crescent slash",
+      "frames": 26,
+      "samples": 4628,
+      "deep": 1132,
+      "minDepth": -0.03821039031026885,
+      "worstDistance": 0.07968571782112122
+    },
+    {
+      "name": "Defeat \u2022 collapse",
+      "frames": 30,
+      "samples": 5340,
+      "deep": 1195,
+      "minDepth": -0.03961551235988736,
+      "worstDistance": 0.10029400885105133
+    },
+    {
+      "name": "Evade \u2022 sidestep",
+      "frames": 23,
+      "samples": 4094,
+      "deep": 922,
+      "minDepth": -0.03798513219226152,
+      "worstDistance": 0.07346546649932861
+    },
+    {
+      "name": "Guard \u2022 brace",
+      "frames": 37,
+      "samples": 6586,
+      "deep": 1434,
+      "minDepth": -0.03798509232001379,
+      "worstDistance": 0.06673448532819748
+    },
+    {
+      "name": "Idle \u2022 drawn weapon",
+      "frames": 48,
+      "samples": 8544,
+      "deep": 2064,
+      "minDepth": -0.037985135219059885,
+      "worstDistance": 0.05666869506239891
+    },
+    {
+      "name": "Run \u2022 forward",
+      "frames": 25,
+      "samples": 4450,
+      "deep": 919,
+      "minDepth": -0.03798396690399386,
+      "worstDistance": 0.07015180587768555
+    }
+  ]
+}
