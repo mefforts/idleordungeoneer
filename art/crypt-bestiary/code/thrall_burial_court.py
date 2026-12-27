@@ -332,7 +332,7 @@ for o in panels:
                 + 0.90 * g(u, 0.70 - 0.10 * t, 0.066)
                 - 0.53 * g(u, 0.78 - 0.08 * t, 0.038)
             )
-            sweep = 0.039 * smooth((t - 0.20) / 0.78)
+            skirt_sweep = 0.039 * smooth((t - 0.20) / 0.78)
             d = Vector(
                 (
                     0.006 * sin(t * 5.6) * v,
@@ -340,7 +340,7 @@ for o in panels:
                     0.009 * g(u, 0.08, 0.26) * smooth((t - 0.46) / 0.47) - 0.004 * g(u, 0.50, 0.17) * t,
                 )
             )
-            d.x += sweep * (0.15 + 0.38 * t)
+            d.x += skirt_sweep * (0.15 + 0.38 * t)
             # The leading selvage gathers inward between the knees as it falls.
             # This leaves the garment free of the knee swept volume on a long step.
             d.x -= 0.049 * g(u, 0, 0.272) * g(t, 0.461, 0.34) - 0.017 * g(u, 1, 0.23) * g(
