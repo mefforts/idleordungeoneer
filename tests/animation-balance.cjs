@@ -54,10 +54,12 @@ function animationBalanceFixture(){
   inputPose(){const f=workshopAnimation(game.scene,!!game.holdSkill,!!game.holdSkill);return {hold:game.holdSkill,phase:f.workPhase,rig:DeepwellAvatar.poseRig(f)};},
   empty(weapon){
    freshCombat(weapon);data.arrows=data.runes=0;data.ammoCharges={arrows:0,runes:0};mob(100,0);game.player.attackPose=0;game.attackTimer=0;
-   for(let i=0;i<30;i++)tickCombat(.02);
-   const empty={pose:game.player.attackPose,shots:game.shots.length,arrows:data.arrows,runes:data.runes};
-   data[ammunitionResource()]=1;tickCombat(.02);
-   return {empty,resupplied:{pose:game.player.attackPose,shots:game.shots.length,charge:ammunitionCharge(ammunitionResource())}};
+   const shot=()=>({pose:game.player.attackPose,shots:game.shots.length,damage:game.shots.at(-1)?.damage,
+    arrows:data.arrows,runes:data.runes,charge:ammunitionCharge()});
+   tickCombat(.02);const empty=shot();
+   data[ammunitionResource()]=1;tickCombat(.02);const waiting=shot();
+   for(let i=0;i<100&&!ammunitionCharge();i++)tickCombat(.02);
+   return {empty,waiting,resupplied:shot()};
   },
   enchant(weapon,sourceRank,switchedRank,roll=.1){
    freshCombat(weapon);const sourceStyle=combatStyle();
@@ -109,8 +111,8 @@ function animationBalanceFixture(){
   const original=fs.readFileSync('index.html','utf8'),seam='resize();resetRun();refreshUI();intro();requestAnimationFrame(frame);';
   const html=original.replace(seam,[workshopFixture,animationBalanceFixture].map(f=>'('+f.toString()+')();').join('')+seam);
   const p=await runtime.browser.newPage({viewport:{width:390,height:844},isMobile:true,hasTouch:true});
-  p.on('pageerror',e=>errors.push(e.message));await p.route(runtime.baseURL+'/**',r=>r.fulfill({contentType:'text/html',body:html}));
-  await p.goto(runtime.baseURL);await p.waitForFunction(()=>window.__animationBalanceTest&&!document.documentElement.classList.contains('game-loading'));
+  p.on('pageerror',e=>errors.push(e.message));runtime.serveHTML(html);
+  await p.goto(runtime.baseURL,{timeout:120000});await p.waitForFunction(()=>window.__animationBalanceTest&&!document.documentElement.classList.contains('game-loading'));
   const call=(name,...args)=>p.evaluate(({name,args})=>__animationBalanceTest[name](...args),{name,args});
   const transitions=await call('transitions');
   assert.equal(transitions.activities,31);assert.equal(transitions.samples,1488);assert.deepEqual(transitions.failures,[]);
@@ -130,15 +132,17 @@ function animationBalanceFixture(){
   passed.push('Real Space release and mobile touch cancellation stop work without a pose reset; reduced-motion work remains stable');
 
   for(const weapon of ['bow','staff']){
-   const row=await call('empty',weapon);assert.deepEqual(row.empty,{pose:0,shots:0,arrows:0,runes:0});
-   assert.ok(row.resupplied.pose>0&&row.resupplied.shots===1&&row.resupplied.charge===10,JSON.stringify(row));
+   const row=await call('empty',weapon),{empty,waiting,resupplied}=row;
+   assert.ok(empty.pose>0&&empty.shots===1&&empty.damage>0&&!empty.arrows&&!empty.runes&&!empty.charge,JSON.stringify(row));
+   assert.ok(!waiting.charge&&waiting.arrows+waiting.runes===1,JSON.stringify(row));
+   assert.ok(resupplied.pose>0&&resupplied.shots===1&&resupplied.charge===10&&resupplied.damage===2*empty.damage,JSON.stringify(row));
    for(const sourceRank of [0,2])for(const switchedRank of [0,2]){
     const hit=await call('enchant',weapon,sourceRank,switchedRank);assert.ok(hit.fired&&hit.primary>0,JSON.stringify(hit));
     assert.equal(hit.source,weapon==='bow'?'ranged':'magic');
     assert.ok(sourceRank?Math.abs(hit.secondary-hit.primary*.5)<1e-6:hit.secondary===0,JSON.stringify({weapon,sourceRank,switchedRank,...hit}));
    }
   }
-  passed.push('Empty ranged weapons do not animate a failed attack; resupply resumes real firing, and airborne arrows/spells retain their source style enchantment');
+  passed.push('Basic shots animate, resupply restores full power at the next attack, and airborne arrows/spells retain their source style enchantment');
 
   const chances=[0,.14,.28,.42,.56,.58,.60];
   for(let rank=1;rank<chances.length;rank++)for(const delta of [-.001,.001]){

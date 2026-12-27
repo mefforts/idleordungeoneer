@@ -73,7 +73,6 @@ function autoBattleManualInput(){
 function autoBattleEngaged(){
  return !activeDelveVow()&&data.autoBattle===true&&game.scene==='combat'&&game.status==='running'&&!game.manualPaused&&!game.menuPaused&&!game.customizing&&!drawerKind&&!document.hidden&&$('overlay').classList.contains('hidden')&&tourIndex<0&&!autoBattleManualInput();
 }
-function autoBattleOutOfAmmo(){const key=ammunitionResource();return !!key&&ammunitionCharge(key)<=0&&(data[key]||0)<1;}
 function autoBattleClock(){return autoBattleEngaged()?autoBattleRate():1;}
 function autoBattleInput(){game.autoManualUntil=performance.now()+450;game.autoDecision=null;game.autoDamageTrace=null;}
 /* Auto checkpoints describe one reached wave. Inventory, ground loot, boons,
@@ -205,7 +204,7 @@ function offerAutoDefeatRetry(){
 }
 function showAutoDefeatTime(a){
  const label=$('autoDefeatStatus');if(!label)return;
- const text=autoBattleOutOfAmmo()?'Auto waits for ammo':'Auto · wave '+(a.phase+1)+' in '+Math.ceil(a.left)+'s';
+ const text='Auto · wave '+(a.phase+1)+' in '+Math.ceil(a.left)+'s';
  if(label.textContent!==text)label.textContent=text;
 }
 // showOverlay clears the movement model. Keep physical presses until release,
@@ -228,7 +227,7 @@ function updateAutoDefeatRetry(a,dt){
  if(game.status!=='dead'||game.delveVow||game.restoringSave||a.floor!==data.floor||game.scene!=='combat'){
   game.autoInterlude=null;return;
  }
- if(drawerKind||game.customizing||tourIndex>=0||game.manualPaused||game.menuPaused||document.hidden||!document.hasFocus()||autoRetryPresses.size||autoBattleOutOfAmmo()){
+ if(drawerKind||game.customizing||tourIndex>=0||game.manualPaused||game.menuPaused||document.hidden||!document.hasFocus()||autoRetryPresses.size){
   a.left=AUTO_BATTLE_RETRY;showAutoDefeatTime(a);return;
  }
  if($('overlay').classList.contains('hidden')||!$('autoDefeatStatus')){
@@ -245,7 +244,7 @@ function updateAutoBattleInterlude(dt){
  if(game.scene!=='combat'||drawerKind||game.manualPaused||game.customizing||document.hidden||!$('overlay').classList.contains('hidden'))return;
  if(a.floor!==data.floor){game.autoInterlude=null;return;}
  a.left=Math.max(0,a.left-dt);
- if(a.left>0||autoBattleOutOfAmmo())return;
+ if(a.left>0)return;
  game.autoInterlude=null;
  if(a.kind==='advance'){clearAutoBattleLesson();startFloor();return;}
  // Bank earned items in their original floor cache; retain the rare quota.
@@ -501,7 +500,8 @@ function autoBattleTerrainRoute(start,goal,obstacles,previous=null){
  if(d<65||d<=goal.range+12)return null;
  const range=Math.max(0,goal.range-3),end={x:goal.x+dx/d*range,y:goal.y+dy/d*range};
  if(autoBattleRouteSegment(start,end,obstacles))return null;
- if(previous&&Math.hypot(previous.end.x-end.x,previous.end.y-end.y)<34&&Math.hypot(previous.point.x-start.x,previous.point.y-start.y)>14&&autoBattleRouteSegment(start,previous.point,obstacles))return previous;
+ const handoff=20,near=previous&&Math.hypot(previous.point.x-start.x,previous.point.y-start.y)<=handoff;
+ if(previous&&!near&&Math.hypot(previous.end.x-end.x,previous.end.y-end.y)<34&&autoBattleRouteSegment(start,previous.point,obstacles))return previous;
  // Limit the graph to six relevant ellipses, nearest to the direct segment
  // in physical world units. All collision ellipses still constrain edges.
  const around=obstacles.map((o,i)=>({o,i,dist:segmentDistance(o.x,o.y,start.x,start.y,end.x,end.y)-Math.max(o.rx,o.ry)}))
@@ -526,6 +526,19 @@ function autoBattleTerrainRoute(start,goal,obstacles,previous=null){
  if(prev[1]<0)return null;
  const path=[];for(let i=1;i>0;i=prev[i])path.unshift(nodes[i]);
  if(path.length<2||autoBattleRouteSegment(start,end,obstacles))return null;
+ // A near corner chosen again can keep the planner holding or circling
+ // inside one stride. Only then, look along the newly computed exit.
+ // Angle outward if necessary. Both legs must clear the same obstacles.
+ const [corner,next]=path;
+ if(near&&corner.x===previous.point.x&&corner.y===previous.point.y){
+  const exit=autoUnit(next.x-corner.x,next.y-corner.y),approach=autoUnit(corner.x-start.x,corner.y-start.y);
+  for(const bias of [0,.25,.5,1,2,3]){
+   const dir=autoUnit(exit.x+approach.x*bias,exit.y+approach.y*bias);
+   const lead={x:corner.x+dir.x*25,y:corner.y+dir.y*25};
+   if(Math.hypot(lead.x-start.x,lead.y-start.y)<=handoff||!autoBattleRouteSegment(start,lead,obstacles)||!autoBattleRouteSegment(lead,next,obstacles))continue;
+   path[0]=lead;break;
+  }
+ }
  return {point:path[0],end,path};
 }
 function autoBattleGoalError(q,goal){
@@ -667,10 +680,10 @@ function refreshAutoBattleUI(){
  const vow=activeDelveVow(),active=data.autoBattle===true,manual=active&&autoBattleManualInput(),engaged=autoBattleEngaged(),pending=game.autoInterlude,next=autoBattleNext(),lesson=pending?.lesson||autoBattleActiveLesson();
  $('autoBattleToggle').disabled=!!vow;$('autoBattleToggle').setAttribute('aria-pressed',String(active&&!vow));host.classList.toggle('auto-enabled',active);
  $('autoBattleModeLabel').textContent=vow?delveVowName(vow.mask):'Auto delve';$('autoBattleRate').textContent=vow?'Manual only':autoBattleRate()+'×';
- const status=game.manualPaused?'Paused':pending?(pending.kind==='retry'?'Retry wave '+(pending.phase+1):'Next floor')+' · '+Math.ceil(pending.left)+'s':engaged&&autoBattleOutOfAmmo()?'Waiting for ammo':engaged?(game.autoDecision?.label||'Auto battling'):manual?'Manual control':active?'Standby':'Manual combat';
+ const status=game.manualPaused?'Paused':pending?(pending.kind==='retry'?'Retry wave '+(pending.phase+1):'Next floor')+' · '+Math.ceil(pending.left)+'s':engaged?(game.autoDecision?.label||'Auto battling'):manual?'Manual control':active?'Standby':'Manual combat';
  $('autoBattleStatus').textContent=vow?(vow.mask&1?(vow.damageBroken?'Unbroken lost':'Unbroken intact'):(vow.dashBroken?'Measured lost':'Measured intact')):status;
  $('autoBattleNext').textContent=vow?(vow.mask&2?(vow.dashBroken?'Dash vow lost':'Dashes '+vow.dashes+'/'+DELVE_VOW_DASH_LIMIT):'Take no damage'):active&&lesson?'Retry '+lesson.count+' · '+lesson.label:next?'Next: '+Math.round((next.rate+delveVowBonus())*100)/100+'× after floor '+next.floor:'Max frontier speed'+(delveVowBonus()<.05?' · Oaths +'+Math.round(delveVowBonus()*100)+'%':'');
- if(visible&&!vow&&!pending&&!game.manualPaused&&!game.menuPaused&&!document.hidden&&!(engaged&&autoBattleOutOfAmmo())){
+ if(visible&&!vow&&!pending&&!game.manualPaused&&!game.menuPaused&&!document.hidden){
   const p=game.player,cue=!engaged&&autoBattleInterrupt({manual:true});
   if(cue){
    // Diagonal arrows are missing from some mobile system fonts.

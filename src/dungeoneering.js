@@ -317,7 +317,7 @@ function update(dt){
  game.frame+=game.status==='running'?0:dt;
  settleIdleTime(skillSpeed);
  updateAutoBattleInterlude(dt);
- if(!game.customizing&&!game.menuPaused&&!(data.autoBattle===true&&document.hidden)&&(!game.autoBattleDriving||!autoBattleOutOfAmmo())&&$('overlay').classList.contains('hidden')&&game.scene==='combat'&&game.status==='running'){
+ if(!game.customizing&&!game.menuPaused&&!(data.autoBattle===true&&document.hidden)&&$('overlay').classList.contains('hidden')&&game.scene==='combat'&&game.status==='running'){
   let left=simDt,steps=0;
   while(left>0&&steps<175&&game.status==='running'&&!game.menuPaused&&$('overlay').classList.contains('hidden')){
    const step=Math.min(.09,left);tickCombat(step);animateEffects(step);left-=step;steps++;

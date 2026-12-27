@@ -56,6 +56,29 @@ const output=vm.runInContext(`
   navPrev=decision.dir;walker=autoBattleMove(walker,decision.dir,175*.12,ellipseCollision).q;
  }
  check(Math.hypot(walker.x-destination.x,walker.y-destination.y)<=destination.range+10,'guided beam stuck '+JSON.stringify({walker,walkSteps}));
+ // A real two-enemy stall on Floor 3 wave 5, seed 42. The first
+ // tangent was 4.96 units away, within the planner's hold radius.
+ const cornerStart={x:-111.98,y:-6351.31},pursued={x:-448.88,y:-4061.63,range:68.88,label:'Engage'};
+ const rocks=[{x:-134.8667,y:-6348.4883,rx:22.6594,ry:15.627},{x:-166.2421,y:-6121.6927,rx:24.5309,ry:15.1352}];
+ const avoid=q=>{for(const o of rocks){const x=q.x-o.x,y=q.y-o.y,d=Math.hypot(x/o.rx,y/o.ry);if(d<1){q.x=o.x+x/d;q.y=o.y+y/d;}}};
+ for(const speed of [145,175,220])for(const ranged of [false,true]){
+  const goal=ranged?{...pursued,range:194,label:'Keep range'}:pursued;
+  let pos=cornerStart,prev=null,route=null;
+  for(let i=0;i<8;i++){
+   const target=i<3?goal:{...goal,x:-407.87,y:-3245.55};
+   route=autoBattleTerrainRoute(pos,target,rocks,route);
+   if(i===1)check(route&&Math.hypot(route.point.x-pos.x,route.point.y-pos.y)>14,'hold-sized corner');
+   if(route){
+    const path=[pos,...route.path];
+    for(let j=1;j<path.length;j++)check(autoBattleRouteSegment(path[j-1],path[j],rocks),'corner handoff cuts a collider');
+   }
+   const nav=route?{...target,...route.point,routePoint:route.point}:target;
+   const step=plan({start:pos,speed,goal:nav,previous:prev,collide:avoid});
+   check(!step.dash,'routine handoff spent dash');
+   prev=step.dir;pos=autoBattleMove(pos,prev,speed*.12,avoid).q;
+  }
+  check(pos.y-cornerStart.y>100,'stopped at a reachable corner '+JSON.stringify({speed,ranged,pos}));
+ }
  const counter=plan({goal:{...point(68,10),dashPoint:{x:68,y:10},dashRadius:25}});
  check(counter.dash&&counter.counter&&counter.dir.x>.8,'counter dash did not cross visible point');
  const seeded=plan({goal:{...point(0,0),dashAny:true}});check(seeded.dash&&seeded.counter,'attached seed should use guard dash');

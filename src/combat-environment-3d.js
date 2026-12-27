@@ -96,6 +96,7 @@ function d3UpdateGroundSites(d,kind,stage,w,h,enabled){
  const tag=[kind,stage,seed,Math.floor(x/100),Math.floor(y/100),Math.ceil(w/100),Math.ceil(h/100)].join(':');
  if(tag===d.groundSiteTag)return;d.groundSiteTag=tag;
  const frames=environmentGroundFrames(kind,stage,seed,x,y,w,h);
+ if(kind===3)d.riftCourtFrames=frames;
  u.siteCount.value=frames.length;
  for(let i=0;i<frames.length;i++){
   const f=frames[i];u.siteFrames.value[i].set(f.cx,f.cy,Math.cos(f.rot),Math.sin(f.rot));
@@ -473,7 +474,12 @@ vec3 orreryPaint(vec3 ground,vec2 uv,vec4 w){
  vec3 c=ground*w.x*vec3(1.23,1.23,1.07);
  if(w.y>.001)c+=texture2D(groveStone,uv*.91+vec2(.27,.11)).rgb*w.y*vec3(.36,.47,.44);
  if(w.z>.001)c+=texture2D(groveMoss,uv*.86+vec2(.13,.52)).rgb*w.z*vec3(.70,.64,.59);
- if(w.w>.001)c+=texture2D(groveLeaf,meridian.xy).rgb*w.w*vec3(1.16,.97,.78);
+ if(w.w>.001){
+  vec3 plate=texture2D(groveLeaf,meridian.xy).rgb;
+  // A narrow worn edge of gilt survives against the ink in the cut.
+  float leaf=smoothstep(.31,.83,plate.r);
+  c+=plate*w.w*(vec3(1.14,.97,.77)+leaf*vec3(.88,.46,.15));
+ }
  return c;
 }
 vec3 orreryRelief(vec3 base,vec2 uv,vec4 w){
@@ -618,13 +624,20 @@ vec4 foundryWeights(){
 }
 vec4 riftWeights(){
  vec2 p=vTerrainWorld*vec2(1.,${1/DELVE_3D_Z});
- float lane=grooveDist(p.x+p.y*.32-52.*sin(p.y*.006),550.),cross=grooveDist(p.y-p.x*.24-28.*sin(p.x*.009),698.);
+ float north=p.x+p.y*.32-52.*sin(p.y*.006),east=p.y-p.x*.24-28.*sin(p.x*.009);
+ float lane=grooveDist(north,550.),cross=grooveDist(east,698.);
  float border=min(lane,cross*1.2),gallery=max(1.-smoothstep(76.,118.,border),1.-smoothstep(100.,177.,length(p)));
  float age=smoothstep(-.74,.87,sin(p.x*.017+p.y*.011)+.65*sin(p.y*.021-p.x*.008));
  float inlay=(1.-smoothstep(6.,16.,abs(border-94.)))*(riftStage<1.5?.21:riftStage<2.5?.58:.84)*(1.-age*.39);
  float shards=(1.-gallery)*age*(riftStage<1.5?.64:riftStage<2.5?.47:.70);
  float paved=gallery*(riftStage<1.5?.31:riftStage<2.5?.82:.95)*(1.-age*.19);
- meridian=vec4(p.y*.011,clamp(.54+(border-94.)*.02,.24,.82),1.,0.);
+ // Outside a court the brass crosses both axes. Follow the actual
+ // tangent of each lane so east-facing strips never stretch to a seam.
+ bool vertical=lane<cross*1.2;
+ float across=vertical?mod(north+275.,550.)-275.:mod(east+349.,698.)-349.;
+ vec2 bank=vertical?vec2(1.,.32-.312*cos(p.y*.006)):vec2(-.24-.252*cos(p.x*.009),1.);
+ inlay*=smoothstep(1.5,11.,abs(lane-cross*1.2));
+ meridian=vec4((vertical?p.y:p.x)*.011,clamp(.54+(border-94.)*.020,.24,.82),bank*(across<0.?-1.:1.));
  return siteSurface(p,3.0,riftStage,vec4((1.-inlay)*(1.-shards)*(1.-paved),(1.-inlay)*(1.-shards)*paved,(1.-inlay)*shards,inlay));
 }
 // Broad hand-painted age is world-locked, never a screen overlay.
@@ -1267,7 +1280,366 @@ function d3GroveApproach(map){
  const model=new THREE.Mesh(g,material);model.name='Overgrowth approach';model.receiveShadow=true;
  return model;
 }
+// The broken hours. A walkable celestial instrument set into the Rift's
+// observatory. All dimensions here are horizontal gameplay units. The
+// assembly sits between the lowered floor and the native contact patches.
+function d3RiftInstrument(stage,map){
+ const pos=[],ink=[],uv=[],idx=[],colors=new Map(),C=Math.cos,S=Math.sin;
+ const early=stage===1,late=stage===3;
+ const lead=0x211e3b,gold=0xc49259,edge=0xeeb979,oxide=0x607d78,dusk=0x5d5061;
+ const blue=0x345487,night=0x1b254f,jade=0x2b888d,plum=0x7d3c68;
+ let piece=1;
+ const point=(p,z,t,k)=>{
+  // The instrument broke through the pupil. Its southern half pitched
+  // toward the armillary. The other half still follows the gate.
+  const [a,b]=p;
+  if(stage===2&&piece===1)p=[a*1.15-8-(b-113)*.12,b*1.084+21+.037*a];
+  else if(stage===2&&piece===2)p=[a*1.16+32-(b+118)*.086,b-12-a*.061];
+  else if(piece===1)p=[a*1.22-39+(b-113)*.19,b*1.085+28-.165*a];
+  else if(piece===2)p=[a*1.14+47-(b+118)*.19,b-12+a*.09];
+  k*=.81+.14*C(p[0]*.137+S(p[1]*.096))+.09*S(p[0]*.095-p[1]*.132);
+  const i=pos.length/3;
+  let paint=colors.get(t);
+  if(!paint){paint=new THREE.Color(t);colors.set(t,paint);}
+  pos.push(p[0],z,p[1]);
+  ink.push(paint.r*k,paint.g*k,paint.b*k);
+  uv.push(p[0]*.0083+.37,p[1]*.0127+.16);
+  return i;
+ };
+ function face(a,b,c){
+  const area=(pos[b*3+2]-pos[a*3+2])*(pos[c*3]-pos[a*3])-(pos[c*3+2]-pos[a*3+2])*(pos[b*3]-pos[a*3]);
+  if(Math.abs(area)<1e-6)return;
+  if(area>0)idx.push(a,b,c);else idx.push(c,b,a);
+ }
+ const line=(a,b)=>t=>[a[0]*(1-t)+b[0]*t,a[1]*(1-t)+b[1]*t];
+ const bend=(a,b,c,d)=>t=>{
+  const q=1-t;return [
+   q*q*q*a[0]+3*t*q*q*b[0]+3*q*t*t*c[0]+t*t*t*d[0],
+   q*q*q*a[1]+3*t*q*q*b[1]+3*q*t*t*c[1]+t*t*t*d[1]];
+ };
+ // A folded ridge, soft on one flank and chipped silver on the other.
+ function rib(path,w,z,base=gold,n=10,value=1){
+  let last;
+  for(let j=0;j<=n;j++){
+   const t=j/n,p=path(t),a=path(t-.001),b=path(t+.001),r=(typeof w==='number'?w:w(t))*.5;
+   const dx=b[0]-a[0],dy=b[1]-a[1],s=r/Math.max(1e-5,Math.hypot(dx,dy));
+   const wear=(.73+.30*d3Hash(Math.round(p[0]),Math.round(p[1]),stage))*value;
+   const row=[point([p[0]+dy*s,p[1]-dx*s],z,base,.41*wear),
+    point(p,z+.032,base,1.15*wear),point([p[0]-dy*s,p[1]+dx*s],z,base,.71*wear)];
+   if(last)for(let k=0;k<2;k++){face(last[k],last[k+1],row[k]);face(last[k+1],row[k+1],row[k]);}
+   last=row;
+  }
+ }
+ // Adjacent pane edges and their centers carry separate glass pigments.
+ function pane(a,b,z,tone,lit,n=8){
+  let last;
+  for(let j=0;j<=n;j++){
+   const t=j/n,u=a(t),v=b(t),l=.61+.39*Math.sin(Math.PI*t);
+   const row=[point(u,z,tone,.52*l),point(line(u,v)(.34+.18*t),z+.029,lit,l),point(v,z,tone,.94*l)];
+   if(last)for(let k=0;k<2;k++){face(last[k],last[k+1],row[k]);face(last[k+1],row[k+1],row[k]);}
+   last=row;
+  }
+ }
+ function stone(p,w,h,z,tint,bright,tilt=0){
+  const rhombus=[[0,-h],[w,0],[0,h],[-w,0]],v=[],s=S(tilt),c=C(tilt);
+  for(const [x,y] of rhombus)v.push(point([p[0]+x*c-y*s,p[1]+y*c+x*s],z,tint,1));
+  const apex=point([p[0]-.29*w,p[1]-.23*h],z+.051,bright,1);
+  for(let i=0;i<4;i++)face(v[i],v[(i+1)%4],apex);
+ }
+ // Split glaze curls up along a fresh chip, exposing the lead below.
+ function chip(p,w,h,z,tilt,tint,bright){
+  const c=C(tilt),s=S(tilt),v=[];
+  for(const [x,y] of [[-.67,-.74],[.27,-1],[1,.18],[-.22,1.],[-1,.52]])
+   v.push(point([p[0]+x*w*c-y*h*s,p[1]+x*w*s+y*h*c],z,tint,.77));
+  const q=point([p[0]+w*.23,p[1]-h*.13],z+.042,bright,.94);
+  for(let i=0;i<5;i++)face(v[i],v[(i+1)%5],q);
+ }
+ function star(p,w,h,z,tint){
+  const i=point(p,z+.048,tint,1.23),ring=[];
+  for(const [x,y] of [[0,-1],[.21,-.18],[1,0],[.21,.18],[0,1],[-.21,.18],[-1,0],[-.21,-.18]])
+   ring.push(point([p[0]+w*x,p[1]+h*y],z,tint,y<0?1:.61));
+  for(let k=0;k<8;k++)face(i,ring[k],ring[(k+1)%8]);
+ }
+ // A low broken ellipse spans the nave. The two rails share a bearing
+ // with the gate, but the diagonal fracture removes a different hour on
+ // each approach. A missing interval always leaves the chart open.
+ function arc(a,b,r){
+  return t=>{
+   const v=a+(b-a)*t;
+   return [(r+6)*S(v),5+r*1.10*C(v)];
+  };
+ }
+ const arcs=early?[[-.14,.16],[.27,.69],[.808,.987]]:
+  late?[[-1.85,-1.22],[-1.19,-.94],[-.82,-.37],[-.355,-.22],[.013,.25],[.28,.73],[.77,1.44]]:
+  [[-1.73,-1.21],[-1.19,-.11],[-.10,.14],[.19,.78],[.80,1.76]];
+ // Alternating blue-grey courses are cut to follow the broken rail.
+ for(const [a,b] of arcs){
+  if(early)continue;
+  const count=Math.ceil((b-a)*4);
+  for(let i=0;i<count;i++){
+   const lo=a+(b-a)*i/count+.005,hi=a+(b-a)*(i+1)/count-.006;
+   const r=141+3.7*C(i*37+a*56),inner=late?98:104;
+   const base=arc(lo,hi,inner),outer=arc(lo-.03,hi+.019,r);
+   const cut=t=>{
+    const q=outer(t),bevel=t<.08?4.9:t>.91?2.8:t>.58&&t<.68?4.7:0;
+    return line(q,base(t))(bevel/(r-inner));
+   };
+   pane(base,cut,-.775,0x435584,(i%2===0)?0x5b69a2:0x506095,5);
+   rib(cut,1.14,-.704,oxide,5);
+   if(late&&Math.abs(lo)<.82){
+    stone(arc(lo+.043,0,120)(0),.93,1.79,-.241,oxide,edge,-lo);
+    stone(arc(hi-.039,0,120)(0),1.11,1.63,-.241,oxide,gold,-hi);
+   }
+  }
+ }
+ for(const [a,b] of arcs){
+  const n=Math.ceil((b-a)*13),h=arc(a,b,123);
+  rib(h,13,-.67,lead,n);
+  rib(h,8.6,-.57,oxide,n,.68);
+  rib(arc(a,b,127.7),1.63,-.46,edge,n);
+  rib(arc(a,b,118.3),1.35,-.46,gold,n);
+  const divisions=Math.ceil((b-a)*20);
+  for(let j=0;j<divisions;j++){
+   const v=a+(b-a)*(j+.5)/divisions;
+   rib(line(arc(v,v,j%4===0?119.7:122.2)(0),arc(v,v,126.3)(0)),j%4===0?1.60:.84,-.34,j%4===0?edge:gold,1);
+  }
+ }
+ // The first platform still has its brass counterweight and sockets.
+ if(early){
+  const base=[28,141],inner=[28,131],crown=[32,94];
+  const L=bend(crown,[34,117],[13,117],base);
+  const R=bend(crown,[49,120],[34,128],base);
+  pane(L,R,-.26,night,jade);
+  for(const path of [L,R])rib(path,1.89,-.13,gold,9);
+  stone(inner,3.7,6.3,-.051,oxide,edge,.079);
+  for(const v of [-.121,.142,.289,.67,.841,.956]){
+   stone(arc(v,v,123)(0),2.4,3.3,-.204,dusk,edge,-v);
+   chip(arc(v,v,132)(0),2.6,1.8,-.32,.32,lead,oxide);
+  }
+ }
+ // The broken stained lancets form a crown. Their hand-set facets end
+ // in a small copper setting or in an exposed lead joint.
+ function window(a,b,u,h,tone,lit,scar){
+  const left=arc(a,a,115)(0),right=arc(b,b,115)(0),peak=arc(u,u,h)(0);
+  const A=bend(peak,arc(u-.04,u-.04,h+19)(0),arc(a,a,99)(0),left);
+  const B=bend(peak,arc(u+.065,u+.065,h+16)(0),arc(b,b,92)(0),right);
+  const spine=bend(peak,arc(u,u,h+22)(0),arc((a+b)*.5,(a+b)*.5,93)(0),arc((a+b)*.5,(a+b)*.5,115)(0));
+  pane(A,B,-.66,night,blue);
+  if(!scar){
+   pane(A,spine,-.54,tone,lit);pane(spine,B,-.54,blue,tone);
+   rib(spine,t=>.5+1.2*t,-.43,lead,8);
+   const arm=bend(A(.58),A(.41),spine(.49),B(.82));
+   rib(arm,.91,-.329,oxide,6);
+  }
+  for(const path of [A,B]){
+   rib(path,4.8,-.227,lead,8);
+   rib(path,1.82,-.14,scar?oxide:gold,8,.90);
+  }
+  if(!scar)stone(peak,2.4,3.9,-.06,dusk,edge,-u);
+ }
+ if(!early){
+  window(-1.34,-.94,-1.18,72,blue,0x426a9d,late);
+  window(-.90,-.62,-.83,69,0x245185,jade,false);
+  window(-.57,-.33,-.48,80,plum,0x875794,false);
+  if(!late)window(-.32,-.151,-.23,97,oxide,blue,false);
+  window(.18,.386,.32,84,jade,0x58abb4,false);
+  window(.428,.719,.78,67,blue,0x866ca3,false);
+  window(.792,1.12,1.09,79,0x28496c,0x4277a0,false);
+  window(1.146,1.46,1.35,94,oxide,blue,true);
+ }
+ // The cracked plate has a polar pointer. It remains low in value and
+ // never closes around a character like a circular attack warning.
+ if(!early){
+  const n=late?[4,79]:[1,86],s=late?[-13,175]:[0,170];
+  const L=bend(n,[-11,107],[-34,107],s),R=bend(n,[11,102],[31,107],s);
+  pane(L,R,-.24,0x23224b,0x47406f,12);
+  for(const path of [L,R])rib(path,t=>1.4+2.3*S(t*Math.PI),-.14,gold,11);
+  if(stage===2){
+   // This dial still has its castings. Farther in, the socket survives
+   // but the complete counterweight has been torn away.
+   for(const d of [-1,1]){
+    const arm=bend([d*13,118],[d*21,127],[d*27,142],[d*16,150]);
+    rib(arm,t=>4.2-t*2.8,-.117,lead,8);
+    rib(arm,t=>2.3-t*1.4,-.05,gold,8);
+    stone(arm(.88),2.83,6.51,.013,night,0x997aaa,d*-.38);
+    star(arm(.88),1.22,2.79,.079,edge);
+   }
+  }
+  const lens=[0,119];
+  stone(lens,12,27,-.08,lead,gold,.06);stone(lens,9,20,.002,jade,0x84cee0,.06);
+  star(lens,6.25,12,.071,0xc2bf9d);
+  for(const v of [.22,.42,.63]){
+   const p=L(v),q=R(v);
+   stone(p,.96,1.87,-.064,lead,edge,-.11);
+   stone(q,1.03,1.66,-.064,lead,edge,.29);
+  }
+  if(late){
+   for(const [x,y,w,h,k,metal] of [[-24,147,3,4,.17,1],[-19,150,1.7,2.4,.68,0],[-12,158,2.9,3.6,.38,1],[29,148,4.3,2.3,-.14,0],[33,143,1,1,-.84,1],[37,145,2.2,1.3,-.09,0],[94,93,3.7,5,.68,0],[96,84,1.9,3,.91,1]])
+    chip([x,y],w,h,-.27,k,metal?dusk:night,metal?gold:blue);
+   rib(line([20,94],[27,84]),1.23,-.024,gold,1);
+   rib(line([27,84],[28,91]),1.09,-.027,oxide,1);
+  }
+  if(late)stone([-25,142],3.2,6.6,-.12,plum,edge,-.84);
+ }
+ // The upper instrument forks around a broken meridian. The central
+ // walk stays clear. Socket positions trace the Watcher's two pinions.
+ piece=2;
+ for(const side of [-1,1]){
+  const p=(x,y)=>[x*side+2,y],bias=side<0?1:-1;
+  const A=bend(p(0,-129),p(16,-95),p(94,-124),p(99,-39));
+  const B=bend(p(0,-129),p(34,-64),p(66,-109),p(99,-39));
+  if(!early){
+   pane(A,B,-.60,0x263f6d,side===1?jade:0x664980,17);
+   for(const [path,w,v] of [[A,2.6,1],[B,1.9,.82]]){
+    rib(path,w+3,-.50,lead,17);
+    rib(path,w,-.39,side===1&&late?oxide:gold,17,v);
+   }
+   for(const i of [.29,.51,.73]){
+    const q=bend(A(i),A(i+.21),B(i-.1),B(i+.08));rib(q,1.24,-.29,dusk,5);
+   }
+   const strut=bend(p(10,-117),p(33,-66),p(72,-99),p(79,-51));
+   rib(strut,3.4,-.21,lead,11);rib(strut,1.28,-.115,oxide,11);
+   stone(A(.71),1.07,2.55,-.194,dusk,edge,-.22*bias);
+   stone(A(.74),.78,1.73,-.191,dusk,edge,.09*bias);
+   stone(p(79,-51),3.9,7.1,-.02,dusk,edge,.21*bias);
+  }
+  const wing=bend(p(99,-39),p(78,-47),p(72,-17),p(100,25));
+  if(stage===2&&side===-1){
+   rib(wing,t=>8.3-t*3.1,-.56,lead,13);
+   rib(wing,t=>4.3-t*1.3,-.44,oxide,13);
+   rib(wing,1.03,-.33,gold,13);
+   const seat=wing(.991);
+   stone(seat,6.79,13.2,-.284,lead,gold,.41);
+   stone(seat,4.5,9.3,-.205,blue,jade,.41);
+   star(seat,2.9,5.4,-.134,edge);
+   for(const t of [.23,.36,.46]){
+    const p=wing(t);
+    stone(p,1.71,2.42,-.231,dusk,edge,.13);
+   }
+  }
+ }
+ if(!early){
+  stone([2,-116],15,36,-.08,lead,oxide);
+  stone([2,-116],10,24,-.016,dusk,gold);
+  star([2,-115],13.5,21,.049,gold);
+  stone([2,-115],3.6,5.6,.113,plum,0xd2759d);
+  for(const k of [-1,1]){
+   stone([2+9*k,-116],1.13,1.41,.044,oxide,edge,.15);
+   stone([2,-115+13*k],.98,1.36,.046,oxide,edge,.12);
+  }
+  if(late){
+   chip([-102,-52],2.9,4.6,-.044,.63,dusk,gold);
+   chip([-98,-43],2.1,2.5,-.061,.12,night,blue);
+   chip([-95,-40],1.1,1.7,-.062,-.22,lead,oxide);
+  }
+ }
+ // The short pole of the original gnomon lines up with the quartz
+ // aloft in the hand. A folded metal feather remains on the western side.
+ if(early){
+  piece=0;
+  const A=bend([39,-152],[24,-101],[-17,-132],[-61,-71]);
+  const B=bend([39,-152],[7,-130],[-40,-135],[-61,-71]);
+  pane(A,B,-.46,blue,jade,14);
+  for(const path of [A,B]){
+   rib(path,4.5,-.347,lead,13);
+   rib(path,t=>1.11+t*1.36,-.23,gold,13);
+  }
+  const wire=bend([39,-152],[11,-115],[-30,-138],[-61,-71]);
+  rib(wire,1.42,-.132,oxide,14);
+  for(const f of [.13,.31,.56,.72,.89])rib(line(A(f),B(f)),1.36,-.064,dusk,1);
+  const tip=[4,-122];
+  stone(tip,8.6,15,-.065,lead,oxide,.33);
+  star(tip,7.8,14,.012,gold);
+  stone(tip,2.15,4.53,.097,jade,0xb8eed1,.33);
+  chip([-60,-64],1.6,3.6,-.31,-.21,lead,edge);
+  chip([-65,-61],1.3,1.6,-.23,.15,dusk,oxide);
+ }
+ // Parts thrown south from the impact. Their matching cast edges
+ // point back to the missing hour. The straight lane stays walkable.
+ piece=0;
+ if(!early){
+  const A=bend([-67,188],[-62,208],[-11,228],[52,277]);
+  const B=bend([-67,188],[-27,214],[31,226],[52,277]);
+  const trim=bend([-67,188],[-32,212],[6,228],[52,277]);
+  pane(A,B,-.66,night,0x475495,10);
+  rib(A,5.31,-.49,lead,10);rib(A,1.65,-.37,gold,10);
+  rib(B,4.84,-.48,lead,10);rib(B,1.47,-.36,oxide,10);
+  rib(trim,1.21,-.29,gold,8,.74);
+  for(const i of [.19,.38,.53,.63,.79]){
+   const end=i-.06;
+   rib(line(A(i),B(end)),2.65,-.28,lead,1);
+   rib(line(A(i),B(end)),.84,-.16,dusk,1);
+   stone(A(i),1.36,1.53,-.068,oxide,gold,.55);
+  }
+  for(const [x,y,w,h,k] of [[23,265,4,3,.74],[34,282,1.34,3.37,.37],[39,276,3.04,2.6,.3],[7,234,3,4,-.11],[5,227,1.6,2.5,.55],[-45,215,4.3,1.34,.74],[-51,216,2.9,1.38,.32],[-34,223,1.46,2.35,.27]])
+   chip([x,y],w,h,-.31,k,lead,k>.5?oxide:blue);
+  stone([44,252],1.78,3.6,-.04,dusk,gold,.68);
+  star([15,244],3.6,6.8,-.043,oxide);
+ }
+ const g=new THREE.BufferGeometry();
+ g.setAttribute('position',new THREE.Float32BufferAttribute(pos,3));
+ g.setAttribute('color',new THREE.Float32BufferAttribute(ink,3));
+ g.setAttribute('uv',new THREE.Float32BufferAttribute(uv,2));
+ // Landmark sites can reflect about X. Reflect the relief locally
+ // so the instancing matrices always retain a positive determinant.
+ g.setAttribute('riftFlip',new THREE.InstancedBufferAttribute(new Float32Array(4),1));
+ g.setIndex(idx);g.computeVertexNormals();g.computeBoundingSphere();
+ g.boundingSphere.radius+=Math.abs(g.boundingSphere.center.x);
+ g.boundingSphere.center.x=0;
+ const material=new THREE.MeshStandardMaterial({map,vertexColors:true,roughness:.73,metalness:.13,side:THREE.DoubleSide});
+ d3SculptureEnvironmentLight(material);
+ const paintStage=material.onBeforeCompile;
+ material.customProgramCacheKey=()=> 'rift-instrument-v1';
+ material.onBeforeCompile=shader=>{
+  paintStage(shader);
+  shader.vertexShader='attribute float riftFlip;\n'+shader.vertexShader
+   .replace('#include <begin_vertex>','#include <begin_vertex>\n transformed.x*=riftFlip;')
+   .replace('#include <beginnormal_vertex>','#include <beginnormal_vertex>\n objectNormal.x*=riftFlip;');
+  // The geometric normal still points up on a mirrored site.
+  shader.fragmentShader=shader.fragmentShader.replace('#include <normal_fragment_begin>',
+   '#include <normal_fragment_begin>\n normal*=faceDirection;');
+  if(shader.uniforms.riftStage){
+   d3GroundCast(shader,delve3D.groundUniforms);
+   shader.fragmentShader=shader.fragmentShader.replace('#include <tonemapping_fragment>',`
+    float wear=smoothstep(.02,.49,grain.g);
+    vec3 tarnish=vec3(.56,.74,.96)*bgLuma(gl_FragColor.rgb);
+    gl_FragColor.rgb=mix(gl_FragColor.rgb,tarnish,.21-.14*wear)*(.68+.14*wear)*bgCastColor(bgShade,bgSun);
+    #include <tonemapping_fragment>`);
+  }
+  shader.fragmentShader=shader.fragmentShader.replace('#include <map_fragment>',`
+   vec3 grain=texture2D(map,vMapUv).rgb;
+   diffuseColor.rgb*=vec3(.74,.69,.65)+grain*vec3(1.56,1.12,.72);
+  `);
+ };
+ const model=new THREE.InstancedMesh(g,material,4);model.name='The broken hours';model.receiveShadow=true;
+ return model;
+}
+function d3RiftCourt(d,active,stage){
+ if(d.riftCourt)for(const m of d.riftCourt)if(m)m.visible=false;
+ if(!active)return;
+ const u=d.groundUniforms;
+ if(!u.siteCount.value)return;
+ const list=(d.riftCourt??=[]),model=(list[stage]??=d3RiftInstrument(stage,u.groveMoss.value));
+ if(model.userData.siteTag!==d.groundSiteTag){
+  model.userData.siteTag=d.groundSiteTag;
+  if(!model.parent)d.scene.add(model);
+  const M=new THREE.Matrix4(),flip=model.geometry.attributes.riftFlip;
+  model.count=u.siteCount.value;
+  for(let i=0;i<model.count;i++){
+   const f=u.siteFrames.value[i],c=f.z,s=f.w,z=DELVE_3D_Z;
+   M.set(c,0,-s,f.x,0,1,0,0,s*z,0,c*z,f.y*z,0,0,0,1);
+   model.setMatrixAt(i,M);
+   flip.setX(i,d.riftCourtFrames[i].flip);
+  }
+  flip.needsUpdate=true;
+  model.instanceMatrix.needsUpdate=true;
+  model.computeBoundingSphere();
+ }
+ model.visible=model.count>0;
+}
+
 function d3WorldDressing(d,k,stage,w,h,understory=false,cryptCover=false,foundryCover=false,riftCover=false){
+ d3RiftCourt(d,k===3&&riftCover,stage);
  const approach=understory&&k===0&&stage===1&&Math.abs(game.camX)<w*.5+151&&game.camY>-h*.5-185&&game.camY<h*.5+338;
  if(approach&&!d.grovePath){d.grovePath=d3GroveApproach(d.groundUniforms.groveStone.value);d.scene.add(d.grovePath);}
  if(d.grovePath)d.grovePath.visible=approach;

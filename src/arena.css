@@ -52,6 +52,11 @@ body{background:#14120f;color:var(--text)}
 .hud-resources{top:18px;right:20px;gap:12px;z-index:2}
 .hud-chip{min-width:0;height:33px;padding:2px 0;gap:5px;border:0!important;border-radius:0;background:none!important;box-shadow:none!important;color:#f2dfb4;font:700 13px system-ui}
 .hud-chip img{width:29px;height:29px;filter:drop-shadow(0 1px 2px #000)}.hud-chip small{color:#d0c3a9;font-size:8px}
+#stageWrap #hudEssence.mastery-ready{
+ color:#baffeb;background:linear-gradient(#143238ee,#10292fee)!important;
+ box-shadow:inset 0 0 0 1px #88e9cc,inset 0 0 8px #5affc32e!important;
+ border-radius:8px;transition:none
+}
 .hud-chip:focus-visible{outline:2px solid #edcd87;outline-offset:4px}
 .top-float,.stage-wrap.idle-locked .top-float{top:20px;left:20px;right:20px;gap:0}
 .top-float .meters{width:210px;background:none!important;border:0!important;box-shadow:none!important;border-radius:0;padding:0}
@@ -212,3 +217,11 @@ body{background:#14120f;color:var(--text)}
 @media(prefers-reduced-motion:reduce){.icon-rail [data-tooltip]:after{transition:none}}
 
 @media(max-height:600px){.notice-column .progression-guide{position:fixed;top:90px;left:14px;width:215px;max-height:calc(100dvh - 110px);overflow-y:auto;margin:0;touch-action:pan-y}}
+
+/* Leave both first-point choices on screen below the sticky shop heading. */
+@media(max-height:430px) and (orientation:landscape){
+ #gameDrawer .game-time-shop .game-time-card{padding-block:8px}
+ #gameDrawer .game-time-card p{margin-block:6px;min-height:39px}
+ #gameDrawer .game-time-card .time-rate{margin-block:6px}
+ #gameDrawer .game-time-shop :is(.time-milestone,.time-first-choice,.game-time-choices){margin-block:6px}
+}

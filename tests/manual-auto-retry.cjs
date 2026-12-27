@@ -77,9 +77,8 @@ function fixture(){
    await call('attention',kind,false);assert.equal((await step(99)).status,'dead');
   }
   await call('pause',true);assert.equal((await step(150)).left,4);await call('pause',false);
-  await call('ammo',true);assert.match((await step(160)).label,/ammo/);
-  await call('ammo',false);assert.equal((await step(99)).status,'dead');
-  const recovered=await step(2);
+  await call('ammo',true);assert.equal((await step(99)).status,'dead');
+  const recovered=await step(2);await call('ammo',false);
   assert.equal(recovered.phase,1);assert.equal(recovered.pending,null);assert.equal(recovered.status,'running');
   assert.equal(recovered.engaged,true);assert.equal(recovered.rate,.5);assert.equal(recovered.lesson,false);
   assert.deepEqual(saved(recovered),saved(death));
