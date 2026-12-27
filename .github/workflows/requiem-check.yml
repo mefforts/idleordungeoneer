@@ -1,0 +1,48 @@
+name: Requiem native master verification
+on:
+  push:
+    branches: [studio-grove-requiem-authoring]
+    paths: ['.github/workflows/requiem-check.yml']
+permissions:
+  contents: write
+jobs:
+  master:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    env:
+      BASE: 6dc80479f1bcdefe1db7a3025dc610b7bb68d660
+      REVIEWED_TREE: d3cdcce088f649248e3cc3abdad8e66ab095e547
+      MASTER: art/crypt/native/Blackglass-Architecture.blend
+      DELTA: art/crypt/review-requiem/grave.zst
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 2
+      - name: Restore the checked Blender master
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD^)" = "$BASE"
+          test "$(git hash-object "$MASTER")" = "$(git rev-parse "$BASE:$MASTER")"
+          echo "6036290748b62e2dc5de1fa30026d8bde511e13725555ed5c1d9e790e013207a  $MASTER" | sha256sum -c -
+          echo "cb5eaa309b247ce4d8dc46da26e30f4d07cbfff7d4b10959493a171c20b7ef11  $DELTA" | sha256sum -c -
+          zstd -d --long=26 --patch-from="$MASTER" -c "$DELTA" >"$RUNNER_TEMP/checked.blend"
+          echo "8659e9d63e7852c70defe6d29a9754c6dc44ca5f40b24118f326957a5776b8ae  $RUNNER_TEMP/checked.blend" | sha256sum -c -
+          mv "$RUNNER_TEMP/checked.blend" "$MASTER"
+      - name: Verify both native modules at both distances
+        run: node tests/requiem.cjs
+      - name: Publish only the seven reviewed paths to the isolated art branch
+        shell: bash
+        run: |
+          set -euo pipefail
+          git rm -- "$DELTA" .github/workflows/requiem-check.yml
+          git add -- "$MASTER"
+          git diff --cached --check "$BASE"
+          git diff --cached --stat "$BASE"
+          test "$(git diff --cached --name-only "$BASE" | wc -l)" -eq 7
+          test "$(git write-tree)" = "$REVIEWED_TREE"
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          commit=$(git commit-tree "$REVIEWED_TREE" -p "$BASE" -m 'Requiem | Sculpt the sword gate and soul brazier on the original Hollow Crypt footprints')
+          git push origin "$commit:refs/heads/studio-grove-requiem"
+          echo "Art commit $commit" >> "$GITHUB_STEP_SUMMARY"
