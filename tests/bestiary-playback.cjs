@@ -16,6 +16,21 @@ function controls(){
    data.discovered[id]=true;showCodex(id);
    return !!$('codexInspectModel');
   },
+  edge(){
+   // Begin scrubbing when playback rounds to an endpoint. No input
+   // event will arrive from a real range if its value does not change.
+   const q=d3Bestiary,track=$('bestiaryInspectPhase');
+   const result=[];
+   for(const [key,value] of [['Home',0],['End',100],['touch',38]]){
+    q.phase=value/100+(value===100?-.002:.002);
+    track.value=value;d3BestiaryPlayback(q,true);
+    track.dispatchEvent(key==='touch'
+     ?new PointerEvent('pointerdown',{isPrimary:true,pointerType:'touch',button:0})
+     :new KeyboardEvent('keydown',{key}));
+    result.push([q.playing,q.phase]);
+   }
+   return result;
+  },
   status(){
    const q=d3Bestiary;
    if(!q)return null;
@@ -91,6 +106,8 @@ function controls(){
     await settle();const paused=await state();
     assert.ok(!paused.playing);assert.equal(paused.phase,.01);assert.equal(await ui('Play').getAttribute('aria-pressed'),'false');
     await p.waitForTimeout(200);assert.deepEqual(await state(),paused);
+    assert.deepEqual(await p.evaluate(()=>__chamber.edge()),[[false,0],[false,1],[false,.38]]);
+    await settle();
     await ui('Zoom').tap();await settle();
     assert.ok((await state()).span<paused.span);
     await ui('Play').tap();await p.waitForFunction(()=>__chamber.status().playing);

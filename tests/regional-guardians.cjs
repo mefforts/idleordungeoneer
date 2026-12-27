@@ -125,7 +125,7 @@ function fixture(){
     if(id==='regent')assert(area.pct[1]>4.0,'Sovereign is smaller than his retainers');
     assert(area.geometry[1].skinned&&area.geometry[1].skinned===area.geometry[1].parts,id);
     assert(area.boxes[1][1]>82&&area.boxes[1][0]>2&&area.boxes[1][2]<388,JSON.stringify({id,area}));
-    const snap=s=>p.screenshot({path:rt.resultsDir+'/'+id+'-'+s+'.jpg',type:'jpeg',quality:94});
+    const snap=s=>p.screenshot({timeout:90000,path:rt.resultsDir+'/'+id+'-'+s+'.jpg',type:'jpeg',quality:94});
     await snap('hold');
     await p.evaluate(i=>__late.show(i,'cleave'),i);
     await snap('sweep');

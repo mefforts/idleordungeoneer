@@ -153,15 +153,24 @@ function d3FieldCameo(d,actor,detail){
  const key=actor.userData.renderTag;
  if(d.fieldLook===key&&c.dataset.renderMode==='sculpture')return;
  const q=d.fieldStudio??={...d3FittingLightRig(d),cameo:true};
+ // The field actor keeps its combat shader in this studio. Capture the
+ // cached face in neutral light, independent of the last room and lamps.
+ const u=d.groundUniforms;
+ const field=u?[u.groveStage,u.foundryStage,u.cryptStage,u.riftStage,u.fixtureCount].filter(Boolean):[];
+ const prior=field.map(uniform=>uniform.value);
  try{
   if(d.renderer.domElement.width<122||d.renderer.domElement.height<122){
    delete c.dataset.renderMode;return;
   }
   q.scene.add(actor);actor.updateMatrixWorld(true);
+  for(const uniform of field)uniform.value=0;
   d3FittingCapture(q,actor,c,122,122,-.23,true,true);
   d.fieldLook=key;
  }catch(error){
   delete c.dataset.renderMode;
   console.warn('Battle portrait unavailable',error);
- }finally{q.scene.remove(actor);}
+ }finally{
+  field.forEach((uniform,i)=>{uniform.value=prior[i];});
+  q.scene.remove(actor);
+ }
 }
