@@ -20,11 +20,51 @@ images, not game renders or borrowed models.
 The native files retain the high-resolution meshes. Select a creature's rig and
 unmute its named NLA track to review an animation. Runtime geometry is reduced
 from these authored surfaces, and the forest uses separate nearby/distance
-geometry with shared skin weights, materials, and facial features. All twelve static landmarks also have real distance meshes derived from the same authoring surface; broad canopy layers use an interleaved leaf sample. Run `blender -b art/overgrowth/native/Overgrowth-Landmarks.blend -P art/overgrowth/export_grove.py -- /tmp/overgrowth-grove` to rebuild those existing meshes directly from their editable gallery master.
+geometry with shared skin weights, materials, and facial features. The twelve
+static landmarks also have nearby and distance geometry. Both distances keep
+the crown silhouettes, all 440 stems and all 2,750 oak leaves.
 
-## Recreate
+## Export the current woodland
 
-Requires Blender 4.3+, Python with Pillow and NumPy. From the repository root:
+Use the saved landmark master for edits. It contains the hanging acorn,
+the copper and jade oak sprays, and four stands of blue-green bracken.
+The small ground patches use five fronds from the larger stand. The three
+curled fiddleheads appear only on the larger woodland plants.
+
+The current master already includes the edits from `lantern_arch.py`,
+`swept_crowns.py` and `moon_bracken.py`. Those scripts each check for a
+specific earlier version of the sculpture. Running these one-time edits
+again would duplicate geometry, so they reject a finished master.
+
+Use Blender 5 with the glTF exporter, Python with Pillow and NumPy, and
+Node 22. From the repository root, export both catalogs together.
+
+```sh
+master=art/overgrowth/native/Overgrowth-Landmarks.blend
+blender -b "$master" --python-exit-code 1 -P art/overgrowth/export_grove.py -- /tmp/grove
+blender -b "$master" --python-exit-code 1 -P art/overgrowth/export_understory.py -- /tmp/understory.glb
+python scripts/pack-sculpture.py --add grove /tmp/grove.glb understory /tmp/understory.glb
+python scripts/compact-sculpture.py grove understory
+python scripts/pack-sculpture-streams.py grove understory
+python scripts/share-sculpture-images.py
+npm ci
+npm run build
+node tests/3d-sculpture.cjs
+node tests/lantern-arch.cjs
+node tests/fern-encounters.cjs
+```
+
+The first exporter accepts a path prefix. The second takes a complete
+filename. The tests use Chromium through Playwright. Set `FERN_FILM=1`
+to capture a fresh first-floor encounter at 12.5 frames per second.
+The comparison in `art/review-mobile/bracken/` uses the actual title
+button, stock equipment and the default camera. It replays the same
+movement and simulation clock before and after the plant edit.
+
+## Original gallery construction
+
+The following historical commands recreate the early gallery. Run them
+in a separate working tree because they replace the current game assets.
 
 ```sh
 python art/overgrowth/make_materials.py art/overgrowth/reference/material-source.png art/overgrowth/materials
