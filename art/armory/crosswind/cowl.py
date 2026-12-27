@@ -326,12 +326,23 @@ def silkPoint(p,i):
     radius=r*depth-16*pull-21*pleat-12*draw-11*across-8*warp
     radius+=bend*(9*g(j,48,16)+6*g(j,31,7)+5*g(j,58,6))
     p+=radial*radius+flank*(bend*14*sweep)
+    # Turn the lower selvage in over each clavicle, with a deeper
+    # underfold on the sword side. The edge of the high collar and
+    # the full sweep across the breast retain their original width.
+    relief=18*g(j,23.6,7.5)-14*g(j,64,7)
+    p.x+=relief*(1-smooth((u-.27)/.63))
     p.z-=bend*(5*pull+9*pleat+3*warp)
     p.z+=10*g(j,57,8)*(1-u)
     shadow=(1-.39*across-.35*warp)*(1-.32*pull-.43*pleat-.22*draw)*(1-.17*g(j,34,4)*g(u,.55,.31))
     crease=1-.11*g(j,59,8)*g(u,.72,.23)
     light=v*shadow*crease
-    colors.append((.055+.94*light,.16+.64*light,.28+.60*light))
+    # Recover warm red on the outward folds. Carry the lighter binding
+    # along the upper roll and the lower lip, falling away under the pin.
+    face=g(j,48,17)
+    piping=(g(k,19.6,1.35)+.79*g(k,2.6,1.4)+.54*g(k,14.5,1.65))
+    piping*=depth*(.42+.58*face)*(1-.62*pull-.35*pleat)
+    colour=.072+.92*light**.72+.125*face*light+.19*piping
+    colors.append((min(1,colour),.13+.53*light+.26*piping,.24+.50*light+.12*piping))
     neck=.16+.7*smooth((u-.035)/.94)
     silkRows.append({"neck":neck,"chest":1-neck})
     return p*.001
@@ -359,6 +370,8 @@ def frame(tree,x,z):
     return origin,right,right.cross(up),up
 before=frame(old,-.103,1.506)
 after=frame(surface,-.105,1.512)
+# Bed the clasp base into its supporting pleat.
+after[0].y+=.00125
 def clasp(p,i):
     if i<472:
         v=p-before[0]
@@ -384,7 +397,7 @@ def tuck(p,i):
     return fit(surface,x,z,.005*sin(a)+.0015-.011*g(t,0,.24)-.011*g(t,1,.23))
 tuckOb=piece("__05__Scarf tail")
 update(tuckOb,tuck)
-wine(tuckOb,lambda p,i:(.75,.71,.85))
+wine(tuckOb,lambda p,i:(.92,.72,.84))
 for q in ("Wrapped scarf at collar","Folded scarf front"):
     wine(piece(q),lambda p,i:(.88,.76,.90))
 
@@ -424,7 +437,11 @@ def tie(letter, arc):
         edge=.009*fan*(-1 if u<0 else 1)*g(abs(u),1,.08)*(-g(t,.68,.041)-g(t,.81,.019)+.6*g(t,.777,.03))
         tone=.74+.24*tuck-.24*valley+.08*g(abs(u),.92,.10)
         if sheet:tone*=.89
-        tint.append((tone,.15+tone*.68,.34+tone*.57))
+        # A bright return follows the rolled edges until each broken tip.
+        # Leave the shadow between the two turns of the tail intact.
+        piping=g(abs(u),.89,.14)*fan*(.82+.18*sin(8*t-1))
+        bright=tone+.13*fan*(1-.84*valley)+.18*piping
+        tint.append((min(1,bright),.12+.59*tone+.23*piping,.26+.56*tone+.12*piping))
         p = c + side * (cat(widths, t) * u+edge) + n * (fold + (0.0017 if sheet else -0.0017))
         v.co = p
         row = t * (2.48 if broad else 2.02)

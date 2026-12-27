@@ -1,4 +1,4 @@
-name: Blackglass Crosswind tailoring field review 2
+name: Blackglass Crosswind tailoring field review 3
 on:
   push:
     branches: [review-crosswind]
@@ -27,7 +27,7 @@ jobs:
           export CHROMIUM_PATH="$(node -p "require('playwright').chromium.executablePath()")"
           view="${{ matrix.view }}"
           mkdir -p test-results
-          python art/armory/crosswind/build.py build/crosswind --step 4 --reference
+          python art/armory/crosswind/build.py build/crosswind --step 1 --reference
           git diff --exit-code -- assets/sculpture art/armory/native
           node tests/crosswind-review.cjs build/crosswind
       - name: Keep only the expected JPEGs from the synthetic scenes
