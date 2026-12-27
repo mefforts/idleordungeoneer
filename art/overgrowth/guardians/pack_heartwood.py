@@ -70,7 +70,7 @@ def replace(old,new,species):
     doc,views=decode(old)
     source,src_views=decode(new)
     original,edited=bindings(doc,species),bindings(source,species)
-    assert original.keys()==edited.keys() and len(original)=={'elder_grove':5,'root_sentinel':3}[species]
+    assert original.keys()==edited.keys() and len(original)=={'elder_grove':5,'root_sentinel':3,'bramble_warden':3}[species]
     # The original eyes share identical index streams across species. Give
     # the edited creature its own stream instead of altering another creature's eyes.
     uses=Counter(i for m in doc['meshes'] for p in m['primitives'] for i in attributes(p).values())
