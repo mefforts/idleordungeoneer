@@ -1,0 +1,28 @@
+{
+  "sourceSha256": "8b30158d5c4a5c365321a7ac086bd47892670633062337563512bdea9c60509b",
+  "originalClips": 21,
+  "bones": 213,
+  "frames": 65,
+  "channels": 185,
+  "bytes": 44970,
+  "maxReachError": 0.0,
+  "bootDrift": 3.1548612355798676e-07,
+  "forwardPlantDrift": 3.8807441720680647e-07,
+  "contactFrame": 29,
+  "contactMs": 166.25,
+  "contactTip": [
+    3.859400749206543e-06,
+    -1.5884361267089844,
+    0.16003650426864624
+  ],
+  "angleToVelocity": 15.26082826634289,
+  "maxJointStepDegrees": 17.171720613222902,
+  "maxWristAngle": 25.7260048390487,
+  "elbowAngles": [
+    31.439674938270514,
+    123.57353099229822
+  ],
+  "socketDrift": 7.49332212140333e-07,
+  "tipExcursion": 2.854166226955482,
+  "loopError": 0.0
+}
