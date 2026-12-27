@@ -1,4 +1,4 @@
-name: Blackglass clear short portrait displays
+name: Blackglass clear short portrait displays and idle notice
 on:
   push:
     branches: [review-summit]

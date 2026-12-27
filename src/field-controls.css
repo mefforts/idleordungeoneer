@@ -231,3 +231,7 @@
  #stageWrap[data-scene="combat"][data-hud-side="left"] .hud-actions.icon-rail{direction:rtl}
  #stageWrap[data-scene="combat"][data-hud-side="left"] .hud-actions.icon-rail>*{direction:ltr}
 }
+@media(orientation:portrait) and (max-width:760px) and (min-height:640px) and (pointer:coarse){
+ /* The job notice has no combat action. Let drags reach the arena. */
+ #stageWrap[data-scene="combat"] #noticeColumn #idleWarning{pointer-events:none}
+}
