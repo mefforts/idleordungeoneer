@@ -1,0 +1,99 @@
+name: Fit temple hair under the cap, lens hood and sallet
+on:
+  push:
+    branches: [studio-thrall-fitted-crown]
+    paths: ['.github/workflows/forelocks.yml']
+permissions:
+  contents: read
+jobs:
+  native:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install Blender
+        run: |
+          sudo apt-get -o Acquire::Retries=2 -o Acquire::http::Timeout=25 update -qq
+          sudo apt-get -o Acquire::Retries=2 -o Acquire::http::Timeout=25 install -y blender
+      - name: Fit the dyed locks on both original rigs
+        run: |
+          mkdir -p /tmp/forelocks
+          blender -b art/armory/native/Oathbound-Armory.blend -t 4 --python-exit-code 1 -P art/armory/regalia_fringe.py -- /tmp/forelocks
+          wc -c /tmp/forelocks/regalia-fringe.js
+          test "$(wc -c < /tmp/forelocks/regalia-fringe.js)" -lt 95000
+      - uses: actions/upload-artifact@v4
+        with:
+          name: forelocks
+          path: /tmp/forelocks/
+          if-no-files-found: error
+          retention-days: 2
+  wardrobe:
+    runs-on: ubuntu-latest
+    needs: native
+    timeout-minutes: 22
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: {node-version: '22'}
+      - run: npm ci
+      - run: npx playwright install --with-deps chromium
+      - uses: actions/download-artifact@v4
+        with:
+          name: forelocks
+          path: /tmp/forelocks/
+      - name: Pose the fitted kit, inspect it and enter a native battle
+        run: |
+          cp /tmp/forelocks/regalia-fringe.js src/
+          node --check src/regalia-fringe.js
+          node --check src/regalia-fit.js
+          export CHROMIUM_PATH="$(node -p "require('playwright').chromium.executablePath()")"
+          for kit in magic ranged melee; do
+            NODE_OPTIONS=--max-old-space-size=4096 node tests/hero-regalia.cjs "$kit"
+          done
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: forelocks-preview
+          path: |
+            test-results/regalia-magic/
+            test-results/regalia-ranged/
+            test-results/regalia-melee/
+          if-no-files-found: warn
+          retention-days: 2
+  review:
+    needs: wardrobe
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          name: forelocks
+          path: /tmp/forelocks/
+      - uses: actions/download-artifact@v4
+        with:
+          name: forelocks-preview
+          path: /tmp/forelocks-preview/
+      - name: Commit only approved art sources and previews on an isolated branch
+        run: |
+          git fetch --depth=1 --no-tags origin d77c93e7dc99ceea6d09bbf299b84154ac64494b
+          git checkout --detach d77c93e7dc99ceea6d09bbf299b84154ac64494b
+          git checkout "$GITHUB_SHA" -- art/armory/regalia_fringe.py src/regalia-fit.js tests/hero-regalia.cjs
+          cp /tmp/forelocks/regalia-fringe.js src/
+          cp /tmp/forelocks/fringe-audit.json art/armory/
+          mkdir -p art/armory/review-forelocks
+          for kit in magic ranged melee; do
+            mkdir -p "art/armory/review-forelocks/$kit"
+            cp /tmp/forelocks-preview/regalia-"$kit"/*.jpg /tmp/forelocks-preview/regalia-"$kit"/audit.json "art/armory/review-forelocks/$kit/"
+          done
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add art/armory/regalia_fringe.py src/regalia-fit.js tests/hero-regalia.cjs art/armory/fringe-audit.json art/armory/review-forelocks/ src/regalia-fringe.js
+          git diff --cached --check
+          git diff --cached --stat
+          git commit -m "Sculpt and fit the open headpieces around the dyed hairline"
+          sha=$(git rev-parse HEAD)
+          git push origin "$sha:refs/heads/studio-thrall-fitted-crown-review-${{ github.run_number }}"
+          echo "$sha"
