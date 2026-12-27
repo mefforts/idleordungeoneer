@@ -153,7 +153,7 @@ function tickCombat(dt){if(eliteRewardOpen())return;const p=game.player,playerFr
    if((e.boss||e.elite||e.uncommon)&&!e.healingRetreat)tickBossSpecial(e,dt,playerFrom,dashing);
    if(!game.enemies.includes(e)||game.status!=='running')continue;
    const walk=e.cast&&!isReflectCast(e.cast)||e.charge||e.stagger>0?0:e.healingRetreat?1:e.uncommon&&dist<175?-.5:e.uncommon&&dist<280?0:e.boss&&(game.totems||[]).some(t=>t.owner===e)?.20:1,step=e.speed*dt*walk*enemyMovementFactor()*(e.frozen>0?1-(.05+(e.frostRank||1)*.02):1),intent=packPursuer(e)?packApproachStep(e,vx/dist*step,vy/dist*step,step,packGrid):eliteBehaviorStep(e,vx/dist*step,vy/dist*step,step),move=themedLinkStep(e,intent.x,intent.y);e.x+=move.x;e.y+=move.y;
-   if(!(e.stagger>0)&&playerCircleContains(e.x,e.y,e.rad+5)&&e.contact<=0){hurtEncounter(e,e, e.boss||e.elite?hostileDamage(e,ENCOUNTER_DAMAGE.contact):(10+combatDepth()*1.5)*(e.furyLinked?1.12:1));e.contact=e.boss?.7:.60}
+   if(!(e.stagger>0)&&playerCircleContains(e.x,e.y,e.rad+5)&&e.contact<=0){hurtEncounter(e,e, e.boss||e.elite?hostileDamage(e,ENCOUNTER_DAMAGE.contact):(10+combatDepth()*1.5)*(e.furyLinked?1.12:1),'body');e.contact=e.boss?.7:.60}
  }
  tickDungeonHazards(dt,{x:playerFrom.x,y:playerFrom.y-13});tickHealthDrops(dt);tickGroundLoot(dt);
  for(let i=game.shots.length-1;i>=0;i--){
@@ -171,7 +171,7 @@ function tickCombat(dt){if(eliteRewardOpen())return;const p=game.player,playerFr
   const s=game.hostileShots[i];if(!s)continue;s.oldX=s.x;s.oldY=s.y;advanceExpandedShot(s,dt);s.life-=dt;
   if(s.life<=0||reflectAbsorbsShot(s)){const at=game.hostileShots.indexOf(s);if(at>=0)game.hostileShots.splice(at,1);continue;}
   if(s.language==='friendly')damageMonstersInAttack(s.owner,s,e=>shotHitsBody(s,e,s.oldX,s.oldY));
-  if(playerProjectileContains({x:s.oldX,y:s.oldY},s,s.rad,{x:playerFrom.x,y:playerFrom.y-13},p)){hurtEncounter(s.owner,s.attack||s.enemyHits||s,s.damage||11+combatDepth());const at=game.hostileShots.indexOf(s);if(at>=0)game.hostileShots.splice(at,1);}
+  if(playerProjectileContains({x:s.oldX,y:s.oldY},s,s.rad,{x:playerFrom.x,y:playerFrom.y-13},p)){hurtEncounter(s.owner,s.attack||s.enemyHits||s,s.damage||11+combatDepth(),'shot');const at=game.hostileShots.indexOf(s);if(at>=0)game.hostileShots.splice(at,1);}
  }
  for(let i=game.gems.length-1;i>=0;i--){const g=game.gems[i],d=Math.hypot(g.x-p.x,g.y-p.y),magnet=68+waveRank('vortex')*8+trinketBonus('pickup');if(d<magnet*2){const speed=d<magnet?500:165;g.x+=(p.x-g.x)/Math.max(1,d)*speed*dt;g.y+=(p.y-g.y)/Math.max(1,d)*speed*dt}if(d<20){game.gems.splice(i,1);gainXp(g.value);if(game.status==='upgrade')break}}
  completeSummonCleanup();if(game.transition>0){game.transition-=dt;if(game.transition<=0&&game.status==='running')nextPhase()}
@@ -223,6 +223,7 @@ function drawCombat(w,h){const b=biome(),view3D=renderDelve3D(w,h);if(!view3D)dr
  ctx.save();const motecolor=['#d4f5a7','#ffae75','#d4c9ff','#b2f8ff'][kind];
  for(let i=0;i<(reducedMotion()?0:15);i++){const ox=rng(i,31,kind)*w,oy=rng(i,56,kind)*h,px=(ox+Math.sin(game.frame*.6+i)*19),py=((oy-game.frame*(8+i%5*3))%h+h)%h;
    ctx.globalAlpha=.22+Math.sin(game.frame+i)*.16;disc(px+game.camX-w/2,py+game.camY-h/2,1+i%3*.5,motecolor)}ctx.restore();
+ drawParry(game.player);
  const receipts=view3D&&typeof d3DamagePlaces==="function"?d3DamagePlaces():null;
  for(const o of game.floaters){
   if(receipts&&o.impact){d3DrawDamage(receipts,o);continue;}
@@ -230,13 +231,16 @@ function drawCombat(w,h){const b=biome(),view3D=renderDelve3D(w,h);if(!view3D)dr
 
 function dealDamage(enemy,base,fromX,fromY,sourceStyle=combatStyle()){
  if(enemy.totem){damageTotem(enemy,base);return;}if(!game.enemies.includes(enemy))return;
- const healthBefore=Math.max(0,enemy.hp),critical=Math.random()<waveCritChance(),rawDamage=base*eliteBoonValue('damage')*(enemy.elite||enemy.boss?eliteBoonValue('eliteDamage'):1)*(critical?2:1),damage=rawDamage*enemyShieldMultiplier(enemy,{x:fromX,y:fromY});
+ // A single direct hit spends the charge. Secondary effects, damage over
+ // time and unused ammunition never consume it.
+ const returnPower=game.player.parry&&base>0&&enemy.hp>0&&enemyShieldMultiplier(enemy,{x:fromX,y:fromY})>0?parryReturn():1;
+ const healthBefore=Math.max(0,enemy.hp),critical=Math.random()<waveCritChance(),rawDamage=base*returnPower*eliteBoonValue('damage')*(enemy.elite||enemy.boss?eliteBoonValue('eliteDamage'):1)*(critical?2:1),damage=rawDamage*enemyShieldMultiplier(enemy,{x:fromX,y:fromY});
  enemy.lastHitAt=game.frame;enemy.lastDamageStyle=sourceStyle;enemy.hp-=damage;
  if(damage>0&&typeof d3RecordNativeImpact==='function')d3RecordNativeImpact(enemy,fromX,fromY,sourceStyle,critical);
  noteEliteTaskHit(enemy,damage);
  if(trinketBonus('leech')>0)game.player.hp=Math.min(game.player.maxHp,game.player.hp+Math.min(damage,healthBefore)*trinketBonus('leech'));
  if(game.floaters.length<75){
-  floater(enemy.x,enemy.y-15,Math.round(damage),critical?'#ffe68e':'#e8f5de');
+  floater(enemy.x,enemy.y-15,returnPower>1?'✦ '+Math.round(damage):Math.round(damage),critical?'#ffe68e':'#e8f5de');
   const receipt=game.floaters.at(-1);
   if(receipt&&data.combatView3D&&typeof d3MarkDamage==='function')d3MarkDamage(receipt,enemy,critical);
  }

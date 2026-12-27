@@ -1,5 +1,5 @@
 /* Persistent fighting positions, rather than a shared pursuit point. No teleports or stat changes. */
-const ENEMY_POSITIONING={separation:150,planSeconds:1.6,holdRadius:18,retreatHealth:.38,retreatSeconds:12,retreatCooldown:20,retreatHealRate:.015,retreatHealCap:.12,healingRadius:64};
+const ENEMY_POSITIONING={separation:150,supportRadius:440,planSeconds:1.6,holdRadius:18,retreatHealth:.38,retreatSeconds:12,retreatCooldown:20,retreatHealRate:.015,retreatHealCap:.12,healingRadius:64};
 function tacticalEnemy(e){return resolveEnemy(e)&&!e.boss&&e.speed>0&&!e.totem;}
 function initializeEnemyPosition(e){
  if(!tacticalEnemy(e)||e.enemyPosition)return;
@@ -27,7 +27,7 @@ function tickEnemyRetreats(dt){
  }
 }
 function enemyPositionSupport(e){
- const state=e.enemyPosition,totems=(game.totems||[]).filter(t=>!t.disabled&&(t.disabledUntil||0)<=game.frame&&!totemsDisabled()&&(!t.destructible||t.hp>0)&&Math.hypot(t.x-game.player.x,t.y-game.player.y)<440&&!game.enemies.some(other=>other!==e&&other.hp>0&&other.enemyPosition?.support===t));
+ const state=e.enemyPosition,totems=(game.totems||[]).filter(t=>!t.disabled&&(t.disabledUntil||0)<=game.frame&&!totemsDisabled()&&(!t.destructible||t.hp>0)&&Math.hypot(t.x-game.player.x,t.y-game.player.y)<ENEMY_POSITIONING.supportRadius&&!game.enemies.some(other=>other!==e&&other.hp>0&&other.enemyPosition?.support===t));
  return totems.find(t=>t.owner===e)||(state.role==='guard'?totems.sort((a,b)=>Math.hypot(e.x-a.x,e.y-a.y)-Math.hypot(e.x-b.x,e.y-b.y))[0]:null)||null;
 }
 // A distant elite may test hundreds of route samples in one decision.
@@ -73,13 +73,24 @@ function enemyTerrainOverlap(e,x=e.x,y=e.y){
  for(const o of worldScenery(biomeIndex(),x,y+13,180,180)){if(o.decal)continue;const def=environmentProp(o.kind,o.index);if(!def.rx)continue;total+=Math.max(0,1-Math.hypot((x-o.x)/(def.rx*o.s+radius),(y+13-o.y+4*o.s)/(def.ry*o.s+radius)));}
  return total;
 }
-function clearEnemyStep(e,move){
+function clearEnemyStep(e,move,rejoin=false){
  const r=Math.max(12,e.rad*.6),clear=(x,y)=>encounterClear(e.x+x,e.y+y+13,r);
  if(clear(move.x,move.y))return move;if(e.enemyPosition)e.enemyPosition.nextPlanAt=0;
  // Existing spawns can begin inside scenery. Walk out without crossing deeper into it.
  const overlap=enemyTerrainOverlap(e),length=Math.hypot(move.x,move.y);
  if(overlap>0&&length>0){let best=null,score=overlap;const angle=Math.atan2(move.y,move.x);for(let i=0;i<16;i++){const a=angle+i*Math.PI/8,q={x:Math.cos(a)*length,y:Math.sin(a)*length},next=enemyTerrainOverlap(e,e.x+q.x,e.y+q.y);if(next<score-1e-10){score=next;best=q;}}if(best)return best;}
- if(move.x&&clear(move.x,0))return {x:move.x,y:0};if(move.y&&clear(0,move.y))return {x:0,y:move.y};return {x:0,y:0};
+ if(move.x&&clear(move.x,0))return {x:move.x,y:0};if(move.y&&clear(0,move.y))return {x:0,y:move.y};
+ // A coarse route can skim a pillar even when the very next step clips it.
+ // Outside the support radius only, turn forward around its edge. Direct
+ // movement, escape from embedded terrain and both axis slides take priority.
+ if(rejoin&&length>0&&!overlap&&Math.hypot(e.x-game.player.x,e.y-game.player.y)>ENEMY_POSITIONING.supportRadius){
+  const heading=Math.atan2(move.y,move.x);
+  for(let i=1;i<=3;i++)for(const side of [1,-1]){
+   const a=heading+side*i*Math.PI/8,x=Math.cos(a)*length,y=Math.sin(a)*length;
+   if(clear(x,y)&&clear(x*.5,y*.5))return {x,y};
+  }
+ }
+ return {x:0,y:0};
 }
 function enemyPairedMovement(e){
  const paired=t=>t?.partner&&liveThemedLink(t)&&(t.owner===e||t.partner===e);
@@ -98,7 +109,10 @@ function enemyPositionStep(e,dx,dy,step){
  let sx=0,sy=0;
  for(const other of game.enemies){if(other===e||!tacticalEnemy(other))continue;const x=e.x-other.x,y=e.y-other.y,d=Math.hypot(x,y),limit=Math.max(90,(e.rad||20)+(other.rad||20)+48);if(d>=limit)continue;const angle=d>.1?Math.atan2(y,x):state.serial*2.399963,force=(limit-d)/limit;sx+=Math.cos(angle)*force;sy+=Math.sin(angle)*force;}
  move.x+=sx*Math.abs(step)*1.7;move.y+=sy*Math.abs(step)*1.7;const length=Math.hypot(move.x,move.y),cap=Math.abs(step);if(length>cap){move.x*=cap/length;move.y*=cap/length;}
- return clearEnemyStep(e,move);
+ // Keep groups, summoned allies and boss phases on their normal pursuit.
+ const last=game.phase<6&&game.phase%2===0&&game.phaseKills+1===game.phaseTarget&&
+  !e.summoned&&!game.enemies.some(other=>other!==e&&other.hp>0&&!other.totem);
+ return clearEnemyStep(e,move,last);
 }
 function paintRetreatHealing(){
  const theme=TOTEM_SIGNALS.mend;

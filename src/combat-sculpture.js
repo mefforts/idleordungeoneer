@@ -114,6 +114,7 @@ function d3SculptureRequest(key){
    gltf.scene.traverse(o=>{const id=(key==='forest'||key==='cryptCreatures'||key==='emberCreatures'||key==='riftCreatures'||key==='guardians')?o.userData.creature:o.userData.landmark;if(id){const box=new THREE.Box3().setFromObject(o),size=box.getSize(new THREE.Vector3());a.modules.set(id,{object:o,box,size});}});
    if(!a.modules.size)throw Error('Sculpture catalog empty: '+key);
   }
+  if(typeof d3RegaliaPrepare==='function'&&(key==='hero'||key==='heroCombat'))await d3RegaliaPrepare(key);
   a.gltf=gltf;a.state='ready';d3SculptureRelease(key);return gltf;
  })().catch(error=>{a.state='failed';a.error=String(error);return null;});
  return a.promise;
@@ -255,6 +256,7 @@ function d3SculptureHero(spec,combat=false){
  u.bowFixture={userData:{weapons:u.bow,offhand:new THREE.Group(),weapon:''}};
  u.face=new Map();u.rig.traverse(o=>{if(!o.isBone)return;const n=o.name.replace(/[^a-zA-Z0-9]/g,'');if(n.startsWith('face'))u.face.set(n,{bone:o,rest:o.position.clone(),scale:o.scale.clone()});});
  if(typeof d3HairFit==='function')d3HairFit(root,spec,combat);
+ if(typeof d3RegaliaFit==='function')d3RegaliaFit(root,spec,combat);
  if(typeof d3SwordWatch==='function')d3SwordWatch(root);
  if(typeof d3SwordCut==='function')d3SwordCut(root);
  return root;
@@ -509,28 +511,57 @@ function d3SculpturePosition(g,e,isPlayer){
   // The high guard already turns the wrist forward. Keep its edge clear
   // of the chest at the opening camera without steering a live attack.
   const bearing=u.swordWatch&&data.weaponType==='sword'?(e.facing<0?-.28:-.15):(e.facing<0?-.90:.90);
-  body.rotation.y=rest?bearing:Math.atan2(Math.cos(aim),Math.sin(aim)*DELVE_3D_Z);
+  let direction=rest?bearing:Math.atan2(Math.cos(aim),Math.sin(aim)*DELVE_3D_Z);
+  const defense=e.parry,turning=defense&&Number.isFinite(defense.bearing)&&!still&&!dead&&!dash&&!move&&
+   t>=defense.opened&&t<=(defense.caught>=0?defense.caught+1.08:defense.until+.46);
+  if(turning&&!attack&&(!cue||cue.seconds>.03)){
+   // Turn the guard toward the incoming blow. Keep some of the open stance
+   // until the counter starts, then settle the blade on its actual ray.
+   const a=defense.bearing,angle=Math.atan2(Math.cos(a),Math.sin(a)*DELVE_3D_Z);
+   const delta=x=>Math.atan2(Math.sin(x),Math.cos(x));
+   if(rest&&!cue){
+    const until=defense.caught>=0?defense.caught+.55:defense.until;
+    direction=bearing+delta(angle-bearing)*.62*clamp(1-(t-until)/.24,0,1);
+   }
+   const dt=t-(u.lastFacingAt??t);
+   if(dt>=0&&dt<.18){
+    const prev=body.rotation.y;
+    direction=prev+clamp(delta(direction-prev),-12*dt,12*dt);
+   }
+  }
+  body.rotation.y=direction;u.lastFacingAt=t;
   const paused=game.menuPaused||game.manualPaused||game.status!=='running',walk=d3HeroMotion(g,data.weaponType,1);
   const gait=d3HeroGroundedGait(g,e,t,still||paused||dead||dash||(attack&&!committed&&!cue),body.rotation.y,walk);
   const pose=(name,phase,loop=true,duration=.14)=>{
    if(still||game.menuPaused||game.manualPaused||game.status!=='running')d3SculpturePose(g,name,phase,loop);
    else d3SculptureMotion(g,name,phase,loop,t,duration);
   };
+  const guard=e.parry,raised=guard&&guard.caught<0&&t>=guard.opened&&t<=guard.until;
+  const warded=guard&&guard.caught>=0&&t-guard.caught<=.165;
+  const guardLight=raised?.52:guard&&guard.caught>=0?Math.max(0,1-(t-guard.caught)/.25):0;
   if(still)pose(d3HeroMotion(g,data.weaponType,0),0);
   else if(e.hp<=0||game.status==='dead')pose('collapse',.99,false,.08);
   else if(e.dashTime>0)pose('sidestep',t*1.8,true,.075);
   else if(e.attackPose>0&&!committed&&!cue)pose(d3HeroMotion(g,data.weaponType,2),1-clamp(e.attackPose/.38,0,1),false,.075);
   else if(paused&&move)pose(walk,gait.phase,true,.14);
   else if(gait.moving)pose(walk,gait.phase,true,.12);
+  // Keep both planted feet through the bind. The actual attack, cue, stride
+  // and evade keep priority over the follow-through, including fast swords.
+  else if(!attack&&!cue&&(raised||warded)&&data.weaponType==='sword'&&typeof d3SwordWard==='function'&&d3SwordWard(g)){
+   const inward=Math.min(.54,Math.max(0,t-guard.opened)/.34+.09);
+   const give=warded?clamp((t-guard.caught)/.165,0,1):0;
+   pose('sword ward',inward+(1-inward)*give,false,.04);
+  }
+  else if(raised&&!attack&&!cue&&u.clips.has('brace'))pose('brace',.16+.56*clamp((t-guard.opened)/.30,0,1),false,.068);
   else pose(d3HeroMotion(g,data.weaponType,0),t,true,.16);
   const struck=u.swordCut&&typeof d3ApplySwordCue==='function'&&d3ApplySwordCue(g,cue,e,gait.moving||paused&&move);
   u.swordCue=struck?cue:null;
-  const effort=still?0:Math.max((e.attackPose>0||cue?.seconds<.08)?.85:0,e.dashTime>0?.55:0),wince=still?0:Math.min(.55,(e.hitPose||0)*2.2);
+  const effort=still?0:Math.max((e.attackPose>0||cue?.seconds<.08)?.85:0,e.dashTime>0?.55:guardLight),wince=still?0:Math.min(.55,(e.hitPose||0)*2.2);
   d3FacePose(g,t,effort,wince,still,e.hp<=0||game.status==='dead');
   // Never blink the whole actor away during a hit, dodge or guard.
   // The damage and evasion envelopes come from different simulation timers.
   u.response?.value.set(still||dead?0:clamp((e.hitPose||0)/.26,0,1),
-   still||dead?0:clamp((e.dashTime||0)/.22,0,1));
+   still||dead?0:clamp(Math.max((e.dashTime||0)/.22,guardLight),0,1));
   g.visible=true;
  }else if(u.sculpture==='forest'||u.sculpture==='cryptCreature'||u.sculpture==='emberCreature'||u.sculpture==='riftCreature'){
   const cast=e.cast,progress=cast?1-clamp((cast.windup||0)/Math.max(.01,cast.total||1),0,1):0;

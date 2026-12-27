@@ -14,7 +14,7 @@ function fixture(){
   data.autoBattle=true;game.autoDecision=null;game.manualPaused=false;
   game.autoInterlude=floor===5?{kind:'retry',phase:4,left:4,lesson:{count:3,label:'Evade sooner'}}:null;
   refreshAutoBattleUI();
-  const ids=['autoBattleControls','autoBattleToggle','autoBattleRate','autoBattleStatus','autoBattleNext','combatViewToggle','sculptureViewToggle','dashButton'];
+  const ids=['autoBattleControls','autoBattleToggle','autoBattleRate','autoBattleStatus','autoBattleNext','parryButton','dashButton'];
   const boxes={};
   for(const id of ids){
    const el=$(id);if(!el.getClientRects().length)continue;
@@ -24,7 +24,18 @@ function fixture(){
   }
   return boxes;
  };
- window.__belt={seed,layout};
+ const menu=mode=>{
+  data.combatView3D=mode!=='2D'; data.sculptureDetail=mode==='HD';
+  openDrawer('settings');const buttons={};
+  for(const id of ['combatViewToggle','sculptureViewToggle']){
+   const el=$(id);if(!el.getClientRects().length)continue;
+   el.scrollIntoView({block:'center'});const {width,height,left,top}=el.getBoundingClientRect();
+   const fit=el.scrollWidth<=el.clientWidth+1;
+   buttons[id]={width,height,left,top,fit,hit:el.contains(document.elementFromPoint(left+width/2,top+height/2))};
+  }
+  closeDrawer(false);return buttons;
+ };
+ window.__belt={seed,layout,menu};
 }
 (async()=>{
  const rt=await createRuntime(),errors=[];
@@ -41,12 +52,18 @@ function fixture(){
   let count=0;
   for(const [width,height] of [[320,568],[360,740],[375,812],[390,844],[430,932],[568,320],[600,360],[680,700],[681,740],[844,390],[1366,768]]){
    await p.setViewportSize({width,height});await p.waitForTimeout(80);
+   for(const mode of ['HD','Lite','2D']){
+    const b=await call('menu',mode);
+    assert.ok(b.combatViewToggle);assert.equal(!!b.sculptureViewToggle,mode!=='2D');
+    for(const [id,q]of Object.entries(b))assert.ok(q.width>=44&&q.height>=44&&q.fit&&q.hit,JSON.stringify({width,height,mode,id,q}));
+   }
    for(const side of ['left','right'])for(const [floor,mode] of [[0,'HD'],[5,'Lite'],[75,'2D'],[750,'HD']]){
     const b=await call('layout',side,floor,mode),label=[width,height,side,floor,mode].join('/');
     const valid=(q,msg)=>assert.ok(q,label+' '+msg+' '+JSON.stringify(b));
-    valid(!!b.sculptureViewToggle===(mode!=='2D'),'detail control visibility');
+    valid(!!b.parryButton===(floor!==5),'parry visibility');
+    if(b.parryButton)valid(apart(b.autoBattleControls,b.parryButton),'parry collision');
     valid(apart(b.autoBattleControls,b.dashButton),'dash collision');
-    const targets=['autoBattleToggle','combatViewToggle','sculptureViewToggle','dashButton'].filter(id=>b[id]);
+    const targets=['autoBattleToggle','parryButton','dashButton'].filter(id=>b[id]);
     for(const [id,q] of Object.entries(b)){
      valid(q.left>=0&&q.top>=0&&q.right<=width+1&&q.bottom<=height+1&&!q.clipped,id+' clipped');
      if(targets.includes(id))valid(q.width>=44&&q.height>=44&&q.reachable,id+' unreachable');

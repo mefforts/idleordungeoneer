@@ -1,0 +1,16 @@
+{
+  "footDrift": 4.140941271659807e-07,
+  "gripDrift": 6.921023941401473e-07,
+  "reachError": 0.0,
+  "wristDegrees": 18.704817966633005,
+  "maxStepDegrees": 11.321140136824067,
+  "guardTip": [
+    0.41143012046813965,
+    -0.7843009233474731,
+    1.6570744514465332
+  ],
+  "source": "5073b2b12fca182f46b5b443defdbdbf6f19353666c82047feb1d3176cde3d35",
+  "tracks": 173,
+  "bytes": 26706,
+  "samples": 65
+}

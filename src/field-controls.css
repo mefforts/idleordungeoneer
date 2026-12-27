@@ -1,0 +1,90 @@
+/* Shared enamel accents and ink for the gear, menus and battle actions.
+   Keep the native buttons and their whole rectangular hit regions intact. */
+#stageWrap .icon-rail{
+ --atlas:url('../assets/ui/lantern-icons.webp');
+ --mark:39px;--seal-top:-2px;
+}
+#stageWrap .icon-rail #delveNav{--cell:0 0}
+#stageWrap .icon-rail #quickGear{--cell:50% 0}
+#stageWrap .icon-rail #quickSkills{--cell:100% 0}
+#stageWrap .icon-rail #quickShop{--cell:0 100%}
+#stageWrap .icon-rail #quickSettings{--cell:50% 100%}
+#stageWrap .icon-rail #quickCodex{--cell:100% 100%}
+#stageWrap .icon-rail .rail-mark{
+ display:block;height:var(--mark);width:var(--mark);position:absolute;
+ top:var(--seal-top);left:50%;margin-left:calc(var(--mark) / -2);
+ border:0;border-radius:0;pointer-events:none;
+ background-image:var(--atlas);background-position:var(--cell);background-size:300% 200%;
+ background-repeat:no-repeat;
+ filter:drop-shadow(0 1px 1px #000d) drop-shadow(0 0 3px #051122cc);
+}
+#stageWrap .icon-rail :is(.hud-icon,#speedToggle)>img,
+#stageWrap .icon-rail #pauseGlyph{visibility:hidden}
+#stageWrap .icon-rail .hud-icon:active .rail-mark{transform:translateY(1px) scale(.93)}
+#stageWrap .icon-rail :is(.hud-icon,#speedToggle) .nav-arc{
+ position:absolute;top:calc(var(--seal-top) + var(--mark) - 4px);left:50%;width:64px;height:15px;
+ margin:0 0 0 -32px;line-height:1;overflow:visible;pointer-events:none;
+ filter:drop-shadow(0 1px 2px #020611);
+}
+#stageWrap .icon-rail .nav-arc text{
+ font:650 10px/1.1 system-ui;letter-spacing:0;fill:#fff1d5;
+ stroke:#0d141d;stroke-width:3px;paint-order:stroke;stroke-linejoin:round
+}
+#stageWrap .icon-rail :is(#speedToggle,#quickPause) .rail-mark{
+ width:34px;height:34px;margin-left:-17px;top:calc(var(--seal-top) + 2px);
+ border-radius:50%;box-sizing:border-box;
+ background:radial-gradient(ellipse at 50% 0,#354654,#172332 65%);
+ border:1px solid #ce9a61;
+ box-shadow:0 0 0 1.5px #1d181b,inset 0 0 0 2px #17202b,inset 0 0 0 3px #745944
+}
+#stageWrap .icon-rail :is(#speedToggle,#quickPause) .rail-mark:before{
+ content:"";position:absolute;inset:8px 9px;
+ background:linear-gradient(130deg,#fffadd 12%,#f4cf8d 56%,#b97842);
+ clip-path:polygon(0 0,37% 0,37% 100%,0 100%,0 0,63% 0,100% 0,100% 100%,63% 100%,63% 0)
+}
+#stageWrap .icon-rail #quickPause.paused .rail-mark:before{
+ left:11px;right:7px;clip-path:polygon(0 0,100% 50%,0 100%)
+}
+#stageWrap .icon-rail #speedToggle .rail-mark:before{
+ inset:5px 7px 16px;
+ clip-path:polygon(0 0,44% 50%,0 100%,0 0,48% 0,99% 50%,48% 100%,48% 0)
+}
+#stageWrap .icon-rail #speedToggle .speed-badge{
+ display:block;color:#ffe4ad;background:transparent;top:calc(var(--seal-top) + 18px);bottom:auto;
+ width:100%;font:750 10px/1 system-ui;text-align:center;padding:0;left:0;
+}
+@media(max-width:420px){
+ #stageWrap .icon-rail{--mark:36px;--seal-top:-4px}
+ #stageWrap .icon-rail :is(.hud-icon,#speedToggle) .nav-arc{width:60px;margin-left:-30px}
+}
+@media(max-height:598px) and (orientation:portrait),(max-height:405px){
+ #stageWrap .icon-rail{--mark:34px;--seal-top:3px}
+}
+@media(max-height:334px){
+ #stageWrap .icon-rail{--mark:32px;--seal-top:2px}
+}
+#stageWrap .icon-rail #speedToggle .speed-badge{z-index:1}
+#stageWrap .icon-rail .hud-icon.active{outline:none}
+/* The two-line Auto readout sits above the battle buttons on narrow
+   screens. Keep the bottom control above its entire painted panel. */
+@media(max-width:374px) and (orientation:portrait) and (max-height:640px){
+ #stageWrap[data-hud-side="left"] .hud-actions.icon-rail{top:calc(50% - 7px);gap:5px}
+}
+@media(max-width:374px) and (orientation:portrait) and (max-height:531px){
+ #stageWrap[data-hud-side="left"] .hud-actions.icon-rail{top:calc(50% - 15px);gap:1px}
+}
+@media(orientation:portrait) and (max-height:535px){
+ #stageWrap[data-hud-side] .hud-actions.icon-rail{
+  --mark:32px;--seal-top:1px;--pin-h:clamp(32px,calc((100dvh - 227px) / 7),40px);
+  top:calc(108px + env(safe-area-inset-top,0px));transform:none;gap:1px;height:auto
+ }
+ #stageWrap[data-hud-side]:not([data-scene="combat"]) .hud-actions.icon-rail{
+  --pin-h:clamp(32px,calc((100dvh - 248px) / 6),40px);gap:3px
+ }
+ #stageWrap[data-hud-side] .icon-rail :is(.hud-icon,#speedToggle,#speedControl){
+  height:var(--pin-h);min-height:0
+ }
+ #stageWrap[data-hud-side=right] #resourceHud{right:60px}
+ #stageWrap #noticeColumn:has(#firstRefinementHint:not(.hidden)) #idleWarning{display:none!important}
+ #stageWrap[data-scene="combat"] #noticeColumn:has(#firstRefinementHint:not(.hidden)) .toast[data-scene-tip="combat"]{display:none!important}
+}

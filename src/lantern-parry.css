@@ -1,0 +1,56 @@
+/* Leave a full thumb of space for each action. Right-hand navigation
+   moves both seals inward on a short screen. */
+#stageWrap{--seal-edge:var(--belt-right);--seal-gap:9px}
+#stageWrap #parryButton{
+ position:absolute;z-index:20;right:calc(var(--seal-edge) + var(--dash-size) + var(--seal-gap));
+ bottom:var(--belt-inset);padding:0;margin:0;width:var(--dash-size);height:var(--dash-size);
+ min-height:44px;min-width:44px;box-sizing:border-box;touch-action:none;
+ display:flex;align-items:center;justify-content:center;flex-flow:column;gap:1px;
+ background:radial-gradient(ellipse at 50% 15%,#386566,#112733 64%,#0e151f);
+ border:1px solid #c1e0cf;border-radius:50%;color:#d8fff1;
+ box-shadow:0 0 0 2px #0c131e,0 3px 11px #050c14aa,inset 0 0 0 3px #0c151e,inset 0 0 0 4px #70c3b7a3;
+}
+#stageWrap #parryButton svg{width:28px;height:25px;pointer-events:none}
+#stageWrap #parryButton small{
+ font:750 9px/1.1 system-ui;letter-spacing:.05em;pointer-events:none;
+ text-shadow:0 1px 2px #000;text-transform:uppercase;font-variant-numeric:tabular-nums;
+}
+#stageWrap #parryButton[data-signal="cooling"] small{font-size:11px}
+#stageWrap #parryButton:is([data-signal="timing"],[data-signal="raised"],[data-signal="caught"]){
+ background:radial-gradient(ellipse at 50% 25%,#459988,#123943 63%);
+ border-color:#ecffdc;color:#fff6c9;
+ box-shadow:0 0 0 2px #051827,0 0 14px 3px #8cfad7a1,inset 0 0 0 2px #073e44,inset 0 0 0 4px #aff8d7;
+}
+#stageWrap #parryButton[data-signal="timing"] svg{filter:brightness(1.35)}
+#stageWrap #parryButton:is([data-signal="waiting"],[data-signal="cooling"]){background:#17232fd9;color:#cedcdf;border-color:#80949c}
+#stageWrap #parryButton:is([data-signal="waiting"],[data-signal="cooling"]) svg{opacity:.52}
+#stageWrap #parryButton.hidden{display:none!important}
+#stageWrap #parryButton:focus-visible{outline:2px solid #fff1b7;outline-offset:3px}
+#stageWrap #autoBattleControls{width:min(332px,calc(100% - 315px))}
+#settingsView :is(#combatViewToggle,#sculptureViewToggle){
+ flex-shrink:0;min-width:52px;min-height:44px;width:auto;padding:6px;
+ font:700 13px system-ui;border:1px solid #947e5d;border-radius:5px;background:#162230;
+}
+@media(max-width:680px){
+ #stageWrap #autoBattleControls{
+  width:auto;left:var(--belt-left);right:calc(var(--seal-edge) + 2 * var(--dash-size) + 2 * var(--seal-gap));
+  transform:none;gap:4px;
+ }
+}
+@media(max-width:425px){
+ #stageWrap #autoBattleToggle{padding-inline:4px;font-size:11px}
+ #stageWrap .auto-battle-info{font-size:11px}
+ #stageWrap .auto-battle-info small{font-size:10px}
+}
+@media(max-width:374px){
+ #stageWrap #autoBattleToggle{flex:1}
+ #stageWrap .auto-battle-info{box-sizing:border-box}
+}
+@media(orientation:landscape) and (max-height:500px){
+ #stageWrap[data-hud-side=right]{--seal-edge:calc(var(--belt-right) + 50px)}
+ #stageWrap #dashButton{right:var(--seal-edge)}
+ #stageWrap[data-hud-side] #autoBattleControls{
+  left:auto;transform:none;width:min(326px,calc(100vw - 2 * var(--dash-size) - 2 * var(--seal-gap) - var(--belt-left) - var(--belt-right) - 55px));
+  right:calc(var(--seal-edge) + 2 * var(--dash-size) + 2 * var(--seal-gap));
+ }
+}

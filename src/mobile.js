@@ -66,7 +66,7 @@ function refreshNavigationArcs(){
  const labels={delveNav:'Delve',quickGear:'Inventory',quickSkills:'Skills',quickShop:'Shop',quickSettings:'Settings',quickPause:game.scene==='combat'&&game.status==='running'&&game.manualPaused?'Play':'Pause',speedToggle:'Speed'};
  for(const [id,label]of Object.entries(labels)){
   const button=$(id);if(!button)continue;let arc=button.querySelector('.nav-arc');
-  if(!arc){const path='nav-arc-'+id;button.insertAdjacentHTML('beforeend','<svg class="nav-arc" viewBox="0 0 72 78" aria-hidden="true" focusable="false"><defs><path id="'+path+'" d="M8 35 A29 29 0 0 1 64 35"/></defs><text><textPath href="#'+path+'" startOffset="50%" text-anchor="middle"></textPath></text></svg>');arc=button.querySelector('.nav-arc');}
+  if(!arc){const path='nav-arc-'+id;button.insertAdjacentHTML('beforeend','<span class="rail-mark" aria-hidden="true"></span><svg class="nav-arc" viewBox="0 0 64 15" aria-hidden="true" focusable="false"><defs><path id="'+path+'" d="M1 10 Q32 12 63 10"/></defs><text><textPath href="#'+path+'" startOffset="50%" text-anchor="middle"></textPath></text></svg>');arc=button.querySelector('.nav-arc');}
   const text=arc.querySelector('textPath');if(text.textContent!==label)text.textContent=label;
  }
 }
@@ -95,7 +95,7 @@ function installMobileUI(){
  for(const type of ['pointerup','pointercancel','lostpointercapture'])window.addEventListener(type,endArenaTouch,true);
  window.addEventListener('blur',()=>resetArenaTouch(true));window.addEventListener('resize',()=>resetArenaTouch(true));
  document.addEventListener('visibilitychange',()=>{if(document.hidden)resetArenaTouch(true);});
- document.addEventListener('pointerdown',e=>{touchNavigationClick=null;if(arenaTouch&&e.target!==canvas&&!e.target.closest('#dashButton'))resetArenaTouch();},true);
+ document.addEventListener('pointerdown',e=>{touchNavigationClick=null;if(arenaTouch&&e.target!==canvas&&!e.target.closest('#dashButton,#parryButton'))resetArenaTouch();},true);
  // A compatibility click can be retargeted into a newly opened menu. Consume it
  // before it reaches that menu; new physical presses and keyboard clicks still work.
  // Do not use a time limit. Loading a large panel can take longer than a

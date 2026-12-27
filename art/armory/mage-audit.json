@@ -1,0 +1,58 @@
+[
+  {
+    "triangles": 67260,
+    "vertices": 36625,
+    "panels": 285,
+    "bones": 86,
+    "tierTriangles": [
+      48920,
+      58832,
+      67260
+    ],
+    "sections": {
+      "Fitted understudy and velvet stole": 5444,
+      "High folded mantle": 5518,
+      "Slashed upper sleeve L": 3042,
+      "Star chart gauntlet L": 3584,
+      "Slashed upper sleeve R": 3042,
+      "Star chart gauntlet R": 3584,
+      "Trailing fan": 5940,
+      "Outer gored split L": 2396,
+      "Split velvet forepart L": 4430,
+      "Outer gored split R": 2396,
+      "Split velvet forepart R": 4430,
+      "Crossing obi and acorn seal": 3960,
+      "Phial caddy": 2244,
+      "Meridian astrolabe": 10224,
+      "Folded hood and smoked optical lenses": 7026
+    }
+  },
+  {
+    "triangles": 12558,
+    "vertices": 7561,
+    "panels": 206,
+    "bones": 86,
+    "tierTriangles": [
+      9604,
+      11036,
+      12558
+    ],
+    "sections": {
+      "Fitted understudy and velvet stole": 824,
+      "High folded mantle": 1164,
+      "Slashed upper sleeve L": 492,
+      "Star chart gauntlet L": 786,
+      "Slashed upper sleeve R": 492,
+      "Star chart gauntlet R": 786,
+      "Trailing fan": 886,
+      "Outer gored split L": 482,
+      "Split velvet forepart L": 650,
+      "Outer gored split R": 482,
+      "Split velvet forepart R": 650,
+      "Crossing obi and acorn seal": 876,
+      "Phial caddy": 644,
+      "Meridian astrolabe": 2016,
+      "Folded hood and smoked optical lenses": 1328
+    }
+  }
+]

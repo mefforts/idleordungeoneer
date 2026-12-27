@@ -89,6 +89,10 @@ function installTrackedPreparation(){
  // Tracking rebuilds the drawer while retaining its scroll position. Bring
  // the new action into view, including when the choice was near the bottom.
  $('gameDrawer').addEventListener('click',event=>{
+  if(event.target.closest('[data-hide-smith-plans]')){
+   data.firstSmithPlansHidden=true;save();renderDisciplineDrawer();
+   $('consolidatedSkills').querySelector('[data-style-upgrade="melee:weapon"]')?.focus({preventScroll:true});return;
+  }
   const id=event.target.closest('[data-track-goal]')?.dataset.trackGoal;
   if(!id||data.craftGoal!==id||drawerKind!=='skills')return;
   const next=$('consolidatedSkills').querySelector('[data-preparation-next]');
@@ -148,7 +152,7 @@ function ammunitionSupplyHtml(resource=ammunitionResource()){
  if(!resource)return '';const total=(data[resource]||0)*AMMUNITION_SECONDS+ammunitionCharge(resource),style=resource==='arrows'?'ranged':'magic';
  return '<aside class="ammunition-supply"><b>'+uiCompact(total)+'s firing time ready</b><span>Each '+(resource==='arrows'?'arrow':'rune')+' supplies 10 seconds. Loaded time stays while paused or skilling.</span><button type="button" data-prepare-ammo="'+resource+'">Prepare 5 minutes of '+(resource==='arrows'?'arrows':'runes')+uiIcon('arrow')+'</button>'+(data.unlockedWeapons.some(id=>styleForWeapon(id)===style)&&data.styles[style].weapon<styleUpgradeCap(style,'weapon')?'<button type="button" data-prepare-refinement="'+style+'">Prepare next refinement'+uiIcon('arrow')+'</button>':'')+'</aside>';
 }
-function weaponRole(id){return {bow:'Long range · arrows supply 10s each · refine for damage',staff:'Ranged splash · runes supply 10s each · refine for damage',polearm:'Long melee reach · 3 base sweep targets',greatsword:'Wide cleave · 4 base sweep targets',shield:'Close range · 28% damage reduction',sword:'Close-range single target'}[id]||'';}
+function weaponRole(id){return {bow:'Long range · arrows supply 10s each · refine for damage',staff:'Ranged splash · runes supply 10s each · refine for damage',polearm:'Long melee reach · 3 base sweep targets',greatsword:'Wide cleave · 4 base sweep targets',shield:'Close range · '+Math.round(100*(1-SHIELD_DAMAGE_SCALE))+'% damage reduction',sword:'Close-range single target'}[id]||'';}
 function combatTipAlpha(owner,key,slot='default'){
  const now=game.tipClock||0,reminders=owner.tipReminders||(owner.tipReminders={});if(!reminders[slot]||reminders[slot].key!==key)reminders[slot]={key,start:now};
  const phase=(now-reminders[slot].start)%9;
@@ -199,4 +203,27 @@ function firstRefinementRoute(action){
  const price=cost.bars+' bars + '+cost.gold+' Gold';
  const detail=route+(seconds?' · ~'+seconds+'s hold':'');
  return '<button type="button" class="first-refinement-route" data-prepare-refinement="'+style+'" data-focus-key="first-refinement" aria-label="'+escapeHTML('Track +1 and open '+SKILLS[plan.steps[0].activity].name+'. '+detail+'. Upgrade costs '+price+'.')+'"><b>Track +1</b><span>'+price+'</span><small>'+escapeHTML(detail)+'</small>'+uiIcon('arrow')+'</button>';
+}
+
+// Once the Iron sword reaches +1, show what each normal recipe would do.
+// The ordinary tracking handler owns selection and navigation. These rows
+// never call a crafting, equipping, spending or work action.
+function firstSmithPlans(style){
+ const melee=data.styles.melee;
+ if(style!=='melee'||data.weaponType!=='sword'||data.craftGoal||data.firstSmithPlansHidden||
+    styleTier(style)!==1||melee.weapon!==1||melee.speed||data.unlockedWeapons.includes('shield'))return '';
+ const speed=BALANCE_CONFIG.equipment.speedPerRank*100,reduction=Math.round(100*(1-SHIELD_DAMAGE_SCALE));
+ const row=(action,art,title,dps,benefit)=>{
+  const cost=goalDetails(action).cost;
+  const text=Object.entries(cost).filter(([k])=>k!=='zoneMaterials').map(([k,n])=>n+' '+(k==='bars'?(n===1?'bar':'bars'):RESOURCE_LABEL[k])).join(' + ');
+  const zone=cost.zoneMaterials,gate=goalRequirement(action);
+  const detail=(zone?'Zone material '+Math.min(zone,data.zoneMaterials)+'/'+zone:benefit)+(gate?' · '+gate:'');
+  const label=title+' · '+dps.toFixed(1)+' DPS';
+  return '<button type="button" data-track-goal="'+action+'" data-focus-key="smith-plan-'+action+'" aria-label="'+escapeHTML('Track '+label+'. '+detail+'. '+text)+'">'+artHTML(art)+'<b>'+escapeHTML(label)+'</b><span>'+escapeHTML(detail)+'</span><small>'+escapeHTML(text)+'</small><strong>Track '+uiIcon('chevron')+'</strong></button>';
+ };
+ return '<section class="smith-plans" aria-label="Next melee upgrade"><div><b>What to forge next</b><button type="button" data-hide-smith-plans aria-label="Hide upgrade suggestions">Hide</button></div>'+
+  '<p>Your +1 carries over to Sword &amp; Shield.</p>'+
+  row('upgrade:melee:speed','style-melee-speed','Quick strikes',zoneCombatProfile('sword',{speed:styleStats(style).speedPercent+speed}).dps,'+'+Number(speed.toFixed(2))+'% attack speed')+
+  row('weapon:shield',weaponArt('shield'),'Shield',weaponDps('shield'),reduction+'% less damage taken while equipped')+
+  row('upgrade:melee:weapon',weaponArt('sword'),'Sword +'+(melee.weapon+1),weaponDps('sword',{next:true}),'Stronger hits')+'</section>';
 }
