@@ -49,11 +49,17 @@ def canopy(ob,step=1):
     pigment=old.color_attributes['Pigment'];uvs=old.uv_layers.active
     uvby=[(0,0)]*len(old.vertices)
     for loop in old.loops:uvby[loop.vertex_index]=tuple(uvs.data[loop.index].uv)
-    for blade in range(0,len(old.vertices)//9,step):
-        i=blade*9;b=len(verts)
-        for j in [0,1,4,7,6,3,5]:
+    size=ob.get('folded_blade_size',9)
+    assert size in (9,13) and len(old.vertices)%size==0
+    order=range(13) if size==13 else [0,1,4,7,6,3,5]
+    for blade in range(0,len(old.vertices)//size,step):
+        i=blade*size;b=len(verts)
+        for j in order:
             verts.append(tuple(old.vertices[i+j].co));colors.append(tuple(pigment.data[i+j].color));uv.append(uvby[i+j])
-        for j in range(6):faces.append((b+j,b+(j+1)%6,b+6))
+        if size==13:
+            for j in range(12):faces.append((b+12,b+(j+1)%12,b+j))
+        else:
+            for j in range(6):faces.append((b+j,b+(j+1)%6,b+6))
     me=bpy.data.meshes.new('Elder Grove detailed folded leaf blades');me.from_pydata(verts,[],faces);me.update();me.materials.append(MOSS())
     pv=me.color_attributes.new(name='Pigment',type='FLOAT_COLOR',domain='POINT');me.color_attributes.active_color=pv
     for i,c in enumerate(colors):pv.data[i].color=c
