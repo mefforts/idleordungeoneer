@@ -52,20 +52,25 @@ function fixture(){
   game.manualPaused=game.menuPaused=false;setScene('combat',false);
   game.autoManualUntil=0;data.autoBattle=true;game.autoDecision=null;save();
   const ready=time,log=[];
-  let longest=0,since=time,last='',dry=0,approached=0,firstClear=0;
+  let longest=0,since=time,last='',dry=0,approached=0,firstClear=0,bestHp=Infinity,started=time,longestWave=0;
   while(time<5400-.0001){
    step();
    if(!dry&&basicShotOnly())dry=time;
    if(!firstClear&&data.cleared>0)firstClear=time;
    const key=[data.floor,game.phase+1,game.phaseKills].join('/');
-   if(key!==last){last=key;since=time;}
+   if(key!==last){last=key;since=started=time;bestHp=Infinity;}
+   // Kill counts stand still for the entire guardian fight. Only a new
+   // low counts, so repeated healing or a fresh attempt cannot mask a stall.
+   const boss=game.enemies.find(e=>e.boss&&e.hp>0);
+   if(boss&&Math.ceil(boss.hp)<bestHp){bestHp=Math.ceil(boss.hp);since=time;}
+   longestWave=Math.max(longestWave,time-started);
    const seconds=time-since;
    longest=Math.max(longest,seconds);
    if(game.phaseSpawned===game.phaseTarget&&game.phaseKills+1<game.phaseTarget&&
       game.autoDecision?.target?.eliteTask?.kind==='conduit')approached++;
-   if(Math.round(time*25)%7500===0)log.push([Math.round(time),key,Math.round(seconds),Math.round(game.player.hp)]);
+   if(Math.round(time*25)%7500===0)log.push([Math.round(time),key,Math.round(seconds),Math.round(game.player.hp),boss?Math.ceil(boss.hp):null]);
   }
-  return {weapon,ready,dry,firstClear,approached,longest,log};
+  return {weapon,ready,dry,firstClear,approached,longest,longestWave,log};
  };
 }
 (async()=>{
@@ -81,7 +86,8 @@ function fixture(){
    const result=await p.evaluate(id=>__rangedJourney(id),weapon);
    console.log('Ranged journey',JSON.stringify(result));
    assert.ok(result.ready>0&&result.dry>result.ready&&result.log.length===18);
-   assert.ok(result.longest<900,'More than fifteen minutes without a change in wave progress');
+   assert.ok(result.firstClear>result.dry,'Did not finish the first floor after supplies ran out');
+   assert.ok(result.longest<900,'Fifteen minutes without a kill, wave change or new guardian HP low');
    await p.close();
   }
   assert.deepEqual(errors,[]);
