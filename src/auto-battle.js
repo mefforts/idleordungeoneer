@@ -134,6 +134,14 @@ function autoBattleThreats(t=0,interval=.08){
   if(e.charge){const angle=e.charge.angle,length=Math.min(420,e.charge.remaining||180),speed=460*enemyMovementFactor(),advance=Math.min(length,speed*Math.max(0,t-interval)),end=Math.min(length,speed*t+30),a={x:e.x+Math.cos(angle)*advance,y:e.y+Math.sin(angle)*advance};add({shape:'segment',a,b:{x:e.x+Math.cos(angle)*end,y:e.y+Math.sin(angle)*end},width:enemyChargeHalfWidth(e)*2},96);}
   if(!c||isReflectCast(c)||c.siphon)continue;
   const until=(c.windup||0)-t,urgent=warning(until);
+  // The lane is locked before the charge exists. Project only the part of
+  // it the leading edge can actually reach during this sample.
+  if((c.type==='charge'||c.type==='eruptionTrail')&&c.target&&c.origin&&until<=.12){
+   const speed=460*enemyMovementFactor(),length=enemyChargeLength(c);
+   const from=Math.max(0,(-until-interval)*speed),to=Math.min(length,Math.max(0,-until)*speed+30);
+   const point=d=>({x:e.x+Math.cos(c.angle)*d,y:e.y+Math.sin(c.angle)*d});
+   if(from<to)add({shape:'segment',a:point(from),b:point(to),width:enemyChargeHalfWidth(e)*2,windup:c},until>0?54:96);
+  }
   if(c.themed&&until<=.9&&until>=-.7)eventFields(c.themed,-until,true);
   if(!urgent)continue;
   for(const f of c.shapes||[])add(f,urgent);
@@ -261,6 +269,53 @@ function autoBattleMove(at,v,travel,collide){
  const q={x:at.x,y:at.y},n=Math.max(1,Math.ceil(travel/12));let bump=0;
  for(let i=0;i<n;i++){q.x+=v.x*travel/n;q.y+=v.y*travel/n;const x=q.x,y=q.y;collide(q);bump+=Math.hypot(q.x-x,q.y-y);}
  return {q,bump};
+}
+// Yellow brackets are an opportunity, never a free interrupt. Only offer a
+// stroke that crosses the actual body before release, with clearance for
+// the final movement tick. The ordinary dash and tickDashStuns own the hit.
+function autoBattleInterrupt({manual=false,fields=null,collide=null}={}){
+ const p=game.player;
+ if(p.dashTime>0||p.dashCooldown>0)return null;
+ const windows=[],rate=manual?delvingTimeMultiplier():1;
+ for(const e of game.enemies){
+  const c=e.cast,task=e.eliteTask,rush=c?.type==='charge'||c?.type==='eruptionTrail';
+  if((!rush&&task?.phase!=='channel')||!resolveEnemy(e)||e.charge||e.stagger>0||c?.resolved)continue;
+  // For continuous channels, respect the next committed volley or summon.
+  const left=rush?c.windup:task.pending?task.warn:task.total>0?task.total-task.age:Infinity;
+  // Skip sub-second flashes at accelerated playback and allow real reaction time.
+  if(manual&&rush&&c.total<.6*rate)continue;
+  const available=Math.min(.22,left-(manual?.24*rate:.045))*650;
+  const body=enemyBody(e),point=bodyPoint(e,p.x,p.y),dx=point.x-p.x,dy=point.y-p.y,d=Math.hypot(dx,dy);
+  if(!(available>0)||d>available+body.r+7)continue;
+  windows.push({e,rush,body,available,angle:Math.atan2(dy,dx),left,d});
+ }
+ if(!windows.length)return null;
+ windows.sort((a,b)=>Number(b.rush)-Number(a.rush)||a.left-b.left||a.d-b.d);
+ if(!collide){
+  const scenery=worldScenery(biomeIndex(),p.x,p.y,560,560).filter(o=>!o.decal);
+  collide=q=>resolveWorldCollisions(q,scenery);
+ }
+ let landingFields=fields?.slice(4);
+ for(const {e,rush,body,available,angle} of windows.slice(0,3)){
+  // An eight-way hint must work with the indicated keyboard direction.
+  const octant=(Math.round(angle/(Math.PI/4))+8)%8;
+  const dirs=manual?[AUTO_DIRECTIONS[octant*2]]:[0,-1,1,-2,2].map(i=>({x:Math.cos(angle+i*Math.PI/16),y:Math.sin(angle+i*Math.PI/16)}));
+  for(const dir of dirs){
+   if(segmentsDistance(p.x,p.y,p.x+dir.x*available,p.y+dir.y*available,body.x,body.top,body.x,body.bottom)>body.r+7)continue;
+   const end=autoBattleMove(p,dir,.22*650,collide);
+   if(end.bump>.01)continue;
+   const extra=autoBattleMove(end.q,dir,.09*650,collide);
+   if(extra.bump>.01)continue;
+   // Never assume released attacks vanish with the caster. Only the
+   // matched, still-winding-up rush will be canceled by this counter.
+   if(!landingFields)landingFields=Array.from({length:5},(_,i)=>autoBattleThreats((i+4)*.08,.08));
+   const exposed=q=>landingFields.some(rows=>rows.some(({f,weight})=>weight>=54&&(!rush||f.windup!==e.cast)&&playerShapeContains(f,q)))||
+    game.enemies.some(o=>o!==e&&o.hp>0&&!(o.stagger>.64||o.contact>.64)&&playerCircleContains(o.x,o.y,o.rad+9,q));
+   if(exposed(end.q)||exposed(extra.q)||exposed({x:(end.q.x+extra.q.x)/2,y:(end.q.y+extra.q.y)/2}))continue;
+   return {dir,dash:true,interrupt:e,octant};
+  }
+ }
+ return null;
 }
 // A bounded geometric route around the original scenery collision ellipses.
  // The short-horizon threat beam still makes every immediate movement
@@ -404,9 +459,11 @@ function autoBattleSteering(dt){
   const start={x:p.x,y:p.y};
   const route=autoBattleTerrainRoute(start,goal,autoBattleRouteEllipses(scenery),game.autoDecision?.route||null);
   const navigation=route?{...goal,x:route.point.x,y:route.point.y,routePoint:route.point}:goal;
-  const plan=autoBattlePlan({start,goal:navigation,previous:game.autoDecision,speed,fields,bodyRisk,collide:q=>resolveWorldCollisions(q,scenery),canDash:p.dashCooldown<=0,profile});
+  const collide=q=>resolveWorldCollisions(q,scenery);
+  const interrupt=!goal.interaction&&autoBattleInterrupt({fields,collide});
+  const plan=interrupt||autoBattlePlan({start,goal:navigation,previous:game.autoDecision,speed,fields,bodyRisk,collide,canDash:p.dashCooldown<=0,profile});
   if(plan.dash){p.vx=plan.dir.x;p.vy=plan.dir.y;dash();}
-  game.autoDecision={...plan.dir,until:game.frame+.12,label:plan.counter?goal.label:plan.imminent?'Evade':goal.label,target:goal.target||null,route};
+  game.autoDecision={...plan.dir,until:game.frame+.12,label:interrupt?'Counter':plan.counter?goal.label:plan.imminent?'Evade':goal.label,target:interrupt?.interrupt||goal.target||null,route:interrupt?null:route};
  }
  return game.autoDecision;
 }
@@ -436,5 +493,20 @@ function refreshAutoBattleUI(){
  const status=game.manualPaused?'Paused':pending?(pending.kind==='retry'?'Retry wave '+(pending.phase+1):'Next floor')+' · '+Math.ceil(pending.left)+'s':engaged&&autoBattleOutOfAmmo()?'Waiting for ammo':engaged?(game.autoDecision?.label||'Auto battling'):manual?'Manual control':active?'Standby':'Manual combat';
  $('autoBattleStatus').textContent=vow?(vow.mask&1?(vow.damageBroken?'Unbroken lost':'Unbroken intact'):(vow.dashBroken?'Measured lost':'Measured intact')):status;
  $('autoBattleNext').textContent=vow?(vow.mask&2?(vow.dashBroken?'Dash vow lost':'Dashes '+vow.dashes+'/'+DELVE_VOW_DASH_LIMIT):'Take no damage'):active&&lesson?'Retry '+lesson.count+' · '+lesson.label:next?'Next: '+Math.round((next.rate+delveVowBonus())*100)/100+'× after floor '+next.floor:'Max frontier speed'+(delveVowBonus()<.05?' · Oaths +'+Math.round(delveVowBonus()*100)+'%':'');
+ if(visible&&!vow&&!pending&&!game.manualPaused&&!game.menuPaused&&!document.hidden&&!(engaged&&autoBattleOutOfAmmo())){
+  const p=game.player,cue=!engaged&&autoBattleInterrupt({manual:true});
+  if(cue){
+   // Diagonal arrows are missing from some mobile system fonts.
+   const direction=['right','down right','down','down left','left','up left','up','up right'][cue.octant];
+   const compact=window.innerWidth<=360;
+   $('autoBattleStatus').innerHTML=(compact?'Dash ':'Interrupt ')+'<svg width="1em" height="1em" viewBox="0 0 16 16" role="img" aria-label="'+direction+'" style="vertical-align:-.12em"><path transform="rotate('+cue.octant*45+' 8 8)" d="M2 8H14M9 3L14 8L9 13" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2.2" fill="none"/></svg>';
+   $('autoBattleNext').textContent=compact?'to interrupt':'Dash through';
+  }else if(p.refundFlashUntil>game.frame&&p.refundedDashSerial===p.dashSerial&&p.dashCooldown<=0){
+   // Match the existing confirmation ring. A planned dash alone never earns this.
+   $('autoBattleStatus').textContent='Counter';$('autoBattleNext').textContent='Dash ready';
+  }else if(engaged&&status==='Counter'){
+   $('autoBattleNext').textContent='Dash through';
+  }
+ }
  const view=$('combatViewToggle');view.textContent=data.combatView3D===false||delve3DFailed?'2D':'3D';view.setAttribute('aria-pressed',String(data.combatView3D!==false&&!delve3DFailed));const quality=$('sculptureViewToggle'),failed=!!delve3D?.sculptureFailed||D3_SCULPTURE_ASSETS.hero.state==='failed',hd=data.sculptureDetail!==false&&!failed;quality.disabled=failed;quality.classList.toggle('hidden',data.combatView3D===false||delve3DFailed);quality.textContent=hd?'HD':'Lite';quality.setAttribute('aria-pressed',String(hd));quality.title=failed?'Detailed models unavailable on this device; classic 3D remains active':hd?'Detailed 3D models; switch to lightweight classic 3D':'Classic 3D models; switch to detailed sculpture';view.title=delve3DFailed?'3D unavailable on this device; classic renderer is active':'Switch between new 3D and classic 2D combat';
 }
