@@ -43,15 +43,24 @@ function fixture(){
     let joints=0,base;
     u.rig.traverse(o=>{if(o.isBone)joints++;if(!base&&o.isSkinnedMesh)base=o;});
     check(joints===213&&u.face.size===8&&u.clips.size>=21,'Hero palette changed');
-    let tris=0,calls=0,peak=0,samples=0,minY=Infinity,maxY=-Infinity,rawLow=Infinity;
+    let forelocks=0,tris=0,calls=0,peak=0,samples=0,minY=Infinity,maxY=-Infinity,rawLow=Infinity;
     const meshes=[],textures=new Set();
     for(const layer of wear)layer.traverseVisible(o=>{
      if(!o.isSkinnedMesh)return;
      check(o.skeleton===base.skeleton,'Detached garment');
-     check(o.material.map&&o.material.userData.actorLighting&&u.ownedMaterials.has(o.material),'Missing texture or shader');
-     textures.add(o.material.map.uuid);
+     check(o.material.userData.actorLighting&&u.ownedMaterials.has(o.material),'Missing actor light');
+     if(o.userData.forelock){
+      forelocks++;
+      check(o.material.vertexColors&&o.material.userData.dye?.hue==='#846153','Fitted hair lost its pigment');
+      check(o.skeleton.bones[o.geometry.attributes.skinIndex.getX(0)].name==='head','Fitted hair lost its binding');
+     }else{
+      check(o.material.map,'Missing texture');
+      textures.add(o.material.map.uuid);
+     }
      const g=o.geometry,a=g.attributes,n=a.position.count;
-     check([a.position,a.normal,a.color,a.uv,a.skinIndex,a.skinWeight].every(b=>b.count===n&&b.array.every(Number.isFinite)),'Vertex attributes');
+     const streams=[a.position,a.normal,a.color,a.skinIndex,a.skinWeight];
+     if(!o.userData.forelock)streams.push(a.uv);
+     check(streams.every(b=>b&&b.count===n&&b.array.every(Number.isFinite)),'Vertex attributes');
      check(g.index.array.every(i=>i<n)&&a.skinIndex.array.every(i=>i<joints),'Geometry index');
      for(let j=0;j<n;j++){
       const w=a.skinWeight;
@@ -59,6 +68,7 @@ function fixture(){
      }
      tris+=count(o);calls++;meshes.push(o);
     });
+    check(forelocks===Number(helmet&&typeof D3_REGALIA_FRINGE!=='undefined'),'Wrong fringe visibility');
     check(calls>0&&calls<=18&&textures.size>=3,'Unexpected textile draw groups');
     for(const weapon of ['staff','greatsword','polearm','sword','shield','bow']){
      d3SculptureEquip(root,weapon,tier);
@@ -124,6 +134,7 @@ function candidate(html,anchor,kind){
  const name={magic:'mage',ranged:'ranger',melee:'knight'}[kind];
  const key={magic:'D3_MAGE_MESH',ranged:'D3_RANGER_MESH',melee:'D3_KNIGHT_MESH'}[kind];
  let include='';
+ if(!html.includes('const D3_REGALIA_FRINGE='))include+=src('regalia-fringe');
  if(!html.includes('const '+key+'='))include+=src(name+'-catalog');
  if(!html.includes('function d3RegaliaFit(')){
   const fit="if(typeof d3HairFit==='function')d3HairFit(root,spec,combat);";
@@ -168,7 +179,7 @@ function candidate(html,anchor,kind){
   for(const [name,tier,hat,pose,tool,angle,near=false] of [
    ['apprentice',1,false,'idle',weapon,-.18],['journeyman',2,true,'walk',weapon,.3],
    ['master',3,true,'idle',weapon,.25],['uncovered',3,false,'idle','sword',-.15],
-   ['portrait',3,true,'idle',weapon,.19,true],['back',3,false,'idle',weapon,2.83],
+   ['portrait',3,true,'idle',weapon,.19,true],['temple',3,true,'idle',weapon,-.72,true],['back',3,false,'idle',weapon,2.83],
    ['attack',3,true,'attack',weapon,.62],['slash',3,false,'attack','sword',-.45],
    ['mine',3,true,'mine','sword',1.02],['smith',3,false,'smith','sword',.65]
   ]){
