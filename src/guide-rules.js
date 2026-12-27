@@ -13,17 +13,18 @@ function guideAttackName(type,zone){return themedAbility(type)?.name||EXPANDED_A
 function gettingStartedGuideHtml(){
  return codexParagraph('Delve for gold, Dungeon Sigils, essence and occasional materials. Gather and refine in Skills to craft equipment, then return to the same floor. Your weapon selects the combat style; armor is a separate choice.')+
  codexHeading('Your route',codexRuleList([
-  ['Zone 1','Iron weapons have '+TIER_LIMITS[1].weapon+' refinements. Idle starts at Zone 1, Floor 2.'],
+  ['Zone 1','Iron weapons have '+TIER_LIMITS[1].weapon+' refinements. Clear Floor 1 for a full idle slot, Iron orders and expeditions.'],
   ['Zone 2','Earn the first Mastery point on entry. Matching skill level 10 unlocks tier-2 work; promote a fully refined Iron style to Steel.'],
   ['Zones 2–4','Steel has '+TIER_LIMITS[2].weapon+' refinements. Complete Zone 2 for the second Mastery point.'],
   ['Mithril','Complete Zone 3 and reach matching skill level 20. Promote an owned Steel style; full Steel refinement is optional. Mithril is intended around Zones 4–5.']]))+
+ codexHeading('Apprentice',codexParagraph('Work by hand to teach a short shift. At level '+APPRENTICE_LEVEL+' in Blacksmithing, Woodworking or Warding, a practiced apprentice can keep mining Iron, chopping Oak or weaving basic cloth. Choose Start idle to run one job at half idle speed, up to eight hours away. Stop or switch it in Skills. A matching tracked recipe limits gathering to the amount needed. Clearing Floor 1 doubles the rate and opens the slot to all unlocked jobs.'))+
  codexHeading('Currencies',codexRuleList([
   ['Mastery points',masteryMilestonesText()+'. Buy permanent Delving or Skilling speeds in the Dungeon Shop.'],
   ['Dungeon Sigils','Buy permanent combat perks shared by all three styles in this Dungeon.'],
   ['Essence','Enchant an owned combat style in Warding → Equipment.'],
   ['Zone materials','Seeds, cores, dust and shards share upgrade costs and buy Long blessings.'],
   ['Upgrade vouchers','Pay for one named rank on owned equipment, a tool or a station. New gear and promotions still require materials.']]))+
- codexHeading('Time and controls',codexParagraph('Speed is available from the start. Delving offers 0.25×, 0.50×, 0.75× and 1×; Mastery adds faster choices. Skilling starts at 1×, includes active work and idling, and has its own speed selection. Idle produces at 25% of the base active rate, with up to eight real hours of offline work.'))+
+ codexHeading('Time and controls',codexParagraph('Speed is available from the start. Delving offers 0.25×, 0.50×, 0.75× and 1×; Mastery adds faster choices. Skilling starts at 1×, includes active work and idling, and has its own speed selection. Full idle jobs produce at 25% of the base active rate, with up to eight real hours of offline work.'))+
  codexParagraph('Hold a work scene, its work button or Space. Skills opens the current discipline; Gather, Refine or Source swaps directly to related work. Recipe ingredients link to their source, and bookmarks track a preparation route.')+
  codexHeading('Combat',codexParagraph('Red hurts you; purple also hurts monsters; teal marks a protected opening or benefit; gold marks a reflect; yellow brackets mark an interruptible target. Move with a drag or WASD/arrows. Dash with Space, Dash or a double tap while moving. Dash-throughs briefly stun special enemies; successful mechanic counters reset dash.'))+
  codexParagraph(releasedAttackGuideText())+

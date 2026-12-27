@@ -93,19 +93,22 @@ function activeSkill(key,batch=false){
   if(!batch){refreshUI();if(game.activeHits%9===1)save();}return result;
 }
 function advanceProduction(seconds,multiplier=selectedTimeRate('skilling')){
-  ensureJobs();let order=syncIronOrder(),shift=syncApprentice(),jobs=idleRoster().filter(Boolean);if(!jobs.length)return {mined:0,smelted:0};
+  ensureJobs();let order=syncIronOrder(),shift=syncApprentice(false),jobs=idleRoster().filter(Boolean);if(!jobs.length)return {mined:0,smelted:0};
   const beforeOre=data.ore,beforeBars=data.bars;let left=Math.min(BALANCE_CONFIG.production.offlineHours*3600,Math.max(0,seconds))*Math.max(1,multiplier);
+  // The apprentice occupies the only starter seat. Accumulating partial
+  // work at half rate keeps its fraction intact on stop or promotion.
+  if(shift?.ongoing&&!idleSlotsUnlocked())left*=APPRENTICE_RATE;
   while(left>.00001&&jobs.length){
     const step=Math.min(left,...jobs.map(k=>Math.max(.00001,skillInterval(k,false)-(data.jobTimers[k]||0))));
     jobs.forEach(k=>data.jobTimers[k]=(data.jobTimers[k]||0)+step);left-=step;
     for(const key of [...jobs.filter(k=>!SKILLS[k].cost),...jobs.filter(k=>SKILLS[k].cost)])if(data.jobTimers[key]>=skillInterval(key,false)-.00001){
       data.jobTimers[key]=0;
-      const working=shift&&key===shift.key,spent=working&&skillCost(key);
+      const working=shift&&key===shift.key,spent=working&&!shift.ongoing&&skillCost(key);
       const amount=produce(key);
       if(working){
-        if(amount){shift.left--;for(const [k,n] of Object.entries(spent))shift.cost[k]-=n;}
-        else data.apprentice.shift=null;
-        shift=syncApprentice();jobs=idleRoster().filter(Boolean);
+        if(!amount)data.apprentice.shift=null;
+        else if(spent){shift.left--;for(const [k,n] of Object.entries(spent))shift.cost[k]-=n;}
+        shift=syncApprentice(false);jobs=idleRoster().filter(Boolean);
       }
       if(order&&key===order.key){
         if(!amount)data.ironOrder=null;

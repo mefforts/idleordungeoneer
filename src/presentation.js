@@ -34,8 +34,9 @@ function goalRequirement(action){
  return '';
 }
 function idleButtonHtml(key,label='Idle'){
- const {active,disabled,hint:reason,label:text}=idleSkillControl(key);
- return '<button type="button" class="idle-action '+(active?'is-idling':'')+'" data-idle-skill="'+key+'" data-focus-key="idle-'+(label==='Idle'?'card':'hub')+'-'+key+'" aria-pressed="'+active+'" aria-label="'+escapeHTML(reason)+'" data-hint="'+escapeHTML(reason)+'" '+(disabled?'disabled':'')+'>'+uiIcon(active?'stop':'idle')+'<span>'+text+'</span></button>';
+ const {active,disabled,hint:reason,label:text,ongoing}=idleSkillControl(key);
+ const cycle=ongoing?'<small class="gathering-cycle">Ongoing · '+gatheringCycle(key,false)+'</small>':'';
+ return '<button type="button" class="idle-action '+(active?'is-idling':'')+'" data-idle-skill="'+key+'" data-focus-key="idle-'+(label==='Idle'?'card':'hub')+'-'+key+'" aria-pressed="'+active+'" aria-label="'+escapeHTML(reason)+'" data-hint="'+escapeHTML(reason)+'" '+(disabled?'disabled':'')+'>'+uiIcon(active?'stop':'idle')+'<span>'+text+'</span>'+cycle+'</button>';
 }
 
 function skillTierControls(){return '<nav class="tier-selector" aria-label="Resource tier">'+equipmentTiers().map(t=>'<button type="button" data-workshop-tier="'+t+'" data-focus-key="tier-'+t+'" class="'+(workshopTier===t?'active':'')+'" aria-pressed="'+(workshopTier===t)+'" data-hint="'+(t===1?'Starter materials':tier2Unlocked()?'Advanced materials':'Clear Zone 1')+'">'+(t===2&&!tier2Unlocked()?uiIcon('lock'):'')+'<span>Tier '+t+'</span></button>').join('')+'</nav>';}
@@ -118,12 +119,12 @@ function renderIdleJobs(){
  ensureJobs();const limit=idleSlotsUnlocked(),jobs=idleRoster(),order=data.ironOrder,shift=data.apprentice?.shift;
  const count=limit?jobs.filter(Boolean).length+' / '+limit:'Full slot after Floor 1';
  const needs=jobs.map(key=>key&&Object.entries(skillCost(key)).find(([resource,n])=>(data[resource]||0)<n)?.[0]);
- const signature=JSON.stringify([limit,jobs,order?.slot,order?.left,shift?.left,data.stationLevels,needs,...jobs.map(k=>k&&canUseSkill(k))]);
+ const signature=JSON.stringify([limit,jobs,order?.slot,order?.left,shift&&apprenticeStatus(shift),data.stationLevels,needs,...jobs.map(k=>k&&canUseSkill(k))]);
  if(signature!==idleSnapshot){idleSnapshot=signature;
   $('idleManager').innerHTML='<div class="compact-section-title"><h3>'+uiIcon('idle')+'Idle</h3><span class="soft-count">'+count+'</span></div>'+(jobs.length?'<div class="idle-task-cards">'+jobs.map((key,i)=>{if(!key)return '<div class="idle-task-empty"><button type="button" data-choose-idle>'+uiIcon('plus')+'<span>Choose a skill</span></button></div>';const sk=SKILLS[key],ordered=order?.slot===i,missing=needs[i];
    const training=shift?.key===key,name=training?'Apprentice':ordered?'Iron order':skillShortName(key);
    const detail=training?apprenticeStatus(shift):ordered?sk.name+' · '+order.left+(order.left===1?' bar':' bars')+' left':!canUseSkill(key)?uiIcon('lock')+skillLockReason(key):missing?'Needs '+RESOURCE_LABEL[missing]:'+'+skillYield(key)+' / '+skillInterval(key,false).toFixed(1)+'s';
-   return '<article class="idle-task-card'+(ordered?' iron-task':missing?' needs-stock':'')+'"><button type="button" data-idle-visit="'+key+'" aria-label="View '+sk.name+'">'+artHTML('action-'+key)+'<span><strong>'+name+'</strong><small>'+detail+'</small><span class="idle-task-progress"><i data-idle-progress="'+key+'"></i></span></span></button>'+uiButton('close','Stop '+(ordered?'Iron order':sk.name),'data-stop-idle="'+i+'"')+'</article>';}).join('')+'</div>':'<div class="compact-lock-note">'+uiIcon('idle')+'<span>Work once to teach an apprentice</span>'+codexLink('discipline_blacksmithing','Idle tasks')+'</div>');
+   return '<article class="idle-task-card'+(ordered?' iron-task':missing?' needs-stock':'')+'"><button type="button" data-idle-visit="'+key+'" aria-label="View '+sk.name+'">'+artHTML('action-'+key)+'<span><strong>'+name+'</strong><small>'+detail+'</small><span class="idle-task-progress"><i data-idle-progress="'+key+'"></i></span></span></button>'+uiButton('close','Stop '+(ordered?'Iron order':sk.name),'data-stop-idle="'+i+'"')+'</article>';}).join('')+'</div>':'<div class="compact-lock-note">'+uiIcon('idle')+'<span>Work once for a short shift. Ongoing gathering at level 3.</span>'+codexLink('discipline_blacksmithing','Idle tasks')+'</div>');
   $('idleManager').querySelectorAll('[data-choose-idle]').forEach(b=>b.onclick=()=>openWorkshop('blacksmithing','gather'));
   $('idleManager').querySelectorAll('[data-stop-idle]').forEach(b=>b.onclick=()=>{setIdleJob(Number(b.dataset.stopIdle),'');renderDisciplineDrawer();});
   $('idleManager').querySelectorAll('[data-idle-visit]').forEach(b=>b.onclick=()=>{const key=b.dataset.idleVisit;workshopTier=SKILLS[key].tier||1;openWorkshop(disciplineFor(key),SKILLS[key].cost?'refine':'gather');});
@@ -275,6 +276,16 @@ function refreshPresentationUI(){
  $('hudWeapon').title=weaponDps(data.weaponType,{run:true}).toFixed(1)+' DPS';$('hudWeapon').dataset.hint='Equipment · '+weaponDps(data.weaponType,{run:true}).toFixed(1)+' DPS';
  if(combat){const phase=game.phase,html=phase>=0&&phase<6?'<b>Wave '+(phase+1)+'</b>'+Array.from({length:6},(_,i)=>'<i class="'+(i<phase?'complete':i===phase?'current':'')+'">'+uiIcon(i%2?'shield':'sword')+'</i>').join('')+(phase%2===0?'<span>'+game.phaseKills+' / '+game.phaseTarget+'</span>':''):'';if($('phaseBadge').innerHTML!==html)$('phaseBadge').innerHTML=html;$('phaseBadge').setAttribute('aria-label',phase>=0&&phase<6?'Encounter '+(phase+1)+' of 6'+(phase%2===0?' · '+game.phaseKills+' of '+game.phaseTarget+' defeated':''):'Ready');}
  refreshWorkNavigation();refreshProgressionHud();refreshProgressionGuide();
+ if(sk){
+  const rect=canvas.getBoundingClientRect(),rail={right:0,bottom:0};
+  for(const id of ['trackedRecipe','trackedNextStep','idleWarning','firstRefinementHint']){
+   const box=$(id)?.getBoundingClientRect();
+   if(!box?.width||!box.height)continue;
+   rail.right=Math.max(rail.right,(box.right-rect.left)*game.viewWidth/Math.max(1,rect.width));
+   rail.bottom=Math.max(rail.bottom,(box.bottom-rect.top)*game.viewHeight/Math.max(1,rect.height));
+  }
+  game.workRail=rail;
+ }
 }
 
 function hideUiTooltip(){clearTimeout(uiTooltipTimer);$('uiTooltip')?.classList.add('hidden');}

@@ -159,7 +159,7 @@ function setScene(scene,force=true){if(eliteRewardOpen())return false;resetArena
  $('skillActionBar').classList.toggle('hidden',scene==='combat');$('arenaBottomActions').classList.toggle('hidden',scene!=='combat');$('quickPause').classList.toggle('hidden',scene!=='combat');updatePauseHud();
  if(sk){data.lastSkill=scene;codexDiscover('discipline_'+disciplineFor(scene));}
  $('sceneEyebrow').textContent=scene==='combat'?biomeLabel():'THE LIVING CAMP';$('sceneTitle').textContent=scene==='combat'?biome().name:DISCIPLINES[disciplineFor(scene)].name;
- $('sceneSubtitle').textContent=scene==='combat'?'Zone '+(zoneNumber()+1)+' · stage '+zoneStage()+'/'+zoneFloorCount()+' · '+biomeDetail()+' · '+floorModifier():'✋ Hold scene to work · ◷ Idle jobs unlock on Floor 2';$('floorPill').classList.toggle('hidden',scene!=='combat');
+ $('sceneSubtitle').textContent=scene==='combat'?'Zone '+(zoneNumber()+1)+' · stage '+zoneStage()+'/'+zoneFloorCount()+' · '+biomeDetail()+' · '+floorModifier():'✋ Hold scene to work · ◷ Full idle slot at Floor 2';$('floorPill').classList.toggle('hidden',scene!=='combat');
  $('stageStatus').textContent=scene==='combat'?'ACTIVE DELVE':idleRoster()?.includes(scene)?'◷ BACKGROUND JOB ACTIVE':'✋ ACTIVE ONLY';$('controlsText').textContent=scene==='combat'?'WASD TO MOVE · SPACE TO DASH':'HOLD THE SCENE TO WORK';
  if(force){if(scene==='combat'){if(game.status==='ready')intro();else if(game.status==='upgrade')showUpgrade();else if(game.status==='clear')showClearAgain();else if(game.status==='dead')showDeathAgain();else hideOverlay();}else hideOverlay()}
  resize();refreshUI();

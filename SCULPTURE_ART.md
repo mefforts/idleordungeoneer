@@ -1,6 +1,16 @@
-# Blackglass Sculpture — integration notes (12.30.0)
+# Blackglass Sculpture — integration notes (12.31.0)
 
 The detailed renderer uses the same game state as the classic renderer. Its asset set is self-contained, originally authored for Idle or Dungeoneer, and sourced from the separate editable Blender art masters. There are no runtime asset servers or external scripts; the pinned Three.js loader and skeleton utilities retain their MIT license.
+
+## Windfall
+
+Open the [Timber Stations](art/armory/timber/README.md) library to edit the bearded axe, drawknife and paired grips. The 129 samples in each clip drive the original Iron Vigil skeleton. The axe contacts the wood at 62.5% of the cycle. At the fletcher’s bench the cradle holds the shaft stationary while the edge follows a 285 mm pass. The contact audit decodes the shipping catalog against both hero rigs.
+
+The model and workpiece share a transparent stage. The camera measures persistent job notices when the interface refreshes, then fits the action beneath them or beside them. A shadow receiver grounds the models in four painted settings. The lowest graphics setting retains contact shading and skips the moving shadow map. The [workshop sheets](assets/skilling/README.md) are independent of the player's equipment.
+
+In combat the starter outfit uses a raised gaze, a wider shoulder line and a deeper crimson scarf. The adjustment is confined to the field actor. Terrain and the causeway now use the same directional shadow sample for their cool shaded color. Slower graphics tiers attenuate this tint while they reuse a previous frame’s shadow.
+
+Run `npm run build` followed by `npm run test:windfall` to check tool registration, animated stages, shared lighting and apprentice progression.
 
 ## The Twelve Guardians
 
