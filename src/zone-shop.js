@@ -149,6 +149,7 @@ function onKill(e){
  const b=biome();burst(e.x,e.y,e.boss?18:game.enemies.length>65?2:8,b.accent);game.shake=e.boss?7:1.5;
  const seals=dungeonCurrencyReward(e);if(seals)drops.push({key:'sigils',amount:seals});
  if(e.boss){
+  if(e===game.boss&&e.hp<=0&&e.bossIndex===2&&game.phase===5&&game.status==='running')game.expeditionClear=data.floor;
   const index=e.bossIndex,coins=delveGoldCoins(delveGoldReward('guardian',data.floor,index)*(1+trinketBonus('gold'))*(1+.04*waveRank('forage'))),essence=index===2?2:1;
   if(coins)drops.push({key:'gold',amount:coins});drops.push({key:'essence',amount:essence});
   gainXp(98*3/zoneFloorCount()*(1+.03*waveRank('wisdom'))*(1+trinketBonus('xp')));dropMonsterLoot(e,drops);
@@ -164,6 +165,7 @@ function onKill(e){
 }
 
 function clearFloor(){
+ recordAwayClear(data.floor);
  collectAllGroundLoot();
  game.status='clear';game.phase=6;const floor=data.floor,clearedZone=zoneNumber(),clearedStage=zoneStage(),clearedName=biome().name,award=grantDelveGold(delveGoldReward('floor',floor)),essence=2+Math.floor(floor/2);
  game.lastClearedZone=clearedZone;game.lastClearedFloor=floor;data.essence+=essence;codexDiscover('permanent_essence');data.cleared=Math.max(data.cleared,floor);const beforeLevel=data.timeMilestones;normalizeTimeProgression();syncZone();if(data.timeMilestones>beforeLevel)toast('Dungeoneering '+dungeonProgress().level,'1 point earned · choose Delving or Skilling in the Dungeon Shop.');
