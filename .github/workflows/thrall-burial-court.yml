@@ -1,4 +1,4 @@
-name: Bone Thrall Burial Court native tailored cloth, posed contacts and original fitted embroidery
+name: Bone Thrall Burial Court shoulder binding and full native cloth review
 on:
   push:
     branches: [studio-thrall-shroud-sculpt]
@@ -30,6 +30,7 @@ jobs:
           git fetch --depth=1 --no-tags origin 9567e5dde4738eaed022097dae2b4c1118202e4c
           git checkout --detach 9567e5dde4738eaed022097dae2b4c1118202e4c
           git checkout "$GITHUB_SHA" -- art/crypt-bestiary/code/{thrall_burial_court.py,thrall_burial_court_review.py}
+          git checkout "$GITHUB_SHA" -- tests/burial-review.cjs
           mkdir -p art/crypt-bestiary/review-burial-court/{before,after}
           blender -b art/crypt-bestiary/native/Sepulchral-Bestiary.blend -t 4 --python-exit-code 1 -P art/crypt-bestiary/code/thrall_burial_court.py -- /tmp/Sepulchral-Bestiary.blend | tee /tmp/tailoring.log
           test -s /tmp/Sepulchral-Bestiary.blend
@@ -39,8 +40,10 @@ jobs:
           import json
           p=Path('art/crypt-bestiary/review-burial-court')
           a=json.loads(next(q.split('NATIVE BURIAL COURT AUDIT ',1)[1] for q in Path('/tmp/tailoring.log').read_text().splitlines() if 'NATIVE BURIAL COURT AUDIT ' in q))
-          assert a['originalTopologyUVWeightsExact'] and a['bones']==44 and a['retainedClips']==18 and a['otherCreaturesExact']==5
+          assert a['originalTopologyUVExact'] and a['existingPositiveWeightsExact'] and a['orphanLeadingRowBoundToChest']==40 and a['bones']==44 and a['retainedClips']==18 and a['otherCreaturesExact']==5
           b=json.loads(Path('art/crypt-bestiary/review-thrall-hip-clearance/contact.json').read_text());c=json.loads(Path('/tmp/contact-after.json').read_text())
+          assert a['fullPoseCount']==125 and a['eligibleSamples']==436000 and a['deepSamples']<a['before']['deepSamples']*.01
+          assert a['maxAnchorSurfaceDistance']<.007 and a['maxThreadGap']<.005 and a['refittedFastenings']==4
           assert b['samples']==c['samples'] and b['frames']==c['frames'] and b['samples']==16086
           for row,after in zip(b['rows'],c['rows']):assert all(row[k]==after[k] for k in ('clip','frame','panel','samples'))
           for name,obj in [('audit',a),('cloth-before',b),('cloth-after',c)]:(p/(name+'.json')).write_text(json.dumps(obj,indent=2)+'\n')
@@ -50,7 +53,7 @@ jobs:
           blender -b art/crypt-bestiary/native/Sepulchral-Bestiary.blend -t 4 --python-exit-code 1 -P art/crypt-bestiary/code/thrall_burial_court_review.py -- art/crypt-bestiary/review-burial-court/before
           cp /tmp/Sepulchral-Bestiary.blend art/crypt-bestiary/native/Sepulchral-Bestiary.blend
           blender -b art/crypt-bestiary/native/Sepulchral-Bestiary.blend -t 4 --python-exit-code 1 -P art/crypt-bestiary/code/thrall_burial_court_review.py -- art/crypt-bestiary/review-burial-court/after
-          test "$(find art/crypt-bestiary/review-burial-court -name '*.jpg' | wc -l)" = 14
+          test "$(find art/crypt-bestiary/review-burial-court -name '*.jpg' | wc -l)" = 20
       - name: Export the existing native rig and exact retained creature budgets
         run: |
           blender -b art/crypt-bestiary/native/Sepulchral-Bestiary.blend -t 4 --python-exit-code 1 -P art/overgrowth/export_refined_bestiary.py -- /tmp/cryptCreatures.glb
@@ -78,12 +81,12 @@ jobs:
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add art/crypt-bestiary/code/{thrall_burial_court.py,thrall_burial_court_review.py} art/crypt-bestiary/native/Sepulchral-Bestiary.blend art/crypt-bestiary/review-burial-court assets/sculpture index.html online.html
+          git add tests/burial-review.cjs art/crypt-bestiary/code/{thrall_burial_court.py,thrall_burial_court_review.py} art/crypt-bestiary/native/Sepulchral-Bestiary.blend art/crypt-bestiary/review-burial-court assets/sculpture index.html online.html
           git diff --cached --check
           git diff --cached --stat
-          git commit -m "Original Bone Thrall posed leg fitting, shaped three-panel drape and 3D sewn censer"
+          git commit -m "Tailor Bone Thrall mantle, repair unbound seam and fit chased reliquary to cloth"
           sha=$(git rev-parse HEAD)
-          git push origin "$sha:refs/heads/thrall-burial-court-review-${{ github.run_number }}"
+          git push origin "$sha:refs/heads/studio-thrall-burial-court-review-${{ github.run_number }}"
           echo "sha=$sha" >> "$GITHUB_OUTPUT"
           echo "html_sha=$(sha256sum index.html | cut -d' ' -f1)" >> "$GITHUB_OUTPUT"
   browser:
@@ -91,7 +94,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        test: [organic-motion,3d-sculpture-browser,bestiary-inspection,adaptive-framing,online-build]
+        test: [burial-review,organic-motion,3d-sculpture-browser,bestiary-inspection,adaptive-framing,online-build]
     runs-on: ubuntu-latest
     timeout-minutes: 16
     steps:
