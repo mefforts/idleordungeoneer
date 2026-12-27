@@ -32,7 +32,7 @@ jobs:
           test "$(find /tmp/rebuilt -name 'grove-*.jpg' | wc -l)" -eq 8
           for candidate in assets/sculpture/grove-*.jpg ; do
             test "$(identify -format '%wx%h' "$candidate")" = 640x640
-            test "$(identify -format '%wx%h' "/tmp/rebuilt/$(basename "$candidate")")" = 640x640
+            cmp "$candidate" "/tmp/rebuilt/$(basename "$candidate")"
           done
           test "$(stat -c%s assets/sculpture/grove-*.jpg | awk '{s+=$1} END{print s}')" -eq 833095
           npm run build
@@ -49,7 +49,8 @@ jobs:
           mkdir -p "$review"
           cp test-results/grove-materials/{before,after}-{entry,gate,paving}.jpg test-results/grove-materials/{before,after}-materials.json "$review/"
           ffmpeg -loglevel error -framerate 12 -i test-results/grove-materials/after-frames/%03d.jpg -frames:v 36 -an -c:v libx264 -crf 16 -pix_fmt yuv420p -movflags +faststart "$review/after-gate.mp4"
-          test "$(ffprobe -v error -select_streams v:0 -show_entries stream=nb_frames -of csv=p=0 "$review/after-gate.mp4")" -eq 36
+          ffprobe -v error -select_streams v:0 -show_entries stream=nb_frames -of json "$review/after-gate.mp4" > /tmp/clip.json
+          node -e "require('node:assert/strict').equal(Number(require('/tmp/clip.json').streams[0].nb_frames),36)"
           node - <<'JS'
           const assert=require('node:assert/strict'),before=require('./art/review-mobile/grove-materials/before-materials.json'),after=require('./art/review-mobile/grove-materials/after-materials.json');
           assert.equal(after.motion.length,36);
