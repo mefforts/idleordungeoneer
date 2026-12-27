@@ -2,7 +2,7 @@
 
 **[Play in your browser](https://mefforts.github.io/idleordungeoneer/)** · **[Download the latest ZIP](https://github.com/mefforts/idleordungeoneer/raw/refs/heads/main/downloads/Idle_or_Dungeoneer_Latest.zip)**
 
-**Current build · 12.33.1 Blackglass — The Living Bestiary.** A standalone fantasy RPG about delving, gathering and crafting. Extract the ZIP and open `index.html` in a modern browser. The game, artwork and environments are embedded. You can play the downloaded game offline.
+**Current build · 12.33.2 Blackglass — Tempered Steel.** A standalone fantasy RPG about delving, gathering and crafting. Extract the ZIP and open `index.html` in a modern browser. The game, artwork and environments are embedded. You can play the downloaded game offline.
 
 ## Your first descent
 
@@ -10,6 +10,12 @@
 - Drag to move and get within weapon range to attack. Save **Dash** for a hazard. Tap **Parry** just before a direct hit, then stay in reach for a stronger reply.
 - Turn on **Auto delve** to let the hero take over when you stop moving. It starts at half speed and retries after defeat. Combat runs with the game open. Skill jobs also make progress while you are away.
 - Open the first weapon tip to compare damage. The first sword refinement takes **8 Iron bars and 18 Gold**. You can work by hand straight away. Clear the first floor to unlock your first idle slot.
+
+## Tempered Steel
+
+The Magma Heart's gauntlets have a history. Follow the casting line south of the furnace. Three bright openings in a fresh cast echo the knuckles of the guardian. Further down, the mold stands empty and the last casting has cracked.
+
+All four regions now share deeper blue shadows on skin, cloth, creatures and scenery. Small highlights are quieter in motion. The portrait next to your health stays in the same light when you change rooms. [See the four regions and the casting line on a phone-sized screen](art/review-mobile/tempered-steel/).
 
 ## The Living Bestiary
 

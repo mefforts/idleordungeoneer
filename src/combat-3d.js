@@ -300,7 +300,23 @@ void main(){
  // very thin internal details where opposing depth jumps compete.
  float split=min(min(gaps.x,gaps.y),min(gaps.z,gaps.w));
  float internal=smoothstep(1.5*width,7.*width,-split);
- color=mix(color,vec3(.0025,.0047,.011),line*(.79-.31*internal));
+ // A single sparkling texel at the edge of a fine lock or a bright
+ // pauldron is unstable in motion. Retain lines and larger color shapes
+ // by comparing along both axes, using the closer pair of neighbors.
+ vec3 west=texture2D(paint,screen-vec2(texel.x,0.)).rgb;
+ vec3 east=texture2D(paint,screen+vec2(texel.x,0.)).rgb;
+ vec3 south=texture2D(paint,screen-vec2(0.,texel.y)).rgb;
+ vec3 north=texture2D(paint,screen+vec2(0.,texel.y)).rgb;
+ vec3 lum=vec3(.242,.660,.098);
+ vec4 delta=vec4(dot(color-west,lum),dot(color-east,lum),dot(color-south,lum),dot(color-north,lum));
+ float axis=smoothstep(-.06,.06,abs(delta.x)+abs(delta.y)-abs(delta.z)-abs(delta.w));
+ vec3 along=.5*mix(west+east,south+north,axis);
+ float crest=min(min(delta.x,delta.y),min(delta.z,delta.w));
+ float glint=smoothstep(.06,.36,crest);
+ color=mix(color,along,.42*glint+.13*smoothstep(.07,.26,abs(dot(color-along,lum))));
+ // Depth resolves to one MSAA sample on some mobile drivers. Soften
+ // interior creases where that sample can alternate between two planes.
+ color=mix(color,vec3(.0025,.0047,.011),line*(.72-.49*internal));
  gl_FragColor=vec4(color,1.);
  #include <colorspace_fragment>
 }`
