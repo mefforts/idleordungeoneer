@@ -161,18 +161,25 @@ function setScene(scene,force=true){if(eliteRewardOpen())return false;resetArena
  resize();refreshUI();
 }
 
-function attack(){
- const p=game.player,style=weaponInfo(),reach=attackReach(),targets=combatTargets().map(e=>({e,d:bodyDistance(e,p.x,p.y),point:bodyPoint(e,p.x,p.y)})).filter(o=>o.d<reach).sort((a,b)=>a.d-b.d);
- if(!targets.length)return false;
+// Visual anticipation and the real strike share target priority. The
+// windup never commits a target or changes who can actually take damage.
+function rankAttackTargets(p,reach){
+ const targets=combatTargets().map(e=>({e,d:bodyDistance(e,p.x,p.y),point:bodyPoint(e,p.x,p.y)})).filter(o=>o.d<reach).sort((a,b)=>a.d-b.d);
+ if(!targets.length)return targets;
  if(enemyShieldMultiplier(targets[0].e)<1){const protectedEnemy=targets[0].e,index=targets.findIndex(t=>protectedEnemy.guardIds?.includes(t.e)||t.e.shieldLink?.target===protectedEnemy);if(index>0)targets.unshift(targets.splice(index,1)[0]);}
  if(game.autoBattleDriving&&game.autoDecision?.target&&enemyShieldMultiplier(targets[0].e)>=1){const index=targets.findIndex(o=>o.e===game.autoDecision.target&&enemyShieldMultiplier(o.e)>=.7);if(index>0)targets.unshift(targets.splice(index,1)[0]);}
  if(isRanged()&&p.aimTarget){const index=targets.findIndex(o=>o.e===p.aimTarget);if(index>0)targets.unshift(targets.splice(index,1)[0]);}
+ return targets;
+}
+function attack(){
+ const p=game.player,reach=attackReach(),targets=rankAttackTargets(p,reach);
+ if(!targets.length)return false;
  const first=targets[0],angle=Math.atan2(first.point.y-p.y,first.point.x-p.x);
  p.facing=Math.cos(angle)<0?-1:1;p.aimFacing=p.facing;p.aimAngle=angle;p.aimTarget=first.e;
  let damage=weaponHitDamage(attackDamage());
  if(isRanged()){
   const ammo=ammunitionResource();if(!loadAmmunition(ammo)){if(game.frame-(game.lastAmmoMessage||0)>2){game.lastAmmoMessage=game.frame;floater(p.x,p.y-39,'NEED '+ammo.toUpperCase(),'#e8bba1');}return false;}
-  p.attackPose=.38;p.attackAimAngle=angle;
+  p.swordStrike=null;p.attackPose=.38;p.attackAimAngle=angle;
   const socket=DeepwellAvatar.poseRig({pose:'combat',attack:1,aimAngle:localAimAngle(p.aimAngle),data}),hand=data.weaponType==='bow'?socket.main:socket.back,origin={x:p.x+hand.x*p.facing*.98,y:p.y+18+hand.y*.98},speed=data.weaponType==='bow'?360:295;
   for(let i=0;i<1+waveRank('multishot');i++){
    const target=targets[Math.min(i,targets.length-1)].e,point=bodyPoint(target,origin.x,origin.y),a=Math.atan2(point.y-origin.y,point.x-origin.x);
@@ -180,9 +187,17 @@ function attack(){
   }
  }else{
   p.attackPose=.38;p.attackAimAngle=angle;
+  // Preserve the location even when this very hit removes the enemy.
+  p.swordStrike=data.weaponType==='sword'&&typeof d3SwordTarget==='function'?d3SwordTarget(first.e,angle):null;
   const form=weaponForm(),maxHits=Math.max(1,(data.weaponType==='greatsword'?4:data.weaponType==='polearm'?3:1)+waveRank('cleave')+form.hits),cone=(data.weaponType==='greatsword'?1.65:data.weaponType==='polearm'?.68:1.05)*form.cone;let hits=0;
+  const firstParticle=game.particles.length;
   for(const t of targets){if(hits>=maxHits)break;const a=Math.atan2(t.point.y-p.y,t.point.x-p.x),delta=Math.atan2(Math.sin(a-angle),Math.cos(a-angle));if(Math.abs(delta)>cone)continue;dealDamage(t.e,damage*(hits?.84:1),p.x,p.y);hits++;}
   game.swings.push({x:p.x,y:p.y,angle,reach:reach*.94,cone,life:.22,max:.22,style:data.weaponType});burst(p.x+Math.cos(angle)*reach*.48,p.y+Math.sin(angle)*reach*.48,3,'#f8d7a0');
+  // Keep the same particle generation and random stream in both views.
+  // The native sword uses its own sparks at the actual contact instead.
+  if(data.weaponType==='sword')for(let i=firstParticle;i<game.particles.length;i++){
+   const bit=game.particles[i];if(bit.color==='#ffdfad'||bit.color==='#f8d7a0')bit.swordDust=true;
+  }
  }
  return true;
 }

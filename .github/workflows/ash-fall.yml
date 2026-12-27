@@ -1,0 +1,128 @@
+name: Blackglass 12.22.0 Ash Fall staged release
+on:
+  push:
+    branches: [release-ash-fall]
+    paths: ['.github/workflows/ash-fall.yml']
+permissions:
+  contents: write
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 35
+    outputs:
+      sha: ${{ steps.publish.outputs.sha }}
+      html_sha: ${{ steps.publish.outputs.html_sha }}
+      zip_sha: ${{ steps.publish.outputs.zip_sha }}
+      online_sha: ${{ steps.publish.outputs.online_sha }}
+    steps:
+      - uses: actions/checkout@v4
+        with: {fetch-depth: 1}
+      - uses: actions/setup-node@v4
+        with: {node-version: '22'}
+      - uses: actions/setup-python@v5
+        with: {python-version: '3.12'}
+      - run: python -m pip install numpy Pillow
+      - name: Assemble reviewed sources and verify decoded sculpt catalogs
+        run: |
+          git fetch --quiet --depth=1 --no-tags origin 6dc80479f1bcdefe1db7a3025dc610b7bb68d660 88ddb8d30852eedfcb008d369c4b4f24e32b0030 4bb75a9256bb76df15f830e88f8e925f8f0f926c 22e0e578d7f1dd3191e7c711cde3a733385d2070
+          git checkout --detach 6dc80479f1bcdefe1db7a3025dc610b7bb68d660
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git checkout "$GITHUB_SHA" -- src/arena.js src/auto-battle.js src/combat-3d.js src/combat-blade-trail.js src/combat-sculpture.js src/dungeoneering.js src/mobile.css src/mobile.js src/preparation.js src/presentation.js src/sword-timing.js src/zone-progression.js scripts/sync-systems.cjs tests/first-refinement.cjs tests/sword-contact-timing.cjs tests/tracked-route.cjs tests/auto-last-target.cjs README.md package.json package-lock.json SCULPTURE_ART.md
+          git checkout 88ddb8d30852eedfcb008d369c4b4f24e32b0030 -- art/armory/cut src/sword-cut.js tests/sword-cut.cjs
+          git checkout 4bb75a9256bb76df15f830e88f8e925f8f0f926c -- src/sword-contact.js tests/sword-native-contact.cjs art/armory/cut/contact.md
+          git checkout 22e0e578d7f1dd3191e7c711cde3a733385d2070 -- art/overgrowth/briar_wolf.py art/overgrowth/carmine_cap.py art/overgrowth/forest_carving.py art/overgrowth/native/Overgrowth-Bestiary.blend art/overgrowth/review-briar-wolf art/overgrowth/review-carmine-cap art/overgrowth/review-russet-burrower art/overgrowth/review_capling.py art/overgrowth/review_crawler.py art/overgrowth/review_hound.py art/overgrowth/russet_burrower.py art/review-mobile/briar-wolf art/review-mobile/carmine-cap art/review-mobile/russet-burrower tests/forest-motion.cjs tests/forest-readability.cjs
+          python scripts/merge-reviewed-catalogs.py forest=22e0e578d7f1dd3191e7c711cde3a733385d2070
+          npm ci
+      - name: Rebuild exact standalone and online editions and verify the archive
+        run: |
+          npm run build
+          python scripts/package-release.py
+          unzip -t downloads/Idle_or_Dungeoneer_Latest.zip
+          python - <<'PY'
+          from pathlib import Path
+          import zipfile
+          with zipfile.ZipFile('downloads/Idle_or_Dungeoneer_Latest.zip') as z:
+              assert z.read('Idle_or_Dungeoneer/index.html')==Path('index.html').read_bytes()
+          PY
+          NODE_OPTIONS=--max-old-space-size=4096 node tests/shared-sculpture-images.cjs
+          NODE_OPTIONS=--max-old-space-size=4096 node tests/3d-sculpture.cjs
+          node tests/3d-render-budget.cjs
+          node tests/living-atmosphere.cjs
+          node tests/ground-site-frames.cjs
+          node tests/environment-composition.cjs
+          node tests/auto-tactics.cjs
+          node tests/coherent-lighting.cjs
+          node tests/pack-approach.cjs
+          node tests/work-clock.cjs
+          npm run check:balance
+      - name: Verify staged release against the reviewed source set
+        id: publish
+        run: |
+          git add index.html online.html downloads/Idle_or_Dungeoneer_Latest.zip assets/sculpture/manifest.json assets/sculpture/forest.glb.gz
+          git diff --cached --check
+          git diff --cached --stat
+          python - <<'PY'
+          import os,subprocess
+          paths=subprocess.check_output(['git','diff','--cached','--name-only','-z']).decode().split('\0')
+          for p in filter(None,paths):
+              assert os.path.isfile(p) and os.path.getsize(p)<100_000_000,p
+              assert not any(x in p.lower() for x in ['.env','credential','secret','private','save-export','diagnostic']),p
+          PY
+          git diff --exit-code -- assets/sculpture
+          git commit -m "Blackglass 12.22.0 Ash Fall"
+          sha=$(git rev-parse HEAD)
+          git push origin "$sha:refs/heads/ash-fall-release-candidate-${{ github.run_number }}"
+          echo "sha=$sha" >> "$GITHUB_OUTPUT"
+          echo "html_sha=$(sha256sum index.html | cut -d' ' -f1)" >> "$GITHUB_OUTPUT"
+          echo "zip_sha=$(sha256sum downloads/Idle_or_Dungeoneer_Latest.zip | cut -d' ' -f1)" >> "$GITHUB_OUTPUT"
+          echo "online_sha=$(sha256sum online.html | cut -d' ' -f1)" >> "$GITHUB_OUTPUT"
+  browser:
+    needs: build
+    strategy:
+      fail-fast: false
+      max-parallel: 10
+      matrix:
+        test: [actor-tracking,auto-last-target,field-hud,mobile,sword-cut,sword-contact-timing,sword-native-contact,blade-motion-trails,native-impact,forest-readability,forest-motion,helmet-visibility,combat-body-positioning,auto-wave-checkpoint,manual-auto-retry,opening-auto,first-refinement,tracked-route,combat-belt,gestures,native-gestures,adaptive-framing,online-build,3d-sculpture-browser,inspection-orbit,lantern-entry,scene-direction,auto-battle,bestiary-inspection,hero-grounded-gait,combat-camera,offscreen-threats,auto-retry-learning,presentation,delve-vows,grove-arrival,elite-intentions,dash-counters,fern-encounters,lantern-maple,velvet-stag,native-contact,sword-watch,weapon-forms]
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+        with: {ref: "${{ needs.build.outputs.sha }}"}
+      - uses: actions/setup-node@v4
+        with: {node-version: '22'}
+      - run: npm ci
+      - run: npx playwright install --with-deps chromium
+      - run: |
+          echo '${{ needs.build.outputs.html_sha }}  index.html' | sha256sum -c -
+          echo '${{ needs.build.outputs.online_sha }}  online.html' | sha256sum -c -
+          echo '${{ needs.build.outputs.zip_sha }}  downloads/Idle_or_Dungeoneer_Latest.zip' | sha256sum -c -
+          export CHROMIUM_PATH="$(node -p "require('playwright').chromium.executablePath()")"
+          # Keep time-sensitive real pointer tests on the classic renderer.
+          # The HD and fallback suites below use the normal browser binary.
+          case "${{ matrix.test }}" in
+            dash-counters|elite-intentions|opening-auto|mobile|field-hud|work-controls|auto-wave-checkpoint|work-strike|away-supplies|tracked-route)
+              export BROWSER_BIN="$CHROMIUM_PATH"
+              export CHROMIUM_PATH="$RUNNER_TEMP/classic-renderer"
+              printf '%s\n' '#!/bin/sh' 'exec "$BROWSER_BIN" --disable-webgl "$@"' > "$CHROMIUM_PATH"
+              chmod +x "$CHROMIUM_PATH" ;;
+          esac
+          mkdir -p test-results
+          SCENE_FAST=1 SCENE_QUALITY=2 ENTRY_REVIEW=1 ACTOR_REVIEW_DIR=test-results ACTOR_REVIEW_VARIANT=after NODE_OPTIONS=--max-old-space-size=4096 node tests/${{ matrix.test }}.cjs
+      - uses: actions/upload-artifact@v4
+        if: always() && (matrix.test == 'scene-direction' || matrix.test == 'lantern-entry' || matrix.test == 'adaptive-framing' || matrix.test == 'ember-bestiary' || matrix.test == '3d-sculpture-browser')
+        with:
+          name: ash-fall-release-${{ matrix.test }}
+          path: test-results/
+          if-no-files-found: ignore
+  ready:
+    needs: [build,browser]
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - run: |
+          echo "The native build, archive equality check and all 44 independently hash-verified browser groups passed."
+          echo "Candidate: ${{ needs.build.outputs.sha }}"
+          echo "Standalone SHA-256: ${{ needs.build.outputs.html_sha }}"
+          echo "Online SHA-256: ${{ needs.build.outputs.online_sha }}"
+          echo "Archive SHA-256: ${{ needs.build.outputs.zip_sha }}"

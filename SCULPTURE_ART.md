@@ -1,6 +1,12 @@
-# Blackglass Sculpture — integration notes (12.21.0)
+# Blackglass Sculpture — integration notes (12.22.0)
 
 The detailed renderer uses the same game state as the classic renderer. Its asset set is self-contained, originally authored for Idle or Dungeoneer, and sourced from the separate editable Blender art masters. There are no runtime asset servers or external scripts; the pinned Three.js loader and skeleton utilities retain their MIT license.
+
+## Ash Fall
+
+The [source action and contact study](art/armory/cut/) drive the native one-handed sword. The combat timer remains authoritative. The presentation uses the same target ranking during approach and samples the contact pose at frame 28 of 64 when damage lands. Position and height are recorded even for a lethal hit. A close-range surface query uses the animated blade segment and the target’s current skinned triangles. If that query is unavailable or misses, sparks use a body estimate. The ordinary impact budget still caps contact queries at two per simulation frame.
+
+The six Overgrowth forms share the original [native masters](art/overgrowth/) and the same two-level combat renderer. Ash Fall revises the hound, capling and crawler. Each remains bound to its original gameplay identity, so a saved wave keeps its encounters.
 
 ## Iron Vigil
 

@@ -32,7 +32,9 @@ function fixture(){
    assert.ok(box.hit&&box.height>=43.9&&box.x>=0&&box.y>=0&&box.x+box.width<=viewport.width+1&&box.y+box.height<=viewport.height+1,loc+' '+JSON.stringify(box));
   }
   const key='upgrade:melee:weapon',pin=p.locator('article [data-track-goal="'+key+'"]').first();
-  await p.tap('#firstWeaponHint');await reachable(pin);
+  // Dismissing the optional first recipe leaves the regular bookmark route.
+  await p.tap('#dismissFirstRefinement');await p.tap('#quickSkills');await p.tap('[data-workshop-view="equipment"]');
+  await pin.evaluate(b=>b.closest('article').scrollIntoView({block:'center'}));await reachable(pin);
   assert.match(await pin.evaluate(el=>getComputedStyle(el,'::after').content),/Track/);
   await snap('refinement');
   await pin.tap();

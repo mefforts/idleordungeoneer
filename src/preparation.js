@@ -156,3 +156,47 @@ function combatTipAlpha(owner,key,slot='default'){
  return phase<.35?phase/.35:phase<2.5?1:phase<3.3?(3.3-phase)/.8:0;
 }
 function encounterTip(label,x,y,color,size,owner,key=label,slot='default'){ctx.save();ctx.globalAlpha*=combatTipAlpha(owner,key,slot);encounterLabel(label,x,y,color,size);ctx.restore();}
+
+// A first-time suggestion only. Tracking and work still use the ordinary
+// planner, Hold button, station credits and paid refinement action.
+function firstRefinementAvailable(){
+ return !data.firstRefinementDismissed&&!data.firstWeaponCrafted&&!data.craftGoal&&
+  !data.styles[combatStyle()].weapon&&styleTier(combatStyle())===1;
+}
+function refreshFirstRefinement(){
+ const hint=$('firstWeaponHint'),row=$('firstRefinementHint');
+ const show=['combat','mine','forge'].includes(game.scene)&&firstRefinementAvailable();
+ row.classList.toggle('hidden',!show);hint.classList.toggle('hidden',!show);if(!show)return;
+ const id=data.weaponType,style=combatStyle(),cost=styleUpgradeCost(style,'weapon');
+ const current=weaponDps(id,{equipmentOnly:true}).toFixed(1),next=weaponDps(id,{equipmentOnly:true,next:true}).toFixed(1);
+ const name=id==='sword'?'Sword':WEAPON_BASE_NAMES[id],bars=Math.min(cost.bars||0,data.bars||0);
+ const progress=hasIngredients(cost)?'Ready':bars<cost.bars?bars+'/'+cost.bars+' bars':'Need '+(cost.gold-data.gold)+'g';
+ const title=name+' +1 · '+progress,damage=current+' → '+next+' DPS';
+ const label='Open Skills for '+title+'. Equipment damage '+damage+'. Costs '+cost.bars+' iron bars and '+cost.gold+' gold.';
+ if(hint.getAttribute('aria-label')!==label){
+  hint.setAttribute('aria-label',label);
+  hint.innerHTML='<b>'+escapeHTML(title)+'</b><span>'+damage+' ›</span>';
+ }
+}
+function firstRefinementRoute(action){
+ if(!action.endsWith(':weapon'))return '';
+ const style=combatStyle();
+ if(action!=='upgrade:'+style+':weapon'||!firstRefinementAvailable())return '';
+ const plan=preparationPlan(action);
+ if(!plan?.steps.length||plan.steps.some(s=>s.blocked||!SKILLS[s.activity]))return '';
+ // Each fresh activity produces its first batch on press. Temporary buffs and
+ // perfect Strikes can beat this baseline. The route is never auto-worked.
+ const speed=skillingTimeMultiplier(),cost=plan.goal.cost;
+ const verbs={mine:'Mine',forge:'Smith',scavenge:'Scavenge'};
+ const route=plan.steps.map(s=>(verbs[s.activity]||SKILLS[s.activity].name)+' ×'+s.batches).join(' → ');
+ let duration=0;
+ for(const {activity,batches} of plan.steps){
+  const interval=skillInterval(activity),last=game.lastActiveAt?.[activity];
+  const cooldown=last===undefined?0:Math.max(0,interval-(game.activeClockMs-last)/1000-duration);
+  duration+=cooldown+(batches-1)*interval;
+ }
+ const seconds=Math.round(duration/speed);
+ const price=cost.bars+' bars + '+cost.gold+' Gold';
+ const detail=route+(seconds?' · ~'+seconds+'s hold':'');
+ return '<button type="button" class="first-refinement-route" data-prepare-refinement="'+style+'" data-focus-key="first-refinement" aria-label="'+escapeHTML('Track +1 and open '+SKILLS[plan.steps[0].activity].name+'. '+detail+'. Upgrade costs '+price+'.')+'"><b>Track +1</b><span>'+price+'</span><small>'+escapeHTML(detail)+'</small>'+uiIcon('arrow')+'</button>';
+}

@@ -74,7 +74,11 @@ function d3BladeSample(root,tip,style,time){
  return {base,point,time};
 }
 function d3UpdateBladeTrail(d,paused){
- const root=d.player,p=game.player,style=data.weaponType,config=D3_BLADE_TRAIL_STYLE[style],t=game.frame,attack=p.attackPose||0;
+ const root=d.player,p=game.player,style=data.weaponType,config=D3_BLADE_TRAIL_STYLE[style],t=game.frame;
+ // A decreasing time-to-rest keeps the ribbon continuous through the hit.
+ const cut=style==='sword'&&root?.userData?.swordCut&&typeof D3_CUT_RETURN==='number';
+ const cue=cut&&root.userData.swordCue;
+ const attack=cue?Math.max(0,D3_CUT_RETURN+cue.seconds):cut&&p.swordStrike?0:p.attackPose||0;
  if(!config||!root?.userData?.rig||paused||reducedMotion()||p.hp<=0||p.dashTime>0||!Number.isFinite(t)){
   d3ClearBladeTrail(d);return;
  }
@@ -130,27 +134,34 @@ function d3RecordNativeImpact(enemy,fromX,fromY,style,critical){
  if(direction.lengthSq()<.001)direction.set(0,0,-1);direction.normalize();
  const height=Math.max(15,Math.min(140,(model?.userData?.height||radius*3)*Math.max(.5,Math.min(2,model?.scale.x||1))));
  const point=foot.clone().add(new THREE.Vector3(0,height*.48,0)).addScaledVector(direction,-radius*.55);
- let surface=false;
+ let surface=false,bladeTarget=null;
+ const strike=game.player?.swordStrike;
  // Test the true visible native skinned surfaces at the incoming bearing.
  // At most two contact queries per simulation frame; crowds and low quality
  // retain the same physical foot/height estimate, never an unbounded raycast.
  if(t!==d3ImpactRayFrame){d3ImpactRayFrame=t;d3ImpactRayCount=0;}
  if(model?.userData?.sculpture&&d.gpuQuality!==0&&d3ImpactRayCount<2&&model.position.distanceTo(foot)<radius*3){
   d3ImpactRayCount++;
-  const meshes=[];model.traverseVisible(o=>{if(o.isSkinnedMesh&&o.geometry?.attributes.position)meshes.push(o);});
-  if(meshes.length){
-   model.updateMatrixWorld(true);const ray=new THREE.Raycaster();
-   ray.near=0;ray.far=radius*6+40;
-   for(const y of [.48,.33,.62]){
-    const origin=foot.clone().add(new THREE.Vector3(0,height*y,0)).addScaledVector(direction,-radius*3-16);
-    ray.set(origin,direction);
-    const hit=ray.intersectObjects(meshes,false).find(h=>h.point.distanceTo(foot)<height+radius*2.5);
-    if(hit){point.copy(hit.point).addScaledVector(direction,-.75);surface=true;break;}
+  // Pose the attacker before measuring the blade. Other weapons and
+  // secondary cleave targets keep the incoming contact ray below.
+  if(style==='melee'&&data.weaponType==='sword'&&d.player?.userData?.swordCut&&
+   game.player.attackPose===.38&&strike?.x===enemy.x&&strike?.y===enemy.y)bladeTarget=enemy;
+  else{
+   const meshes=[];model.traverseVisible(o=>{if(o.isSkinnedMesh&&o.geometry?.attributes.position)meshes.push(o);});
+   if(meshes.length){
+    model.updateMatrixWorld(true);const ray=new THREE.Raycaster();
+    ray.near=0;ray.far=radius*6+40;
+    for(const y of [.48,.33,.62]){
+     const origin=foot.clone().add(new THREE.Vector3(0,height*y,0)).addScaledVector(direction,-radius*3-16);
+     ray.set(origin,direction);
+     const hit=ray.intersectObjects(meshes,false).find(h=>h.point.distanceTo(foot)<height+radius*2.5);
+     if(hit){point.copy(hit.point).addScaledVector(direction,-.75);surface=true;break;}
+    }
    }
   }
  }
  const seed=Math.round(t*1139)+Math.round(enemy.x*19)+Math.round(enemy.y*31)+d3ImpactQueue.length*53;
- d3ImpactQueue.push({point,direction,time:t,seed,style:D3_IMPACT_PALETTE[style]?style:'melee',critical:!!critical,surface,foot,life:critical?.320:D3_IMPACT_LIFE});
+ d3ImpactQueue.push({point,direction,time:t,seed,style:D3_IMPACT_PALETTE[style]?style:'melee',critical:!!critical,surface,foot,bladeTarget,life:critical?.320:D3_IMPACT_LIFE});
  if(d3ImpactQueue.length>D3_IMPACT_CAP)d3ImpactQueue.splice(0,d3ImpactQueue.length-D3_IMPACT_CAP);
 }
 function d3NativeImpactMesh(d){
@@ -173,6 +184,26 @@ function d3NativeImpactMesh(d){
  const mesh=new THREE.Mesh(g,mat);mesh.name='native-confirmed-contact-sparks';mesh.frustumCulled=false;mesh.visible=false;mesh.renderOrder=5;d.scene.add(mesh);
  d.nativeImpact={mesh};return d.nativeImpact;
 }
+// Use one of the two reserved contact queries to intersect the actual
+// current blade segment and the target skin. A miss retains the normal
+// height estimate. Skip the query if the target died or the frame advanced.
+function d3SwordImpact(d,e,t){
+ const actor=d.actorMap.get(e.bladeTarget);e.bladeTarget=null;
+ const sample=d.bladeTrail?.samples.at(-1);
+ if(!actor||t!==e.time||!d.player?.userData?.swordCue||sample?.time!==t)return;
+ const meshes=[];actor.traverseVisible(o=>{if(o.isSkinnedMesh&&o.geometry?.attributes.position)meshes.push(o);});
+ if(!meshes.length)return;
+ actor.updateMatrixWorld(true);
+ const grip=d.bladeTrail.tip.bone.getWorldPosition(new THREE.Vector3());
+ const edge=sample.point.clone().sub(grip),length=edge.length();
+ if(length<1)return;
+ const ray=new THREE.Raycaster(grip,edge.normalize(),length*.14,length);
+ const contact=ray.intersectObjects(meshes,false)[0];
+ if(contact){
+  e.point.copy(contact.point).addScaledVector(edge,-.65);
+  e.surface=true;e.steel=true;
+ }
+}
 function d3UpdateNativeImpacts(d,paused){
  const t=game.frame;
  if(paused||reducedMotion()||!Number.isFinite(t)||t<d3ImpactLastFrame){d3ClearNativeImpacts(d);return;}
@@ -193,6 +224,7 @@ function d3UpdateNativeImpacts(d,paused){
  }
  const quality=d.gpuQuality??2,eventCap=quality===0?5:quality===1?8:D3_IMPACT_CAP;
  for(const e of d3ImpactQueue.slice(-eventCap)){
+  if(e.bladeTarget)d3SwordImpact(d,e,t);
   const dt=Math.max(0,t-e.time),f=dt/e.life,fade=Math.pow(Math.max(0,1-f),1.60),palette=D3_IMPACT_PALETTE[e.style],
    body=new THREE.Color(palette[0]),edge=new THREE.Color(palette[1]),bearing=Math.atan2(e.direction.z,e.direction.x);
   // A brief anisotropic contact flash tight to the actual impact location.
@@ -200,10 +232,14 @@ function d3UpdateNativeImpacts(d,paused){
   // a screen-space danger circle. Direction and magnitude follow the hit.
   if(dt<.072){
    const fadeCore=Math.pow(1-dt/.072,1.15),up=new THREE.Vector3(0,1,0);
+   const flash=e.steel?e.point.clone().addScaledVector(view,-16):e.point;
    for(let j=0;j<4;j++){
     const a=bearing+j*piImpact()/2+.25;
     const axis=new THREE.Vector3(Math.cos(a),j%2?.48:.16,Math.sin(a)).normalize();
-    spark(e.point,axis,(e.critical?17:11)*(1+dt*4),e.critical?1.7:1.0,body,edge,fadeCore*.79);
+    // The blade can enter a sleeve or a leaf canopy. Bring only the
+    // flash toward the lens along the view ray, leaving its screen-space
+    // center fixed and the physical embers at the actual intersection.
+    spark(flash,axis,(e.steel?18:e.critical?17:11)*(1+dt*4),e.steel?1.9:e.critical?1.7:1.0,body,edge,fadeCore*(e.steel?1:.79));
    }
   }
   const n=quality===0?3:quality===1?(e.critical?6:4):(e.critical?D3_IMPACT_SPARKS:6);

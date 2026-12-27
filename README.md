@@ -2,7 +2,15 @@
 
 **[Play in your browser](https://mefforts.github.io/idleordungeoneer/)** · **[Download the latest ZIP](https://github.com/mefforts/idleordungeoneer/raw/refs/heads/main/downloads/Idle_or_Dungeoneer_Latest.zip)**
 
-**Current build · 12.21.0 Blackglass — Iron Vigil.** A standalone fantasy RPG about delving, gathering and crafting. Extract the ZIP and open `index.html` in a modern browser. The game, artwork and environments are embedded. You can play the downloaded game offline.
+**Current build · 12.22.0 Blackglass — Ash Fall.** A standalone fantasy RPG about delving, gathering and crafting. Extract the ZIP and open `index.html` in a modern browser. The game, artwork and environments are embedded. You can play the downloaded game offline.
+
+### Ash Fall
+
+On your first delve, tap **Sword +1** to see the before and after damage. Choose **Track +1** to follow the recipe. Hold to mine 16 ore, smith eight bars, then pay 18 gold and those eight bars to refine the sword. You can dismiss the suggestion or track a different recipe at any time.
+
+Your adventurer now steps into a low cut. The blade follows the target’s height, sparks meet the blade when it connects, and damage numbers rise clear of the hero’s eyes. See the [sword study](art/armory/cut/). The Bramble Hound, Root Crawler and Capling have new silhouettes and motion in the Overgrowth.
+
+When the last enemy in a wave is a Living Conduit surrounded by its own summons, Auto closes on the caster instead of chasing each new escort.
 
 ### Iron Vigil
 

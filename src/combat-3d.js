@@ -439,7 +439,16 @@ function d3PrepareHealth(){
    hp:enemy.hp,maxHp:enemy.maxHp,major,title:enemy.elite&&!enemy.boss?(enemy.champion?'RARE':'ELITE'):''});
  }
  const height=d.player?(d.player.userData.height||78)*d.player.scale.y*projection:72;
- d.healthLayout=d3HealthLayout(actors,{x:game.player.x,y:game.player.y-.8*height,r:15},d.healthCache??=new WeakMap());
+ // The player can lunge an entire head-width from the ground anchor.
+ // Reserve the center of the animated eyes in the same orthographic plane.
+ const face=d.player?.userData.face,l=face?.get('faceeyeL')?.bone,r=face?.get('faceeyeR')?.bone;
+ const point=d.headAnchor??=new THREE.Vector3();
+ if(l&&r){
+  point.setFromMatrixPosition(l.matrixWorld);
+  point.lerp((d.otherEye??=new THREE.Vector3()).setFromMatrixPosition(r.matrixWorld),.5);
+  d.facePosition={x:point.x,y:point.z/DELVE_3D_Z-point.y*projection,r:16};
+ }else d.facePosition={x:game.player.x,y:game.player.y-.8*height,r:15};
+ d.healthLayout=d3HealthLayout(actors,d.facePosition,d.healthCache??=new WeakMap());
 }
 function paint3DCombatLabels(e){
  const box=delve3D.healthLayout.get(e);if(!box)return;
@@ -453,5 +462,50 @@ function paint3DCombatLabels(e){
  quad(x-half,y,width,height,'#452b33');quad(x-half,y,width*pct,height,priority?'#e9ac55':'#d3655a');
  quad(x-half,y,width*pct,.84,priority?'#ffedb8':'#ffab83');
  if(title)textAt(title,x,y-4,'bold 9px system-ui','#ffe2a0');
+ ctx.restore();
+}
+
+// Preserve damage figures in lightweight and native 3D without writing
+// positions back into the simulation or carrying a slain enemy reference.
+function d3MarkDamage(receipt,enemy,critical){
+ const model=typeof delve3D!=='undefined'&&delve3D?.actorMap?.get(enemy);
+ const h=(model?.userData?.height||Math.max(44,(enemy.rad||13)*3))*(model?.scale?.y||1)*Math.cos(DELVE_3D_ELEVATION);
+ receipt.impact={critical,head:Math.max(40,h*.8+clamp(h*.29,10,23)+(enemy.elite?35:23))};
+}
+function d3DamagePlaces(){
+ if(!game.floaters.some(o=>o.impact))return null;
+ const reserved=[];
+ for(const q of delve3D.healthLayout.values()){
+  reserved.push({x:q.x,y:q.y-q.tag*.5,half:q.half+3,h:5+q.tag*.5});
+ }
+ const p=delve3D.facePosition;
+ if(p)reserved.push({x:p.x,y:p.y,half:17,h:19});
+ return reserved;
+}
+function d3DrawDamage(reserved,o){
+ const hit=o.impact,age=.8-o.life,crit=hit.critical,still=reducedMotion();
+ const kick=still?0:Math.max(0,1-age/.155)**2;
+ const size=(crit?19:15)+(crit?6:3)*kick;
+ ctx.save();ctx.font='800 '+size.toFixed(1)+'px Georgia,serif';
+ const half=ctx.measureText(o.text).width*.5+2,h=size*.58;
+ // Choose a lane the first time the number appears. Later motion of
+ // nearby enemies must never pull a number sideways to a new target.
+ const start=o.y+15-hit.head+(still?age*32:0);
+ if(hit.lane===undefined){
+  let lane=0,cost=Infinity;
+  for(let i=0;i<5;i++){
+   const y=start-18*i;
+   let penalty=i;
+   for(const b of reserved)if(Math.abs(o.x-b.x)<half+b.half&&Math.abs(y-b.y)<h+b.h)penalty+=10;
+   if(penalty<cost){lane=i;cost=penalty;}
+   if(!penalty)break;
+  }
+  hit.lane=lane;
+ }
+ const y=start-hit.lane*18;
+ reserved.push({x:o.x,y,half,h});
+ ctx.globalAlpha=clamp(o.life/.29,0,1);ctx.textAlign='center';ctx.textBaseline='middle';ctx.lineJoin='round';
+ ctx.strokeStyle=crit?'#471b1a':'#171525';ctx.lineWidth=crit?3.7:3;
+ ctx.strokeText(o.text,o.x,y);ctx.fillStyle=crit?'#ffce55':'#ffefd2';ctx.fillText(o.text,o.x,y);
  ctx.restore();
 }

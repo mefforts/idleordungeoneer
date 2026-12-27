@@ -399,7 +399,11 @@ function autoBattleGoal(){
  const nearby=combatTargets(),previous=game.autoDecision?.target;
  const targetScore=e=>{const d=bodyDistance(e,p.x,p.y),interrupt=e.eliteTask&&d<200?58:e.charge&&d<185?38:0,guard=nearby.some(o=>o!==e&&(e.shieldLink?.target===o||o.guardIds?.includes(e)))&&d<reach+90?42:0;
   return d-interrupt-guard-(e===previous?22:0)-(1-e.hp/Math.max(e.maxHp||e.hp,1))*18+(e.stagger>0&&d>reach?8:0);};
- const scored=nearby.map(e=>({e,score:targetScore(e)})).sort((a,b)=>a.score-b.score);const target=scored[0]?.e;
+ // Living Conduit can replace its escorts faster than starter gear can
+ // clear them. Close on the last channel, still striking enemies in reach.
+ const channel=game.phaseKills+1===game.phaseTarget&&nearby.find(e=>e.eliteTask?.kind==='conduit'&&e.eliteTask.phase==='channel');
+ const finish=channel&&nearby.every(e=>e===channel||e.summoned&&e.summonedBy===channel);
+ const target=finish?channel:nearby.map(e=>({e,score:targetScore(e)})).sort((a,b)=>a.score-b.score)[0]?.e;
  const loot=(game.groundLoot||[]).filter(d=>d.age>.35).sort((a,b)=>Math.hypot(a.x-p.x,a.y-p.y)-Math.hypot(b.x-p.x,b.y-p.y))[0];
  if(loot&&(!target||Math.hypot(loot.x-p.x,loot.y-p.y)<profile.loot&&bodyDistance(target,p.x,p.y)>reach))return {...loot,range:10,label:'Collect loot',interaction:true};
  if(target){const point=bodyPoint(target,p.x,p.y);return {...point,target,range:Math.max(12,reach*(ranged?.83:.74)+point.r),label:ranged?'Keep range':'Engage'};}
