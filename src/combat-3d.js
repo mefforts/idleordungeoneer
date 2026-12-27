@@ -95,23 +95,50 @@ function d3ActorPosition(g,e,isPlayer=false){
 }
 // Rendering alone adapts to sustained device load. Simulation time, input,
 // hazard positions and the 2D combat cue canvas never change with this budget.
-const D3_RENDER_BUDGETS=[{pixels:320000,dpr:.82,shadows:2,propShadows:2,shadowEvery:3},{pixels:530000,dpr:1,shadows:4,propShadows:4,shadowEvery:2},{pixels:850000,dpr:1.5,shadows:7,propShadows:7,shadowEvery:1}];
+const D3_RENDER_BUDGETS=[
+ {pixels:320000,dpr:1,shadows:2,propShadows:2,shadowEvery:3},
+ {pixels:530000,dpr:1.25,shadows:4,propShadows:4,shadowEvery:2},
+ {pixels:850000,dpr:1.6,shadows:7,propShadows:7,shadowEvery:1}
+];
 function d3UpdateBudget(d,now,paused){
  const dt=now-d.lastFrameTime;d.lastFrameTime=now;
- if(paused||!(dt>0)||dt>2500||document.hidden){d.gpuSlowSince=d.gpuFastSince=0;return;}
+ if(paused||!(dt>0)||dt>2500||document.hidden){
+  d.gpuSlowSince=d.gpuFastSince=d.slowSamples=0;
+  return;
+ }
  d.gpuFrameMs=d.gpuFrameMs*.90+Math.min(250,dt)*.10;
- if(d.gpuFrameMs>38){d.gpuFastSince=0;d.gpuSlowSince||=now;if(now-d.gpuSlowSince>850&&d.gpuQuality>0){d.gpuQuality--;d.gpuSlowSince=now;}}
- else if(d.gpuFrameMs<22){d.gpuSlowSince=0;d.gpuFastSince||=now;if(now-d.gpuFastSince>6000&&d.gpuQuality<2){d.gpuQuality++;d.gpuFastSince=now;}}
- else d.gpuFastSince=d.gpuSlowSince=0;
+ if(d.gpuFrameMs>38){
+  d.gpuFastSince=0;d.gpuSlowSince||=now;
+  // A single long compile or tab switch must not decide the next six
+  // seconds of resolution. Count actual missed frame deadlines as well.
+  if(dt>35)d.slowSamples=(d.slowSamples||0)+1;
+  if(now-d.gpuSlowSince>850&&d.slowSamples>=6){
+   if(d.gpuQuality>0)d.gpuQuality--;
+   else d.reserveScale=true;
+   d.gpuSlowSince=now;d.slowSamples=0;
+  }
+ }else{
+  d.gpuSlowSince=d.slowSamples=0;
+  if(d.gpuFrameMs<(d.reserveScale?26:22)){
+   d.gpuFastSince||=now;
+   if(now-d.gpuFastSince>(d.reserveScale?1700:6000)){
+    if(d.reserveScale)d.reserveScale=false;
+    else if(d.gpuQuality<2)d.gpuQuality++;
+    d.gpuFastSince=now;
+   }
+  }else d.gpuFastSince=0;
+ }
 }
-function d3RenderSize(clientW,clientH,dpr,quality){
- const b=D3_RENDER_BUDGETS[quality]||D3_RENDER_BUDGETS[2],p=Math.min(b.dpr,dpr||1,Math.sqrt(b.pixels/Math.max(1,clientW*clientH)),2048/Math.max(1,clientW,clientH));
+function d3RenderSize(clientW,clientH,dpr,quality,reserve=false){
+ const b=D3_RENDER_BUDGETS[quality]||D3_RENDER_BUDGETS[2];
+ const limit=reserve&&quality===0?.82:b.dpr;
+ const p=Math.min(limit,dpr||1,Math.sqrt(b.pixels/Math.max(1,clientW*clientH)),2048/Math.max(1,clientW,clientH));
  return [Math.max(1,Math.floor(clientW*p)),Math.max(1,Math.floor(clientH*p))];
 }
 function d3StaticRenderTag(d,kind,stage,w,h,ready,spec){
  const p=game.player;
  const enemies=game.enemies.map(e=>[e.id,e.x,e.y,e.rad,e.hp,e.visualType,e.biome,e.boss,e.bossElite,e.elite,e.champion,e.bossIndex,e.cast?.windup,e.cast?.total,e.charge?.remaining,e.stagger,e.hitPose,e.contact,e.wobble]);
- return JSON.stringify([kind,stage,w,h,canvas.clientWidth,canvas.clientHeight,window.devicePixelRatio||1,ready,spec.key,data.weaponType,typeof weaponArtTier==='function'?weaponArtTier():1,game.status,game.scene,game.status==='running'?game.frame:0,reducedMotion(),d.gpuQuality,game.camX,game.camY,p.x,p.y,p.hp,p.vx,p.vy,p.facing,p.aimAngle,!!p.aimTarget,p.attackPose,p.hitPose,p.dashTime,p.invuln,enemies]);
+ return JSON.stringify([kind,stage,w,h,canvas.clientWidth,canvas.clientHeight,window.devicePixelRatio||1,ready,spec.key,data.weaponType,typeof weaponArtTier==='function'?weaponArtTier():1,game.status,game.scene,game.status==='running'?game.frame:0,reducedMotion(),d.gpuQuality,!!d.reserveScale,game.camX,game.camY,p.x,p.y,p.hp,p.vx,p.vy,p.facing,p.aimAngle,!!p.aimTarget,p.attackPose,p.hitPose,p.dashTime,p.invuln,enemies]);
 }
 // At most three small, depth-tested additive halos, positioned on genuine
 // emissive surfaces. They are atmospheric light, never a ground cue.
@@ -309,12 +336,41 @@ function d3RenderPaint(d,active){
   r.setRenderTarget(previous);d.inkFailed=true;d3ReleaseInk(d);r.render(d.scene,cam);
  }finally{r.info.autoReset=autoReset;}
 }
+// The title is an opaque painting. Decode the relevant equipment, cast and
+// ground once behind it, after the title is interactive. Do not assemble,
+// shade and discard a partial arena for each asset that finishes loading.
+let d3TitleRegion=-1;
+function d3PrepareTitle(){
+ if(document.hidden||document.documentElement.classList.contains('game-loading')||
+    data.combatView3D===false||!d3SculptureEnabled()||delve3DFailed||typeof THREE==='undefined')return;
+ const kind=biomeIndex();
+ if(d3TitleRegion===kind||!initDelve3D())return;
+ d3TitleRegion=kind;
+ d3RequestStage(kind,false);
+}
+function d3RequestStage(kind,field){
+ d3SculptureRequest('heroCombat');
+ if(D3_SCULPTURE_ASSETS.heroCombat.state==='failed')d3SculptureRequest('hero');
+ if(kind===0){d3SculptureRequest('grove');d3SculptureRequest('understory');d3SculptureRequest('forest');}
+ if(kind===1){d3SculptureRequest('foundry');d3SculptureRequest('emberCreatures');}
+ if(kind===2){d3SculptureRequest('landmarks');d3SculptureRequest('cryptCreatures');}
+ if(kind===3){d3SculptureRequest('rift');d3SculptureRequest('riftCreatures');}
+ d3SculptureRequestFloor(kind);
+ if(!field)return;
+ // The first and third guardian waves follow ordinary packs. A real kill
+ // starts the next download, never a title visit or an unrelated region.
+ const underway=game.status==='running'&&game.phaseKills>0;
+ if(kind===0&&D3_SCULPTURE_ASSETS.guardians.state==='idle'&&
+    (underway||game.enemies.some(e=>d3SculptureGuardianEligible(e,kind))))d3SculptureRequest('guardians');
+ if(kind===2&&D3_SCULPTURE_ASSETS.regent.state==='idle'&&
+    ((game.phase===4&&underway)||game.enemies.some(e=>d3SculptureRegent(e,kind))))d3SculptureRequest('regent');
+}
 function renderDelve3D(w,h){
  if(data.combatView3D===false||delve3DFailed){hideDelve3D();return false;}
  const d=initDelve3D();if(!d)return false;
  try{
   const kind=biomeIndex(),stage=zoneVisualBand(),pal=D3_ENV_PALETTES[kind][stage-1],camera=d.camera,scene=d.scene;
-  const detail=d3SculptureEnabled();if(detail){d3SculptureRequest('heroCombat');if(D3_SCULPTURE_ASSETS.heroCombat.state==='failed')d3SculptureRequest('hero');if(kind===2){d3SculptureRequest('landmarks');d3SculptureRequest('cryptCreatures');}if(kind===3){d3SculptureRequest('rift');d3SculptureRequest('riftCreatures');d3SculptureRequestFloor(3);}if(kind===1){d3SculptureRequest('foundry');d3SculptureRequest('emberCreatures');d3SculptureRequestFloor(1);}if(kind===0){d3SculptureRequest('grove');d3SculptureRequest('understory');d3SculptureRequest('forest');d3SculptureRequestFloor(0);}if(kind===2)d3SculptureRequestFloor(2);if(game.enemies.some(e=>d3SculptureRegent(e,kind)))d3SculptureRequest('regent');if(game.enemies.some(e=>d3SculptureGuardianEligible(e,kind)))d3SculptureRequest('guardians');}
+  const detail=d3SculptureEnabled();if(detail)d3RequestStage(kind,true);
   const heroGeometry=detail?(d3SculptureReady('heroCombat')?'combat':d3SculptureReady('hero')?'inspection':''):'',sculptHero=!!heroGeometry,sculptLandmarks=detail&&d3SculptureReady('landmarks'),sculptFoundry=detail&&d3SculptureReady('foundry'),sculptRift=detail&&d3SculptureReady('rift'),sculptRegent=detail&&d3SculptureReady('regent'),sculptForest=detail&&d3SculptureReady('forest'),sculptCrypt=detail&&d3SculptureReady('cryptCreatures'),sculptEmber=detail&&d3SculptureReady('emberCreatures'),sculptRiftCreatures=detail&&d3SculptureReady('riftCreatures'),sculptGrove=detail&&d3SculptureReady('grove'),sculptGuardians=detail&&d3SculptureReady('guardians'),sculptUnderstory=detail&&d3SculptureReady('understory');
   if((sculptHero||sculptLandmarks||sculptFoundry||sculptRift||sculptRegent||sculptForest||sculptCrypt||sculptEmber||sculptRiftCreatures||sculptGrove||sculptGuardians)&&!d.sculptureLighting)d3SculptureLighting(d);
   scene.environment=detail&&d.sculptureLighting?d.sculptureLighting.texture:null;
@@ -327,7 +383,7 @@ function renderDelve3D(w,h){
   // it immediately. No GPU work is needed until the paused scene changes.
   if(paused&&d.staticTag===staticTag&&!d.renderer.domElement.classList.contains('hidden'))return true;
   d.staticTag=staticTag;
-  const [width,height]=d3RenderSize(canvas.clientWidth,canvas.clientHeight,window.devicePixelRatio,d.gpuQuality),size=width+'x'+height;
+  const [width,height]=d3RenderSize(canvas.clientWidth,canvas.clientHeight,window.devicePixelRatio,d.gpuQuality,d.reserveScale),size=width+'x'+height;
   if(d.size!==size){d.renderer.setSize(width,height,false);d.groundViewport.value.set(width,height);d.size=size;}
   camera.left=-w/2;camera.right=w/2;camera.top=h/2;camera.bottom=-h/2;camera.updateProjectionMatrix();
   const z=game.camY*DELVE_3D_Z,elevation=DELVE_3D_ELEVATION,D=900;camera.position.set(game.camX,Math.sin(elevation)*D,z+Math.cos(elevation)*D);camera.lookAt(game.camX,0,z);

@@ -1,6 +1,16 @@
-# Blackglass Sculpture — integration notes (12.26.0)
+# Blackglass Sculpture — integration notes (12.27.0)
 
 The detailed renderer uses the same game state as the classic renderer. Its asset set is self-contained, originally authored for Idle or Dungeoneer, and sourced from the separate editable Blender art masters. There are no runtime asset servers or external scripts; the pinned Three.js loader and skeleton utilities retain their MIT license.
+
+## The Lantern Crossing
+
+The [gate](art/overgrowth/lantern_gate.py) and pennants share the acorn silhouette of the loading illustration. The winding floor mesh is cached per scene and leaves obstacle anchors, the player and hazard shapes unchanged. The Crypt galleries now share the fitted slate of the mausoleum.
+
+The [portrait finish](art/armory/vigil_finish.py) exposes the ear folds and adjusts cheek and lip normals. [Expression controls](src/vigil-expression.js) layer focus, victory and defeat over the existing animation. The combat model uses the same controls.
+
+Initial loading draws the gate before the 3D library. The title screen skips the hidden arena. Region geometry loads first, followed by the guardian catalog on the first kill. The phone renderer can spend more of the existing pixel budget on high-density screens and reduce it after sustained slow frames.
+
+Run `npm run test:lantern-crossing` after building. The path and expression checks need WebGL.
 
 ## The Ember Atlas
 

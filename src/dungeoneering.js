@@ -233,7 +233,9 @@ function dealDamage(enemy,base,fromX,fromY,sourceStyle=combatStyle()){
  if(enemy.totem){damageTotem(enemy,base);return;}if(!game.enemies.includes(enemy))return;
  // A single direct hit spends the charge. Secondary effects, damage over
  // time and unused ammunition never consume it.
- const returnPower=game.player.parry&&base>0&&enemy.hp>0&&enemyShieldMultiplier(enemy,{x:fromX,y:fromY})>0?parryReturn():1;
+ // Sharing the strike caps the bonus even if both actions succeeded.
+ const returnPower=(game.player.parry||game.player.hedgeStrike)&&base>0&&enemy.hp>0&&enemyShieldMultiplier(enemy,{x:fromX,y:fromY})>0?
+  Math.max(parryReturn(),hedgeStrikePower()):1;
  const healthBefore=Math.max(0,enemy.hp),critical=Math.random()<waveCritChance(),rawDamage=base*returnPower*eliteBoonValue('damage')*(enemy.elite||enemy.boss?eliteBoonValue('eliteDamage'):1)*(critical?2:1),damage=rawDamage*enemyShieldMultiplier(enemy,{x:fromX,y:fromY});
  enemy.lastHitAt=game.frame;enemy.lastDamageStyle=sourceStyle;enemy.hp-=damage;
  if(damage>0&&typeof d3RecordNativeImpact==='function')d3RecordNativeImpact(enemy,fromX,fromY,sourceStyle,critical);

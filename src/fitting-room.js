@@ -39,7 +39,9 @@ function d3FittingPose(actor,weapon,t,pose,still){
   const phase=still?(mode===2?.44:.21):mode===2?Math.min(.999,(t%1.6)/.9):mode===1?t*1.06:t+.44;
   d3SculpturePose(actor,action,phase,mode!==2);
  }
- d3FacePose(actor,t,pose==='attack'?.8:pose==='idle'?.06:.3,0,still);
+ const focus=pose==='attack'?1:pose==='idle'?0:.35;
+ d3FacePose(actor,t,focus*.38,0,still);
+ d3VigilMood(actor,focus?'focus':'idle',focus||1);
  actor.updateMatrixWorld(true);
 }
 function d3FittingCapture(q,actor,canvas,w,h,angle,near,mini=false){

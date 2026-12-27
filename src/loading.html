@@ -1,12 +1,26 @@
 <section id="loadingScreen" aria-labelledby="loadingTitle">
   <div class="loading-content">
     <svg class="loading-crest" viewBox="0 0 96 112" fill="none" aria-hidden="true">
-      <path d="M13 102V48a35 35 0 0 1 70 0v54" fill="#24271f" stroke="#b99b5d" stroke-width="2"/>
-      <path d="M24 102V49a24 24 0 0 1 48 0v53" fill="#111814" stroke="#756345" stroke-width="2"/>
-      <path d="M13 75h11M13 53h11m-6-23 10 7m6-23 4 13m24-13-4 13m20 3-10 7m15 16H72m11 22H72M48 13v12" stroke="#b99b5d" stroke-width="2"/>
-      <path d="M8 103h80M30 103l5-12h26l5 12M35 91l4-9h18l4 9" stroke="#756345" stroke-width="2"/>
-      <path d="M48 39v33m-14-17h28" stroke="#c9e9d0" stroke-opacity=".12"/>
-      <g class="loading-wisp"><path d="m48 42 4 10 10 5-10 4-4 11-4-11-10-4 10-5 4-10Z" fill="#b8dcc4"/><path d="m48 49 2 6 5 2-5 2-2 6-2-6-5-2 5-2 2-6Z" fill="#f6edc9"/></g>
+      <defs>
+        <linearGradient id="gate-rim" x2=".3" y2="1"><stop stop-color="#ffefbf"/><stop offset=".45" stop-color="#c69855"/><stop offset=".6" stop-color="#ffe0a3"/><stop offset="1" stop-color="#885d39"/></linearGradient>
+        <radialGradient id="gate-lit"><stop stop-color="#ffae44" stop-opacity=".55"/><stop offset="1" stop-color="#ff9c27" stop-opacity="0"/></radialGradient>
+        <g id="gate-wing">
+          <path d="M47 7Q8 25 11 64L14 92H29L26 65Q20 33 47 17Z" fill="#15202b" stroke="url(#gate-rim)"/>
+          <path d="M14 90L17 60Q11 30 47 10L41 20Q17 35 22 61L24 90M11 55L27 52M10 59L26 56M13 87L28 87M10 94H32" stroke="url(#gate-rim)" stroke-width="1.6"/>
+          <path d="M13 46Q14 30 2 20Q12 24 17 32L18 17L21 29L25 27L18 41Z" fill="url(#gate-rim)"/>
+          <path d="M17 44Q9 49 6 43Q12 60 2 78L9 74L10 82Q20 68 17 44" fill="#a53936"/>
+          <path d="M16 44Q12 52 5 43M11 70L8 74" stroke="#f59b56"/>
+        </g>
+      </defs>
+      <use href="#gate-wing"/><use href="#gate-wing" transform="translate(96) scale(-1 1)"/>
+      <path d="M5 99H91M22 95H74M29 91H67M37 86H59M48 15V44" stroke="url(#gate-rim)" stroke-width="1.5"/>
+      <path d="M48 1L54 12L48 23L42 12Z" fill="#ffd790"/><path d="M48 7L50 12L48 17L46 12Z" fill="#622635"/>
+      <g class="loading-wisp">
+        <circle cx="48" cy="57" r="33" fill="url(#gate-lit)"/>
+        <path d="M38 51Q35 62 48 72Q61 62 58 51Z" fill="#ffbf49" stroke="#ffe09a"/>
+        <path d="M48 43Q39 43 36 51Q48 47 60 51Q57 43 48 43ZM38 54Q48 50 58 54M42 50Q41 64 48 72Q55 64 54 50" stroke="#75432c" fill="#9b5821" fill-opacity=".15"/>
+        <path d="M48 53L51 59L48 67L45 59Z" fill="#fff9cc"/><circle cx="48" cy="74" r="1.6" fill="#ffe3a6"/>
+      </g>
     </svg>
     <h1 id="loadingTitle">Idle <em>or</em> Dungeoneer</h1>
     <div class="loading-divider" aria-hidden="true">◆</div>

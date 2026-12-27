@@ -67,3 +67,21 @@ assert.equal(leaf.material,crown);assert.equal(trunk.material,ink);
 env.d3FadeScenery(oak,false);
 assert.equal(leaf.material,ink);assert.equal(trunk.material,ink);
 console.log('Grove canopy and trunk sightlines passed.');
+
+// One slow shader compilation is very different from sustained device load.
+const profile=vm.runInContext(`(()=>{
+ const q={gpuQuality:2,gpuFrameMs:16.7,gpuSlowSince:0,gpuFastSince:0,lastFrameTime:1};
+ let time=1;
+ const sample=(count,delta)=>{for(let i=0;i<count;i++)d3UpdateBudget(q,time+=delta,false)};
+ sample(1,280);sample(1,1800);sample(120,16.7);
+ const afterCompilation=q.gpuQuality;
+ sample(70,60);
+ const reserve=!!q.reserveScale,stressed=d3RenderSize(390,844,3,q.gpuQuality,reserve);
+ sample(150,16.7);
+ return {afterCompilation,reserve,stressed,restored:!q.reserveScale,
+  sizes:[0,1,2].map(k=>d3RenderSize(390,844,3,k))};
+})()`,env);
+assert.equal(profile.afterCompilation,2);assert(profile.reserve&&profile.restored);
+assert.equal(profile.stressed[0],319);
+for(const [i,n] of [380,480,620].entries())assert(profile.sizes[i][0]>=n);
+console.log('Phone resolution and sustained-load reserve',JSON.stringify(profile));

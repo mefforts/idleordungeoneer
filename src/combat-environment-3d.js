@@ -131,7 +131,7 @@ vec3 bgWorldLight(vec2 wp,float g,float f,float c,float r){
   float window=smoothstep(-.30,.48,cloud+.12*sin(q.x*.038+q.y*.029));
   float leaves=smoothstep(-.42,.55,sin(q.x*.067+sin(q.y*.045))*sin(q.y*.066-q.x*.023));
   float shaft=window*(.78+.22*leaves);
-  return mix(vec3(.14,.40,.64),vec3(1.06,1.16,.93),shaft);
+  return mix(vec3(.086,.247,.56),vec3(1.26,1.08,.71),shaft);
  }
  if(f>0.){
   float wash=smoothstep(-.65,.78,sin(p.x*.009-p.y*.0035)+.44*sin(p.y*.016));
@@ -155,7 +155,7 @@ vec3 bgWorldLight(vec2 wp,float g,float f,float c,float r){
 // remain in the lighting calculation, including during scenery fades.
 float bgLuma(vec3 c){return dot(c,vec3(.2126,.7152,.0722));}
 vec3 bgShadeTint(float g,float f,float c,float r){
- if(g>0.)return vec3(.28,.79,1.06);
+ if(g>0.)return vec3(.245,.66,1.16);
  if(f>0.)return vec3(.65,.61,1.12);
  if(c>0.)return vec3(.45,.67,1.14);
  if(r>0.)return vec3(.51,.68,1.19);
@@ -167,13 +167,13 @@ vec3 bgPaintSurface(vec3 base,vec3 direct,vec3 n,vec3 sun,vec3 field,vec3 spill,
  // All lines of sight in the orthographic arena are parallel.
  float face=clamp(n.z,0.,1.);
  float cosine=dot(n,sun);
- float penumbra=smoothstep(-.035,.145,cosine);
- float lit=smoothstep(.48,.64,cosine);
+ float penumbra=smoothstep(.005,.104,cosine);
+ float lit=smoothstep(.46,.56,cosine);
  float glow=clamp(bgLuma(field)*1.32-.38,0.,1.);
  vec3 pigment=mix(base,y*shade,.29-.15*glow);
- vec3 dark=pigment*vec3(.23,.275,.44)+shade*y*.064;
+ vec3 dark=pigment*vec3(.163,.216,.397)+shade*y*.061;
  vec3 halfTone=base*vec3(1.04,1.05,1.20);
- vec3 key=base*vec3(2.20,1.95,1.52);
+ vec3 key=base*vec3(2.48,2.06,1.46);
  vec3 planes=mix(dark,mix(halfTone,key,lit),penumbra);
  vec3 reflected=mix(vec3(1.),field,.74-.35*actor);
  vec3 color=mix(direct,planes,.42+.21*actor-.19*metal)*reflected;
@@ -183,14 +183,21 @@ vec3 bgPaintSurface(vec3 base,vec3 direct,vec3 n,vec3 sun,vec3 field,vec3 spill,
  vec3 halfVector=normalize(sun+vec3(0.,0.,1.));
  float glint=smoothstep(.944,.971,dot(n,halfVector));
  color+=metal*glint*vec3(.39,.39,.42)*(.55+.45*glow);
- float rim=smoothstep(.055,.15,face)*(1.-smoothstep(.175,.335,face));
- vec3 thread=mix(vec3(.045,.135,.205),vec3(.26,.19,.10),smoothstep(-.28,.4,cosine));
- color+=rim*thread*(.18+.37*actor+.46*metal+.17*hero);
- float ink=(1.-smoothstep(.015,.172,face))*(.56+.33*actor);
- color=mix(color,vec3(.0021,.003,.008),ink);
+ // From the arch, a warm contour catches upturned leaves, armor and hair.
+ // A cooler reflected edge faces the floor. Both follow the normal so a
+ // turn changes the painted planes without a second mesh or a screen pass.
+ float edge=smoothstep(.085,.205,face)*(1.-smoothstep(.245,.43,face));
+ float warmth=smoothstep(-.03,.39,cosine);
+ vec3 cut=mix(vec3(.029,.085,.152),vec3(.72,.351,.134),warmth);
+ color+=edge*cut*(.11+.44*actor+.54*metal+.24*hero);
+ float ink=(1.-smoothstep(.085,.238,face))*(.71+.27*actor);
+ color=mix(color,vec3(.0012,.0026,.0075),ink);
  // Keep the silhouette bright enough to track at thumb scale. Local
  // light-emitting organs retain the artist's painted hue, even in shadow.
- color*=.86+.45*actor+.38*hero;
+ // A cool fill rises from the open glade, while raised planes carry
+ // the low sun. Keep dark handles legible against a shadowed tunic.
+ color*=.77+.54*actor+.72*hero;
+ color+=actor*(1.-penumbra)*vec3(.032,.091,.175)*(base+.09)*face;
  color=max(vec3(0.),mix(vec3(bgLuma(color)),color,1.07+.10*actor));
  color+=base*heat;
  return color/(1.+.26*bgLuma(color));
@@ -664,7 +671,7 @@ mapN.xy*=normalScale;`);
   float groundY=bgLuma(floorLinear);
   float sunPatch=smoothstep(.036,.245,groundY);
   vec3 soil=mix(floorLinear,groundY*groundShade,.47-.28*sunPatch);
-  float exposure=groveStage>0.?.76:foundryStage>0.?1.03:.92;
+  float exposure=groveStage>0.?.68:foundryStage>0.?1.03:.92;
   floorLinear=soil*exposure+diffuseColor.rgb*bgFixtureBounce(vTerrainWorld)*.94+coalSpill;
  }
  vec2 groundPosition=gl_FragCoord.xy/groundViewport;
@@ -1070,7 +1077,159 @@ function d3DressingSatellites(x,y,p,k,stage){
  }
  return spots;
 }
+// A processional path connects the first courtyard to the shrine steps.
+// Shape the individual flags, broken edges and short plants together
+// once, in world units. No additional textures, colliders or light sources.
+function d3GroveApproach(map){
+ const vertices=[],colors=[],indices=[],uv=[],paint=new THREE.Color();
+ let stoneSeed=0;
+ function point(x,y,h,tint,value=1){
+  const id=vertices.length/3;
+  vertices.push(x,h,y*DELVE_3D_Z);
+  if(stoneSeed>0)uv.push(8+x*.011+hash(stoneSeed,2),y*.013+hash(stoneSeed,5));
+  else uv.push(-1,-1);
+  paint.setHex(tint);colors.push(paint.r*value,paint.g*value,paint.b*value);
+  return id;
+ }
+ const triangle=(a,b,c)=>indices.push(a,b,c);
+ const quad=(a,b,c,d)=>indices.push(a,b,c,a,c,d);
+ const hash=(a,b)=>d3Hash(a,b,732);
+ // The road deliberately thins at the player's feet. A staggered seam
+ // and widening gaps describe the missing courses at the far end.
+ const courses=[
+  [0,-153,20],[1,-142,22],[4,-128,23],[9,-116,23],[12,-99,25],
+  [11,-84,24],[5,-68,25],[-4,-53,29],[-11,-37,32],[-12,-21,31],
+  [-8,-6,36],[0,12,34],[11,28,33],[24,42,28],[33,56,24],[39,72,24],
+  [41,90,25],[37,107,26],[29,122,24],[16,136,22],[2,153,22],[-5,169,23],
+  [-6,184,24],[-2,197,24],[9,214,26],[24,230,27],[39,244,26],[54,258,24],
+  [70,273,21],[79,288,21],[83,302,19]
+ ];
+ const stone=[0x8b887f,0x898c90,0xa39a91,0x97988d,0x788287,0x929485];
+ function corner(row,u,dy){
+  const [x,y,w]=courses[row],a=courses[Math.max(0,row-1)],b=courses[Math.min(courses.length-1,row+1)];
+  const lean=(b[0]-a[0])/(b[1]-a[1]);
+  return [x+u*w,y-u*w*lean*.33+dy];
+ }
+ function flag(row,u,v,seed){
+  stoneSeed=seed;
+  const rand=k=>hash(seed,k);
+  const wear=rand(4),gap=.012+.017*wear+(row>23?.08:0),crack=.28+rand(2)*.42;
+  const at=(r,x)=>corner(r,x,(rand(r+8)-.5)*1.58);
+  const corners=[at(row,u+gap),at(row,v-gap),at(row+1,v-gap),at(row+1,u+gap)];
+  const cx=corners.reduce((s,p)=>s+p[0],0)/4,cy=corners.reduce((s,p)=>s+p[1],0)/4;
+  const outline=[];
+  for(let i=0;i<4;i++){
+   const a=corners[i],b=corners[(i+1)%4],c=corners[(i+3)%4];
+   const cut=.048+.176*rand(45+i);
+   for(const q of [c,b]){
+    const x=a[0]+(q[0]-a[0])*cut,y=a[1]+(q[1]-a[1])*cut;
+    outline.push([x,y+(i<=1?.45:-.45)]);
+   }
+   if(i===1&&wear>.44){
+    const x=a[0]+(b[0]-a[0])*crack,y=a[1]+(b[1]-a[1])*crack;
+    outline.push([x*.74+cx*.26,y]);
+   }
+  }
+  const tint=stone[Math.floor(stone.length*rand(3))],height=-.29+.143*rand(5);
+  const age=1.1-.32*wear-.27*Math.max(0,(row-23)/7);
+  const center=point(cx,cy,height+.064,tint,age);
+  const edge=[],rim=[];
+  for(const [x,y] of outline){
+   const light=.95+.11*Math.sin(x*.27+y*.21)-.17*wear;
+   edge.push(point(x,y,-.467,tint,.33*age));
+   rim.push(point(x*.883+cx*.117,y*.886+cy*.114,height,tint,age*light));
+  }
+  for(let i=0;i<rim.length;i++){
+   const k=(i+1)%rim.length;
+   triangle(center,rim[k],rim[i]);quad(rim[i],rim[k],edge[k],edge[i]);
+  }
+  stoneSeed=0;
+ }
+ function tuft(x,y,r,seed){
+  for(let j=0;j<6;j++){
+   const t=seed*2.17+j*2.4,h=r*(.55+.51*hash(j,seed));
+   const dx=h*Math.cos(t)*.78,dy=h*Math.sin(t)*.48;
+   const bx=x+dx*.29,by=y+dy*.26,breadth=(j%2?.221:.174)*h;
+   const c=[0x49806b,0x66884a,0x93a350,0x4d8068,0x426752][j%5];
+   const a=point(bx-breadth,by,-.44,c,.32),b=point(bx+breadth,by,-.44,c,.44);
+   const p=point(bx+dx*.32,by+dy*.32,h*.63,c,.94);
+   const q=point(bx+dx*.32+breadth*.94,by+dy*.32,h*.61,c,.83);
+   const tip=point(bx+dx,by+dy,h,c,1.29);
+   quad(a,b,q,p);triangle(p,q,tip);
+  }
+ }
+ function blossom(x,y,s,t){
+  const r=s*1.86,h=s*4.6;
+  triangle(point(x-.38,y,-.28,0x41563e),point(x+.38,y,-.28,0x5a7544),point(x+.32,y,h,0x708b4e));
+  const mid=point(x+.32,y,h,0xd5a852);
+  for(let j=0;j<5;j++){
+   const a=t+1.257*j,u=r*Math.cos(a),v=r*Math.sin(a);
+   const a1=point(x+.32+.75*u-.37*v,y+.63*v+.27*u,h+.48,0xdcdabd);
+   const a2=point(x+.32+u,y+.78*v,h+.73,0xffe9b6);
+   const a3=point(x+.32+.75*u+.37*v,y+.63*v-.27*u,h+.59,0xb1b995);
+   quad(mid,a1,a2,a3);
+  }
+ }
+ function leaf(x,y,s,t,c){
+  const r=2.74*s,dx=Math.cos(t)*r,dy=Math.sin(t)*r*.65;
+  const blade=(u,v,h,shade)=>point(x+u*dx-v*dy,y+u*dy+v*dx*.7,h,c,shade);
+  const mid=blade(.62,.0,.32,1.08),base=blade(-.28,0,-.04,.56);
+  const edge=[[-.26,-.55],[.35,-.39],[.57,-.71],[.69,-.27],[1.58,0],[.65,.29],[.58,.72],[.31,.43],[-.28,.49]];
+  let prev=base;
+  for(const [u,v] of edge){
+   const p=blade(u,v,-.028,v>0?.64:.86);
+   triangle(mid,prev,p);prev=p;
+  }
+  triangle(mid,prev,base);
+ }
+ for(let row=0;row<courses.length-1;row++){
+  const split=(hash(row,1)-.5)*.61;
+  const cuts=row%3===1||row===10?[-1,-.43+split*.46,.33+split*.52,1]:[-1,split,1];
+  for(let k=0;k<cuts.length-1;k++){
+   const absent=row<5?.02:row<8?.13:row<13?.42:row>24?.41:.165;
+   if(hash(row,k+34)>absent)flag(row,cuts[k],cuts[k+1],row*5+k+1);
+  }
+  for(const side of [-1,1]){
+   const seed=row*3+side,[x,y,w]=courses[row];
+   if(hash(seed,9)<.34)continue;
+   const tx=x+side*(w+1+hash(seed,20)*8),ty=y+hash(seed,8)*9;
+   for(let i=0;i<4;i++){
+    const u=tx+side*(hash(seed,i+71)*16-5),v=ty+hash(seed,i+61)*14-7;
+    tuft(u,v,(5.4+hash(seed,i+42)*6.6)*(Math.abs(v)<68?.69:1),seed+i*31);
+    if(i<3&&hash(seed,80)>.67)blossom(u+1,v+2,.78+hash(seed,i+5)*.63,i);
+   }
+   for(let i=0;i<5;i++){
+    const u=tx+side*(hash(seed,i+70)*36-18),v=ty+hash(seed,i+101)*22-10;
+    leaf(u,v,.64+hash(seed,i+33)*.86,hash(seed,i+19)*6.28,[0xb33724,0x812528,0xe8732f,0xc53722,0xd85328][i]);
+   }
+  }
+ }
+ const g=new THREE.BufferGeometry();
+ g.setAttribute('position',new THREE.Float32BufferAttribute(vertices,3));
+ g.setAttribute('color',new THREE.Float32BufferAttribute(colors,3));
+ g.setAttribute('uv',new THREE.Float32BufferAttribute(uv,2));
+ g.setIndex(indices);g.computeVertexNormals();g.computeBoundingSphere();
+ const material=new THREE.MeshStandardMaterial({map,vertexColors:true,roughness:.92,metalness:.014,side:THREE.DoubleSide});
+ d3SculptureEnvironmentLight(material);
+ const paintStage=material.onBeforeCompile;
+ material.customProgramCacheKey=()=> 'overgrowth-courtyard-v1';
+ material.onBeforeCompile=shader=>{
+  paintStage(shader);
+  // Only the flagstones have positive U coordinates. Reuse the native
+  // limestone's brush marks while retaining the foliage's own pigments.
+  shader.fragmentShader=shader.fragmentShader.replace('#include <map_fragment>',`
+   if(vMapUv.x>0.){
+    vec3 patina=texture2D(map,vMapUv).rgb;
+    diffuseColor.rgb*=mix(vec3(1.),patina*vec3(4.6,3.5,3.2),.34);
+   }`);
+ };
+ const model=new THREE.Mesh(g,material);model.name='Overgrowth approach';model.receiveShadow=true;
+ return model;
+}
 function d3WorldDressing(d,k,stage,w,h,understory=false,cryptCover=false,foundryCover=false,riftCover=false){
+ const approach=understory&&k===0&&stage===1&&Math.abs(game.camX)<w*.5+151&&game.camY>-h*.5-185&&game.camY<h*.5+338;
+ if(approach&&!d.grovePath){d.grovePath=d3GroveApproach(d.groundUniforms.groveStone.value);d.scene.add(d.grovePath);}
+ if(d.grovePath)d.grovePath.visible=approach;
  const style=k+':'+stage+':'+(understory?'grove':cryptCover?'crypt':foundryCover?'foundry':riftCover?'rift':'classic');
  let dirty=false;if(d.dressingStyle!==style){d.dressingStyle=style;d.dressingMap.clear();dirty=true;}
  const step=understory?64:cryptCover?79:foundryCover?76:riftCover?77:111,west=Math.floor((game.camX-w/2-62)/step),east=Math.floor((game.camX+w/2+62)/step),north=Math.floor((game.camY-h/2-64)/step),south=Math.floor((game.camY+h/2+64)/step),active=new Set();
