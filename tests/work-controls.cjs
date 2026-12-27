@@ -34,11 +34,14 @@ function fixture(){
   const p=await rt.browser.newPage({viewport:{width:390,height:844},isMobile:true,hasTouch:true});
   p.on('pageerror',e=>errors.push(e.message));await p.goto(rt.baseURL,{timeout:120000});
   await p.waitForSelector('#introDelve',{timeout:120000});let layouts=0;
-  for(const [w,h] of [[320,568],[360,740],[390,844],[430,932],[480,320],[568,320],[844,390],[768,1024],[1280,800]]){
+  const screens=[[320,568],[360,740],[390,844],[430,932],[480,320],[568,320],[844,390],[768,1024],[1280,800]];
+  // A wider fallback can push the word "materials" outside the work button.
+  for(const [w,h,wide] of [...screens,[480,320,true],[568,320,true],[844,390,true]]){
+   if(wide&&w===480)await p.addStyleTag({content:'#skillActionBar #skillHoldText{font-family:"DejaVu Sans",sans-serif!important}'});
    await p.setViewportSize({width:w,height:h});await p.waitForTimeout(90);
    for(const side of ['left','right'])for(const key of ['mine','forge','mithrilSmelt','fletch','greaterRune','ancientScavenge']){
     const q=await p.evaluate(args=>__workControls(...args),[key,side]);assert.equal(q.key,key);layouts++;
-    if(process.env.WORK_REVIEW&&side==='left'&&['mine','forge','mithrilSmelt'].includes(key))await p.screenshot({path:path.join(rt.resultsDir,'controls-'+key+'-'+w+'.jpg'),type:'jpeg',quality:94});
+    if(process.env.WORK_REVIEW&&side==='left'&&['mine','forge','mithrilSmelt','fletch'].includes(key))await p.screenshot({path:path.join(rt.resultsDir,'controls-'+key+'-'+w+'.jpg'),type:'jpeg',quality:94});
     const found=q.report.filter(r=>r.interactive);assert.ok(found.length>=4);
     for(const r of q.report){
      if(!r.hit||!r.inside||r.overflow>1||r.x<0||r.x+r.width>w+1||r.y<0||r.y+r.height>h+1||r.interactive&&(r.width<43.9||r.height<43.9))bad.push({w,h,side,key,r});
