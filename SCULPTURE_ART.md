@@ -1,6 +1,12 @@
-# Blackglass Sculpture — integration notes (12.22.0)
+# Blackglass Sculpture — integration notes (12.23.0)
 
 The detailed renderer uses the same game state as the classic renderer. Its asset set is self-contained, originally authored for Idle or Dungeoneer, and sourced from the separate editable Blender art masters. There are no runtime asset servers or external scripts; the pinned Three.js loader and skeleton utilities retain their MIT license.
+
+## The Lantern Mirror
+
+[Vigil Gaze](art/armory/vigil_gaze.py) refines the eyes, gaze and lid margins on the existing adventurer. The [hair study](art/armory/crest_cuts.py) contributes five interchangeable cuts at both densities. The starter uses its original hair geometry. Each replacement keeps the head joint, material, earring and helmet behavior. Colored hair retains the light and dark bands along the locks. Leather panels read dye from their own slot.
+
+The wardrobe borrows the active renderer, poses its own actor, and restores the main viewport on close. Its work poses use real tool sockets. Portrait previews and the full actor share the same camera and light rig. [Wardrobe tests](tests/wardrobe-room.cjs) operate the title UI, check rendered changes, and revisit saved choices after a reload.
 
 ## Ash Fall
 

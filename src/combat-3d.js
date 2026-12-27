@@ -50,10 +50,15 @@ function d3FadeScenery(model,fade){
  const nativeTree=model.userData.nativeTree,mode=fade?(nativeTree&&!model.userData.occlusionTrunk?'canopy':'all'):'none';
  if(model.userData.occlusionMode===mode)return;model.userData.occlusionMode=mode;model.userData.occluding=fade;
  if(fade&&!model.userData.faded){
+  const architecture=model.userData.sculptureLandmark&&!nativeTree;
   const list=[];model.traverse(o=>{
    if(!o.isMesh||o.material===delve3D.shadowMat||o.userData.nativeContact||o.material.blending===THREE.AdditiveBlending)return;
    let canopy=false;for(let q=o;q&&q!==model;q=q.parent)if((q.name||'').toLowerCase().includes('canopy'))canopy=true;
-   const original=o.material,m=original.clone();/* Keep the authored light field and program key during native occlusion. */m.onBeforeCompile=original.onBeforeCompile;m.customProgramCacheKey=original.customProgramCacheKey;m.transparent=true;m.opacity=nativeTree?(canopy?.15:.21):.32;m.depthWrite=false;
+   const original=o.material,m=original.clone();/* Keep the authored light field and program key during native occlusion. */m.onBeforeCompile=original.onBeforeCompile;m.customProgramCacheKey=original.customProgramCacheKey;m.transparent=true;
+   // Closed architecture can stack six or more shells over one actor.
+   // Fade front faces only so their combined opacity stays readable.
+   m.opacity=nativeTree?(canopy?.076:.105):architecture?.09:.32;m.depthWrite=false;
+   if(architecture&&m.side===THREE.DoubleSide)m.side=THREE.FrontSide;
    list.push({o,original,fade:m,canopy});
   });model.userData.faded=list;
  }

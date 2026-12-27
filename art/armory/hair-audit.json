@@ -1,0 +1,92 @@
+{
+  "Side swept": {
+    "inspection": {
+      "triangles": 18966,
+      "locks": 27,
+      "vertices": 9556,
+      "bytes": 140240,
+      "hash": "4489b6faf34fa57f3c43e1e4bf6c81104d0e221c7f59949a71581245a83f1718",
+      "height": 1.8636151552200317
+    },
+    "combat": {
+      "triangles": 2624,
+      "locks": 27,
+      "vertices": 1376,
+      "bytes": 20264,
+      "hash": "629921f205b41e943d87eb8c2f18bf74be4cd2e58a38228ee7db87287f28c928",
+      "height": 1.8636633157730103
+    }
+  },
+  "Cropped": {
+    "inspection": {
+      "triangles": 18894,
+      "locks": 27,
+      "vertices": 9520,
+      "bytes": 139712,
+      "hash": "2436434fdb623dfa7c2cc588980a671a680c5fadc3dcef22fc90475587f4fd21",
+      "height": 1.8598542213439941
+    },
+    "combat": {
+      "triangles": 2570,
+      "locks": 27,
+      "vertices": 1349,
+      "bytes": 19868,
+      "hash": "067d605dc1cf09aee0051507f2c7a6673b16ae29f0fef956ecf0af3fbd54c657",
+      "height": 1.8593368530273438
+    }
+  },
+  "Swept back": {
+    "inspection": {
+      "triangles": 19126,
+      "locks": 27,
+      "vertices": 9636,
+      "bytes": 141412,
+      "hash": "3b3132ee014f7a467be9c81fea810979b003c9315c67073553043f21496c4457",
+      "height": 1.9004592895507812
+    },
+    "combat": {
+      "triangles": 2632,
+      "locks": 27,
+      "vertices": 1380,
+      "bytes": 20324,
+      "hash": "76c7bb504175e5a98f67bd74899a63b59092cb24e4a6adf3213623fca94e6f08",
+      "height": 1.9003170728683472
+    }
+  },
+  "Soft curls": {
+    "inspection": {
+      "triangles": 26498,
+      "locks": 30,
+      "vertices": 13328,
+      "bytes": 195568,
+      "hash": "7cd55e112f1801ab41df4aa522522075133a729181aa6245d06a2f9ee2864d53",
+      "height": 1.885717749595642
+    },
+    "combat": {
+      "triangles": 2806,
+      "locks": 30,
+      "vertices": 1473,
+      "bytes": 21696,
+      "hash": "26f107dc2e6816f9b0de1f1d2290ea2348ca3e4853bda33cfc95ce1f12b3b591",
+      "height": 1.8856167793273926
+    }
+  },
+  "Topknot": {
+    "inspection": {
+      "triangles": 21818,
+      "locks": 32,
+      "vertices": 10992,
+      "bytes": 161312,
+      "hash": "73b4f0c9709f6ab084e634f6af3bfa9f2e071d4794a766513098d4e2cb682293",
+      "height": 1.9343504905700684
+    },
+    "combat": {
+      "triangles": 2926,
+      "locks": 32,
+      "vertices": 1537,
+      "bytes": 22640,
+      "hash": "d8e372956d276227b606e743780222555504687305ef4690dbc7aa828965c530",
+      "height": 1.9320253133773804
+    }
+  }
+}

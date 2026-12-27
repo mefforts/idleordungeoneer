@@ -136,6 +136,37 @@ function d3SculptureTint(material,chosen,base,strength=.75){
  const color=new THREE.Color(chosen),reference=new THREE.Color(base);
  for(const channel of ['r','g','b'])material.color[channel]*=THREE.MathUtils.clamp(1+(color[channel]/Math.max(.03,reference[channel])-1)*strength,.30,2.8);
 }
+// Retain the original painted ink of the starter. For custom dyes work
+// from value, so deep blue lacquer can turn gold without flattening its
+// dark roots, directional grain, or raised bands of specular light.
+function d3SculptureHairTint(mat,hue){
+ if(hue!==D3_BASE_LOOK.hairColor)mat.userData.dye={kind:'hair',hue};
+}
+function d3SculptureDye(shader,dye){
+ const hair=dye.kind==='hair';
+ shader.uniforms.dyedTone={value:new THREE.Color(dye.hue)};
+ shader.fragmentShader='uniform vec3 dyedTone;\n'+shader.fragmentShader.replace('#include <color_fragment>',`#include <color_fragment>
+ float pigment=max(.0,dot(diffuseColor.rgb,vec3(.2126,.7152,.0722)));
+ ${hair?`
+ float fiber=clamp(pigment*94.,0.,10.);
+ float body=pow(fiber,.65)*.29;
+ float glint=smoothstep(2.,9.,fiber);
+ diffuseColor.rgb=mix(diffuseColor.rgb*.64,dyedTone*body,.96)+glint*vec3(.077,.09,.13);`:`
+ float grain=clamp(pigment*11.,0.,3.);
+ diffuseColor.rgb=diffuseColor.rgb*.12+dyedTone*grain*.68;`}
+ `);
+}
+// Every leather panel has its own equipment slot. Editing a boot should
+// never recolor trousers, scabbard straps or gloves.
+function d3TravelDye(mat,name,slot,look){
+ const region=slot.split('.')[0];
+ if(name==='leather'||name.includes('welt leather')||name==='cloth'){
+  const field=region==='chest'||region==='shoulders'?'chestColor':region==='legs'?'legsColor':region==='boots'?'bootsColor':'';
+  if(field&&look[field]!==D3_BASE_LOOK[field])mat.userData.dye={kind:'leather',hue:look[field]};
+ }
+ // The red pilgrim scarf and its dyed bindings remain the hero's signature.
+ if(/cloth|wine|cloak/.test(name))d3SculptureTint(mat,D3_BASE_LOOK.chestColor,'#727a6e',.65);
+}
 // Armor palettes read as dyed fabric and alloy rather than opaque candy
 // coatings; preserve the progression hue with perceptual luminance and
 // apply only to selected equipment, never the player's chosen complexion,
@@ -156,6 +187,7 @@ function d3SculptureActorLight(mat,combat=true,subject=false,response=null){
  if(heat&&mat.emissive)mat.emissive.setRGB(0,0,0);
  mat.envMapIntensity=combat?(subject?1.17:1.20):1.48;
  mat.onBeforeCompile=shader=>{
+  if(mat.userData.dye)d3SculptureDye(shader,mat.userData.dye);
   if(combat){d3PaintStageMaterial(shader,true,subject,heat,response);return;}
   // Inspection is an independent three-point studio with its own exposure.
   shader.fragmentShader=shader.fragmentShader.replace('#include <opaque_fragment>', `#include <opaque_fragment>
@@ -171,7 +203,7 @@ vec3 portraitLinear=max(vec3(0.0),gl_FragColor.rgb)*.90;
 gl_FragColor.rgb=clamp((portraitLinear*(2.51*portraitLinear+.03))/(portraitLinear*(2.43*portraitLinear+.59)+.14),0.0,1.0);
 `);
  };
- mat.customProgramCacheKey=()=> 'blackglass-painted-actor-v1:'+combat+':'+subject+':'+heat;mat.needsUpdate=true;
+ mat.customProgramCacheKey=()=> 'blackglass-painted-actor-v1:'+combat+':'+subject+':'+heat+':'+(mat.userData.dye?.kind||'');mat.needsUpdate=true;
 }
 function d3SculptureHero(spec,combat=false){
  const root=d3SculptureActor(combat?'heroCombat':'hero'),u=root.userData,look=spec.look;
@@ -183,7 +215,7 @@ function d3SculptureHero(spec,combat=false){
   if(discipline==='magic'&&tier===1&&/^(neck|cloak)/.test(slot))return 'oathbound';
   return kit;
  };
- u.response={value:new THREE.Vector2()};u.lookKey=spec.key;u.kit=spec.kit;u.wardrobe=kit;u.slots=[];u.ownedMaterials=new Set();
+ u.response={value:new THREE.Vector2()};u.eyeStyle=look.eyes||0;u.lookKey=spec.key;u.kit=spec.kit;u.wardrobe=kit;u.slots=[];u.ownedMaterials=new Set();
  const materials=new Map();
  u.rig.traverse(o=>{
   const {asset_set:set,equip_slot:slot}=o.userData;if(!set||!slot)return;
@@ -200,13 +232,14 @@ function d3SculptureHero(spec,combat=false){
     mat=orig.clone();materials.set(key,mat);u.ownedMaterials.add(mat);
     if(set==='base'){
      if(n.includes('complexion'))d3SculptureTint(mat,look.skinColor,D3_BASE_LOOK.skinColor,1);
-     else if(n.includes('hair'))d3SculptureTint(mat,look.hairColor,D3_BASE_LOOK.hairColor,1);
+     else if(n.includes('hair'))d3SculptureHairTint(mat,look.hairColor);
      else if(n.includes('iris'))d3SculptureTint(mat,look.eyeColor,'#3f9d6e',.95);
     }else if(set!=='weapons'){
-     if(n.includes('hair'))d3SculptureTint(mat,look.hairColor,D3_BASE_LOOK.hairColor,1);
+     if(n.includes('hair'))d3SculptureHairTint(mat,look.hairColor);
      const textile=/cloth|wine|cloak/.test(n),leather=n.includes('leather'),metal=/iron|silver/.test(n);
-     if(textile){d3SculptureTint(mat,palette?d3ForgedPaletteColor(palette[4],.18):slot.startsWith('legs')?look.legsColor:look.chestColor,'#727a6e',palette ? .48 : .65);if(palette)mat.roughness=Math.min(1,Math.max(.76,mat.roughness));}
-     else if(leather)d3SculptureTint(mat,palette?palette[5]:look.bootsColor,'#93704f',.6);
+     if(!palette)d3TravelDye(mat,n,slot,look);
+     else if(textile){d3SculptureTint(mat,d3ForgedPaletteColor(palette[4],.18),'#727a6e',.48);mat.roughness=Math.min(1,Math.max(.76,mat.roughness));}
+     else if(leather)d3SculptureTint(mat,palette[5],'#93704f',.6);
      else if(metal&&palette){d3SculptureTint(mat,d3ForgedPaletteColor(palette[0],.46),'#819292',.43);mat.roughness=THREE.MathUtils.clamp(mat.roughness,.27,.66);mat.color.multiplyScalar(.90);}
      else if(palette&&/brass|gold/.test(n)){mat.color.multiplyScalar(.82);mat.roughness=THREE.MathUtils.clamp(mat.roughness+.035,.30,.65);}
     }
@@ -221,6 +254,7 @@ function d3SculptureHero(spec,combat=false){
  if(socket){socket.add(u.bow);u.bow.position.x=-.26;}
  u.bowFixture={userData:{weapons:u.bow,offhand:new THREE.Group(),weapon:''}};
  u.face=new Map();u.rig.traverse(o=>{if(!o.isBone)return;const n=o.name.replace(/[^a-zA-Z0-9]/g,'');if(n.startsWith('face'))u.face.set(n,{bone:o,rest:o.position.clone(),scale:o.scale.clone()});});
+ if(typeof d3HairFit==='function')d3HairFit(root,spec,combat);
  if(typeof d3SwordWatch==='function')d3SwordWatch(root);
  if(typeof d3SwordCut==='function')d3SwordCut(root);
  return root;
@@ -366,12 +400,14 @@ function d3HeroMotion(g,weapon,mode){
 // extra facial draw calls. Blink timing is visual only, deterministic and reduced-motion aware.
 function d3FacePose(g,t,effort=0,wince=0,still=false,dead=false){
  const face=g.userData.face;if(!face?.size)return;
+ const style=dead?0:g.userData.eyeStyle||0;
+ const scale=[1,.79,1.16,.92][style]||1,tilt=[0,-.0023,.0017,-.0044][style]||0;
  const phase=((t+.73)%4.17+4.17)%4.17,blink=still?0:Math.max(0,1-Math.abs(phase-3.91)/.115);
  for(const side of ['L','R']){
   const get=name=>face.get('face'+name+side);
   const move=(name,y,z=0)=>{const a=get(name);if(!a)return;a.bone.position.copy(a.rest);a.bone.position.y+=y;a.bone.position.z+=z;};
-  const eye=get('eye');if(eye){eye.bone.scale.copy(eye.scale);eye.bone.scale.y*=dead?.025:Math.max(.025,(1-blink*.975)*(1-effort*.30-wince*(side==='L'?.87:.66)));move('eye',-.0005*blink);}
-  move('browinner',-effort*.004+wince*.003);move('browouter',effort*.0009-wince*.0025);
+  const eye=get('eye');if(eye){eye.bone.scale.copy(eye.scale);eye.bone.scale.y*=dead?.025:Math.max(.025,scale*(1-blink*.975)*(1-effort*.30-wince*(side==='L'?.87:.66)));move('eye',-.0005*blink);}
+  move('browinner',tilt-effort*.004+wince*.003);move('browouter',-tilt*.36+effort*.0009-wince*.0025);
   move('mouth',-effort*.0015+wince*(side==='L'?-.001:.003),wince*.001);
  }
 }
@@ -830,7 +866,7 @@ function d3InspectPortrait(canvas,angle=.28,close=false,detailView=false){
   // invisible variant or an arbitrary orbit radius. The detail view centers
   // the head and chest, whereas the full view uses the real posed bounds.
   const focus=detailView||!close,projectedWidth=Math.abs(Math.cos(angle))*size.x+Math.abs(Math.sin(angle))*size.z;
-  const targetY=detailView?q.headHeight-7:close?center.y:q.headHeight-13;
+  const targetY=detailView?q.headHeight-4:close?center.y:q.headHeight-13;
   const vh=detailView?Math.max(41,32/aspect):close?Math.max(size.y*1.13,projectedWidth*1.12/aspect,76):Math.max(48,50/aspect);
   d3FacePose(q.actor,0,detailView?.22:0,0,true);
   const camera=q.camera;camera.left=-vh*aspect*.5;camera.right=-camera.left;camera.top=vh*.5;camera.bottom=-camera.top;camera.updateProjectionMatrix();
