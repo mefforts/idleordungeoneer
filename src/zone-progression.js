@@ -113,7 +113,8 @@ function goalDetails(action){
  const [type,id,quantity]=String(action||'').split(':');
  if(type==='ammo'&&['arrows','runes'].includes(id)){
   const target=Math.max(1,Math.min(100000,Math.floor(Number(quantity)||30)));
-  return {name:(id==='arrows'?'Arrows':'Runes')+' · '+(target*AMMUNITION_SECONDS)+'s supply',art:RESOURCE_ART[id],cost:{[id]:target},target,group:id==='arrows'?'woodworking':'warding',view:'refine',done:(data[id]||0)>=target};
+  const seconds=target*AMMUNITION_SECONDS,duration=seconds%60?seconds+'s':(seconds/60)+' min';
+  return {name:(id==='arrows'?'Arrows':'Runes')+' · '+duration+' supply',art:RESOURCE_ART[id],cost:{[id]:target},target,group:id==='arrows'?'woodworking':'warding',view:'refine',done:(data[id]||0)>=target};
  }
  if(type==='promotion'&&STYLE_DEFS[id]){const p=promotionDetails(id);return {name:STYLE_DEFS[id].name+' '+p.name+' promotion',art:'codex-'+(p.tier===3?'unlock_mithril':'unlock_steel'),cost:stationCost(p.cost||{},STYLE_DEFS[id].group),baseCost:p.cost||{},group:STYLE_DEFS[id].group,view:'equipment',done:styleTier(id)>=maximumEquipmentTier()};}
  if(type==='armor'&&ARMOR_SETS[id]){const a=ARMOR_SETS[id];return {name:a.name,art:a.art,cost:armorRecipeCost(id),baseCost:a.cost,group:a.group,view:'equipment',done:data.ownedArmor.includes(id)};}
@@ -182,7 +183,9 @@ function attack(){
  p.facing=Math.cos(angle)<0?-1:1;p.aimFacing=p.facing;p.aimAngle=angle;p.aimTarget=first.e;
  let damage=weaponHitDamage(attackDamage());
  if(isRanged()){
-  const ammo=ammunitionResource();if(!loadAmmunition(ammo)){if(game.frame-(game.lastAmmoMessage||0)>2){game.lastAmmoMessage=game.frame;floater(p.x,p.y-39,'NEED '+ammo.toUpperCase(),'#e8bba1');}return false;}
+  // Empty weapons still use the normal projectile, hit test and attack clock.
+  // Load only after finding a target. The next stocked shot restores full power.
+  if(!loadAmmunition(ammunitionResource()))damage*=BASIC_SHOT_POWER;
   p.swordStrike=null;p.attackPose=.38;p.attackAimAngle=angle;
   const socket=DeepwellAvatar.poseRig({pose:'combat',attack:1,aimAngle:localAimAngle(p.aimAngle),data}),hand=data.weaponType==='bow'?socket.main:socket.back,origin={x:p.x+hand.x*p.facing*.98,y:p.y+18+hand.y*.98},speed=data.weaponType==='bow'?360:295;
   for(let i=0;i<1+waveRank('multishot');i++){

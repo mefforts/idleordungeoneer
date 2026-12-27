@@ -1,6 +1,14 @@
-# Blackglass Sculpture — integration notes (12.31.0)
+# Blackglass Sculpture — integration notes (12.32.0)
 
 The detailed renderer uses the same game state as the classic renderer. Its asset set is self-contained, originally authored for Idle or Dungeoneer, and sourced from the separate editable Blender art masters. There are no runtime asset servers or external scripts; the pinned Three.js loader and skeleton utilities retain their MIT license.
+
+## Moon Moth
+
+The [Warding library](art/armory/warding/README.md) contains the swallow shuttle, star graver and two gestures on the Iron Vigil rig. The new workpieces use the positions, local axes and phase intervals in the catalog. The weaver passes a shuttle through 28 threads, beats the cloth with the left hand and sends a short ripple down the panel. In the sanctuary the graver traces four edges on a tilted stone. Each segment appears beneath the tip. Both scenes reuse the skinned hero, worn kit, camera and transparent shadow receiver.
+
+The Rift's inlaid glass and gilt ribs use the existing painted shard material. One instanced submission draws the visible instruments at the corresponding site transforms. Their open center preserves the path through the courtyard. They have no collision or hazard logic.
+
+After building, run `npm run test:moon-moth` for contact checks on both skeletons, the loom and altar, the Rift floor, Auto transitions, supplies and the first point prompt.
 
 ## Windfall
 

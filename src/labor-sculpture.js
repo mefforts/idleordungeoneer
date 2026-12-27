@@ -18,7 +18,7 @@ function d3LaborMesh(kind, catalog) {
   ];
   for(const material of materials)d3SculptureActorLight(material,true,true);
   const tool=new THREE.Mesh(geometry,materials);
-  tool.name={wood:'Windfall • bearded axe',fletch:'Windfall • drawknife',mine:'Iron Vigil • stonecutter',forge:'Iron Vigil • cross-peen hammer'}[kind];
+  tool.name={ward:'Moon moth • swallow shuttle',rune:'Moon moth • star graver',wood:'Windfall • bearded axe',fletch:'Windfall • drawknife',mine:'Iron Vigil • stonecutter',forge:'Iron Vigil • cross-peen hammer'}[kind];
   tool.receiveShadow=true;
   tool.castShadow=true;
   const tip=new THREE.Object3D();
@@ -53,7 +53,7 @@ function d3LaborClip(kind,catalog,bones) {
 }
 
 function d3LaborPose(root,kind,phase) {
-  if(!['mine','forge','wood','fletch'].includes(kind)||!Number.isFinite(phase))return null;
+  if(!['mine','forge','wood','fletch','ward','rune'].includes(kind)||!Number.isFinite(phase))return null;
   const u=root?.userData;
   if(!u?.rig||!u?.clips||u.sculpture!=='hero')return null;
   if(!u.labor){
@@ -66,7 +66,7 @@ function d3LaborPose(root,kind,phase) {
   const state=u.labor;
   const key='labor '+kind;
   if(!state.items.has(kind)){
-    const data=D3_LABOR_CATALOG[kind]||D3_TIMBER_CATALOG[kind];
+    const data=D3_LABOR_CATALOG[kind]||D3_TIMBER_CATALOG[kind]||D3_WARDING_CATALOG[kind];
     const clip=d3LaborClip(kind,data,state.bones);
     const item=d3LaborMesh(kind,data);
     state.items.set(kind,item);

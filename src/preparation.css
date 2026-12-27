@@ -109,3 +109,9 @@
  grid-column:1/-1;color:#bce8da;font:500 11px/1.2 system-ui;
  font-variant-numeric:tabular-nums;white-space:nowrap
 }
+
+/* Keep the empty weapon cue inside the existing ammunition control. */
+#stageWrap #resourceHud #ammoNotice.is-empty{
+ color:#ffe2a5;font:650 11px/1.2 system-ui;
+ text-shadow:0 1px 2px #101323,0 0 4px #000
+}

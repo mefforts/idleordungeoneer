@@ -18,8 +18,18 @@ function preparationRequirements(action){
  else if(type==='armor'&&ARMOR_SETS[id]){const a=ARMOR_SETS[id];if(a.tier>1)requirements.push({label:equipmentTierGate(a.tier),ready:equipmentTierUnlocked(a.tier),action:'delve',tier:a.tier});requirements.push({label:DISCIPLINES[a.group].name+' '+levelRange(data[DISCIPLINES[a.group].xp]||0).lvl+' / '+a.level,ready:levelRange(data[DISCIPLINES[a.group].xp]||0).lvl>=a.level,group:a.group,action:'train'});}
  return requirements;
 }
-function preparationPlan(action=data.craftGoal){
+function preparationPlan(action=data.craftGoal,ammoRecipe=''){
  const goal=goalDetails(action);if(!goal||goal.done)return null;
+ // A newly unlocked recipe can still need an ingredient from another
+ // discipline. Try lower tiers with the same stock, credits and target.
+ if(!ammoRecipe&&typeof action==='string'&&action.startsWith('ammo:')){
+  const choices=action.startsWith('ammo:arrows:')?['mithrilFletch','steelFletch','fletch']:['verdantRune','greaterRune','rune'];
+  for(const key of choices){
+   if(!canUseSkill(key))continue;
+   const plan=preparationPlan(action,key);
+   if(plan&&!plan.tooLarge&&!plan.steps.some(step=>step.blocked))return plan;
+  }
+ }
  const stock=Object.fromEntries(Object.keys(RESOURCE_LABEL).map(key=>[key,Math.max(0,Number(data[key])||0)])),credits=JSON.parse(JSON.stringify(data.stationCredits||{})),steps=[],byActivity=new Map();let cycles=0;
  function costAt(base,group){const rate=stationRank(group)*.02,credit=credits[group]||{};return Object.fromEntries(Object.entries(base||{}).filter(([,n])=>n>0).map(([key,n])=>[key,key==='gold'?n:n-Math.min(n,Math.floor((credit[key]||0)+n*rate+1e-8))]));}
  function recipe(base,group,depth){
@@ -35,7 +45,7 @@ function preparationPlan(action=data.craftGoal){
  }
  function ensure(resource,amount,depth){
   if((stock[resource]||0)>=amount)return;
-  const activity=preparationActivity(resource),skill=SKILLS[activity];
+  const activity=ammoRecipe&&SKILLS[ammoRecipe].resource===resource?ammoRecipe:preparationActivity(resource),skill=SKILLS[activity];
   if(!skill&&activity!=='prospect'){if(!byActivity.has(resource)){const step={activity:null,resource,amount:amount-(stock[resource]||0),blocked:true};steps.push(step);byActivity.set(resource,step);}stock[resource]=amount;return;}
   const outputResource=activity==='prospect'?'opals':skill.resource,yieldAmount=activity==='prospect'?1:skillYield(activity),perGold=activity==='prospect'?0:skillGoldYield(activity);
   while((stock[resource]||0)<amount){
@@ -139,10 +149,27 @@ function openPreparationStep(action=data.craftGoal){
 }
 function preparationHtml(){
  const plan=preparationPlan();if(!plan)return '';const next=preparationNext(plan),[type,id]=String(data.craftGoal).split(':');
- return '<section class="preparation-plan" aria-label="Tracked preparation"><div class="preparation-title"><b>'+escapeHTML(plan.goal.name)+'</b>'+trackRecipeButton(data.craftGoal,plan.goal.name)+'</div>'+(plan.requirements.length?'<ul class="preparation-requirements">'+plan.requirements.map(r=>'<li class="'+(r.ready?'ready':'')+'">'+uiIcon(r.ready?'check':'lock')+escapeHTML(r.label)+'</li>').join('')+'</ul>':'')+(type==='promotion'?'<p>Route includes any required refinements and promotion. Armor is crafted separately.</p>':'')+'<button type="button" class="preparation-next" data-preparation-next data-focus-key="preparation-next">'+uiIcon('arrow')+'Next: '+escapeHTML(next.label)+'</button>'+ironOrderHtml()+(plan.tooLarge?'<p>Open the source to prepare this large batch.</p>':plan.steps.length?'<details id="preparationRoute"><summary>'+plan.steps.length+' preparation steps</summary><ol>'+plan.steps.map(step=>'<li><span>'+escapeHTML(step.activity==='prospect'?'Prospect opals':step.activity?SKILLS[step.activity].name:step.resource==='zoneMaterials'?'Find Zone materials':'Defeat guardians')+'</span><small>'+(step.batches?step.batches+' '+(step.batches===1?'batch':'batches')+' · ':'')+'+'+uiCompact(step.amount)+' '+escapeHTML(RESOURCE_LABEL[step.resource])+(step.gold?' · +'+uiCompact(step.gold)+' Gold':'')+(step.blocked?' · '+escapeHTML(step.activity?skillLockReason(step.activity):'Delve to earn'):'')+'</small></li>').join('')+'</ol></details>':'<p>Materials ready.</p>')+'</section>';
+ return '<section class="preparation-plan" aria-label="Tracked preparation"><div class="preparation-title"><b>'+escapeHTML(plan.goal.name)+'</b>'+trackRecipeButton(data.craftGoal,plan.goal.name)+'</div>'+(plan.requirements.length?'<ul class="preparation-requirements">'+plan.requirements.map(r=>'<li class="'+(r.ready?'ready':'')+'">'+uiIcon(r.ready?'check':'lock')+escapeHTML(r.label)+'</li>').join('')+'</ul>':'')+(type==='promotion'?'<p>Route includes any required refinements and promotion. Armor is crafted separately.</p>':'')+'<button type="button" class="preparation-next" data-preparation-next data-focus-key="preparation-next">'+uiIcon('arrow')+'Next: '+escapeHTML(next.label)+'</button>'+ironOrderHtml()+(plan.tooLarge?'<p>Open the source to prepare this large batch.</p>':plan.steps.length?'<details id="preparationRoute"><summary>'+plan.steps.length+' preparation '+(plan.steps.length===1?'step':'steps')+'</summary><ol>'+plan.steps.map(step=>'<li><span>'+escapeHTML(step.activity==='prospect'?'Prospect opals':step.activity?SKILLS[step.activity].name:step.resource==='zoneMaterials'?'Find Zone materials':'Defeat guardians')+'</span><small>'+(step.batches?step.batches+' '+(step.batches===1?'batch':'batches')+' · ':'')+'+'+uiCompact(step.amount)+' '+escapeHTML(RESOURCE_LABEL[step.resource])+(step.gold?' · +'+uiCompact(step.gold)+' Gold':'')+(step.blocked?' · '+escapeHTML(step.activity?skillLockReason(step.activity):'Delve to earn'):'')+'</small></li>').join('')+'</ol></details>':'<p>Materials ready.</p>')+'</section>';
 }
-function trackAmmunition(resource=ammunitionResource(),seconds=300){
- if(!['arrows','runes'].includes(resource))return false;data.craftGoal='ammo:'+resource+':'+Math.max(1,Math.ceil(seconds/AMMUNITION_SECONDS));save();openWorkshop(resource==='arrows'?'woodworking':'warding','refine');$('gameDrawer').scrollTop=0;return true;
+function trackedAmmoTarget(resource){
+ const prior=String(data.craftGoal||'').split(':');
+ if(prior.length===3&&prior[0]==='ammo'&&prior[1]===resource){
+  const count=Number(prior[2]);
+  if(Number.isSafeInteger(count)&&count>0&&count<=100000&&count>data[resource])return count;
+ }
+ return AMMUNITION_TARGET;
+}
+function ammunitionOrderConflict(resource){
+ // Previewing supplies must not cancel a running job bound to another goal.
+ const order=data.ironOrder?.goal||data.apprentice?.shift?.goal;
+ return !!order&&!String(order).startsWith('ammo:'+resource+':');
+}
+function trackAmmunition(resource=ammunitionResource(),seconds){
+ if(!['arrows','runes'].includes(resource))return false;
+ const count=seconds===undefined?trackedAmmoTarget(resource):Math.max(1,Math.min(100000,Math.ceil(seconds/AMMUNITION_SECONDS)));
+ if(!Number.isSafeInteger(count))return false;
+ if((data[resource]||0)<count&&!ammunitionOrderConflict(resource)){data.craftGoal='ammo:'+resource+':'+count;save();}
+ openWorkshop(resource==='arrows'?'woodworking':'warding','refine');$('gameDrawer').scrollTop=0;return true;
 }
 function trackNextRefinement(style){
  if(!STYLE_DEFS[style]||data.styles[style].weapon>=styleUpgradeCap(style,'weapon'))return false;
@@ -150,9 +177,11 @@ function trackNextRefinement(style){
 }
 function ammunitionSupplyHtml(resource=ammunitionResource()){
  if(!resource)return '';const total=(data[resource]||0)*AMMUNITION_SECONDS+ammunitionCharge(resource),style=resource==='arrows'?'ranged':'magic';
- return '<aside class="ammunition-supply"><b>'+uiCompact(total)+'s firing time ready</b><span>Each '+(resource==='arrows'?'arrow':'rune')+' supplies 10 seconds. Loaded time stays while paused or skilling.</span><button type="button" data-prepare-ammo="'+resource+'">Prepare 5 minutes of '+(resource==='arrows'?'arrows':'runes')+uiIcon('arrow')+'</button>'+(data.unlockedWeapons.some(id=>styleForWeapon(id)===style)&&data.styles[style].weapon<styleUpgradeCap(style,'weapon')?'<button type="button" data-prepare-refinement="'+style+'">Prepare next refinement'+uiIcon('arrow')+'</button>':'')+'</aside>';
+ const target=trackedAmmoTarget(resource),ready=(data[resource]||0)>=target;
+ const action=ready||ammunitionOrderConflict(resource)?'View supplies':target===AMMUNITION_TARGET?'Prepare 8 minutes of '+resource:'View tracked '+resource+' · '+target;
+ return '<aside class="ammunition-supply"><b>'+(basicShotOnly(resource)?'Basic shots · '+basicShotLabel():uiCompact(total)+'s at full power')+'</b><span>Each '+(resource==='arrows'?'arrow':'rune')+' supplies 10 firing seconds. Empty weapons keep firing at '+basicShotLabel()+'.</span><button type="button" data-prepare-ammo="'+resource+'">'+action+uiIcon('arrow')+'</button>'+(data.unlockedWeapons.some(id=>styleForWeapon(id)===style)&&data.styles[style].weapon<styleUpgradeCap(style,'weapon')?'<button type="button" data-prepare-refinement="'+style+'">Prepare next refinement'+uiIcon('arrow')+'</button>':'')+'</aside>';
 }
-function weaponRole(id){return {bow:'Long range · arrows supply 10s each · refine for damage',staff:'Ranged splash · runes supply 10s each · refine for damage',polearm:'Long melee reach · 3 base sweep targets',greatsword:'Wide cleave · 4 base sweep targets',shield:'Close range · '+Math.round(100*(1-SHIELD_DAMAGE_SCALE))+'% damage reduction',sword:'Close-range single target'}[id]||'';}
+function weaponRole(id){return {bow:'Long range · '+basicShotLabel()+' without arrows',staff:'Ranged splash · '+basicShotLabel()+' without runes',polearm:'Long melee reach · 3 base sweep targets',greatsword:'Wide cleave · 4 base sweep targets',shield:'Close range · '+Math.round(100*(1-SHIELD_DAMAGE_SCALE))+'% damage reduction',sword:'Close-range single target'}[id]||'';}
 function combatTipAlpha(owner,key,slot='default'){
  const now=game.tipClock||0,reminders=owner.tipReminders||(owner.tipReminders={});if(!reminders[slot]||reminders[slot].key!==key)reminders[slot]={key,start:now};
  const phase=(now-reminders[slot].start)%9;

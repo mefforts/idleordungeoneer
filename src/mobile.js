@@ -80,6 +80,7 @@ function installMobileUI(){
  $('hudEssence').onclick=()=>{
   dungeonShopView='abilities';
   if(openZoneShop()){
+   if(focusGameTimeChoice())return;
    const preview=$('zoneShopView').querySelector('.time-preview');
    if(preview)preview.open=true;
    $('gameDrawer').scrollTop=0;

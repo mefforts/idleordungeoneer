@@ -6,16 +6,42 @@ function enchantmentGuideStyle(){
 function progressionGuide(){
  const voucher=(data.voucherGuideQueue||[]).find(key=>data.specificVouchers?.[key]>0)||(!data.voucherIntroSeen?Object.keys(data.specificVouchers||{}).find(key=>data.specificVouchers[key]>0):null);
  if(voucher)return {id:'voucher',key:voucher,title:data.voucherIntroSeen?'Upgrade voucher received':'Your first upgrade voucher',body:voucherLootName('voucher_'+voucher)+'. '+(data.voucherIntroSeen?'View your voucher and matching upgrades.':'Pays for one matching rank on gear you own, a tool or a station. Open it, choose an upgrade, then press Use voucher in Skills.'),action:'View voucher',art:'codex-upgrade_vouchers'};
- if(data.cleared>=1&&dungeoneeringJourney().level===0&&!data.firstMasteryTipSeen)return {id:'mastery',title:'Your first Mastery point',body:'Clear all five Zone 1 floors to reach Zone 2. Choose faster Delving or faster Skilling, including idle.',action:'View delve route',art:'mastery-points'};
  const style=enchantmentGuideStyle();
  if(style&&!data.essenceEnchantTipSeen)return {id:'enchant',style,title:'Put your essence to work',body:'You have enough essence for your first '+STYLE_DEFS[style].name+' enchantment. Warding → Equipment shows the bars and cut gem needed too.',action:'View enchantment',art:'essence'};
  return null;
 }
 function dismissProgressionGuide(guide){
- if(!guide)return;if(guide.id==='voucher'){data.voucherIntroSeen=true;data.voucherGuideQueue=(data.voucherGuideQueue||[]).filter(key=>key!==guide.key);}else if(guide.id==='mastery')data.firstMasteryTipSeen=true;else data.essenceEnchantTipSeen=true;save();refreshProgressionGuide();
+ if(!guide)return;if(guide.id==='voucher'){data.voucherIntroSeen=true;data.voucherGuideQueue=(data.voucherGuideQueue||[]).filter(key=>key!==guide.key);}else data.essenceEnchantTipSeen=true;save();refreshProgressionGuide();
+}
+// The Floor 1 result and locked shop preview explain how to earn it.
+// A real, unspent first point gets a static cue inside its existing button.
+function firstMasteryPointReady(){
+ const m=masteryFor();
+ return !data.firstMasteryTipSeen&&m.earned===1&&m.points===1&&data.cleared>=zoneEnd(0);
+}
+function focusGameTimeChoice(){
+ const title=$('gameTimeTitle');
+ if(!title||!masteryFor().points||drawerKind!=='shop')return false;
+ title.tabIndex=-1;title.focus({preventScroll:true});
+ const drawer=$('gameDrawer'),header=drawer.querySelector('.drawer-heading');
+ drawer.scrollTop+=title.getBoundingClientRect().top-header.getBoundingClientRect().bottom-12;
+ if(firstMasteryPointReady()){
+  data.firstMasteryTipSeen=true;save();refreshUI();
+ }
+ return true;
 }
 function refreshProgressionGuide(){
- const host=$('progressionGuide');if(!host)return;const guide=progressionGuide(),visible=!!guide&&!drawerKind&&$('overlay').classList.contains('hidden')&&tourIndex<0&&!(game.boss?.hp>0)&&(guide.id==='voucher'||!game.manualPaused)&&!game.holdSkill&&$('idleUnlockNudge').classList.contains('hidden')&&(guide.id==='voucher'||$('temporaryBuffs').classList.contains('hidden'));
+ const ready=firstMasteryPointReady(),button=$('hudEssence');
+ button.classList.toggle('mastery-ready',ready);
+ if(ready){
+  const label='1 Mastery point ready · Review Delving and Skilling speeds';
+  button.dataset.hint=label;button.setAttribute('aria-label',label);
+ }
+ // An enchantment tip must not take the old card's place over a live fight.
+ const fighting=game.scene==='combat'&&(game.enemies?.length||game.hazards?.length||game.hostileShots?.length||
+  game.phaseSpawned||game.phaseCleanupPending||game.autoBattleDriving||game.autoInterlude||game.delveVow);
+
+ const host=$('progressionGuide');if(!host)return;const guide=progressionGuide(),visible=!!guide&&(!fighting||guide.id==='voucher')&&!drawerKind&&$('overlay').classList.contains('hidden')&&tourIndex<0&&!(game.boss?.hp>0)&&(guide.id==='voucher'||!game.manualPaused)&&!game.holdSkill&&$('idleUnlockNudge').classList.contains('hidden')&&(guide.id==='voucher'||$('temporaryBuffs').classList.contains('hidden'));
  host.classList.toggle('hidden',!visible);if(!visible)return;
  if(host.dataset.guide!==guide.id+':'+(guide.key||guide.style||'')){
   host.dataset.guide=guide.id+':'+(guide.key||guide.style||'');host.querySelector('strong').textContent=guide.title;host.querySelector('p').textContent=guide.body;$('progressionGuideOpen').textContent=guide.action+' ›';
@@ -26,7 +52,7 @@ function installProgressionGuidance(){
  if($('progressionGuide'))return;
  $('noticeColumn').insertAdjacentHTML('afterbegin','<aside id="progressionGuide" class="skills-nudge progression-guide hidden" aria-label="Progression tip"><div><strong></strong><p></p><button type="button" id="progressionGuideOpen"></button></div><button type="button" id="progressionGuideDismiss" aria-label="Dismiss progression tip">×</button></aside>');
  $('progressionGuideDismiss').onclick=()=>dismissProgressionGuide(progressionGuide());
- $('progressionGuideOpen').onclick=()=>{const guide=progressionGuide();if(!guide)return;dismissProgressionGuide(guide);if(guide.id==='voucher'){openVoucherGuide(guide.key);return;}if(guide.id==='mastery'){openDelveTravel();return;}styleBench=guide.style;openWorkshop('warding','equipment');const card=$('consolidatedSkills').querySelector('[data-style-upgrade="'+guide.style+':enchant"]')?.closest('article');card?.scrollIntoView({block:'center',behavior:'instant'});card?.querySelector('.codex-link')?.focus({preventScroll:true});};
+ $('progressionGuideOpen').onclick=()=>{const guide=progressionGuide();if(!guide)return;dismissProgressionGuide(guide);if(guide.id==='voucher'){openVoucherGuide(guide.key);return;}styleBench=guide.style;openWorkshop('warding','equipment');const card=$('consolidatedSkills').querySelector('[data-style-upgrade="'+guide.style+':enchant"]')?.closest('article');card?.scrollIntoView({block:'center',behavior:'instant'});card?.querySelector('.codex-link')?.focus({preventScroll:true});};
  $('progressionGuide').querySelectorAll('button').forEach(bindTouchNavigation);
 }
 function voucherUpgradeActions(key){

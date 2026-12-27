@@ -2,7 +2,7 @@
 
 **[Play in your browser](https://mefforts.github.io/idleordungeoneer/)** · **[Download the latest ZIP](https://github.com/mefforts/idleordungeoneer/raw/refs/heads/main/downloads/Idle_or_Dungeoneer_Latest.zip)**
 
-**Current build · 12.31.0 Blackglass — Windfall.** A standalone fantasy RPG about delving, gathering and crafting. Extract the ZIP and open `index.html` in a modern browser. The game, artwork and environments are embedded. You can play the downloaded game offline.
+**Current build · 12.32.0 Blackglass — Moon Moth.** A standalone fantasy RPG about delving, gathering and crafting. Extract the ZIP and open `index.html` in a modern browser. The game, artwork and environments are embedded. You can play the downloaded game offline.
 
 ## Your first descent
 
@@ -10,6 +10,16 @@
 - Drag to move and get within weapon range to attack. Save **Dash** for a hazard. Tap **Parry** just before a direct hit, then stay in reach for a stronger reply.
 - Turn on **Auto delve** to let the hero take over when you stop moving. It starts at half speed and retries after defeat. Combat runs with the game open. Skill jobs also make progress while you are away.
 - Open the first weapon tip to compare damage. The first sword refinement takes **8 Iron bars and 18 Gold**. You can work by hand straight away. Clear the first floor to unlock your first idle slot.
+
+## Moon Moth
+
+Try **Skills → Warding**. Pass the shuttle through the warp, then choose **Refine** to cut an arcane rune. The sanctuary altar and moon-moth loom carry your equipped character through all six weaving and engraving recipes.
+
+- Bows and staves keep firing at **50% projectile power** if you run out of arrows or runes. A fresh supply restores full power on the next eligible shot. The same rule applies to manual combat and Auto.
+- Open supplies to prepare **eight minutes** of full-power fire. The planner checks whether the ingredients are available or within reach and can suggest a lower-tier recipe. Existing tracked quantities are preserved.
+- Auto can now advance past a repeated corner when its next turn is already within stopping distance. The detour checks both legs of the route against the terrain.
+- Your first unspent Mastery point lights up the existing balance. Tap it to compare game speeds. You choose when to spend the point.
+- Walk the broken instruments of the Astral Rift. Each stage of the descent reveals a different section of the observatory.
 
 ## Windfall
 
@@ -224,7 +234,7 @@ Run `npm run review:3d-environments` for the twelve in-game depth variants, or `
 | 315 | 0.85× |
 
 - A defeat during auto control restarts the failed encounter after four real seconds, preserving earned loot and skill progress. A completely finished encounter advances instead. Clearing a floor proceeds through the normal clear/reward pathway and starts the next floor four seconds later. Turn off Auto delve to return to the normal defeat/clear result screen.
-- Menus, manual pause, hidden browser tabs and a lack of required arrows or runes stop automatic combat. Idle combat is foreground-only; the existing offline skilling simulation is unchanged.
+- Menus, manual pause and hidden browser tabs stop automatic combat. Auto fights in the foreground. Assigned skill jobs can progress while the game is closed.
 - The first controller is deliberately imperfect: specialized mechanic sequences, dense threats and advanced gear decisions can still overwhelm it. Active play is the faster, more capable path.
 
 ## Play, prepare, return
@@ -326,7 +336,7 @@ Inventory tabs, Skills sections and the Dungeon Shop remember their scroll posit
 | Return to delve | D or Delve; while delving, it opens replay/frontier travel. |
 | Close menu / pause | Escape. Blessing choices require a selection or Skip. |
 
-Each arrow or rune supplies **10 combat seconds of firing**. Loaded time persists while waiting, paused, skilling or using another weapon. Ammunition engagement uses the same monster-body range as attacks. Preparation links help maintain supplies.
+Each arrow or rune supplies **10 combat seconds of firing**. Loaded time persists while waiting, paused, skilling or using another weapon. Ammunition engagement uses the same monster-body range as attacks. When both reserve and loaded time are empty, basic projectiles deal half damage. Preparation links help maintain supplies.
 
 Progress saves in this browser. **Settings → Save → Backup/Export** downloads it; **Restore** accepts that backup. Use these when moving between browsers, downloaded filenames and the online game. Existing gear, resources, earned levels, Mastery balances, earlier perk unlocks and migration credits remain compatible. Reset progress remains a separate explicit action.
 
