@@ -386,6 +386,7 @@ function d3SculptureEquip(root,weapon,tier=1){
 }
 function d3SculpturePose(root,name,phase,loop=true){
  d3TravelWindClear(root);
+ if(root.userData.swordCut&&typeof d3SwordRestore==='function')d3SwordRestore(root);
  const u=root.userData,action=u.clips.get(name)||u.clips.values().next().value;if(!action)return;
  // Explicit pose sampling (tests, pause and reduced motion) always snaps to
  // the requested deterministic frame and releases any visual transition.
@@ -398,6 +399,7 @@ function d3SculpturePose(root,name,phase,loop=true){
 }
 function d3SculptureMotion(root,name,phase,loop,t,transition=.14){
  d3TravelWindClear(root);
+ if(root.userData.swordCut&&typeof d3SwordRestore==='function')d3SwordRestore(root);
  const u=root.userData,action=u.clips.get(name)||u.clips.values().next().value;if(!action)return;
  // The simulation's clock drives pose selection; blending merely interpolates
  // the actual skinned joints/cloth between sampled actions. Damage, contact

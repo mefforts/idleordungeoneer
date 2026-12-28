@@ -169,7 +169,9 @@ function setScene(scene,force=true){if(eliteRewardOpen())return false;resetArena
 // Visual anticipation and the real strike share target priority. The
 // windup never commits a target or changes who can actually take damage.
 function rankAttackTargets(p,reach){
- const targets=combatTargets().map(e=>({e,d:bodyDistance(e,p.x,p.y),point:bodyPoint(e,p.x,p.y)})).filter(o=>o.d<reach).sort((a,b)=>a.d-b.d);
+ const ranged=isRanged();
+ const targets=combatTargets().map(e=>ranged?{e,d:bodyDistance(e,p.x,p.y),point:bodyPoint(e,p.x,p.y)}:
+  {e,d:meleeDistance(e,p.x,p.y),point:e}).filter(o=>o.d<reach).sort((a,b)=>a.d-b.d);
  if(!targets.length)return targets;
  if(enemyShieldMultiplier(targets[0].e)<1){const protectedEnemy=targets[0].e,index=targets.findIndex(t=>protectedEnemy.guardIds?.includes(t.e)||t.e.shieldLink?.target===protectedEnemy);if(index>0)targets.unshift(targets.splice(index,1)[0]);}
  if(game.autoBattleDriving&&game.autoDecision?.target&&enemyShieldMultiplier(targets[0].e)>=1){const index=targets.findIndex(o=>o.e===game.autoDecision.target&&enemyShieldMultiplier(o.e)>=.7);if(index>0)targets.unshift(targets.splice(index,1)[0]);}
@@ -199,7 +201,9 @@ function attack(){
   const form=weaponForm(),maxHits=Math.max(1,(data.weaponType==='greatsword'?4:data.weaponType==='polearm'?3:1)+waveRank('cleave')+form.hits),cone=(data.weaponType==='greatsword'?1.65:data.weaponType==='polearm'?.68:1.05)*form.cone;let hits=0;
   const firstParticle=game.particles.length;
   for(const t of targets){if(hits>=maxHits)break;const a=Math.atan2(t.point.y-p.y,t.point.x-p.x),delta=Math.atan2(Math.sin(a-angle),Math.cos(a-angle));if(Math.abs(delta)>cone)continue;dealDamage(t.e,damage*(hits?.84:1),p.x,p.y);hits++;}
-  game.swings.push({x:p.x,y:p.y,angle,reach:reach*.94,cone,life:.22,max:.22,style:data.weaponType});burst(p.x+Math.cos(angle)*reach*.48,p.y+Math.sin(angle)*reach*.48,3,'#f8d7a0');
+  game.swings.push({x:p.x,y:p.y,angle,reach,cone,life:.22,max:.22,style:data.weaponType});
+  const sx=Math.cos(angle),sy=Math.sin(angle),span=reach*.48/Math.hypot(sx,sy*MELEE_DEPTH);
+  burst(p.x+sx*span,p.y+sy*span,3,'#f8d7a0');
   // Keep the same particle generation and random stream in both views.
   // The native sword uses its own sparks at the actual contact instead.
   if(data.weaponType==='sword')for(let i=firstParticle;i<game.particles.length;i++){

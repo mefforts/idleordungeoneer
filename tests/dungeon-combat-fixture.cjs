@@ -10,8 +10,8 @@ function dungeonCombatFixture(){
  function ledger(){return {gold:data.gold,xp:data.dungeoneeringXp,styles:JSON.stringify(data.styles),currency:dungeonShopFor().currency,points:masteryFor().points,kills:game.runKills,phaseKills:game.phaseKills,health:game.healthDrops.length,spoils:data.eliteSpoils.length};}
  function state(){return {open:eliteRewardOpen(),paused:game.menuPaused,manual:game.manualPaused,time:game.runSeconds,phase:game.phase,hp:game.player.hp,player:{x:game.player.x,y:game.player.y},boons:data.eliteBoons.map(b=>({...b})),drops:data.eliteSpoils.map(d=>({...d})),damage:eliteBoonValue('damage'),movement:enemyMovementFactor(),speed:eliteBoonValue('attackSpeed'),reach:attackReach(),dungeon:dungeonForZone().id};}
  window.__dungeonTest={fresh,state,freeze(){game.manualPaused=game.menuPaused=true;return state();},
-  reach(weapon='sword'){
-   fresh(0,weapon);const e=enemy({boss:true,y:0});game.player.y=-145;game.totems=[{totem:true,type:'fury',x:100,y:-145,rad:16,biome:0,owner:e,age:0}];tickEncounterObjects(.02);const before=e.hp,old=Math.random;Math.random=()=>.99;
+  reach(weapon='sword',y=-145){
+   fresh(0,weapon);const e=enemy({boss:true,y:0});game.player.y=y;game.totems=[{totem:true,type:'fury',x:100,y,rad:16,biome:0,owner:e,age:0}];tickEncounterObjects(.02);const before=e.hp,old=Math.random;Math.random=()=>.99;
    try{updateCombatAim();const hit=attack(),shots=game.shots.length;for(let i=0;i<100&&e.hp===before;i++)tickCombat(.02);return {hit,before,after:e.hp,shots,distance:bodyDistance(e,game.player.x,game.player.y),targets:combatTargets().map(t=>!!t.totem),swept:shotHitsBody({x:0,y:80,rad:6},e,0,-220)};}finally{Math.random=old;}
   },
   summoner(elite=false,disabled=false){
