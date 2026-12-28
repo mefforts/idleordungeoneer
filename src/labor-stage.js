@@ -160,13 +160,13 @@ function laborWorkpiece(kind,ore,seat){
 // A small transparent stage shares the combat context. The dedicated clone
 // never changes the equipped weapon or advances a simulation timer.
 function laborActorStage(d,key,kind){
- const warding=kind==='ward'||kind==='rune';
- const spec=d3HeroSpec(data),tag=spec.key+'|'+key+'|'+!!campArt[warding?7:kind==='wood'||kind==='fletch'?5:3]?.naturalWidth;
+ const warding=kind==='ward'||kind==='rune',salvage=D3_SALVAGE_CATALOG[kind]?.contact;
+ const spec=d3HeroSpec(data),tag=spec.key+'|'+key+'|'+!!campArt[warding||salvage?7:kind==='wood'||kind==='fletch'?5:3]?.naturalWidth;
  if(d.labor?.tag===tag)return d.labor;
  if(d.labor)disposeLaborStage(d);
  const forge=kind==='forge',timber=kind==='wood'||kind==='fletch',scene=new THREE.Scene();
  const camera=new THREE.OrthographicCamera(-1.13,1.47,2.54,-.33,.01,25);
- camera.position.set(0,kind==='ward'?2.2:kind==='rune'?2.75:1.45,10);camera.lookAt(0,0,0);
+ camera.position.set(0,salvage?(kind==='scavenge'?2.85:2.45):kind==='ward'?2.2:kind==='rune'?2.75:1.45,10);camera.lookAt(0,0,0);
  d3SculptureLighting(d);scene.environment=d.sculptureLighting.texture;
  const hero=d3SculptureHero(spec,true);
  {
@@ -183,7 +183,7 @@ function laborActorStage(d,key,kind){
    material.envMapIntensity=hair?.52:1.26;
   }
  }
- hero.scale.setScalar(1/42);hero.rotation.y=kind==='ward'?.695:kind==='rune'?.908:kind==='fletch'?1.13:kind==='wood'?.98:1.08;scene.add(hero);
+ hero.scale.setScalar(1/42);hero.rotation.y=kind==='scavenge'?.58:kind==='clean'?.61:kind==='polish'?.83:kind==='ward'?.695:kind==='rune'?.908:kind==='fletch'?1.13:kind==='wood'?.98:1.08;scene.add(hero);
  const keyLight=new THREE.DirectionalLight(forge?0xffbd74:timber?0xffdda4:0xffdf9c,forge?2.23:timber?2.82:2.01);
  keyLight.position.set(-3.4,4.1,1.2);
  const sky=new THREE.HemisphereLight(timber?0xc9ebff:0xdae3ff,forge?0xa67455:timber?0x6c5b57:0x634959,timber?1.43:1.38);
@@ -191,10 +191,10 @@ function laborActorStage(d,key,kind){
  const ember=new THREE.PointLight(forge?0xff9d59:0xffbf7a,forge?.5:.29,2.3,2);
  scene.add(keyLight,sky,rim,ember);
  // Using the actual sampled attachment also accommodates revised tools.
- const item=d3LaborPose(hero,kind,warding?D3_WARDING_CATALOG[kind].contact.referencePhase:.625);
+ const item=d3LaborPose(hero,kind,salvage?salvage.referencePhase:warding?D3_WARDING_CATALOG[kind].contact.referencePhase:.625);
  const seat=item.tip.getWorldPosition(new THREE.Vector3());
  const ore=key.startsWith('mithril')?'mithril':key.startsWith('steel')?'steel':key==='coal'?'coal':key.startsWith('silver')?'silver':'iron';
- const prop=warding?laborWarding(kind,hero.rotation.y):timber?laborTimber(kind,key,seat,hero.rotation.y):laborWorkpiece(kind,ore,seat);scene.add(prop);
+ const prop=salvage?laborSalvage(kind,key,hero.rotation.y):warding?laborWarding(kind,hero.rotation.y):timber?laborTimber(kind,key,seat,hero.rotation.y):laborWorkpiece(kind,ore,seat);scene.add(prop);
  const halo=new THREE.Mesh(d.geo.plane,d.shadowMat);
  halo.rotation.x=-Math.PI/2;halo.position.set(seat.x,.001,seat.z);halo.scale.set(1.27,1.11,1);scene.add(halo);
  ember.position.copy(seat).add(new THREE.Vector3(-.21,.29,.23));
@@ -207,7 +207,12 @@ function laborActorStage(d,key,kind){
    keyLight.position.set(-2.4,4.8,3.2);
    keyLight.intensity=forge?3.3:2.68;
    sky.intensity=forge?1.54:1.69;
-   if(warding){
+   if(salvage){
+    keyLight.position.set(-1.7,4.8,3.7);keyLight.color.set(0xffdda8);
+    keyLight.intensity=kind==='scavenge'?3.04:2.72;
+    rim.position.set(2.3,2.2,-3.1);rim.color.set(0x9dceff);
+    ember.color.set(kind==='scavenge'?0xffb95d:prop.userData.palette[2]);
+   }else if(warding){
     keyLight.position.set(1.8,4.6,3.1);keyLight.color.set(0xffd7a0);
     rim.position.set(-2.4,2.7,-2.3);rim.color.set(0x81abff);
     ember.color.set(kind==='rune'?0x5bbdf4:0xffb15b);
@@ -225,7 +230,7 @@ function laborActorStage(d,key,kind){
   hero.traverse(o=>{if(o.isSkinnedMesh)o.castShadow=true;});
  }
  const surface=document.createElement('canvas');
- return d.labor={tag,key,kind,timber,warding,receiver,keyLight,scene,camera,hero,ember,prop,seat,item,surface,last:null,lastFrame:null,serial:0};
+ return d.labor={tag,key,kind,timber,warding,salvage,receiver,keyLight,scene,camera,hero,ember,prop,seat,item,surface,last:null,lastFrame:null,serial:0};
 }
 function disposeLaborStage(d){
  const q=d?.labor;if(!q)return;
@@ -238,7 +243,8 @@ function disposeLaborStage(d){
 function paintLaborActor(d,q,unit,phase,working){
  const scale=Math.min(360,Math.max(92,unit*canvas.width/Math.max(1,game.viewWidth)));
  const sw=Math.ceil(scale*2.6),sh=Math.ceil(scale*2.87);
- const stamp=[sw,sh,phase,working].join(':');
+ const cue=d3LaborExpressionCue(q,phase,working,reducedMotion(),game.workBonusReaction);
+ const stamp=[sw,sh,phase,working,cue?.stamp].join(':');
  if(q.last===stamp)return;
  const r=d.renderer,clear=r.getClearColor(new THREE.Color()),alpha=r.getClearAlpha(),target=r.getRenderTarget();
  const shadow=r.shadowMap,restore={enabled:shadow.enabled,type:shadow.type,autoUpdate:shadow.autoUpdate,needsUpdate:shadow.needsUpdate};
@@ -247,10 +253,11 @@ function paintLaborActor(d,q,unit,phase,working){
   for(const k of uniforms)previousFog[k].value=0;
   if(q.kind==='forge')previousFog.foundryStage.value=1;else previousFog.groveStage.value=1;
   d3LaborPose(q.hero,q.kind,phase);
+  d3LaborExpression(q,cue);
   if(q.timber)timberSettle(q,phase);
-  else if(q.warding)q.prop.userData.animate(phase);
+  else if(q.warding||q.salvage)q.prop.userData.animate(phase);
   const spark=working&&!reducedMotion()?Math.max(0,1-Math.abs(.625-phase)*12):0;
-  q.ember.intensity=q.warding?.24:q.timber?.25:(q.kind==='forge'?1.25:.57)+.38*spark;
+  q.ember.intensity=q.salvage?.17:q.warding?.24:q.timber?.25:(q.kind==='forge'?1.25:.57)+.38*spark;
   r.setRenderTarget(null);r.setClearColor(0,0);
   if(sw!==r.domElement.width||sh!==r.domElement.height){r.setSize(sw,sh,false);d.size='';}
   if(q.receiver){
@@ -262,17 +269,19 @@ function paintLaborActor(d,q,unit,phase,working){
   const image=q.surface.getContext('2d');image.globalCompositeOperation='copy';image.drawImage(r.domElement,0,0);
   q.last=stamp;q.serial++;
  }finally{
+  d3LaborExpressionRestore(q);
   Object.assign(shadow,restore);
   uniforms.forEach((k,i)=>previousFog[k].value=values[i]);
   r.setRenderTarget(target);r.setClearColor(clear,alpha);d.staticTag='';
  }
 }
 function laborImpact(frame,q,anchor){
- const modelPoint=(q.kind==='fletch'||q.warding?q.item.tip.getWorldPosition(new THREE.Vector3()):q.seat.clone()).project(q.camera);
+ const modelPoint=(q.kind==='fletch'||q.warding||q.salvage?q.item.tip.getWorldPosition(new THREE.Vector3()):q.seat.clone()).project(q.camera);
  const point={x:(modelPoint.x*1.3+.17)*100/1.78,y:(-1.105-modelPoint.y*1.435)*100/1.78};
  q.impact={x:anchor.x+point.x*anchor.scale,y:anchor.y+point.y*anchor.scale};
  const rig={workPiece:point,toolTip:point};
  paintWorkshopBonusCapture(frame,anchor,rig);paintWorkshopSpeedEffects(frame,anchor,rig);
+ if(q.salvage){caravanImpact(q,frame,anchor.scale);return;}
  if(q.warding){wardImpact(q,frame,anchor.scale);return;}
  if(q.timber){
   ctx.save();ctx.translate(q.impact.x,q.impact.y);timberChips(frame,anchor.scale);ctx.restore();
@@ -342,8 +351,13 @@ function laborHearth(kind,x,y,dw,dh,time){
  ctx.restore();
 }
 function drawLaborStage(w,h,key){
- const base=SKILLS[key].scene||key,kind=base==='mine'||base==='silverMine'?'mine':base==='forge'||base==='silverSmelt'?'forge':['wood','fletch','ward','rune'].includes(base)?base:null;
- const art=campArt[kind==='ward'||kind==='rune'?6:kind==='wood'||kind==='fletch'?4:2];
+ const base=SKILLS[key].scene||key;
+ const kind=base==='mine'||base==='silverMine'?'mine':base==='forge'||base==='silverSmelt'?'forge':
+  base==='polish'&&SKILLS[key].workPose==='clean'?'clean':
+  ['wood','fletch','ward','rune','scavenge','polish'].includes(base)?base:null;
+ const salvage=D3_SALVAGE_CATALOG[kind]?.contact,ruin=kind==='scavenge';
+ const quarter=salvage&&!campArt[8]?.naturalWidth;
+ const art=campArt[salvage?quarter?(ruin?0:1):8:kind==='ward'||kind==='rune'?6:kind==='wood'||kind==='fletch'?4:2];
  if(!kind||!art?.complete||!art.naturalWidth||data.combatView3D===false||!d3SculptureEnabled())return false;
  const d=initDelve3D();if(!d||d.laborFailed)return false;
  d3SculptureRequest('heroCombat');if(!d3SculptureReady('heroCombat'))return false;
@@ -352,7 +366,7 @@ function drawLaborStage(w,h,key){
   const working=active||(idleRoster().includes(key)&&hasIngredients(skillCost(key))),frame=workshopAnimation(key,active,working);
   const ratio=w/Math.max(1,canvas.clientWidth),right=(data.hudLayout.side==='right'?62:8)*ratio;
   let left=(data.hudLayout.side==='left'?62:8)*ratio;
-  const stop=clamp(game.workAreaBottom??h*.72,h*.4,h*.88),sw=art.naturalWidth,sh=art.naturalHeight/2;
+  const stop=clamp(game.workAreaBottom??h*.72,h*.4,h*.88),sw=art.naturalWidth/(quarter?2:1),sh=art.naturalHeight/2;
   // The idle lesson and tracked goal can take two extra rows on a phone.
   // Use the open strip alongside them in landscape, and work beneath them
   // in portrait. Toasts come and go without shifting the camera.
@@ -364,10 +378,10 @@ function drawLaborStage(w,h,key){
    else top=Math.min(stop-96*ratio,rail.bottom+5*ratio);
   }
   const free=Math.max(96*ratio,stop-top);
-  const unit=Math.max(22,Math.min((w-left-right)/(q.warding?1.76:1.97),free/(q.warding?2.30:2.46),247*ratio));
-  const mid=(w+left-right)*.5,feet=stop-.21*unit-Math.min(.36*unit,Math.max(0,free-unit*2.85)*.31),heroX=mid-(kind==='wood'?.305:kind==='fletch'?.215:kind==='ward'?.243:kind==='rune'?.196:.265)*unit;
+  const unit=Math.max(22,Math.min((w-left-right)/(q.warding?1.76:1.97),free/(ruin?1.94:q.warding?2.30:2.46),247*ratio));
+  const mid=(w+left-right)*.5,feet=stop-.21*unit-Math.min(.36*unit,Math.max(0,free-unit*2.85)*.31),heroX=mid-(ruin?.18:kind==='clean'?.13:kind==='polish'?.17:kind==='wood'?.305:kind==='fletch'?.215:kind==='ward'?.243:kind==='rune'?.196:.265)*unit;
   const dw=Math.max(w,feet*sw/(sh*.758)),dh=dw*sh/sw;
-  const x=clamp(mid-dw*(kind==='mine'?.416:kind==='wood'?.463:kind==='fletch'?.31:kind==='ward'?.397:kind==='rune'?.575:.39),w-dw,0),y=feet-.758*dh;
+  const x=clamp(mid-dw*(salvage?(ruin?.43:.54):kind==='mine'?.416:kind==='wood'?.463:kind==='fletch'?.31:kind==='ward'?.397:kind==='rune'?.575:.39),w-dw,0),y=feet-.758*dh;
   const anchor={x:heroX,y:feet,scale:unit*1.78/100,height:1.78*unit};
   // Start at the resting key when a hold starts. Finish the current sweep
   // after release, without awarding another batch or advancing the job.
@@ -381,8 +395,10 @@ function drawLaborStage(w,h,key){
   frame.phase=current;frame.workCycle=q.lastFrame.cycle;
   paintLaborActor(d,q,unit,current,working);
   ctx.fillStyle='#091320';ctx.fillRect(0,0,w,h);
-  ctx.drawImage(art,0,(kind==='forge'||kind==='fletch'||kind==='rune'?sh:0)+1,sw,sh-2,x,y,dw,dh);
-  if(q.warding)wardAmbient(kind,x,y,dw,dh,frame.time);
+  const lower=quarter||salvage&&!ruin||kind==='forge'||kind==='fletch'||kind==='rune';
+  ctx.drawImage(art,quarter?sw:0,(lower?sh:0)+1,sw,sh-2,x,y,dw,dh);
+  if(q.salvage)caravanAir(kind,x,y,dw,dh,frame.time);
+  else if(q.warding)wardAmbient(kind,x,y,dw,dh,frame.time);
   else if(q.timber)timberAmbient(kind,x,y,dw,dh,frame.time);
   else laborHearth(kind,x,y,dw,dh,frame.time);
   const edge=ctx.createLinearGradient(0,feet+.04*unit,0,y+dh);
