@@ -455,6 +455,16 @@ function d3HeroTravelPhase(travel,table){
  const f=(p-q[i-1])/Math.max(.000001,q[i]-q[i-1]);
  return (offset+i-1+f)/48;
 }
+function d3HeroFacing(u,desired,t,immediate){
+ const dt=t-u.lastFacingAt,from=u.body.rotation.y;
+ if(immediate||!(dt>=0&&dt<.18))return desired;
+ if(!dt)return from;
+ // Ordinary steering can change sides in one tick. Follow the short arc
+ // with the same brief response at half speed and on manual takeover.
+ const delta=Math.atan2(Math.sin(desired-from),Math.cos(desired-from));
+ const rate=game.autoBattleDriving?autoBattleRate():1;
+ return from+delta*(1-Math.exp(-24*dt/rate));
+}
 function d3HeroGroundedGait(g,e,t,hold,yaw,clip){
  const u=g.userData,old=u.heroGait,dt=old?t-old.time:0;
  const stride=D3_HERO_STRIDE* Math.abs(g.scale.x*u.rig.scale.x);
@@ -644,15 +654,18 @@ function d3SculpturePosition(g,e,isPlayer){
     direction=prev+clamp(delta(direction-prev),-12*dt,12*dt);
    }
   }
-  body.rotation.y=direction;u.lastFacingAt=t;
   const paused=game.menuPaused||game.manualPaused||game.status!=='running',walk=d3HeroMotion(g,data.weaponType,1);
-  const gait=d3HeroGroundedGait(g,e,t,still||paused||dead||dash||(attack&&!committed&&!cue),body.rotation.y,walk);
+  const guard=e.parry,raised=guard&&guard.caught<0&&t>=guard.opened&&t<=guard.until;
+  const warded=guard&&guard.caught>=0&&t-guard.caught<=.165;
+  body.rotation.y=d3HeroFacing(u,direction,t,still||paused||dead||dash||attack||cue||e.aimTarget||turning||raised||warded);
+  u.lastFacingAt=t;
+  // Judge the signed step against the requested facing. Using the lagging
+  // pose here would briefly play the stride backwards on a sharp reversal.
+  const gait=d3HeroGroundedGait(g,e,t,still||paused||dead||dash||(attack&&!committed&&!cue),direction,walk);
   const pose=(name,phase,loop=true,duration=.14)=>{
    if(still||game.menuPaused||game.manualPaused||game.status!=='running')d3SculpturePose(g,name,phase,loop);
    else d3SculptureMotion(g,name,phase,loop,t,duration);
   };
-  const guard=e.parry,raised=guard&&guard.caught<0&&t>=guard.opened&&t<=guard.until;
-  const warded=guard&&guard.caught>=0&&t-guard.caught<=.165;
   const guardLight=raised?.52:guard&&guard.caught>=0?Math.max(0,1-(t-guard.caught)/.25):0;
   if(still)pose(d3HeroMotion(g,data.weaponType,0),0);
   else if(e.hp<=0||game.status==='dead')pose('collapse',.99,false,.08);

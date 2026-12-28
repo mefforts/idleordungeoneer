@@ -117,6 +117,7 @@ function drawParryCue(p,cue,field){
  const dx=x-p.x,dy=y-p.y+27,d=Math.hypot(dx,dy),a=d?Math.atan2(dy,dx):-Math.PI/2;
  const lift=Math.max((shot?20:30)*unit,46*unit-d);
  const bright=cue.timing,edge=bright?'#8bffdf':'#ffedd0';
+ if(!field&&typeof d3CombatFrame==="function")field=d3CombatFrame([]);
  const spot=field?d3ShieldPlace(field,cue,x,y,a,lift):{x:x+Math.cos(a)*lift,y:y+Math.sin(a)*lift,angle:a};
  ctx.save();ctx.translate(spot.x,spot.y);ctx.scale(unit,unit);
  ctx.lineJoin='round';ctx.lineCap='round';

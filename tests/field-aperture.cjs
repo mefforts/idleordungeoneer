@@ -78,6 +78,34 @@ function fixture(){
   }
   return {issues,split:split+1,top:a,bottom:b,x:r.left+r.width/2,y:innerHeight/2};
  };
+ window.__shieldWindows=async()=>{
+  // Allow the browser's ResizeObserver delivery for this layout, then
+  // move the camera independently of the overlay rectangles.
+  await new Promise(done=>requestAnimationFrame(()=>requestAnimationFrame(done)));
+  const errors=[],start=d3CombatWindows();
+  if(!start.length||d3CombatWindows()!==start)errors.push('bounds not cached');
+  const box=document.querySelector('.meters').getBoundingClientRect();
+  const pin=$('quickSkills').getBoundingClientRect(),dash=$('dashButton').getBoundingClientRect();
+  const side=data.hudLayout.side==='left'?1:-1;
+  const samples=[
+   [box.right+19,box.bottom+14,-2.65],
+   [pin.x+22+side*45,pin.y+22,side===1?Math.PI:0],
+   [dash.x+dash.width*.5,dash.y-40,Math.PI/2]
+  ];
+  for(const [x,y,a]of samples){
+   const f=d3CombatFrame([]),u=f.scale;
+   const X=f.left+x*u,Y=f.top+y*u;
+   const d=d3ShieldPlace(f,{source:{}},X,Y,a,30*u);
+   const px=(d.x-f.left)/u,py=(d.y-f.top)/u;
+   if(![px,py,d.angle].every(Number.isFinite)||px<15||px>innerWidth-15||py<15||py>innerHeight-15)errors.push('shield off stage');
+   if(Math.abs(Math.sin(d.angle)*(d.x-X)-Math.cos(d.angle)*(d.y-Y))>.001||
+      Math.cos(d.angle)*(d.x-X)+Math.sin(d.angle)*(d.y-Y)<=0)errors.push('wrong attacker bearing');
+   for(const obj of [box,pin,dash]){
+    if(px+14>obj.left&&px-14<obj.right&&py+14>obj.top&&py-14<obj.bottom)errors.push('shield obscured '+[x,y,px,py]);
+   }
+  }
+  return errors;
+ };
  window.__pinGesture=()=>({touch:!!arenaTouch,x:game.joystick.x});
 }
 (async()=>{
@@ -97,17 +125,18 @@ function fixture(){
   const touch=(type,touchPoints)=>client.send('Input.dispatchTouchEvent',{type,touchPoints});
   let count=0;const problems=[];
   for(const [width,height,minGap,inset=[0,0]] of [
-   [320,640,178],[375,667,207],[390,712,247],[390,713,140],[360,740,100,[59,34]],[390,760,200],[390,761,168],
+   [320,568,121],[360,590,142],[375,610,160],[390,639,180],[320,640,178],[375,667,207],[390,712,247],[390,713,140],[360,740,100,[59,34]],[390,760,200],[390,761,168],
    [390,789,190],[390,790,190],[390,844,245],[390,844,160,[59,34]],[430,932,240,[59,34]]
   ]){
    await p.setViewportSize({width,height});
    for(const side of ['right','left'])for(const mode of ['entry','auto','paused','cast']){
     const q=await p.evaluate(o=>__fieldPins(o),{side,mode,inset});
     const name=[width,height,...inset,side,mode].join('-');
-    const review=[640,844].includes(height)&&!inset[0]&&['entry','cast'].includes(mode);
+    const review=[568,640,844].includes(height)&&!inset[0]&&['entry','cast'].includes(mode);
     if(review||q.issues.length)await p.screenshot({path:path.join(rt.resultsDir,'field-aperture-'+name+'.jpg'),quality:94,animations:'disabled'});
+    q.issues.push(...await p.evaluate(()=>__shieldWindows()));
     if(q.issues.length){problems.push([name,q.issues]);continue;}
-    assert.equal(q.split,height<790?3:2,name+' split');
+    assert.equal(q.split,height>=640&&height<790?3:2,name+' split');
     assert(q.bottom-q.top>=minGap,name+' narrow opening '+(q.bottom-q.top));
     if(review){
      if(mode==='entry'){
@@ -133,7 +162,7 @@ function fixture(){
     count++;
    }
   }
-  assert.deepEqual(errors,[]);assert.deepEqual(problems,[]);assert.equal(count,96);
-  console.log(count,'open field layouts, both drag directions and both speed positions passed');
+  assert.deepEqual(errors,[]);assert.deepEqual(problems,[]);assert.equal(count,128);
+  console.log(count,'open field layouts, 384 shield placements, both drag directions and both speed positions passed');
  }finally{await rt.close();}
 })().catch(e=>{console.error(e);process.exit(1)});
