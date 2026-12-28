@@ -12,18 +12,23 @@ function readyParry(preview=false){
 }
 function pressParry(){
  if(!readyParry())return false;
- autoBattleInput();
+ const assisted=game.autoBattleDriving&&autoBattleEngaged();
+ if(!assisted)autoBattleInput();
  const t=game.frame,at=game.player,threat=parryWarning();
  const bearing=threat&&Number.isFinite(threat.vx+threat.vy)&&game.hostileShots.includes(threat)?
   Math.atan2(-threat.vy,-threat.vx):threat?Math.atan2(threat.y-at.y,threat.x-at.x):null;
  game.player.parry={bearing,opened:t,until:t+LANTERN_PARRY.window,readyAt:t+LANTERN_PARRY.recovery,
   caught:-1,chargedUntil:-1,spent:-1};
+ // A lone press during Auto plants the hero for this guard at Auto speed.
+ // Steering and dash already cancel the current decision on input.
+ if(assisted)game.autoDecision={x:0,y:0,until:at.parry.until+1e-9,label:'Guard up',guard:at.parry};
  refreshAutoBattleUI();return true;
 }
 function parryImpact(kind){
  const p=game.player,w=p.parry,t=game.frame;
  if(!w||w.caught>=0||t<w.opened||t>w.until+1e-9||!['body','shot','charge','cleave'].includes(kind))return false;
  w.caught=t;w.readyAt=t+LANTERN_PARRY.success;w.chargedUntil=t+LANTERN_PARRY.returnTime;
+ if(game.autoDecision?.guard===w)game.autoDecision=null;
  floater(p.x,p.y-90,'Parried','#bdfff3');
  const note=game.floaters.at(-1);
  if(data.combatView3D!==false&&note)note.impact={parry:true,head:95};
@@ -36,8 +41,8 @@ function parryReturn(){
 }
 // Project the actual lower-body capsule in relative motion. This is an
 // opportunity, not a promise: stepping away can still avoid the attack.
-function parryForecast(lead){
- const p=game.player,pace=playerMoveSpeed(),vx=(p.vx||0)*pace,vy=(p.vy||0)*pace;
+function parryForecast(lead,planted=false){
+ const p=game.player,pace=planted?0:playerMoveSpeed(),vx=(p.vx||0)*pace,vy=(p.vy||0)*pace;
  const stride=Math.hypot(vx,vy);
  const playerAt=t=>({x:p.x+vx*t,y:p.y+vy*t});
  let next=null;
@@ -93,7 +98,13 @@ function parryForecast(lead){
  }
  return next;
 }
-function parryWarning(){return parryForecast(LANTERN_PARRY.window)?.source||false;}
+function parryWarning(){
+ const next=parryForecast(LANTERN_PARRY.window);
+ if(!next)return false;
+ // Don't invite the player to stop for a hit that would then miss.
+ if(game.autoBattleDriving&&autoBattleEngaged())return parryForecast(LANTERN_PARRY.window,true)?.source||false;
+ return next.source;
+}
 
 // Poll just the imminent threat on each drawn combat frame. The ordinary HUD
 // refresh is slower than a parry, so update on entering or leaving its cue.
@@ -170,11 +181,12 @@ function refreshParry(show){
  }
  const label=button.lastElementChild;
  if(label.textContent!==text)label.textContent=text;
- if((armed||raised||signal==='timing')&&!activeDelveVow()&&!game.manualPaused&&!game.menuPaused&&!autoBattleEngaged()){
+ if((armed||raised||signal==='timing')&&!activeDelveVow()&&!game.manualPaused&&!game.menuPaused){
   const status=$('autoBattleStatus');
   if(!status.querySelector('svg')&&status.textContent!=='Counter'){
-   status.textContent=armed?'Riposte':raised?'Guard up':navigator.maxTouchPoints?'Parry now':'Parry · F';
-   $('autoBattleNext').textContent=armed?'Next hit +60%':'Block one hit';
+   const auto=autoBattleEngaged();
+   if(!auto)status.textContent=armed?'Riposte':raised?'Guard up':navigator.maxTouchPoints?'Parry now':'Parry · F';
+   if(!auto||armed||raised)$('autoBattleNext').textContent=armed?'Next hit +60%':'Block one hit';
   }
  }
 }
