@@ -13,26 +13,63 @@ function d3HazeMesh(d,kind){
  const spec=D3_HAZE_STYLES[kind],geometry=new THREE.CylinderGeometry(spec.top,spec.bottom,1,20,5,true);
  geometry.setAttribute('volumeOpacity',new THREE.InstancedBufferAttribute(new Float32Array(D3_HAZE_CAP),1).setUsage(THREE.DynamicDrawUsage));
  const material=new THREE.ShaderMaterial({
+  defines:kind===0||kind===2?{SKY_SHAFT:1}:{},
   uniforms:{hazeColor:{value:new THREE.Color(spec.color)},hazeStrength:{value:spec.opacity},hazeTime:{value:0},hazeKind:{value:kind}},
   vertexShader:`
 attribute float volumeOpacity;
-varying vec3 vHazeLocal,vHazeView,vHazeNormal,vHazeWorld;
+#ifdef SKY_SHAFT
+ varying vec4 vShaft;
+#else
+ varying vec3 vHazeLocal,vHazeView,vHazeNormal,vHazeWorld;
+#endif
 varying float vHazeOpacity;
 void main(){
- vHazeLocal=position;vHazeOpacity=volumeOpacity;
+ vHazeOpacity=volumeOpacity;
  mat3 im=mat3(instanceMatrix);
- vec3 invScale=vec3(dot(im[0],im[0]),dot(im[1],im[1]),dot(im[2],im[2]));
  vec4 world=modelMatrix*instanceMatrix*vec4(position,1.);
- vec4 view=viewMatrix*world;vHazeWorld=world.xyz;vHazeView=-view.xyz;
+ vec4 view=viewMatrix*world;
+#ifdef SKY_SHAFT
+ // The combat camera is orthographic. A ray from the camera position
+ // would brighten one wall of the cone simply by panning across it.
+ mat3 axes=mat3(modelViewMatrix)*im;
+ vec2 across=vec2(axes[1].y,-axes[1].x);
+ vec2 side=vec2(dot(axes[0].xy,across),dot(axes[2].xy,across));
+ side*=inversesqrt(max(dot(side,side),.00001));
+ vShaft=vec4(dot(position.xz,side),length(position.xz),position.y+.5,
+             dot(instanceMatrix[3].xyz,vec3(.017,.009,.011)));
+ // Keep foreshortened shafts faint when looking almost down the beam.
+ vHazeOpacity*=smoothstep(15.,134.,length(across));
+#else
+ vec3 invScale=vec3(dot(im[0],im[0]),dot(im[1],im[1]),dot(im[2],im[2]));
+ vHazeLocal=position;vHazeWorld=world.xyz;vHazeView=-view.xyz;
  vHazeNormal=normalMatrix*im*(normal/max(vec3(.00001),invScale));
+#endif
  gl_Position=projectionMatrix*view;
 }`,
   fragmentShader:`
 uniform vec3 hazeColor;
 uniform float hazeStrength,hazeTime,hazeKind;
-varying vec3 vHazeLocal,vHazeView,vHazeNormal,vHazeWorld;
+#ifdef SKY_SHAFT
+ varying vec4 vShaft;
+#else
+ varying vec3 vHazeLocal,vHazeView,vHazeNormal,vHazeWorld;
+#endif
 varying float vHazeOpacity;
 void main(){
+#ifdef SKY_SHAFT
+ // A soft veil, interrupted by leaves, and a narrower companion ray.
+ // Their edges and parting stay anchored. Only the dust drifts in time.
+ float u=vShaft.z,r=vShaft.x/max(.1,vShaft.y);
+ float a=sin(9.8*u+vShaft.w),b=sin(16.3*u-.7*a+.53*vShaft.w);
+ float dust=sin(5.4*r-10.6*u+b+.14*hazeTime);
+ float x=r-.10*a-.05*b;
+ float edge=1.-smoothstep(.39,.93,abs(r));
+ float core=1.-smoothstep(.05,.68+.125*b,abs(x+.20));
+ float wisp=1.-smoothstep(0.,.39-.08*a,abs(x-.43));
+ float veil=smoothstep(0.,.40-.11*r,u)*(1.-smoothstep(.58+.11*r,1.,u));
+ float density=(.39+.53*core+(.35+.14*b)*wisp)*(.92+.125*a+.112*dust);
+ float alpha=hazeStrength*vHazeOpacity*edge*veil*density;
+#else
  float along=clamp(vHazeLocal.y+.5,0.,1.);
  float chord=pow(smoothstep(.0,.88,abs(dot(normalize(vHazeNormal),normalize(vHazeView)))),1.65);
  float endFade=smoothstep(0.,.30,along)*(1.-smoothstep(.57,1.,along));
@@ -43,6 +80,7 @@ void main(){
                   +.20*cos(p.z*1.23-p.y*.64+sin(p.x*.71-hazeTime*.13));
  float density=hazeKind>.5&&hazeKind<1.5?mix(.55,1.18,grain):mix(.67,1.08,grain);
  float alpha=hazeStrength*vHazeOpacity*chord*endFade*density;
+#endif
  if(alpha<.002)discard;
  gl_FragColor=vec4(hazeColor,alpha);
  #include <colorspace_fragment>
@@ -56,7 +94,10 @@ function d3HazeCandidates(d,kind,stage,w,h){
  const list=[],camX=game.camX,camY=game.camY;
  if(kind===0||kind===2){
   const seed=zoneNumber()*17+zoneStage()*41;
-  const frames=environmentGroundFrames(kind,stage,seed,camX,camY,w,h);
+  // A wide camera can straddle a 3 by 3 set of sites. Consider all of
+  // them before reducing to two or three beams, so a nearer ground site
+  // cannot suddenly displace a shaft whose tip is still on screen.
+  const frames=environmentGroundFrames(kind,stage,seed,camX,camY,w,h,9);
   for(const f of frames){
    const c=Math.cos(f.rot),s=Math.sin(f.rot),p=(x,y,height)=>new THREE.Vector3(f.cx+x*f.flip*c-y*s,height,(f.cy+x*f.flip*s+y*c)*DELVE_3D_Z);
    const offsets=kind===0?[[-86,-48,-174,-142,164,31],[112,117,188,37,145,26]]:[[-97,-49,-144,-186,193,29],[104,124,154,-16,181,27]];
@@ -86,6 +127,17 @@ function d3HazeCandidates(d,kind,stage,w,h){
    }
   }
  }
+ if(kind===0||kind===2){
+  // Cull against the projected shaft, including its raised tip. The
+  // ground midpoint can leave the frame while the light is still visible.
+  const c=Math.cos(DELVE_3D_ELEVATION);
+  return list.filter(q=>{
+   const x0=q.bottom.x,x1=q.upper.x,y0=q.bottom.z/DELVE_3D_Z-q.bottom.y*c,y1=q.upper.z/DELVE_3D_Z-q.upper.y*c;
+   const dx=Math.abs((x0+x1)*.5-camX),dy=Math.abs((y0+y1)*.5-camY);
+   q.edge=Math.max(dx-w*.5-Math.abs(x1-x0)*.5,dy-h*.5-Math.abs(y1-y0)*.5)-q.radius;
+   return q.edge<36;
+  }).sort((a,b)=>a.edge-b.edge||a.key.localeCompare(b.key));
+ }
  return list.filter(q=>{
   const x=(q.bottom.x+q.upper.x)*.5,y=(q.bottom.z+q.upper.z)*.5/DELVE_3D_Z;
   return Math.abs(x-camX)<w/2+110&&Math.abs(y-camY)<h/2+145;
@@ -93,7 +145,7 @@ function d3HazeCandidates(d,kind,stage,w,h){
 }
 function d3UpdateHazeVolumes(d,kind,stage,w,h,enabled){
  if(!enabled||d.gpuQuality===0){if(d.volumeHaze){d.volumeHaze.count=0;d.volumeHaze.visible=false;}return;}
- const obj=d3HazeMesh(d,kind),max=d.gpuQuality===1?2:D3_HAZE_CAP,volumes=d3HazeCandidates(d,kind,stage,w,h).slice(0,max);
+ const obj=d3HazeMesh(d,kind),max=d.gpuQuality===1?2:D3_HAZE_CAP,candidates=d3HazeCandidates(d,kind,stage,w,h),volumes=candidates.slice(0,max);
  const transform=new THREE.Object3D(),axis=new THREE.Vector3(0,1,0),opacity=obj.geometry.attributes.volumeOpacity;
  obj.visible=volumes.length>0;obj.count=volumes.length;obj.userData.keys=[];obj.userData.world=[];
  for(let i=0;i<volumes.length;i++){
@@ -104,7 +156,10 @@ function d3UpdateHazeVolumes(d,kind,stage,w,h,enabled){
   // Bounded clearance around the actual adventurer keeps the art from
   // washing out the combat. No circle, ring, or new hazard footprint.
   const player=game.player,dist=Math.hypot(q.bottom.x-player.x,q.bottom.z/DELVE_3D_Z-player.y);
-  opacity.setX(i,.35+.65*THREE.MathUtils.smoothstep(dist,35,110));
+  // Ease through a slot exchange when a wider view spans multiple sites.
+  const reserve=candidates[max]?.edge;
+  const weight=reserve===undefined?1:THREE.MathUtils.smoothstep(reserve-q.edge,0,32);
+  opacity.setX(i,weight*(.35+.65*THREE.MathUtils.smoothstep(dist,35,110)));
   obj.userData.keys.push(q.key);obj.userData.world.push(transform.position.toArray());
  }
  obj.instanceMatrix.needsUpdate=true;opacity.needsUpdate=true;

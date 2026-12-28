@@ -202,7 +202,7 @@ function refreshIdleControl(){
  const el=$('idleWarning'),show=locked||control&&shift;
  el.classList.toggle('hidden',!show);
  el.toggleAttribute('data-unlock',!!(locked&&!shift&&!control));
- const warning=control?.line||(shift?apprenticeStatus(shift):'Full idle jobs at Zone 1 · Floor 2');
+ const warning=control?.line||(shift?apprenticeStatus(shift):'Idle slot after Floor\u00a01');
  if(el.textContent!==warning)el.textContent=warning;
  el.title=control?.hint||'Clear Floor 1 for a full idle slot. Auto delve is available during combat.';
  const bar=$('activeIdleButton');if(!bar||!control)return;

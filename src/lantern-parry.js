@@ -98,19 +98,27 @@ function parryForecast(lead,planted=false){
  }
  return next;
 }
-function parryWarning(){
+function parryWarning(details=false){
  const next=parryForecast(LANTERN_PARRY.window);
  if(!next)return false;
  // Don't invite the player to stop for a hit that would then miss.
- if(game.autoBattleDriving&&autoBattleEngaged())return parryForecast(LANTERN_PARRY.window,true)?.source||false;
- return next.source;
+ const alert=game.autoBattleDriving&&autoBattleEngaged()?parryForecast(LANTERN_PARRY.window,true):next;
+ return details?alert:alert?.source||false;
 }
 
 // Poll just the imminent threat on each drawn combat frame. The ordinary HUD
 // refresh is slower than a parry, so update on entering or leaving its cue.
 function parryFrame(){
  const button=$('parryButton');
- if(!button||button.classList.contains('hidden')||autoBattleEngaged())return null;
+ if(!button||button.classList.contains('hidden'))return null;
+ if(autoBattleEngaged()){
+  // Only signal a hit Auto is about to take that stopping to guard
+  // can also catch. A different attacker may arrive first on planting.
+  if(!game.autoBattleDriving)return null;
+  const warning=readyParry()&&parryWarning(true);
+  if((button.dataset.signal==='timing')!==!!warning)refreshAutoBattleUI();
+  return warning?{...warning,timing:true}:null;
+ }
  const w=game.player.parry;
  if(!readyParry(true)){
   if(button.dataset.signal==='timing'||button.dataset.signal==='raised'&&w&&(w.caught>=0||game.frame>w.until))refreshAutoBattleUI();

@@ -1065,7 +1065,14 @@ function d3SceneryOccludes(model,o,p,enemies){
  const holding=model.userData.occlusionTrunk;
  model.userData.occlusionTrunk=false;
  if(height<28)return false;
- const covers=a=>{const foot=a===p?a.y+13:a.y+(a.rad||12)*.65;return foot<o.y+8&&foot>o.y-height-16&&Math.abs(a.x-o.x)<width*.44+8;};
+ // Let a faded crown clear a whole shoulder before returning. The hero
+ // can change direction twice near its upper corner during one sword cut.
+ // Keep the wood and arch tests independent of this leaf-only margin.
+ const margin=model.userData.nativeTree&&model.userData.occluding?18:0;
+ const covers=a=>{
+  const foot=a===p?a.y+13:a.y+(a.rad||12)*.65;
+  return foot<o.y+8+margin&&foot>o.y-height-16-margin&&Math.abs(a.x-o.x)<width*.44+8+margin;
+ };
  const covered=covers(p)||enemies.some(covers);
  if(covered&&model.userData.opticalArch){const possible=[p,...enemies].filter(covers),optical=d3NativeArchOccludes(model,o,p,possible);if(optical!==null)return optical;}
  if(model.userData.nativeTree){
