@@ -19,7 +19,12 @@ DISK = V((-0.018, -0.423, 0.993))
 TOP = V((-0.35, 0, sqrt(1 - 0.35**2)))
 U = V((TOP.z, 0, 0.35))
 VDEPTH = V((0, -1, 0))
-TAB = V((0.143, -0.423, 1.036))
+# A forged bail follows the rim on the side nearest the supporting arm.
+# Its straight section sits clear of both the brass edge and the work.
+TAB_TURN = Q(TOP, math.radians(50))
+TAB = DISK + (TAB_TURN @ U) * 0.228 - TOP * 0.008
+TAB_AXIS = TAB_TURN @ VDEPTH
+GRAVER_TURN = Q(TOP, math.radians(-75))
 MARKS = [(0, -0.097), (-0.071, 0), (0, 0.097), (0.071, 0), (0, -0.097)]
 TIMES = [0.1875, 0.34375, 0.5, 0.65625, 0.8125]
 BODY = {
@@ -82,10 +87,29 @@ def engraving(t):
     x = V((1, 0, 0))
     x = (x - axis * x.dot(axis)).normalized()
     q = Matrix((x, axis, x.cross(axis))).transposed().to_quaternion()
-    return matrix(tip - q @ CHISEL, q), matrix(TAB, rotation("x", 180))
+    # Orbit the graver around its working point. The bevel keeps its
+    # original inclination to the plate on all four cuts and on the lift.
+    q = GRAVER_TURN @ q
+    return matrix(tip - q @ CHISEL, q), matrix(TAB, TAB_TURN @ rotation("x", 180))
 
 
 class Warding(Swing):
+    def __init__(self, rig):
+        super().__init__(rig)
+        # Curl the supporting thumb outside the lap of leather. The fingers
+        # and palm still use the original knuckle rail. The loom keeps its
+        # own narrower grip. Points here share the left hand's socket space.
+        self.bail_thumb = {}
+        previous = self.grip["L"].copy()
+        for i, aim in enumerate([(-.023,.032,-.001),(-.014,.028,-.021),(.001,.022,-.022)],1):
+            key = f"thumb.{i:02}.L"
+            base = previous @ self.local[key]
+            direction = base.to_3x3() @ V((0,1,0))
+            target = rotation("y",193) @ V(aim)
+            bend = direction.rotation_difference((target - base.translation).normalized())
+            previous = matrix(base.translation, bend @ base.to_quaternion())
+            self.bail_thumb[key] = base.inverted() @ previous
+
     def pose(self, kind, t):
         loom = kind == "ward"
         I = Matrix.Identity(4)
@@ -165,12 +189,16 @@ class Warding(Swing):
                 @ rotation("z", -sign * (8 + 9 * reach))
                 @ rotation("y", -sign * (1 + 2 * reach)),
             )
-            roll = (-146 if sign < 0 else -8) if loom else (-158 if sign < 0 else 105)
-            palm = thrust @ rotation("y", roll).to_matrix().to_4x4() @ self.grip[side]
+            # The painter's grip on the tool and overhand grip on the bail
+            # turn both thumbs away from the inner elbow. Keep the knuckles
+            # on the same cylindrical shaft and the elbows outside the ribs.
+            roll = (-146 if sign < 0 else -8) if loom else (50 if sign < 0 else -40)
+            socket = thrust if loom else thrust @ rotation("x", 180).to_matrix().to_4x4()
+            palm = socket @ rotation("y", roll).to_matrix().to_4x4() @ self.grip[side]
             pole = V((sign * 0.59, 0.1, 1.1))
             mid = self.rest["hand" + s].inverted() @ self.rest["middle.01" + s].translation
             finger = palm.to_3x3() @ mid.normalized()
-            pole = pole.lerp(palm.translation - 0.46 * finger, 0.80)
+            pole = pole.lerp(palm.translation - 0.46 * finger, 0.80 if loom else 0.94)
             chain("upper_arm" + s, "forearm" + s, palm.translation, pole)
             palm.translation = anchor("hand" + s)
             world["hand" + s] = palm
@@ -180,7 +208,7 @@ class Warding(Swing):
                 continue
             b = self.local[key]
             if key in self.digits:
-                q = self.digits[key]
+                q = self.digits[key] if loom else self.bail_thumb.get(key,self.digits[key])
                 world[key] = parent(key) @ b @ q
             elif key.startswith("cloth."):
                 # A damped arc trails the shoulder and waist. Every existing

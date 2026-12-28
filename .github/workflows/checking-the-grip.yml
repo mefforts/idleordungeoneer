@@ -1,0 +1,19 @@
+name: Blackglass studio — Check finger clearance
+on:
+  push:
+    branches: [review-checking-the-grip]
+    paths: ['.github/workflows/checking-the-grip.yml']
+permissions:
+  contents: read
+jobs:
+  compare:
+    runs-on: ubuntu-latest
+    timeout-minutes: 42
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: {node-version: '22'}
+      - uses: actions/setup-python@v5
+        with: {python-version: '3.13'}
+      - run: python -m pip install --disable-pip-version-check bpy==5.1.2 Pillow numpy zstandard==0.25.0
+      - run: OPENBLAS_NUM_THREADS=1 python art/armory/warding/sleeve_probe.py --step 1
