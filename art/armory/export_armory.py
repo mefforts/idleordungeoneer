@@ -34,6 +34,7 @@ def reduce_constituents(obs,k):
     for o,n in zip(obs,counts):
         name=o.name.lower()
         if ('string' in name or 'nocked arrow' in name) and k==('weapons','bow'):minimum=min(n,160)
+        elif k==('base','head') and rig.get('portrait_vow') and 'eye reflection' in name:minimum=min(n,12 if 'split' in name else 29)
         elif k==('base','head') and any(x in name for x in ('lash margin','wetline','iris','eye reflection','mouth opening','brow','alar recess')):minimum=min(n,110)
         elif any(x in name for x in ('finger','thumb','pinky','phalanx')):minimum=min(n,45)
         elif k[1]=='cloak' and 'cloak • double-sided tailored textile' in name:minimum=min(n,1000)

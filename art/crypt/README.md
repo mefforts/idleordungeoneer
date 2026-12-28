@@ -44,3 +44,46 @@ and roughness maps. The grain turns around each cut face. Pigment varies
 across the lower courses and the sheltered rear of the building. To
 refresh the stone alone, pass just `mausoleum` to the selective packer
 after exporting the two modules. That keeps the existing brazier bytes.
+
+## The silent procession
+
+The knight on the broken alabaster ledger wears the sallet, cuirass
+and layered pauldrons of the Crypt's living guardian. The sculpt uses
+the original geometry from `Blackglass-Sentries.blend`, compressed into
+a relief, with opaque ceramic in place of the lit visor. Three narrow
+cords and twelve loose threads follow the folds of a velvet pall. Five
+candles burn on a fallen bronze bell, with broken links, a tilted rim
+and streaks of wax. Contact shading is baked into the mesh colors.
+
+Rebuild from a separate checkout of the **12.33.2** source with the
+new scripts and tests present. Use Python 3.13, bpy 5.1.2, NumPy, the
+`zstd` CLI and Python `zstandard` 0.25.0. Start from the repository root.
+Keep the prior catalog for the browser comparison. The selective packer
+updates this checkout's landmarks and manifest in place.
+
+```sh
+mkdir -p build/cortege
+cp assets/sculpture/landmarks.glb.gz build/cortege/prior.glb.gz
+python art/crypt/cortege.py sculpt build/cortege/raw.blend
+python scripts/portable-gallery.py build/cortege/raw.blend build/cortege/Blackglass-Architecture.blend
+python art/crypt/cortege.py export build/cortege/Blackglass-Architecture.blend build/cortege/pair.glb
+python scripts/merge-static-sculpture.py landmarks build/cortege/pair.glb fallen_effigy votive_candles
+python scripts/pack-sculpture-streams.py landmarks
+python scripts/retain-shared-images.py landmarks
+node tests/cortege.cjs
+npm run build
+node tests/cortege-mobile.cjs build/cortege/prior.glb.gz --all --detail
+```
+
+The editable result is `build/cortege/Blackglass-Architecture.blend`.
+Install that cleaned file as `art/crypt/native/Blackglass-Architecture.blend`
+after review. To re-export the pair from the installed gallery, begin
+with the export command and use the installed gallery as its input.
+
+The native pass tests all 48 cloth and slab pairs. The export reopens
+the gallery and checks its 15 packed maps. The packer verifies the 17
+other modules byte for byte. The catalog test checks the bounds, four
+draws per detail level, five distinct flames and three viewing angles.
+The browser fixture compares matching positions, cast warnings and
+crowds at widths of 320, 390 and 430 CSS pixels. It requires an original
+pre-procession catalog using the same shared image dictionary.
