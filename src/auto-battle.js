@@ -405,7 +405,8 @@ function autoBattleGoal(){
  const spoils=(data.eliteSpoils||[]).find(d=>d.zone===zoneNumber()&&Math.hypot(d.x-p.x,d.y-p.y)<175);
  if(spoils)return {...spoils,range:4,label:'Blessing',interaction:true};
  const nearby=combatTargets(),previous=game.autoDecision?.target;
- const targetScore=e=>{const d=bodyDistance(e,p.x,p.y),interrupt=e.eliteTask&&d<200?58:e.charge&&d<185?38:0,guard=nearby.some(o=>o!==e&&(e.shieldLink?.target===o||o.guardIds?.includes(e)))&&d<reach+90?42:0;
+ const distance=ranged?bodyDistance:meleeDistance;
+ const targetScore=e=>{const d=distance(e,p.x,p.y),interrupt=e.eliteTask&&d<200?58:e.charge&&d<185?38:0,guard=nearby.some(o=>o!==e&&(e.shieldLink?.target===o||o.guardIds?.includes(e)))&&d<reach+90?42:0;
   return d-interrupt-guard-(e===previous?22:0)-(1-e.hp/Math.max(e.maxHp||e.hp,1))*18+(e.stagger>0&&d>reach?8:0);};
  // Living Conduit can replace its escorts faster than starter gear can
  // clear them. Close on the last channel, still striking enemies in reach.
@@ -420,11 +421,11 @@ function autoBattleGoal(){
     (!game.boss||owner?.interludeEscort===true)&&owner?.eliteTask?.kind==='conduit'&&
     owner.eliteTask.phase==='channel'&&nearby.includes(owner)){
   const wave=nearby.filter(e=>!e.summoned);
-  if(wave.length===remaining&&wave.every(e=>e===owner||bodyDistance(e,p.x,p.y)>=reach))target=owner;
+  if(wave.length===remaining&&wave.every(e=>e===owner||distance(e,p.x,p.y)>=reach))target=owner;
  }
  const loot=(game.groundLoot||[]).filter(d=>d.age>.35).sort((a,b)=>Math.hypot(a.x-p.x,a.y-p.y)-Math.hypot(b.x-p.x,b.y-p.y))[0];
- if(loot&&(!target||Math.hypot(loot.x-p.x,loot.y-p.y)<profile.loot&&bodyDistance(target,p.x,p.y)>reach))return {...loot,range:10,label:'Collect loot',interaction:true};
- if(target){const point=bodyPoint(target,p.x,p.y);return {...point,target,range:Math.max(12,reach*(ranged?.83:.74)+point.r),label:ranged?'Keep range':'Engage'};}
+ if(loot&&(!target||Math.hypot(loot.x-p.x,loot.y-p.y)<profile.loot&&distance(target,p.x,p.y)>reach))return {...loot,range:10,label:'Collect loot',interaction:true};
+ if(target){const point=ranged?bodyPoint(target,p.x,p.y):{x:target.x,y:meleeCenterY(target),r:target.rad};return {...point,target,melee:!ranged,range:Math.max(12,reach*(ranged?.83:.74)+point.r),label:ranged?'Keep range':'Engage'};}
  return {x:p.x,y:p.y,range:0,label:'Await enemies'};
 }
 // All candidate movement is read-only. Terrain collisions are evaluated at
@@ -477,7 +478,7 @@ function autoBattleInterrupt({manual=false,fields=null,collide=null}={}){
    // matched, still-winding-up rush will be canceled by this counter.
    if(!landingFields)landingFields=Array.from({length:5},(_,i)=>autoBattleThreats((i+4)*.08,.08));
    const exposed=q=>landingFields.some(rows=>rows.some(({f,weight})=>weight>=54&&(!rush||f.windup!==e.cast)&&playerShapeContains(f,q)))||
-    game.enemies.some(o=>o!==e&&o.hp>0&&!(o.stagger>.64||o.contact>.64)&&playerCircleContains(o.x,o.y,o.rad+9,q));
+    game.enemies.some(o=>o!==e&&o.hp>0&&!(o.stagger>.64||o.contact>.64)&&meleeContact(o,q,o.x,o.y,4));
    if(exposed(end.q)||exposed(extra.q)||exposed({x:(end.q.x+extra.q.x)/2,y:(end.q.y+extra.q.y)/2}))continue;
    return {dir,dash:true,interrupt:e,octant};
   }
@@ -555,7 +556,7 @@ function autoBattleTerrainRoute(start,goal,obstacles,previous=null){
 }
 function autoBattleGoalError(q,goal){
  if(goal.routePoint)return Math.max(0,Math.hypot(q.x-goal.routePoint.x,q.y-goal.routePoint.y)-5);
- const d=goal.target?bodyDistance(goal.target,q.x,q.y)+(goal.targetRadius||0):Math.hypot(q.x-goal.x,q.y-goal.y);
+ const d=goal.target?(goal.melee?meleeDistance:bodyDistance)(goal.target,q.x,q.y)+(goal.targetRadius||0):Math.hypot(q.x-goal.x,q.y-goal.y);
  return goal.interaction?Math.max(0,d-goal.range):Math.max(0,Math.abs(d-goal.range)-9);
 }
 function autoBattlePlan({start,speed,goal,previous,fields,bodyRisk,collide,canDash,profile}){
@@ -631,17 +632,16 @@ function autoBattleContactForecast(p,foes,ranged,learned){
  const closing=foes.map(e=>{
   const dx=p.x-e.x,dy=p.y-e.y,distance=Math.hypot(dx,dy)||1;
   const pursuit=e.cast||e.charge?0:Math.max(0,e.speed||0)*.90;
-  return {x:e.x,y:e.y,dx,dy,distance,pursuit,radius:(e.rad||12)+5,
+  return {x:e.x,y:meleeCenterY(e),dx,dy,distance,pursuit,radius:meleeContactRadius(e),
    contact:e.contact,stagger:e.stagger,cost:(2.25+low*2)*(e.boss||e.elite?1.25:1)*learned.risk};
  });
  return function contactRisk(q,t){
-  const box=playerHurtbox(q);
   let risk=0;
   for(const e of closing){
    if(e.stagger>t||e.contact>t+.22)continue;
    const fraction=Math.min(e.distance,e.pursuit*t)/e.distance;
    const x=e.x+e.dx*fraction,y=e.y+e.dy*fraction;
-   const dx=q.x-x,dy=Math.max(box.top-y,0,y-box.bottom),radius=e.radius+box.r;
+   const dx=q.x-x,dy=(q.y-y)*MELEE_DEPTH,radius=e.radius;
    if(dx*dx+dy*dy>=(radius+space)*(radius+space))continue;
    const gap=Math.hypot(dx,dy)-radius;
    risk+=(space-gap)*e.cost;
@@ -655,7 +655,7 @@ function autoBattleSteering(dt){
  const p=game.player;if(p.dashTime>0)return {x:p.dashDX,y:p.dashDY,label:'Dashing'};
  if(!game.autoDecision||game.frame>=game.autoDecision.until){
   const lesson=autoBattleActiveLesson(),goal=autoBattleGoal(),speed=playerMoveSpeed(),profile=autoBattleLearnedProfile(autoBattleProfile(),lesson),bodyLearning=autoBattleBodyLearning(lesson),radius=Math.max(420,speed*.70+350);
-  goal.targetRadius=goal.target?bodyPoint(goal.target,p.x,p.y).r:0;
+  goal.targetRadius=goal.target?goal.r:0;
   const scenery=worldScenery(biomeIndex(),p.x,p.y,radius*2,radius*2).filter(o=>!o.decal&&environmentProp(o.kind,o.index).rx>0&&Math.hypot(o.x-p.x,o.y-p.y)<radius);
   const fields=Array.from({length:9},(_,i)=>autoBattleThreats(i*.08,.08));
   const foes=game.enemies.filter(e=>e.hp>0&&Math.hypot(e.x-p.x,e.y-p.y)<reachForAuto()+140).sort((a,b)=>Math.hypot(a.x-p.x,a.y-p.y)-Math.hypot(b.x-p.x,b.y-p.y)).slice(0,30);
