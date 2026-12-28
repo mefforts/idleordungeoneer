@@ -1,5 +1,19 @@
 /* Damage follows the lower body; movement and beneficial interactions use the ground anchor. */
 const PLAYER_HURTBOX=Object.freeze({radius:12,top:-42,bottom:15});
+
+// A 3:2 floor projection puts a sword cut against a 13-radius mob at
+// 75 across, 59 diagonally and 50 deep. Both views use these foot anchors.
+// Ranged attacks, dash sweeps and hazards still use the upright capsules.
+const MELEE_DEPTH=1.5;
+function actorFootOffset(actor){return actor===game.player?13:actor.totem?18:actor.rad*.65;}
+function meleeCenterY(e,y=e.y){return y+actorFootOffset(e)-actorFootOffset(game.player);}
+function meleeDistance(e,x,y){return Math.max(0,Math.hypot(e.x-x,(meleeCenterY(e)-y)*MELEE_DEPTH)-e.rad);}
+function meleeContactRadius(e){return e.rad+5+PLAYER_HURTBOX.radius;}
+function meleeContact(e,p=game.player,x=e.x,y=e.y,extra=0){
+ const dx=p.x-x,dy=(p.y-meleeCenterY(e,y))*MELEE_DEPTH,r=meleeContactRadius(e)+extra;
+ return dx*dx+dy*dy<r*r;
+}
+
 function playerHurtbox(at=game.player){return {x:at.x,top:at.y+PLAYER_HURTBOX.top+PLAYER_HURTBOX.radius,bottom:at.y+PLAYER_HURTBOX.bottom-PLAYER_HURTBOX.radius,r:PLAYER_HURTBOX.radius};}
 function playerCircleContains(x,y,r,at=game.player){const b=playerHurtbox(at);return segmentDistance(x,y,b.x,b.top,b.x,b.bottom)<r+b.r;}
 function playerSegmentContains(a,z,width=0,at=game.player){const b=playerHurtbox(at);return segmentsDistance(a.x,a.y,z.x,z.y,b.x,b.top,b.x,b.bottom)<width+b.r;}

@@ -34,7 +34,7 @@ html.game-loading #app{visibility:hidden!important}
   <meta name="theme-color" content="#0a1422" />
   <meta name="description" content="Idle or Dungeoneer: a survival dungeon and idle crafting RPG." />
   <title>Idle or Dungeoneer — Living Skills</title>
-<meta name="idle-dungeoneer-build" content="12.34.2">
+<meta name="idle-dungeoneer-build" content="12.34.3">
 </head>
 <body>
 <!-- BEGIN LOADING SCREEN -->
@@ -11143,6 +11143,8 @@ const hedgeArt={span:94,runner:null,profiles:[]};
 
 const PLAYER_HURTBOX=Object.freeze({radius:12,top:-42,bottom:15});
 
+const MELEE_DEPTH=1.5;
+
 const ENEMY_POSITIONING={separation:150,supportRadius:440,planSeconds:1.6,holdRadius:18,retreatHealth:.38,retreatSeconds:12,retreatCooldown:20,retreatHealRate:.015,retreatHealCap:.12,healingRadius:64};
 
 const CASTER_BOUND_MECHANICS=new Set(['briarLeash','rallyThread','orbitTransfer','graftedSwap','turningBulwark']);
@@ -12175,6 +12177,9 @@ function playerMoveSpeed(){return 175*(1+trinketBonus('speed'))*(1+styleStats().
 
 function tickAttackClock(dt){
  if(!(dt>0))return;
+ // Average the short forecast interval to avoid rewinding the wind-up on a slow frame.
+ const step=game.attackStepEstimate||dt;
+ game.attackStepEstimate=step+(dt-step)*.2;
  // Carry the fraction of this step past a cooldown boundary. A ready
  // weapon, a missed target or an empty quiver cannot bank extra attacks.
  const left=game.attackTimer>0?game.attackTimer-dt:0;
@@ -12328,7 +12333,9 @@ function refreshTierProgressionUI(){
 }
 
 function rankAttackTargets(p,reach){
- const targets=combatTargets().map(e=>({e,d:bodyDistance(e,p.x,p.y),point:bodyPoint(e,p.x,p.y)})).filter(o=>o.d<reach).sort((a,b)=>a.d-b.d);
+ const ranged=isRanged();
+ const targets=combatTargets().map(e=>ranged?{e,d:bodyDistance(e,p.x,p.y),point:bodyPoint(e,p.x,p.y)}:
+  {e,d:meleeDistance(e,p.x,p.y),point:e}).filter(o=>o.d<reach).sort((a,b)=>a.d-b.d);
  if(!targets.length)return targets;
  if(enemyShieldMultiplier(targets[0].e)<1){const protectedEnemy=targets[0].e,index=targets.findIndex(t=>protectedEnemy.guardIds?.includes(t.e)||t.e.shieldLink?.target===protectedEnemy);if(index>0)targets.unshift(targets.splice(index,1)[0]);}
  if(game.autoBattleDriving&&game.autoDecision?.target&&enemyShieldMultiplier(targets[0].e)>=1){const index=targets.findIndex(o=>o.e===game.autoDecision.target&&enemyShieldMultiplier(o.e)>=.7);if(index>0)targets.unshift(targets.splice(index,1)[0]);}
@@ -13252,7 +13259,7 @@ function clearOwnerMechanics(owner){
 
 function combatTargets(){return game.enemies.filter(e=>e.hp>0);}
 
-function encounterFoot(actor){return {x:actor.x,y:actor.y+(actor===game.player?13:actor.totem?18:actor.rad*.65)};}
+function encounterFoot(actor){return {x:actor.x,y:actor.y+actorFootOffset(actor)};}
 
 function encounterClear(x,y,radius=20,scenery=worldScenery(biomeIndex(),x,y,180,180)){
  return !scenery.some(o=>{
@@ -14093,6 +14100,13 @@ function d3SwordLayer(root){
   const elbowParent=reference.clone().multiply(arm.quaternion);
   for(const r of slots)r.at.copy(r.saved);
   const legs=['L','R'].map(side=>['thigh','shin','foot'].map(key=>bones.get(key+side)));
+  // Save the affected walking joints too. A mixer may leave an identical
+  // sample untouched on the following frame.
+  for(const chain of legs)for(const joint of chain){
+    const slot=slots.find(r=>r.at===joint.quaternion);
+    if(slot)slot.stride=true;
+  }
+  pelvisP.stride=true;
   const state={legs,slots,frame,arm,spine,handQ,weaponQ,spineQ,pelvisQ,pelvisP,shoulder,grip,tip,reference,pivot,forearm,elbow,elbowParent,live:false};
   d3SwordLayers.set(root,state);
   return state;
@@ -14132,14 +14146,15 @@ function d3SwordReach(s,cue,player,moving,weight){
   const goal=new THREE.Vector3(cue.x,Math.max(8,Math.min(62,h*.52)),(cue.y+.65*radius)*DELVE_3D_Z);
   const shift=moving?s.spine.position.clone().applyQuaternion(s.pelvisQ.at).add(s.pelvisP.at).sub(pivot):new THREE.Vector3();
   const local=frame.worldToLocal(goal).sub(shift);
-  if(moving<1){
+  const step=Math.min(.16,(local.distanceTo(shoulder)-s.tip.distanceTo(shoulder)-.09)*(.68+.16*moving));
+  if(step>.0001){
     const forward=new THREE.Vector3(cue.x-player.x,0,(cue.y-player.y)*DELVE_3D_Z);
+    // Lower the hips into a long stride so the trailing leg can extend.
+    // The existing two-link solve preserves both animated foot positions.
+    forward.y=-forward.length()*.58*moving;
     const dir=frame.worldToLocal(frame.getWorldPosition(new THREE.Vector3()).add(forward)).normalize();
-    const step=Math.max(0,Math.min(.16,(local.distanceTo(shoulder)-s.tip.distanceTo(shoulder)-.09)*.68));
-    if(step>.0001){
-      const extra=d3SwordPlant(s,dir.multiplyScalar(step*weight*(1-moving)));
-      shift.add(extra);local.sub(extra);
-    }
+    const extra=d3SwordPlant(s,dir.multiplyScalar(step*weight));
+    shift.add(extra);local.sub(extra);
   }
   const rotation=(from,to,cap)=>{
     const q=new THREE.Quaternion().setFromUnitVectors(from.normalize(),to.normalize());
@@ -14183,15 +14198,17 @@ function d3SwordReach(s,cue,player,moving,weight){
   adjust(forearm.quaternion,open,elbowParent);
 }
 
+function d3SwordRestore(root){
+  const s=d3SwordLayers.get(root);
+  if(!s?.live||s.released)return;
+  for(const r of s.slots)if(r.applied&&r.at.equals(r.last))r.at.copy(r.saved);
+  s.released=true;
+}
+
 function d3SwordContact(root,cue,player,moving=false){
   let s=d3SwordLayers.get(root);
   const active=s?.live;
-  if(active){
-    // The mixer can skip identical keys. Release only values that still
-    // belong to this layer, keeping any freshly sampled underlying pose.
-    for(const r of s.slots)if(r.applied&&r.at.equals(r.last))r.at.copy(r.saved);
-    s.live=false;
-  }
+  if(active){d3SwordRestore(root);s.live=false;}
   if(!cue||!player||!Number.isFinite(cue.seconds)||cue.seconds>D3_ASH_FALL_CENTER||cue.seconds< -D3_ASH_FALL_RECOVERY||root?.userData?.labor)return false;
   if(!s)s=d3SwordLayer(root);
   if(!s)return false;
@@ -14204,7 +14221,7 @@ function d3SwordContact(root,cue,player,moving=false){
   const smooth=x=>{x=Math.min(1,Math.max(0,x));return x*x*(3-2*x);};
   const blend=smooth(Math.min(t/.064,(.38-t)/.070));
   for(const r of s.slots){
-    r.applied=s.walk<1||r.upper;
+    r.applied=s.walk<1||r.upper||r.stride;
     if(r.applied)r.saved.copy(r.at);
     if(r.applied||r===s.pelvisQ)r.target.fromArray(r.sample.evaluate(t));
   }
@@ -14236,7 +14253,7 @@ function d3SwordContact(root,cue,player,moving=false){
   }
   d3SwordReach(s,cue,player,s.walk,smooth(1-Math.abs(cue.seconds)/.11));
   for(const r of s.slots)if(r.applied)r.last.copy(r.at);
-  s.live=true;
+  s.live=true;s.released=false;
   return true;
 }
 
@@ -14253,11 +14270,14 @@ function d3SwordCue(p){
   return {...p.swordStrike,seconds:p.attackPose-.38};
  }
  if(!(game.attackTimer<=D3_CUT_LEAD)||game.status!=='running')return null;
+ const step=Math.min(.09,game.attackStepEstimate||0);
  const reach=attackReach(),targets=rankAttackTargets(p,reach);
  const first=targets[0];
  if(first){
   const a=Math.atan2(first.point.y-p.y,first.point.x-p.x);
-  return {...d3SwordTarget(first.e,a),seconds:Math.max(0,game.attackTimer)};
+  // A new arrival is already in reach but the weapon has not fired.
+  // Reserve the last fraction of the cut for the next attack tick.
+  return {...d3SwordTarget(first.e,a),seconds:game.attackTimer>0?game.attackTimer:step*.75};
  }
  // When the sword is ready before anything is in range, anticipate only
  // a closing, ordinary pursuer. This does not start an attack, spend
@@ -14266,16 +14286,22 @@ function d3SwordCue(p){
  let best=null,until=D3_CUT_LEAD,velocity;
  for(const e of game.enemies){
   if(!(e.hp>0)||e.elite||e.boss||e.uncommon||e.totem||e.cast||e.charge)continue;
-  const gap=bodyDistance(e,p.x,p.y)-reach;
+  const gap=meleeDistance(e,p.x,p.y)-reach;
   if(!(gap>0&&gap<80))continue;
-  const point=bodyPoint(e,p.x,p.y),a=Math.atan2(point.y-p.y,point.x-p.x);
-  const approach=e.stagger>0?0:(e.speed||0)*enemyMovementFactor();
+  // Solve the first crossing in floor coordinates. A glancing pass can miss.
+  const reachRadius=reach+e.rad,dx=e.x-p.x,dy=(meleeCenterY(e)-p.y)*MELEE_DEPTH;
+  const approach=e.stagger>0?0:(e.speed||0)*enemyMovementFactor()/(Math.hypot(dx,e.y-p.y)||1);
   velocity??=Math.hypot(p.vx,p.vy)>.08?playerMoveSpeed():0;
-  const speed=approach+velocity*(p.vx*Math.cos(a)+p.vy*Math.sin(a));
-  if(!(speed>0))continue;
-  const seconds=Math.max(game.attackTimer,gap/speed);
+  const vx=approach*dx+velocity*p.vx,vy=(approach*(e.y-p.y)+velocity*p.vy)*MELEE_DEPTH;
+  // Enemy movement follows the attack clock. At the next strike test
+  // only the hero has advanced, so delay the pursuer by one step.
+  const rx=dx+approach*dx*step,ry=dy+approach*(e.y-p.y)*MELEE_DEPTH*step;
+  const v2=vx*vx+vy*vy,inward=rx*vx+ry*vy;
+  const disc=inward*inward-v2*(rx*rx+ry*ry-reachRadius*reachRadius);
+  if(!(inward>0&&disc>=0))continue;
+  const seconds=Math.max(game.attackTimer,step,(inward-Math.sqrt(disc))/v2);
   if(seconds>=until)continue;
-  best={...d3SwordTarget(e,a),seconds};until=seconds;
+  best={...d3SwordTarget(e,Math.atan2(e.y-p.y,dx)),seconds};until=seconds;
  }
  return best;
 }
@@ -19905,6 +19931,19 @@ function paintCounterReadiness(){
  const theme=combatTheme('safe'),r=12;ctx.save();ctx.globalAlpha=Math.min(1,remaining/.2);ctx.strokeStyle=theme.hot;ctx.lineWidth=2;ctx.beginPath();ctx.arc(p.x,p.y-64,r,.3,Math.PI*1.8);ctx.stroke();themedArrow(p.x+Math.cos(.3)*r,p.y-64+Math.sin(.3)*r,.3-Math.PI/2,theme.color,6);ctx.restore();
 }
 
+function actorFootOffset(actor){return actor===game.player?13:actor.totem?18:actor.rad*.65;}
+
+function meleeCenterY(e,y=e.y){return y+actorFootOffset(e)-actorFootOffset(game.player);}
+
+function meleeDistance(e,x,y){return Math.max(0,Math.hypot(e.x-x,(meleeCenterY(e)-y)*MELEE_DEPTH)-e.rad);}
+
+function meleeContactRadius(e){return e.rad+5+PLAYER_HURTBOX.radius;}
+
+function meleeContact(e,p=game.player,x=e.x,y=e.y,extra=0){
+ const dx=p.x-x,dy=(p.y-meleeCenterY(e,y))*MELEE_DEPTH,r=meleeContactRadius(e)+extra;
+ return dx*dx+dy*dy<r*r;
+}
+
 function playerHurtbox(at=game.player){return {x:at.x,top:at.y+PLAYER_HURTBOX.top+PLAYER_HURTBOX.radius,bottom:at.y+PLAYER_HURTBOX.bottom-PLAYER_HURTBOX.radius,r:PLAYER_HURTBOX.radius};}
 
 function playerCircleContains(x,y,r,at=game.player){const b=playerHurtbox(at);return segmentDistance(x,y,b.x,b.top,b.x,b.bottom)<r+b.r;}
@@ -20778,7 +20817,8 @@ function autoBattleGoal(){
  const spoils=(data.eliteSpoils||[]).find(d=>d.zone===zoneNumber()&&Math.hypot(d.x-p.x,d.y-p.y)<175);
  if(spoils)return {...spoils,range:4,label:'Blessing',interaction:true};
  const nearby=combatTargets(),previous=game.autoDecision?.target;
- const targetScore=e=>{const d=bodyDistance(e,p.x,p.y),interrupt=e.eliteTask&&d<200?58:e.charge&&d<185?38:0,guard=nearby.some(o=>o!==e&&(e.shieldLink?.target===o||o.guardIds?.includes(e)))&&d<reach+90?42:0;
+ const distance=ranged?bodyDistance:meleeDistance;
+ const targetScore=e=>{const d=distance(e,p.x,p.y),interrupt=e.eliteTask&&d<200?58:e.charge&&d<185?38:0,guard=nearby.some(o=>o!==e&&(e.shieldLink?.target===o||o.guardIds?.includes(e)))&&d<reach+90?42:0;
   return d-interrupt-guard-(e===previous?22:0)-(1-e.hp/Math.max(e.maxHp||e.hp,1))*18+(e.stagger>0&&d>reach?8:0);};
  // Living Conduit can replace its escorts faster than starter gear can
  // clear them. Close on the last channel, still striking enemies in reach.
@@ -20793,11 +20833,11 @@ function autoBattleGoal(){
     (!game.boss||owner?.interludeEscort===true)&&owner?.eliteTask?.kind==='conduit'&&
     owner.eliteTask.phase==='channel'&&nearby.includes(owner)){
   const wave=nearby.filter(e=>!e.summoned);
-  if(wave.length===remaining&&wave.every(e=>e===owner||bodyDistance(e,p.x,p.y)>=reach))target=owner;
+  if(wave.length===remaining&&wave.every(e=>e===owner||distance(e,p.x,p.y)>=reach))target=owner;
  }
  const loot=(game.groundLoot||[]).filter(d=>d.age>.35).sort((a,b)=>Math.hypot(a.x-p.x,a.y-p.y)-Math.hypot(b.x-p.x,b.y-p.y))[0];
- if(loot&&(!target||Math.hypot(loot.x-p.x,loot.y-p.y)<profile.loot&&bodyDistance(target,p.x,p.y)>reach))return {...loot,range:10,label:'Collect loot',interaction:true};
- if(target){const point=bodyPoint(target,p.x,p.y);return {...point,target,range:Math.max(12,reach*(ranged?.83:.74)+point.r),label:ranged?'Keep range':'Engage'};}
+ if(loot&&(!target||Math.hypot(loot.x-p.x,loot.y-p.y)<profile.loot&&distance(target,p.x,p.y)>reach))return {...loot,range:10,label:'Collect loot',interaction:true};
+ if(target){const point=ranged?bodyPoint(target,p.x,p.y):{x:target.x,y:meleeCenterY(target),r:target.rad};return {...point,target,melee:!ranged,range:Math.max(12,reach*(ranged?.83:.74)+point.r),label:ranged?'Keep range':'Engage'};}
  return {x:p.x,y:p.y,range:0,label:'Await enemies'};
 }
 
@@ -20846,7 +20886,7 @@ function autoBattleInterrupt({manual=false,fields=null,collide=null}={}){
    // matched, still-winding-up rush will be canceled by this counter.
    if(!landingFields)landingFields=Array.from({length:5},(_,i)=>autoBattleThreats((i+4)*.08,.08));
    const exposed=q=>landingFields.some(rows=>rows.some(({f,weight})=>weight>=54&&(!rush||f.windup!==e.cast)&&playerShapeContains(f,q)))||
-    game.enemies.some(o=>o!==e&&o.hp>0&&!(o.stagger>.64||o.contact>.64)&&playerCircleContains(o.x,o.y,o.rad+9,q));
+    game.enemies.some(o=>o!==e&&o.hp>0&&!(o.stagger>.64||o.contact>.64)&&meleeContact(o,q,o.x,o.y,4));
    if(exposed(end.q)||exposed(extra.q)||exposed({x:(end.q.x+extra.q.x)/2,y:(end.q.y+extra.q.y)/2}))continue;
    return {dir,dash:true,interrupt:e,octant};
   }
@@ -20924,7 +20964,7 @@ function autoBattleTerrainRoute(start,goal,obstacles,previous=null){
 
 function autoBattleGoalError(q,goal){
  if(goal.routePoint)return Math.max(0,Math.hypot(q.x-goal.routePoint.x,q.y-goal.routePoint.y)-5);
- const d=goal.target?bodyDistance(goal.target,q.x,q.y)+(goal.targetRadius||0):Math.hypot(q.x-goal.x,q.y-goal.y);
+ const d=goal.target?(goal.melee?meleeDistance:bodyDistance)(goal.target,q.x,q.y)+(goal.targetRadius||0):Math.hypot(q.x-goal.x,q.y-goal.y);
  return goal.interaction?Math.max(0,d-goal.range):Math.max(0,Math.abs(d-goal.range)-9);
 }
 
@@ -20999,17 +21039,16 @@ function autoBattleContactForecast(p,foes,ranged,learned){
  const closing=foes.map(e=>{
   const dx=p.x-e.x,dy=p.y-e.y,distance=Math.hypot(dx,dy)||1;
   const pursuit=e.cast||e.charge?0:Math.max(0,e.speed||0)*.90;
-  return {x:e.x,y:e.y,dx,dy,distance,pursuit,radius:(e.rad||12)+5,
+  return {x:e.x,y:meleeCenterY(e),dx,dy,distance,pursuit,radius:meleeContactRadius(e),
    contact:e.contact,stagger:e.stagger,cost:(2.25+low*2)*(e.boss||e.elite?1.25:1)*learned.risk};
  });
  return function contactRisk(q,t){
-  const box=playerHurtbox(q);
   let risk=0;
   for(const e of closing){
    if(e.stagger>t||e.contact>t+.22)continue;
    const fraction=Math.min(e.distance,e.pursuit*t)/e.distance;
    const x=e.x+e.dx*fraction,y=e.y+e.dy*fraction;
-   const dx=q.x-x,dy=Math.max(box.top-y,0,y-box.bottom),radius=e.radius+box.r;
+   const dx=q.x-x,dy=(q.y-y)*MELEE_DEPTH,radius=e.radius;
    if(dx*dx+dy*dy>=(radius+space)*(radius+space))continue;
    const gap=Math.hypot(dx,dy)-radius;
    risk+=(space-gap)*e.cost;
@@ -21024,7 +21063,7 @@ function autoBattleSteering(dt){
  const p=game.player;if(p.dashTime>0)return {x:p.dashDX,y:p.dashDY,label:'Dashing'};
  if(!game.autoDecision||game.frame>=game.autoDecision.until){
   const lesson=autoBattleActiveLesson(),goal=autoBattleGoal(),speed=playerMoveSpeed(),profile=autoBattleLearnedProfile(autoBattleProfile(),lesson),bodyLearning=autoBattleBodyLearning(lesson),radius=Math.max(420,speed*.70+350);
-  goal.targetRadius=goal.target?bodyPoint(goal.target,p.x,p.y).r:0;
+  goal.targetRadius=goal.target?goal.r:0;
   const scenery=worldScenery(biomeIndex(),p.x,p.y,radius*2,radius*2).filter(o=>!o.decal&&environmentProp(o.kind,o.index).rx>0&&Math.hypot(o.x-p.x,o.y-p.y)<radius);
   const fields=Array.from({length:9},(_,i)=>autoBattleThreats(i*.08,.08));
   const foes=game.enemies.filter(e=>e.hp>0&&Math.hypot(e.x-p.x,e.y-p.y)<reachForAuto()+140).sort((a,b)=>Math.hypot(a.x-p.x,a.y-p.y)-Math.hypot(b.x-p.x,b.y-p.y)).slice(0,30);
@@ -21193,7 +21232,7 @@ function parryForecast(lead,planted=false){
   // is spent, so do not move its prediction to the end of invulnerability.
   for(let at=start;;){
    const left=Math.max(0,1-speed*Math.max(0,at-(e.stagger||0))/d);
-   if(playerCircleContains(p.x+dx*left,p.y+dy*left,e.rad+5,playerAt(at))){offer(e,'body',at);break;}
+   if(meleeContact(e,playerAt(at),p.x+dx*left,p.y+dy*left)){offer(e,'body',at);break;}
    if(at>=until||!speed&&!vx&&!vy)break;
    at=Math.min(until,at+.03,at<LANTERN_PARRY.window?LANTERN_PARRY.window:Infinity);
   }
@@ -25860,6 +25899,7 @@ function d3SculptureEquip(root,weapon,tier=1){
 
 function d3SculpturePose(root,name,phase,loop=true){
  d3TravelWindClear(root);
+ if(root.userData.swordCut&&typeof d3SwordRestore==='function')d3SwordRestore(root);
  const u=root.userData,action=u.clips.get(name)||u.clips.values().next().value;if(!action)return;
  // Explicit pose sampling (tests, pause and reduced motion) always snaps to
  // the requested deterministic frame and releases any visual transition.
@@ -25873,6 +25913,7 @@ function d3SculpturePose(root,name,phase,loop=true){
 
 function d3SculptureMotion(root,name,phase,loop,t,transition=.14){
  d3TravelWindClear(root);
+ if(root.userData.swordCut&&typeof d3SwordRestore==='function')d3SwordRestore(root);
  const u=root.userData,action=u.clips.get(name)||u.clips.values().next().value;if(!action)return;
  // The simulation's clock drives pose selection; blending merely interpolates
  // the actual skinned joints/cloth between sampled actions. Damage, contact
@@ -27791,7 +27832,9 @@ function attack(){
   const form=weaponForm(),maxHits=Math.max(1,(data.weaponType==='greatsword'?4:data.weaponType==='polearm'?3:1)+waveRank('cleave')+form.hits),cone=(data.weaponType==='greatsword'?1.65:data.weaponType==='polearm'?.68:1.05)*form.cone;let hits=0;
   const firstParticle=game.particles.length;
   for(const t of targets){if(hits>=maxHits)break;const a=Math.atan2(t.point.y-p.y,t.point.x-p.x),delta=Math.atan2(Math.sin(a-angle),Math.cos(a-angle));if(Math.abs(delta)>cone)continue;dealDamage(t.e,damage*(hits?.84:1),p.x,p.y);hits++;}
-  game.swings.push({x:p.x,y:p.y,angle,reach:reach*.94,cone,life:.22,max:.22,style:data.weaponType});burst(p.x+Math.cos(angle)*reach*.48,p.y+Math.sin(angle)*reach*.48,3,'#f8d7a0');
+  game.swings.push({x:p.x,y:p.y,angle,reach,cone,life:.22,max:.22,style:data.weaponType});
+  const sx=Math.cos(angle),sy=Math.sin(angle),span=reach*.48/Math.hypot(sx,sy*MELEE_DEPTH);
+  burst(p.x+sx*span,p.y+sy*span,3,'#f8d7a0');
   // Keep the same particle generation and random stream in both views.
   // The native sword uses its own sparks at the actual contact instead.
   if(data.weaponType==='sword')for(let i=firstParticle;i<game.particles.length;i++){
@@ -27836,7 +27879,7 @@ function tickCombat(dt){if(eliteRewardOpen())return;const p=game.player,playerFr
    if((e.boss||e.elite||e.uncommon)&&!e.healingRetreat)tickBossSpecial(e,dt,playerFrom,dashing);
    if(!game.enemies.includes(e)||game.status!=='running')continue;
    const walk=e.cast&&!isReflectCast(e.cast)||e.charge||e.stagger>0?0:e.healingRetreat?1:e.uncommon&&dist<175?-.5:e.uncommon&&dist<280?0:e.boss&&(game.totems||[]).some(t=>t.owner===e)?.20:1,step=e.speed*dt*walk*enemyMovementFactor()*(e.frozen>0?1-(.05+(e.frostRank||1)*.02):1),intent=packPursuer(e)?packApproachStep(e,vx/dist*step,vy/dist*step,step,packGrid):eliteBehaviorStep(e,vx/dist*step,vy/dist*step,step),move=themedLinkStep(e,intent.x,intent.y);e.x+=move.x;e.y+=move.y;
-   if(!(e.stagger>0)&&playerCircleContains(e.x,e.y,e.rad+5)&&e.contact<=0){hurtEncounter(e,e, e.boss||e.elite?hostileDamage(e,ENCOUNTER_DAMAGE.contact):(10+combatDepth()*1.5)*(e.furyLinked?1.12:1),'body');e.contact=e.boss?.7:.60}
+   if(!(e.stagger>0)&&meleeContact(e,p)&&e.contact<=0){hurtEncounter(e,e, e.boss||e.elite?hostileDamage(e,ENCOUNTER_DAMAGE.contact):(10+combatDepth()*1.5)*(e.furyLinked?1.12:1),'body');e.contact=e.boss?.7:.60}
  }
  tickDungeonHazards(dt,{x:playerFrom.x,y:playerFrom.y-13});tickHealthDrops(dt);tickGroundLoot(dt);
  for(let i=game.shots.length-1;i>=0;i--){
@@ -28030,10 +28073,12 @@ function drawCombat(w,h){const b=biome(),view3D=renderDelve3D(w,h);if(!view3D)dr
  for(const sw of game.swings){
   // A real blade and its depth-tested trail already describe this cut.
   if(view3D&&sw.style==='sword'&&delve3D.player?.userData.swordCut&&game.player.swordStrike&&!reducedMotion())continue;
-  ctx.save();const fade=sw.life/sw.max;ctx.translate(sw.x,sw.y);ctx.rotate(sw.angle);
+  ctx.save();const fade=sw.life/sw.max;ctx.translate(sw.x,sw.y);
   ctx.globalAlpha=fade*.85;ctx.strokeStyle=sw.style==='greatsword'?'#ffaf63':sw.style==='polearm'?'#d7f9ed':'#ffe3a5';
   ctx.lineWidth=sw.style==='greatsword'?12:6;ctx.shadowColor=ctx.strokeStyle;ctx.shadowBlur=17;
-  ctx.beginPath();ctx.arc(0,0,sw.reach,-sw.cone*.78,sw.cone*.78);ctx.stroke();
+  // Keep the stroke width constant while matching the floor reach.
+  const angle=a=>Math.atan2(Math.sin(a)*MELEE_DEPTH,Math.cos(a)),half=sw.cone*.78;
+  ctx.beginPath();ctx.ellipse(0,0,sw.reach,sw.reach/MELEE_DEPTH,0,angle(sw.angle-half),angle(sw.angle+half));ctx.stroke();
   ctx.strokeStyle='#fff6df';ctx.lineWidth=1.8;ctx.stroke();ctx.restore();
  }
  paintGroundLoot();paintLootReceipts();

@@ -3,9 +3,24 @@ const fs=require('node:fs'),path=require('node:path'),assert=require('node:asser
  const runtime=await createRuntime(),errors=[],passed=[];
  try{
   const html=fs.readFileSync(path.resolve(__dirname,'../index.html'),'utf8').replace('resize();resetRun();refreshUI();intro();requestAnimationFrame(frame);','('+dungeonCombatFixture.toString()+')();resize();resetRun();refreshUI();intro();requestAnimationFrame(frame);');
-  const p=await runtime.browser.newPage({viewport:{width:390,height:844},hasTouch:true,isMobile:true});p.on('pageerror',e=>errors.push(e.message));await p.route(runtime.baseURL+'/**',r=>r.fulfill({contentType:'text/html; charset=utf-8',body:html}));await p.goto(runtime.baseURL);await p.waitForFunction(()=>!document.documentElement.classList.contains('game-loading'));
-  for(const weapon of ['sword','shield','polearm','greatsword','staff','bow']){const r=await p.evaluate(weapon=>__dungeonTest.reach(weapon),weapon);assert.equal(r.hit,true,weapon);assert.ok(r.after<r.before,weapon+' hits the upper body of a large boss');assert.deepEqual(r.targets,[false]);assert.equal(r.swept,true);}
-  passed.push('All six weapons hit the visible upper body of a large boss beside an interceptable totem; swept projectile collision cannot skip a body');
+  const p=await runtime.browser.newPage({viewport:{width:390,height:844},hasTouch:true,isMobile:true});p.on('pageerror',e=>errors.push(e.message));
+  runtime.serveHTML(html);
+  await p.goto(runtime.baseURL,{timeout:120000});
+  await p.waitForFunction(()=>!document.documentElement.classList.contains('game-loading'),null,{timeout:120000});
+  for(const weapon of ['sword','shield','polearm','greatsword','staff','bow']){
+   const far=await p.evaluate(weapon=>__dungeonTest.reach(weapon),weapon);
+   const ranged=weapon==='staff'||weapon==='bow';
+   assert.equal(far.hit,ranged,weapon+' against the upper body from beyond melee range');
+   if(ranged)assert.ok(far.after<far.before);
+   else{
+    assert.equal(far.after,far.before);
+    const near=await p.evaluate(weapon=>__dungeonTest.reach(weapon,-50),weapon);
+    assert.ok(near.hit&&near.after<near.before,weapon+' against the same boss within reach');
+    assert.deepEqual(near.targets,[false]);
+   }
+   assert.deepEqual(far.targets,[false]);assert.equal(far.swept,true);
+  }
+  passed.push('Melee follows the floor while shots can strike the upper body of a large boss beside an interceptable totem. Swept shots cannot skip the body.');
   for(const elite of [false,true]){const r=await p.evaluate(elite=>__dungeonTest.summoner(elite),elite);assert.ok(r.count>0&&r.count<=8);assert.equal(r.elites,elite?r.count:0);if(elite)assert.ok(r.elites<=3);assert.deepEqual(r.after,r.before,'Summons have no loot, XP, Mastery or wave progress');assert.equal(r.nodes,0);assert.equal(r.remaining,0);assert.equal(r.owner,true);}
   const silenced=await p.evaluate(()=>__dungeonTest.summoner(true,true));assert.equal(silenced.count,0);const guards=await p.evaluate(()=>__dungeonTest.guards());assert.equal(guards.count,2);assert.equal(guards.shield,.24);assert.equal(guards.exposed,1);assert.deepEqual(guards.after,guards.before);assert.deepEqual(await p.evaluate(()=>__dungeonTest.cleanup()),{shots:12,nodes:1,minions:1,bursts:2,hazards:1});
   passed.push('Permanent, destructible spires replenish bounded ordinary or elite reinforcements; silence stops them; guards and their 20% shared Resolve protect the boss until defeated; source defeat preserves released attacks, delayed bursts, spires and their minions');

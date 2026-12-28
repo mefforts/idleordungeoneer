@@ -37,12 +37,19 @@ function d3SwordLayer(root){
   const elbowParent=reference.clone().multiply(arm.quaternion);
   for(const r of slots)r.at.copy(r.saved);
   const legs=['L','R'].map(side=>['thigh','shin','foot'].map(key=>bones.get(key+side)));
+  // Save the affected walking joints too. A mixer may leave an identical
+  // sample untouched on the following frame.
+  for(const chain of legs)for(const joint of chain){
+    const slot=slots.find(r=>r.at===joint.quaternion);
+    if(slot)slot.stride=true;
+  }
+  pelvisP.stride=true;
   const state={legs,slots,frame,arm,spine,handQ,weaponQ,spineQ,pelvisQ,pelvisP,shoulder,grip,tip,reference,pivot,forearm,elbow,elbowParent,live:false};
   d3SwordLayers.set(root,state);
   return state;
 }
-// Reach from the hips only once both soles are planted. Retain the original
-// knee plane and counter-rotate the foot so a deeper bend cannot slide it.
+// Reach from the hips without changing either sole's current position.
+// Retain the original knee plane and counter-rotate each boot.
 function d3SwordPlant(s,offset){
   const inv=s.pelvisQ.at.clone().invert(),dir=offset.clone().normalize().applyQuaternion(inv);
   const legs=s.legs.map(([hip,knee,boot])=>{
@@ -76,14 +83,15 @@ function d3SwordReach(s,cue,player,moving,weight){
   const goal=new THREE.Vector3(cue.x,Math.max(8,Math.min(62,h*.52)),(cue.y+.65*radius)*DELVE_3D_Z);
   const shift=moving?s.spine.position.clone().applyQuaternion(s.pelvisQ.at).add(s.pelvisP.at).sub(pivot):new THREE.Vector3();
   const local=frame.worldToLocal(goal).sub(shift);
-  if(moving<1){
+  const step=Math.min(.16,(local.distanceTo(shoulder)-s.tip.distanceTo(shoulder)-.09)*(.68+.16*moving));
+  if(step>.0001){
     const forward=new THREE.Vector3(cue.x-player.x,0,(cue.y-player.y)*DELVE_3D_Z);
+    // Lower the hips into a long stride so the trailing leg can extend.
+    // The existing two-link solve preserves both animated foot positions.
+    forward.y=-forward.length()*.58*moving;
     const dir=frame.worldToLocal(frame.getWorldPosition(new THREE.Vector3()).add(forward)).normalize();
-    const step=Math.max(0,Math.min(.16,(local.distanceTo(shoulder)-s.tip.distanceTo(shoulder)-.09)*.68));
-    if(step>.0001){
-      const extra=d3SwordPlant(s,dir.multiplyScalar(step*weight*(1-moving)));
-      shift.add(extra);local.sub(extra);
-    }
+    const extra=d3SwordPlant(s,dir.multiplyScalar(step*weight));
+    shift.add(extra);local.sub(extra);
   }
   const rotation=(from,to,cap)=>{
     const q=new THREE.Quaternion().setFromUnitVectors(from.normalize(),to.normalize());
@@ -126,15 +134,19 @@ function d3SwordReach(s,cue,player,moving,weight){
   adjust(s.spineQ.at,lean,s.pelvisQ.at);
   adjust(forearm.quaternion,open,elbowParent);
 }
+// Release the previous correction before the mixer samples the next gait.
+// It can skip writes for identical keys, including the hips. Keep the time
+// and walking blend until the next cut sample decides whether to continue.
+function d3SwordRestore(root){
+  const s=d3SwordLayers.get(root);
+  if(!s?.live||s.released)return;
+  for(const r of s.slots)if(r.applied&&r.at.equals(r.last))r.at.copy(r.saved);
+  s.released=true;
+}
 function d3SwordContact(root,cue,player,moving=false){
   let s=d3SwordLayers.get(root);
   const active=s?.live;
-  if(active){
-    // The mixer can skip identical keys. Release only values that still
-    // belong to this layer, keeping any freshly sampled underlying pose.
-    for(const r of s.slots)if(r.applied&&r.at.equals(r.last))r.at.copy(r.saved);
-    s.live=false;
-  }
+  if(active){d3SwordRestore(root);s.live=false;}
   if(!cue||!player||!Number.isFinite(cue.seconds)||cue.seconds>D3_ASH_FALL_CENTER||cue.seconds< -D3_ASH_FALL_RECOVERY||root?.userData?.labor)return false;
   if(!s)s=d3SwordLayer(root);
   if(!s)return false;
@@ -147,7 +159,7 @@ function d3SwordContact(root,cue,player,moving=false){
   const smooth=x=>{x=Math.min(1,Math.max(0,x));return x*x*(3-2*x);};
   const blend=smooth(Math.min(t/.064,(.38-t)/.070));
   for(const r of s.slots){
-    r.applied=s.walk<1||r.upper;
+    r.applied=s.walk<1||r.upper||r.stride;
     if(r.applied)r.saved.copy(r.at);
     if(r.applied||r===s.pelvisQ)r.target.fromArray(r.sample.evaluate(t));
   }
@@ -179,6 +191,6 @@ function d3SwordContact(root,cue,player,moving=false){
   }
   d3SwordReach(s,cue,player,s.walk,smooth(1-Math.abs(cue.seconds)/.11));
   for(const r of s.slots)if(r.applied)r.last.copy(r.at);
-  s.live=true;
+  s.live=true;s.released=false;
   return true;
 }
