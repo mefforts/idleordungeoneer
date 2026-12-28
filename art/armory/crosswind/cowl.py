@@ -304,6 +304,21 @@ assert len(mantle.data.vertices)==88*len(selvedge)
 old=atlas([mantle])
 silkRows=[]
 colors=[]
+def adjust(j, t, spec):
+    # Keep the selvedge above the glaive grip, the turning ridge clear of
+    # the raised axe and the front pleat tucked on the inscription stroke.
+    toe, ridge, front, screw, dx, dy, dz, rim = spec
+    hem = g(j,59.15,4.8)*g(t,.035,.33)
+    crest = g(j,64.35,3.85)*g(t,.52,.37)
+    lap = g(j,57.4,4.1)*g(t,.58,.39)
+    edge = g(j,62.0,9.4)*g(t,.95,.24)
+    turn = smooth((j-46)/6)*smooth((80-j)/6)
+    a = V((-toe,-.085*toe,.41*toe))*hem
+    b = V((-ridge,screw,.075*ridge))*crest
+    c = V((-front,-.22*screw,.13*front))*lap
+    d = V((dx,dy,dz))*g(j,61.5,9)*g(t,.49,.72)
+    return turn*(a+b+c+d+V((-rim,0,0))*edge)
+
 def silkPoint(p,i):
     j,k=divmod(i,25)
     x,y,z,a,b,c,cut,depth=sample(silk,j)
@@ -354,7 +369,7 @@ def silkPoint(p,i):
     colors.append((min(1,colour),.13+.53*light+.26*piping,.24+.50*light+.12*piping))
     neck=.16+.7*smooth((u-.035)/.94)
     silkRows.append({"neck":neck,"chest":1-neck})
-    return p*.001
+    return p*.001 + adjust(j, t, (6, 6, 8, 0, -5, 0, 5, 11))*.001
 update(mantle,silkPoint)
 bind(mantle,silkRows)
 wine(mantle,lambda p,i:colors[i])

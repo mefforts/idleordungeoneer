@@ -1,4 +1,4 @@
-name: Blackglass studio — Portrait turn and expression study 2
+name: Blackglass studio — Portrait turn and expression study 3
 on:
   push:
     branches: [review-winter-lock]
@@ -29,7 +29,7 @@ jobs:
       - name: Photograph facial expressions in the game
         run: |
           export CHROMIUM_PATH="$(node -p "require('playwright').chromium.executablePath()")"
-          node tests/portrait-review.cjs build/portrait
+          PORTRAIT_FIELD=1 node tests/portrait-review.cjs build/portrait
       - name: Record reviewed game frames only
         run: |
           git config user.name "github-actions[bot]"
@@ -37,7 +37,7 @@ jobs:
           python - <<'PY'
           import pathlib, subprocess
           from PIL import Image
-          shots={"source-front":"portrait/source/front.jpg","source-left":"portrait/source/left.jpg","source-right":"portrait/source/right.jpg","source-profile":"portrait/source/profile.jpg","source-focus":"portrait/source/focus.jpg","source-combat":"portrait/source/combat.jpg","source-blink":"portrait/source/blink.jpg","source-victory":"portrait/source/victory.jpg","source-dusk":"portrait/source/dusk.jpg","source-travel":"portrait/source/travel.jpg","portrait-front":"portrait/portrait/front.jpg","portrait-left":"portrait/portrait/left.jpg","portrait-right":"portrait/portrait/right.jpg","portrait-profile":"portrait/portrait/profile.jpg","portrait-focus":"portrait/portrait/focus.jpg","portrait-combat":"portrait/portrait/combat.jpg","portrait-blink":"portrait/portrait/blink.jpg","portrait-victory":"portrait/portrait/victory.jpg","portrait-dusk":"portrait/portrait/dusk.jpg","portrait-travel":"portrait/portrait/travel.jpg"}
+          shots={"source-front":"portrait/source/front.jpg","source-left":"portrait/source/left.jpg","source-right":"portrait/source/right.jpg","source-profile":"portrait/source/profile.jpg","source-focus":"portrait/source/focus.jpg","source-combat":"portrait/source/combat.jpg","source-blink":"portrait/source/blink.jpg","source-victory":"portrait/source/victory.jpg","source-dusk":"portrait/source/dusk.jpg","source-travel":"portrait/source/travel.jpg","portrait-front":"portrait/portrait/front.jpg","portrait-left":"portrait/portrait/left.jpg","portrait-right":"portrait/portrait/right.jpg","portrait-profile":"portrait/portrait/profile.jpg","portrait-focus":"portrait/portrait/focus.jpg","portrait-combat":"portrait/portrait/combat.jpg","portrait-blink":"portrait/portrait/blink.jpg","portrait-victory":"portrait/portrait/victory.jpg","portrait-dusk":"portrait/portrait/dusk.jpg","portrait-travel":"portrait/portrait/travel.jpg","source-ear":"portrait/source/ear.jpg","source-rear":"portrait/source/rear.jpg","source-blond":"portrait/source/blond.jpg","source-field-idle":"portrait/source/field-idle.jpg","source-field-cut":"portrait/source/field-cut.jpg","source-field-ward":"portrait/source/field-ward.jpg","source-field-run":"portrait/source/field-run.jpg","portrait-ear":"portrait/portrait/ear.jpg","portrait-rear":"portrait/portrait/rear.jpg","portrait-blond":"portrait/portrait/blond.jpg","portrait-field-idle":"portrait/portrait/field-idle.jpg","portrait-field-cut":"portrait/portrait/field-cut.jpg","portrait-field-ward":"portrait/portrait/field-ward.jpg","portrait-field-run":"portrait/portrait/field-run.jpg"}
           dest=pathlib.Path("art/review-mobile/winter-lock")/"study"
           dest.mkdir(parents=True,exist_ok=True)
           names=[]
