@@ -134,15 +134,19 @@ function d3SwordReach(s,cue,player,moving,weight){
   adjust(s.spineQ.at,lean,s.pelvisQ.at);
   adjust(forearm.quaternion,open,elbowParent);
 }
+// Release the previous correction before the mixer samples the next gait.
+// It can skip writes for identical keys, including the hips. Keep the time
+// and walking blend until the next cut sample decides whether to continue.
+function d3SwordRestore(root){
+  const s=d3SwordLayers.get(root);
+  if(!s?.live||s.released)return;
+  for(const r of s.slots)if(r.applied&&r.at.equals(r.last))r.at.copy(r.saved);
+  s.released=true;
+}
 function d3SwordContact(root,cue,player,moving=false){
   let s=d3SwordLayers.get(root);
   const active=s?.live;
-  if(active){
-    // The mixer can skip identical keys. Release only values that still
-    // belong to this layer, keeping any freshly sampled underlying pose.
-    for(const r of s.slots)if(r.applied&&r.at.equals(r.last))r.at.copy(r.saved);
-    s.live=false;
-  }
+  if(active){d3SwordRestore(root);s.live=false;}
   if(!cue||!player||!Number.isFinite(cue.seconds)||cue.seconds>D3_ASH_FALL_CENTER||cue.seconds< -D3_ASH_FALL_RECOVERY||root?.userData?.labor)return false;
   if(!s)s=d3SwordLayer(root);
   if(!s)return false;
@@ -187,6 +191,6 @@ function d3SwordContact(root,cue,player,moving=false){
   }
   d3SwordReach(s,cue,player,s.walk,smooth(1-Math.abs(cue.seconds)/.11));
   for(const r of s.slots)if(r.applied)r.last.copy(r.at);
-  s.live=true;
+  s.live=true;s.released=false;
   return true;
 }

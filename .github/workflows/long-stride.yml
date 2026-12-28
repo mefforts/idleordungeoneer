@@ -1,4 +1,4 @@
-name: Blackglass studio — Walking boot and contact forecast
+name: Blackglass studio — Grounded stride before each mixer sample
 on:
   push:
     branches: [review-long-stride]
@@ -21,10 +21,11 @@ jobs:
           git fetch --quiet --no-tags --depth=1 origin 161f941ae67e5b016a63dc400d08acfa0b81d653
           test "$(git rev-parse FETCH_HEAD)" = "161f941ae67e5b016a63dc400d08acfa0b81d653"
           git show FETCH_HEAD:src/sword-contact.js >src/sword-contact.js
+          git show FETCH_HEAD:src/combat-sculpture.js >src/combat-sculpture.js
           npm run build
           MELEE_SURFACES=1 MELEE_GAITS=1 node tests/sword-native-contact.cjs
           cp index.html prior.html
-          git restore src/sword-contact.js
+          git restore src/sword-contact.js src/combat-sculpture.js
           npm run build
           MELEE_SURFACES=1 MELEE_GAITS=1 node tests/sword-native-contact.cjs
           node -e "for (const a of require('./test-results/native-melee-surfaces.json')) if (!a.hit) console.log('Miss',a.moving,a.inside,a.kind,a.degree)"
