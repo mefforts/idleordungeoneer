@@ -34,7 +34,7 @@ html.game-loading #app{visibility:hidden!important}
   <meta name="theme-color" content="#0a1422" />
   <meta name="description" content="Idle or Dungeoneer: a survival dungeon and idle crafting RPG." />
   <title>Idle or Dungeoneer — Living Skills</title>
-<meta name="idle-dungeoneer-build" content="12.33.6">
+<meta name="idle-dungeoneer-build" content="12.33.7">
 </head>
 <body>
 <!-- BEGIN LOADING SCREEN -->
@@ -11244,6 +11244,15 @@ const D3_REGALIA_FRINGE=["DABgD24eDqQSEBIQEhASEBUUFRQSEBIQEhASEBIQAAAt/ioSoYQUGy
 
 const D3_REGALIA_CACHE=new WeakMap();
 
+const D3_INLAY_SURFACES=Object.freeze({
+ longsword:  [/^(Iron|Silver)$/,                         -436,273,31,45,.265],
+ greatsword: [/^Blackiron$/,                             -436,514,33,80,.355],
+ glaive:     [/^Blackiron$/,                             -389,980,30,74,.075],
+ shield:     [/^(Blackiron|Silver)$/,                     436,-180,52,60,.080],
+ staff:      [/^Soulglass • fractured observatory /,      -436,812,21,44,.070],
+ bow:        [/^Bow • (aged walnut |weathered horn )/,    436,414,18,40,.080]
+});
+
 const D3_SCULPTURE_ASSETS={hero:{state:'idle'},heroCombat:{state:'idle'},regent:{state:'idle'},landmarks:{state:'idle'},foundry:{state:'idle'},rift:{state:'idle'},forest:{state:'idle'},cryptCreatures:{state:'idle'},emberCreatures:{state:'idle'},riftCreatures:{state:'idle'},grove:{state:'idle'},guardians:{state:'idle'},emberGuardians:{state:'idle'},cryptGuardians:{state:'idle'},riftGuardians:{state:'idle'},understory:{state:'idle'}};
 
 const D3_SCULPTURE_WARDROBES=['wayfarer','oathbound','riftwarden'];
@@ -14387,7 +14396,8 @@ function d3FittingDraw(canvas,opts){
   const ratio=Math.min(2,Math.max(1.5,window.devicePixelRatio||1),830/Math.max(box.width,box.height));
   const w=Math.round(box.width*ratio),h=Math.round(box.height*ratio);
   if(w<4||h<4)return 'loading';
-  const frozen=reducedMotion(),key=[identity,pose,angle,near,w,h,frozen].join('|');
+  const rank=d3InlayRank(weapon,tier,base);
+  const frozen=reducedMotion(),key=[identity,pose,angle,near,w,h,frozen,rank].join('|');
   if(q.key===key&&(frozen||t-q.last<1000/(d.gpuQuality===0?15:26))){
    if(q.preset<presets.length&&t>q.last)d3FittingThumbnail(q,presets[q.preset],q.preset++);
    return 'sculpture';
@@ -14399,6 +14409,7 @@ function d3FittingDraw(canvas,opts){
   }
   q.t=q.pose!==pose?0:q.t+Math.max(0,Math.min(.085,(t-q.last)/1000));
   q.last=t;q.pose=pose;q.key=key;
+  d3InlayShow(q.actor,rank);
   d3FittingPose(q.actor,weapon,q.t,pose,frozen);
   d3FittingCapture(q,q.actor,canvas,w,h,angle,near);
   canvas.dataset.clip=q.actor.userData.animation;
@@ -21560,9 +21571,9 @@ function d3RenderSize(clientW,clientH,dpr,quality,reserve=false){
 }
 
 function d3StaticRenderTag(d,kind,stage,w,h,ready,spec){
- const p=game.player;
+ const p=game.player,tier=typeof weaponArtTier==='function'?weaponArtTier():1;
  const enemies=game.enemies.map(e=>[e.id,e.x,e.y,e.rad,e.hp,e.visualType,e.biome,e.boss,e.bossElite,e.elite,e.champion,e.bossIndex,e.cast?.windup,e.cast?.total,e.charge?.remaining,e.stagger,e.hitPose,e.contact,e.wobble]);
- return JSON.stringify([kind,stage,w,h,canvas.clientWidth,canvas.clientHeight,window.devicePixelRatio||1,ready,spec.key,data.weaponType,typeof weaponArtTier==='function'?weaponArtTier():1,game.status,game.scene,game.status==='running'?game.frame:0,reducedMotion(),d.gpuQuality,!!d.reserveScale,game.camX,game.camY,p.x,p.y,p.hp,p.vx,p.vy,p.facing,p.aimAngle,!!p.aimTarget,p.attackPose,p.hitPose,p.dashTime,p.invuln,enemies]);
+ return JSON.stringify([kind,stage,w,h,canvas.clientWidth,canvas.clientHeight,window.devicePixelRatio||1,ready,spec.key,data.weaponType,tier,d3InlayRank(data.weaponType,tier),p.parry?.spent,game.status,game.scene,game.status==='running'?game.frame:0,reducedMotion(),d.gpuQuality,!!d.reserveScale,game.camX,game.camY,p.x,p.y,p.hp,p.vx,p.vy,p.facing,p.aimAngle,!!p.aimTarget,p.attackPose,p.hitPose,p.dashTime,p.invuln,enemies]);
 }
 
 function d3EmitterPosition(model,fallback){
@@ -24816,6 +24827,116 @@ function d3RegaliaFit(root,spec,combat=false){
  for(const group of groups.values()){u.rig.add(group);u.slots.push(group);}
 }
 
+function d3InlayRank(weapon,tier,preview=false){
+ // Learn only from the equipped, owned style in saved progression.
+ // A pending purchase, a tier promotion and the base preview carry no rank.
+ if(preview||weapon!==data.weaponType||!data.unlockedWeapons?.includes(weapon))return 0;
+ const s=data.styles?.[styleForWeapon(weapon)];
+ if(!s||s.tier!==tier||!Number.isInteger(s.weapon)||s.weapon<1)return 0;
+ return Math.min(s.weapon,TIER_LIMITS[tier]?.weapon||0);
+}
+
+function d3InlayReturn(guard,t){
+ // A raised or caught parry has not yet paid out. Only parryReturn writes
+ // spent, including a human parry while automatic steering stays enabled.
+ if(!guard||!(guard.caught>=0&&guard.spent>=guard.caught&&guard.spent<=guard.chargedUntil))return 0;
+ const age=t-guard.spent;
+ return age>=0&&age<.36?1-age/.36:0;
+}
+
+function d3InlayShow(root,rank,returnLight=0){
+ root.userData.inlay?.value.set(rank,rank?returnLight:0);
+}
+
+function d3InlayMaterial(mat,slot,actor){
+ const surface=D3_INLAY_SURFACES[slot];
+ if(!surface||!surface[0].test(mat.name)||!mat.isMeshStandardMaterial||mat.userData.splitLeaf)return;
+ const [,x,y,w,h,gap]=surface;
+ const plate={value:new THREE.Vector4(x,y,1/w,1/h)};
+ const cut={value:new THREE.Vector4(slot==='bow'?1:0,slot==='shield'?1:0,slot==='glaive'?.201:0,gap)};
+ const power=actor.inlay||(actor.inlay={value:new THREE.Vector2()});
+ const paint=mat.onBeforeCompile,cache=mat.customProgramCacheKey;
+ mat.userData.splitLeaf=true;
+ mat.onBeforeCompile=function(shader,renderer){
+  paint.call(this,shader,renderer);
+  if(!shader.vertexShader.includes('#include <begin_vertex>')||
+     !shader.fragmentShader.includes('#include <emissivemap_fragment>'))return;
+  shader.uniforms.inlayPlate=plate;
+  shader.uniforms.inlayCut=cut;
+  shader.uniforms.inlayPower=power;
+  // Interpolate the bind position through skinning. The recurve moves
+  // roughly 24 mm away from its grip at full draw. Its two leaves follow.
+  const common='varying vec3 vInlay;\nuniform vec4 inlayCut;\n';
+  shader.vertexShader=common+'uniform vec4 inlayPlate;\n'+shader.vertexShader.replace('#include <begin_vertex>',`#include <begin_vertex>
+   vec3 forgePoint=position*1000.-vec3(inlayPlate.x,913.,50.);
+   float forgeY=mix(forgePoint.y,abs(forgePoint.y),inlayCut.x)-inlayPlate.y;
+   vInlay=vec3((forgePoint.x-inlayCut.z*forgeY)*inlayPlate.z,forgeY*inlayPlate.w,forgePoint.z-.10*forgeY);`);
+  // Etch in the physical surface before the light passes. The surroundings,
+  // strike glint, dyes, existing emissive channels and tone curve still run.
+  shader.fragmentShader=common+'uniform vec2 inlayPower;\n'+shader.fragmentShader.replace('#include <emissivemap_fragment>',`#include <emissivemap_fragment>
+  if(inlayPower.x>.5){
+   float ix=abs(vInlay.x),iy=vInlay.y;
+   float aa=clamp(.40*max(fwidth(vInlay.x),fwidth(iy)),.012,.265);
+   // Shield curvature puts the outer skin above 99 mm and the leather
+   // side below 82 mm once the height and crown slope are removed.
+   float faceGate=mix(1.,step(92.,vInlay.z+10.92*ix),inlayCut.y);
+   float mastery=smoothstep(2.,12.,inlayPower.x);
+   // Slightly different hand cuts on opposing sides of the fuller.
+   float hand=sign(vInlay.x);
+   float bend=.29*ix*(1.-ix);
+   float leaf=max(iy+.70*ix-.75-bend,max(1.26*ix-iy-.94,.59*ix-iy-.64-bend*.36));
+   float vein=iy+.38*ix-.17+.044*hand-.43*bend;
+   float lower=abs(iy+.89-.565*ix)-.092-.021*mastery;
+   float crown=abs(iy-.918+.57*ix)-.082-.019*mastery;
+   float border=min(inlayPower.x>=2.?lower:2.,inlayPower.x>=3.?crown:2.);
+   float line=max(max(inlayCut.w-ix,ix-.92),min(max(leaf,.030-abs(vein)),border));
+   vec2 slope=vec2(dFdx(line),dFdy(line));
+   float spark=inlayPower.y;
+   if(faceGate>.5&&ix<1.08&&abs(iy)<1.08){
+    float mask=1.-smoothstep(.99,1.08,max(ix,abs(iy)));
+    float mark=1.-smoothstep(-.009-aa,-.009+aa,line);
+    float recess=1.-smoothstep(.075-aa,.075+aa,line);
+    float gold=mix(smoothstep(-aa,aa,vein),step(crown,lower),step(border,leaf));
+    // A rolled inner fillet and a countersunk outer lip catch light in
+    // opposite directions. Subpixel cuts average out at fighting distance.
+    float detail=1.-smoothstep(.042,.195,aa);
+    float rim=max(0.,1.-abs(line-.032)*15.5)*detail;
+    float rolled=max(0.,1.-abs(line+.062)*12.)*detail;
+    slope*=inversesqrt(max(.00012,dot(slope,slope)));
+    normal=normalize(normal+vec3(slope*(.29*rolled-.42*rim),0.));
+    float facet=ix-.55+.43*iy+.034*hand;
+    float fine=1.-smoothstep(.010,.037,aa);
+    float grain=fract(iy*17.3+ix*2.9+1.7*ix*iy+.36*hand)-.5;
+    float lit=smoothstep(-.075-aa,.045+aa,facet);
+    float glint=max(0.,1.-abs(facet)*22.)*detail*smoothstep(-.05,.23,iy);
+    // Tempered brass has an amber undercut. The lower face keeps a
+    // weathered green oxide. Preserve a little of the original pigment.
+    vec3 enamel=mix(vec3(.017,.115,.100),vec3(.358,.186,.060),gold);
+    enamel*=.62+.47*lit+.16*grain*fine+.075*mastery+.083*hand;
+    enamel+=vec3(.36,.242,.105)*glint;
+    diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.013,.014,.016),recess*mask*.91);
+    diffuseColor.rgb=mix(diffuseColor.rgb,enamel,mark*mask*.92);
+    roughnessFactor=mix(roughnessFactor,.63-.10*gold-.16*rolled,recess*mask);
+    metalnessFactor=mix(metalnessFactor,.27+.35*gold+.20*rolled,recess*mask);
+    totalEmissiveRadiance*=1.-.994*recess*mask;
+    vec3 fire=mix(vec3(.26,.91,.73),vec3(1.,.81,.45),gold);
+    float sweep=max(0.,1.-abs(iy-(1.-1.85*spark))*.92);
+    totalEmissiveRadiance+=mask*mark*(enamel*.029+fire*spark*(1.08+2.8*sweep));
+   }
+   // Brief reflection running toward the point. It follows exactly the
+   // same steel, wood or glass and fades as the paid return expires.
+   if(spark>0.){
+    float travel=max(0.,1.-abs(iy-(2.60-3.20*spark)));
+    float trace=max(0.,1.-3.8*abs(ix-.59));
+    totalEmissiveRadiance+=faceGate*travel*trace*spark*vec3(.62,.71,.48);
+   }
+  }`);
+ };
+ // All cuts share a program. Position, refinement and the pulse are uniforms.
+ mat.customProgramCacheKey=function(){return cache.call(this)+':split-leaf-v2';};
+ mat.needsUpdate=true;
+}
+
 function d3SculptureEncoded(key){
  const node=document.getElementById('sculptureAsset-'+key);
  if(!node||!node.textContent)throw Error('Missing detailed asset: '+key);
@@ -25051,7 +25172,10 @@ function d3SculptureHero(spec,combat=false){
      else if(palette&&/brass|gold/.test(n)){mat.color.multiplyScalar(.82);mat.roughness=THREE.MathUtils.clamp(mat.roughness+.035,.30,.65);}
     }
     d3SculptureActorLight(mat,combat,true,u.response);mat.color.multiplyScalar(set==='base'||set==='weapons'||!palette||/hair|complexion|iris/.test(n)?(combat?1.20:1.10):(combat?1.13:1.04));
-    if(set==='weapons')mat.userData.sculptureRest=mat.color.toArray();
+    if(set==='weapons'){
+     mat.userData.sculptureRest=mat.color.toArray();
+     d3InlayMaterial(mat,slot,u);
+    }
    }
    m.material=mat;
   });
@@ -25407,7 +25531,9 @@ function d3SculpturePosition(g,e,isPlayer){
  const u=g.userData,body=u.body,t=game.frame,still=reducedMotion();
  if(isPlayer){
   d3FieldClear(g);
-  d3SculptureEquip(g,data.weaponType,typeof weaponArtTier==='function'?weaponArtTier():1);
+  const artTier=typeof weaponArtTier==='function'?weaponArtTier():1;
+  d3SculptureEquip(g,data.weaponType,artTier);
+  d3InlayShow(g,d3InlayRank(data.weaponType,artTier),still||e.hp<=0||game.status==='dead'?0:d3InlayReturn(e.parry,t));
   // Resting adventurers present their face and kit at a slight three-quarter angle.
   // Real movement, dash and target/strike bearing always supersede presentation.
   const move=Math.hypot(e.vx||0,e.vy||0)>.08,attack=e.attackPose>0,dash=e.dashTime>0,dead=e.hp<=0||game.status==='dead';
@@ -25776,7 +25902,8 @@ function d3InspectPortrait(canvas,angle=.28,close=false,detailView=false){
  // Static equipment views may use more pixels than the continuously rendered arena.
  const cap=close?(d.gpuQuality===0?820:1100):560,dpr=Math.min(close?2.2:1.6,Math.max(close?1.65:1,window.devicePixelRatio||1),cap/Math.max(rect.width,rect.height)),w=Math.max(1,Math.round(rect.width*dpr)),h=Math.max(1,Math.round(rect.height*dpr));
  const spec=d3HeroSpec(data),tier=typeof weaponArtTier==='function'?weaponArtTier():1,gear=spec.key+':'+data.weaponType+':'+tier;
- const key=[gear,w,h,angle.toFixed(3),close,detailView].join(':');
+ const rank=d3InlayRank(data.weaponType,tier);
+ const key=[gear,w,h,angle.toFixed(3),close,detailView,rank].join(':');
  if(canvas.dataset.sculpturePortrait===key&&canvas.width===w&&canvas.height===h)return true;
  try{
   if(!d3Inspect||d3Inspect.context!==d){
@@ -25810,6 +25937,7 @@ function d3InspectPortrait(canvas,angle=.28,close=false,detailView=false){
    q.headHeight=head?head.getWorldPosition(new THREE.Vector3()).y:77;
    q.orbitChoice=d3InspectOrbitChoice(q,head);
   }
+  d3InlayShow(q.actor,rank);
   const center=q.bounds.getCenter(new THREE.Vector3()),size=q.bounds.getSize(new THREE.Vector3()),aspect=w/h;
   angle+=((q.orbitChoice?.angle??.28)-.28);
   // Frame the actual posed weapon and selected gear, not the union of every

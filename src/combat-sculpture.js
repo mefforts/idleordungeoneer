@@ -268,7 +268,10 @@ function d3SculptureHero(spec,combat=false){
      else if(palette&&/brass|gold/.test(n)){mat.color.multiplyScalar(.82);mat.roughness=THREE.MathUtils.clamp(mat.roughness+.035,.30,.65);}
     }
     d3SculptureActorLight(mat,combat,true,u.response);mat.color.multiplyScalar(set==='base'||set==='weapons'||!palette||/hair|complexion|iris/.test(n)?(combat?1.20:1.10):(combat?1.13:1.04));
-    if(set==='weapons')mat.userData.sculptureRest=mat.color.toArray();
+    if(set==='weapons'){
+     mat.userData.sculptureRest=mat.color.toArray();
+     d3InlayMaterial(mat,slot,u);
+    }
    }
    m.material=mat;
   });
@@ -623,7 +626,9 @@ function d3SculpturePosition(g,e,isPlayer){
  const u=g.userData,body=u.body,t=game.frame,still=reducedMotion();
  if(isPlayer){
   d3FieldClear(g);
-  d3SculptureEquip(g,data.weaponType,typeof weaponArtTier==='function'?weaponArtTier():1);
+  const artTier=typeof weaponArtTier==='function'?weaponArtTier():1;
+  d3SculptureEquip(g,data.weaponType,artTier);
+  d3InlayShow(g,d3InlayRank(data.weaponType,artTier),still||e.hp<=0||game.status==='dead'?0:d3InlayReturn(e.parry,t));
   // Resting adventurers present their face and kit at a slight three-quarter angle.
   // Real movement, dash and target/strike bearing always supersede presentation.
   const move=Math.hypot(e.vx||0,e.vy||0)>.08,attack=e.attackPose>0,dash=e.dashTime>0,dead=e.hp<=0||game.status==='dead';
@@ -997,7 +1002,8 @@ function d3InspectPortrait(canvas,angle=.28,close=false,detailView=false){
  // Static equipment views may use more pixels than the continuously rendered arena.
  const cap=close?(d.gpuQuality===0?820:1100):560,dpr=Math.min(close?2.2:1.6,Math.max(close?1.65:1,window.devicePixelRatio||1),cap/Math.max(rect.width,rect.height)),w=Math.max(1,Math.round(rect.width*dpr)),h=Math.max(1,Math.round(rect.height*dpr));
  const spec=d3HeroSpec(data),tier=typeof weaponArtTier==='function'?weaponArtTier():1,gear=spec.key+':'+data.weaponType+':'+tier;
- const key=[gear,w,h,angle.toFixed(3),close,detailView].join(':');
+ const rank=d3InlayRank(data.weaponType,tier);
+ const key=[gear,w,h,angle.toFixed(3),close,detailView,rank].join(':');
  if(canvas.dataset.sculpturePortrait===key&&canvas.width===w&&canvas.height===h)return true;
  try{
   if(!d3Inspect||d3Inspect.context!==d){
@@ -1031,6 +1037,7 @@ function d3InspectPortrait(canvas,angle=.28,close=false,detailView=false){
    q.headHeight=head?head.getWorldPosition(new THREE.Vector3()).y:77;
    q.orbitChoice=d3InspectOrbitChoice(q,head);
   }
+  d3InlayShow(q.actor,rank);
   const center=q.bounds.getCenter(new THREE.Vector3()),size=q.bounds.getSize(new THREE.Vector3()),aspect=w/h;
   angle+=((q.orbitChoice?.angle??.28)-.28);
   // Frame the actual posed weapon and selected gear, not the union of every

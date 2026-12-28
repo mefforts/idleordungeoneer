@@ -10,7 +10,7 @@ global.self=global;global.createImageBitmap=async(blob)=>{
 const html=fs.readFileSync('index.html','utf8'),payload=Object.fromEntries([...html.matchAll(/<script id="sculptureAsset-([A-Za-z0-9-]+)" type="application\/octet-stream">([^<]+)<\/script>/g)].map(m=>[m[1],m[2]])),manifest=JSON.parse(fs.readFileSync('assets/sculpture/manifest.json'));
 const env={THREE,console,Map,Set,Math,ArrayBuffer,Uint8Array,DataView,TextDecoder,Blob,URL,Response,DecompressionStream,atob,self:global,createImageBitmap:global.createImageBitmap,fetch,performance,navigator:global.navigator,document:{getElementById:id=>({textContent:payload[id.replace('sculptureAsset-','')],remove(){}})}};
 vm.createContext(env);vm.runInContext(html.match(/<script id="sculptureVendor">([\s\S]*?)<\/script>/)[1],env);
-for(const n of ['combat-3d','combat-models','combat-environment-3d','travel-wind','combat-sculpture'])vm.runInContext(fs.readFileSync('src/'+n+'.js','utf8'),env);
+for(const n of ['combat-3d','combat-models','combat-environment-3d','travel-wind','weapon-inlay','combat-sculpture'])vm.runInContext(fs.readFileSync('src/'+n+'.js','utf8'),env);
 (async()=>{
  for(const name of Object.keys(manifest)){
   const bytes=Buffer.from(payload[name],'base64');assert.deepEqual(bytes,fs.readFileSync('assets/sculpture/'+name+'.glb.gz'));assert.equal(crypto.createHash('sha256').update(bytes).digest('hex'),manifest[name].sha256);

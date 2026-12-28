@@ -142,9 +142,9 @@ function d3RenderSize(clientW,clientH,dpr,quality,reserve=false){
  return [Math.max(1,Math.floor(clientW*p)),Math.max(1,Math.floor(clientH*p))];
 }
 function d3StaticRenderTag(d,kind,stage,w,h,ready,spec){
- const p=game.player;
+ const p=game.player,tier=typeof weaponArtTier==='function'?weaponArtTier():1;
  const enemies=game.enemies.map(e=>[e.id,e.x,e.y,e.rad,e.hp,e.visualType,e.biome,e.boss,e.bossElite,e.elite,e.champion,e.bossIndex,e.cast?.windup,e.cast?.total,e.charge?.remaining,e.stagger,e.hitPose,e.contact,e.wobble]);
- return JSON.stringify([kind,stage,w,h,canvas.clientWidth,canvas.clientHeight,window.devicePixelRatio||1,ready,spec.key,data.weaponType,typeof weaponArtTier==='function'?weaponArtTier():1,game.status,game.scene,game.status==='running'?game.frame:0,reducedMotion(),d.gpuQuality,!!d.reserveScale,game.camX,game.camY,p.x,p.y,p.hp,p.vx,p.vy,p.facing,p.aimAngle,!!p.aimTarget,p.attackPose,p.hitPose,p.dashTime,p.invuln,enemies]);
+ return JSON.stringify([kind,stage,w,h,canvas.clientWidth,canvas.clientHeight,window.devicePixelRatio||1,ready,spec.key,data.weaponType,tier,d3InlayRank(data.weaponType,tier),p.parry?.spent,game.status,game.scene,game.status==='running'?game.frame:0,reducedMotion(),d.gpuQuality,!!d.reserveScale,game.camX,game.camY,p.x,p.y,p.hp,p.vx,p.vy,p.facing,p.aimAngle,!!p.aimTarget,p.attackPose,p.hitPose,p.dashTime,p.invuln,enemies]);
 }
 // At most three small, depth-tested additive halos, positioned on genuine
 // emissive surfaces. They are atmospheric light, never a ground cue.
