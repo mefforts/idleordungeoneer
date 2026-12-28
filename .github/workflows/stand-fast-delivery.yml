@@ -1,0 +1,39 @@
+name: Check public Stand Fast files
+on:
+  push:
+    branches: [review-stand-fast-delivery]
+    paths: ['.github/workflows/stand-fast-delivery.yml']
+permissions:
+  contents: read
+jobs:
+  public-download:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Verify public Pages HTML and the main download against the release
+        run: |
+          python - <<'PY'
+          import hashlib, time, urllib.request, zipfile, io
+          expected="a948fdcc9ee58ec40ae985c6183f4f53a7347187409704979387243445fbdda2"
+          archive="839e35246ca1684057432c00df3e901ed8be44bf0a76fed207592b89dd022513"
+          def fetch(url, digest):
+              for attempt in range(6):
+                  try:
+                      with urllib.request.urlopen(url, timeout=45) as r:
+                          body=r.read(100000001)
+                          actual=hashlib.sha256(body).hexdigest()
+                          print(r.status, len(body), actual, flush=True)
+                      if actual==digest:
+                          return body
+                  except OSError as err:
+                      print(type(err).__name__, flush=True)
+                  time.sleep(10)
+              raise SystemExit("Public download could not be verified")
+          page=fetch("https://mefforts.github.io/idleordungeoneer/?build=12.34.5", expected)
+          assert b'<meta name="idle-dungeoneer-build" content="12.34.5">' in page
+          raw=fetch("https://github.com/mefforts/idleordungeoneer/raw/refs/heads/main/downloads/Idle_or_Dungeoneer_Latest.zip",archive)
+          with zipfile.ZipFile(io.BytesIO(raw)) as z:
+              assert z.namelist()==["Idle_or_Dungeoneer/index.html","Idle_or_Dungeoneer/START_HERE.txt"]
+              assert z.testzip() is None and page==z.read(z.namelist()[0])
+          print("The Pages game and the game inside the public ZIP match the tested Stand Fast HTML.")
+          PY
