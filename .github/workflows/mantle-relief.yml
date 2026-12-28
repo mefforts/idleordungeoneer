@@ -1,0 +1,29 @@
+name: Blackglass studio — Crown and clasp fit
+on:
+  push:
+    branches: [review-mantle-relief]
+    paths: ['.github/workflows/mantle-relief.yml']
+permissions:
+  contents: read
+jobs:
+  drape:
+    runs-on: ubuntu-latest
+    timeout-minutes: 22
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout: |
+            art/armory
+            art/crypt
+            scripts
+      - uses: actions/setup-python@v5
+        with: {python-version: '3.13'}
+      - run: python -m pip install --disable-pip-version-check bpy==5.1.2 numpy Pillow zstandard==0.25.0
+      - name: Compare fitted source types and drape
+        run: |
+          mkdir -p build/crosswind/{raw,native}
+          python art/armory/crosswind/build.py _session cowl art/armory/native/Oathbound-Armory.blend build/crosswind/raw
+          python scripts/portable-gallery.py build/crosswind/raw/Oathbound-Armory.blend build/crosswind/native/Oathbound-Armory.blend
+          python scripts/review-packed-paths.py "$PWD/art/armory/native/Oathbound-Armory.blend" "$PWD/build/crosswind/native/Oathbound-Armory.blend" "$PWD/art/crypt/native/Blackglass-Architecture.blend"
+          python art/armory/crosswind/relief_probe.py build/crosswind/native/Oathbound-Armory.blend
+          git diff --exit-code -- art
