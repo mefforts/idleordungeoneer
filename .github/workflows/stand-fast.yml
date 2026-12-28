@@ -193,24 +193,7 @@ jobs:
               chmod +x "$CHROMIUM_PATH" ;;
           esac
           mkdir -p test-results
-          SCENE_FAST=1 SCENE_QUALITY=2 ENTRY_REVIEW=1 ACTOR_REVIEW_DIR=test-results ACTOR_REVIEW_VARIANT=after NODE_OPTIONS=--max-old-space-size=4096 node tests/${{ matrix.test }}.cjs
-      - uses: actions/upload-artifact@v4
-        if: always() && (matrix.test == 'mastery-cue' || matrix.test == 'warding-stage' || matrix.test == 'basic-shots' || matrix.test == 'timber-stage' || matrix.test == 'labor-stage' || matrix.test == 'ongoing-gathering' || matrix.test == 'regional-guardians' || matrix.test == 'bestiary-playback' || matrix.test == 'bestiary-inspection' || matrix.test == 'cast-plates' || matrix.test == 'travel-wind' || matrix.test == 'lantern-vow' || matrix.test == 'scene-direction' || matrix.test == 'lantern-entry' || matrix.test == 'adaptive-framing' || matrix.test == 'ember-bestiary' || matrix.test == '3d-sculpture-browser')
-        with:
-          name: stand-fast-release-${{ matrix.test }}
-          path: test-results/
-          if-no-files-found: ignore
-  ready:
-    needs: [build,browser]
-    runs-on: ubuntu-latest
-    timeout-minutes: 5
-    steps:
-      - run: |
-          echo "The native build, archive equality check and all 24 independently hash-verified browser groups passed."
-          echo "Candidate: ${{ needs.build.outputs.sha }}"
-          echo "Standalone SHA-256: ${{ needs.build.outputs.html_sha }}"
-          echo "Online SHA-256: ${{ needs.build.outputs.online_sha }}"
-          echo "Archive SHA-256: ${{ needs.build.outputs.zip_sha }}"          suite=("tests/${{ matrix.test }}.cjs")
+          suite=("tests/${{ matrix.test }}.cjs")
           case "${{ matrix.test }}" in
             sword-native-contact) export MELEE_SURFACES=1 MELEE_GAITS=1 ;;
             ranger-regalia) suite=(tests/hero-regalia.cjs ranged) ;;
