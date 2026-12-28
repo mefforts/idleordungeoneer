@@ -580,13 +580,17 @@ vec4 woodlandWeights(){
 // A gentle continuous bend breaks the regular tile cadence. The same
 // warped coordinates drive base color and surface relief.
 vec2 groveUV(vec2 uv){
- vec2 p=vTerrainWorld;return uv+vec2(.061*sin(p.y*.021)+.029*sin(p.x*.037+p.y*.008),.054*sin(p.x*.018)+.037*sin(p.y*.027-p.x*.006));
+ // Work at the size of a five-metre stretch of worn forest floor.
+ vec2 p=vTerrainWorld;
+ return uv*.57+vec2(.036*sin(p.y*.017)+.021*sin(p.x*.021+p.y*.009),.029*sin(p.x*.014)+.025*sin(p.y*.019-p.x*.004));
 }
 vec3 terrainPaint(vec3 earth,vec2 q,vec4 weights){
- vec3 tint=earth*weights.x;
- if(weights.y>.001)tint+=texture2D(groveStone,q*.91+vec2(.27,.11)).rgb*weights.y;
- if(weights.z>.001)tint+=texture2D(groveMoss,q*.86+vec2(.13,.52)).rgb*weights.z;
- if(weights.w>.001)tint+=texture2D(groveLeaf,q*1.13+vec2(.49,.20)).rgb*weights.w;
+ // Moss reflects the cold sky. The worn clay and exposed stone pick
+ // up the angled sun. These multipliers act on linear albedo only.
+ vec3 tint=earth*vec3(1.43,1.63,1.80)*weights.x;
+ if(weights.y>.001)tint+=texture2D(groveStone,q*.91+vec2(.27,.11)).rgb*vec3(1.44,1.73,1.97)*weights.y;
+ if(weights.z>.001)tint+=texture2D(groveMoss,q*.86+vec2(.13,.52)).rgb*vec3(1.56,1.96,2.43)*weights.z;
+ if(weights.w>.001)tint+=texture2D(groveLeaf,q*1.13+vec2(.49,.20)).rgb*vec3(1.49,1.72,1.91)*weights.w;
  return tint;
 }
 vec3 terrainRelief(vec3 earth,vec2 q,vec4 weights){
@@ -730,7 +734,7 @@ mapN.xy*=normalScale;`);
   float groundY=bgLuma(floorLinear);
   float sunPatch=smoothstep(.036,.245,groundY);
   vec3 soil=mix(floorLinear,groundY*groundShade,.47-.28*sunPatch);
-  float exposure=groveStage>0.?.68:foundryStage>0.?1.03:.92;
+  float exposure=groveStage>0.?.86:foundryStage>0.?1.03:.92;
   // Furnace seams and nearby light sources shine through the cast.
   soil*=bgCastColor(groundShade,bgSun);
   floorLinear=soil*exposure+diffuseColor.rgb*bgFixtureBounce(vTerrainWorld)*.94+coalSpill;
@@ -958,15 +962,21 @@ function d3Decal(k,o){
  return g;
 }
 function d3CachedDecal(k,o){const d=delve3D,key='decal:'+k+':'+o.index;if(!d.models.has(key)){let m=d3Decal(k,o);d3FlattenScenery(m);d.models.set(key,m);}const m=d3CloneModel(d.models.get(key));m.rotation.y=o.angle||0;m.scale.setScalar(o.s||1);return m;}
-/* A small CPU depth silhouette of each actual native arch's far sculpture.
+/* Project the far sculpture of a native arch or oak into a tiny depth grid.
    Constructed once per visible placement; no raycast per creature, GPU
    readback, or artificial rectangular opening. Coordinates exactly match
    the tilted orthographic camera's screen axes and depth. */
 function d3NativeArchMask(model){
  const u=model.userData;if(u.opticalMask!==undefined)return u.opticalMask;
- if(!u.opticalArch)return u.opticalMask=null;
+ if(!u.opticalArch&&!(u.nativeTree&&u.far?.length))return u.opticalMask=null;
  model.updateMatrixWorld(true);const candidates=u.far?.length?u.far:u.near||[],meshes=[];
- for(const node of candidates)node.traverse(q=>{if(q.isMesh&&q.geometry?.attributes.position)meshes.push(q);});
+ for(const node of candidates)node.traverse(q=>{
+  if(!q.isMesh||!q.geometry?.attributes.position)return;
+  // Crown sprays have their own translucent material. Include only the
+  // opaque trunk and its boughs in a tree's cached sightline test.
+  if(u.nativeTree)for(let k=q;k&&k!==model;k=k.parent)if(/canopy/i.test(k.name))return;
+  meshes.push(q);
+ });
  const count=meshes.reduce((n,q)=>n+Math.floor((q.geometry.index?.count||q.geometry.attributes.position.count)/3),0);
  if(!count||count>12500)return u.opticalMask=null;
  const sin=Math.sin(DELVE_3D_ELEVATION),cos=Math.cos(DELVE_3D_ELEVATION),origin=model.getWorldPosition(new THREE.Vector3()),parts=[],point=new THREE.Vector3();
@@ -983,7 +993,15 @@ function d3NativeArchMask(model){
  if(!(right-left>4&&bottom-top>4))return u.opticalMask=null;
  const cols=Math.min(44,Math.max(18,Math.ceil((right-left)/4))),rows=Math.min(56,Math.max(20,Math.ceil((bottom-top)/4))),
   dx=(right-left)/cols,dy=(bottom-top)/rows,depth=new Float32Array(cols*rows);depth.fill(-Infinity);
- for(const {v,index} of parts){
+ if(u.nativeTree){
+  // The oak's dense contour points cover a body-sized footprint. Bin
+  // them directly so a newly encountered tree needs no triangle scan.
+  for(const {v} of parts)for(let i=0;i<v.length;i+=3){
+   const x=Math.min(cols-1,Math.max(0,Math.floor((v[i]-left)/dx)));
+   const y=Math.min(rows-1,Math.max(0,Math.floor((v[i+1]-top)/dy))),q=x+y*cols;
+   depth[q]=Math.max(depth[q],v[i+2]);
+  }
+ }else for(const {v,index} of parts){
   // Rasterize actual low-detail triangles into the tiny CPU depth grid.
   for(let j=0,n=index?.count||v.length/3;j+2<n;j+=3){
    const ia=(index?index.getX(j):j)*3,ib=(index?index.getX(j+1):j+1)*3,ic=(index?index.getX(j+2):j+2)*3;
@@ -1018,15 +1036,53 @@ function d3NativeArchOccludes(model,o,p,actors){
  }
  return false;
 }
+// Reuse the projected wood mask while the tree stays in view. A side
+// branch can cover an eye or a shoulder without crossing the actor's
+// centre. Scan only cells inside the body; a small release margin keeps
+// a moving edge from switching opacity back and forth at a cell boundary.
+function d3BranchBlocks(mask,o,a,hero,holding){
+ const dx=a.x-o.x,radius=hero?10:Math.max(6,Math.min(36,(a.rad||12)*.94));
+ const pad=holding ? .60 : 0;
+ const x0=Math.max(0,Math.floor((dx-radius-mask.left)/mask.dx-pad)),
+       x1=Math.min(mask.cols-1,Math.floor((dx+radius-mask.left)/mask.dx+pad));
+ if(x0>x1)return false;
+ const foot=a.y+(hero?13:(a.rad||12)*.65)-o.y;
+ const actor=hero?delve3D?.player:delve3D?.actorMap?.get(a);
+ const height=Math.max(20,Math.min(170,actor?.userData?.height*(actor?.scale.y||1)||(hero?92:a.boss?110:(a.rad||13)*3.1)));
+ const sin=Math.sin(DELVE_3D_ELEVATION),cos=Math.cos(DELVE_3D_ELEVATION);
+ const y0=Math.max(0,Math.floor((foot-height*.90*cos-mask.top)/mask.dy-pad)),
+       y1=Math.min(mask.rows-1,Math.floor((foot-height*.21*cos-mask.top)/mask.dy+pad));
+ const base=foot*DELVE_3D_Z*cos+.8;
+ for(let y=y0;y<=y1;y++){
+  const h=(foot-mask.top-(y+.5)*mask.dy)/cos,depth=base+h*sin;
+  for(let i=y*mask.cols+x0,end=y*mask.cols+x1;i<=end;i++)if(mask.depth[i]>depth)return true;
+ }
+ return false;
+}
 function d3SceneryOccludes(model,o,p,enemies){
  if(!model.userData.height)return false;
  const height=(model.userData.visualHeight||model.userData.height)*model.scale.y*Math.cos(DELVE_3D_ELEVATION),width=Math.max(model.userData.visualWidth||model.userData.width,model.userData.visualDepth||model.userData.depth)*model.scale.x;
+ const holding=model.userData.occlusionTrunk;
  model.userData.occlusionTrunk=false;
  if(height<28)return false;
  const covers=a=>{const foot=a===p?a.y+13:a.y+(a.rad||12)*.65;return foot<o.y+8&&foot>o.y-height-16&&Math.abs(a.x-o.x)<width*.44+8;};
  const covered=covers(p)||enemies.some(covers);
  if(covered&&model.userData.opticalArch){const possible=[p,...enemies].filter(covers),optical=d3NativeArchOccludes(model,o,p,possible);if(optical!==null)return optical;}
- if(covered&&model.userData.nativeTree){
+ if(model.userData.nativeTree){
+  // A branch reaching toward the camera can still obscure actors just
+  // past the trunk. Confirm real depth before extending a fade there.
+  const nearby=a=>{
+   const foot=a.y+(a===p?13:(a.rad||12)*.65)-o.y;
+   return foot>-height-16&&foot<width*.24&&Math.abs(a.x-o.x)<width*.49+12;
+  };
+  if(!covered&&!nearby(p)&&!enemies.some(nearby))return false;
+  const mask=d3NativeArchMask(model);
+  if(mask){
+   const blocks=a=>nearby(a)&&d3BranchBlocks(mask,o,a,a===p,holding);
+   model.userData.occlusionTrunk=blocks(p)||enemies.some(blocks);
+   return covered||model.userData.occlusionTrunk;
+  }
+  if(!covered)return false;
   // Broad overhead foliage can obscure a hero without the lower trunk
   // doing so. The physical trunk retains its opacity unless it overlaps
   // an actor's projected body; only the crown is then translucent.
