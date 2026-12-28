@@ -6,7 +6,7 @@ const env={game,clamp:(n,a,b)=>Math.min(b,Math.max(a,n)),liveThemedLink:t=>!!t.a
 const segment=source('dungeoneering').match(/function segmentDistance\([^]*?\n}/)[0];
 vm.runInNewContext('Math.random=()=>{throw Error("unexpected RNG")};\n'+segment+'\n'+source('player-hitbox')+'\n'+source('enemy-positioning'),env);
 const create=(overrides={})=>({x:0,y:-160,rad:14,hp:20,speed:70,...overrides});
-const {packApproachGrid:grid,packPursuer:ordinary,packApproachStep:move,playerCircleContains:contact}=env;
+const {packApproachGrid:grid,packPursuer:ordinary,packApproachStep:move,meleeContact:contact}=env;
 const unit=create();
 game.enemies=[unit];assert.equal(grid(),null);
 assert(ordinary(unit));
@@ -39,7 +39,7 @@ function trace(count,steps,reverse=false){
    for(const e of actors)for(const o of actors)if(o!==e)overlap=Math.min(overlap,Math.hypot(e.x-o.x,e.y-o.y));
    closest=overlap;
   }
-  hit=actors.filter(e=>contact(e.x,e.y,e.rad+5)).length;
+  hit=actors.filter(e=>contact(e)).length;
   if(hit&&!first)first=i+1;
  }
  return {first,hit,closest,positions:actors.map(e=>[e.x,e.y])};
@@ -52,3 +52,26 @@ assert(first>0&&first<140&&hit>=2,'pack failed to close on hero');
 assert(closest>14,'silhouettes stacked at the anchor');
 assert(trace(2,220).hit===2,'both pursuers must remain dangerous');
 trace(192,10);
+
+
+// A second pursuer well outside the separation radius must not change
+// when an unobstructed first pursuer reaches melee range.
+let arrivals=0;
+for(const fps of [25,60])for(const rad of [12,13,14,15,16,17])for(let i=0;i<32;i++){
+ const angle=i*Math.PI/16,x=100*Math.cos(angle),y=100*Math.sin(angle);
+ const e=create({x,y,rad,speed:90}),alone={...e};
+ game.enemies=[e,create({x:1500})];
+ const step=e.speed/fps;
+ let reached=false;
+ for(let j=0;j<2*fps;j++){
+  const d=Math.hypot(e.x,e.y),dx=-e.x*step/d,dy=-e.y*step/d;
+  const q=move(e,dx,dy,step,grid());
+  e.x+=q.x;e.y+=q.y;
+  const distance=Math.hypot(alone.x,alone.y);
+  alone.x-=alone.x*step/distance;alone.y-=alone.y*step/distance;
+  assert.equal(contact(e),contact(alone),'first contact '+[fps,rad,i,j]);
+  if(contact(e)){reached=true;arrivals++;break;}
+ }
+ assert(reached,'pursuer did not close '+[fps,rad,i]);
+}
+assert.equal(arrivals,384);
