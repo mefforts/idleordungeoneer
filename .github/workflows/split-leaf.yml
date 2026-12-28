@@ -1,4 +1,4 @@
-name: Blackglass 12.33.7 Split Leaf staged release
+name: Blackglass 12.33.7 Split Leaf staged release 2
 on:
   push:
     branches: [release-split-leaf]
@@ -28,7 +28,7 @@ jobs:
           git checkout --detach f6d61dd5f1ae5115c2bb916a67f103b71b3ea78c
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git checkout "$GITHUB_SHA" -- README.md art/review-mobile/split-leaf/README.md art/review-mobile/split-leaf/field-detail.jpg art/review-mobile/split-leaf/inspected.jpg art/review-mobile/split-leaf/weapon-detail.jpg package-lock.json package.json scripts/sync-systems.cjs src/combat-3d.js src/combat-sculpture.js src/fitting-room.js src/weapon-inlay.js tests/weapon-inlay-fit.cjs tests/weapon-inlay-review.cjs tests/weapon-inlay.cjs
+          git checkout "$GITHUB_SHA" -- README.md art/review-mobile/split-leaf/README.md art/review-mobile/split-leaf/field-detail.jpg art/review-mobile/split-leaf/inspected.jpg art/review-mobile/split-leaf/weapon-detail.jpg package-lock.json package.json scripts/sync-systems.cjs src/combat-3d.js src/combat-sculpture.js src/fitting-room.js src/weapon-inlay.js tests/3d-sculpture.cjs tests/weapon-inlay-fit.cjs tests/weapon-inlay-review.cjs tests/weapon-inlay.cjs
 
           npm ci
       - name: Rebuild exact standalone and online editions and verify the archive
@@ -91,10 +91,10 @@ jobs:
           from pathlib import Path
           import subprocess,hashlib,zipfile,re
           def git(*args):return subprocess.check_output(["git",*args])
-          approved=["README.md","art/review-mobile/split-leaf/README.md","art/review-mobile/split-leaf/field-detail.jpg","art/review-mobile/split-leaf/inspected.jpg","art/review-mobile/split-leaf/weapon-detail.jpg","package-lock.json","package.json","scripts/sync-systems.cjs","src/combat-3d.js","src/combat-sculpture.js","src/fitting-room.js","src/weapon-inlay.js","tests/weapon-inlay-fit.cjs","tests/weapon-inlay-review.cjs","tests/weapon-inlay.cjs","index.html","online.html","downloads/Idle_or_Dungeoneer_Latest.zip"]
+          approved=["README.md","art/review-mobile/split-leaf/README.md","art/review-mobile/split-leaf/field-detail.jpg","art/review-mobile/split-leaf/inspected.jpg","art/review-mobile/split-leaf/weapon-detail.jpg","package-lock.json","package.json","scripts/sync-systems.cjs","src/combat-3d.js","src/combat-sculpture.js","src/fitting-room.js","src/weapon-inlay.js","tests/3d-sculpture.cjs","tests/weapon-inlay-fit.cjs","tests/weapon-inlay-review.cjs","tests/weapon-inlay.cjs","index.html","online.html","downloads/Idle_or_Dungeoneer_Latest.zip"]
           names=[n for n in git("diff","--cached","--name-only","-z").decode().split("\0") if n]
           assert sorted(names)==sorted(approved),names
-          for name in ["README.md","art/review-mobile/split-leaf/README.md","art/review-mobile/split-leaf/field-detail.jpg","art/review-mobile/split-leaf/inspected.jpg","art/review-mobile/split-leaf/weapon-detail.jpg","package-lock.json","package.json","scripts/sync-systems.cjs","src/combat-3d.js","src/combat-sculpture.js","src/fitting-room.js","src/weapon-inlay.js","tests/weapon-inlay-fit.cjs","tests/weapon-inlay-review.cjs","tests/weapon-inlay.cjs"]:
+          for name in ["README.md","art/review-mobile/split-leaf/README.md","art/review-mobile/split-leaf/field-detail.jpg","art/review-mobile/split-leaf/inspected.jpg","art/review-mobile/split-leaf/weapon-detail.jpg","package-lock.json","package.json","scripts/sync-systems.cjs","src/combat-3d.js","src/combat-sculpture.js","src/fitting-room.js","src/weapon-inlay.js","tests/3d-sculpture.cjs","tests/weapon-inlay-fit.cjs","tests/weapon-inlay-review.cjs","tests/weapon-inlay.cjs"]:
               assert git("rev-parse",":"+name)==git("rev-parse",__import__("os").environ["GITHUB_SHA"]+":"+name)
           old=lambda n:git("show","HEAD:"+n)
           new=lambda n:Path(n).read_bytes()
