@@ -264,11 +264,27 @@ function wardAltar(r,contact){
  join([ring(p(o.x,.833,o.z),.115,.115,24),disk(.145,-.069,24),disk(.168,-.056,24)],bronze,'brass');
  join([disk(.162,-.062),disk(.182,-.051),disk(.18,-.031),disk(.162,-.02)],gold,'brass','frame',[.82,1.1,1.54]);
  join([disk(contact.radius,-contact.thickness),disk(contact.radius,-.005),disk(contact.radius-.005,0)],'#99a6c0','slate','frame',[1.21,1.63]);
- // Fixed grip between the thumb and fingers of the supporting hand.
- const grip=p(...contact.grip),bar=(z)=>grip.clone().addScaledVector(Z,z);
- rod(point(.112,0,-.028),grip,.019,gold,'brass');
- rod(bar(-.081),bar(.081),.014,blue);
- for(const s of [-1,1])rod(bar(s*.067),bar(s*.081),.019,gold,'brass');
+ // A raised bail leaves space below the fist. Twin shoes are riveted
+ // through the brass rim outside the palm. The spindle follows the
+ // contact ledger, so both end caps move with the actual grasp.
+ const grip=p(...contact.grip),axis=p(...contact.gripAxis).normalize();
+ const radial=N.clone().cross(axis).normalize();
+ const bar=z=>grip.clone().addScaledVector(axis,z);
+ const loop=(z,a,b=a,n=12)=>ring(bar(z),a,b,n,N,radial);
+ join([loop(-.079,.010),loop(-.064,.0117),loop(.064,.0117),loop(.079,.010)],blue,'oak','frame',[.58,1,.63]);
+ for(const sign of [-1,1]){
+  const at=sign*.08;
+  const heel=o.clone().addScaledVector(radial,Math.sqrt(.155**2-at*at)).addScaledVector(axis,at).addScaledVector(N,-.039);
+  const knee=bar(at).addScaledVector(radial,-.028).addScaledVector(N,-.025);
+  const toe=bar(at).addScaledVector(N,-.006);
+  rod(heel,knee,.014,bronze,'brass','frame',.011);
+  rod(knee,toe,.012,gold,'brass','frame',.014);
+  const rows=[[.059,.012],[.063,.015],[.068,.014],[.074,.019],[.083,.019],[.089,.013],[.091,.006]];
+  if(sign<0)rows.reverse();
+  join(rows.map(([t,r])=>loop(sign*t,r,r,10)),(i,j)=>j===3?bronze:gold,'brass','frame',[.65,1.18,.87,1.42,.98,.72]);
+  const end=bar(sign*.09);
+  rod(end,bar(sign*.096),.008,frost,'slate','frame',.004,7);
+ }
  for(let i=0;i<32;i++){
   const a=i*T/32,b=a+T/80,L=i%4===0?.101:i%2?.121:.115;
   const pt=(theta,d,h=.0007)=>point(Math.cos(theta)*d,Math.sin(theta)*d,h);

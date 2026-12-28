@@ -50,11 +50,11 @@ def guide(name, a, b, r, tone):
 
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from warding_motion import DISK, TOP, TAB, stroke, shuttle
+from warding_motion import DISK, TOP, TAB, TAB_AXIS, stroke, shuttle
 
 disk = guide("Rune blank", DISK - 0.020 * TOP, DISK, 0.143, (0.08, 0.14, 0.26))
 tab = guide(
-    "Grip on the blank", TAB + V((0, 0.065, 0)), TAB - V((0, 0.065, 0)), 0.014, (0.52, 0.22, 0.062)
+    "Grip on the blank", TAB - TAB_AXIS*.081, TAB + TAB_AXIS*.081, .0117, (0.52, 0.22, 0.062)
 )
 handle = guide(
     "The moving batten", V((-0.305, 0, 0)), V((0.305, 0, 0)), 0.014, (0.48, 0.255, 0.119)
