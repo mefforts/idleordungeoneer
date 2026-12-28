@@ -1,0 +1,26 @@
+name: Blackglass studio — Inscription angular fit study
+on:
+  push:
+    branches: [review-inscription-twist]
+    paths: ['.github/workflows/inscription-twist.yml']
+permissions:
+  contents: read
+jobs:
+  drape:
+    runs-on: ubuntu-latest
+    timeout-minutes: 22
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout: |
+            art/armory
+            assets/sculpture
+            scripts
+      - uses: actions/setup-python@v5
+        with: {python-version: '3.13'}
+      - run: python -m pip install --disable-pip-version-check bpy==5.1.2 numpy Pillow zstandard==0.25.0
+      - name: Compare the left shoulder sleeve and armor against the mantle
+        run: |
+          python art/armory/crosswind/build.py build/crosswind --step 8
+          OPENBLAS_NUM_THREADS=1 python art/armory/warding/sleeve_probe.py --assets build/crosswind/assets/sculpture --armory build/crosswind/native/Oathbound-Armory.blend
+          git diff --exit-code -- assets/sculpture art
