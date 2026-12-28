@@ -696,6 +696,13 @@ function refreshAutoBattleUI(){
  $('autoBattleStatus').textContent=vow?(vow.mask&1?(vow.damageBroken?'Unbroken lost':'Unbroken intact'):(vow.dashBroken?'Measured lost':'Measured intact')):status;
  $('autoBattleNext').textContent=vow?(vow.mask&2?(vow.dashBroken?'Dash vow lost':'Dashes '+vow.dashes+'/'+DELVE_VOW_DASH_LIMIT):'Take no damage'):active&&lesson?'Retry '+lesson.count+' · '+lesson.label:next?'Next: '+Math.round((next.rate+delveVowBonus())*100)/100+'× after floor '+next.floor:'Max frontier speed'+(delveVowBonus()<.05?' · Oaths +'+Math.round(delveVowBonus()*100)+'%':'');
  if(visible&&!vow&&!pending&&!game.manualPaused&&!game.menuPaused&&!document.hidden){
+  // Let a tracked bar order share the existing line during Auto.
+  // Retries, mechanic hints and the return strike keep precedence.
+  const order=engaged&&!lesson&&data.ironOrder;
+  if(order&&order.left>0&&(order.key==='forge'||order.key==='mine')){
+   const action=order.key==='mine'?'Mining':'Forging';
+   $('autoBattleNext').textContent=action+' · '+order.left+(order.left===1?' bar left':' bars left');
+  }
   const p=game.player,cue=!engaged&&autoBattleInterrupt({manual:true});
   if(cue){
    // Diagonal arrows are missing from some mobile system fonts.

@@ -2,7 +2,7 @@
 
 **[Play in your browser](https://mefforts.github.io/idleordungeoneer/)** · **[Download the latest ZIP](https://github.com/mefforts/idleordungeoneer/raw/refs/heads/main/downloads/Idle_or_Dungeoneer_Latest.zip)**
 
-**Current build · 12.34.3 Blackglass — Grounded Steel.** A standalone fantasy RPG about delving, gathering and crafting. Extract the ZIP and open `index.html` in a modern browser. The game, artwork and environments are embedded. You can play the downloaded game offline.
+**Current build · 12.34.4 Blackglass — Glade Watch.** A standalone fantasy RPG about delving, gathering and crafting. Extract the ZIP and open `index.html` in a modern browser. The game, artwork and environments are embedded. You can play the downloaded game offline.
 
 ## Your first descent
 
@@ -10,6 +10,12 @@
 - Drag to move and get within weapon range to attack. Save **Dash** for a hazard. Tap **Parry** just before a direct hit, then stay in reach for a stronger reply.
 - Turn on **Auto delve** to let the hero take over when you stop moving. It starts at half speed and retries after defeat. Combat runs with the game open. Skill jobs also make progress while you are away.
 - Open the first weapon tip to compare damage. The first sword refinement takes **8 Iron bars and 18 Gold**. You can work by hand straight away. Clear the first floor to unlock your first idle slot.
+
+## Glade Watch
+
+When two threats cross, the shield now points to the attack you can actually parry if you plant your feet. Damage numbers briefly follow the creature that took the hit. The bottom of the screen shows how many iron bars your idle worker still owes you, then returns to the next Auto speed milestone. Emergency cues take priority.
+
+Sunlight splits around the canopy and stays anchored to the floor as the camera moves. The Wayfarer now wears curved leather elbow guards with brass bindings that flex during the inscription stroke. [Inspect the field and workshop views](art/review-mobile/glade-watch/).
 
 ## Grounded Steel
 

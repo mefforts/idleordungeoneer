@@ -34,7 +34,7 @@ html.game-loading #app{visibility:hidden!important}
   <meta name="theme-color" content="#0a1422" />
   <meta name="description" content="Idle or Dungeoneer: a survival dungeon and idle crafting RPG." />
   <title>Idle or Dungeoneer — Living Skills</title>
-<meta name="idle-dungeoneer-build" content="12.34.3">
+<meta name="idle-dungeoneer-build" content="12.34.4">
 <meta name="idle-dungeoneer-edition" content="online-on-demand">
 </head>
 <body>
@@ -11158,6 +11158,8 @@ const D3_RENDER_BUDGETS=[
 
 let d3TitleRegion=-1;
 
+const d3DamageOwners=new WeakMap();
+
 const D3_BASE_LOOK={hair:0,eyes:0,chest:0,legs:0,boots:0,hairColor:'#74513b',eyeColor:'#2387aa',chestColor:'#72937c',legsColor:'#705b48',bootsColor:'#93704f',skinColor:'#e3b18a'};
 
 const D3_KITS={
@@ -21060,6 +21062,13 @@ function refreshAutoBattleUI(){
  $('autoBattleStatus').textContent=vow?(vow.mask&1?(vow.damageBroken?'Unbroken lost':'Unbroken intact'):(vow.dashBroken?'Measured lost':'Measured intact')):status;
  $('autoBattleNext').textContent=vow?(vow.mask&2?(vow.dashBroken?'Dash vow lost':'Dashes '+vow.dashes+'/'+DELVE_VOW_DASH_LIMIT):'Take no damage'):active&&lesson?'Retry '+lesson.count+' · '+lesson.label:next?'Next: '+Math.round((next.rate+delveVowBonus())*100)/100+'× after floor '+next.floor:'Max frontier speed'+(delveVowBonus()<.05?' · Oaths +'+Math.round(delveVowBonus()*100)+'%':'');
  if(visible&&!vow&&!pending&&!game.manualPaused&&!game.menuPaused&&!document.hidden){
+  // Let a tracked bar order share the existing line during Auto.
+  // Retries, mechanic hints and the return strike keep precedence.
+  const order=engaged&&!lesson&&data.ironOrder;
+  if(order&&order.left>0&&(order.key==='forge'||order.key==='mine')){
+   const action=order.key==='mine'?'Mining':'Forging';
+   $('autoBattleNext').textContent=action+' · '+order.left+(order.left===1?' bar left':' bars left');
+  }
   const p=game.player,cue=!engaged&&autoBattleInterrupt({manual:true});
   if(cue){
    // Diagonal arrows are missing from some mobile system fonts.
@@ -21192,17 +21201,25 @@ function parryForecast(lead,planted=false){
  return next;
 }
 
-function parryWarning(){
+function parryWarning(details=false){
  const next=parryForecast(LANTERN_PARRY.window);
  if(!next)return false;
  // Don't invite the player to stop for a hit that would then miss.
- if(game.autoBattleDriving&&autoBattleEngaged())return parryForecast(LANTERN_PARRY.window,true)?.source||false;
- return next.source;
+ const alert=game.autoBattleDriving&&autoBattleEngaged()?parryForecast(LANTERN_PARRY.window,true):next;
+ return details?alert:alert?.source||false;
 }
 
 function parryFrame(){
  const button=$('parryButton');
- if(!button||button.classList.contains('hidden')||autoBattleEngaged())return null;
+ if(!button||button.classList.contains('hidden'))return null;
+ if(autoBattleEngaged()){
+  // Only signal a hit Auto is about to take that stopping to guard
+  // can also catch. A different attacker may arrive first on planting.
+  if(!game.autoBattleDriving)return null;
+  const warning=readyParry()&&parryWarning(true);
+  if((button.dataset.signal==='timing')!==!!warning)refreshAutoBattleUI();
+  return warning?{...warning,timing:true}:null;
+ }
  const w=game.player.parry;
  if(!readyParry(true)){
   if(button.dataset.signal==='timing'||button.dataset.signal==='raised'&&w&&(w.caught>=0||game.frame>w.until))refreshAutoBattleUI();
@@ -21909,7 +21926,7 @@ function refreshIdleControl(){
  const el=$('idleWarning'),show=locked||control&&shift;
  el.classList.toggle('hidden',!show);
  el.toggleAttribute('data-unlock',!!(locked&&!shift&&!control));
- const warning=control?.line||(shift?apprenticeStatus(shift):'Full idle jobs at Zone 1 · Floor 2');
+ const warning=control?.line||(shift?apprenticeStatus(shift):'Idle slot after Floor\u00a01');
  if(el.textContent!==warning)el.textContent=warning;
  el.title=control?.hint||'Clear Floor 1 for a full idle slot. Auto delve is available during combat.';
  const bar=$('activeIdleButton');if(!bar||!control)return;
@@ -22490,6 +22507,11 @@ function d3MarkDamage(receipt,enemy,critical,returned=false){
  const model=typeof delve3D!=='undefined'&&delve3D?.actorMap?.get(enemy);
  const h=(model?.userData?.height||Math.max(44,(enemy.rad||13)*3))*(model?.scale?.y||1)*Math.cos(DELVE_3D_ELEVATION);
  receipt.impact={critical,returned,head:Math.max(40,h*.8+clamp(h*.29,10,23)+(enemy.elite?35:23))};
+ if(enemy.hp>0){
+  let owner=d3DamageOwners.get(enemy);
+  if(!owner){owner={};d3DamageOwners.set(enemy,owner);}
+  receipt.impact.owner=owner;
+ }
 }
 
 function d3CombatWindows(){
@@ -22534,18 +22556,19 @@ function d3CombatFrame(reserved){
 
 function d3DamagePlaces(cue){
  if(!cue&&!game.floaters.some(o=>o.impact))return null;
- const reserved=[];
+ const reserved=[],owners=new Map();
  const p=delve3D.facePosition,feet=game.player;
  // Reserve the moving head, chest and scarf, including a lunging pose.
  if(p)reserved.push({x:(p.x+feet.x)*.5,y:(p.y+feet.y)*.5,
   half:16+Math.abs(p.x-feet.x)*.5,h:14+Math.abs(feet.y-p.y)*.5,weight:150});
  for(const q of delve3D.healthLayout.values()){
+  const owner=d3DamageOwners.get(q.source?.enemy);if(owner)owners.set(owner,q);
   reserved.push({x:q.x,y:q.y-q.tag*.5,half:q.half+3,h:5+q.tag*.5,weight:40});
  }
  for(const a of delve3D.actorFaces){
-  reserved.push({x:a.x,y:a.y,half:a.r,h:a.r,weight:18});
+  reserved.push({x:a.x,y:a.y,half:a.r,h:a.r,weight:18,face:a});
  }
- return d3CombatFrame(reserved);
+ const field=d3CombatFrame(reserved);field.owners=owners;return field;
 }
 
 function d3ShieldPlace(field,cue,x,y,bearing,lift){
@@ -22594,6 +22617,75 @@ function d3DamageLane(field,x,y,half,h,incoming,still){
  return at;
 }
 
+function d3FollowDamage(field,hit,age,half,h,still){
+ const box=field.owners?.get(hit.owner),old=hit.position,u=field.unit;
+ if(!box||old?.released!==undefined){
+  if(!old)return null;
+  old.released??=age;
+  old.alpha=Math.min(old.alpha,clamp(1-(age-old.released)/.18,0,1));
+  return old;
+ }
+ const source=box.source,dt=old?Math.max(0,age-old.age):0;
+ // Hold for .34 combat seconds, ease the motion out by .68. With reduced
+ // motion this stays an ordinary attached readout, without an extra rise.
+ const t=still?0:clamp((age-.34)/.34,0,1),follow=1-t*t*(3-2*t);
+ const lift=still?0:Math.min(age/.45,1)*6*u;
+ const home=box.y-box.tag-5-h-2*u-lift;
+ // Keep a stable lane in a crossing pack. Both shoulders are available
+ // when a centered number would cover a face, another bar or the HUD.
+ const outside=old?.outside??(box.x<game.player.x?-1:1);
+ let x=box.x,y=home,cost=Infinity,slot=0;
+ // A large burst can leave dozens of receipts in flight. Reuse their
+ // local lanes while the same bar arrangement and camera scale hold.
+ const cached=old&&game.floaters.length>10&&old.barSlot===box.slot&&Math.abs(old.unit-u)<.06;
+ if(cached){x=box.x+old.laneX;y=home+old.laneY;slot=old.slot;}
+ for(let i=0;!cached&&i<12;i++){
+  const row=Math.floor(i/3),side=i%3===0?0:i%3===1?outside:-outside;
+  if(!side&&row===2)continue;
+  const dx=side*(row===0?box.half*.76:box.half+half+4*u);
+  const dy=row===1?(side?h+6*u+lift:-10*u):row===3?-14*u:0;
+  const px=box.x+dx,py=home+dy;
+  const dist=Math.hypot(dx,py-box.y);
+  const base=dist*.48/u;
+  let score=base+(old&&i!==old.slot?4+Math.hypot(px-old.x,py-old.y)*.29/u:0);
+  if(px-half<field.left+5*u||px+half>field.right-5*u||py-h<field.top+30*u||py+h>field.bottom-53*u)score+=600;
+  for(const b of field.reserved){
+   if(Math.abs(px-b.x)<half+b.half&&Math.abs(py-b.y)<h+b.h)score+=b.weight;
+   if(b.face&&b.face!==source){
+    const margin=dist+4*u;
+    if((px-b.x)**2+(py-b.y)**2<margin*margin)score+=12;
+   }
+  }
+  if(score<cost){cost=score;x=px;y=py;slot=i;}
+  if(!i&&score===base)break;
+ }
+ if(!cached&&cost>=120){
+  const free=d3DamageLane(field,box.x,home,half,h,false,still);
+  x=free.x;y=free.y;
+ }
+ let laneX=x-box.x,laneY=y-home;
+ if(old){
+  // Let the number coast as it fades. Smooth any change of lane
+  // independently of the target's own motion.
+  const dx=source.x-old.ox,dy=source.y-old.oy;
+  const px=old.x+dx*follow,py=old.y+dy*follow;
+  const adjust=Math.min(1-Math.exp(-dt*55*follow),dt*260*u/(Math.hypot(x-px,y-py)||1));
+  const nx=px+(x-px)*adjust;
+  const roof=Math.abs(nx-box.x)<box.half+3+half?box.y-box.tag-5-h-u:Infinity;
+  const ny=Math.min(roof,py+(y-py)*adjust);
+  if(nx-half>field.left&&nx+half<field.right&&ny-h>field.top&&ny+h<field.bottom&&
+     !field.reserved.some(b=>b.weight>=120&&Math.abs(nx-b.x)<half+b.half&&Math.abs(ny-b.y)<h+b.h)){
+   x=nx;y=ny;
+  }else if(cached){
+   const free=d3DamageLane(field,box.x,home,half,h,false,still);
+   x=free.x;y=free.y;laneX=x-box.x;laneY=y-home;
+  }
+ }
+ const fade=follow<.9?clamp((62-Math.hypot(x-box.x,y-home)/u)/24,0,1):1;
+ const alpha=Math.min(old?.alpha??1,fade);
+ return hit.position={x,y,age,slot,outside,barSlot:box.slot,unit:u,laneX,laneY,ox:source.x,oy:source.y,alpha};
+}
+
 function d3DrawDamage(field,o){
  const hit=o.impact,age=clamp(.8-o.life,0,.8),crit=hit.critical,still=reducedMotion(),loss=hit.incoming;
  const kick=still?0:Math.max(0,1-age/.15)**2;
@@ -22601,16 +22693,26 @@ function d3DrawDamage(field,o){
  const text=loss?'−'+String(o.text).slice(1):String(o.text);
  ctx.save();ctx.font='800 '+size.toFixed(1)+'px system-ui';
  const half=ctx.measureText(text).width*.5+field.unit*2,h=size*.58;
+ const live=hit.owner&&d3FollowDamage(field,hit,age,half,h,still);
  if(!hit.position){
-  // Recover the original contact even when several combat steps passed
-  // before this draw. The text never follows the target after contact.
+  // Recover the original contact for a fallen target or a missing model.
+  delete hit.owner;
   const ground=o.y+age*32+(hit.parry?90:loss?31:15);
   hit.position=d3DamageLane(field,o.x,ground-hit.head,half,h,loss,still);
   hit.unit=field.unit;
  }
- const x=hit.position.x,y=hit.position.y-(still?0:age*25*hit.unit);
- field.reserved.push({x,y,half,h,weight:70});
- ctx.globalAlpha=clamp(o.life/.29,0,1);ctx.textAlign='center';ctx.textBaseline='middle';ctx.lineJoin='round';
+ const x=hit.position.x,y=hit.position.y-(still||live?0:age*(loss||hit.parry?25:8)*hit.unit);
+ ctx.globalAlpha=clamp(o.life/.29,0,1)*(live?.alpha??1);
+ if(ctx.globalAlpha>.08)field.reserved.push({x,y,half,h,weight:70});
+ const box=live&&live.released===undefined&&field.owners.get(hit.owner);
+ if(box&&Math.abs(x-box.x)>box.half*.55){
+  // Echo the short stems used by displaced health bars.
+  const bx=box.x+clamp(x-box.x,1-box.half,box.half-1),by=box.y-box.tag-1;
+  ctx.beginPath();ctx.moveTo(bx,by);
+  ctx.lineTo(x+clamp(bx-x,-half,half),y+clamp(by-y,-h,h));
+  ctx.strokeStyle=crit?'#f5cd87b0':'#f0c6ada0';ctx.lineWidth=field.unit;ctx.stroke();
+ }
+ ctx.textAlign='center';ctx.textBaseline='middle';ctx.lineJoin='round';
  ctx.strokeStyle=loss?'#341221':crit?'#451f0c':'#0c1424';
  ctx.lineWidth=field.unit*(crit?4.5:3.6);
  ctx.strokeText(text,x,y);
@@ -23994,7 +24096,14 @@ function d3SceneryOccludes(model,o,p,enemies){
  const holding=model.userData.occlusionTrunk;
  model.userData.occlusionTrunk=false;
  if(height<28)return false;
- const covers=a=>{const foot=a===p?a.y+13:a.y+(a.rad||12)*.65;return foot<o.y+8&&foot>o.y-height-16&&Math.abs(a.x-o.x)<width*.44+8;};
+ // Let a faded crown clear a whole shoulder before returning. The hero
+ // can change direction twice near its upper corner during one sword cut.
+ // Keep the wood and arch tests independent of this leaf-only margin.
+ const margin=model.userData.nativeTree&&model.userData.occluding?18:0;
+ const covers=a=>{
+  const foot=a===p?a.y+13:a.y+(a.rad||12)*.65;
+  return foot<o.y+8+margin&&foot>o.y-height-16-margin&&Math.abs(a.x-o.x)<width*.44+8+margin;
+ };
  const covered=covers(p)||enemies.some(covers);
  if(covered&&model.userData.opticalArch){const possible=[p,...enemies].filter(covers),optical=d3NativeArchOccludes(model,o,p,possible);if(optical!==null)return optical;}
  if(model.userData.nativeTree){
@@ -25570,7 +25679,7 @@ function d3SculptureEnabled(){return data.sculptureDetail!==false&&!delve3D?.scu
 
 /* The online edition is generated from the verified standalone build.
    Asset URLs are fixed at build time, same-origin only, and SHA-bound. */
-const D3_ONLINE_ASSETS={"hero":{"url":"assets/sculpture/hero.glb.gz","sha256":"3d90934fa5576583a9f45669cbf83151a177330a91af8954ba16bc4916eca71a","bytes":7855863},"heroCombat":{"url":"assets/sculpture/heroCombat.glb.gz","sha256":"2b352ad9b241b0bc58dab8c4cb6c753d82e1cacc7956a78b1b772c37cbd77f31","bytes":3133389},"regent":{"url":"assets/sculpture/regent.glb.gz","sha256":"5143992736d4947326daa6bd794bf5dc033a6e8ef8cae343dc423c4324440eec","bytes":2380772},"landmarks":{"url":"assets/sculpture/landmarks.glb.gz","sha256":"362c557fdf9eba17606aa00eee6abc945cbdd611a366aa084d7c062c55f38e45","bytes":2305962},"foundry":{"url":"assets/sculpture/foundry.glb.gz","sha256":"ff7a3480e38605c3ea1600327e646a60e39ad0400a8130917e2a688efffbf099","bytes":5253002},"rift":{"url":"assets/sculpture/rift.glb.gz","sha256":"e647f9a87a21675d7152715ced59499a1e695b24ea5789faf0602543a008a980","bytes":5102498},"forest":{"url":"assets/sculpture/forest.glb.gz","sha256":"2f220aa6287b6dc650d0873112917d6d854fe509e1cdb94bbcfc8dd4292e478e","bytes":1562789},"cryptCreatures":{"url":"assets/sculpture/cryptCreatures.glb.gz","sha256":"248838ab6cf426913eab5bb7e1bc713ab437b8ebd207a5c336c851f354076004","bytes":3133004},"emberCreatures":{"url":"assets/sculpture/emberCreatures.glb.gz","sha256":"687084643e6bae7b0b1d28eb4e9118dce782a17e333f6dc3a609e45ccc7990c9","bytes":2410279},"riftCreatures":{"url":"assets/sculpture/riftCreatures.glb.gz","sha256":"86c1b32099665c2dd7c28d91419fee9b04bcef5e599d30fc11302663a083af58","bytes":1991716},"grove":{"url":"assets/sculpture/grove.glb.gz","sha256":"05e42747f7d5a114ad658fedf47ee5dcc0718d53e7facdd1a1b7c13a4003a373","bytes":3424904},"guardians":{"url":"assets/sculpture/guardians.glb.gz","sha256":"ca222527ebbbab764c8a3e5ea19838b396397c88b0900109116542353e778b19","bytes":2216884},"understory":{"url":"assets/sculpture/understory.glb.gz","sha256":"98f5530f5ac69e315260f54844113847673631de6ab7da74eb910814cdf78200","bytes":410451},"emberGuardians":{"url":"assets/sculpture/emberGuardians.glb.gz","sha256":"b01a7daa59e0c713b4a74d227572412f8ca860135f4667a1ad9be96846746293","bytes":1197948},"cryptGuardians":{"url":"assets/sculpture/cryptGuardians.glb.gz","sha256":"0e9c259942802db032748a7d68b1ecb421d44fca5ff7c7da7b01ef498aa1f3ba","bytes":1072216},"riftGuardians":{"url":"assets/sculpture/riftGuardians.glb.gz","sha256":"08b3bd6e7064756271c51179fa9fed1036d83c4fcc40c4692c17e99d1508068a","bytes":1145603},"sharedImages":{"url":"assets/sculpture/shared-images.bin","sha256":"ba62d5a1bcc86a0391b9c0c5dee2ede25d168074cb0070c8e427750d9ede020a","bytes":1668224},"rift-slate":{"url":"assets/sculpture/rift-slate.jpg","sha256":"692f2574c793504bbb0f3669e7f3899c6e90d53c9f08b80867a4d7e40aff158f","bytes":75847},"rift-observatory":{"url":"assets/sculpture/rift-observatory.jpg","sha256":"6b59efee05530e0282c00e88e3398c9c1b26f3796a7529be3fda438f0ef9de00","bytes":71344},"rift-shards":{"url":"assets/sculpture/rift-shards.jpg","sha256":"691cb43335a39f9e70601fd5ca261e5f5f65ab99466c703dd5a5d9695f7934f7","bytes":121396},"rift-inlay":{"url":"assets/sculpture/rift-inlay.jpg","sha256":"0bbeb47f7c878f4eb28e849504a510a0d0b46dc606e8cdb3f43eb84535d0ac33","bytes":124456},"rift-slate-normal":{"url":"assets/sculpture/rift-slate-normal.jpg","sha256":"db5e96e509cf6922e9aa4c6f9586c16bdf25eccc7bbb7a2cbfb5036b1f67deac","bytes":47096},"rift-observatory-normal":{"url":"assets/sculpture/rift-observatory-normal.jpg","sha256":"6775027106b5ff94df6c1b3fe7f8ed97729c7960bc4ba5f667979adcd78506c8","bytes":33408},"rift-shards-normal":{"url":"assets/sculpture/rift-shards-normal.jpg","sha256":"ae62ca8b4426026900d8eecd6f343d6ddf5776ab7224218aedd97bbc9c2a8e57","bytes":103361},"rift-inlay-normal":{"url":"assets/sculpture/rift-inlay-normal.jpg","sha256":"21a13a81d58bd65680786c4cf9b4063a87e1facd45a60aa6a70751e2b4c6e8c8","bytes":99561},"foundry-basalt":{"url":"assets/sculpture/foundry-basalt.jpg","sha256":"e3f321973ae285c7445ee1b93287477f216a8a55eba37c07525a9a44233cdc32","bytes":75814},"foundry-brick":{"url":"assets/sculpture/foundry-brick.jpg","sha256":"d8dbfcc5449c7f961adb956d3b6efb275428116f85da35de03813ad662063e03","bytes":127743},"foundry-slag":{"url":"assets/sculpture/foundry-slag.jpg","sha256":"7e5c13ce5392fc63e008c5d27860b212926c2afc4c5c137d1b9bf5b71d50ceff","bytes":121189},"foundry-iron":{"url":"assets/sculpture/foundry-iron.jpg","sha256":"d17998e0dfcc4bdd8aced64462fa9a6a5c2d032c12712c4b5f288168b70f99e8","bytes":77941},"foundry-basalt-normal":{"url":"assets/sculpture/foundry-basalt-normal.jpg","sha256":"5c199e9f12931464120250f41da0e9551d01ec1dfd14bde256930a26a3ffa1f6","bytes":61467},"foundry-brick-normal":{"url":"assets/sculpture/foundry-brick-normal.jpg","sha256":"747f9ec44952cd097055ecc704c37934449f0b410dea48d8be51db643a2cace2","bytes":116115},"foundry-slag-normal":{"url":"assets/sculpture/foundry-slag-normal.jpg","sha256":"3ef449668a90cb1a5666c9ac392cbfbff45a4fc8a0250f8aa58a0b9c766bbe4f","bytes":52104},"foundry-iron-normal":{"url":"assets/sculpture/foundry-iron-normal.jpg","sha256":"928031e1cb34e44cc9ddde304bbba8f3ca616c0d99ad52a39a31f18ab2c8a974","bytes":73642},"crypt-stone":{"url":"assets/sculpture/crypt-stone.jpg","sha256":"754191c91a6fb33d24f3be5c4388cce2c480442c9b7d1e7f555e35cf333f8aa5","bytes":90506},"crypt-court":{"url":"assets/sculpture/crypt-court.jpg","sha256":"c644cc883801fe51ae653b7815f1273e0cc3800f6ae6ed7df057f8031b061350","bytes":90121},"crypt-debris":{"url":"assets/sculpture/crypt-debris.jpg","sha256":"d9a15712f7cc17173e45f910a789a7dd4b349276cff257b08ecce3cf9f5942fc","bytes":104348},"crypt-trim":{"url":"assets/sculpture/crypt-trim.jpg","sha256":"ebd5322df5b59b0a5b3a631f13aacadbc643b98e70b829a1ebbda09d647451b5","bytes":157263},"crypt-stone-normal":{"url":"assets/sculpture/crypt-stone-normal.jpg","sha256":"82933d54bd1e21e84808bc1f2bb9455f0ad0eea6f398838afc77b2bc5057703c","bytes":80511},"crypt-court-normal":{"url":"assets/sculpture/crypt-court-normal.jpg","sha256":"29f12f9bb6c54f385ffab230449041856e2416dff3dd58eae9aca650f62e9097","bytes":79982},"crypt-debris-normal":{"url":"assets/sculpture/crypt-debris-normal.jpg","sha256":"2efeffd86fb445f5b83dfde2c2cadfdc2a1bb2bb5495ff50fcc4f035a67cd24b","bytes":115175},"crypt-trim-normal":{"url":"assets/sculpture/crypt-trim-normal.jpg","sha256":"9b36a864b1786e5e1b377f9aae3b02122aa887d4351176f872a6e8d8c884a8d2","bytes":152580},"grove-earth":{"url":"assets/sculpture/grove-earth.jpg","sha256":"9a54fefdc17cd1a58b65d536a4fdfc96bd5e2ec9c4123965f25a7c01f76c7072","bytes":83860},"grove-stone":{"url":"assets/sculpture/grove-stone.jpg","sha256":"2c4c1f77419f48b23b2051ad516bdccfcaf9c53c45ba3156f81fa06627d50b4d","bytes":96708},"grove-moss":{"url":"assets/sculpture/grove-moss.jpg","sha256":"b0b2335e47da04b75e300245b576af3aaa9e2e54590d65d9ad468d5d6a566e0c","bytes":87269},"grove-autumn":{"url":"assets/sculpture/grove-autumn.jpg","sha256":"768953a3c7e2034af62cd2e91a9e9b0bec08cc33936ec20716e2d2bcb37adbaa","bytes":102708},"grove-earth-normal":{"url":"assets/sculpture/grove-earth-normal.jpg","sha256":"48e3216ccf15bfb30d1e9947e54c6e9cc99642cf9299261a9d1f20112623cbfa","bytes":75954},"grove-stone-normal":{"url":"assets/sculpture/grove-stone-normal.jpg","sha256":"02c230ca043ffc9367dfb52670c8b4e98c99bd3f8020cbed4940a5c2f85ede44","bytes":106016},"grove-moss-normal":{"url":"assets/sculpture/grove-moss-normal.jpg","sha256":"0649d4c64304852eef7b4d465b2bee230fedb8f430c9a7deddda7fd1106099ef","bytes":77766},"grove-autumn-normal":{"url":"assets/sculpture/grove-autumn-normal.jpg","sha256":"8c4bee1e8e37fc2442b14b265561a2a3a80ed14c1377ecafe92f2878c8276c9a","bytes":85814}};
+const D3_ONLINE_ASSETS={"hero":{"url":"assets/sculpture/hero.glb.gz","sha256":"8db64c54b45f72e2c16d4acbadc80c9706fefad409f76beb72714f1a0f7f9c02","bytes":7878754},"heroCombat":{"url":"assets/sculpture/heroCombat.glb.gz","sha256":"0bbdec1de4d1ce21f6a0de508042258b3b02df08e7021916444c2d4f612bb95b","bytes":3133393},"regent":{"url":"assets/sculpture/regent.glb.gz","sha256":"5143992736d4947326daa6bd794bf5dc033a6e8ef8cae343dc423c4324440eec","bytes":2380772},"landmarks":{"url":"assets/sculpture/landmarks.glb.gz","sha256":"362c557fdf9eba17606aa00eee6abc945cbdd611a366aa084d7c062c55f38e45","bytes":2305962},"foundry":{"url":"assets/sculpture/foundry.glb.gz","sha256":"ff7a3480e38605c3ea1600327e646a60e39ad0400a8130917e2a688efffbf099","bytes":5253002},"rift":{"url":"assets/sculpture/rift.glb.gz","sha256":"e647f9a87a21675d7152715ced59499a1e695b24ea5789faf0602543a008a980","bytes":5102498},"forest":{"url":"assets/sculpture/forest.glb.gz","sha256":"2f220aa6287b6dc650d0873112917d6d854fe509e1cdb94bbcfc8dd4292e478e","bytes":1562789},"cryptCreatures":{"url":"assets/sculpture/cryptCreatures.glb.gz","sha256":"248838ab6cf426913eab5bb7e1bc713ab437b8ebd207a5c336c851f354076004","bytes":3133004},"emberCreatures":{"url":"assets/sculpture/emberCreatures.glb.gz","sha256":"687084643e6bae7b0b1d28eb4e9118dce782a17e333f6dc3a609e45ccc7990c9","bytes":2410279},"riftCreatures":{"url":"assets/sculpture/riftCreatures.glb.gz","sha256":"86c1b32099665c2dd7c28d91419fee9b04bcef5e599d30fc11302663a083af58","bytes":1991716},"grove":{"url":"assets/sculpture/grove.glb.gz","sha256":"05e42747f7d5a114ad658fedf47ee5dcc0718d53e7facdd1a1b7c13a4003a373","bytes":3424904},"guardians":{"url":"assets/sculpture/guardians.glb.gz","sha256":"ca222527ebbbab764c8a3e5ea19838b396397c88b0900109116542353e778b19","bytes":2216884},"understory":{"url":"assets/sculpture/understory.glb.gz","sha256":"98f5530f5ac69e315260f54844113847673631de6ab7da74eb910814cdf78200","bytes":410451},"emberGuardians":{"url":"assets/sculpture/emberGuardians.glb.gz","sha256":"b01a7daa59e0c713b4a74d227572412f8ca860135f4667a1ad9be96846746293","bytes":1197948},"cryptGuardians":{"url":"assets/sculpture/cryptGuardians.glb.gz","sha256":"0e9c259942802db032748a7d68b1ecb421d44fca5ff7c7da7b01ef498aa1f3ba","bytes":1072216},"riftGuardians":{"url":"assets/sculpture/riftGuardians.glb.gz","sha256":"08b3bd6e7064756271c51179fa9fed1036d83c4fcc40c4692c17e99d1508068a","bytes":1145603},"sharedImages":{"url":"assets/sculpture/shared-images.bin","sha256":"ba62d5a1bcc86a0391b9c0c5dee2ede25d168074cb0070c8e427750d9ede020a","bytes":1668224},"rift-slate":{"url":"assets/sculpture/rift-slate.jpg","sha256":"692f2574c793504bbb0f3669e7f3899c6e90d53c9f08b80867a4d7e40aff158f","bytes":75847},"rift-observatory":{"url":"assets/sculpture/rift-observatory.jpg","sha256":"6b59efee05530e0282c00e88e3398c9c1b26f3796a7529be3fda438f0ef9de00","bytes":71344},"rift-shards":{"url":"assets/sculpture/rift-shards.jpg","sha256":"691cb43335a39f9e70601fd5ca261e5f5f65ab99466c703dd5a5d9695f7934f7","bytes":121396},"rift-inlay":{"url":"assets/sculpture/rift-inlay.jpg","sha256":"0bbeb47f7c878f4eb28e849504a510a0d0b46dc606e8cdb3f43eb84535d0ac33","bytes":124456},"rift-slate-normal":{"url":"assets/sculpture/rift-slate-normal.jpg","sha256":"db5e96e509cf6922e9aa4c6f9586c16bdf25eccc7bbb7a2cbfb5036b1f67deac","bytes":47096},"rift-observatory-normal":{"url":"assets/sculpture/rift-observatory-normal.jpg","sha256":"6775027106b5ff94df6c1b3fe7f8ed97729c7960bc4ba5f667979adcd78506c8","bytes":33408},"rift-shards-normal":{"url":"assets/sculpture/rift-shards-normal.jpg","sha256":"ae62ca8b4426026900d8eecd6f343d6ddf5776ab7224218aedd97bbc9c2a8e57","bytes":103361},"rift-inlay-normal":{"url":"assets/sculpture/rift-inlay-normal.jpg","sha256":"21a13a81d58bd65680786c4cf9b4063a87e1facd45a60aa6a70751e2b4c6e8c8","bytes":99561},"foundry-basalt":{"url":"assets/sculpture/foundry-basalt.jpg","sha256":"e3f321973ae285c7445ee1b93287477f216a8a55eba37c07525a9a44233cdc32","bytes":75814},"foundry-brick":{"url":"assets/sculpture/foundry-brick.jpg","sha256":"d8dbfcc5449c7f961adb956d3b6efb275428116f85da35de03813ad662063e03","bytes":127743},"foundry-slag":{"url":"assets/sculpture/foundry-slag.jpg","sha256":"7e5c13ce5392fc63e008c5d27860b212926c2afc4c5c137d1b9bf5b71d50ceff","bytes":121189},"foundry-iron":{"url":"assets/sculpture/foundry-iron.jpg","sha256":"d17998e0dfcc4bdd8aced64462fa9a6a5c2d032c12712c4b5f288168b70f99e8","bytes":77941},"foundry-basalt-normal":{"url":"assets/sculpture/foundry-basalt-normal.jpg","sha256":"5c199e9f12931464120250f41da0e9551d01ec1dfd14bde256930a26a3ffa1f6","bytes":61467},"foundry-brick-normal":{"url":"assets/sculpture/foundry-brick-normal.jpg","sha256":"747f9ec44952cd097055ecc704c37934449f0b410dea48d8be51db643a2cace2","bytes":116115},"foundry-slag-normal":{"url":"assets/sculpture/foundry-slag-normal.jpg","sha256":"3ef449668a90cb1a5666c9ac392cbfbff45a4fc8a0250f8aa58a0b9c766bbe4f","bytes":52104},"foundry-iron-normal":{"url":"assets/sculpture/foundry-iron-normal.jpg","sha256":"928031e1cb34e44cc9ddde304bbba8f3ca616c0d99ad52a39a31f18ab2c8a974","bytes":73642},"crypt-stone":{"url":"assets/sculpture/crypt-stone.jpg","sha256":"754191c91a6fb33d24f3be5c4388cce2c480442c9b7d1e7f555e35cf333f8aa5","bytes":90506},"crypt-court":{"url":"assets/sculpture/crypt-court.jpg","sha256":"c644cc883801fe51ae653b7815f1273e0cc3800f6ae6ed7df057f8031b061350","bytes":90121},"crypt-debris":{"url":"assets/sculpture/crypt-debris.jpg","sha256":"d9a15712f7cc17173e45f910a789a7dd4b349276cff257b08ecce3cf9f5942fc","bytes":104348},"crypt-trim":{"url":"assets/sculpture/crypt-trim.jpg","sha256":"ebd5322df5b59b0a5b3a631f13aacadbc643b98e70b829a1ebbda09d647451b5","bytes":157263},"crypt-stone-normal":{"url":"assets/sculpture/crypt-stone-normal.jpg","sha256":"82933d54bd1e21e84808bc1f2bb9455f0ad0eea6f398838afc77b2bc5057703c","bytes":80511},"crypt-court-normal":{"url":"assets/sculpture/crypt-court-normal.jpg","sha256":"29f12f9bb6c54f385ffab230449041856e2416dff3dd58eae9aca650f62e9097","bytes":79982},"crypt-debris-normal":{"url":"assets/sculpture/crypt-debris-normal.jpg","sha256":"2efeffd86fb445f5b83dfde2c2cadfdc2a1bb2bb5495ff50fcc4f035a67cd24b","bytes":115175},"crypt-trim-normal":{"url":"assets/sculpture/crypt-trim-normal.jpg","sha256":"9b36a864b1786e5e1b377f9aae3b02122aa887d4351176f872a6e8d8c884a8d2","bytes":152580},"grove-earth":{"url":"assets/sculpture/grove-earth.jpg","sha256":"9a54fefdc17cd1a58b65d536a4fdfc96bd5e2ec9c4123965f25a7c01f76c7072","bytes":83860},"grove-stone":{"url":"assets/sculpture/grove-stone.jpg","sha256":"2c4c1f77419f48b23b2051ad516bdccfcaf9c53c45ba3156f81fa06627d50b4d","bytes":96708},"grove-moss":{"url":"assets/sculpture/grove-moss.jpg","sha256":"b0b2335e47da04b75e300245b576af3aaa9e2e54590d65d9ad468d5d6a566e0c","bytes":87269},"grove-autumn":{"url":"assets/sculpture/grove-autumn.jpg","sha256":"768953a3c7e2034af62cd2e91a9e9b0bec08cc33936ec20716e2d2bcb37adbaa","bytes":102708},"grove-earth-normal":{"url":"assets/sculpture/grove-earth-normal.jpg","sha256":"48e3216ccf15bfb30d1e9947e54c6e9cc99642cf9299261a9d1f20112623cbfa","bytes":75954},"grove-stone-normal":{"url":"assets/sculpture/grove-stone-normal.jpg","sha256":"02c230ca043ffc9367dfb52670c8b4e98c99bd3f8020cbed4940a5c2f85ede44","bytes":106016},"grove-moss-normal":{"url":"assets/sculpture/grove-moss-normal.jpg","sha256":"0649d4c64304852eef7b4d465b2bee230fedb8f430c9a7deddda7fd1106099ef","bytes":77766},"grove-autumn-normal":{"url":"assets/sculpture/grove-autumn-normal.jpg","sha256":"8c4bee1e8e37fc2442b14b265561a2a3a80ed14c1377ecafe92f2878c8276c9a","bytes":85814}};
 let d3OnlineDictionaryPromise;
 async function d3OnlineAssetBytes(key){
  const entry=D3_ONLINE_ASSETS[key];if(!entry)throw Error('Unknown online asset: '+key);
@@ -27032,26 +27141,63 @@ function d3HazeMesh(d,kind){
  const spec=D3_HAZE_STYLES[kind],geometry=new THREE.CylinderGeometry(spec.top,spec.bottom,1,20,5,true);
  geometry.setAttribute('volumeOpacity',new THREE.InstancedBufferAttribute(new Float32Array(D3_HAZE_CAP),1).setUsage(THREE.DynamicDrawUsage));
  const material=new THREE.ShaderMaterial({
+  defines:kind===0||kind===2?{SKY_SHAFT:1}:{},
   uniforms:{hazeColor:{value:new THREE.Color(spec.color)},hazeStrength:{value:spec.opacity},hazeTime:{value:0},hazeKind:{value:kind}},
   vertexShader:`
 attribute float volumeOpacity;
-varying vec3 vHazeLocal,vHazeView,vHazeNormal,vHazeWorld;
+#ifdef SKY_SHAFT
+ varying vec4 vShaft;
+#else
+ varying vec3 vHazeLocal,vHazeView,vHazeNormal,vHazeWorld;
+#endif
 varying float vHazeOpacity;
 void main(){
- vHazeLocal=position;vHazeOpacity=volumeOpacity;
+ vHazeOpacity=volumeOpacity;
  mat3 im=mat3(instanceMatrix);
- vec3 invScale=vec3(dot(im[0],im[0]),dot(im[1],im[1]),dot(im[2],im[2]));
  vec4 world=modelMatrix*instanceMatrix*vec4(position,1.);
- vec4 view=viewMatrix*world;vHazeWorld=world.xyz;vHazeView=-view.xyz;
+ vec4 view=viewMatrix*world;
+#ifdef SKY_SHAFT
+ // The combat camera is orthographic. A ray from the camera position
+ // would brighten one wall of the cone simply by panning across it.
+ mat3 axes=mat3(modelViewMatrix)*im;
+ vec2 across=vec2(axes[1].y,-axes[1].x);
+ vec2 side=vec2(dot(axes[0].xy,across),dot(axes[2].xy,across));
+ side*=inversesqrt(max(dot(side,side),.00001));
+ vShaft=vec4(dot(position.xz,side),length(position.xz),position.y+.5,
+             dot(instanceMatrix[3].xyz,vec3(.017,.009,.011)));
+ // Keep foreshortened shafts faint when looking almost down the beam.
+ vHazeOpacity*=smoothstep(15.,134.,length(across));
+#else
+ vec3 invScale=vec3(dot(im[0],im[0]),dot(im[1],im[1]),dot(im[2],im[2]));
+ vHazeLocal=position;vHazeWorld=world.xyz;vHazeView=-view.xyz;
  vHazeNormal=normalMatrix*im*(normal/max(vec3(.00001),invScale));
+#endif
  gl_Position=projectionMatrix*view;
 }`,
   fragmentShader:`
 uniform vec3 hazeColor;
 uniform float hazeStrength,hazeTime,hazeKind;
-varying vec3 vHazeLocal,vHazeView,vHazeNormal,vHazeWorld;
+#ifdef SKY_SHAFT
+ varying vec4 vShaft;
+#else
+ varying vec3 vHazeLocal,vHazeView,vHazeNormal,vHazeWorld;
+#endif
 varying float vHazeOpacity;
 void main(){
+#ifdef SKY_SHAFT
+ // A soft veil, interrupted by leaves, and a narrower companion ray.
+ // Their edges and parting stay anchored. Only the dust drifts in time.
+ float u=vShaft.z,r=vShaft.x/max(.1,vShaft.y);
+ float a=sin(9.8*u+vShaft.w),b=sin(16.3*u-.7*a+.53*vShaft.w);
+ float dust=sin(5.4*r-10.6*u+b+.14*hazeTime);
+ float x=r-.10*a-.05*b;
+ float edge=1.-smoothstep(.39,.93,abs(r));
+ float core=1.-smoothstep(.05,.68+.125*b,abs(x+.20));
+ float wisp=1.-smoothstep(0.,.39-.08*a,abs(x-.43));
+ float veil=smoothstep(0.,.40-.11*r,u)*(1.-smoothstep(.58+.11*r,1.,u));
+ float density=(.39+.53*core+(.35+.14*b)*wisp)*(.92+.125*a+.112*dust);
+ float alpha=hazeStrength*vHazeOpacity*edge*veil*density;
+#else
  float along=clamp(vHazeLocal.y+.5,0.,1.);
  float chord=pow(smoothstep(.0,.88,abs(dot(normalize(vHazeNormal),normalize(vHazeView)))),1.65);
  float endFade=smoothstep(0.,.30,along)*(1.-smoothstep(.57,1.,along));
@@ -27062,6 +27208,7 @@ void main(){
                   +.20*cos(p.z*1.23-p.y*.64+sin(p.x*.71-hazeTime*.13));
  float density=hazeKind>.5&&hazeKind<1.5?mix(.55,1.18,grain):mix(.67,1.08,grain);
  float alpha=hazeStrength*vHazeOpacity*chord*endFade*density;
+#endif
  if(alpha<.002)discard;
  gl_FragColor=vec4(hazeColor,alpha);
  #include <colorspace_fragment>
@@ -27076,7 +27223,10 @@ function d3HazeCandidates(d,kind,stage,w,h){
  const list=[],camX=game.camX,camY=game.camY;
  if(kind===0||kind===2){
   const seed=zoneNumber()*17+zoneStage()*41;
-  const frames=environmentGroundFrames(kind,stage,seed,camX,camY,w,h);
+  // A wide camera can straddle a 3 by 3 set of sites. Consider all of
+  // them before reducing to two or three beams, so a nearer ground site
+  // cannot suddenly displace a shaft whose tip is still on screen.
+  const frames=environmentGroundFrames(kind,stage,seed,camX,camY,w,h,9);
   for(const f of frames){
    const c=Math.cos(f.rot),s=Math.sin(f.rot),p=(x,y,height)=>new THREE.Vector3(f.cx+x*f.flip*c-y*s,height,(f.cy+x*f.flip*s+y*c)*DELVE_3D_Z);
    const offsets=kind===0?[[-86,-48,-174,-142,164,31],[112,117,188,37,145,26]]:[[-97,-49,-144,-186,193,29],[104,124,154,-16,181,27]];
@@ -27106,6 +27256,17 @@ function d3HazeCandidates(d,kind,stage,w,h){
    }
   }
  }
+ if(kind===0||kind===2){
+  // Cull against the projected shaft, including its raised tip. The
+  // ground midpoint can leave the frame while the light is still visible.
+  const c=Math.cos(DELVE_3D_ELEVATION);
+  return list.filter(q=>{
+   const x0=q.bottom.x,x1=q.upper.x,y0=q.bottom.z/DELVE_3D_Z-q.bottom.y*c,y1=q.upper.z/DELVE_3D_Z-q.upper.y*c;
+   const dx=Math.abs((x0+x1)*.5-camX),dy=Math.abs((y0+y1)*.5-camY);
+   q.edge=Math.max(dx-w*.5-Math.abs(x1-x0)*.5,dy-h*.5-Math.abs(y1-y0)*.5)-q.radius;
+   return q.edge<36;
+  }).sort((a,b)=>a.edge-b.edge||a.key.localeCompare(b.key));
+ }
  return list.filter(q=>{
   const x=(q.bottom.x+q.upper.x)*.5,y=(q.bottom.z+q.upper.z)*.5/DELVE_3D_Z;
   return Math.abs(x-camX)<w/2+110&&Math.abs(y-camY)<h/2+145;
@@ -27114,7 +27275,7 @@ function d3HazeCandidates(d,kind,stage,w,h){
 
 function d3UpdateHazeVolumes(d,kind,stage,w,h,enabled){
  if(!enabled||d.gpuQuality===0){if(d.volumeHaze){d.volumeHaze.count=0;d.volumeHaze.visible=false;}return;}
- const obj=d3HazeMesh(d,kind),max=d.gpuQuality===1?2:D3_HAZE_CAP,volumes=d3HazeCandidates(d,kind,stage,w,h).slice(0,max);
+ const obj=d3HazeMesh(d,kind),max=d.gpuQuality===1?2:D3_HAZE_CAP,candidates=d3HazeCandidates(d,kind,stage,w,h),volumes=candidates.slice(0,max);
  const transform=new THREE.Object3D(),axis=new THREE.Vector3(0,1,0),opacity=obj.geometry.attributes.volumeOpacity;
  obj.visible=volumes.length>0;obj.count=volumes.length;obj.userData.keys=[];obj.userData.world=[];
  for(let i=0;i<volumes.length;i++){
@@ -27125,7 +27286,10 @@ function d3UpdateHazeVolumes(d,kind,stage,w,h,enabled){
   // Bounded clearance around the actual adventurer keeps the art from
   // washing out the combat. No circle, ring, or new hazard footprint.
   const player=game.player,dist=Math.hypot(q.bottom.x-player.x,q.bottom.z/DELVE_3D_Z-player.y);
-  opacity.setX(i,.35+.65*THREE.MathUtils.smoothstep(dist,35,110));
+  // Ease through a slot exchange when a wider view spans multiple sites.
+  const reserve=candidates[max]?.edge;
+  const weight=reserve===undefined?1:THREE.MathUtils.smoothstep(reserve-q.edge,0,32);
+  opacity.setX(i,weight*(.35+.65*THREE.MathUtils.smoothstep(dist,35,110)));
   obj.userData.keys.push(q.key);obj.userData.world.push(transform.position.toArray());
  }
  obj.instanceMatrix.needsUpdate=true;opacity.needsUpdate=true;
