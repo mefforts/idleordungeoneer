@@ -1,0 +1,63 @@
+name: Blackglass studio — Register both grips against the fingertips
+on:
+  push:
+    branches: [review-graver-fingers]
+    paths: ['.github/workflows/graver-fingers.yml']
+permissions:
+  contents: write
+jobs:
+  compare:
+    runs-on: ubuntu-latest
+    timeout-minutes: 42
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: {node-version: '22'}
+      - uses: actions/setup-python@v5
+        with: {python-version: '3.13'}
+      - run: python -m pip install --disable-pip-version-check bpy==5.1.2 Pillow numpy zstandard==0.25.0
+      - run: npm ci
+      - name: Review graver and workpiece contacts
+        run: |
+          mkdir -p build/warding/raw
+          mv src/labor-warding.js build/new-labor-warding.js
+          git restore src/labor-warding.js
+          cp src/labor-warding.js build/old-labor-warding.js
+          OPENBLAS_NUM_THREADS=1 python art/armory/warding/sleeve_probe.py --step 1
+          python -c 'import bpy,runpy,sys,os; bpy.ops.wm.open_mainfile(filepath=os.path.abspath("art/armory/labor/Iron-Vigil.blend"),load_ui=False,use_scripts=False); sys.argv=["warding_bake.py","--",os.path.abspath("build/warding/raw")]; runpy.run_path("art/armory/warding/warding_bake.py",run_name="__main__")'
+          python scripts/portable-gallery.py build/warding/raw/Warding-Stations.blend build/warding/Warding-Stations.blend
+          WARDING_CATALOG=build/warding/raw/warding-catalog.js node art/armory/warding/warding_check.cjs heroCombat
+          WARDING_CATALOG=build/warding/raw/warding-catalog.js node art/armory/warding/warding_check.cjs hero
+          wc -c build/warding/raw/warding-catalog.js
+      - run: npx playwright install --with-deps chromium
+      - run: |
+          export CHROMIUM_PATH="$(node -p "require('playwright').chromium.executablePath()")"
+          node tests/graver-pose.cjs build/warding/raw/warding-catalog.js src/warding-catalog.js build/new-labor-warding.js build/old-labor-warding.js
+      - name: Record reviewed game frames only
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          python - <<'PY'
+          import pathlib, subprocess
+          from PIL import Image
+          shots={"brace-grip-41":"graver/brace-grip-41.jpg","brace-table-41":"graver/brace-table-41.jpg","source-grip-41":"graver/source-grip-41.jpg","source-table-41":"graver/source-table-41.jpg","source-front-1":"graver/source-front-1.jpg","source-front-13":"graver/source-front-13.jpg","source-front-33":"graver/source-front-33.jpg","source-front-41":"graver/source-front-41.jpg","source-front-53":"graver/source-front-53.jpg","source-phone-1":"graver/source-phone-1.jpg","source-phone-13":"graver/source-phone-13.jpg","source-phone-33":"graver/source-phone-33.jpg","source-phone-41":"graver/source-phone-41.jpg","source-phone-53":"graver/source-phone-53.jpg","source-reverse-1":"graver/source-reverse-1.jpg","source-reverse-13":"graver/source-reverse-13.jpg","source-reverse-33":"graver/source-reverse-33.jpg","source-reverse-41":"graver/source-reverse-41.jpg","source-reverse-53":"graver/source-reverse-53.jpg","brace-front-1":"graver/brace-front-1.jpg","brace-front-13":"graver/brace-front-13.jpg","brace-front-33":"graver/brace-front-33.jpg","brace-front-41":"graver/brace-front-41.jpg","brace-front-53":"graver/brace-front-53.jpg","brace-phone-1":"graver/brace-phone-1.jpg","brace-phone-13":"graver/brace-phone-13.jpg","brace-phone-33":"graver/brace-phone-33.jpg","brace-phone-41":"graver/brace-phone-41.jpg","brace-phone-53":"graver/brace-phone-53.jpg","brace-reverse-1":"graver/brace-reverse-1.jpg","brace-reverse-13":"graver/brace-reverse-13.jpg","brace-reverse-33":"graver/brace-reverse-33.jpg","brace-reverse-41":"graver/brace-reverse-41.jpg","brace-reverse-53":"graver/brace-reverse-53.jpg"}
+          dest=pathlib.Path("art/review-mobile/graver-fingers")/"study"
+          dest.mkdir(parents=True,exist_ok=True)
+          names=[]
+          for filename,source in shots.items():
+              path=pathlib.Path("test-results")/source
+              assert path.is_file() and not path.is_symlink() and path.suffix==".jpg"
+              raw=path.read_bytes()
+              assert raw.startswith(bytes.fromhex("ffd8ff")) and raw.endswith(bytes.fromhex("ffd9")) and 5000<len(raw)<1400000
+              with Image.open(path) as im:
+                  assert im.format=="JPEG" and not im.getexif()
+              out=dest/(filename+".jpg")
+              assert not out.exists()
+              out.write_bytes(raw)
+              names.append(str(out))
+          subprocess.run(["git","add","--",*names],check=True)
+          assert sorted(names)==sorted(subprocess.check_output(["git","diff","--cached","--name-only"]).decode().splitlines())
+          PY
+          git diff --cached --stat
+          git commit -m "Inspect graver-fingers in the mobile game"
+          git push origin "HEAD:refs/heads/graver-fingers-views-${{ github.run_number }}-study"
