@@ -1,0 +1,55 @@
+name: Blackglass studio — Flex and fit of the Wayfarer bracers
+on:
+  push:
+    branches: [review-rolled-leather]
+    paths: ['.github/workflows/rolled-leather.yml']
+permissions:
+  contents: write
+jobs:
+  compare:
+    runs-on: ubuntu-latest
+    timeout-minutes: 42
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: {node-version: '22'}
+      - uses: actions/setup-python@v5
+        with: {python-version: '3.13'}
+      - run: python -m pip install --disable-pip-version-check bpy==5.1.2 Pillow numpy zstandard==0.25.0
+      - run: npm ci
+      - name: Sculpt fitted arm pieces
+        run: |
+          python art/armory/elbow/build.py build/elbow
+          OPENBLAS_NUM_THREADS=1 python art/armory/warding/sleeve_probe.py --assets build/elbow/assets/sculpture --armory build/elbow/native/Oathbound-Armory.blend --step 1
+      - run: npx playwright install --with-deps chromium
+      - run: |
+          export CHROMIUM_PATH="$(node -p "require('playwright').chromium.executablePath()")"
+          node tests/elbow-review.cjs build/elbow
+      - name: Record reviewed game frames only
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          python - <<'PY'
+          import pathlib, subprocess
+          from PIL import Image
+          shots={"source-phone-41":"elbow/source/phone-41.jpg","source-front-1":"elbow/source/front-1.jpg","source-front-41":"elbow/source/front-41.jpg","source-reverse-1":"elbow/source/reverse-1.jpg","source-reverse-41":"elbow/source/reverse-41.jpg","source-right-41":"elbow/source/right-41.jpg","source-left-41":"elbow/source/left-41.jpg","source-table-41":"elbow/source/table-41.jpg","source-hd-guard":"elbow/source/hd-guard.jpg","source-hd-back":"elbow/source/hd-back.jpg","source-hd-mine":"elbow/source/hd-mine.jpg","source-compact-guard":"elbow/source/compact-guard.jpg","elbow-phone-41":"elbow/elbow/phone-41.jpg","elbow-front-1":"elbow/elbow/front-1.jpg","elbow-front-41":"elbow/elbow/front-41.jpg","elbow-reverse-1":"elbow/elbow/reverse-1.jpg","elbow-reverse-41":"elbow/elbow/reverse-41.jpg","elbow-right-41":"elbow/elbow/right-41.jpg","elbow-left-41":"elbow/elbow/left-41.jpg","elbow-table-41":"elbow/elbow/table-41.jpg","elbow-hd-guard":"elbow/elbow/hd-guard.jpg","elbow-hd-back":"elbow/elbow/hd-back.jpg","elbow-hd-mine":"elbow/elbow/hd-mine.jpg","elbow-compact-guard":"elbow/elbow/compact-guard.jpg"}
+          dest=pathlib.Path("art/review-mobile/rolled-leather")/"study"
+          dest.mkdir(parents=True,exist_ok=True)
+          names=[]
+          for filename,source in shots.items():
+              path=pathlib.Path("test-results")/source
+              assert path.is_file() and not path.is_symlink() and path.suffix==".jpg"
+              raw=path.read_bytes()
+              assert raw.startswith(bytes.fromhex("ffd8ff")) and raw.endswith(bytes.fromhex("ffd9")) and 5000<len(raw)<1400000
+              with Image.open(path) as im:
+                  assert im.format=="JPEG" and not im.getexif()
+              out=dest/(filename+".jpg")
+              assert not out.exists()
+              out.write_bytes(raw)
+              names.append(str(out))
+          subprocess.run(["git","add","--",*names],check=True)
+          assert sorted(names)==sorted(subprocess.check_output(["git","diff","--cached","--name-only"]).decode().splitlines())
+          PY
+          git diff --cached --stat
+          git commit -m "Inspect rolled-leather in the mobile game"
+          git push origin "HEAD:refs/heads/rolled-leather-views-${{ github.run_number }}-study"
