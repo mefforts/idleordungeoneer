@@ -5,6 +5,7 @@ const fs=require('node:fs'),path=require('node:path'),assert=require('node:asser
 function fixture(){
  const p=()=>game.player;
  const read=()=>({parry:p().parry,hp:p().hp,frame:game.frame,signal:$('parryButton').dataset.signal,returnText:$('autoBattleNext').textContent,
+  pos:[p().x,p().y],rate:autoBattleClock(),dash:p().dashTime,decision:game.autoDecision?.label,grace:game.autoManualUntil,
   visible:!!$('parryButton').offsetWidth,move:[game.joystick.pointer,game.joystick.x,game.joystick.y],
   driven:autoBattleEngaged(),weapon:data.weaponType,enemy:game.enemies[0]?.hp,shots:game.hostileShots.length});
  const prep=(auto=false,native=false)=>{
@@ -19,6 +20,17 @@ function fixture(){
  };
  window.__lp={
   prep,read,
+  approach(threat){
+   prep(true);
+   const e=game.enemies[0];
+   Object.assign(e,{x:192,speed:0,cast:null,charge:null});game.spawnTimer=game.attackTimer=999;
+   game.autoDecision={x:1,y:0,label:'Approach',until:game.frame+.12};
+   update(.02);
+   if(threat==='shot')game.hostileShots.push({x:p().x+50,y:p().y-6,rad:4,vx:-185,vy:0,owner:e,life:2,damage:12});
+   if(threat==='closing')e.x=p().x+46;
+   refreshAutoBattleUI();return {...read(),movingHit:!!parryForecast(.30)};
+  },
+  run(frames,hz){for(let i=0;i<frames;i++)update(1/hz);refreshAutoBattleUI();render();return read();},
   advance(dt){game.frame+=dt;refreshAutoBattleUI();render();return read();},
   damage(kind){const e=game.enemies[0];hurtEncounter(e,kind==='body'?e:{},10,kind);refreshAutoBattleUI();render();return read();},
   suppress(key){game[key]=true;const ok=pressParry();game[key]=false;return ok;},
@@ -69,10 +81,43 @@ function fixture(){
   await p.tap('#parryButton');await test('step',.04);await snap('raised');
   const hit=await test('step',.16);assert.equal(hit.shots,0);assert.equal(hit.hp,danger.hp);assert.ok(hit.parry.caught>0);await snap('return');
   await test('prep');await test('near');await test('guard');const body=await test('step',.02);assert.equal(body.hp,start.hp);assert.ok(body.parry.caught>0);
-  await test('prep');
+  // Once Auto is actually steering, a guard by itself does not commandeer
+  // the movement controls or accelerate the encounter.
+  for(const hz of [30,60]){
+   const start=await test('approach','shot');assert.equal(start.signal,'timing');assert.ok(start.driven&&!start.parry);if(hz===60)await snap('auto-start');
+   await p.tap('#parryButton');
+   const up=await test('run',hz/5,hz);assert.equal(up.rate,.5);assert.equal(up.decision,'Guard up');if(hz===60)await snap('auto-block');
+   assert.deepEqual(up.pos,start.pos);assert.ok(Math.abs(up.frame-start.frame-.1)<1e-8);
+   assert.equal(await test('guard'),false);
+   const caught=await test('run',hz/5,hz);assert.ok(caught.parry.caught>0&&caught.driven);if(hz===60)await snap('auto-return');
+   assert.notEqual(caught.decision,'Guard up');assert.equal(caught.hp,start.hp);assert.match(caught.returnText,/60%/);
+   assert.ok(Math.abs(caught.parry.readyAt-caught.parry.caught-1.8)<1e-8);
+   assert.equal(await test('swing'),16);assert.equal(await test('swing'),10);
+   const miss=await test('approach','closing');assert.ok(miss.movingHit&&miss.signal!=='timing');
+   await p.keyboard.press('f');
+   const held=await test('run',hz*.6,hz);assert.deepEqual(held.pos,miss.pos);assert.equal(held.rate,.5);
+   const resume=await test('run',1,hz);assert.ok(resume.driven&&resume.parry.caught<0);
+   assert.notEqual(resume.decision,'Guard up');assert.ok(Math.abs(resume.parry.readyAt-resume.parry.opened-3.6)<1e-8);
+  }
+  await test('approach');await p.tap('#parryButton');await p.keyboard.down('d');
+  const key=await test('run',1,60);assert.ok(key.rate===1&&!key.driven&&key.signal==='raised'&&key.decision===undefined);
+  await p.keyboard.up('d');
+  await test('approach');await p.keyboard.press('f');await p.tap('#dashButton');
+  const dash=await test('run',1,60);assert.ok(!dash.driven&&dash.dash>0&&!dash.decision);
   const client=await p.context().newCDPSession(p);
   const touch=(type,touchPoints)=>client.send('Input.dispatchTouchEvent',{type,touchPoints});
-  const b=await p.locator('#parryButton').boundingBox(),move={id:1,x:157,y:570};
+  const move={id:1,x:157,y:570};
+  for(const guard of [false,true]){
+   const start=await test('approach');if(guard)await p.tap('#parryButton');
+   await touch('touchStart',[{id:1,x:90,y:570}]);await touch('touchMove',[move]);await p.waitForTimeout(60);
+   const take=await test('run',1,60);assert.ok(!take.driven&&take.rate===1&&take.move[1]>.25&&!take.decision,JSON.stringify(take));
+   await touch('touchEnd',[]);
+   const released=await test('run',1,60);
+   assert.equal(released.grace,start.grace);assert.equal(released.rate,.5);
+   assert.ok(released.driven&&released.decision&&released.decision!=='Guard up',JSON.stringify(released));
+  }
+  await test('prep');
+  const b=await p.locator('#parryButton').boundingBox();
   await touch('touchStart',[{id:1,x:90,y:570}]);await touch('touchMove',[move]);await p.waitForTimeout(60);
   const walking=await read();assert.ok(walking.move[1]>.25);
   await touch('touchStart',[move,{id:2,x:b.x+b.width/2,y:b.y+b.height/2}]);

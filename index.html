@@ -34,7 +34,7 @@ html.game-loading #app{visibility:hidden!important}
   <meta name="theme-color" content="#0a1422" />
   <meta name="description" content="Idle or Dungeoneer: a survival dungeon and idle crafting RPG." />
   <title>Idle or Dungeoneer — Living Skills</title>
-<meta name="idle-dungeoneer-build" content="12.33.5">
+<meta name="idle-dungeoneer-build" content="12.33.6">
 </head>
 <body>
 <!-- BEGIN LOADING SCREEN -->
@@ -12619,7 +12619,7 @@ function codexSkillDetails(key){
 function codexDetailHtml(entry){
  const id=entry.id;let body='';
  if(id==='controls'){
-  body=codexHeading('Delving',codexRuleList([['Move','Drag anywhere in the arena, or use WASD / arrow keys'],['Dash','Double tap while moving, press Space / Dash, or triple tap a direction. Dash through an elite, rare, boss or Echo to briefly stun it without damage. Successful mechanic counters immediately reset dash.'],['Parry','Tap Parry or press F just before contact. Block one strike, shot, charge or cleave within 0.30s. The next hit within 2.2s deals 60% more damage. Ground hazards and damage over time still hurt.'],['Attack','Automatic when a target is in range'],['Pause','Pause pin or Escape'],['Replay','Press Delve during combat to choose a cleared floor']]))+codexHeading('Skilling',codexRuleList([['Work','Hold the scene, the work button or Space'],['Collect bonuses','Tap, drag over them, or use Enter / Space when focused'],['Idle','Practice to teach a short shift. Ongoing Iron, Oak or cloth gathering unlocks at level '+APPRENTICE_LEVEL+'. Clear Floor 1 for a full slot. Reach Zone 2 for a second slot.'],['Recipes','Tap a material cost to visit its source; bookmark a recipe to return to it']]))+codexHeading('Shortcuts',codexRuleList([['B','Dungeon Shop'],['G','Skills'],['E','Equipment'],['C','Codex'],['D','Return to the delve'],['Escape','Close the current menu']]))+codexHeading('Your save',codexParagraph('Progress saves on this device. Use Settings → Backup/Export to download a readable copy for review or backup, and Restore to load it on another device.'));
+  body=codexHeading('Delving',codexRuleList([['Move','Drag anywhere in the arena, or use WASD / arrow keys'],['Dash','Double tap while moving, press Space / Dash, or triple tap a direction. Dash through an elite, rare, boss or Echo to briefly stun it without damage. Successful mechanic counters immediately reset dash.'],['Parry','Tap Parry or press F just before contact. Block one strike, shot, charge or cleave within 0.30s. The next hit within 2.2s deals 60% more damage. Ground hazards and damage over time still hurt. During Auto, tap to stand your ground until you block or the guard expires. Move or dash anytime to take over.'],['Attack','Automatic when a target is in range'],['Pause','Pause pin or Escape'],['Replay','Press Delve during combat to choose a cleared floor']]))+codexHeading('Skilling',codexRuleList([['Work','Hold the scene, the work button or Space'],['Collect bonuses','Tap, drag over them, or use Enter / Space when focused'],['Idle','Practice to teach a short shift. Ongoing Iron, Oak or cloth gathering unlocks at level '+APPRENTICE_LEVEL+'. Clear Floor 1 for a full slot. Reach Zone 2 for a second slot.'],['Recipes','Tap a material cost to visit its source; bookmark a recipe to return to it']]))+codexHeading('Shortcuts',codexRuleList([['B','Dungeon Shop'],['G','Skills'],['E','Equipment'],['C','Codex'],['D','Return to the delve'],['Escape','Close the current menu']]))+codexHeading('Your save',codexParagraph('Progress saves on this device. Use Settings → Backup/Export to download a readable copy for review or backup, and Restore to load it on another device.'));
  }else if(id==='game_guide')body=gettingStartedGuideHtml();
  else if(id.startsWith('discipline_')){
   const group=id.slice(11),d=DISCIPLINES[group];
@@ -13553,6 +13553,9 @@ function installMobileUI(){
   if(game.scene!=='combat'||e.pointerType==='mouse')return;
   if(!movementDashAllowed())return;
   e.preventDefault();e.stopImmediatePropagation();if(arenaTouch){if(Math.hypot(game.joystick.x,game.joystick.y)>.18)arenaDashTaps.set(e.pointerId,{x:e.clientX,y:e.clientY,time:e.timeStamp,moved:false});return;}
+  // This touch owns the canvas event. Discard the old Auto plan so release
+  // picks a fresh direction immediately, without changing the manual timer.
+  game.autoDecision=null;
   arenaTouch={pointer:e.pointerId,x:e.clientX,y:e.clientY,noted:false};game.joystick.pointer=e.pointerId;game.joystick.x=game.joystick.y=0;game.mouseMove.active=false;
   try{canvas.setPointerCapture(e.pointerId);}catch(_){}
  },true);
@@ -20606,12 +20609,16 @@ function readyParry(preview=false){
 
 function pressParry(){
  if(!readyParry())return false;
- autoBattleInput();
+ const assisted=game.autoBattleDriving&&autoBattleEngaged();
+ if(!assisted)autoBattleInput();
  const t=game.frame,at=game.player,threat=parryWarning();
  const bearing=threat&&Number.isFinite(threat.vx+threat.vy)&&game.hostileShots.includes(threat)?
   Math.atan2(-threat.vy,-threat.vx):threat?Math.atan2(threat.y-at.y,threat.x-at.x):null;
  game.player.parry={bearing,opened:t,until:t+LANTERN_PARRY.window,readyAt:t+LANTERN_PARRY.recovery,
   caught:-1,chargedUntil:-1,spent:-1};
+ // A lone press during Auto plants the hero for this guard at Auto speed.
+ // Steering and dash already cancel the current decision on input.
+ if(assisted)game.autoDecision={x:0,y:0,until:at.parry.until+1e-9,label:'Guard up',guard:at.parry};
  refreshAutoBattleUI();return true;
 }
 
@@ -20619,6 +20626,7 @@ function parryImpact(kind){
  const p=game.player,w=p.parry,t=game.frame;
  if(!w||w.caught>=0||t<w.opened||t>w.until+1e-9||!['body','shot','charge','cleave'].includes(kind))return false;
  w.caught=t;w.readyAt=t+LANTERN_PARRY.success;w.chargedUntil=t+LANTERN_PARRY.returnTime;
+ if(game.autoDecision?.guard===w)game.autoDecision=null;
  floater(p.x,p.y-90,'Parried','#bdfff3');
  const note=game.floaters.at(-1);
  if(data.combatView3D!==false&&note)note.impact={parry:true,head:95};
@@ -20631,8 +20639,8 @@ function parryReturn(){
  w.spent=t;return 1+LANTERN_PARRY.bonus;
 }
 
-function parryForecast(lead){
- const p=game.player,pace=playerMoveSpeed(),vx=(p.vx||0)*pace,vy=(p.vy||0)*pace;
+function parryForecast(lead,planted=false){
+ const p=game.player,pace=planted?0:playerMoveSpeed(),vx=(p.vx||0)*pace,vy=(p.vy||0)*pace;
  const stride=Math.hypot(vx,vy);
  const playerAt=t=>({x:p.x+vx*t,y:p.y+vy*t});
  let next=null;
@@ -20689,7 +20697,13 @@ function parryForecast(lead){
  return next;
 }
 
-function parryWarning(){return parryForecast(LANTERN_PARRY.window)?.source||false;}
+function parryWarning(){
+ const next=parryForecast(LANTERN_PARRY.window);
+ if(!next)return false;
+ // Don't invite the player to stop for a hit that would then miss.
+ if(game.autoBattleDriving&&autoBattleEngaged())return parryForecast(LANTERN_PARRY.window,true)?.source||false;
+ return next.source;
+}
 
 function parryFrame(){
  const button=$('parryButton');
@@ -20767,11 +20781,12 @@ function refreshParry(show){
  }
  const label=button.lastElementChild;
  if(label.textContent!==text)label.textContent=text;
- if((armed||raised||signal==='timing')&&!activeDelveVow()&&!game.manualPaused&&!game.menuPaused&&!autoBattleEngaged()){
+ if((armed||raised||signal==='timing')&&!activeDelveVow()&&!game.manualPaused&&!game.menuPaused){
   const status=$('autoBattleStatus');
   if(!status.querySelector('svg')&&status.textContent!=='Counter'){
-   status.textContent=armed?'Riposte':raised?'Guard up':navigator.maxTouchPoints?'Parry now':'Parry · F';
-   $('autoBattleNext').textContent=armed?'Next hit +60%':'Block one hit';
+   const auto=autoBattleEngaged();
+   if(!auto)status.textContent=armed?'Riposte':raised?'Guard up':navigator.maxTouchPoints?'Parry now':'Parry · F';
+   if(!auto||armed||raised)$('autoBattleNext').textContent=armed?'Next hit +60%':'Block one hit';
   }
  }
 }
