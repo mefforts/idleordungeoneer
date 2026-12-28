@@ -1,0 +1,78 @@
+name: Blackglass studio — Field fit and tomb review
+on:
+  push:
+    branches: [review-knight-lantern]
+    paths: ['.github/workflows/knight-lantern.yml']
+permissions:
+  contents: write
+jobs:
+  compare:
+    runs-on: ubuntu-latest
+    timeout-minutes: 42
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: {node-version: '22'}
+      - uses: actions/setup-python@v5
+        with: {python-version: '3.13'}
+      - run: python -m pip install --disable-pip-version-check bpy==5.1.2 Pillow numpy zstandard==0.25.0
+      - run: npm ci
+      - name: Fit the garments and rebuild the stonework
+        run: |
+          mkdir -p build/crosswind
+          cp index.html build/crosswind/prior.html
+          mkdir -p build/cortege
+          python art/armory/crosswind/build.py build/crosswind --step 1 --reference
+          cp build/crosswind/native/Oathbound-Armory.blend art/armory/native/
+          cp build/crosswind/assets/sculpture/{hero.glb.gz,heroCombat.glb.gz,manifest.json} assets/sculpture/
+          python art/crypt/cortege.py sculpt build/cortege/raw.blend
+          python scripts/portable-gallery.py build/cortege/raw.blend build/cortege/Blackglass-Architecture.blend
+          python art/crypt/cortege.py export build/cortege/Blackglass-Architecture.blend build/cortege/pair.glb
+          cp assets/sculpture/landmarks.glb.gz build/cortege/prior.glb.gz
+          python scripts/merge-static-sculpture.py landmarks build/cortege/pair.glb fallen_effigy votive_candles
+          python scripts/pack-sculpture-streams.py landmarks
+          python scripts/retain-shared-images.py landmarks
+          git diff --exit-code -- assets/sculpture/shared-images.bin
+          cp build/cortege/Blackglass-Architecture.blend art/crypt/native/
+          python scripts/audit-native-release.py
+          sha256sum art/crypt/native/Blackglass-Architecture.blend art/armory/native/Oathbound-Armory.blend assets/sculpture/{hero.glb.gz,heroCombat.glb.gz,landmarks.glb.gz}
+          python art/armory/crosswind/packed_contacts.py --assets build/crosswind/assets/sculpture --armory build/crosswind/native/Oathbound-Armory.blend --output build/crosswind/review/packed.json
+          npm run build
+          node tests/shared-sculpture-images.cjs
+          node tests/3d-sculpture.cjs
+          node tests/cortege.cjs
+          node tests/requiem.cjs
+      - run: npx playwright install --with-deps chromium
+      - name: Compare the embedded models and every camera
+        run: |
+          export CHROMIUM_PATH="$(node -p "require('playwright').chromium.executablePath()")"
+          node tests/crosswind-review.cjs
+          node tests/cortege-mobile.cjs build/cortege/prior.glb.gz --all --detail
+      - name: Record reviewed game frames only
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          python - <<'PY'
+          import pathlib, subprocess
+          from PIL import Image
+          shots={"before-hd-front":"crosswind/before/hd-front.jpg","before-hd-rear":"crosswind/before/hd-rear.jpg","before-hd-portrait":"crosswind/before/hd-portrait.jpg","before-hd-mine":"crosswind/before/hd-mine.jpg","before-low-front":"crosswind/before/low-front.jpg","before-field-idle":"crosswind/before/field-idle.jpg","before-field-guard":"crosswind/before/field-guard.jpg","before-field-run":"crosswind/before/field-run.jpg","before-field-cut":"crosswind/before/field-cut.jpg","before-field-motion":"crosswind/before/field-motion.jpg","after-hd-front":"crosswind/after/hd-front.jpg","after-hd-rear":"crosswind/after/hd-rear.jpg","after-hd-portrait":"crosswind/after/hd-portrait.jpg","after-hd-mine":"crosswind/after/hd-mine.jpg","after-low-front":"crosswind/after/low-front.jpg","after-field-idle":"crosswind/after/field-idle.jpg","after-field-guard":"crosswind/after/field-guard.jpg","after-field-run":"crosswind/after/field-run.jpg","after-field-cut":"crosswind/after/field-cut.jpg","after-field-motion":"crosswind/after/field-motion.jpg","detail-candles-before":"cortege/detail-candles-before.jpg","detail-effigy-before":"cortege/detail-effigy-before.jpg","390-3-knight-before":"cortege/390-3-knight-before.jpg","390-3-effigy-before":"cortege/390-3-effigy-before.jpg","390-2-candles-before":"cortege/390-2-candles-before.jpg","390-2-keeper-before":"cortege/390-2-keeper-before.jpg","390-3-crowd-before":"cortege/390-3-crowd-before.jpg","320-3-knight-before":"cortege/320-3-knight-before.jpg","430-2-keeper-before":"cortege/430-2-keeper-before.jpg","390-3-wide-before":"cortege/390-3-wide-before.jpg","detail-candles-after":"cortege/detail-candles-after.jpg","detail-effigy-after":"cortege/detail-effigy-after.jpg","390-3-knight-after":"cortege/390-3-knight-after.jpg","390-3-effigy-after":"cortege/390-3-effigy-after.jpg","390-2-candles-after":"cortege/390-2-candles-after.jpg","390-2-keeper-after":"cortege/390-2-keeper-after.jpg","390-3-crowd-after":"cortege/390-3-crowd-after.jpg","320-3-knight-after":"cortege/320-3-knight-after.jpg","430-2-keeper-after":"cortege/430-2-keeper-after.jpg","390-3-wide-after":"cortege/390-3-wide-after.jpg"}
+          dest=pathlib.Path("art/review-mobile/knight-lantern")/"study"
+          dest.mkdir(parents=True,exist_ok=True)
+          names=[]
+          for filename,source in shots.items():
+              path=pathlib.Path("test-results")/source
+              assert path.is_file() and not path.is_symlink() and path.suffix==".jpg"
+              raw=path.read_bytes()
+              assert raw.startswith(bytes.fromhex("ffd8ff")) and raw.endswith(bytes.fromhex("ffd9")) and 5000<len(raw)<1400000
+              with Image.open(path) as im:
+                  assert im.format=="JPEG" and not im.getexif()
+              out=dest/(filename+".jpg")
+              assert not out.exists()
+              out.write_bytes(raw)
+              names.append(str(out))
+          subprocess.run(["git","add","--",*names],check=True)
+          assert sorted(names)==sorted(subprocess.check_output(["git","diff","--cached","--name-only"]).decode().splitlines())
+          PY
+          git diff --cached --stat
+          git commit -m "Inspect knight-lantern in the mobile game"
+          git push origin "HEAD:refs/heads/knight-lantern-views-${{ github.run_number }}-study"
