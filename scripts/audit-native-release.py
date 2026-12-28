@@ -52,12 +52,24 @@ def open_master(path, image_count):
                 bpy.data.actions, bpy.data.armatures):
         assert all(o.name.strip() for o in ids)
         check_labels(o.name for o in ids)
+    assert not bpy.data.texts, "unexpected embedded script"
+    for block in bpy.data.user_map():
+        anim = getattr(block, "animation_data", None)
+        assert not anim or not any(f.driver.type == "SCRIPTED" for f in anim.drivers), "scripted driver"
     images = [i for i in bpy.data.images if i.source == "FILE"]
     assert len(images) == image_count
     for i in images:
         assert i.packed_file and i.packed_file.size
-        assert i.filepath.startswith("//") and not i.filepath.startswith("///"), "Non-relative image"
-        check_labels([i.filepath[2:]])
+        # A packed-only generated map can have no source name. If it
+        # carries a name, both Blender and packed paths must be portable.
+        for name in [i.filepath, *(part.filepath for part in i.packed_files)]:
+            if not name:
+                continue
+            if name==i.filepath:
+                assert name.startswith("//") and not name.startswith("///"), "Non-relative image"
+            filename = name.removeprefix("//")
+            assert not filename.startswith(("/", "\\")) and ".." not in Path(filename).parts
+            check_labels([filename])
     print(path.name, len(bpy.data.meshes), "named meshes,", len(images), "packed maps")
     return bpy
 

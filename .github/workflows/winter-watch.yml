@@ -1,4 +1,4 @@
-name: Blackglass studio — Field fit and tomb review
+name: Blackglass studio — Field fit and tomb review 2
 on:
   push:
     branches: [review-winter-watch]
@@ -34,9 +34,9 @@ jobs:
           python scripts/retain-shared-images.py landmarks
           git diff --exit-code -- assets/sculpture/shared-images.bin
           cp build/cortege/Blackglass-Architecture.blend art/crypt/native/
+          python art/armory/crosswind/packed_contacts.py --assets build/crosswind/assets/sculpture --armory build/crosswind/native/Oathbound-Armory.blend --output build/crosswind/review/packed.json
           python scripts/audit-native-release.py
           sha256sum art/crypt/native/Blackglass-Architecture.blend art/armory/native/Oathbound-Armory.blend assets/sculpture/{hero.glb.gz,heroCombat.glb.gz,landmarks.glb.gz}
-          python art/armory/crosswind/packed_contacts.py --assets build/crosswind/assets/sculpture --armory build/crosswind/native/Oathbound-Armory.blend --output build/crosswind/review/packed.json
           npm run build
           node tests/shared-sculpture-images.cjs
           node tests/3d-sculpture.cjs
