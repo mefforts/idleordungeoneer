@@ -142,6 +142,41 @@ function floorFixture(){
   Object.assign(game.joystick,{pointer:null,x:0,y:0});
   return {contacts,maxLag};
  }
+ function frontLine(native){
+  prepare(native);
+  const p=game.player;
+  game.autoBattleDriving=false;
+  game.mouseMove.active=false;
+  Object.assign(game.joystick,{pointer:null,x:0,y:0});
+  function first(fps,rad,partner,guard){
+   resetStrike();game.attackTimer=99;
+   const e=target('mob');Object.assign(e,{x:0,y:-100,speed:90,rad});
+   if(partner)game.enemies.push({...e,x:1500,y:0});
+   check(packPursuer(e),'expected ordinary pursuer');
+   let announced=0;
+   for(let frame=1;frame<=fps*2;frame++){
+    const cue=parryForecast(.3);
+    if(cue?.source===e){
+     announced++;
+     if(guard&&!p.parry&&cue.at<=.18)check(pressParry(),'guard unavailable');
+    }
+    tickCombat(1/fps);
+    if(e.contact>0){
+     check(meleeContact(e,p)&&announced>0&&announced<=Math.ceil(.3*fps)+1,'contact and shield timing');
+     check(guard?p.hp===120&&p.parry?.caught>=0:p.hp<120,'body resolution');
+     return [frame,announced];
+    }
+   }
+   throw Error('pursuer stopped short '+[native,fps,rad,partner,guard]);
+  }
+  const rows=[];
+  for(const fps of [25,60])for(const rad of [12,13,14,15,16,17])for(const guard of [false,true]){
+   const solo=first(fps,rad,false,guard),paired=first(fps,rad,true,guard);
+   check(solo[0]===paired[0]&&solo[1]===paired[1],'distant pursuer changed the front hit');
+   rows.push([fps,rad,guard,...paired]);
+  }
+  return rows;
+ }
  let actor;
  function arrange(native,x,y,kind){
   prepare(native);resetStrike();actor=target('mob');
@@ -165,7 +200,7 @@ function floorFixture(){
   return {didHit:actor.hp<actor.maxHp,guard:!!parryWarning(),x:actor.x,y:actor.y};
  }
  window.__ground={
-  trial,approach,arrange,stage,
+  trial,approach,arrange,stage,frontLine,
   async warm(){
    arrange(true,59,0);
    const ok=await Promise.all(['heroCombat','forest','grove','understory'].map(d3SculptureRequest));
@@ -203,6 +238,10 @@ function floorFixture(){
    const moving=await p.evaluate(()=>__ground.approach(true));
    assert.equal(moving.contacts,512);
    console.log('Moving contacts and peak forecast error in steps',moving);
+   const press=await p.evaluate(()=>__ground.frontLine(true));
+   assert.deepEqual(press,await p.evaluate(()=>__ground.frontLine(false)));
+   assert.equal(press.length,24);
+   console.log('Unobstructed group contact in both renderers',press.filter(row=>row[1]===13));
   }
   if(shots){
    const dir=path.join(rt.resultsDir,old?'melee-before':'melee-after');fs.mkdirSync(dir,{recursive:true});

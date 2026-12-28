@@ -164,7 +164,15 @@ function packApproachStep(e,dx,dy,step,pack){
   }
  }
  const distance=Math.hypot(game.player.x-e.x,game.player.y-e.y);
- const approach=clamp((distance-17)/13,0,1);
+ // The floor projection makes a northbound and a southbound hit land
+ // at different distances. Brake only inside contact so a distant second
+ // pursuer cannot leave the front one parked outside its parry window.
+ let approach=1;
+ if(distance<30){
+  const p=game.player;
+  const gap=Math.hypot(p.x-e.x,(p.y-meleeCenterY(e))*MELEE_DEPTH)-meleeContactRadius(e);
+  approach=clamp(Math.max((distance-17)/13,1+gap/3),0,1);
+ }
  // Spread around a shoulder instead of marching through the other body.
  // Close to contact, cap lateral pressure to avoid orbiting or jitter.
  let a=dx*approach+sx*step*1.70,b=dy*approach+sy*step*1.70;
