@@ -98,6 +98,9 @@ function installMobileUI(){
   if(game.scene!=='combat'||e.pointerType==='mouse')return;
   if(!movementDashAllowed())return;
   e.preventDefault();e.stopImmediatePropagation();if(arenaTouch){if(Math.hypot(game.joystick.x,game.joystick.y)>.18)arenaDashTaps.set(e.pointerId,{x:e.clientX,y:e.clientY,time:e.timeStamp,moved:false});return;}
+  // This touch owns the canvas event. Discard the old Auto plan so release
+  // picks a fresh direction immediately, without changing the manual timer.
+  game.autoDecision=null;
   arenaTouch={pointer:e.pointerId,x:e.clientX,y:e.clientY,noted:false};game.joystick.pointer=e.pointerId;game.joystick.x=game.joystick.y=0;game.mouseMove.active=false;
   try{canvas.setPointerCapture(e.pointerId);}catch(_){}
  },true);

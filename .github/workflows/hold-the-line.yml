@@ -1,0 +1,235 @@
+name: Blackglass 12.33.6 Hold the Line staged release
+on:
+  push:
+    branches: [release-hold-the-line]
+    paths: ['.github/workflows/hold-the-line.yml']
+permissions:
+  contents: write
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 35
+    outputs:
+      sha: ${{ steps.publish.outputs.sha }}
+      html_sha: ${{ steps.publish.outputs.html_sha }}
+      zip_sha: ${{ steps.publish.outputs.zip_sha }}
+      online_sha: ${{ steps.publish.outputs.online_sha }}
+    steps:
+      - uses: actions/checkout@v4
+        with: {fetch-depth: 1}
+      - uses: actions/setup-node@v4
+        with: {node-version: '22'}
+      - uses: actions/setup-python@v5
+        with: {python-version: '3.12'}
+      - run: python -m pip install numpy Pillow
+      - name: Assemble reviewed sources and verify decoded sculpt catalogs
+        run: |
+          git fetch --quiet --depth=1 --no-tags origin 4a1a803f6e5e540b5611665ba4b9db04cd35c807
+          git checkout --detach 4a1a803f6e5e540b5611665ba4b9db04cd35c807
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git checkout "$GITHUB_SHA" -- README.md package-lock.json package.json src/codex.js src/lantern-parry.js src/mobile.js tests/lantern-parry.cjs
+
+          npm ci
+      - name: Rebuild exact standalone and online editions and verify the archive
+        run: |
+          npm run build
+          python scripts/package-release.py
+          unzip -t downloads/Idle_or_Dungeoneer_Latest.zip
+          python - <<'PY'
+          from pathlib import Path
+          import zipfile
+          with zipfile.ZipFile('downloads/Idle_or_Dungeoneer_Latest.zip') as z:
+              assert z.read('Idle_or_Dungeoneer/index.html')==Path('index.html').read_bytes()
+          PY
+          NODE_OPTIONS=--max-old-space-size=4096 node tests/shared-sculpture-images.cjs
+          NODE_OPTIONS=--max-old-space-size=4096 node tests/3d-sculpture.cjs
+          node tests/3d-render-budget.cjs
+          node tests/living-atmosphere.cjs
+          node tests/ground-site-frames.cjs
+          node tests/environment-composition.cjs
+          node tests/auto-tactics.cjs
+          node tests/coherent-lighting.cjs
+          node tests/pack-approach.cjs
+          node tests/work-clock.cjs
+          node tests/attack-clock.cjs
+          node tests/enemy-route-cache.cjs
+          node tests/depth-routes.cjs
+          node tests/enemy-rejoin.cjs
+          node tests/3d-terrain.cjs
+          node tests/auto-hedge.cjs
+          node tests/requiem.cjs
+          node tests/scarlet-vow.cjs
+          node tests/blade-curve.cjs
+          node tests/heartwood.cjs
+          node tests/combat-readout.cjs
+          node tests/hedge-art.cjs
+          node tests/ember-guardians.cjs
+          node tests/guardian-sweep.cjs
+          node tests/rift-instrument.cjs
+          node art/armory/warding/warding_check.cjs heroCombat
+          node art/armory/warding/warding_check.cjs hero
+          node art/armory/timber/timber_check.cjs heroCombat
+          node art/armory/timber/timber_check.cjs hero
+          npm run check:balance
+      - name: Verify staged release against the reviewed source set
+        id: publish
+        run: |
+          git add index.html online.html downloads/Idle_or_Dungeoneer_Latest.zip assets/sculpture/manifest.json
+          git diff --cached --check
+          git diff --cached --stat
+          python - <<'PY'
+          import os,subprocess
+          paths=subprocess.check_output(['git','diff','--cached','--name-only','-z']).decode().split('\0')
+          for p in filter(None,paths):
+              assert os.path.isfile(p) and os.path.getsize(p)<100_000_000,p
+              assert not any(x in p.lower() for x in ['.env','credential','secret','private','save-export','diagnostic']),p
+          PY
+          python - <<'PY'
+          from pathlib import Path
+          import subprocess,hashlib,zipfile,re
+          def git(*args):return subprocess.check_output(["git",*args])
+          approved=["README.md","package-lock.json","package.json","src/codex.js","src/lantern-parry.js","src/mobile.js","tests/lantern-parry.cjs","index.html","online.html","downloads/Idle_or_Dungeoneer_Latest.zip"]
+          names=[n for n in git("diff","--cached","--name-only","-z").decode().split("\0") if n]
+          assert sorted(names)==sorted(approved),names
+          for name in ["README.md","package-lock.json","package.json","src/codex.js","src/lantern-parry.js","src/mobile.js","tests/lantern-parry.cjs"]:
+              assert git("rev-parse",":"+name)==git("rev-parse",__import__("os").environ["GITHUB_SHA"]+":"+name)
+          old=lambda n:git("show","HEAD:"+n)
+          new=lambda n:Path(n).read_bytes()
+          with zipfile.ZipFile("downloads/Idle_or_Dungeoneer_Latest.zip") as z:
+              assert z.namelist()==["Idle_or_Dungeoneer/index.html","Idle_or_Dungeoneer/START_HERE.txt"]
+              assert z.testzip() is None and z.read(z.namelist()[0])==new("index.html")
+          import json,os
+          extract=r'''
+          const acorn=require('acorn'),s=require('fs').readFileSync(0,'utf8'),out={};
+          for(const n of acorn.parse(s,{ecmaVersion:'latest'}).body)if(n.type==='FunctionDeclaration')out[n.id.name]=s.slice(n.start,n.end);
+          console.log(JSON.stringify(out));
+          '''
+          def functions(code):return json.loads(subprocess.check_output(['node','-e',extract],input=code))
+          edits=[]
+          newHelpers={}
+          for path in ["src/lantern-parry.js","src/codex.js","src/mobile.js"]:
+              a=functions(old(path))
+              b=functions(new(path))
+              assert set(a)<=set(b),path
+              for name in b:
+                  if name not in a:
+                      assert any(name in group for group in newHelpers.values()), name
+              for name,initial in a.items():
+                  parts=[b[helper] for helper in newHelpers.get(name,[])]+[b[name]]
+                  final='\n\n'.join(parts)
+                  if initial!=final:edits.append((name,initial.encode(),final.encode()))
+          for path in []:
+              edits.append((path,old(path).rstrip(),new(path).rstrip()))
+          version=b'<meta name="idle-dungeoneer-build" content="12.33.5">'
+          upgrade=b'<meta name="idle-dungeoneer-build" content="12.33.6">'
+          edits.append(('release',version,upgrade))
+          for page in ('index.html','online.html'):
+              expected=old(page)
+              for name,initial,final in edits:
+                  assert expected.count(initial)==1,(page,name)
+                  expected=expected.replace(initial,final,1)
+              assert expected==new(page),page
+          print('Exact changes in both pages', [e[0] for e in edits])
+          print("Verified the reviewed source set, generated payloads and exact archive")
+          print("Tree",git("write-tree").decode().strip())
+          PY
+          git diff --exit-code -- assets/sculpture
+          git commit -m "Blackglass 12.33.6 Hold the Line"
+          sha=$(git rev-parse HEAD)
+          git push origin "$sha:refs/heads/hold-the-line-release-candidate-${{ github.run_number }}"
+          git fetch --quiet --depth=1 --no-tags origin refs/heads/hold-the-line-release-candidate-${{ github.run_number }}
+          test "$(git rev-parse FETCH_HEAD)" = "$sha"
+          git show FETCH_HEAD:downloads/Idle_or_Dungeoneer_Latest.zip | cmp - downloads/Idle_or_Dungeoneer_Latest.zip
+          echo "Remote archive matches the tested build byte for byte"
+          echo "sha=$sha" >> "$GITHUB_OUTPUT"
+          echo "html_sha=$(sha256sum index.html | cut -d' ' -f1)" >> "$GITHUB_OUTPUT"
+          echo "zip_sha=$(sha256sum downloads/Idle_or_Dungeoneer_Latest.zip | cut -d' ' -f1)" >> "$GITHUB_OUTPUT"
+          echo "online_sha=$(sha256sum online.html | cut -d' ' -f1)" >> "$GITHUB_OUTPUT"
+  browser:
+    needs: build
+    strategy:
+      fail-fast: false
+      max-parallel: 10
+      matrix:
+        test: [lantern-parry,parry-timing,native-parry,field-aperture,hero-grounded-gait,mobile,dash-counters,combat-belt,field-hud,guardian-lesson,manual-auto-retry,auto-battle,auto-wave-checkpoint,auto-last-target,auto-ranged-journey,opening-auto,first-refinement,auto-retry-learning,scene-direction,current-experience,online-build,journey,combat-body-positioning,elite-intentions,basic-shots,speed-controls]
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: "${{ needs.build.outputs.sha }}"
+          sparse-checkout: |
+            assets
+            downloads
+            src
+            scripts
+            tests
+          fetch-depth: 1
+      - uses: actions/setup-node@v4
+        with: {node-version: '22'}
+      - run: npm ci
+      - run: npx playwright install --with-deps chromium
+      - run: |
+          echo '${{ needs.build.outputs.html_sha }}  index.html' | sha256sum -c -
+          echo '${{ needs.build.outputs.online_sha }}  online.html' | sha256sum -c -
+          echo '${{ needs.build.outputs.zip_sha }}  downloads/Idle_or_Dungeoneer_Latest.zip' | sha256sum -c -
+          export CHROMIUM_PATH="$(node -p "require('playwright').chromium.executablePath()")"
+          # Keep time-sensitive real pointer tests on the classic renderer.
+          # The HD and fallback suites below use the normal browser binary.
+          case "${{ matrix.test }}" in
+            camp-departure|idle-clock|parry-timing|guardian-lesson|travelling-mechanics|presentation|dash-counters|elite-intentions|opening-auto|mobile|field-hud|manual-hedge|speed-controls|journey|dungeoneering|zone-shop|work-controls|mastery-cue|apprentice-ui|iron-order-ui|auto-wave-checkpoint|work-strike|zone-challenge|workshop|progression-update|workshop-update|blessing-store|specific-vouchers|spire-persistence|away-supplies|tracked-route)
+              export BROWSER_BIN="$CHROMIUM_PATH"
+              export CHROMIUM_PATH="$RUNNER_TEMP/classic-renderer"
+              printf '%s\n' '#!/bin/sh' 'exec "$BROWSER_BIN" --disable-webgl "$@"' > "$CHROMIUM_PATH"
+              chmod +x "$CHROMIUM_PATH" ;;
+          esac
+          mkdir -p test-results
+          PARRY_SHOTS=1 SCENE_FAST=1 SCENE_QUALITY=2 ENTRY_REVIEW=1 ACTOR_REVIEW_DIR=test-results ACTOR_REVIEW_VARIANT=after NODE_OPTIONS=--max-old-space-size=4096 node tests/${{ matrix.test }}.cjs
+      - name: Record reviewed game frames only
+        if: matrix.test == 'lantern-parry'
+        run: |
+          python3 -m pip install Pillow==11.3.0
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          python - <<'PY'
+          import pathlib, subprocess
+          from PIL import Image
+          shots={"auto-start":"parry-auto-start.jpg","auto-block":"parry-auto-block.jpg","auto-return":"parry-auto-return.jpg"}
+          dest=pathlib.Path("art/review-mobile/hold-the-line")/"study"
+          dest.mkdir(parents=True,exist_ok=True)
+          names=[]
+          for filename,source in shots.items():
+              path=pathlib.Path("test-results")/source
+              assert path.is_file() and not path.is_symlink() and path.suffix==".jpg"
+              raw=path.read_bytes()
+              assert raw.startswith(bytes.fromhex("ffd8ff")) and raw.endswith(bytes.fromhex("ffd9")) and 5000<len(raw)<1400000
+              with Image.open(path) as im:
+                  assert im.format=="JPEG" and not im.getexif()
+              out=dest/(filename+".jpg")
+              assert not out.exists()
+              out.write_bytes(raw)
+              names.append(str(out))
+          subprocess.run(["git","add","--",*names],check=True)
+          assert sorted(names)==sorted(subprocess.check_output(["git","diff","--cached","--name-only"]).decode().splitlines())
+          PY
+          git diff --cached --stat
+          git commit -m "Inspect hold-the-line in the mobile game"
+          git push origin "HEAD:refs/heads/hold-the-line-views-${{ github.run_number }}-study"
+      - uses: actions/upload-artifact@v4
+        if: always() && (matrix.test == 'mastery-cue' || matrix.test == 'warding-stage' || matrix.test == 'basic-shots' || matrix.test == 'timber-stage' || matrix.test == 'labor-stage' || matrix.test == 'ongoing-gathering' || matrix.test == 'regional-guardians' || matrix.test == 'bestiary-playback' || matrix.test == 'bestiary-inspection' || matrix.test == 'cast-plates' || matrix.test == 'travel-wind' || matrix.test == 'lantern-vow' || matrix.test == 'scene-direction' || matrix.test == 'lantern-entry' || matrix.test == 'adaptive-framing' || matrix.test == 'ember-bestiary' || matrix.test == '3d-sculpture-browser')
+        with:
+          name: hold-the-line-release-${{ matrix.test }}
+          path: test-results/
+          if-no-files-found: ignore
+  ready:
+    needs: [build,browser]
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - run: |
+          echo "The native build, archive equality check and all 26 independently hash-verified browser groups passed."
+          echo "Candidate: ${{ needs.build.outputs.sha }}"
+          echo "Standalone SHA-256: ${{ needs.build.outputs.html_sha }}"
+          echo "Online SHA-256: ${{ needs.build.outputs.online_sha }}"
+          echo "Archive SHA-256: ${{ needs.build.outputs.zip_sha }}"
