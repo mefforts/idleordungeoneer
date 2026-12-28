@@ -62,27 +62,58 @@ function d3InlayMaterial(mat,slot,actor){
    // side below 82 mm once the height and crown slope are removed.
    float faceGate=mix(1.,step(92.,vInlay.z+10.92*ix),inlayCut.y);
    float mastery=smoothstep(2.,12.,inlayPower.x);
-   float leaf=max(iy+.64*ix-.745,max(1.20*ix-iy-.92,.54*ix-iy-.60));
-   float vein=iy+.35*ix-.165+.040*sign(vInlay.x);
-   float lower=abs(iy+.89-.565*ix)-.092-.027*mastery;
-   float crown=abs(iy-.935+.56*ix)-.082-.024*mastery;
+   // Slightly different hand cuts on opposing sides of the fuller.
+   float hand=sign(vInlay.x);
+   float bend=.29*ix*(1.-ix);
+   float leaf=max(iy+.70*ix-.75-bend,max(1.26*ix-iy-.94,.59*ix-iy-.64-bend*.36));
+   float vein=iy+.38*ix-.17+.044*hand-.43*bend;
+   float lower=abs(iy+.89-.565*ix)-.092-.021*mastery;
+   float crown=abs(iy-.918+.57*ix)-.082-.019*mastery;
    float border=min(inlayPower.x>=2.?lower:2.,inlayPower.x>=3.?crown:2.);
-   float line=max(max(inlayCut.w-ix,ix-.92),min(max(leaf,.035-abs(vein)),border));
-   float mark=1.-smoothstep(-aa,aa,line);
-   float recess=1.-smoothstep(.078-aa,.078+aa,line);
-   float mask=faceGate*(1.-smoothstep(.98,1.08,max(ix,abs(iy))));
-   float gold=mix(smoothstep(-aa,aa,vein),step(crown,lower),step(border,leaf));
-   vec3 enamel=mix(vec3(.034,.715,.636),vec3(1.,.661,.238),gold);
+   float line=max(max(inlayCut.w-ix,ix-.92),min(max(leaf,.030-abs(vein)),border));
+   vec2 slope=vec2(dFdx(line),dFdy(line));
    float spark=inlayPower.y;
-   float sweep=max(0.,1.-abs(iy-(1.-1.85*spark))*.92);
-   vec3 fire=mix(vec3(.38,1.,.87),vec3(1.,.87,.52),gold);
-   diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.015,.023,.036),recess*mask*.92);
-   diffuseColor.rgb=mix(diffuseColor.rgb,enamel,mark*mask*.97);
-   totalEmissiveRadiance*=1.-.91*recess*mask;
-   totalEmissiveRadiance+=mask*mark*(enamel*(.18+.14*mastery)+fire*spark*(1.15+2.9*sweep));
+   if(faceGate>.5&&ix<1.08&&abs(iy)<1.08){
+    float mask=1.-smoothstep(.99,1.08,max(ix,abs(iy)));
+    float mark=1.-smoothstep(-.009-aa,-.009+aa,line);
+    float recess=1.-smoothstep(.075-aa,.075+aa,line);
+    float gold=mix(smoothstep(-aa,aa,vein),step(crown,lower),step(border,leaf));
+    // A rolled inner fillet and a countersunk outer lip catch light in
+    // opposite directions. Subpixel cuts average out at fighting distance.
+    float detail=1.-smoothstep(.042,.195,aa);
+    float rim=max(0.,1.-abs(line-.032)*15.5)*detail;
+    float rolled=max(0.,1.-abs(line+.062)*12.)*detail;
+    slope*=inversesqrt(max(.00012,dot(slope,slope)));
+    normal=normalize(normal+vec3(slope*(.29*rolled-.42*rim),0.));
+    float facet=ix-.55+.43*iy+.034*hand;
+    float fine=1.-smoothstep(.010,.037,aa);
+    float grain=fract(iy*17.3+ix*2.9+1.7*ix*iy+.36*hand)-.5;
+    float lit=smoothstep(-.075-aa,.045+aa,facet);
+    float glint=max(0.,1.-abs(facet)*22.)*detail*smoothstep(-.05,.23,iy);
+    // Tempered brass has an amber undercut. The lower face keeps a
+    // weathered green oxide. Preserve a little of the original pigment.
+    vec3 enamel=mix(vec3(.017,.115,.100),vec3(.358,.186,.060),gold);
+    enamel*=.62+.47*lit+.16*grain*fine+.075*mastery+.083*hand;
+    enamel+=vec3(.36,.242,.105)*glint;
+    diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.013,.014,.016),recess*mask*.91);
+    diffuseColor.rgb=mix(diffuseColor.rgb,enamel,mark*mask*.92);
+    roughnessFactor=mix(roughnessFactor,.63-.10*gold-.16*rolled,recess*mask);
+    metalnessFactor=mix(metalnessFactor,.27+.35*gold+.20*rolled,recess*mask);
+    totalEmissiveRadiance*=1.-.994*recess*mask;
+    vec3 fire=mix(vec3(.26,.91,.73),vec3(1.,.81,.45),gold);
+    float sweep=max(0.,1.-abs(iy-(1.-1.85*spark))*.92);
+    totalEmissiveRadiance+=mask*mark*(enamel*.029+fire*spark*(1.08+2.8*sweep));
+   }
+   // Brief reflection running toward the point. It follows exactly the
+   // same steel, wood or glass and fades as the paid return expires.
+   if(spark>0.){
+    float travel=max(0.,1.-abs(iy-(2.60-3.20*spark)));
+    float trace=max(0.,1.-3.8*abs(ix-.59));
+    totalEmissiveRadiance+=faceGate*travel*trace*spark*vec3(.62,.71,.48);
+   }
   }`);
  };
  // All cuts share a program. Position, refinement and the pulse are uniforms.
- mat.customProgramCacheKey=function(){return cache.call(this)+':split-leaf-v1';};
+ mat.customProgramCacheKey=function(){return cache.call(this)+':split-leaf-v2';};
  mat.needsUpdate=true;
 }

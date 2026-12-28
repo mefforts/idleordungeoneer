@@ -1,4 +1,4 @@
-name: Blackglass studio — Inspect weapon engraving
+name: Blackglass studio — Inspect weapon engraving in aged brass
 on:
   push:
     branches: [review-split-leaf]
@@ -16,6 +16,7 @@ jobs:
       - run: npm ci
       - run: npm run build
       - run: node tests/weapon-inlay.cjs
+      - run: node tests/weapon-inlay-fit.cjs
       - run: npx playwright install --with-deps chromium
       - name: Compare six weapon forms and both mesh levels
         run: |
