@@ -1,0 +1,65 @@
+name: Blackglass studio — Vanished Caravan tool and contact study
+on:
+  push:
+    branches: [review-caravan-workshop]
+    paths: ['.github/workflows/caravan-workshop.yml']
+permissions:
+  contents: write
+jobs:
+  compare:
+    runs-on: ubuntu-latest
+    timeout-minutes: 42
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: {node-version: '22'}
+      - uses: actions/setup-python@v5
+        with: {python-version: '3.13'}
+      - run: python -m pip install --disable-pip-version-check bpy==5.1.2 Pillow numpy zstandard==0.25.0
+      - run: npm ci
+      - name: Assemble and verify the work stations
+        run: |
+          mkdir -p assets/skilling
+          python -c "from PIL import Image; im=Image.open('art/armory/salvage/Vanished-Caravan.png'); assert im.size==(1254,1254); im.save('assets/skilling/vanished-caravan.webp',quality=88,method=6)"
+          python art/armory/salvage/build.py build/salvage
+          cp build/salvage/Salvage-Stations.blend build/salvage/raw/audit.json art/armory/salvage/
+          cp build/salvage/src/salvage-catalog.js src/
+          npm run build
+          sha256sum index.html online.html > build/caravan.sha
+          npm run build
+          sha256sum --check build/caravan.sha
+          node tests/standalone-icons.cjs
+          node tests/salvage-geometry.cjs
+      - run: npx playwright install --with-deps chromium
+      - name: Check idle and active contact at four screen sizes
+        run: |
+          export CHROMIUM_PATH="$(node -p "require('playwright').chromium.executablePath()")"
+          node tests/salvage-stage.cjs
+      - name: Record reviewed game frames only
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          python - <<'PY'
+          import pathlib, subprocess
+          from PIL import Image
+          shots={"scavenge-0":"caravan-scavenge-390-idle.jpg","scavenge-1":"caravan-scavenge-390-0.234375.jpg","scavenge-2":"caravan-scavenge-390-0.5.jpg","scavenge-3":"caravan-scavenge-390-0.625.jpg","scavenge-4":"caravan-scavenge-390-0.8125.jpg","relicclean-0":"caravan-relicClean-390-idle.jpg","relicclean-1":"caravan-relicClean-390-0.25.jpg","relicclean-2":"caravan-relicClean-390-0.625.jpg","relicclean-3":"caravan-relicClean-390-0.9375.jpg","polish-0":"caravan-polish-390-idle.jpg","polish-1":"caravan-polish-390-0.375.jpg","polish-2":"caravan-polish-390-0.625.jpg","polish-3":"caravan-polish-390-0.75.jpg","ancientscavenge-0":"caravan-ancientScavenge-320-0.6875.jpg","cleanancient-0":"caravan-cleanAncient-844-0.25.jpg","garnetsearch-0":"caravan-garnetSearch-390-0.6875.jpg","garnetcut-0":"caravan-garnetCut-1280-0.625.jpg","deepscavenge-0":"caravan-deepScavenge-390-0.8125.jpg","restoreenchanted-0":"caravan-restoreEnchanted-390-0.9375.jpg","sapphiresearch-0":"caravan-sapphireSearch-844-0.625.jpg","sapphirecut-0":"caravan-sapphireCut-390-0.625.jpg"}
+          dest=pathlib.Path("art/review-mobile/caravan-workshop")/"study"
+          dest.mkdir(parents=True,exist_ok=True)
+          names=[]
+          for filename,source in shots.items():
+              path=pathlib.Path("test-results")/source
+              assert path.is_file() and not path.is_symlink() and path.suffix==".jpg"
+              raw=path.read_bytes()
+              assert raw.startswith(bytes.fromhex("ffd8ff")) and raw.endswith(bytes.fromhex("ffd9")) and 5000<len(raw)<1400000
+              with Image.open(path) as im:
+                  assert im.format=="JPEG" and not im.getexif()
+              out=dest/(filename+".jpg")
+              assert not out.exists()
+              out.write_bytes(raw)
+              names.append(str(out))
+          subprocess.run(["git","add","--",*names],check=True)
+          assert sorted(names)==sorted(subprocess.check_output(["git","diff","--cached","--name-only"]).decode().splitlines())
+          PY
+          git diff --cached --stat
+          git commit -m "Inspect caravan-workshop in the mobile game"
+          git push origin "HEAD:refs/heads/caravan-workshop-views-${{ github.run_number }}-study"
