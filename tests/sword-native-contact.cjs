@@ -105,20 +105,26 @@ function fixture(){
       d3SwordContact(root,null,p,false);
       return {peak,kick};
     },
-    mesh([kind,range,degree]){
-      const p=game.player,angle=degree*Math.PI/180;
-      const e={visualType:kind,x:p.x+Math.cos(angle)*range,y:p.y+Math.sin(angle)*range,rad:13};
+    mesh([kind,range,degree,inside,moving=false]){
+      const p=game.player,bearing=degree*Math.PI/180;
+      // Optional probes sample the true reach boundary and a short step inside it.
+      const floor=inside!==undefined;
+      if(floor)range=(attackReach()+13-inside)/Math.hypot(Math.cos(bearing),MELEE_DEPTH*Math.sin(bearing));
+      const e={visualType:kind,x:p.x+Math.cos(bearing)*range,y:p.y+Math.sin(bearing)*range,rad:13};
+      if(floor)e.y+=actorFootOffset(p)-actorFootOffset(e);
+      const angle=floor?Math.atan2(e.y-p.y,e.x-p.x):bearing;
       const creature=d3SculptureForest(e);
       game.frame=2;d3ActorPosition(creature,e,false);creature.updateMatrixWorld(true);
       const cue={seconds:0,angle,x:e.x,y:e.y,radius:e.rad,height:creature.userData.height*creature.scale.y};
       const surfaces=[];
       creature.traverseVisible(m=>{if(m.isSkinnedMesh&&m.geometry?.attributes.position)surfaces.push(m);});
-      pose(angle,false,2);d3SwordContact(root,cue,p,false);
+      pose(angle,moving,2);d3SwordContact(root,cue,p,moving);
       const point=d3BladeSample(root,tip,'sword',2).point;
       const origin=marker('weaponR'),axis=point.clone().sub(origin),length=axis.length();
       const probe=new THREE.Raycaster(origin,axis.normalize(),length*.12,length);
       const hit=probe.intersectObjects(surfaces,false)[0];
-      d3SwordContact(root,null,p,false);d3SculptureDispose(creature);
+      d3SwordContact(root,null,p,moving);d3SculptureDispose(creature);
+      if(floor)return {kind,degree,range,inside,moving,hit:!!hit,gap:attackReach()-meleeDistance(e,p.x,p.y)};
       return !!hit;
     },
     end(){d3SculptureDispose(root);d3SculptureDispose(base);}
@@ -149,6 +155,19 @@ function fixture(){
     const surfaces=[];
     for(const range of [49,62,73])for(let kind=0;kind<6;kind++)for(let degree=0;degree<360;degree+=45){
       const hit=await p.evaluate(a=>__cutLayer.mesh(a),[kind,range,degree]);surfaces.push({kind,degree,range,hit});
+    }
+    if(process.env.MELEE_SURFACES){
+      const floor=[];
+      for(const moving of [false,true])for(const inside of [.25,12]){
+        const probes=[];
+        for(let kind=0;kind<6;kind++)for(let degree=0;degree<360;degree+=45){
+          const row=await p.evaluate(a=>__cutLayer.mesh(a),[kind,null,degree,inside,moving]);
+          assert(Math.abs(row.gap-inside)<1e-6);
+          probes.push(row);floor.push(row);
+        }
+        console.log({moving,inside,intersections:probes.filter(r=>r.hit).length,total:probes.length});
+      }
+      fs.writeFileSync(path.join(rt.resultsDir,'native-melee-surfaces.json'),JSON.stringify(floor,null,2));
     }
     await p.evaluate(()=>__cutLayer.end());
     const counts=[49,62,73].map(x=>surfaces.filter(q=>q.range===x&&q.hit).length);

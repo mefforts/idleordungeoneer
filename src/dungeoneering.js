@@ -184,7 +184,7 @@ function tickCombat(dt){if(eliteRewardOpen())return;const p=game.player,playerFr
    if((e.boss||e.elite||e.uncommon)&&!e.healingRetreat)tickBossSpecial(e,dt,playerFrom,dashing);
    if(!game.enemies.includes(e)||game.status!=='running')continue;
    const walk=e.cast&&!isReflectCast(e.cast)||e.charge||e.stagger>0?0:e.healingRetreat?1:e.uncommon&&dist<175?-.5:e.uncommon&&dist<280?0:e.boss&&(game.totems||[]).some(t=>t.owner===e)?.20:1,step=e.speed*dt*walk*enemyMovementFactor()*(e.frozen>0?1-(.05+(e.frostRank||1)*.02):1),intent=packPursuer(e)?packApproachStep(e,vx/dist*step,vy/dist*step,step,packGrid):eliteBehaviorStep(e,vx/dist*step,vy/dist*step,step),move=themedLinkStep(e,intent.x,intent.y);e.x+=move.x;e.y+=move.y;
-   if(!(e.stagger>0)&&playerCircleContains(e.x,e.y,e.rad+5)&&e.contact<=0){hurtEncounter(e,e, e.boss||e.elite?hostileDamage(e,ENCOUNTER_DAMAGE.contact):(10+combatDepth()*1.5)*(e.furyLinked?1.12:1),'body');e.contact=e.boss?.7:.60}
+   if(!(e.stagger>0)&&meleeContact(e,p)&&e.contact<=0){hurtEncounter(e,e, e.boss||e.elite?hostileDamage(e,ENCOUNTER_DAMAGE.contact):(10+combatDepth()*1.5)*(e.furyLinked?1.12:1),'body');e.contact=e.boss?.7:.60}
  }
  tickDungeonHazards(dt,{x:playerFrom.x,y:playerFrom.y-13});tickHealthDrops(dt);tickGroundLoot(dt);
  for(let i=game.shots.length-1;i>=0;i--){
@@ -224,10 +224,12 @@ function drawCombat(w,h){const b=biome(),view3D=renderDelve3D(w,h);if(!view3D)dr
  for(const sw of game.swings){
   // A real blade and its depth-tested trail already describe this cut.
   if(view3D&&sw.style==='sword'&&delve3D.player?.userData.swordCut&&game.player.swordStrike&&!reducedMotion())continue;
-  ctx.save();const fade=sw.life/sw.max;ctx.translate(sw.x,sw.y);ctx.rotate(sw.angle);
+  ctx.save();const fade=sw.life/sw.max;ctx.translate(sw.x,sw.y);
   ctx.globalAlpha=fade*.85;ctx.strokeStyle=sw.style==='greatsword'?'#ffaf63':sw.style==='polearm'?'#d7f9ed':'#ffe3a5';
   ctx.lineWidth=sw.style==='greatsword'?12:6;ctx.shadowColor=ctx.strokeStyle;ctx.shadowBlur=17;
-  ctx.beginPath();ctx.arc(0,0,sw.reach,-sw.cone*.78,sw.cone*.78);ctx.stroke();
+  // Keep the stroke width constant while matching the floor reach.
+  const angle=a=>Math.atan2(Math.sin(a)*MELEE_DEPTH,Math.cos(a)),half=sw.cone*.78;
+  ctx.beginPath();ctx.ellipse(0,0,sw.reach,sw.reach/MELEE_DEPTH,0,angle(sw.angle-half),angle(sw.angle+half));ctx.stroke();
   ctx.strokeStyle='#fff6df';ctx.lineWidth=1.8;ctx.stroke();ctx.restore();
  }
  paintGroundLoot();paintLootReceipts();

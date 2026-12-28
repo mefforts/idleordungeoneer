@@ -26,16 +26,19 @@ function d3SwordCue(p){
  let best=null,until=D3_CUT_LEAD,velocity;
  for(const e of game.enemies){
   if(!(e.hp>0)||e.elite||e.boss||e.uncommon||e.totem||e.cast||e.charge)continue;
-  const gap=bodyDistance(e,p.x,p.y)-reach;
+  const gap=meleeDistance(e,p.x,p.y)-reach;
   if(!(gap>0&&gap<80))continue;
-  const point=bodyPoint(e,p.x,p.y),a=Math.atan2(point.y-p.y,point.x-p.x);
-  const approach=e.stagger>0?0:(e.speed||0)*enemyMovementFactor();
+  // Solve the first crossing in floor coordinates. A glancing pass can miss.
+  const reachRadius=reach+e.rad,dx=e.x-p.x,dy=(meleeCenterY(e)-p.y)*MELEE_DEPTH;
+  const approach=e.stagger>0?0:(e.speed||0)*enemyMovementFactor()/(Math.hypot(dx,e.y-p.y)||1);
   velocity??=Math.hypot(p.vx,p.vy)>.08?playerMoveSpeed():0;
-  const speed=approach+velocity*(p.vx*Math.cos(a)+p.vy*Math.sin(a));
-  if(!(speed>0))continue;
-  const seconds=Math.max(game.attackTimer,gap/speed);
+  const vx=approach*dx+velocity*p.vx,vy=(approach*(e.y-p.y)+velocity*p.vy)*MELEE_DEPTH;
+  const v2=vx*vx+vy*vy,inward=dx*vx+dy*vy;
+  const disc=inward*inward-v2*(dx*dx+dy*dy-reachRadius*reachRadius);
+  if(!(inward>0&&disc>=0))continue;
+  const seconds=Math.max(game.attackTimer,(inward-Math.sqrt(disc))/v2);
   if(seconds>=until)continue;
-  best={...d3SwordTarget(e,a),seconds};until=seconds;
+  best={...d3SwordTarget(e,Math.atan2(e.y-p.y,dx)),seconds};until=seconds;
  }
  return best;
 }
