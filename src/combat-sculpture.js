@@ -552,22 +552,14 @@ function d3CreatureImpact(u,e,t,still){
  u.body.rotation.z=dir*f*(large?.045:.12);
  u.body.rotation.x=-f*(large?.025:.060);
 }
-// The Wayfarer's silhouette through the combat camera. Apply the fit to
-// each actor's own bind matrices. Shared geometry, motion data, worn kits,
-// the studio portrait, bench poses and combat contacts remain unchanged.
+// The combat camera keeps the facial correction and the Wayfarer's field
+// dyes. Use the same authored garment fit and skinning as the dressing room.
 function d3FieldFit(root){
  const u=root.userData;
  if(u.fieldFit!==undefined)return u.fieldFit;
  if(u.sculpture!=='hero'||u.geometryTier!=='combat'||u.kit||u.wardrobe!=='wayfarer'||u.labor)return null;
  const head=u.rig.getObjectByName('head');
  if(!head?.isBone)return null;
- // Rest-space anchors under the collar, scarf, and the two sleeve openings.
- const fits={
-  'shoulders.R':[-.171,1.423,0,1.25,1.18,1.31],
-  'shoulders.L':[.157,1.414,0,1.16,1.08,1.21],
-  neck:[0,1.482,0,1.135,1.03,1.18],
-  cloak:[0,1.47,-.1,1.19,1.10,1.09]
- };
  const dye={
   Wine:new THREE.Color(1.34,.54,.54),
   Darkleather:new THREE.Color(.55,.58,.68),
@@ -578,14 +570,8 @@ function d3FieldFit(root){
  const pigments=new Set();
  for(const slot of u.slots){
   if(!slot.visible||slot.userData.asset_set!=='wayfarer')continue;
-  const shell=fits[slot.userData.equip_slot];
   slot.traverseVisible(m=>{
    if(!m.isSkinnedMesh)return;
-   if(shell){
-    const [x,y,z,sx,sy,sz]=shell;
-    const cut=new THREE.Matrix4().makeScale(sx,sy,sz).setPosition(x*(1-sx),y*(1-sy),z*(1-sz));
-    m.bindMatrix.premultiply(cut);
-   }
    const mat=m.material;
    if(!mat?.color||mat.userData.dye||pigments.has(mat)||!dye[mat.name]||!u.ownedMaterials.has(mat))return;
    mat.color.multiply(dye[mat.name]);

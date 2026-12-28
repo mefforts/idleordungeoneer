@@ -1,0 +1,61 @@
+name: Blackglass studio — Portrait turn and expression study 4
+on:
+  push:
+    branches: [review-winter-crest]
+    paths: ['.github/workflows/winter-crest.yml']
+permissions:
+  contents: write
+jobs:
+  compare:
+    runs-on: ubuntu-latest
+    timeout-minutes: 42
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: {node-version: '22'}
+      - uses: actions/setup-python@v5
+        with: {python-version: '3.13'}
+      - run: python -m pip install --disable-pip-version-check bpy==5.1.2 Pillow numpy zstandard==0.25.0
+      - run: npm ci
+      - name: Fit the cowl and isolate the head and hair slots
+        run: |
+          python art/armory/crosswind/build.py build/crosswind --step 1
+          python art/armory/crosswind/packed_contacts.py --assets build/crosswind/assets/sculpture --armory build/crosswind/native/Oathbound-Armory.blend --output build/crosswind/review/packed.json
+          cp build/crosswind/native/Oathbound-Armory.blend art/armory/native/
+          cp build/crosswind/assets/sculpture/{hero.glb.gz,heroCombat.glb.gz,manifest.json} assets/sculpture/
+          npm run build
+          python art/armory/portrait/build.py build/portrait
+          git restore -- art/armory/native/Oathbound-Armory.blend
+      - run: npx playwright install --with-deps chromium
+      - name: Photograph facial expressions in the game
+        run: |
+          export CHROMIUM_PATH="$(node -p "require('playwright').chromium.executablePath()")"
+          PORTRAIT_FIELD=1 node tests/portrait-review.cjs build/portrait
+      - name: Record reviewed game frames only
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          python - <<'PY'
+          import pathlib, subprocess
+          from PIL import Image
+          shots={"source-front":"portrait/source/front.jpg","source-left":"portrait/source/left.jpg","source-right":"portrait/source/right.jpg","source-profile":"portrait/source/profile.jpg","source-focus":"portrait/source/focus.jpg","source-combat":"portrait/source/combat.jpg","source-blink":"portrait/source/blink.jpg","source-victory":"portrait/source/victory.jpg","source-dusk":"portrait/source/dusk.jpg","source-travel":"portrait/source/travel.jpg","portrait-front":"portrait/portrait/front.jpg","portrait-left":"portrait/portrait/left.jpg","portrait-right":"portrait/portrait/right.jpg","portrait-profile":"portrait/portrait/profile.jpg","portrait-focus":"portrait/portrait/focus.jpg","portrait-combat":"portrait/portrait/combat.jpg","portrait-blink":"portrait/portrait/blink.jpg","portrait-victory":"portrait/portrait/victory.jpg","portrait-dusk":"portrait/portrait/dusk.jpg","portrait-travel":"portrait/portrait/travel.jpg","source-ear":"portrait/source/ear.jpg","source-rear":"portrait/source/rear.jpg","source-blond":"portrait/source/blond.jpg","source-field-idle":"portrait/source/field-idle.jpg","source-field-cut":"portrait/source/field-cut.jpg","source-field-ward":"portrait/source/field-ward.jpg","source-field-run":"portrait/source/field-run.jpg","portrait-ear":"portrait/portrait/ear.jpg","portrait-rear":"portrait/portrait/rear.jpg","portrait-blond":"portrait/portrait/blond.jpg","portrait-field-idle":"portrait/portrait/field-idle.jpg","portrait-field-cut":"portrait/portrait/field-cut.jpg","portrait-field-ward":"portrait/portrait/field-ward.jpg","portrait-field-run":"portrait/portrait/field-run.jpg"}
+          dest=pathlib.Path("art/review-mobile/winter-crest")/"study"
+          dest.mkdir(parents=True,exist_ok=True)
+          names=[]
+          for filename,source in shots.items():
+              path=pathlib.Path("test-results")/source
+              assert path.is_file() and not path.is_symlink() and path.suffix==".jpg"
+              raw=path.read_bytes()
+              assert raw.startswith(bytes.fromhex("ffd8ff")) and raw.endswith(bytes.fromhex("ffd9")) and 5000<len(raw)<1400000
+              with Image.open(path) as im:
+                  assert im.format=="JPEG" and not im.getexif()
+              out=dest/(filename+".jpg")
+              assert not out.exists()
+              out.write_bytes(raw)
+              names.append(str(out))
+          subprocess.run(["git","add","--",*names],check=True)
+          assert sorted(names)==sorted(subprocess.check_output(["git","diff","--cached","--name-only"]).decode().splitlines())
+          PY
+          git diff --cached --stat
+          git commit -m "Inspect winter-crest in the mobile game"
+          git push origin "HEAD:refs/heads/winter-crest-views-${{ github.run_number }}-study"
