@@ -271,7 +271,8 @@ function d3InkTarget(d,w,h){
  const mat=new THREE.ShaderMaterial({
   depthTest:false,depthWrite:false,toneMapped:false,
   uniforms:{paint:{value:target.texture},depths:{value:target.depthTexture},
-   texel:{value:new THREE.Vector2(1/w,1/h)},viewScale:{value:new THREE.Vector2()}},
+   texel:{value:new THREE.Vector2(1/w,1/h)},viewScale:{value:new THREE.Vector2()},
+   inkHeight:{value:new THREE.Vector3()}},
   vertexShader:`
 varying vec2 screen;
 void main(){
@@ -282,6 +283,7 @@ void main(){
 varying vec2 screen;
 uniform sampler2D paint,depths;
 uniform vec2 texel,viewScale;
+uniform vec3 inkHeight;
 void main(){
  vec3 color=texture2D(paint,screen).rgb;
  float middle=texture2D(depths,screen).x;
@@ -296,6 +298,13 @@ void main(){
  float bend=max(abs(gaps.x+gaps.y),abs(gaps.z+gaps.w));
  float width=max(.78,viewScale.y);
  float line=smoothstep(2.5*width,8.*width,jump)*smoothstep(2.*width,5.*width,bend);
+ // A 5-unit tuft can cross 9 units of view depth against the path.
+ // Recover the height of the foreground edge from the same four taps.
+ // Low foliage gets a wash of ink, raised figures keep the fine line.
+ vec4 edgeY=vec4(inkHeight.x+(screen.y-.5)*inkHeight.y)+adjacent*inkHeight.z;
+ edgeY.zw+=vec2(-1.,1.)*(texel.y*inkHeight.y);
+ float elevation=max(max(edgeY.x,edgeY.y),max(edgeY.z,edgeY.w));
+ line*=mix(.15,1.,smoothstep(2.,23.,elevation));
  // Keep outer silhouettes dark, but use a lighter enamel contour on
  // very thin internal details where opposing depth jumps compete.
  float split=min(min(gaps.x,gaps.y),min(gaps.z,gaps.w));
@@ -352,6 +361,9 @@ function d3RenderPaint(d,active){
   if(d.ink&&(d.ink.target.width!==w||d.ink.target.height!==h))d3ReleaseInk(d);
   const ink=d.ink??=d3InkTarget(d,w,h);
   ink.mat.uniforms.viewScale.value.set(cam.far-cam.near,(cam.top-cam.bottom)/h);
+  // The centered orthographic camera changes its span as the view zooms.
+  const rise=Math.sin(DELVE_3D_ELEVATION),span=(cam.top-cam.bottom)*Math.cos(DELVE_3D_ELEVATION);
+  ink.mat.uniforms.inkHeight.value.set(cam.position.y-cam.near*rise,span,(cam.near-cam.far)*rise);
   r.setRenderTarget(ink.target);
   if(!ink.verified){
    const gl=r.getContext();

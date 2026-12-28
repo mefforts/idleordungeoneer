@@ -1,4 +1,4 @@
-name: Blackglass studio — Field study of the Overgrowth
+name: Blackglass studio — Overgrowth pigment and depth edges
 on:
   push:
     branches: [review-rowan-way]
@@ -27,6 +27,7 @@ jobs:
       - run: npx playwright install --with-deps chromium
       - run: |
           export CHROMIUM_PATH="$(node -p "require('playwright').chromium.executablePath()")"
+          SCENE_QUALITY=2 SCENE_FAST=1 SCENE_ZONES=0 node tests/scene-direction.cjs
           node tests/rowan-way.cjs build/prior.html
           python -m pip install Pillow==11.3.0
       - name: Record reviewed game frames only
