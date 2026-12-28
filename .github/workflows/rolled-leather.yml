@@ -1,4 +1,4 @@
-name: Blackglass studio — Flex and fit of the Wayfarer bracers
+name: Blackglass studio — Continuous compact arm loops
 on:
   push:
     branches: [review-rolled-leather]
@@ -20,6 +20,7 @@ jobs:
       - name: Sculpt fitted arm pieces
         run: |
           python art/armory/elbow/build.py build/elbow
+          OPENBLAS_NUM_THREADS=1 python art/armory/elbow/probe.py build/elbow --step 4
           OPENBLAS_NUM_THREADS=1 python art/armory/warding/sleeve_probe.py --assets build/elbow/assets/sculpture --armory build/elbow/native/Oathbound-Armory.blend --step 1
       - run: npx playwright install --with-deps chromium
       - run: |

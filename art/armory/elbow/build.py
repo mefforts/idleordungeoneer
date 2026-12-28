@@ -40,6 +40,7 @@ def session(kind, source, dest):
         addon_utils.enable("io_scene_gltf2", default_set=False)
     sys.argv = ["export_armory.py", "--", str(dest)]
     if kind == "heroCombat":
+        runpy.run_path(str(HERE / "sculpt.py"))["compact"](rig)
         sys.argv.append("--combat")
     runpy.run_path(str(ARMORY / "export_armory.py"), run_name="__main__")
 
