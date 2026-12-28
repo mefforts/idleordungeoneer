@@ -16,4 +16,4 @@ jobs:
       - uses: actions/setup-python@v5
         with: {python-version: '3.13'}
       - run: python -m pip install --disable-pip-version-check bpy==5.1.2 Pillow numpy zstandard==0.25.0
-      - run: python art/armory/warding/sleeve_probe.py
+      - run: OPENBLAS_NUM_THREADS=1 python art/armory/warding/sleeve_probe.py

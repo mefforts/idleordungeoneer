@@ -2,10 +2,11 @@
 
 Use the original station source for this comparison. A grip is specified
 by disk tangent and normal distances in mm, axial roll in degrees, thumb
-reversal, elbow-pole weight and offset toward the body in mm.
+reversal, elbow-pole weight and orbit around the workpiece normal in degrees.
 """
 
 import argparse
+from copy import copy
 from collections import Counter
 from itertools import product
 import json
@@ -14,14 +15,14 @@ from pathlib import Path
 import sys
 
 import bpy
-from mathutils import Vector as V
+from mathutils import Vector as V, Quaternion as Q
 import numpy as np
 
 HERE = Path(__file__).resolve().parent
 sys.path[:0] = [str(HERE), str(HERE.parent / "crosswind")]
 from packed_contacts import ASSETS, PACK, Surface
 from warding_motion import Warding, rotation, curve, BODY, engraving
-from warding_motion import DISK, TOP, U, VDEPTH
+from warding_motion import DISK, TOP, U, VDEPTH, CHISEL
 from labor_motion import matrix, clamp
 
 
@@ -46,12 +47,13 @@ def solve(s,side,f,spec):
     x,h,roll,flip,pole_weight,back=spec
     sign=1 if side=="L" else -1
     suffix="."+side
+    align=Q(TOP,math.radians(back)).to_matrix().to_4x4()
     if side=="L":
-        thrust=tab.copy()
-        if x:
-            thrust.translation=DISK + U*(x*.001) + TOP*(h*.001) + V((0,back*.001,0))
+        thrust=align @ tab
+        thrust.translation=(DISK+(align.to_3x3()@U)*(x*.001)+TOP*(h*.001)) if x else tab.translation
     else:
-        thrust=tool
+        thrust=align @ tool
+        thrust.translation=(tool @ CHISEL) - thrust.to_3x3() @ CHISEL
     reach=clamp((-thrust.translation.y-.278)/.25)
     shoulder_name="clavicle"+suffix
     upper="upper_arm"+suffix
@@ -111,18 +113,28 @@ def summarize(s,side,frames,spec):
     turns=max(abs(q) for q in t)
     # Keep some daylight between the sleeve and lower chest. The elbow
     # belongs outside its shoulder, slightly forward of the side seam.
-    score=(max(w)*.6+turns*.21 + .62*max(0,46-min(x)) +
-           .38*max(0,max(x)-219) + .60*max(0,115-min(z)) +
-           .23*max(0,195-min(d)) + .10*max(0,-290-min(y)) +
+    score=(max(w)*.9+turns*.32 + .62*max(0,44-min(x)) +
+           .42*max(0,max(x)-192) + .60*max(0,172-min(z)) +
+           .23*max(0,195-min(d)) + .04*max(0,-325-min(y)) +
            .22*max(0,57-min(a)) + .16*max(0,max(a)-145))
     row=[min(a),max(a),max(w),min(t),max(t),min(x),max(x),min(z),max(z),min(d)]
     return score,[round(v,1) for v in row]
 
 
 def gloves(model):
-    slots=[slot for kit,slot in model.slots if kit=="wayfarer" and slot.startswith("hands")]
-    print("GLOVES",slots,flush=True)
-    return [Surface(model,slot) for slot in slots]
+    items=[]
+    print("SLOTS",sorted(model.slots),flush=True)
+    for kit,slot in model.slots:
+        if kit not in ("base","wayfarer"):
+            continue
+        if not all("WEIGHTS_0" in p["attributes"] for p in model.primitive((kit,slot))):continue
+        shard=copy(model)
+        shard.primitive=lambda k:model.primitive((kit,k[1]))
+        item=Surface(shard,slot)
+        if any(k.startswith(("hand.","index.","ring.","middle.","thumb.","little.")) for k in item.groups):
+            print("GLOVE",kit,slot,len(item.rest),sorted(item.groups),flush=True)
+            items.append(item)
+    return items
 
 
 def fit_hand(s,items,base,mats,side):
@@ -198,12 +210,15 @@ def main():
             p=solve(s,side,timeline[i],baseline)
             if not isinstance(p,str):
                 print("REF",side,i,p[1],fit_hand(s,items,timeline[i][0],p[0],side),flush=True)
-        centers=[(225,15,0),(236,2,0),(229,30,0),(225,28,38),(234,27,-38)] if side=="L" else [(0,0,0)]
+        if side=="L":
+            centers=[(x,h,z) for x,h in ((230,15),(235,32),(228,-8)) for z in (10,20,30,40,50,60,70)]
+        else:
+            centers=[(0,0,z) for z in range(0,360,15)]
         scored=[]
         bad=Counter()
-        for (x,h,back),roll,flip,k in product(centers,range(-180,180,5),(0,180),(.42,.57,.70,.80,.90)):
+        for (x,h,back),roll,flip,k in product(centers,range(-180,180,10),(0,180),(.38,.53,.68,.83,.94)):
             spec=(x,h,roll,flip,k,back)
-            q=summarize(s,side,timeline[::8],spec)
+            q=summarize(s,side,timeline[::16],spec)
             if isinstance(q,str):
                 bad[q]+=1
                 continue
@@ -212,9 +227,10 @@ def main():
         finalists=[]
         for _,spec in sorted(scored):
             x,h,roll,flip,k,back=spec
-            if sum(p[1][0]==x and p[1][1]==h and p[1][3]==flip for p in finalists)>=3:
+            if len(finalists)>=24:break
+            if sum(p[1][-1]==back and p[1][3]==flip for p in finalists)>=3:
                 continue
-            if any(p[1][:2]==(x,h) and p[1][3]==flip and abs(p[1][2]-roll)<9 for p in finalists):
+            if any(p[1][-1]==back and p[1][3]==flip and abs(p[1][2]-roll)<9 for p in finalists):
                 continue
             q=summarize(s,side,timeline,spec)
             if isinstance(q,str):continue
