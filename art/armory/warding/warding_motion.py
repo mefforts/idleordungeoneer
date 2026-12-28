@@ -123,7 +123,10 @@ class Warding(Swing):
                 + axis * along
                 + bend.normalized() * sqrt(max(0.00001, u * u - along * along))
             )
-            point(start, elbow)
+            # Seat the supporting pauldron behind the high collar while
+            # the palm stays registered to the fixed tab of the rune plate.
+            roll = math.radians(-24) if not loom and start == "upper_arm.L" else 0.0
+            point(start, elbow, roll)
             # Transport the upper limb orientation to the elbow/knee first.
             # Rotating the forearm straight from its bind direction risks a
             # near-antipodal flip partway through a steep downward strike.
@@ -171,6 +174,8 @@ class Warding(Swing):
             mid = self.rest["hand" + s].inverted() @ self.rest["middle.01" + s].translation
             finger = palm.to_3x3() @ mid.normalized()
             pole = pole.lerp(palm.translation - 0.46 * finger, 0.80)
+            if not loom and side == "L":
+                pole.x += 0.025
             chain("upper_arm" + s, "forearm" + s, palm.translation, pole)
             palm.translation = anchor("hand" + s)
             world["hand" + s] = palm
