@@ -1,4 +1,4 @@
-name: Blackglass 12.33.6 Hold the Line staged release
+name: Blackglass 12.33.6 Hold the Line staged release — include review folder
 on:
   push:
     branches: [release-hold-the-line]
@@ -160,6 +160,7 @@ jobs:
         with:
           ref: "${{ needs.build.outputs.sha }}"
           sparse-checkout: |
+            art/review-mobile/hold-the-line
             assets
             downloads
             src
