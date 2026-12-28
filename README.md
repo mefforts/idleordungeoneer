@@ -2,7 +2,7 @@
 
 **[Play in your browser](https://mefforts.github.io/idleordungeoneer/)** · **[Download the latest ZIP](https://github.com/mefforts/idleordungeoneer/raw/refs/heads/main/downloads/Idle_or_Dungeoneer_Latest.zip)**
 
-**Current build · 12.34.1 Blackglass — Rowan Way.** A standalone fantasy RPG about delving, gathering and crafting. Extract the ZIP and open `index.html` in a modern browser. The game, artwork and environments are embedded. You can play the downloaded game offline.
+**Current build · 12.34.2 Blackglass — Star Graver.** A standalone fantasy RPG about delving, gathering and crafting. Extract the ZIP and open `index.html` in a modern browser. The game, artwork and environments are embedded. You can play the downloaded game offline.
 
 ## Your first descent
 
@@ -10,6 +10,12 @@
 - Drag to move and get within weapon range to attack. Save **Dash** for a hazard. Tap **Parry** just before a direct hit, then stay in reach for a stronger reply.
 - Turn on **Auto delve** to let the hero take over when you stop moving. It starts at half speed and retries after defeat. Combat runs with the game open. Skill jobs also make progress while you are away.
 - Open the first weapon tip to compare damage. The first sword refinement takes **8 Iron bars and 18 Gold**. You can work by hand straight away. Clear the first floor to unlock your first idle slot.
+
+## Star Graver
+
+In Runecrafting the Wayfarer braces the disk by its new brass handle and cuts each mark with a separate grip on the graver. The forearms work on either side of the chest, leaving the tool tip visible. The cut, recipes, progress and rewards are unchanged.
+
+[See the new posture and both grips](art/review-mobile/star-graver/).
 
 ## Rowan Way
 

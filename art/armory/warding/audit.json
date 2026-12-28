@@ -129,14 +129,14 @@
       "radius": 0.143,
       "thickness": 0.02,
       "grip": [
-        0.143,
-        1.036,
-        0.423
+        0.1220859,
+        1.0368004,
+        0.2483419
       ],
       "gripAxis": [
-        0,
-        0,
-        1
+        0.7175919,
+        0.2681156,
+        0.6427875
       ],
       "pointsUV": [
         [
@@ -196,19 +196,19 @@
       ],
       "easing": "smoothstep"
     },
-    "top": 1.2797576189041138,
-    "bottom": 0.9680948257446289,
+    "top": 1.327216386795044,
+    "bottom": 0.9681263566017151,
     "bootDrift": 3.692362217117508e-07,
     "guideError": 0.0,
-    "contactError": 1.1944189326376765e-07,
+    "contactError": 5.972094663188382e-08,
     "loopError": 0.0,
-    "minimumElbow": 42.47033824028731,
-    "maximumWrist": 29.02523380252227,
-    "minimumClearance": -3.3043092116713524e-05
+    "minimumElbow": 44.181382589645544,
+    "maximumWrist": 9.411352662080066,
+    "minimumClearance": -3.308430314064026e-05
   },
   "sourceSha256": "cc6ba17047a07346047a2cb5363647597f12a508aa06184d4a65ca1f73fbce34",
   "sourceActions": 2,
   "sourceFilesWritten": 0,
   "bones": 213,
-  "catalogBytes": 131837
+  "catalogBytes": 131873
 }
