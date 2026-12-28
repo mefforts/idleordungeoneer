@@ -1,0 +1,289 @@
+{
+  "scavenge": {
+    "vertices": 1394,
+    "triangles": 2176,
+    "draws": 2,
+    "authoredFrames": 129,
+    "tracks": 175,
+    "contact": {
+      "referencePhase": 0.5,
+      "referenceFrame": 33,
+      "frame": {
+        "origin": [
+          -0.034,
+          0.18,
+          0.7799999
+        ],
+        "normal": [
+          0,
+          1,
+          0
+        ],
+        "u": [
+          1,
+          0,
+          0
+        ],
+        "v": [
+          0,
+          0,
+          1
+        ]
+      },
+      "points": [
+        [
+          -0.034,
+          0.18,
+          0.7799999
+        ],
+        [
+          -0.034,
+          0.18,
+          0.58
+        ]
+      ],
+      "phases": [
+        0.5,
+        0.6875
+      ],
+      "relic": {
+        "fromPoint": [
+          0.212,
+          0.482,
+          0.571
+        ],
+        "toPoint": [
+          0.296,
+          0.631,
+          0.616
+        ],
+        "phases": [
+          0.5625,
+          0.8125,
+          1.0
+        ],
+        "yaw": -0.5410521,
+        "tilt": -0.2792527,
+        "pivot": [
+          0,
+          0,
+          0
+        ],
+        "axis": [
+          1,
+          0,
+          0
+        ],
+        "radius": 0.014,
+        "width": 0.15,
+        "depth": 0.303
+      },
+      "easing": "smoothstep"
+    },
+    "top": 0.9919900298118591,
+    "bottom": 0.1799325942993164,
+    "bootDrift": 4.097141946812725e-07,
+    "guideError": 1.6763806343078613e-07,
+    "contactError": 0.0,
+    "loopError": 0.0,
+    "minimumElbow": 52.005114981990445,
+    "maximumWrist": 22.626673314466597,
+    "minimumClearance": -6.74128532409668e-05
+  },
+  "clean": {
+    "vertices": 800,
+    "triangles": 1528,
+    "draws": 2,
+    "authoredFrames": 129,
+    "tracks": 175,
+    "contact": {
+      "referencePhase": 0.125,
+      "referenceFrame": 9,
+      "frame": {
+        "origin": [
+          -0.01,
+          1.0190001,
+          0.416
+        ],
+        "normal": [
+          -0.370275,
+          0.7630377,
+          0.5297827
+        ],
+        "u": [
+          0.8196481,
+          0.0,
+          0.5728674
+        ],
+        "v": [
+          0.4371195,
+          0.6463538,
+          -0.6254225
+        ]
+      },
+      "pointsUV": [
+        [
+          -0.078,
+          0.036
+        ],
+        [
+          0.078,
+          0.036
+        ],
+        [
+          0.078,
+          -0.036
+        ],
+        [
+          -0.078,
+          -0.036
+        ]
+      ],
+      "phases": [
+        0.125,
+        0.375,
+        0.5,
+        0.75
+      ],
+      "shard": {
+        "fromPoint": [
+          -0.01,
+          1.0190001,
+          0.416
+        ],
+        "toPoint": [
+          0.018,
+          1.095,
+          0.407
+        ],
+        "phases": [
+          0.75,
+          0.9375,
+          1.125
+        ],
+        "yaw": -0.61,
+        "pitch": -0.868,
+        "tilt": 0.24,
+        "grip": [
+          0.151,
+          0.0,
+          -0.014
+        ],
+        "axis": [
+          0,
+          -0.5591929,
+          0.8290376
+        ],
+        "radius": 0.014,
+        "width": 0.12
+      },
+      "brushHalfWidth": 0.042,
+      "easing": "smoothstep"
+    },
+    "top": 1.298348069190979,
+    "bottom": 0.9701359868049622,
+    "bootDrift": 3.3085947202406106e-07,
+    "guideError": 0.0,
+    "contactError": 0.0,
+    "loopError": 0.0,
+    "minimumElbow": 48.55423703592238,
+    "maximumWrist": 34.109848601827785,
+    "minimumClearance": -6.798654794692993e-08
+  },
+  "polish": {
+    "vertices": 586,
+    "triangles": 956,
+    "draws": 2,
+    "authoredFrames": 97,
+    "tracks": 175,
+    "contact": {
+      "referencePhase": 0.625,
+      "referenceFrame": 41,
+      "frame": {
+        "origin": [
+          -0.0349001,
+          1.1368872,
+          0.5101761
+        ],
+        "normal": [
+          -0.3494456,
+          0.8678192,
+          0.3532388
+        ],
+        "u": [
+          0.7109135,
+          0.0,
+          0.7032794
+        ],
+        "v": [
+          -0.6103194,
+          -0.4968801,
+          0.6169444
+        ]
+      },
+      "points": [
+        [
+          -0.041,
+          0.054,
+          0.008
+        ],
+        [
+          0.041,
+          0.054,
+          0.008
+        ]
+      ],
+      "phases": [
+        0.625,
+        0.75
+      ],
+      "vise": {
+        "origin": [
+          0.018,
+          1.094,
+          0.515
+        ],
+        "yaw": -0.78,
+        "pitch": 0.52,
+        "twist": -0.51,
+        "phases": [
+          0.1875,
+          0.4375,
+          0.8125,
+          1.0
+        ],
+        "grip": [
+          0,
+          -0.158,
+          0
+        ],
+        "axis": [
+          0,
+          1,
+          0
+        ],
+        "gripRadius": 0.0145,
+        "handleEnd": -0.243,
+        "handleTop": -0.078,
+        "radius": 0.091,
+        "tableRadius": 0.057,
+        "tableHeight": 0.054
+      },
+      "easing": "smoothstep"
+    },
+    "top": 1.3552753925323486,
+    "bottom": 1.1274465322494507,
+    "bootDrift": 3.397987559733206e-07,
+    "guideError": 0.0,
+    "contactError": 0.0,
+    "loopError": 0.0,
+    "minimumElbow": 41.91573712496603,
+    "maximumWrist": 17.46454611336519,
+    "minimumClearance": -9.918212890563938e-08
+  },
+  "sourceSha256": "cc6ba17047a07346047a2cb5363647597f12a508aa06184d4a65ca1f73fbce34",
+  "sourceActions": 2,
+  "sourceFilesWritten": 0,
+  "bones": 213,
+  "catalogBytes": 188360
+}
