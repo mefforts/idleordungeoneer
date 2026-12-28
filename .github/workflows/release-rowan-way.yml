@@ -1,0 +1,249 @@
+name: Blackglass 12.34.1 Rowan Way staged release
+on:
+  push:
+    branches: [release-rowan-way]
+    paths: ['.github/workflows/release-rowan-way.yml']
+permissions:
+  contents: write
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 35
+    outputs:
+      sha: ${{ steps.publish.outputs.sha }}
+      html_sha: ${{ steps.publish.outputs.html_sha }}
+      zip_sha: ${{ steps.publish.outputs.zip_sha }}
+      online_sha: ${{ steps.publish.outputs.online_sha }}
+    steps:
+      - uses: actions/checkout@v4
+        with: {fetch-depth: 1}
+      - uses: actions/setup-node@v4
+        with: {node-version: '22'}
+      - uses: actions/setup-python@v5
+        with: {python-version: '3.12'}
+      - run: python -m pip install numpy Pillow
+      - name: Assemble reviewed sources and verify decoded sculpt catalogs
+        run: |
+          git fetch --quiet --depth=1 --no-tags origin 161f941ae67e5b016a63dc400d08acfa0b81d653
+          git checkout --detach 161f941ae67e5b016a63dc400d08acfa0b81d653
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git checkout "$GITHUB_SHA" -- README.md art/review-mobile/rowan-way/README.md art/review-mobile/rowan-way/after-clearing.jpg art/review-mobile/rowan-way/after-court.jpg art/review-mobile/rowan-way/after-edge.jpg art/review-mobile/rowan-way/after-gate.jpg art/review-mobile/rowan-way/after-ruins.jpg art/review-mobile/rowan-way/after-small.jpg art/review-mobile/rowan-way/after-wide.jpg art/review-mobile/rowan-way/before-clearing.jpg art/review-mobile/rowan-way/before-court.jpg art/review-mobile/rowan-way/before-edge.jpg art/review-mobile/rowan-way/before-gate.jpg art/review-mobile/rowan-way/before-ruins.jpg art/review-mobile/rowan-way/before-small.jpg art/review-mobile/rowan-way/before-wide.jpg art/terrain/pack-depths.cjs art/terrain/reference/briar.png package-lock.json package.json src/combat-3d.js src/combat-environment-3d.js tests/oak-sightlines.cjs tests/rowan-way.cjs tests/scene-direction.cjs
+
+          npm ci
+          command -v convert || (sudo apt-get update && sudo apt-get install -y imagemagick)
+          node art/terrain/pack-depths.cjs assets/sculpture grove
+          sha256sum assets/sculpture/grove-*.jpg
+      - name: Rebuild exact standalone and online editions and verify the archive
+        run: |
+          npm run build
+          python scripts/package-release.py
+          unzip -t downloads/Idle_or_Dungeoneer_Latest.zip
+          python - <<'PY'
+          from pathlib import Path
+          import zipfile
+          with zipfile.ZipFile('downloads/Idle_or_Dungeoneer_Latest.zip') as z:
+              assert z.read('Idle_or_Dungeoneer/index.html')==Path('index.html').read_bytes()
+          PY
+          NODE_OPTIONS=--max-old-space-size=4096 node tests/shared-sculpture-images.cjs
+          NODE_OPTIONS=--max-old-space-size=4096 node tests/3d-sculpture.cjs
+          node tests/3d-render-budget.cjs
+          node tests/living-atmosphere.cjs
+          node tests/ground-site-frames.cjs
+          node tests/environment-composition.cjs
+          node tests/auto-tactics.cjs
+          node tests/coherent-lighting.cjs
+          node tests/pack-approach.cjs
+          node tests/work-clock.cjs
+          node tests/attack-clock.cjs
+          node tests/enemy-route-cache.cjs
+          node tests/depth-routes.cjs
+          node tests/enemy-rejoin.cjs
+          node tests/3d-terrain.cjs
+          node tests/auto-hedge.cjs
+          node tests/requiem.cjs
+          node tests/scarlet-vow.cjs
+          node tests/blade-curve.cjs
+          node tests/heartwood.cjs
+          node tests/combat-readout.cjs
+          node tests/hedge-art.cjs
+          node tests/ember-guardians.cjs
+          node tests/guardian-sweep.cjs
+          node tests/rift-instrument.cjs
+          node tests/weapon-inlay.cjs
+          node tests/weapon-inlay-fit.cjs
+          node tests/cortege.cjs
+          node tests/salvage-geometry.cjs
+          node tests/standalone-icons.cjs
+          node tests/oak-sightlines.cjs
+          node art/armory/warding/warding_check.cjs heroCombat
+          node art/armory/warding/warding_check.cjs hero
+          node art/armory/timber/timber_check.cjs heroCombat
+          node art/armory/timber/timber_check.cjs hero
+          npm run check:balance
+      - name: Verify staged release against the reviewed source set
+        id: publish
+        run: |
+          git add index.html online.html downloads/Idle_or_Dungeoneer_Latest.zip assets/sculpture/manifest.json assets/sculpture/grove-autumn-normal.jpg assets/sculpture/grove-autumn.jpg assets/sculpture/grove-earth-normal.jpg assets/sculpture/grove-earth.jpg assets/sculpture/grove-moss-normal.jpg assets/sculpture/grove-moss.jpg assets/sculpture/grove-stone-normal.jpg assets/sculpture/grove-stone.jpg
+          git diff --cached --check
+          git diff --cached --stat
+          python - <<'PY'
+          import os,subprocess
+          paths=subprocess.check_output(['git','diff','--cached','--name-only','-z']).decode().split('\0')
+          for p in filter(None,paths):
+              assert os.path.isfile(p) and os.path.getsize(p)<100_000_000,p
+              assert not any(x in p.lower() for x in ['.env','credential','secret','private','save-export','diagnostic']),p
+          PY
+          python - <<'PY'
+          from pathlib import Path
+          import subprocess,hashlib,zipfile,re
+          def git(*args):return subprocess.check_output(["git",*args])
+          approved=["README.md","art/review-mobile/rowan-way/README.md","art/review-mobile/rowan-way/after-clearing.jpg","art/review-mobile/rowan-way/after-court.jpg","art/review-mobile/rowan-way/after-edge.jpg","art/review-mobile/rowan-way/after-gate.jpg","art/review-mobile/rowan-way/after-ruins.jpg","art/review-mobile/rowan-way/after-small.jpg","art/review-mobile/rowan-way/after-wide.jpg","art/review-mobile/rowan-way/before-clearing.jpg","art/review-mobile/rowan-way/before-court.jpg","art/review-mobile/rowan-way/before-edge.jpg","art/review-mobile/rowan-way/before-gate.jpg","art/review-mobile/rowan-way/before-ruins.jpg","art/review-mobile/rowan-way/before-small.jpg","art/review-mobile/rowan-way/before-wide.jpg","art/terrain/pack-depths.cjs","art/terrain/reference/briar.png","package-lock.json","package.json","src/combat-3d.js","src/combat-environment-3d.js","tests/oak-sightlines.cjs","tests/rowan-way.cjs","tests/scene-direction.cjs","index.html","online.html","downloads/Idle_or_Dungeoneer_Latest.zip","assets/sculpture/grove-autumn-normal.jpg","assets/sculpture/grove-autumn.jpg","assets/sculpture/grove-earth-normal.jpg","assets/sculpture/grove-earth.jpg","assets/sculpture/grove-moss-normal.jpg","assets/sculpture/grove-moss.jpg","assets/sculpture/grove-stone-normal.jpg","assets/sculpture/grove-stone.jpg"]
+          names=[n for n in git("diff","--cached","--name-only","-z").decode().split("\0") if n]
+          assert sorted(names)==sorted(approved),names
+          for name in ["README.md","art/review-mobile/rowan-way/README.md","art/review-mobile/rowan-way/after-clearing.jpg","art/review-mobile/rowan-way/after-court.jpg","art/review-mobile/rowan-way/after-edge.jpg","art/review-mobile/rowan-way/after-gate.jpg","art/review-mobile/rowan-way/after-ruins.jpg","art/review-mobile/rowan-way/after-small.jpg","art/review-mobile/rowan-way/after-wide.jpg","art/review-mobile/rowan-way/before-clearing.jpg","art/review-mobile/rowan-way/before-court.jpg","art/review-mobile/rowan-way/before-edge.jpg","art/review-mobile/rowan-way/before-gate.jpg","art/review-mobile/rowan-way/before-ruins.jpg","art/review-mobile/rowan-way/before-small.jpg","art/review-mobile/rowan-way/before-wide.jpg","art/terrain/pack-depths.cjs","art/terrain/reference/briar.png","package-lock.json","package.json","src/combat-3d.js","src/combat-environment-3d.js","tests/oak-sightlines.cjs","tests/rowan-way.cjs","tests/scene-direction.cjs"]:
+              assert git("rev-parse",":"+name)==git("rev-parse",__import__("os").environ["GITHUB_SHA"]+":"+name)
+          old=lambda n:git("show","HEAD:"+n)
+          new=lambda n:Path(n).read_bytes()
+          with zipfile.ZipFile("downloads/Idle_or_Dungeoneer_Latest.zip") as z:
+              assert z.namelist()==["Idle_or_Dungeoneer/index.html","Idle_or_Dungeoneer/START_HERE.txt"]
+              assert z.testzip() is None and z.read(z.namelist()[0])==new("index.html")
+          import json,os
+          extract=r'''
+          const acorn=require('acorn'),s=require('fs').readFileSync(0,'utf8'),out={};
+          for(const n of acorn.parse(s,{ecmaVersion:'latest'}).body)if(n.type==='FunctionDeclaration')out[n.id.name]=s.slice(n.start,n.end);
+          console.log(JSON.stringify(out));
+          '''
+          def functions(code):return json.loads(subprocess.check_output(['node','-e',extract],input=code))
+          inserts=[]
+          edits=[]
+          newHelpers={}
+          for path in ["src/combat-3d.js","src/combat-environment-3d.js"]:
+              a=functions(old(path))
+              b=functions(new(path))
+              assert set(a)<=set(b),path
+              for name in b:
+                  if name not in a:
+                      assert name=='d3BranchBlocks',name
+                      inserts.append(b[name].encode())
+              for name,initial in a.items():
+                  parts=[b[helper] for helper in newHelpers.get(name,[])]+[b[name]]
+                  final='\n\n'.join(parts)
+                  if initial!=final:edits.append((name,initial.encode(),final.encode()))
+          for path in []:
+              edits.append((path,old(path).rstrip(),new(path).rstrip()))
+          version=b'<meta name="idle-dungeoneer-build" content="12.34.0">'
+          upgrade=b'<meta name="idle-dungeoneer-build" content="12.34.1">'
+          edits.append(('release',version,upgrade))
+          statement_extractor=r"""
+          const a=require("acorn"),s=require("fs").readFileSync(0,"utf8");
+          const body=a.parse(s,{ecmaVersion:"latest"}).body;
+          console.log(JSON.stringify(body.map(n=>s.slice(n.start,n.end))));
+          """
+          for path in []:
+              parts=json.loads(subprocess.check_output(["node","-e",statement_extractor],input=new(path)))
+              assert parts
+              inserts.extend(part.encode() for part in parts)
+          for page in ('index.html','online.html'):
+              expected=old(page)
+              for name,initial,final in edits:
+                  assert expected.count(initial)==1,(page,name)
+                  expected=expected.replace(initial,final,1)
+              actual=new(page)
+              for chunk in inserts:
+                  assert actual.count(chunk)==1 and chunk not in expected,chunk[:72]
+                  if chunk+b'\n\n' in actual:
+                      actual=actual.replace(chunk+b'\n\n',b'',1)
+                  else:
+                      assert b'\n\n'+chunk in actual
+                      actual=actual.replace(b'\n\n'+chunk,b'',1)
+              import base64
+              for path in ["assets/sculpture/grove-autumn-normal.jpg","assets/sculpture/grove-autumn.jpg","assets/sculpture/grove-earth-normal.jpg","assets/sculpture/grove-earth.jpg","assets/sculpture/grove-moss-normal.jpg","assets/sculpture/grove-moss.jpg","assets/sculpture/grove-stone-normal.jpg","assets/sculpture/grove-stone.jpg"]:
+                  def asset(get):
+                      data=get(path)
+                      assert data.startswith(b'\xff\xd8\xff') and data.endswith(b'\xff\xd9') and len(data)<450000
+                      if page=='index.html':return base64.b64encode(data)
+                      return json.dumps(dict(url=path,sha256=hashlib.sha256(data).hexdigest(),bytes=len(data)),separators=(',',':')).encode()
+                  start=asset(old)
+                  assert expected.count(start)==1,(page,path)
+                  expected=expected.replace(start,asset(new),1)
+              assert expected==actual,page
+          print('Additional reviewed statements',len(inserts))
+          print('Exact changes in both pages', [e[0] for e in edits])
+          print("Verified the reviewed source set, generated payloads and exact archive")
+          print("Tree",git("write-tree").decode().strip())
+          PY
+          git diff --exit-code -- assets/sculpture
+          git commit -m "Blackglass 12.34.1 Rowan Way"
+          sha=$(git rev-parse HEAD)
+          git push origin "$sha:refs/heads/rowan-way-release-candidate-${{ github.run_number }}"
+          git fetch --quiet --depth=1 --no-tags origin refs/heads/rowan-way-release-candidate-${{ github.run_number }}
+          test "$(git rev-parse FETCH_HEAD)" = "$sha"
+          git show FETCH_HEAD:downloads/Idle_or_Dungeoneer_Latest.zip | cmp - downloads/Idle_or_Dungeoneer_Latest.zip
+          echo "Remote archive matches the tested build byte for byte"
+          echo "sha=$sha" >> "$GITHUB_OUTPUT"
+          echo "html_sha=$(sha256sum index.html | cut -d' ' -f1)" >> "$GITHUB_OUTPUT"
+          echo "zip_sha=$(sha256sum downloads/Idle_or_Dungeoneer_Latest.zip | cut -d' ' -f1)" >> "$GITHUB_OUTPUT"
+          echo "online_sha=$(sha256sum online.html | cut -d' ' -f1)" >> "$GITHUB_OUTPUT"
+  browser:
+    needs: build
+    strategy:
+      fail-fast: false
+      max-parallel: 10
+      matrix:
+        test: [rowan-way,grove-arrival,terrain-patina,atmospheric-volumes,scene-direction,online-build,current-experience,combat-body-positioning,3d-wardrobe,hero-grounded-gait,field-hud,field-aperture,field-cameo,native-impact,native-parry,sword-contact-timing,sword-native-contact,blade-motion-trails,basic-shots,first-refinement,mobile,travel-wind,journey,auto-wave-checkpoint,lantern-parry,hero-regalia,ranger-regalia,knight-regalia]
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: "${{ needs.build.outputs.sha }}"
+          sparse-checkout: |
+            assets
+            downloads
+            src
+            scripts
+            tests
+          fetch-depth: 1
+      - uses: actions/setup-node@v4
+        with: {node-version: '22'}
+      - run: npm ci
+      - run: npx playwright install --with-deps chromium
+      - run: |
+          echo '${{ needs.build.outputs.html_sha }}  index.html' | sha256sum -c -
+          echo '${{ needs.build.outputs.online_sha }}  online.html' | sha256sum -c -
+          echo '${{ needs.build.outputs.zip_sha }}  downloads/Idle_or_Dungeoneer_Latest.zip' | sha256sum -c -
+          export CHROMIUM_PATH="$(node -p "require('playwright').chromium.executablePath()")"
+          # Keep time-sensitive real pointer tests on the classic renderer.
+          # The HD and fallback suites below use the normal browser binary.
+          case "${{ matrix.test }}" in
+            camp-departure|idle-clock|parry-timing|guardian-lesson|travelling-mechanics|presentation|dash-counters|elite-intentions|opening-auto|mobile|field-hud|manual-hedge|speed-controls|journey|dungeoneering|zone-shop|work-controls|mastery-cue|apprentice-ui|iron-order-ui|auto-wave-checkpoint|work-strike|zone-challenge|workshop|progression-update|workshop-update|blessing-store|specific-vouchers|spire-persistence|away-supplies|tracked-route)
+              export BROWSER_BIN="$CHROMIUM_PATH"
+              export CHROMIUM_PATH="$RUNNER_TEMP/classic-renderer"
+              printf '%s\n' '#!/bin/sh' 'exec "$BROWSER_BIN" --disable-webgl "$@"' > "$CHROMIUM_PATH"
+              chmod +x "$CHROMIUM_PATH" ;;
+          esac
+          mkdir -p test-results
+          suite=("tests/${{ matrix.test }}.cjs")
+          case "${{ matrix.test }}" in
+            ranger-regalia) suite=(tests/hero-regalia.cjs ranged) ;;
+            knight-regalia) suite=(tests/hero-regalia.cjs melee) ;;
+          esac
+          GATHER_SHOTS=1 REVIEW_HD=1 SCENE_FAST=1 SCENE_QUALITY=2 ENTRY_REVIEW=1 ACTOR_REVIEW_DIR=test-results ACTOR_REVIEW_VARIANT=after NODE_OPTIONS=--max-old-space-size=4096 node "${suite[@]}"
+      - uses: actions/upload-artifact@v4
+        if: always() && (matrix.test == 'mastery-cue' || matrix.test == 'warding-stage' || matrix.test == 'basic-shots' || matrix.test == 'timber-stage' || matrix.test == 'labor-stage' || matrix.test == 'ongoing-gathering' || matrix.test == 'regional-guardians' || matrix.test == 'bestiary-playback' || matrix.test == 'bestiary-inspection' || matrix.test == 'cast-plates' || matrix.test == 'travel-wind' || matrix.test == 'lantern-vow' || matrix.test == 'scene-direction' || matrix.test == 'lantern-entry' || matrix.test == 'adaptive-framing' || matrix.test == 'ember-bestiary' || matrix.test == '3d-sculpture-browser')
+        with:
+          name: rowan-way-release-${{ matrix.test }}
+          path: test-results/
+          if-no-files-found: ignore
+  ready:
+    needs: [build,browser]
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - run: |
+          echo "The native build, archive equality check and all 28 independently hash-verified browser groups passed."
+          echo "Candidate: ${{ needs.build.outputs.sha }}"
+          echo "Standalone SHA-256: ${{ needs.build.outputs.html_sha }}"
+          echo "Online SHA-256: ${{ needs.build.outputs.online_sha }}"
+          echo "Archive SHA-256: ${{ needs.build.outputs.zip_sha }}"

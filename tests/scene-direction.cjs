@@ -84,7 +84,7 @@ try{
  const call=(name,...args)=>p.evaluate(({name,args})=>__stageReview[name](...args),{name,args});
  await shot('intro');await p.click('#introDelve');const results=[];
  for(const kind of (process.env.SCENE_ZONES||'0,1,2,3').split(',').map(Number)){
-  await call('set',kind,...([['melee_1','sword'],['','sword'],['ranged_2','bow'],['magic_2','staff']][kind]),kind===0?1:2);
+  await call('set',kind,...([[process.env.SCENE_WAYFARER?'':'melee_1','sword'],['','sword'],['ranged_2','bow'],['magic_2','staff']][kind]),kind===0?1:2);
   await p.waitForFunction(()=>__stageReview.ready()!==false&&!!__stageReview.ready(),null,{timeout:90000});await p.waitForTimeout(250);
   const row=await call('stats',process.env.SCENE_QUALITY===undefined?null:+process.env.SCENE_QUALITY);assert.equal(row.kind,kind);assert.equal(row.mode,'combat');assert.equal(row.actors.length,5);results.push(row);await shot('scene-'+kind);
   console.log(kind,row.backing,row.calls,row.triangles,row.actors);fs.writeFileSync(path.join(out,'stats.json'),JSON.stringify(results,null,2));
