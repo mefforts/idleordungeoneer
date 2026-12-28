@@ -18,39 +18,79 @@ assert "taper=seam*g(j,64.5-1.15*u,8.15)" in source and "def adjust(" not in sou
 selvedge = ast.literal_eval(source.split("selvedge=",1)[1].split("assert len(mantle",1)[0].strip())
 assert len(selvedge) == 25
 trials = [
-    (0, 0, 0, 64, 8, 0, 0.54),
-    (-6, -1, 0, 64, 8, 4, 0.55),
-    (-10, 0, 0, 64, 8, 5, 0.6),
-    (-14, 0, 0, 64, 8, 4, 0.59),
-    (-18, 0, 0, 64, 8, 4, 0.61),
-    (-23, 0, 0, 64, 8.5, 4, 0.63),
-    (-8, 1, 0, 60, 8, 2, 0.62),
-    (-12, 2, 1, 60.5, 8, 3, 0.61),
-    (-16, 2, 1, 61, 8, 3, 0.6),
-    (-22, 3, 0, 61.5, 8, 5, 0.64),
-    (-8, -1, 0, 68, 7, 2, 0.61),
-    (-12, -1, 0, 67.5, 7.8, 2, 0.61),
-    (-16, -2, 1, 67, 8, 3, 0.64),
-    (-22, -3, 1, 67.5, 8.5, 4, 0.64),
-    (-12, 0, 0, 64, 10, 7, 0.67),
-    (-14, 0, 0, 64, 11, 8, 0.7),
-    (-18, 1, 0, 64, 11, 8, 0.68),
-    (-22, 2, 0, 64, 11, 7, 0.67),
-    (-26, 2, 1, 64, 11, 7, 0.69),
-    (-12, 0, -1, 63, 9, 5, 0.35),
-    (-16, 0, -1, 63, 9, 7, 0.37),
-    (-18, 0, -2, 63, 10, 9, 0.44),
-    (-22, -1, 0, 63, 11, 9, 0.44),
-    (-12, -7, 3, 64, 9, 4, 0.58),
-    (-18, -8, 4, 64, 9, 3, 0.58),
-    (-12, 7, 3, 64, 9, 5, 0.58),
-    (-18, 9, 4, 64, 9, 4, 0.58),
-    (-14, 1, 5, 64, 10, 7, 0.54),
-    (-18, 1, 9, 64, 10, 6, 0.59),
-    (-22, 2, 10, 64, 10, 7, 0.58),
-    (-24, 0, 3, 63, 12, 6, 0.73),
-    (-28, 0, 2, 64, 12, 5, 0.78),
-    (-32, 0, 1, 64, 12, 5, 0.74),
+    (0, 0, 0, 0, 0, 0, 0, 0),
+    (5, 5, 6, 0, -2, 0, 0, 0),
+    (5, 5, 6, 0, -2, 0, 0, 4),
+    (5, 5, 6, 0, -2, 0, 0, 9),
+    (5, 5, 6, 0, -2, 0, 0, 15),
+    (6, 6, 7, 1, -3, 0, 0, 0),
+    (6, 6, 7, 1, -3, 0, 0, 4),
+    (6, 6, 7, 1, -3, 0, 0, 9),
+    (6, 6, 7, 1, -3, 0, 0, 15),
+    (7, 7, 10, 1, -3, 0, 0, 0),
+    (7, 7, 10, 1, -3, 0, 0, 4),
+    (7, 7, 10, 1, -3, 0, 0, 9),
+    (7, 7, 10, 1, -3, 0, 0, 15),
+    (6, 7, 10, 0, -4, 0, 0, 0),
+    (6, 7, 10, 0, -4, 0, 0, 4),
+    (6, 7, 10, 0, -4, 0, 0, 9),
+    (6, 7, 10, 0, -4, 0, 0, 15),
+    (8, 8, 12, 1, -4, 0, 0, 0),
+    (8, 8, 12, 1, -4, 0, 0, 4),
+    (8, 8, 12, 1, -4, 0, 0, 9),
+    (8, 8, 12, 1, -4, 0, 0, 15),
+    (8, 8, 13, -1, -6, 0, 0, 0),
+    (8, 8, 13, -1, -6, 0, 0, 4),
+    (8, 8, 13, -1, -6, 0, 0, 9),
+    (8, 8, 13, -1, -6, 0, 0, 15),
+    (5, 5, 7, 1, -6, 2, 0, 0),
+    (5, 5, 7, 1, -6, 2, 0, 4),
+    (5, 5, 7, 1, -6, 2, 0, 9),
+    (5, 5, 7, 1, -6, 2, 0, 15),
+    (4, 4, 6, 1, -7, -2, 0, 0),
+    (4, 4, 6, 1, -7, -2, 0, 4),
+    (4, 4, 6, 1, -7, -2, 0, 9),
+    (4, 4, 6, 1, -7, -2, 0, 15),
+    (3, 3, 5, 0, -8, 0, 0, 0),
+    (3, 3, 5, 0, -8, 0, 0, 4),
+    (3, 3, 5, 0, -8, 0, 0, 9),
+    (3, 3, 5, 0, -8, 0, 0, 15),
+    (0, 0, 0, 0, -11, 1, 0, 0),
+    (0, 0, 0, 0, -11, 1, 0, 4),
+    (0, 0, 0, 0, -11, 1, 0, 9),
+    (0, 0, 0, 0, -11, 1, 0, 15),
+    (0, 0, 0, 0, -12, 5, 2, 0),
+    (0, 0, 0, 0, -12, 5, 2, 4),
+    (0, 0, 0, 0, -12, 5, 2, 9),
+    (0, 0, 0, 0, -12, 5, 2, 15),
+    (0, 0, 0, 0, -17, -3, 2, 0),
+    (0, 0, 0, 0, -17, -3, 2, 4),
+    (0, 0, 0, 0, -17, -3, 2, 9),
+    (0, 0, 0, 0, -17, -3, 2, 15),
+    (6, 6, 8, 0, -5, 0, 5, 2),
+    (6, 6, 8, 0, -5, 0, 5, 11),
+    (6, 6, 8, 0, -5, 0, -5, 2),
+    (6, 6, 8, 0, -5, 0, -5, 11),
+    (6, 6, 8, 0, -4, 5, 0, 2),
+    (6, 6, 8, 0, -4, 5, 0, 11),
+    (6, 6, 8, 0, -4, -5, 0, 2),
+    (6, 6, 8, 0, -4, -5, 0, 11),
+    (6, 6, 8, 0, -8, 7, 5, 2),
+    (6, 6, 8, 0, -8, 7, 5, 11),
+    (6, 6, 8, 0, -8, -5, 5, 2),
+    (6, 6, 8, 0, -8, -5, 5, 11),
+    (6, 6, 8, 0, -8, 7, -6, 2),
+    (6, 6, 8, 0, -8, 7, -6, 11),
+    (6, 6, 8, 0, -8, -5, -6, 2),
+    (6, 6, 8, 0, -8, -5, -6, 11),
+    (6, 6, 8, 0, -12, 0, 10, 2),
+    (6, 6, 8, 0, -12, 0, 10, 11),
+    (6, 6, 8, 0, -12, 0, -10, 2),
+    (6, 6, 8, 0, -12, 0, -10, 11),
+    (6, 6, 8, 0, -17, 8, 9, 2),
+    (6, 6, 8, 0, -17, 8, 9, 11),
+    (6, 6, 8, 0, -17, -8, 10, 2),
+    (6, 6, 8, 0, -17, -8, 10, 11),
 ]
 
 
@@ -64,14 +104,19 @@ def g(x,c,w):
 
 
 def adjust(j, t, spec):
-    # Shape the lower pleat on the offhand side. Preserve the collar
-    # binding, the pin on the opposite breast and the knot at the nape.
-    dx, dy, dz, center, width, lift, top = spec
-    edge = 1-smooth((t-.21)/.36)
-    fall = 1-smooth((t-top)/(.97-top))
-    turn = smooth((j-50)/5)*smooth((77-j)/5)
-    weight = turn*fall*g(j, center-1.75*t, width)
-    return weight*V((dx*(1-.18*edge),dy,dz+lift*edge))
+    # Keep the selvedge above the glaive grip, the turning ridge clear of
+    # the raised axe and the front pleat tucked on the inscription stroke.
+    toe, ridge, front, screw, dx, dy, dz, rim = spec
+    hem = g(j,59.15,4.8)*g(t,.035,.33)
+    crest = g(j,64.35,3.85)*g(t,.52,.37)
+    lap = g(j,57.4,4.1)*g(t,.58,.39)
+    edge = g(j,62.0,9.4)*g(t,.95,.24)
+    turn = smooth((j-46)/6)*smooth((80-j)/6)
+    a = V((-toe,-.085*toe,.41*toe))*hem
+    b = V((-ridge,screw,.075*ridge))*crest
+    c = V((-front,-.22*screw,.13*front))*lap
+    d = V((dx,dy,dz))*g(j,61.5,9)*g(t,.49,.72)
+    return turn*(a+b+c+d+V((-rim,0,0))*edge)
 
 
 def shift(index, spec):
@@ -152,7 +197,7 @@ def sample(rig, models, actions, crown, head, pin, full=False):
         if action.slots:
             rig.animation_data.action_slot=action.slots[0]
         a,b = map(int,action.frame_range)
-        locations = Counter()
+        locations = {key:Counter() for key in models}
         for frame in range(a,b+1):
             n+=1
             bpy.context.scene.frame_set(frame)
@@ -167,9 +212,9 @@ def sample(rig, models, actions, crown, head, pin, full=False):
                 pairs=cowl.overlap(left)
                 if pairs:
                     stats[i][0]+=1
-                    if i==0:
+                    if full or i in (0,1,8,19,36,49):
                         touched={v for p,q in pairs for v in model.data.polygons[p].vertices}
-                        locations.update(divmod(v,25) for v in touched)
+                        locations[i].update(divmod(v,25) for v in touched)
                         if len(pairs)>0 and frame in (a,b):
                             print("REFERENCE",action.name,frame,len(pairs),flush=True)
                 if full:
@@ -178,8 +223,9 @@ def sample(rig, models, actions, crown, head, pin, full=False):
                     for k,group in enumerate((range(8,472,11),range(472,488)),2):
                         dist=min(cowl.find_nearest(hardware[j].co)[3] for j in group)
                         stats[i][k]=max(stats[i][k],round(1000*dist,4))
-        if locations:
-            print("RELIEF POSITIONS",action.name,locations.most_common(8),flush=True)
+        for key,hits in locations.items():
+            if hits:
+                print("RELIEF POSITIONS",action.name,key,hits.most_common(6),flush=True)
     print("SAMPLED",len(actions),n,"frames",flush=True)
     return stats
 

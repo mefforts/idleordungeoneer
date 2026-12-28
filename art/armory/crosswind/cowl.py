@@ -707,7 +707,7 @@ def save():
     source=Path(bpy.data.filepath).resolve()
     target=(out/"Oathbound-Armory.blend").resolve()
     assert source!=target
-    bpy.ops.wm.save_as_mainfile(filepath=str(target),compress=True,copy=True)
+    bpy.ops.wm.save_as_mainfile(filepath=str(target),compress=True,copy=True,relative_remap=False)
 
 
 save()
