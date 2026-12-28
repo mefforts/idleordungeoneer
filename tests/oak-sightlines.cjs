@@ -89,6 +89,28 @@ for(const {o,u,view} of [court,gate]){
  assert.equal(u.opticalMask,mask);assert.equal(u.faded,materials);
  console.log(u.sculptureLandmark,mask.triangles,'source triangles',phases);
 }
+// The camera tracks the fight across the top corner of the western oak.
+// A short reversal in and out of the broad overlap used to flash the crown
+// solid for a few frames. Simulate both axes and a handoff to a pursuer.
+const leaves=oak(1,4);
+const {visualHeight,visualWidth,visualDepth}=leaves.u;
+const east=leaves.o.x+Math.max(visualWidth,visualDepth)*leaves.model.scale.x*.44+8;
+const north=leaves.o.y-visualHeight*leaves.model.scale.y*Math.cos(Math.PI*.18)-16;
+const outside={x:east+50,y:north-33};
+assert.equal(leaves.view({x:east+1,y:north-14}),'none','crown faded before overlap');
+assert.equal(leaves.view(player),'canopy','opening canopy');
+const leafMats=leaves.u.faded,leafMask=leaves.u.opticalMask;
+for(let i=0;i<90;i++){
+ const x=east-2+15*Math.sin(i*.23),y=north-13+12*Math.cos(i*.23);
+ assert.equal(leaves.view({x,y}),'canopy','crown flashed during camera tracking');
+}
+const pursuit={x:east+11,y:north-15,rad:14};
+assert.equal(leaves.view(outside,[pursuit]),'canopy','gap on pursuer handoff');
+assert.equal(leaves.view(outside),'none','clear crown did not recover');
+assert.equal(leaves.view(outside,[pursuit]),'none','release margin must not trigger a new fade');
+assert.equal(leaves.u.faded,leafMats);
+assert.equal(leaves.u.opticalMask,leafMask);
+for(const m of leafMats)assert.equal(m.o.material,m.original);
 const crowd=[...Array.from({length:12},(_,i)=>({x:i*3-22,y:50+i*6,rad:14})),cap];
 const start=performance.now();
 for(let i=0;i<10000;i++)court.view(player,crowd);

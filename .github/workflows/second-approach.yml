@@ -1,0 +1,64 @@
+name: Blackglass studio — Check Auto movement and damage attribution
+on:
+  push:
+    branches: [review-second-approach]
+    paths: ['.github/workflows/second-approach.yml']
+permissions:
+  contents: write
+jobs:
+  compare:
+    runs-on: ubuntu-latest
+    timeout-minutes: 42
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: {node-version: '22'}
+      - run: npm ci
+      - run: npm run build
+      - run: node tests/oak-sightlines.cjs
+      - run: python -m pip install --disable-pip-version-check Pillow==11.3.0
+      - run: npx playwright install --with-deps chromium
+      - run: node tests/combat-readout.cjs && node tests/damage-attribution.cjs
+      - name: Check the same fight with Auto driving the Wayfarer
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          python -m pip install --disable-pip-version-check imageio-ffmpeg==0.6.0
+          export CHROMIUM_PATH="$(node -p "require('playwright').chromium.executablePath()")"
+          export SCENE_QUALITY=2 SCENE_FAST=1 SCENE_ZONES=0 SCENE_WAYFARER=1 SCENE_DPR=2
+          export SCENE_MOVEMENT=1 SCENE_FRAMES=240 SCENE_STEPS=2 SCENE_REVIEW_DIR=build/replay
+          node tests/scene-direction.cjs
+          python - <<'PY'
+          import json, subprocess, hashlib, pathlib, imageio_ffmpeg
+          from PIL import Image
+          directory = pathlib.Path("build/replay")
+          samples = json.loads((directory/"motion.json").read_text())
+          assert len(samples)==240 and len({row["clock"] for row in samples})>130
+          assert all(row["shown"] or row["hp"]<=0 for row in samples)
+          assert any(row["attacking"] for row in samples)
+          print("clock", samples[0]["clock"], samples[-1]["clock"], "attacking", sum(bool(row["attacking"]) for row in samples))
+          for i in range(240):
+              frame=directory/("motion-%03d.png"%i)
+              assert frame.is_file() and not frame.is_symlink()
+              with Image.open(frame) as shot:
+                  assert shot.size==(780,1688) and shot.format=="PNG" and not shot.getexif()
+          destination=pathlib.Path("art/review-mobile/second-approach/replay")
+          destination.mkdir(parents=True,exist_ok=True)
+          movie=destination/"gate.mp4"
+          f=imageio_ffmpeg.get_ffmpeg_exe()
+          subprocess.run([f,"-loglevel","error","-framerate","30","-i",str(directory/"motion-%03d.png"),"-frames:v","240","-an","-map_metadata","-1","-pix_fmt","yuv420p","-vcodec","libx264","-crf","17","-movflags","+faststart",str(movie)],check=True)
+          assert 100000 < movie.stat().st_size < 20000000
+          print("Rendered 240 browser frames",hashlib.sha256(movie.read_bytes()).hexdigest())
+          names=[str(movie)]
+          for i in [0,8,15,22,30,45,60,78,98,120,150,180,210,239]:
+              out=destination/("frame-%03d.jpg"%i)
+              subprocess.run([f,"-loglevel","error","-ss",str(i/30),"-i",str(movie),"-frames:v","1","-q:v","2",str(out)],check=True)
+              with Image.open(out) as pic:
+                  assert pic.size==(780,1688) and pic.format=="JPEG" and not pic.getexif()
+              names.append(str(out))
+          subprocess.run(["git","add","--",*names],check=True)
+          assert sorted(names)==sorted(subprocess.check_output(["git","diff","--cached","--name-only"]).decode().splitlines())
+          PY
+          git diff --cached --stat
+          git commit -m "Record the Wayfarer's gate defense under Auto"
+          git push origin "HEAD:refs/heads/second-approach-views-${{ github.run_number }}-replay"

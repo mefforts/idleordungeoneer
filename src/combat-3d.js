@@ -575,10 +575,16 @@ function paint3DCombatLabels(e){
 
 // Preserve damage figures in lightweight and native 3D without writing
 // positions back into the simulation or carrying a slain enemy reference.
+const d3DamageOwners=new WeakMap();
 function d3MarkDamage(receipt,enemy,critical,returned=false){
  const model=typeof delve3D!=='undefined'&&delve3D?.actorMap?.get(enemy);
  const h=(model?.userData?.height||Math.max(44,(enemy.rad||13)*3))*(model?.scale?.y||1)*Math.cos(DELVE_3D_ELEVATION);
  receipt.impact={critical,returned,head:Math.max(40,h*.8+clamp(h*.29,10,23)+(enemy.elite?35:23))};
+ if(enemy.hp>0){
+  let owner=d3DamageOwners.get(enemy);
+  if(!owner){owner={};d3DamageOwners.set(enemy,owner);}
+  receipt.impact.owner=owner;
+ }
 }
 function d3CombatWindows(){
  // Only collect actual occupied rectangles. The gap in a two-column
@@ -620,18 +626,19 @@ function d3CombatFrame(reserved){
 }
 function d3DamagePlaces(cue){
  if(!cue&&!game.floaters.some(o=>o.impact))return null;
- const reserved=[];
+ const reserved=[],owners=new Map();
  const p=delve3D.facePosition,feet=game.player;
  // Reserve the moving head, chest and scarf, including a lunging pose.
  if(p)reserved.push({x:(p.x+feet.x)*.5,y:(p.y+feet.y)*.5,
   half:16+Math.abs(p.x-feet.x)*.5,h:14+Math.abs(feet.y-p.y)*.5,weight:150});
  for(const q of delve3D.healthLayout.values()){
+  const owner=d3DamageOwners.get(q.source?.enemy);if(owner)owners.set(owner,q);
   reserved.push({x:q.x,y:q.y-q.tag*.5,half:q.half+3,h:5+q.tag*.5,weight:40});
  }
  for(const a of delve3D.actorFaces){
-  reserved.push({x:a.x,y:a.y,half:a.r,h:a.r,weight:18});
+  reserved.push({x:a.x,y:a.y,half:a.r,h:a.r,weight:18,face:a});
  }
- return d3CombatFrame(reserved);
+ const field=d3CombatFrame(reserved);field.owners=owners;return field;
 }
 // Place the shield outside the attacker's silhouette. The tip must point
 // back at that enemy or missile even when the clearest side is oblique.
@@ -679,6 +686,68 @@ function d3DamageLane(field,x,y,half,h,incoming,still){
  }
  return at;
 }
+// The slot is chosen near the same bar that lost health. The actor itself
+// stays in the current frame. Keep only numeric samples in the receipt.
+function d3FollowDamage(field,hit,age,half,h,still){
+ const box=field.owners?.get(hit.owner),old=hit.position,u=field.unit;
+ if(!box||old?.released!==undefined){
+  if(!old)return null;
+  old.released??=age;
+  old.alpha=Math.min(old.alpha,clamp(1-(age-old.released)/.18,0,1));
+  return old;
+ }
+ const source=box.source,dt=old?Math.max(0,age-old.age):0;
+ // Hold for .34 combat seconds, ease the motion out by .68. With reduced
+ // motion this stays an ordinary attached readout, without an extra rise.
+ const t=still?0:clamp((age-.34)/.34,0,1),follow=1-t*t*(3-2*t);
+ const lift=still?0:Math.min(age/.45,1)*6*u;
+ const home=box.y-box.tag-5-h-2*u-lift;
+ // Keep a stable lane in a crossing pack. Both shoulders are available
+ // when a centered number would cover a face, another bar or the HUD.
+ const outside=old?.outside??(box.x<game.player.x?-1:1);
+ let x=box.x,y=home,cost=Infinity,slot=0;
+ for(let i=0;i<12;i++){
+  const row=Math.floor(i/3),side=i%3===0?0:i%3===1?outside:-outside;
+  if(!side&&row===2)continue;
+  const dx=side*(row===0?box.half*.76:box.half+half+4*u);
+  const dy=row===1?(side?h+6*u+lift:-10*u):row===3?-14*u:0;
+  const px=box.x+dx,py=home+dy;
+  const dist=Math.hypot(dx,py-box.y);
+  const base=dist*.48/u;
+  let score=base+(old&&i!==old.slot?4+Math.hypot(px-old.x,py-old.y)*.29/u:0);
+  if(px-half<field.left+5*u||px+half>field.right-5*u||py-h<field.top+30*u||py+h>field.bottom-53*u)score+=600;
+  for(const b of field.reserved){
+   if(Math.abs(px-b.x)<half+b.half&&Math.abs(py-b.y)<h+b.h)score+=b.weight;
+   if(b.face&&b.face!==source){
+    const margin=dist+4*u;
+    if((px-b.x)**2+(py-b.y)**2<margin*margin)score+=12;
+   }
+  }
+  if(score<cost){cost=score;x=px;y=py;slot=i;}
+  if(!i&&score===base)break;
+ }
+ if(cost>=120){
+  const free=d3DamageLane(field,box.x,home,half,h,false,still);
+  x=free.x;y=free.y;
+ }
+ if(old){
+  // Let the number coast as it fades. Smooth any change of lane
+  // independently of the target's own motion.
+  const dx=source.x-old.ox,dy=source.y-old.oy;
+  const px=old.x+dx*follow,py=old.y+dy*follow;
+  const adjust=Math.min(1-Math.exp(-dt*55*follow),dt*260*u/(Math.hypot(x-px,y-py)||1));
+  const nx=px+(x-px)*adjust;
+  const roof=Math.abs(nx-box.x)<box.half+3+half?box.y-box.tag-5-h-u:Infinity;
+  const ny=Math.min(roof,py+(y-py)*adjust);
+  if(nx-half>field.left&&nx+half<field.right&&ny-h>field.top&&ny+h<field.bottom&&
+     !field.reserved.some(b=>b.weight>=120&&Math.abs(nx-b.x)<half+b.half&&Math.abs(ny-b.y)<h+b.h)){
+   x=nx;y=ny;
+  }
+ }
+ const fade=follow<.9?clamp((62-Math.hypot(x-box.x,y-home)/u)/24,0,1):1;
+ const alpha=Math.min(old?.alpha??1,fade);
+ return hit.position={x,y,age,slot,outside,ox:source.x,oy:source.y,alpha};
+}
 function d3DrawDamage(field,o){
  const hit=o.impact,age=clamp(.8-o.life,0,.8),crit=hit.critical,still=reducedMotion(),loss=hit.incoming;
  const kick=still?0:Math.max(0,1-age/.15)**2;
@@ -686,16 +755,26 @@ function d3DrawDamage(field,o){
  const text=loss?'−'+String(o.text).slice(1):String(o.text);
  ctx.save();ctx.font='800 '+size.toFixed(1)+'px system-ui';
  const half=ctx.measureText(text).width*.5+field.unit*2,h=size*.58;
+ const live=hit.owner&&d3FollowDamage(field,hit,age,half,h,still);
  if(!hit.position){
-  // Recover the original contact even when several combat steps passed
-  // before this draw. The text never follows the target after contact.
+  // Recover the original contact for a fallen target or a missing model.
+  delete hit.owner;
   const ground=o.y+age*32+(hit.parry?90:loss?31:15);
   hit.position=d3DamageLane(field,o.x,ground-hit.head,half,h,loss,still);
   hit.unit=field.unit;
  }
- const x=hit.position.x,y=hit.position.y-(still?0:age*25*hit.unit);
- field.reserved.push({x,y,half,h,weight:70});
- ctx.globalAlpha=clamp(o.life/.29,0,1);ctx.textAlign='center';ctx.textBaseline='middle';ctx.lineJoin='round';
+ const x=hit.position.x,y=hit.position.y-(still||live?0:age*(loss||hit.parry?25:8)*hit.unit);
+ ctx.globalAlpha=clamp(o.life/.29,0,1)*(live?.alpha??1);
+ if(ctx.globalAlpha>.08)field.reserved.push({x,y,half,h,weight:70});
+ const box=live&&live.released===undefined&&field.owners.get(hit.owner);
+ if(box&&Math.abs(x-box.x)>box.half*.55){
+  // Echo the short stems used by displaced health bars.
+  const bx=box.x+clamp(x-box.x,1-box.half,box.half-1),by=box.y-box.tag-1;
+  ctx.beginPath();ctx.moveTo(bx,by);
+  ctx.lineTo(x+clamp(bx-x,-half,half),y+clamp(by-y,-h,h));
+  ctx.strokeStyle=crit?'#f5cd87b0':'#f0c6ada0';ctx.lineWidth=field.unit;ctx.stroke();
+ }
+ ctx.textAlign='center';ctx.textBaseline='middle';ctx.lineJoin='round';
  ctx.strokeStyle=loss?'#341221':crit?'#451f0c':'#0c1424';
  ctx.lineWidth=field.unit*(crit?4.5:3.6);
  ctx.strokeText(text,x,y);
