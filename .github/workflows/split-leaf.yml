@@ -1,0 +1,231 @@
+name: Blackglass 12.33.7 Split Leaf staged release
+on:
+  push:
+    branches: [release-split-leaf]
+    paths: ['.github/workflows/split-leaf.yml']
+permissions:
+  contents: write
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 35
+    outputs:
+      sha: ${{ steps.publish.outputs.sha }}
+      html_sha: ${{ steps.publish.outputs.html_sha }}
+      zip_sha: ${{ steps.publish.outputs.zip_sha }}
+      online_sha: ${{ steps.publish.outputs.online_sha }}
+    steps:
+      - uses: actions/checkout@v4
+        with: {fetch-depth: 1}
+      - uses: actions/setup-node@v4
+        with: {node-version: '22'}
+      - uses: actions/setup-python@v5
+        with: {python-version: '3.12'}
+      - run: python -m pip install numpy Pillow
+      - name: Assemble reviewed sources and verify decoded sculpt catalogs
+        run: |
+          git fetch --quiet --depth=1 --no-tags origin f6d61dd5f1ae5115c2bb916a67f103b71b3ea78c
+          git checkout --detach f6d61dd5f1ae5115c2bb916a67f103b71b3ea78c
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git checkout "$GITHUB_SHA" -- README.md art/review-mobile/split-leaf/README.md art/review-mobile/split-leaf/field-detail.jpg art/review-mobile/split-leaf/inspected.jpg art/review-mobile/split-leaf/weapon-detail.jpg package-lock.json package.json scripts/sync-systems.cjs src/combat-3d.js src/combat-sculpture.js src/fitting-room.js src/weapon-inlay.js tests/weapon-inlay-fit.cjs tests/weapon-inlay-review.cjs tests/weapon-inlay.cjs
+
+          npm ci
+      - name: Rebuild exact standalone and online editions and verify the archive
+        run: |
+          npm run build
+          python scripts/package-release.py
+          unzip -t downloads/Idle_or_Dungeoneer_Latest.zip
+          python - <<'PY'
+          from pathlib import Path
+          import zipfile
+          with zipfile.ZipFile('downloads/Idle_or_Dungeoneer_Latest.zip') as z:
+              assert z.read('Idle_or_Dungeoneer/index.html')==Path('index.html').read_bytes()
+          PY
+          NODE_OPTIONS=--max-old-space-size=4096 node tests/shared-sculpture-images.cjs
+          NODE_OPTIONS=--max-old-space-size=4096 node tests/3d-sculpture.cjs
+          node tests/3d-render-budget.cjs
+          node tests/living-atmosphere.cjs
+          node tests/ground-site-frames.cjs
+          node tests/environment-composition.cjs
+          node tests/auto-tactics.cjs
+          node tests/coherent-lighting.cjs
+          node tests/pack-approach.cjs
+          node tests/work-clock.cjs
+          node tests/attack-clock.cjs
+          node tests/enemy-route-cache.cjs
+          node tests/depth-routes.cjs
+          node tests/enemy-rejoin.cjs
+          node tests/3d-terrain.cjs
+          node tests/auto-hedge.cjs
+          node tests/requiem.cjs
+          node tests/scarlet-vow.cjs
+          node tests/blade-curve.cjs
+          node tests/heartwood.cjs
+          node tests/combat-readout.cjs
+          node tests/hedge-art.cjs
+          node tests/ember-guardians.cjs
+          node tests/guardian-sweep.cjs
+          node tests/rift-instrument.cjs
+          node tests/weapon-inlay.cjs
+          node tests/weapon-inlay-fit.cjs
+          node art/armory/warding/warding_check.cjs heroCombat
+          node art/armory/warding/warding_check.cjs hero
+          node art/armory/timber/timber_check.cjs heroCombat
+          node art/armory/timber/timber_check.cjs hero
+          npm run check:balance
+      - name: Verify staged release against the reviewed source set
+        id: publish
+        run: |
+          git add index.html online.html downloads/Idle_or_Dungeoneer_Latest.zip assets/sculpture/manifest.json
+          git diff --cached --check
+          git diff --cached --stat
+          python - <<'PY'
+          import os,subprocess
+          paths=subprocess.check_output(['git','diff','--cached','--name-only','-z']).decode().split('\0')
+          for p in filter(None,paths):
+              assert os.path.isfile(p) and os.path.getsize(p)<100_000_000,p
+              assert not any(x in p.lower() for x in ['.env','credential','secret','private','save-export','diagnostic']),p
+          PY
+          python - <<'PY'
+          from pathlib import Path
+          import subprocess,hashlib,zipfile,re
+          def git(*args):return subprocess.check_output(["git",*args])
+          approved=["README.md","art/review-mobile/split-leaf/README.md","art/review-mobile/split-leaf/field-detail.jpg","art/review-mobile/split-leaf/inspected.jpg","art/review-mobile/split-leaf/weapon-detail.jpg","package-lock.json","package.json","scripts/sync-systems.cjs","src/combat-3d.js","src/combat-sculpture.js","src/fitting-room.js","src/weapon-inlay.js","tests/weapon-inlay-fit.cjs","tests/weapon-inlay-review.cjs","tests/weapon-inlay.cjs","index.html","online.html","downloads/Idle_or_Dungeoneer_Latest.zip"]
+          names=[n for n in git("diff","--cached","--name-only","-z").decode().split("\0") if n]
+          assert sorted(names)==sorted(approved),names
+          for name in ["README.md","art/review-mobile/split-leaf/README.md","art/review-mobile/split-leaf/field-detail.jpg","art/review-mobile/split-leaf/inspected.jpg","art/review-mobile/split-leaf/weapon-detail.jpg","package-lock.json","package.json","scripts/sync-systems.cjs","src/combat-3d.js","src/combat-sculpture.js","src/fitting-room.js","src/weapon-inlay.js","tests/weapon-inlay-fit.cjs","tests/weapon-inlay-review.cjs","tests/weapon-inlay.cjs"]:
+              assert git("rev-parse",":"+name)==git("rev-parse",__import__("os").environ["GITHUB_SHA"]+":"+name)
+          old=lambda n:git("show","HEAD:"+n)
+          new=lambda n:Path(n).read_bytes()
+          with zipfile.ZipFile("downloads/Idle_or_Dungeoneer_Latest.zip") as z:
+              assert z.namelist()==["Idle_or_Dungeoneer/index.html","Idle_or_Dungeoneer/START_HERE.txt"]
+              assert z.testzip() is None and z.read(z.namelist()[0])==new("index.html")
+          import json,os
+          extract=r'''
+          const acorn=require('acorn'),s=require('fs').readFileSync(0,'utf8'),out={};
+          for(const n of acorn.parse(s,{ecmaVersion:'latest'}).body)if(n.type==='FunctionDeclaration')out[n.id.name]=s.slice(n.start,n.end);
+          console.log(JSON.stringify(out));
+          '''
+          def functions(code):return json.loads(subprocess.check_output(['node','-e',extract],input=code))
+          edits=[]
+          newHelpers={}
+          for path in ["src/combat-3d.js","src/combat-sculpture.js","src/fitting-room.js"]:
+              a=functions(old(path))
+              b=functions(new(path))
+              assert set(a)<=set(b),path
+              for name in b:
+                  if name not in a:
+                      assert any(name in group for group in newHelpers.values()), name
+              for name,initial in a.items():
+                  parts=[b[helper] for helper in newHelpers.get(name,[])]+[b[name]]
+                  final='\n\n'.join(parts)
+                  if initial!=final:edits.append((name,initial.encode(),final.encode()))
+          for path in []:
+              edits.append((path,old(path).rstrip(),new(path).rstrip()))
+          version=b'<meta name="idle-dungeoneer-build" content="12.33.6">'
+          upgrade=b'<meta name="idle-dungeoneer-build" content="12.33.7">'
+          edits.append(('release',version,upgrade))
+          statement_extractor=r"""
+          const a=require("acorn"),s=require("fs").readFileSync(0,"utf8");
+          const body=a.parse(s,{ecmaVersion:"latest"}).body;
+          console.log(JSON.stringify(body.map(n=>s.slice(n.start,n.end))));
+          """
+          inserts=[]
+          for path in ["src/weapon-inlay.js"]:
+              parts=json.loads(subprocess.check_output(["node","-e",statement_extractor],input=new(path)))
+              assert parts
+              inserts.extend(part.encode() for part in parts)
+          for page in ('index.html','online.html'):
+              expected=old(page)
+              for name,initial,final in edits:
+                  assert expected.count(initial)==1,(page,name)
+                  expected=expected.replace(initial,final,1)
+              actual=new(page)
+              for chunk in inserts:
+                  assert actual.count(chunk)==1 and chunk not in expected,chunk[:72]
+                  if chunk+b'\n\n' in actual:
+                      actual=actual.replace(chunk+b'\n\n',b'',1)
+                  else:
+                      assert b'\n\n'+chunk in actual
+                      actual=actual.replace(b'\n\n'+chunk,b'',1)
+              assert expected==actual,page
+          print('Additional reviewed statements',len(inserts))
+          print('Exact changes in both pages', [e[0] for e in edits])
+          print("Verified the reviewed source set, generated payloads and exact archive")
+          print("Tree",git("write-tree").decode().strip())
+          PY
+          git diff --exit-code -- assets/sculpture
+          git commit -m "Blackglass 12.33.7 Split Leaf"
+          sha=$(git rev-parse HEAD)
+          git push origin "$sha:refs/heads/split-leaf-release-candidate-${{ github.run_number }}"
+          git fetch --quiet --depth=1 --no-tags origin refs/heads/split-leaf-release-candidate-${{ github.run_number }}
+          test "$(git rev-parse FETCH_HEAD)" = "$sha"
+          git show FETCH_HEAD:downloads/Idle_or_Dungeoneer_Latest.zip | cmp - downloads/Idle_or_Dungeoneer_Latest.zip
+          echo "Remote archive matches the tested build byte for byte"
+          echo "sha=$sha" >> "$GITHUB_OUTPUT"
+          echo "html_sha=$(sha256sum index.html | cut -d' ' -f1)" >> "$GITHUB_OUTPUT"
+          echo "zip_sha=$(sha256sum downloads/Idle_or_Dungeoneer_Latest.zip | cut -d' ' -f1)" >> "$GITHUB_OUTPUT"
+          echo "online_sha=$(sha256sum online.html | cut -d' ' -f1)" >> "$GITHUB_OUTPUT"
+  browser:
+    needs: build
+    strategy:
+      fail-fast: false
+      max-parallel: 10
+      matrix:
+        test: [weapon-inlay-review,hero-regalia,ranger-regalia,knight-regalia,first-refinement,3d-wardrobe,hero-grounded-gait,field-cameo,field-aperture,mobile,combat-belt,native-parry,lantern-parry,parry-timing,basic-shots,current-experience,scene-direction,online-build,sword-contact-timing,sword-native-contact,native-impact,blade-motion-trails,auto-ranged-journey,combat-body-positioning,labor-stage,travel-wind]
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: "${{ needs.build.outputs.sha }}"
+          sparse-checkout: |
+            assets
+            downloads
+            src
+            scripts
+            tests
+          fetch-depth: 1
+      - uses: actions/setup-node@v4
+        with: {node-version: '22'}
+      - run: npm ci
+      - run: npx playwright install --with-deps chromium
+      - run: |
+          echo '${{ needs.build.outputs.html_sha }}  index.html' | sha256sum -c -
+          echo '${{ needs.build.outputs.online_sha }}  online.html' | sha256sum -c -
+          echo '${{ needs.build.outputs.zip_sha }}  downloads/Idle_or_Dungeoneer_Latest.zip' | sha256sum -c -
+          export CHROMIUM_PATH="$(node -p "require('playwright').chromium.executablePath()")"
+          # Keep time-sensitive real pointer tests on the classic renderer.
+          # The HD and fallback suites below use the normal browser binary.
+          case "${{ matrix.test }}" in
+            camp-departure|idle-clock|parry-timing|guardian-lesson|travelling-mechanics|presentation|dash-counters|elite-intentions|opening-auto|mobile|field-hud|manual-hedge|speed-controls|journey|dungeoneering|zone-shop|work-controls|mastery-cue|apprentice-ui|iron-order-ui|auto-wave-checkpoint|work-strike|zone-challenge|workshop|progression-update|workshop-update|blessing-store|specific-vouchers|spire-persistence|away-supplies|tracked-route)
+              export BROWSER_BIN="$CHROMIUM_PATH"
+              export CHROMIUM_PATH="$RUNNER_TEMP/classic-renderer"
+              printf '%s\n' '#!/bin/sh' 'exec "$BROWSER_BIN" --disable-webgl "$@"' > "$CHROMIUM_PATH"
+              chmod +x "$CHROMIUM_PATH" ;;
+          esac
+          mkdir -p test-results
+          suite=("tests/${{ matrix.test }}.cjs")
+          case "${{ matrix.test }}" in
+            ranger-regalia) suite=(tests/hero-regalia.cjs ranged) ;;
+            knight-regalia) suite=(tests/hero-regalia.cjs melee) ;;
+          esac
+          GATHER_SHOTS=1 REVIEW_HD=1 SCENE_FAST=1 SCENE_QUALITY=2 ENTRY_REVIEW=1 ACTOR_REVIEW_DIR=test-results ACTOR_REVIEW_VARIANT=after NODE_OPTIONS=--max-old-space-size=4096 node "${suite[@]}"
+      - uses: actions/upload-artifact@v4
+        if: always() && (matrix.test == 'mastery-cue' || matrix.test == 'warding-stage' || matrix.test == 'basic-shots' || matrix.test == 'timber-stage' || matrix.test == 'labor-stage' || matrix.test == 'ongoing-gathering' || matrix.test == 'regional-guardians' || matrix.test == 'bestiary-playback' || matrix.test == 'bestiary-inspection' || matrix.test == 'cast-plates' || matrix.test == 'travel-wind' || matrix.test == 'lantern-vow' || matrix.test == 'scene-direction' || matrix.test == 'lantern-entry' || matrix.test == 'adaptive-framing' || matrix.test == 'ember-bestiary' || matrix.test == '3d-sculpture-browser')
+        with:
+          name: split-leaf-release-${{ matrix.test }}
+          path: test-results/
+          if-no-files-found: ignore
+  ready:
+    needs: [build,browser]
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - run: |
+          echo "The native build, archive equality check and all 26 independently hash-verified browser groups passed."
+          echo "Candidate: ${{ needs.build.outputs.sha }}"
+          echo "Standalone SHA-256: ${{ needs.build.outputs.html_sha }}"
+          echo "Online SHA-256: ${{ needs.build.outputs.online_sha }}"
+          echo "Archive SHA-256: ${{ needs.build.outputs.zip_sha }}"

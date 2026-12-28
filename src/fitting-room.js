@@ -119,7 +119,8 @@ function d3FittingDraw(canvas,opts){
   const ratio=Math.min(2,Math.max(1.5,window.devicePixelRatio||1),830/Math.max(box.width,box.height));
   const w=Math.round(box.width*ratio),h=Math.round(box.height*ratio);
   if(w<4||h<4)return 'loading';
-  const frozen=reducedMotion(),key=[identity,pose,angle,near,w,h,frozen].join('|');
+  const rank=d3InlayRank(weapon,tier,base);
+  const frozen=reducedMotion(),key=[identity,pose,angle,near,w,h,frozen,rank].join('|');
   if(q.key===key&&(frozen||t-q.last<1000/(d.gpuQuality===0?15:26))){
    if(q.preset<presets.length&&t>q.last)d3FittingThumbnail(q,presets[q.preset],q.preset++);
    return 'sculpture';
@@ -131,6 +132,7 @@ function d3FittingDraw(canvas,opts){
   }
   q.t=q.pose!==pose?0:q.t+Math.max(0,Math.min(.085,(t-q.last)/1000));
   q.last=t;q.pose=pose;q.key=key;
+  d3InlayShow(q.actor,rank);
   d3FittingPose(q.actor,weapon,q.t,pose,frozen);
   d3FittingCapture(q,q.actor,canvas,w,h,angle,near);
   canvas.dataset.clip=q.actor.userData.animation;
