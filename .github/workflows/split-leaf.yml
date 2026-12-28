@@ -1,0 +1,59 @@
+name: Blackglass studio — Inspect weapon engraving
+on:
+  push:
+    branches: [review-split-leaf]
+    paths: ['.github/workflows/split-leaf.yml']
+permissions:
+  contents: write
+jobs:
+  compare:
+    runs-on: ubuntu-latest
+    timeout-minutes: 42
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: {node-version: '22'}
+      - run: npm ci
+      - run: npm run build
+      - run: node tests/weapon-inlay.cjs
+      - run: npx playwright install --with-deps chromium
+      - name: Compare six weapon forms and both mesh levels
+        run: |
+          export CHROMIUM_PATH="$(node -p "require('playwright').chromium.executablePath()")"
+          node tests/weapon-inlay-review.cjs
+          python -m pip install Pillow==11.3.0
+          python - <<'PY'
+          import pathlib
+          from PIL import Image
+          for path in pathlib.Path("test-results/weapon-inlay").glob("*.png"):
+              with Image.open(path) as im:
+                  im.convert("RGB").save(path.with_suffix(".jpg"), quality=96, subsampling=0)
+          PY
+      - name: Record reviewed game frames only
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          python - <<'PY'
+          import pathlib, subprocess
+          from PIL import Image
+          shots={"cuts-combat":"weapon-inlay/cuts-combat.jpg","cuts-portrait":"weapon-inlay/cuts-portrait.jpg","inspect-before":"weapon-inlay/inspect-before.jpg","inspect-first":"weapon-inlay/inspect-first.jpg","inspect-finished":"weapon-inlay/inspect-finished.jpg","field-plain":"weapon-inlay/field-plain.jpg","field-first":"weapon-inlay/field-first.jpg","field-caught":"weapon-inlay/field-caught.jpg","field-return":"weapon-inlay/field-return.jpg"}
+          dest=pathlib.Path("art/review-mobile/split-leaf")/"study"
+          dest.mkdir(parents=True,exist_ok=True)
+          names=[]
+          for filename,source in shots.items():
+              path=pathlib.Path("test-results")/source
+              assert path.is_file() and not path.is_symlink() and path.suffix==".jpg"
+              raw=path.read_bytes()
+              assert raw.startswith(bytes.fromhex("ffd8ff")) and raw.endswith(bytes.fromhex("ffd9")) and 5000<len(raw)<1400000
+              with Image.open(path) as im:
+                  assert im.format=="JPEG" and not im.getexif()
+              out=dest/(filename+".jpg")
+              assert not out.exists()
+              out.write_bytes(raw)
+              names.append(str(out))
+          subprocess.run(["git","add","--",*names],check=True)
+          assert sorted(names)==sorted(subprocess.check_output(["git","diff","--cached","--name-only"]).decode().splitlines())
+          PY
+          git diff --cached --stat
+          git commit -m "Inspect split-leaf in the mobile game"
+          git push origin "HEAD:refs/heads/split-leaf-views-${{ github.run_number }}-study"
