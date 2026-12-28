@@ -34,7 +34,7 @@ html.game-loading #app{visibility:hidden!important}
   <meta name="theme-color" content="#0a1422" />
   <meta name="description" content="Idle or Dungeoneer: a survival dungeon and idle crafting RPG." />
   <title>Idle or Dungeoneer — Living Skills</title>
-<meta name="idle-dungeoneer-build" content="12.33.4">
+<meta name="idle-dungeoneer-build" content="12.33.5">
 </head>
 <body>
 <!-- BEGIN LOADING SCREEN -->
@@ -2795,7 +2795,7 @@ body.blessing-choices-open .elite-reward-choices{gap:9px}body.blessing-choices-o
 /* Let a thumb start a drag through the middle of the pins. An empty
    grid row splits the saved order without moving or cloning buttons.
    Keep this independent of pause, attack, auto play and the boss bar. */
-@media(orientation:portrait) and (max-width:760px) and (min-height:640px){
+@media(orientation:portrait) and (max-width:760px) and (min-height:568px){
  #stageWrap[data-scene="combat"] .hud-actions.icon-rail{
   --high:2;--low:5;--start:158px;--mark:34px;--seal-top:-2px;
   display:grid;grid-template-columns:44px;
@@ -2831,10 +2831,10 @@ body.blessing-choices-open .elite-reward-choices{gap:9px}body.blessing-choices-o
   left:calc(67px + env(safe-area-inset-left,0px))
  }
 }
-@media(orientation:portrait) and (max-width:760px) and (min-height:640px) and (max-height:789px){
+@media(orientation:portrait) and (max-width:760px) and (min-height:568px) and (max-height:789px){
  #stageWrap[data-scene="combat"] .hud-actions.icon-rail{--high:3;--low:4}
 }
-@media(orientation:portrait) and (max-width:760px) and (min-height:640px) and (max-height:760px){
+@media(orientation:portrait) and (max-width:760px) and (min-height:568px) and (max-height:760px){
  /* At this height the resource row already sits inboard of the controls. */
  #stageWrap[data-scene="combat"] .hud-actions.icon-rail{--start:118px}
 }
@@ -2842,7 +2842,7 @@ body.blessing-choices-open .elite-reward-choices{gap:9px}body.blessing-choices-o
 /* During a guardian encounter the cast clock takes the stage title's
    place. Reserve the floor between the hero and the action belt for
    approaching hazards and the nearest refuge. */
-@media(orientation:portrait) and (max-width:760px) and (min-height:640px){
+@media(orientation:portrait) and (max-width:760px) and (min-height:568px){
  #stageWrap[data-scene="combat"]:has(#bossHud:not(.hidden)) .hud-center{visibility:hidden}
  #stageWrap[data-scene="combat"] #bossHud{
   top:calc(5px + env(safe-area-inset-top,0px))!important;
@@ -2855,7 +2855,7 @@ body.blessing-choices-open .elite-reward-choices{gap:9px}body.blessing-choices-o
  #stageWrap #bossHud #bossCast{margin-top:1px;font-size:12px;padding:0 4px 4px}
  #stageWrap #bossHud #bossMechanicHint{margin-top:1px;font-size:10.5px;line-height:1.12;text-wrap:balance}
 }
-@media(orientation:portrait) and (max-width:760px) and (min-height:640px) and (max-height:712px){
+@media(orientation:portrait) and (max-width:760px) and (min-height:568px) and (max-height:712px){
  /* On short displays, wrap the four lower commands into two rows.
     Keep the speed menu on the familiar outer edge. */
  #stageWrap[data-scene="combat"] .hud-actions.icon-rail{
@@ -2872,16 +2872,34 @@ body.blessing-choices-open .elite-reward-choices{gap:9px}body.blessing-choices-o
  #stageWrap[data-scene="combat"][data-hud-side="left"] .hud-actions.icon-rail{direction:rtl}
  #stageWrap[data-scene="combat"][data-hud-side="left"] .hud-actions.icon-rail>*{direction:ltr}
 }
-@media(orientation:portrait) and (max-width:760px) and (min-height:640px) and (pointer:coarse){
+@media(orientation:portrait) and (max-width:760px) and (min-height:568px) and (pointer:coarse){
  /* The job notice has no combat action. Let drags reach the arena. */
  #stageWrap[data-scene="combat"] #noticeColumn #idleWarning{pointer-events:none}
 }
-@media(orientation:portrait) and (max-width:760px) and (min-height:640px) and (max-height:712px){
+@media(orientation:portrait) and (max-width:760px) and (min-height:568px) and (max-height:712px){
  /* Allow room for the left-hand two-column group, including when the
     first sword prompt is open or followed by another notice. */
  #stageWrap[data-scene="combat"][data-hud-side="left"] #noticeColumn{
   left:calc(113px + env(safe-area-inset-left,0px))
  }
+}
+
+/* On the shortest portrait phones, drop the third pin below the
+   horizon as well. Leave a lane for an approaching creature and
+   its shield before the player needs to react. */
+@media(orientation:portrait) and (max-width:760px) and (min-height:568px) and (max-height:639px){
+ #stageWrap[data-scene="combat"] .hud-actions.icon-rail{
+  --high:2;--low:5;grid-template-rows:repeat(2,44px) minmax(0,1fr) repeat(3,44px)
+ }
+ #stageWrap[data-scene="combat"] .hud-actions.icon-rail>:nth-last-child(5){grid-row:4}
+ #stageWrap[data-scene="combat"] .icon-rail :is(.hud-icon,#speedToggle) .nav-arc{display:block}
+}
+/* A first visit already carries a touchable sword objective. Let the
+   small passive unlock reminder wait until that objective is dismissed. */
+@media(orientation:portrait) and (max-height:712px){
+ #stageWrap[data-scene="combat"] #noticeColumn:has(#firstRefinementHint:not(.hidden)) #idleWarning[data-unlock]{display:none!important}
+ #stageWrap[data-scene="combat"] #noticeColumn .toast{line-height:1.25}
+ #stageWrap[data-scene="combat"] #noticeColumn .toast small{line-height:1.2;margin-top:1px}
 }
 
 /* Illustration bands run full bleed. A single atlas puts the focal point
@@ -20694,6 +20712,7 @@ function drawParryCue(p,cue,field){
  const dx=x-p.x,dy=y-p.y+27,d=Math.hypot(dx,dy),a=d?Math.atan2(dy,dx):-Math.PI/2;
  const lift=Math.max((shot?20:30)*unit,46*unit-d);
  const bright=cue.timing,edge=bright?'#8bffdf':'#ffedd0';
+ if(!field&&typeof d3CombatFrame==="function")field=d3CombatFrame([]);
  const spot=field?d3ShieldPlace(field,cue,x,y,a,lift):{x:x+Math.cos(a)*lift,y:y+Math.sin(a)*lift,angle:a};
  ctx.save();ctx.translate(spot.x,spot.y);ctx.scale(unit,unit);
  ctx.lineJoin='round';ctx.lineCap='round';
@@ -21379,6 +21398,7 @@ function refreshIdleControl(){
  const control=SKILLS[game.scene]&&idleSkillControl(game.scene);
  const el=$('idleWarning'),show=locked||control&&shift;
  el.classList.toggle('hidden',!show);
+ el.toggleAttribute('data-unlock',!!(locked&&!shift&&!control));
  const warning=control?.line||(shift?apprenticeStatus(shift):'Full idle jobs at Zone 1 · Floor 2');
  if(el.textContent!==warning)el.textContent=warning;
  el.title=control?.hint||'Clear Floor 1 for a full idle slot. Auto delve is available during combat.';
@@ -21950,6 +21970,46 @@ function d3MarkDamage(receipt,enemy,critical,returned=false){
  receipt.impact={critical,returned,head:Math.max(40,h*.8+clamp(h*.29,10,23)+(enemy.elite?35:23))};
 }
 
+function d3CombatWindows(){
+ // Only collect actual occupied rectangles. The gap in a two-column
+ // shortcut group belongs to the player. Keep these in screen coordinates
+ // so the camera and individual combat frames never trigger layout reads.
+ if(typeof document==='undefined'||!canvas.getBoundingClientRect)return null;
+ const side=data.hudLayout?.side,width=canvas.clientWidth,height=canvas.clientHeight;
+ let cache=d3CombatWindows.cache;
+ if(!cache){
+  const elements=Array.from(document.querySelectorAll('#stageWrap .icon-rail>*,#bossHud,#stageWrap .hud-center,#stageWrap .meters,#stageWrap .hud-resources,#resourceHud,#noticeColumn>*,#parryButton,#dashButton,#autoBattleControls'));
+  if(!elements.length)return null;
+  cache=d3CombatWindows.cache={elements};
+  if(typeof ResizeObserver!=='undefined'){
+   cache.observer=new ResizeObserver(()=>{cache.rects=null;});
+   for(const element of [canvas,...elements])cache.observer.observe(element);
+  }
+ }
+ if(cache.rects&&cache.width===width&&cache.height===height&&cache.side===side)return cache.rects;
+ const rects=[],frame=canvas.getBoundingClientRect();
+ for(const element of cache.elements){
+  const b=element.getBoundingClientRect();
+  if(!b.width||!b.height||getComputedStyle(element).visibility==='hidden')continue;
+  rects.push({x:b.left-frame.left+b.width*.5,y:b.top-frame.top+b.height*.5,half:b.width*.5+3,h:b.height*.5+3});
+ }
+ Object.assign(cache,{width,height,side,rects:cache.observer?rects:null});
+ return rects;
+}
+
+function d3CombatFrame(reserved){
+ const left=game.camX-game.viewWidth*.5,top=game.camY-game.viewHeight*.5;
+ const scale=game.viewWidth/Math.max(1,canvas.clientWidth),windows=d3CombatWindows();
+ if(windows){
+  for(const r of windows)reserved.push({x:left+r.x*scale,y:top+r.y*scale,half:r.half*scale,h:r.h*scale,weight:360,hud:true});
+ }else{
+  const edge=data.hudLayout?.side==='left'?-1:1;
+  reserved.push({x:game.camX+edge*(game.viewWidth*.5-27*scale),y:game.camY,
+   half:30*scale,h:Math.min(game.viewHeight*.5,225*scale),weight:120});
+ }
+ return {reserved,unit:clamp(scale,.56,1.26),scale,left,right:left+game.viewWidth,top,bottom:top+game.viewHeight};
+}
+
 function d3DamagePlaces(cue){
  if(!cue&&!game.floaters.some(o=>o.impact))return null;
  const reserved=[];
@@ -21963,28 +22023,28 @@ function d3DamagePlaces(cue){
  for(const a of delve3D.actorFaces){
   reserved.push({x:a.x,y:a.y,half:a.r,h:a.r,weight:18});
  }
- const unit=clamp(game.viewWidth/Math.max(1,canvas.clientWidth),.56,1.26);
- // Protect the touch controls without measuring the DOM on every strike.
- const edge=data.hudLayout?.side==='left'?-1:1;
- reserved.push({x:game.camX+edge*(game.viewWidth*.5-27*unit),y:game.camY,
-  half:30*unit,h:Math.min(game.viewHeight*.5,225*unit),weight:120});
- return {reserved,unit,left:game.camX-game.viewWidth*.5,right:game.camX+game.viewWidth*.5,
-  top:game.camY-game.viewHeight*.5,bottom:game.camY+game.viewHeight*.5};
+ return d3CombatFrame(reserved);
 }
 
 function d3ShieldPlace(field,cue,x,y,bearing,lift){
- const {unit,reserved,left,right,top,bottom}=field;
- const face=delve3D.actorFaces.find(a=>a.enemy===cue.source);
+ const {scale:unit=field.unit,reserved,left,right,top,bottom}=field;
+ const face=delve3D?.actorFaces?.find(a=>a.enemy===cue.source);
  const radius=face?Math.max(lift,face.r+21*unit):lift;
  let best=Infinity,spot=null;
- for(let i=0;i<12;i++){
-  const turn=Math.ceil(i/2),angle=bearing+(i%2?-1:1)*turn*Math.PI/6;
-  const px=x+radius*Math.cos(angle),py=y+radius*Math.sin(angle);
-  let cost=turn*4;
-  if(px<left+18*unit||px>right-18*unit||py<top+49*unit||py>bottom-75*unit)cost+=200;
-  for(const b of reserved)if(Math.abs(b.x-px)<b.half+14*unit&&Math.abs(b.y-py)<b.h+14*unit)cost+=b.weight;
+ // Prefer the closest ring. If a strike comes through the header or
+ // action belt, step the sign inward before giving up its direction.
+ for(let i=0;i<60;i++){
+  const row=Math.floor(i/12),turn=Math.ceil(i%12/2),angle=bearing+(i%2?-1:1)*turn*Math.PI/6;
+  const reach=radius+row*24*unit,cs=Math.cos(angle),sn=Math.sin(angle);
+  const px=x+reach*cs,py=y+reach*sn,tipX=px-19*unit*cs,tipY=py-19*unit*sn;
+  let cost=turn*4+row*32;
+  if(px<left+18*unit||px>right-18*unit||py<top+18*unit||py>bottom-18*unit)cost+=850;
+  for(const b of reserved){
+   if(Math.abs(b.x-px)<b.half+15*unit&&Math.abs(b.y-py)<b.h+15*unit)cost+=b.weight;
+   else if(b.hud&&Math.abs(b.x-tipX)<b.half+3*unit&&Math.abs(b.y-tipY)<b.h+3*unit)cost+=130;
+  }
   if(cost<best){best=cost;spot={x:px,y:py,angle};}
-  if(!cost)break;
+  if(!cost||(i%12===11&&best<(row+1)*32))break;
  }
  reserved.push({x:spot.x,y:spot.y,half:17*unit,h:17*unit,weight:240});
  return spot;
@@ -25168,6 +25228,17 @@ function d3HeroTravelPhase(travel,table){
  return (offset+i-1+f)/48;
 }
 
+function d3HeroFacing(u,desired,t,immediate){
+ const dt=t-u.lastFacingAt,from=u.body.rotation.y;
+ if(immediate||!(dt>=0&&dt<.18))return desired;
+ if(!dt)return from;
+ // Ordinary steering can change sides in one tick. Follow the short arc
+ // with the same brief response at half speed and on manual takeover.
+ const delta=Math.atan2(Math.sin(desired-from),Math.cos(desired-from));
+ const rate=game.autoBattleDriving?autoBattleRate():1;
+ return from+delta*(1-Math.exp(-24*dt/rate));
+}
+
 function d3HeroGroundedGait(g,e,t,hold,yaw,clip){
  const u=g.userData,old=u.heroGait,dt=old?t-old.time:0;
  const stride=D3_HERO_STRIDE* Math.abs(g.scale.x*u.rig.scale.x);
@@ -25352,15 +25423,18 @@ function d3SculpturePosition(g,e,isPlayer){
     direction=prev+clamp(delta(direction-prev),-12*dt,12*dt);
    }
   }
-  body.rotation.y=direction;u.lastFacingAt=t;
   const paused=game.menuPaused||game.manualPaused||game.status!=='running',walk=d3HeroMotion(g,data.weaponType,1);
-  const gait=d3HeroGroundedGait(g,e,t,still||paused||dead||dash||(attack&&!committed&&!cue),body.rotation.y,walk);
+  const guard=e.parry,raised=guard&&guard.caught<0&&t>=guard.opened&&t<=guard.until;
+  const warded=guard&&guard.caught>=0&&t-guard.caught<=.165;
+  body.rotation.y=d3HeroFacing(u,direction,t,still||paused||dead||dash||attack||cue||e.aimTarget||turning||raised||warded);
+  u.lastFacingAt=t;
+  // Judge the signed step against the requested facing. Using the lagging
+  // pose here would briefly play the stride backwards on a sharp reversal.
+  const gait=d3HeroGroundedGait(g,e,t,still||paused||dead||dash||(attack&&!committed&&!cue),direction,walk);
   const pose=(name,phase,loop=true,duration=.14)=>{
    if(still||game.menuPaused||game.manualPaused||game.status!=='running')d3SculpturePose(g,name,phase,loop);
    else d3SculptureMotion(g,name,phase,loop,t,duration);
   };
-  const guard=e.parry,raised=guard&&guard.caught<0&&t>=guard.opened&&t<=guard.until;
-  const warded=guard&&guard.caught>=0&&t-guard.caught<=.165;
   const guardLight=raised?.52:guard&&guard.caught>=0?Math.max(0,1-(t-guard.caught)/.25):0;
   if(still)pose(d3HeroMotion(g,data.weaponType,0),0);
   else if(e.hp<=0||game.status==='dead')pose('collapse',.99,false,.08);

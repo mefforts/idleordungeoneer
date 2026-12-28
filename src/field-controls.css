@@ -154,7 +154,7 @@
 /* Let a thumb start a drag through the middle of the pins. An empty
    grid row splits the saved order without moving or cloning buttons.
    Keep this independent of pause, attack, auto play and the boss bar. */
-@media(orientation:portrait) and (max-width:760px) and (min-height:640px){
+@media(orientation:portrait) and (max-width:760px) and (min-height:568px){
  #stageWrap[data-scene="combat"] .hud-actions.icon-rail{
   --high:2;--low:5;--start:158px;--mark:34px;--seal-top:-2px;
   display:grid;grid-template-columns:44px;
@@ -190,10 +190,10 @@
   left:calc(67px + env(safe-area-inset-left,0px))
  }
 }
-@media(orientation:portrait) and (max-width:760px) and (min-height:640px) and (max-height:789px){
+@media(orientation:portrait) and (max-width:760px) and (min-height:568px) and (max-height:789px){
  #stageWrap[data-scene="combat"] .hud-actions.icon-rail{--high:3;--low:4}
 }
-@media(orientation:portrait) and (max-width:760px) and (min-height:640px) and (max-height:760px){
+@media(orientation:portrait) and (max-width:760px) and (min-height:568px) and (max-height:760px){
  /* At this height the resource row already sits inboard of the controls. */
  #stageWrap[data-scene="combat"] .hud-actions.icon-rail{--start:118px}
 }
@@ -201,7 +201,7 @@
 /* During a guardian encounter the cast clock takes the stage title's
    place. Reserve the floor between the hero and the action belt for
    approaching hazards and the nearest refuge. */
-@media(orientation:portrait) and (max-width:760px) and (min-height:640px){
+@media(orientation:portrait) and (max-width:760px) and (min-height:568px){
  #stageWrap[data-scene="combat"]:has(#bossHud:not(.hidden)) .hud-center{visibility:hidden}
  #stageWrap[data-scene="combat"] #bossHud{
   top:calc(5px + env(safe-area-inset-top,0px))!important;
@@ -214,7 +214,7 @@
  #stageWrap #bossHud #bossCast{margin-top:1px;font-size:12px;padding:0 4px 4px}
  #stageWrap #bossHud #bossMechanicHint{margin-top:1px;font-size:10.5px;line-height:1.12;text-wrap:balance}
 }
-@media(orientation:portrait) and (max-width:760px) and (min-height:640px) and (max-height:712px){
+@media(orientation:portrait) and (max-width:760px) and (min-height:568px) and (max-height:712px){
  /* On short displays, wrap the four lower commands into two rows.
     Keep the speed menu on the familiar outer edge. */
  #stageWrap[data-scene="combat"] .hud-actions.icon-rail{
@@ -231,14 +231,32 @@
  #stageWrap[data-scene="combat"][data-hud-side="left"] .hud-actions.icon-rail{direction:rtl}
  #stageWrap[data-scene="combat"][data-hud-side="left"] .hud-actions.icon-rail>*{direction:ltr}
 }
-@media(orientation:portrait) and (max-width:760px) and (min-height:640px) and (pointer:coarse){
+@media(orientation:portrait) and (max-width:760px) and (min-height:568px) and (pointer:coarse){
  /* The job notice has no combat action. Let drags reach the arena. */
  #stageWrap[data-scene="combat"] #noticeColumn #idleWarning{pointer-events:none}
 }
-@media(orientation:portrait) and (max-width:760px) and (min-height:640px) and (max-height:712px){
+@media(orientation:portrait) and (max-width:760px) and (min-height:568px) and (max-height:712px){
  /* Allow room for the left-hand two-column group, including when the
     first sword prompt is open or followed by another notice. */
  #stageWrap[data-scene="combat"][data-hud-side="left"] #noticeColumn{
   left:calc(113px + env(safe-area-inset-left,0px))
  }
+}
+
+/* On the shortest portrait phones, drop the third pin below the
+   horizon as well. Leave a lane for an approaching creature and
+   its shield before the player needs to react. */
+@media(orientation:portrait) and (max-width:760px) and (min-height:568px) and (max-height:639px){
+ #stageWrap[data-scene="combat"] .hud-actions.icon-rail{
+  --high:2;--low:5;grid-template-rows:repeat(2,44px) minmax(0,1fr) repeat(3,44px)
+ }
+ #stageWrap[data-scene="combat"] .hud-actions.icon-rail>:nth-last-child(5){grid-row:4}
+ #stageWrap[data-scene="combat"] .icon-rail :is(.hud-icon,#speedToggle) .nav-arc{display:block}
+}
+/* A first visit already carries a touchable sword objective. Let the
+   small passive unlock reminder wait until that objective is dismissed. */
+@media(orientation:portrait) and (max-height:712px){
+ #stageWrap[data-scene="combat"] #noticeColumn:has(#firstRefinementHint:not(.hidden)) #idleWarning[data-unlock]{display:none!important}
+ #stageWrap[data-scene="combat"] #noticeColumn .toast{line-height:1.25}
+ #stageWrap[data-scene="combat"] #noticeColumn .toast small{line-height:1.2;margin-top:1px}
 }

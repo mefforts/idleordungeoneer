@@ -43,7 +43,58 @@ function fixture(){
   const teleport={...d3HeroGroundedGait(g,e,1.6,false,0,clip)};
   e.y+=100;const hold={...d3HeroGroundedGait(g,e,1.7,true,0,clip)};
   e.y-=10/DELVE_3D_Z;const back={...d3HeroGroundedGait(g,e,1.8,false,0,clip)};
-  render=realRender;return {result,stride,initial,same,blocked,teleport,hold,back,tables};
+  // Sample the real combat rig through an abrupt reversal and a correction
+  // crossing the yaw seam. Switching control changes the simulation time step.
+  game.manualPaused=game.menuPaused=false;game.attackTimer=99;
+  const pose=(angle,props={})=>{
+   const actor=Object.freeze({...game.player,x:0,y:0,vx:Math.sin(angle),vy:Math.cos(angle)/DELVE_3D_Z,...props});
+   d3SculpturePosition(g,actor,true);return u.body.rotation.y;
+  };
+  const turns=[];
+  for(const hz of [30,60])for(const mode of ['manual','auto','handoff']){
+   game.frame+=1;u.heroGait=null;pose(0);let y=0,prior=0,travel=0;
+   const trace=[];
+   for(let i=1;i<=hz/5;i++){
+    game.autoBattleDriving=mode==='auto'||mode==='handoff'&&i<=hz/10;
+    const dt=(game.autoBattleDriving?.5:1)/hz;
+    game.frame+=dt;y-=110*dt/DELVE_3D_Z;
+    const angle=pose(Math.PI,{y});
+    if(angle<=prior||angle>Math.PI||u.heroGait.travel<=travel)throw Error('Reversal jitter or backwards step');
+    prior=angle;travel=u.heroGait.travel;
+    if(pose(Math.PI,{y})!==angle||u.heroGait.travel!==travel)throw Error('Repeated sample changed motion');
+    if(i%(hz/30)===0)trace.push(angle);
+   }
+   turns.push({hz,mode,trace});
+  }
+  game.autoBattleDriving=false;game.frame+=1;
+  const start=pose(3.08);game.frame+=1/60;
+  const seam=pose(-3.08);game.frame+=1/60;
+  const rest=pose(0,{vx:0,vy:0,facing:1});
+  const immediate=[];
+  for(const props of [{dashTime:.1,dashDX:1,dashDY:0},{attackPose:.2,attackAimAngle:0},
+   {aimTarget:{},aimAngle:0},{hp:0},{parry:{opened:game.frame,until:game.frame+.3,caught:-1}}]){
+   game.frame+=.016;immediate.push(pose(Math.PI/2,props));
+   game.frame+=.016;pose(0);
+  }
+  data.reducedMotion=true;game.frame+=.016;immediate.push(pose(Math.PI/2));data.reducedMotion=false;
+  // Compare the largest single movement of an actual grounded ankle during
+  // a 45 degree correction, sampled at the same stride positions.
+  function pivot(smooth){
+   u.heroGait=null;u.lastFacingAt=0;u.body.rotation.y=0;
+   const heading=Math.PI/4;let last,peak=0;
+   for(let i=0;i<=10;i++){
+    const t=i/60,x=Math.sin(heading)*t*160,z=Math.cos(heading)*t*160;
+    g.position.set(x,0,z);
+    if(i)u.body.rotation.y=d3HeroFacing(u,heading,t,!smooth);
+    u.lastFacingAt=t;
+    const a=d3HeroGroundedGait(g,{x,y:z/DELVE_3D_Z},t,false,heading,clip);
+    d3SculpturePose(g,clip,a.phase,true);
+    const at=point(bones.footR);if(last)peak=Math.max(peak,Math.hypot(at.x-last.x,at.z-last.z));last=at;
+   }
+   return peak;
+  }
+  const ankle=[pivot(false),pivot(true)];game.menuPaused=game.manualPaused=true;
+  render=realRender;return {result,stride,initial,same,blocked,teleport,hold,back,tables,turns,start,seam,rest,immediate,ankle};
  }
  };
 }
@@ -60,5 +111,13 @@ function fixture(){
  }
  assert.equal(a.same.travel,a.initial.travel);assert.equal(a.blocked.travel,a.initial.travel);assert.equal(a.blocked.moving,false);
  assert.equal(a.teleport.travel,a.initial.travel);assert.equal(a.hold.travel,a.initial.travel);assert(a.back.travel<a.hold.travel);
+ for(const {trace} of a.turns){
+  assert.ok(trace[0]>0&&trace[0]<Math.PI*.65&&trace.at(-1)>Math.PI*.99);
+  assert.ok(trace.every((v,i)=>Math.abs(v-a.turns[0].trace[i])<1e-8));
+ }
+ assert.ok(a.seam>a.start&&a.seam<Math.PI&&a.rest>a.seam&&a.rest<Math.PI*1.65);
+ assert.ok(a.immediate.every(y=>Math.abs(y-Math.PI/2)<1e-8));
+ assert.ok(a.ankle[1]<a.ankle[0]*.75);
+ console.log('Native reversal at 30/60 Hz, manual, Auto and handoff',a.turns[0].trace,'ankle peak before/after',a.ankle);
  assert.deepEqual(errors,[]);
 }finally{await rt.close();}})().catch(e=>{console.error(e);process.exit(1)});

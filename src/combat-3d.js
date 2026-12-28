@@ -568,6 +568,44 @@ function d3MarkDamage(receipt,enemy,critical,returned=false){
  const h=(model?.userData?.height||Math.max(44,(enemy.rad||13)*3))*(model?.scale?.y||1)*Math.cos(DELVE_3D_ELEVATION);
  receipt.impact={critical,returned,head:Math.max(40,h*.8+clamp(h*.29,10,23)+(enemy.elite?35:23))};
 }
+function d3CombatWindows(){
+ // Only collect actual occupied rectangles. The gap in a two-column
+ // shortcut group belongs to the player. Keep these in screen coordinates
+ // so the camera and individual combat frames never trigger layout reads.
+ if(typeof document==='undefined'||!canvas.getBoundingClientRect)return null;
+ const side=data.hudLayout?.side,width=canvas.clientWidth,height=canvas.clientHeight;
+ let cache=d3CombatWindows.cache;
+ if(!cache){
+  const elements=Array.from(document.querySelectorAll('#stageWrap .icon-rail>*,#bossHud,#stageWrap .hud-center,#stageWrap .meters,#stageWrap .hud-resources,#resourceHud,#noticeColumn>*,#parryButton,#dashButton,#autoBattleControls'));
+  if(!elements.length)return null;
+  cache=d3CombatWindows.cache={elements};
+  if(typeof ResizeObserver!=='undefined'){
+   cache.observer=new ResizeObserver(()=>{cache.rects=null;});
+   for(const element of [canvas,...elements])cache.observer.observe(element);
+  }
+ }
+ if(cache.rects&&cache.width===width&&cache.height===height&&cache.side===side)return cache.rects;
+ const rects=[],frame=canvas.getBoundingClientRect();
+ for(const element of cache.elements){
+  const b=element.getBoundingClientRect();
+  if(!b.width||!b.height||getComputedStyle(element).visibility==='hidden')continue;
+  rects.push({x:b.left-frame.left+b.width*.5,y:b.top-frame.top+b.height*.5,half:b.width*.5+3,h:b.height*.5+3});
+ }
+ Object.assign(cache,{width,height,side,rects:cache.observer?rects:null});
+ return rects;
+}
+function d3CombatFrame(reserved){
+ const left=game.camX-game.viewWidth*.5,top=game.camY-game.viewHeight*.5;
+ const scale=game.viewWidth/Math.max(1,canvas.clientWidth),windows=d3CombatWindows();
+ if(windows){
+  for(const r of windows)reserved.push({x:left+r.x*scale,y:top+r.y*scale,half:r.half*scale,h:r.h*scale,weight:360,hud:true});
+ }else{
+  const edge=data.hudLayout?.side==='left'?-1:1;
+  reserved.push({x:game.camX+edge*(game.viewWidth*.5-27*scale),y:game.camY,
+   half:30*scale,h:Math.min(game.viewHeight*.5,225*scale),weight:120});
+ }
+ return {reserved,unit:clamp(scale,.56,1.26),scale,left,right:left+game.viewWidth,top,bottom:top+game.viewHeight};
+}
 function d3DamagePlaces(cue){
  if(!cue&&!game.floaters.some(o=>o.impact))return null;
  const reserved=[];
@@ -581,29 +619,29 @@ function d3DamagePlaces(cue){
  for(const a of delve3D.actorFaces){
   reserved.push({x:a.x,y:a.y,half:a.r,h:a.r,weight:18});
  }
- const unit=clamp(game.viewWidth/Math.max(1,canvas.clientWidth),.56,1.26);
- // Protect the touch controls without measuring the DOM on every strike.
- const edge=data.hudLayout?.side==='left'?-1:1;
- reserved.push({x:game.camX+edge*(game.viewWidth*.5-27*unit),y:game.camY,
-  half:30*unit,h:Math.min(game.viewHeight*.5,225*unit),weight:120});
- return {reserved,unit,left:game.camX-game.viewWidth*.5,right:game.camX+game.viewWidth*.5,
-  top:game.camY-game.viewHeight*.5,bottom:game.camY+game.viewHeight*.5};
+ return d3CombatFrame(reserved);
 }
 // Place the shield outside the attacker's silhouette. The tip must point
 // back at that enemy or missile even when the clearest side is oblique.
 function d3ShieldPlace(field,cue,x,y,bearing,lift){
- const {unit,reserved,left,right,top,bottom}=field;
- const face=delve3D.actorFaces.find(a=>a.enemy===cue.source);
+ const {scale:unit=field.unit,reserved,left,right,top,bottom}=field;
+ const face=delve3D?.actorFaces?.find(a=>a.enemy===cue.source);
  const radius=face?Math.max(lift,face.r+21*unit):lift;
  let best=Infinity,spot=null;
- for(let i=0;i<12;i++){
-  const turn=Math.ceil(i/2),angle=bearing+(i%2?-1:1)*turn*Math.PI/6;
-  const px=x+radius*Math.cos(angle),py=y+radius*Math.sin(angle);
-  let cost=turn*4;
-  if(px<left+18*unit||px>right-18*unit||py<top+49*unit||py>bottom-75*unit)cost+=200;
-  for(const b of reserved)if(Math.abs(b.x-px)<b.half+14*unit&&Math.abs(b.y-py)<b.h+14*unit)cost+=b.weight;
+ // Prefer the closest ring. If a strike comes through the header or
+ // action belt, step the sign inward before giving up its direction.
+ for(let i=0;i<60;i++){
+  const row=Math.floor(i/12),turn=Math.ceil(i%12/2),angle=bearing+(i%2?-1:1)*turn*Math.PI/6;
+  const reach=radius+row*24*unit,cs=Math.cos(angle),sn=Math.sin(angle);
+  const px=x+reach*cs,py=y+reach*sn,tipX=px-19*unit*cs,tipY=py-19*unit*sn;
+  let cost=turn*4+row*32;
+  if(px<left+18*unit||px>right-18*unit||py<top+18*unit||py>bottom-18*unit)cost+=850;
+  for(const b of reserved){
+   if(Math.abs(b.x-px)<b.half+15*unit&&Math.abs(b.y-py)<b.h+15*unit)cost+=b.weight;
+   else if(b.hud&&Math.abs(b.x-tipX)<b.half+3*unit&&Math.abs(b.y-tipY)<b.h+3*unit)cost+=130;
+  }
   if(cost<best){best=cost;spot={x:px,y:py,angle};}
-  if(!cost)break;
+  if(!cost||(i%12===11&&best<(row+1)*32))break;
  }
  reserved.push({x:spot.x,y:spot.y,half:17*unit,h:17*unit,weight:240});
  return spot;

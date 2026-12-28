@@ -201,6 +201,7 @@ function refreshIdleControl(){
  const control=SKILLS[game.scene]&&idleSkillControl(game.scene);
  const el=$('idleWarning'),show=locked||control&&shift;
  el.classList.toggle('hidden',!show);
+ el.toggleAttribute('data-unlock',!!(locked&&!shift&&!control));
  const warning=control?.line||(shift?apprenticeStatus(shift):'Full idle jobs at Zone 1 · Floor 2');
  if(el.textContent!==warning)el.textContent=warning;
  el.title=control?.hint||'Clear Floor 1 for a full idle slot. Auto delve is available during combat.';
