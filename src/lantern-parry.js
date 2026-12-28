@@ -91,7 +91,7 @@ function parryForecast(lead,planted=false){
   // is spent, so do not move its prediction to the end of invulnerability.
   for(let at=start;;){
    const left=Math.max(0,1-speed*Math.max(0,at-(e.stagger||0))/d);
-   if(playerCircleContains(p.x+dx*left,p.y+dy*left,e.rad+5,playerAt(at))){offer(e,'body',at);break;}
+   if(meleeContact(e,playerAt(at),p.x+dx*left,p.y+dy*left)){offer(e,'body',at);break;}
    if(at>=until||!speed&&!vx&&!vy)break;
    at=Math.min(until,at+.03,at<LANTERN_PARRY.window?LANTERN_PARRY.window:Infinity);
   }

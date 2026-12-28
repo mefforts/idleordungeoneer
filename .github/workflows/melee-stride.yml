@@ -1,0 +1,66 @@
+name: Blackglass studio — Walking contact and foot stability
+on:
+  push:
+    branches: [review-melee-stride]
+    paths: ['.github/workflows/melee-stride.yml']
+permissions:
+  contents: write
+jobs:
+  compare:
+    runs-on: ubuntu-latest
+    timeout-minutes: 42
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: {node-version: '22'}
+      - run: npm ci
+      - run: cp index.html prior.html
+      - run: node tests/auto-tactics.cjs
+      - run: npx playwright install --with-deps chromium
+      - run: |
+          export CHROMIUM_PATH="$(node -p "require('playwright').chromium.executablePath()")"
+          git fetch --quiet --no-tags --depth=1 origin 2c8e22bd6c0638b0ed026e2c1813240f818aba60
+          test "$(git rev-parse FETCH_HEAD)" = "2c8e22bd6c0638b0ed026e2c1813240f818aba60"
+          git show FETCH_HEAD:src/sword-contact.js >src/sword-contact.js
+          npm run build
+          MELEE_SURFACES=1 MELEE_GAITS=1 node tests/sword-native-contact.cjs
+          git restore src/sword-contact.js
+          npm run build
+          MELEE_SURFACES=1 MELEE_GAITS=1 node tests/sword-native-contact.cjs
+          node -e "for (const a of require('./test-results/native-melee-surfaces.json')) if (!a.hit) console.log('Miss',a.moving,a.inside,a.kind,a.degree)"
+          MELEE_SHOTS=1 node tests/grounded-melee.cjs
+          MELEE_BEFORE="$PWD/prior.html" node tests/grounded-melee.cjs
+          python -m pip install Pillow==11.3.0
+      - name: Record reviewed game frames only
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          python - <<'PY'
+          import pathlib, subprocess
+          from PIL import Image
+          shots={"before-native-side-wind":"melee-before/native-side-wind.jpg","before-native-side-impact":"melee-before/native-side-impact.jpg","before-native-side-release":"melee-before/native-side-release.jpg","before-native-upper-wind":"melee-before/native-upper-wind.jpg","before-native-upper-impact":"melee-before/native-upper-impact.jpg","before-native-upper-release":"melee-before/native-upper-release.jpg","before-native-lower-wind":"melee-before/native-lower-wind.jpg","before-native-lower-impact":"melee-before/native-lower-impact.jpg","before-native-lower-release":"melee-before/native-lower-release.jpg","before-native-beyond-wind":"melee-before/native-beyond-wind.jpg","before-native-beyond-impact":"melee-before/native-beyond-impact.jpg","before-native-beyond-release":"melee-before/native-beyond-release.jpg","before-classic-side-wind":"melee-before/classic-side-wind.jpg","before-classic-side-impact":"melee-before/classic-side-impact.jpg","before-classic-side-release":"melee-before/classic-side-release.jpg","before-classic-upper-wind":"melee-before/classic-upper-wind.jpg","before-classic-upper-impact":"melee-before/classic-upper-impact.jpg","before-classic-upper-release":"melee-before/classic-upper-release.jpg","before-classic-lower-wind":"melee-before/classic-lower-wind.jpg","before-classic-lower-impact":"melee-before/classic-lower-impact.jpg","before-classic-lower-release":"melee-before/classic-lower-release.jpg","before-classic-beyond-wind":"melee-before/classic-beyond-wind.jpg","before-classic-beyond-impact":"melee-before/classic-beyond-impact.jpg","before-classic-beyond-release":"melee-before/classic-beyond-release.jpg","after-native-side-wind":"melee-after/native-side-wind.jpg","after-native-side-impact":"melee-after/native-side-impact.jpg","after-native-side-release":"melee-after/native-side-release.jpg","after-native-upper-wind":"melee-after/native-upper-wind.jpg","after-native-upper-impact":"melee-after/native-upper-impact.jpg","after-native-upper-release":"melee-after/native-upper-release.jpg","after-native-lower-wind":"melee-after/native-lower-wind.jpg","after-native-lower-impact":"melee-after/native-lower-impact.jpg","after-native-lower-release":"melee-after/native-lower-release.jpg","after-native-beyond-wind":"melee-after/native-beyond-wind.jpg","after-native-beyond-impact":"melee-after/native-beyond-impact.jpg","after-native-beyond-release":"melee-after/native-beyond-release.jpg","after-classic-side-wind":"melee-after/classic-side-wind.jpg","after-classic-side-impact":"melee-after/classic-side-impact.jpg","after-classic-side-release":"melee-after/classic-side-release.jpg","after-classic-upper-wind":"melee-after/classic-upper-wind.jpg","after-classic-upper-impact":"melee-after/classic-upper-impact.jpg","after-classic-upper-release":"melee-after/classic-upper-release.jpg","after-classic-lower-wind":"melee-after/classic-lower-wind.jpg","after-classic-lower-impact":"melee-after/classic-lower-impact.jpg","after-classic-lower-release":"melee-after/classic-lower-release.jpg","after-classic-beyond-wind":"melee-after/classic-beyond-wind.jpg","after-classic-beyond-impact":"melee-after/classic-beyond-impact.jpg","after-classic-beyond-release":"melee-after/classic-beyond-release.jpg"}
+          dest=pathlib.Path("art/review-mobile/melee-stride")/"study"
+          dest.mkdir(parents=True,exist_ok=True)
+          names=[]
+          for filename,source in shots.items():
+              path=pathlib.Path("test-results")/source
+              assert path.is_file() and not path.is_symlink() and path.suffix==".jpg"
+              raw=path.read_bytes()
+              assert raw.startswith(bytes.fromhex("ffd8ff")) and raw.endswith(bytes.fromhex("ffd9")) and 5000<len(raw)<1400000
+              with Image.open(path) as im:
+                  assert im.format=="JPEG" and not im.getexif()
+              out=dest/(filename+".jpg")
+              assert not out.exists()
+              out.write_bytes(raw)
+              names.append(str(out))
+          subprocess.run(["git","add","--",*names],check=True)
+          assert sorted(names)==sorted(subprocess.check_output(["git","diff","--cached","--name-only"]).decode().splitlines())
+          PY
+          git diff --cached --stat
+          git commit -m "Inspect melee-stride in the mobile game"
+          git push origin "HEAD:refs/heads/melee-stride-views-${{ github.run_number }}-study"
+
+      - run: |
+          export CHROMIUM_PATH="$(node -p "require('playwright').chromium.executablePath()")"
+          node tests/dungeon-combat.cjs
+          node tests/sword-contact-timing.cjs

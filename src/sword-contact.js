@@ -95,7 +95,10 @@ function d3SwordReach(s,cue,player,moving,weight){
     bone.premultiply(parent.clone().invert().multiply(turn).multiply(parent));
   };
   const excess=local.distanceTo(shoulder)-s.tip.distanceTo(shoulder);
-  const lean=rotation(shoulder.clone().sub(pivot),local.clone().sub(pivot),Math.min(.26+.1*moving,Math.abs(excess)*(excess>0?1.4:.79)));
+  // A stride keeps the feet on their authored path instead of planting.
+  // Let the trunk follow a distant thrust while preserving the close guard.
+  const limitLean=.26+moving*(excess>0 ? .32 : .1);
+  const lean=rotation(shoulder.clone().sub(pivot),local.clone().sub(pivot),Math.min(limitLean,Math.abs(excess)*(excess>0?1.4:.79)));
   if(excess<0)lean.invert();
   const want=local.sub(pivot).applyQuaternion(lean.clone().invert()).add(pivot).sub(shoulder);
   if(want.lengthSq()<.0001)return;
