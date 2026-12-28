@@ -1,0 +1,59 @@
+name: Blackglass studio — Field study of the Overgrowth
+on:
+  push:
+    branches: [review-rowan-way]
+    paths: ['.github/workflows/rowan-way.yml']
+permissions:
+  contents: write
+jobs:
+  compare:
+    runs-on: ubuntu-latest
+    timeout-minutes: 42
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: {node-version: '22'}
+      - run: npm ci
+      - name: Generate and compare the four surface pairs
+        run: |
+          mkdir -p build
+          cp index.html build/prior.html
+          command -v convert || (sudo apt-get update && sudo apt-get install -y imagemagick)
+          node art/terrain/pack-depths.cjs assets/sculpture grove
+          sha256sum assets/sculpture/grove-*.jpg
+          npm run build
+          node tests/3d-terrain.cjs
+          node tests/ground-site-frames.cjs
+      - run: npx playwright install --with-deps chromium
+      - run: |
+          export CHROMIUM_PATH="$(node -p "require('playwright').chromium.executablePath()")"
+          node tests/rowan-way.cjs build/prior.html
+          python -m pip install Pillow==11.3.0
+      - name: Record reviewed game frames only
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          python - <<'PY'
+          import pathlib, subprocess
+          from PIL import Image
+          shots={"before-gate":"rowan/before-gate.jpg","before-clearing":"rowan/before-clearing.jpg","before-court":"rowan/before-court.jpg","before-ruins":"rowan/before-ruins.jpg","before-edge":"rowan/before-edge.jpg","before-lite":"rowan/before-lite.jpg","before-small":"rowan/before-small.jpg","before-wide":"rowan/before-wide.jpg","after-gate":"rowan/after-gate.jpg","after-clearing":"rowan/after-clearing.jpg","after-court":"rowan/after-court.jpg","after-ruins":"rowan/after-ruins.jpg","after-edge":"rowan/after-edge.jpg","after-lite":"rowan/after-lite.jpg","after-small":"rowan/after-small.jpg","after-wide":"rowan/after-wide.jpg"}
+          dest=pathlib.Path("art/review-mobile/rowan-way")/"study"
+          dest.mkdir(parents=True,exist_ok=True)
+          names=[]
+          for filename,source in shots.items():
+              path=pathlib.Path("test-results")/source
+              assert path.is_file() and not path.is_symlink() and path.suffix==".jpg"
+              raw=path.read_bytes()
+              assert raw.startswith(bytes.fromhex("ffd8ff")) and raw.endswith(bytes.fromhex("ffd9")) and 5000<len(raw)<1400000
+              with Image.open(path) as im:
+                  assert im.format=="JPEG" and not im.getexif()
+              out=dest/(filename+".jpg")
+              assert not out.exists()
+              out.write_bytes(raw)
+              names.append(str(out))
+          subprocess.run(["git","add","--",*names],check=True)
+          assert sorted(names)==sorted(subprocess.check_output(["git","diff","--cached","--name-only"]).decode().splitlines())
+          PY
+          git diff --cached --stat
+          git commit -m "Inspect rowan-way in the mobile game"
+          git push origin "HEAD:refs/heads/rowan-way-views-${{ github.run_number }}-study"

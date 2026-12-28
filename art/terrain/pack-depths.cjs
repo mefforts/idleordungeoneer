@@ -95,7 +95,11 @@ function emit(label,rgb,quality){
  console.log(path.basename(file),bytes.length,digest(bytes));
  return bytes.length;
 }
+// The Overgrowth plate uses its Git blob ID to keep the source and
+// in-game floor paired when this tool is run outside a checkout.
 const plates=[
+ ['briar','1e70480bdcec69e80bfd911c81c1bd30958738e4','grove',
+  [['earth',1.86],['stone',2.04],['moss',1.62],['autumn',1.71]]],
  ['kiln','dcf168fcc934b7c35962b676fd911c11462b617518688734523b8442894753a0','foundry',
   [['basalt',1.50],['brick',1.97],['slag',.93],['iron',1.86]]],
  ['nave','42922d249c77dd528762ac2a628c1d121a7a08ac4fdd0a3b280ea81fc988cf54','crypt',
@@ -106,7 +110,9 @@ const plates=[
 for(const [name,sha,biome,panels] of plates){
  if(process.argv[3]&&process.argv[3]!==biome)continue;
  const atlas=path.join(__dirname,'reference',name+'.png');
- assert.equal(digest(fs.readFileSync(atlas)),sha);
+ const source=fs.readFileSync(atlas);
+ if(biome==='grove')assert.equal(createHash('sha1').update('blob '+source.length+'\0').update(source).digest('hex'),sha);
+ else assert.equal(digest(source),sha);
  let total=0;
  for(const [i,[label,gain]] of panels.entries()){
   const rgb=label==='trim'?ribbon(atlas):quilt(quilt(swatch(atlas,i%2,i>>1),M,false),N,true);

@@ -580,13 +580,17 @@ vec4 woodlandWeights(){
 // A gentle continuous bend breaks the regular tile cadence. The same
 // warped coordinates drive base color and surface relief.
 vec2 groveUV(vec2 uv){
- vec2 p=vTerrainWorld;return uv+vec2(.061*sin(p.y*.021)+.029*sin(p.x*.037+p.y*.008),.054*sin(p.x*.018)+.037*sin(p.y*.027-p.x*.006));
+ // Work at the size of a five-metre stretch of worn forest floor.
+ vec2 p=vTerrainWorld;
+ return uv*.57+vec2(.036*sin(p.y*.017)+.021*sin(p.x*.021+p.y*.009),.029*sin(p.x*.014)+.025*sin(p.y*.019-p.x*.004));
 }
 vec3 terrainPaint(vec3 earth,vec2 q,vec4 weights){
- vec3 tint=earth*weights.x;
- if(weights.y>.001)tint+=texture2D(groveStone,q*.91+vec2(.27,.11)).rgb*weights.y;
- if(weights.z>.001)tint+=texture2D(groveMoss,q*.86+vec2(.13,.52)).rgb*weights.z;
- if(weights.w>.001)tint+=texture2D(groveLeaf,q*1.13+vec2(.49,.20)).rgb*weights.w;
+ // Moss reflects the cold sky. The worn clay and exposed stone pick
+ // up the angled sun. These multipliers act on linear albedo only.
+ vec3 tint=earth*vec3(1.43,1.63,1.80)*weights.x;
+ if(weights.y>.001)tint+=texture2D(groveStone,q*.91+vec2(.27,.11)).rgb*vec3(1.44,1.73,1.97)*weights.y;
+ if(weights.z>.001)tint+=texture2D(groveMoss,q*.86+vec2(.13,.52)).rgb*vec3(1.56,1.96,2.43)*weights.z;
+ if(weights.w>.001)tint+=texture2D(groveLeaf,q*1.13+vec2(.49,.20)).rgb*vec3(1.49,1.72,1.91)*weights.w;
  return tint;
 }
 vec3 terrainRelief(vec3 earth,vec2 q,vec4 weights){
@@ -730,7 +734,7 @@ mapN.xy*=normalScale;`);
   float groundY=bgLuma(floorLinear);
   float sunPatch=smoothstep(.036,.245,groundY);
   vec3 soil=mix(floorLinear,groundY*groundShade,.47-.28*sunPatch);
-  float exposure=groveStage>0.?.68:foundryStage>0.?1.03:.92;
+  float exposure=groveStage>0.?.86:foundryStage>0.?1.03:.92;
   // Furnace seams and nearby light sources shine through the cast.
   soil*=bgCastColor(groundShade,bgSun);
   floorLinear=soil*exposure+diffuseColor.rgb*bgFixtureBounce(vTerrainWorld)*.94+coalSpill;
